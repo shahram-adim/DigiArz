@@ -19,7 +19,7 @@ test('every input, select and textarea has a programmatic accessible name', () =
     const id = (attrs.match(/\bid=["']([^"']+)["']/i) || [])[1];
     if (id) {
       const labelFor = new RegExp(
-        '<label\\b[^>]*\\bfor=["\\']' + escapeRegExp(id) + '["\\']',
+        "<label\\b[^>]*\\bfor=[\"']" + escapeRegExp(id) + "[\"']",
         'i'
       );
       if (labelFor.test(html)) return [];
