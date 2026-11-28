@@ -1665,3 +1665,64 @@
 - [x] manifest و ثبت Service Worker در رابط وجود دارند.
 - [!] این بررسی ساختاری است؛ تست بصری واقعی Android، لمس‌پذیری کنترل‌ها و سناریوهای responsive هنوز اجرا نشده‌اند. در این نوبت هیچ فایل UI تغییر نکرد.
 - [ ] پس از بستن دروازه QA مالی، تست Android باید ده تب را در عرض‌های موبایل بررسی کند و صفحه سفارش‌ها را برای همگام‌سازی parent/child و نمایش رزرو تأییدنشده پوشش دهد.
+
+
+## ممیزی دسترس‌پذیری فرم‌ها و CI اندروید — 2026-11-29
+
+### مبنای زنده
+- HEAD شاخه `main` پیش از ثبت این گزارش: `d0056ac36fd100d15b05c06472f366e0207ead31`.
+- آخرین وضعیت مخزن و فایل `IMPLEMENTATION_STATUS.md` مستقیماً از GitHub دریافت شد؛ blob قبلی وضعیت: `abb4fa099c81ed98da87d4c40ac0fd27ad1afa10`.
+- آخرین commitهای قبل از این اصلاح شامل تطبیق زنجیره Migration موتور Stop-Limit با snapshot Production و ثبت inventory مسیرها/RTL بودند؛ آن کارها تکرار نشدند.
+- Supabase `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`، ۵۵ migration تا `20261121050216` و بدون Development Branch است.
+
+### شکاف واقعی دسترس‌پذیری
+- اسکن ساختاری HTML تعداد ۴۸ کنترل `input/select/textarea` را یافت.
+- ۱۴ کنترل فاقد نام برنامه‌ای معتبر بودند: جست‌وجو/مرتب‌سازی بازار، جست‌وجوی بازار تومانی و کاتالوگ مدیریت، رمز فعال‌سازی مجدد، فیلدهای مبلغ/دلیل اعتبار مدیر، ورودی‌های خرید/فروش و نظر ارز.
+- placeholder و متن label مجاور بدون `for`، نام برنامه‌ای قابل اتکا برای صفحه‌خوان ایجاد نمی‌کنند.
+- پس از اصلاح، بازاسکن با همان الگوریتم روی هر ۴۸ کنترل، صفر کنترل بدون نام برنامه‌ای گزارش کرد.
+
+### اقدام کد
+- [x] به `index.html` هفت `aria-label` برای جست‌وجو، مرتب‌سازی، رمز فعال‌سازی و فیلدهای اعتبار مدیر اضافه شد.
+- [x] شش label قابل‌مشاهده با `for` به ورودی متناظر خرید/فروش متصل شدند.
+- [x] برای textarea نظر ارز، `aria-label` صریح اضافه شد.
+- [x] فایل جدید `tests/form-accessibility.test.js` دو Regression test اضافه می‌کند: نام برنامه‌ای تمام کنترل‌ها و نام صریح فیلدهای پویا در پنل اعتبار مدیر.
+- SHA نهایی `index.html`: `3297d4a746b61f132b63ac93c2e6a32f410c7041`.
+- SHA نهایی `tests/form-accessibility.test.js`: `675a8b499a7c65775b531984cdc15e57629b9fae`.
+
+### کامیت‌ها و اصلاح روند تست
+- `d67b5606dfcd8db75f40f454c54ef861ca4c2e3a` — افزودن نام‌های اولیه و آزمون دسترس‌پذیری.
+- `b8593e5d726dd30347a6fa619c86b6b24e998fef` — اصلاح quoting در matcher آزمون؛ اجرای قبلی به علت SyntaxError متوقف شده بود.
+- `d0056ac36fd100d15b05c06472f366e0207ead31` — اتصال labelهای قابل‌مشاهده و تکمیل پوشش؛ اجرای قبلی matcher هفت کنترل دیگر را بدون ارتباط برنامه‌ای آشکار کرد و این کنترل‌ها نیز اصلاح شدند.
+
+### تست‌های واقعی
+- [x] `node --check` برای فایل آزمون دسترس‌پذیری در محیط محلی موفق شد.
+- [x] GitHub Actions Exact decimal run `46198358431` روی commit `d0056ac` با نتیجه `success` پایان یافت.
+- [x] مرحله Node/browser: ۸۶ تست، ۸۶ موفق، صفر ناموفق؛ هر دو تست جدید دسترس‌پذیری موفق شدند.
+- [x] همه مراحل workflow PostgreSQL 17 دورریختنی، شامل arithmetic، upsert بازار تومانی، widening preflight/rollback، Limit/Stop-Limit/TP-SL و رقابت دو نشست موفق شدند.
+- [x] Android APK run `46198358458` روی همان commit با نتیجه `success` پایان یافت؛ artifact با نام `DigiArz-Android-debug-APK` ساخته و بارگذاری شد.
+- [!] APK فقط build آزمایشی CI است؛ نصب و لمس واقعی روی دستگاه Android و آزمون بصری ده مسیر هنوز اجرا نشده است.
+
+### وضعیت بازار تومانی در Production
+- [x] aggregate فقط‌خواندنی: `market_toman_prices` برابر ۳۷۳ ردیف؛ `market_toman_price_history` نیز ۳۷۳ ردیف.
+- [x] آخرین timestamp هر دو جدول: `2026-11-17 22:04:26.622 UTC`؛ در پنج دقیقه و یک ساعت اخیر هیچ ردیف تازه‌ای ثبت نشده است.
+- [x] تاریخچه: ۳۷۳ کلید دقیق snapshot متمایز؛ در داده موجود تکرار exact snapshot مشاهده نشد.
+- [!] Edge Function مستقر `refresh-toman-market-prices` همچنان نسخه ۳ با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است. نسخه مستقر هنوز plain POST و cleanup قدیمی دارد؛ نسخه `main` از helper مشترک dedupe/upsert با conflict target `exchange,asset_symbol,quote_currency` استفاده می‌کند و DELETE خودکار ندارد. اصلاح هنوز در Production فعال نیست.
+- [!] query لاگ‌های Edge برای نام این تابع در بازه پیش‌فرض، نتیجه‌ای برنگرداند؛ این به معنی اثبات نبود خطا نیست.
+
+### Advisor و ریسک‌ها
+- Security: ۱۵ جدول RLS-enabled بدون policy، دو SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated و حفاظت رمزهای افشاشده غیرفعال.
+- Performance: ۹ FK بدون ایندکس پوششی، ۱۱ هشدار RLS initplan، دو جدول backup بدون PK و ۱۲ ایندکس استفاده‌نشده.
+- Health Advisor: بدون یافته.
+- هشدارهای SECURITY DEFINER باید با بررسی بدنه/ACL هر تابع و هدف محصول ارزیابی شوند؛ در این نوبت هیچ مجوز یا Policy تغییر نکرد.
+
+### دستور اجرایی بعدی
+1. آزمون نصب/اجرای واقعی Android روی حداقل یک دستگاه یا Emulator و عرض‌های موبایل برای هر ۱۰ مسیر؛ ثبت screenshot/نتیجه overflow، لمس‌پذیری و focus/keyboard.
+2. طراحی RPC اتمیک ثبت تاریخچه قیمت در PostgreSQL 17 دورریختنی و آزمون دو نشست هم‌زمان، idempotency، rollback و ACL؛ هیچ Migration یا RPC روی Production اجرا نشود.
+3. آماده‌سازی انتشار مستقل Edge Function بازار تومانی با preflight و rollback؛ Deploy/refresh فقط پس از تأیید صریح مالک.
+4. بررسی موردبه‌مورد توابع SECURITY DEFINER دارای هشدار anon/authenticated؛ هیچ Grant/Revoke خودکار انجام نشود.
+
+### ایمنی
+- [x] تمام queryهای Supabase در این نوبت فقط‌خواندنی و محدود به metadata/aggregate بازار بودند.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی کاربر خوانده یا تغییر داده نشد.
+- [x] هیچ Worker/RPC مالی اجرا نشد.
+- [x] هیچ Migration، Grant، Policy، Cron، Edge Function Deploy، refresh دستی، حذف داده، Merge یا انتشار نسخه Production انجام نشد.
