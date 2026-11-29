@@ -77,3 +77,13 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - Wallex API docs: https://api-docs.wallex.ir/
 - AbanTether API docs: https://docs.abantether.com/#api
 - Bitpin API spec: https://github.com/bitpin-dev/bitpin-sdk/blob/main/spec/bitpin.yaml
+
+
+### مسیر matching تا curated listing — تست ایزوله، ۲۹ نوامبر ۲۰۲۶
+- [x] fixture PostgreSQL گسترش یافت تا رفتار تابع بازیابی‌شدهٔ `private.auto_list_verified_exchange_asset()` را پس از تطبیق matcher بررسی کند.
+- [x] سناریوی ADA/Sarrafex: تطبیق یکتای Cardano با قیمت/metadata تازه باید فقط وارد `admin_market_listings` شود.
+- [x] سناریوی BTC/Raastin بدون نام معتبر: `pending` باقی می‌ماند و نباید وارد curated listing شود.
+- [x] سناریوی SOL با دو هویت canonical: `ambiguous` باقی می‌ماند و هیچ‌یک نباید وارد curated listing شود.
+- [x] fixture تأیید می‌کند observation matching به‌تنهایی demo trading pair را فعال نمی‌کند؛ فعال‌سازی جفت‌ارز همچنان از مسیر مجاز admin و شروط قیمت/حجم/تازگی انجام می‌شود.
+- [!] این fixture یک مدل رفتاری از بدنهٔ trigger بازیابی‌شده است؛ migration اصلی ایجاد trigger در inventory محلی موجود نیست. بنابراین این تست، برابری کامل schema/trigger/ACL با Production را ادعا نمی‌کند.
+- [ ] هنوز باید adapter واقعی → observation upsert → اجرای matcher → trigger/listing در یک تست end-to-end واحد و بدون تماس Production بازسازی شود؛ همچنین مسیر price-feed CoinGecko و فعال‌سازی دستی demo pair جداگانه تست شود.
