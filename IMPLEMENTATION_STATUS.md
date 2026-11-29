@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-11-29
+آخرین به‌روزرسانی: 2026-11-28
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -1728,6 +1728,127 @@
 - [x] هیچ Migration، Grant، Policy، Cron، Edge Function Deploy، refresh دستی، حذف داده، Merge یا انتشار نسخه Production انجام نشد.
 
 
+## یکپارچه‌سازی رابط سه‌تمی و موبایل روی Main فعلی — 2026-11-29
+
+### مبنا و دامنه
+- شاخه مستقل: `integration/ui-three-theme-mobile-reconciled-2026-11-29`، بر پایه HEAD فعلی `main` با SHA `be3eeb05d27816b81d5e780806f8f7284d992621`.
+- کار رابط ممتاز PR #66 از commit `ab69d79d51c28b94c7a5498a9959d329d0016487` به‌صورت انتخابی منتقل شد؛ تاریخچه قدیمی شاخه روی Main بازنویسی نشد.
+- قابلیت‌های موبایل PR #68 از شاخه `fix/mobile-refresh-mainline-2026-11-29` منتقل شد: pull-to-refresh برای تب فعال، پیام وضعیت موفق/خطا، جلوگیری از شروع gesture روی ورودی‌ها/نمودارها و بازگشت به بالای صفحه با لمس مجدد تب فعال.
+- سه تم light/dark/luxury، پوسته ممتاز ورود، پل ارتباطی biometric، ماژول ارزش‌گذاری دقیق پرتفوی، تست‌ها و workflowهای بصری و APK آزمایشی منتقل شدند.
+- حذف پنل‌های مستقل Top Gainers/Top Losers حفظ شد؛ چهار شناسه پنل قدیمی در index نهایی وجود ندارند.
+- اصلاحات دسترس‌پذیری Main حفظ شدند: ۴۸ کنترل فرم و نام‌گذاری/اتصال labelهای اصلاح‌شده؛ تغییرات فایل `tests/form-accessibility.test.js` و گزارش‌های QA Main دست‌نخورده باقی ماندند.
+- `sw.js` به cache shell v65 و فایل CSS تم مستقل متصل است؛ `package.json` اسکریپت `prepare:android` را دارد.
+
+### بررسی ایمنی
+- مقایسه با Main: شاخه ۱۷ commit جلوتر و صفر commit عقب‌تر؛ ۱۵ فایل تغییر یافته.
+- فایل‌های Production/Supabase، migration، wallet/order/trade/reservation، cron، worker، Edge Function، RLS/grant و داده‌های کاربر تغییر نکردند.
+- هیچ merge، db push، deploy، انتشار Pages/APK یا تغییر Production انجام نشده است.
+- این شاخه فقط candidate است؛ تا تکمیل CI، بررسی بصری و نصب واقعی APK تأییدشده محسوب نمی‌شود.
+
+### تست‌های لازم
+- [ ] CI کامل workflowهای UI visual review، exact-decimal و Android candidate روی HEAD یکپارچه.
+- [ ] بررسی artifact تصاویر هر سه تم و تمام تب‌ها؛ تصاویر synthetic جایگزین تأیید live-data نیستند.
+- [ ] نصب APK روی دستگاه Android و آزمون لمس/اسکرول/تغییر تم/ورود.
+- [ ] بازبینی دستی صفحه بازار برای عدم بازگشت پنل‌های حذف‌شده و حفظ ردیف دارایی‌ها.
+
+### گام بعد
+- بازکردن PR به‌صورت Draft برای اجرای CI؛ بدون Merge تا بررسی نتایج و تأیید صریح مالک.
+
+
+### نتایج CI و بررسی بصری — 2026-11-29
+- [x] اولین اجرای Exact decimal run #2446 دو تست دسترس‌پذیری فیلدهای پویای اعتبار مدیر را به‌درستی شکست داد؛ علت، از دست رفتن دو `aria-label` در انتقال رابط ممتاز بود.
+- [x] هر دو برچسب برنامه‌ای روی فیلدهای `.admin-amount` و `.admin-reason` در همین شاخه بازیابی شدند؛ اصلاحات دسترس‌پذیری Main اکنون حفظ شده‌اند.
+- [x] Exact decimal run #2447 با نتیجه SUCCESS؛ تمام ۱۸ مرحله تست Node/Browser و PostgreSQL 17 دورریختنی موفق شدند، شامل race testهای دو نشست Limit، TP-SL و Stop-Limit.
+- [x] UI visual review run #332 با نتیجه SUCCESS؛ ۷۲ تصویر از ۳ تم، ۱۰ بخش برنامه و دو viewport تولید شد؛ artifact ID: `15304308011` (حدود ۳۰٫۳ MB).
+- [x] بررسی دستی contact sheet و ردیف‌های بازار موبایل: ترتیب ستاره، لوگو، نام فارسی و نماد انگلیسی در ردیف‌ها حفظ است؛ سه تم از هم متمایزند و پنل‌های مستقل برندگان/بازندگان برنگشته‌اند.
+- [!] تصاویر بصری از داده‌های synthetic استفاده می‌کنند؛ درخواست‌های Supabase و logo proxy در harness مسدود بودند، پس این تصاویر صحت قیمت زنده یا دسترس‌پذیری لوگوی remote را اثبات نمی‌کنند.
+- [x] Android candidate run #253 با نتیجه SUCCESS؛ build نصب‌پذیر debug و ثبت provenance کامل شد؛ artifact ID: `15305086998` (حدود ۳٫۷ MB).
+- [!] APK روی دستگاه فیزیکی نصب و لمس‌آزمایی نشده است؛ خروجی CI فقط candidate است، نه انتشار نهایی.
+- وضعیت شاخه در مقایسه با Main: 20 commit جلوتر، 0 عقب‌تر؛ PR #69 باز و Draft باقی می‌ماند.
+- هیچ Merge، Production write، migration، db push، deploy یا انتشار عمومی انجام نشده است.
+
+## اصلاح گزارش خطای تازه‌سازی بازار و سفارش‌ها — 2026-11-29
+- [x] ممیزی PR #69 نشان داد بارگذاری بازار، تازه‌سازی ticker را بدون await اجرا می‌کرد؛ بنابراین pull-to-refresh می‌توانست پیش از پایان دریافت قیمت‌ها موفق اعلام شود.
+- [x] loadMarkets اکنون تکمیل refreshMarketTickers را await می‌کند تا خطا به فراخواننده منتقل شود.
+- [x] شکست کشف خودکار بازارها دیگر در loadMarketExtras با موفقیت کاذب پوشانده نمی‌شود؛ نتیجه false از مرحله کشف به فراخواننده منتقل می‌شود.
+- [x] loadOpenOrders پس از رندر هشدارهای صریح، خطای RPC رزرو یا query قیمت بازار را throw می‌کند؛ پیام pull-to-refresh در این شرایط ناموفق خواهد بود و وضعیت هشدار رزرو/قیمت در صفحه باقی می‌ماند.
+- [x] دو Regression test ساختاری برای انتشار خطای ticker/reservation/price و خطای کشف خودکار اضافه شد.
+- [ ] اجرای CI روی HEAD جدید و بررسی نتایج نهایی.
+- [ ] نصب و لمس‌آزمایی APK روی دستگاه Android واقعی؛ این مورد از CI قابل اثبات نیست.
+- [!] هیچ جدول، RPC، Worker، Cron، Migration، Edge Function یا داده Production تغییر نکرد؛ هیچ Merge یا انتشار انجام نشد.
+
+
+## تکمیل CI روی HEAD نهایی PR #69 — 2026-11-29
+- [x] HEAD نهایی شاخه: `8a52d92c56f1d95c31965fdf95899ff7e7fb54ab`.
+- [x] Exact decimal run `46250137562`: SUCCESS؛ job `exact-decimal` کامل شد.
+- [x] UI visual review run `46250137578`: SUCCESS؛ تمام مراحل از regression tests تا تولید و بارگذاری تصاویر موفق؛ artifact ID `15305423024` (حدود 30.3 MB).
+- [x] Android candidate run `46250137568`: SUCCESS؛ APK debug و BUILD-INFO با provenance تولید شد؛ artifact ID `15306035645` (حدود 3.7 MB).
+- [x] مقایسه زنده با Main: 25 commit جلوتر، صفر عقب‌تر؛ 16 فایل تغییر یافته.
+- [!] تصاویر بصری از fixtureهای synthetic استفاده می‌کنند و Supabase/logo proxy مسدود بوده‌اند؛ صحت قیمت زنده و لوگوهای remote همچنان نیازمند آزمون runtime است.
+- [!] APK جدید فقط candidate است؛ نصب و لمس‌آزمایی روی دستگاه Android واقعی هنوز انجام نشده است.
+- [x] PR #69 همچنان Open، Draft، mergeable و merged=false است.
+- [x] هیچ Merge، Production write، Migration، db push، Deploy یا تغییر Worker/Cron انجام نشد.
+
+### مرحله بعد
+1. نصب APK artifact همین HEAD روی گوشی Android و آزمون ورود، سه تم، لمس مجدد تب فعال، pull-to-refresh، حفظ داده در شبکه ضعیف، جلوگیری از درخواست تکراری، لوگوها و قیمت‌های زنده.
+2. ثبت نتیجه آزمون واقعی؛ سپس ادامه ممیزی‌های باقیمانده در محیط آزمایشی، بدون تغییر Production تا تأیید مالک.
+
+
+### تأیید اصالت APK و اجرای CI پس از ثبت گزارش — 2026-11-29
+- [x] Exact decimal run `46250546320` روی commit مستندات `530454ea6c5ef8a6ab8a112c6a8e2e9662988b93` نیز SUCCESS شد؛ تغییر این commit فقط گزارش وضعیت بود.
+- [x] artifact ساخت APK با شناسه `15306035645` دریافت و محتویات ZIP بررسی شد: `app-debug.apk` به حجم 4,152,751 بایت به‌همراه `BUILD-INFO.txt`.
+- [x] SHA-256 خود APK با محاسبه مجدد تطبیق داده شد: `9bee15eeb8124a5c8b10e34a4af43fed6c9feb4dfc5ab860594a4f8f6ce8d0eb`.
+- [!] Build provenance نشان می‌دهد workflow رویداد pull_request از ref آزمایشی `refs/pull/69/merge` و merge-test SHA `aff5c10a5bbf04107dfb50ba7eb4b7a2cbcb5675` ساخته است؛ PR head مربوط به کد `8a52d92c56f1d95c31965fdf95899ff7e7fb54ab` بوده. این رفتار استاندارد CI برای pull_request است و به معنی merge شدن PR در main نیست.
+- [x] PR #69 همچنان open و Draft و merged=false است؛ هیچ Merge یا انتشار انجام نشده است.
+
+
+## Physical Android screenshot follow-up — 2026-11-29
+- Owner confirmed the supplied screenshot was captured from the previously delivered Android candidate APK.
+- Confirmed a narrow-screen cascade conflict: an earlier compact 3-column market layout was superseded later by a 5-column layout at max-width 900px, leaving very narrow identity and sparkline columns on Android WebView.
+- Added a final, higher-specificity mobile override in `src/digiarz-independent-ui.css` on this draft branch only: four-column compact market row, identity text ellipsis, visible mini-sparkline, readable 24h change and dual-currency prices, with a tighter rule below 390px.
+- Change commit: `ba84636e7a05c9690f68a26301f941092720de18`.
+- Status: code committed to PR #69 branch; automated run has not yet been observed for this commit and no new APK has been built or device-tested. Logo fallback and bottom navigation still require physical retest; the existing JS fallback path was inspected and retained without changes.
+- Remaining: run UI/visual and Android candidate workflows against the new head; inspect screenshots at narrow Android viewport; install the new APK and verify all three themes, logo fallback, last-row clearance above bottom navigation, refresh and tab scroll behavior.
+- Production/Supabase/database/migrations/trading workers/cron/Edge Functions remain untouched. PR #69 remains Draft and unmerged.
+
+
+## CI trigger inspection for Android screenshot fix — 2026-11-29
+- Current PR head at inspection: `3322d416a83e1a4792e02f17bf844d1f23ff50dd`; PR #69 remains open, Draft, unmerged.
+- No pull-request workflow runs were returned for this head at inspection.
+- Workflow inspection found `ui-visual-review.yml` push trigger is restricted to the older branch `integration/premium-ui-mainline-2026-11-27`; `android-candidate-apk.yml` push trigger is restricted to `integration/premium-ui-mainline-2026-11-27`. Both have pull_request triggers for PRs targeting main, but no run is currently visible for this head.
+- `workflow_dispatch` is enabled in both workflows. The available GitHub connector in this session exposes read/download and file-update operations but no workflow-dispatch action; no dispatch was attempted and no workflow configuration was changed merely to force a run.
+- Next: owner can manually run the two workflow_dispatch workflows from GitHub Actions on the PR branch, or rely on GitHub's PR synchronize trigger if enabled for the connected app. After successful runs, download visual artifact and APK, verify APK provenance/checksum, then request physical-device retest.
+- No production, Supabase, DB, migration, worker, cron, Edge Function, wallet/order/trade, or user data changes.
+
+
+## Android narrow-market fix CI results — 2026-11-29
+- Candidate source commit under test: `0692de10e2b2e30b4a4a2b7cd4d22a1a7f56fa1f`.
+- Exact decimal / browser / isolated PostgreSQL / Market / Limit / Stop-Limit / TP-SL lifecycle and two-session race suite: run `46251992795`, SUCCESS (26/26 steps).
+- UI visual review: run `46251992806`, SUCCESS; artifact `15306522391` (30,323,619 bytes; 72 screenshots). Mobile market close-ups reviewed for dark, light and luxury themes. Narrow mobile row layout, text truncation behavior, logos represented by local fallback fixtures, and 24h/price columns render compactly. The harness asserts last asset row clears the fixed bottom nav and first row clears the sticky header. Remote logo requests are intentionally blocked and replaced by local SVG fixtures, so real remote logo loading remains a device/runtime check.
+- Android candidate APK: run `46251992790`, SUCCESS; artifact `15306487869`. Extracted APK size 4,153,557 bytes; SHA-256 `d325fd409ff690f57b5d91b2c13c5e97431ebefbd7745b051b1db84cba190919`. BUILD-INFO records workflow run `46251992790`, source PR merge ref, built at `2026-11-29T10:26:22Z`; ZIP integrity check passed.
+- APK remains an isolated PR candidate, not a production release. Physical Android installation and remote-logo verification remain outstanding.
+- PR #69 remains open, Draft, and unmerged. No Production/Supabase/database/migration/worker/cron/Edge Function or live trading changes.
+
+
+## اصلاح فضای امن نوار پایین و همگام‌سازی تب در تست بصری — 2026-11-29
+- [x] علت ساختاری هم‌پوشانی: فهرست بازار یک اسکرولر افقی با overflow-y:hidden است؛ padding انتهایی خود فهرست نمی‌تواند فضای عمودی صفحه را برای نوار پایین ثابت ایجاد کند.
+- [x] در عرض‌های موبایل، padding انتهایی سطح اسکرول اصلی .wrap به ۱۸۰px به‌علاوه safe-area افزایش یافت؛ ارتفاع/رفتار خود نوار پایین تغییر نکرد.
+- [x] تست بصری اکنون هم‌زمان با نمایش هر تب، active و aria-current را در هر دو نوار ناوبری دسکتاپ و موبایل تنظیم می‌کند؛ بنابراین تصویر بازار دیگر به‌اشتباه تب خانه را فعال نشان نمی‌دهد.
+- [ ] اجرای مجدد Exact decimal، UI visual review و Android candidate روی HEAD جدید و بازبینی artifactها.
+- [ ] آزمون نصب و لمس واقعی APK روی دستگاه Android همچنان نیازمند تأیید مالک است.
+- [!] فقط CSS، harness تست و این گزارش در شاخه Draft تغییر کردند؛ هیچ Production/Supabase/DB، migration، wallet/order/trade، worker/cron، Edge Function، merge یا انتشار انجام نشد.
+
+
+## نتیجهٔ بازبینی artifactهای commit 94083b73 — 2026-11-29
+- [x] Exact decimal tests: workflow 46252895895، همهٔ 26 گام موفق.
+- [x] UI visual review: workflow 46252895960، همهٔ 11 گام موفق؛ اسکرین‌شات‌ها تب «بازار» را در نوار موبایل فعال نشان می‌دهند.
+- [x] آزمون خودکار انتهای فهرست بازار پس از اسکرول، عبور آخرین ردیف از بالای نوار پایین را کنترل می‌کند و workflow موفق است.
+- [x] Android candidate APK: workflow 46252895927، همهٔ 16 گام موفق؛ APK استخراج و SHA-256 آن با BUILD-INFO تطبیق داده شد.
+- [x] APK آزمایشی: 4,153,721 بایت؛ SHA-256: a5b3501f4f86a80438d7fe3f67c025e4fe0280be89d47ae92a47e3e9f1260128
+- [!] تصاویر بصری از fallback محلی لوگوها استفاده می‌کنند و API/لوگوهای زنده مسدود بوده‌اند؛ صحت دریافت لوگوهای واقعی و دادهٔ زنده هنوز با این تست اثبات نشده است.
+- [ ] نصب و آزمون عملی APK روی دستگاه Android توسط مالک.
+- [!] PR #69 باز و Draft و ادغام‌نشده باقی می‌ماند؛ هیچ Production/Supabase/DB/worker/cron یا انتشار عمومی انجام نشد.
+
 ## اقدام روزانه QA موتور Stop-Limit — ۲۹ نوامبر ۲۰۲۶
 
 ### مبنای واقعی این اجرا
@@ -1786,3 +1907,30 @@
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
 - [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
+
+
+## نتیجهٔ اصلاح fallback لوگو، بازبینی سه تم و APK کاندید — ۲۹ نوامبر ۲۰۲۶
+
+- [x] علت شکست visual run قبلی مشخص شد: تابع `handleCoinLogoError` داخل IIFE تعریف شده بود اما handler درون‌خطی HTML آن را در scope سراسری می‌خواند؛ دسترسی کنترل‌شدهٔ `window.handleCoinLogoError=handleCoinLogoError` افزوده شد.
+- [x] اصلاح روی شاخهٔ Draft در commit `46c3c79732f4e6878768b995adc4f308de957192` ثبت شد؛ هیچ تغییر Production یا Main انجام نشد.
+- [x] Exact Decimal workflow `46272917353`: success.
+- [x] UI Visual Review workflow `46272917357`: success؛ ۷۲ capture در دو viewport (موبایل/دسکتاپ)، سه تم (dark/light/luxury) و ده بخش برنامه به‌علاوه شش تصویر ورود و نماهای نزدیک ردیف بازار/داشبورد تولید شد.
+- [x] APK candidate workflow `46272917437`: success؛ build، بررسی provenance و upload همگی موفق.
+- [x] artifact تصویری `DigiArz-UI-visual-review`، شناسه `15315290768`، SHA-256: `18a3a838fa80238703ff7090c85375d807c5b86c590fbc14194925b2bb466403`.
+- [x] APK آزمایشی `app-debug.apk`، حجم 4,154,328 بایت؛ SHA-256 محاسبه‌شده و منطبق با BUILD-INFO: `d98d8933a483f5a0463640c2aaf4d65b6bc4c030a2b5db4236db5f9ebfe48936`. بسته ZIP artifact شناسه `15314364785` است.
+- [x] commit ساخت APK `a8f6f10b39f84398917a086bb606e119f5f171b5`، merge candidate خودکار GitHub با والدهای Main `fc6c335a49f82ce9212df203b9de2a93b60f0e43` و PR head `46c3c79732f4e6878768b995adc4f308de957192` است؛ این merge صرفاً ref موقت CI است، نه merge کردن PR به Main.
+- [!] تصاویر harness از fixtureهای محلی استفاده می‌کنند؛ درخواست‌های Supabase/API و proxy لوگو در محیط تست مسدود بودند. SVG داخلی تتر در ردیف بازار قابل مشاهده است؛ صحت لوگوهای زندهٔ سایر دارایی‌ها با این artifact اثبات نشده است.
+- [ ] نصب، بازکردن و لمس عملی APK روی گوشی Android مالک همچنان انجام نشده و نیازمند آزمون دستگاه واقعی است.
+- [ ] پس از این ثبت مستندات، CI باید دوباره روی HEAD جدید اجرا شود تا وضعیت نهایی همین commit نیز تأیید شود.
+- [!] PR #69 باز، Draft، ادغام‌نشده و mergeable است؛ شاخه ۴۶ کامیت جلو و صفر عقب Main است. هیچ Merge، انتشار عمومی، تغییر Supabase/Production/DB، migration، wallet/order/trade، worker/cron یا هزینهٔ جدید انجام نشد.
+
+
+## اصلاح شکست CI در PR #69 — 2026-11-29 18:15 +03:30
+- [x] بررسی زندهٔ PR #69 روی HEAD `bf2950506695e9d535cd1b02e09ea96e88a111b8`؛ PR باز، Draft و ادغام‌نشده بود.
+- [x] اجرای UI visual review شماره `46274334159` و Exact Decimal شماره `46274334170` بررسی شد؛ هر دو در تست منبعی Node متوقف شدند و مراحل بعدی به‌دلیل fail-fast اجرا نشدند. Android candidate شماره `46274334173` موفق بود.
+- [x] علت مشترک هر دو شکست: تست `tests/independent-ui.test.js` هنوز متن خطای قدیمی `First market asset row is obscured by sticky header` را انتظار داشت، درحالی‌که harness جاری پیام دقیق‌تر `Market heading/first row capture is obscured by sticky header` را تولید می‌کند. این ناسازگاری assertion بود، نه شکست واقعی اندازه‌گیری بصری یا تست مالی.
+- [x] فقط assertion قدیمی با متن فعلی harness هماهنگ شد؛ commit اصلاحی: `8b594fcbb4d47acee16a1db951dcb42993885573`.
+- [ ] اجرای مجدد Exact Decimal و UI visual review روی HEAD اصلاحی و تأیید سبز شدن هر دو؛ در زمان ثبت این یادداشت هنوز run جدیدی برای این HEAD قابل مشاهده نبود.
+- [ ] Android candidate تازه از HEAD اصلاحی و سپس نصب/لمس‌آزمایی APK روی دستگاه واقعی.
+- [!] تا این مرحله هیچ تغییر Production/Supabase/DB، migration، db push، worker/cron، Edge Function، RLS/grant، merge یا انتشار انجام نشده است.
+- گام بعد: بررسی نتیجهٔ CI روی HEAD جدید؛ در صورت شکست واقعی، فقط علت مشخص‌شده اصلاح و دوباره آزمون شود. PR #69 تا تکمیل آزمون‌ها و تأیید دستی مالک Draft باقی می‌ماند.
