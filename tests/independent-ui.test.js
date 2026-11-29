@@ -1512,6 +1512,9 @@ test('pull-to-refresh is top-only, gesture-safe and refreshes the currently sele
     assert.ok(html.includes(token),'pull-to-refresh implementation includes '+token);
   }
   assert.ok(html.includes("window.scrollY>0"),'gesture is only armed at the document top');
+  assert.ok(html.includes("toman:async()=>{if(await refreshTomanMarket()===false)throw new Error('بازار تومانی به‌روزرسانی نشد.')"),'toman refresh failures propagate to the pull-to-refresh status');
+  assert.ok(html.includes("showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err');return false"),'toman refresh returns an explicit failure result');
+  assert.ok(html.includes("showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد. ${summary}`, 'ok');\n   return true;"),'toman refresh reports success only after successful reload');
   assert.ok(html.includes("[data-no-pull-refresh]"),'interactive and explicitly excluded controls are protected');
   for(const token of ['.da-pull-refresh-indicator','body.dark-theme .da-pull-refresh-indicator',
     'body.light-theme .da-pull-refresh-indicator','body.luxury-theme .da-pull-refresh-indicator',
