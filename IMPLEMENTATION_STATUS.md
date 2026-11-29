@@ -1888,3 +1888,15 @@
 - [x] PR #70 همچنان Open/Draft/Unmerged و GitHub mergeable=true است؛ این وضعیت اجازهٔ merge محسوب نمی‌شود.
 - [x] هیچ merge، deploy، db push، migration، Supabase/Production write، cron/worker change یا API زنده از Edge Function انجام نشده است.
 - [ ] اقدام بعدی: تکمیل Exact CI؛ سپس تست provider adapter/extract → PostgREST upsert → processor → curated listing در fixture یکپارچهٔ واقعی‌تر. پس از آن، آزمون feed قیمت CoinGecko و فعال‌سازی دستی demo pair به‌صورت جداگانه؛ بدون دست‌زدن به Production.
+
+
+### ادامه تست یکپارچهٔ ingestion — ۲۹ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 دوباره بررسی شد: Open، Draft، Unmerged، mergeable=true؛ HEAD پیش از این مرحله `e75c4674fa3ffb3e7e214e924655e30c6af232c0` بود.
+- [x] هر دو CI روی HEAD قبلی `e75c4674fa3ffb3e7e214e924655e30c6af232c0` با موفقیت تکمیل شدند: Iranian exchange matching run `46301258193` و Exact decimal run `46301258232`. این نتایج تست جدید PostgREST را پوشش نمی‌دهند.
+- [x] قرارداد PostgREST upsert از handler جدا شد و به helper مستقل `postgrest_upsert.ts` منتقل شد؛ handler اکنون از همان helper استفاده می‌کند.
+- [x] تست‌های helper برای conflict target ثابت `exchange,market_symbol`، idempotent merge، حفظ source_payload، timestamp، خالی‌بودن ورودی، خطای HTTP و الزام HTTPS اضافه شد.
+- [x] workflow matching به اجرای تست جدید `postgrest_upsert_test.ts` متصل شد.
+- [!] HEAD جدید پس از تغییرات: `0e41462b15b3699a24a96260062c30f442de8709`. در لحظه ثبت این یادداشت، GitHub هنوز workflow run متصل به این HEAD را برنگردانده؛ تست جدید CI-passed اعلام نمی‌شود.
+- [!] این تست، قرارداد درخواست HTTP را با fetch mock بررسی می‌کند؛ اتصال زنده به PostgREST/Supabase یا اجرای API صرافی‌ها نیست. تست SQL موجود همچنان processor را در PostgreSQL دورریختنی با fixture مدل رفتاری trigger می‌آزماید، نه با schema کامل Production.
+- [ ] مرحله بعد: دریافت و بررسی CI دقیق HEAD جدید؛ سپس ساخت harness آفلاین ترکیبی که parser/extract → PostgREST request contract → processor SQL → curated listing را با payloadهای ثابت و بدون API زنده اجرا کند. Feed قیمت و فعال‌سازی دستی demo pair جداگانه باقی می‌مانند.
+- [x] هیچ API زنده، Edge Function، Supabase/Production write، migration، db push، cron/worker، merge یا deploy اجرا نشده است.
