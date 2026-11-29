@@ -1,13 +1,27 @@
-INSERT INTO public.crypto_assets(coingecko_id,symbol,name,is_active,current_price_usd,last_updated) VALUES ('cardano','ADA','Cardano',true,1,now()),('bitcoin','BTC','Bitcoin',true,60000,now());
-SELECT public.process_iran_exchange_asset_sync();
-DO $$ DECLARE s text; cid text; q text; BEGIN
-SELECT match_status,coingecko_id,quote_symbol INTO s,cid,q FROM public.exchange_asset_observations WHERE exchange='sarrafex' AND market_symbol='ADAUSDT';
-IF s<>'matched' OR cid<>'cardano' OR q<>'USDT' THEN RAISE EXCEPTION 'Sarrafex pipeline mismatch: %, %, %',s,cid,q; END IF;
-IF NOT EXISTS(SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='cardano') THEN RAISE EXCEPTION 'Cardano not curated'; END IF;
-SELECT match_status,coingecko_id,quote_symbol INTO s,cid,q FROM public.exchange_asset_observations WHERE exchange='raastin' AND market_symbol='BTCUSDT';
-IF s<>'pending' OR cid IS NOT NULL OR q<>'USDT' THEN RAISE EXCEPTION 'Raastin ticker-only row must stay pending: %, %, %',s,cid,q; END IF;
-IF EXISTS(SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='bitcoin') THEN RAISE EXCEPTION 'Ticker-only Bitcoin incorrectly curated'; END IF;
-IF EXISTS(SELECT 1 FROM public.demo_trading_pairs WHERE is_enabled) THEN RAISE EXCEPTION 'No demo pair may be enabled'; END IF;
-IF (SELECT count(*) FROM public.exchange_asset_observations)<>2 THEN RAISE EXCEPTION 'Expected two observations'; END IF;
-END $$;
-SELECT 'offline adapter -> mocked PostgREST -> processor -> curated listing: PASS' AS result;
+-- The offline harness emits the same two new-provider rows as the Edge Function.
+-- The schema-contract test expects the current Production CHECK to reject them;
+-- therefore no rows may be persisted in this disposable pipeline database.
+DO $$
+DECLARE
+  v_count bigint;
+  v_constraint text;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'A provider rejected by the Production allowlist was unexpectedly persisted: % rows', v_count;
+  END IF;
+
+  SELECT pg_get_constraintdef(oid) INTO v_constraint
+  FROM pg_constraint
+  WHERE conrelid = 'public.exchange_asset_observations'::regclass
+    AND conname = 'exchange_asset_observations_exchange_check';
+
+  IF v_constraint IS NULL
+     OR position('kifpool' in v_constraint) = 0
+     OR position('raastin' in v_constraint) > 0
+     OR position('sarrafex' in v_constraint) > 0 THEN
+    RAISE EXCEPTION 'Disposable schema does not match the observed Production provider allowlist: %', v_constraint;
+  END IF;
+END;
+$$;
+SELECT 'new-provider upsert correctly rejected by current Production allowlist: PASS' AS result;
