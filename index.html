@@ -2354,7 +2354,7 @@ async function fetchAllSupabaseRows(queryFactory,pageSize=1000){
  return all;
 }
 function attachMarketAssetMetadata(marketData,pairData,metadataRows){const pairs=new Map((pairData||[]).filter(x=>x.is_enabled!==false).map(x=>[String(x.pair_symbol||'').toUpperCase(),x]));const assets=new Map((metadataRows||[]).map(x=>[String(x.coingecko_id||''),x]));return (marketData||[]).filter(x=>pairs.has(String(x.symbol||'').toUpperCase())).map(row=>{const pair=pairs.get(String(row.symbol||'').toUpperCase()),asset=assets.get(String(pair?.base_coingecko_id||''));return {...row,coingecko_id:pair?.base_coingecko_id||null,name:asset?.name||row.name||null,image_url:asset?.image_url||null,change:asset?.price_change_percentage_24h??null,change_updated_at:asset?.last_updated||null}})}
-async function loadMarkets(forceTickerRefresh=false){const [marketData,pairData,fr]=await Promise.all([fetchAllSupabaseRows(()=>supabaseClient.from('market_prices').select('symbol,price,source,updated_at').order('symbol')),fetchAllSupabaseRows(()=>supabaseClient.from('demo_trading_pairs').select('pair_symbol,is_enabled,base_coingecko_id').eq('is_enabled',true)),supabaseClient.from('market_fx_rates').select('price_toman,source,source_updated_at,is_stale').eq('symbol','USD_IRT').maybeSingle()]);const metadataIds=[...new Set((pairData||[]).map(x=>x.base_coingecko_id).filter(Boolean))],metadataChunks=[];for(let i=0;i<metadataIds.length;i+=100)metadataChunks.push(metadataIds.slice(i,i+100));const metadataRows=(await Promise.all(metadataChunks.map(ids=>fetchAllSupabaseRows(()=>supabaseClient.from('crypto_assets').select('coingecko_id,symbol,name,image_url,price_change_percentage_24h,last_updated').in('coingecko_id',ids))))).flat();const fx=fr.data;currentFxRate=null;currentFxIsValid=false;if(!fr.error&&fx){const rate=Number(fx.price_toman),updated=fx.source_updated_at?new Date(fx.source_updated_at).getTime():0,age=Date.now()-updated;if(Number.isFinite(rate)&&rate>0&&fx.is_stale===false&&updated>0&&age>=-120000&&age<=1200000){currentFxRate=rate;currentFxIsValid=true;$('fxRate').textContent=formatNum(rate,0)+' تومان';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · زمان منبع: '+new Date(fx.source_updated_at).toLocaleString('fa-IR')}else{$('fxRate').textContent='نرخ دلار قدیمی است';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · آخرین زمان منبع: '+(fx.source_updated_at?new Date(fx.source_updated_at).toLocaleString('fa-IR'):'نامشخص')+' · نرخ برای ارزش‌گذاری قابل اتکا نیست.'}}else{$('fxRate').textContent='نرخ دلار دریافت نشد';$('fxUpdated').textContent=fr.error?'خطا در دریافت نرخ دلار':'نرخ ثبت نشده است'}marketRows=attachMarketAssetMetadata(marketData,pairData,metadataRows);renderMarketPriceFreshness();renderCategoryButtons();renderMarkets();renderDashboardSummary();refreshMarketTickers(forceTickerRefresh).catch(e=>console.warn('Market ticker refresh:',e))}
+async function loadMarkets(forceTickerRefresh=false){const [marketData,pairData,fr]=await Promise.all([fetchAllSupabaseRows(()=>supabaseClient.from('market_prices').select('symbol,price,source,updated_at').order('symbol')),fetchAllSupabaseRows(()=>supabaseClient.from('demo_trading_pairs').select('pair_symbol,is_enabled,base_coingecko_id').eq('is_enabled',true)),supabaseClient.from('market_fx_rates').select('price_toman,source,source_updated_at,is_stale').eq('symbol','USD_IRT').maybeSingle()]);const metadataIds=[...new Set((pairData||[]).map(x=>x.base_coingecko_id).filter(Boolean))],metadataChunks=[];for(let i=0;i<metadataIds.length;i+=100)metadataChunks.push(metadataIds.slice(i,i+100));const metadataRows=(await Promise.all(metadataChunks.map(ids=>fetchAllSupabaseRows(()=>supabaseClient.from('crypto_assets').select('coingecko_id,symbol,name,image_url,price_change_percentage_24h,last_updated').in('coingecko_id',ids))))).flat();const fx=fr.data;currentFxRate=null;currentFxIsValid=false;if(!fr.error&&fx){const rate=Number(fx.price_toman),updated=fx.source_updated_at?new Date(fx.source_updated_at).getTime():0,age=Date.now()-updated;if(Number.isFinite(rate)&&rate>0&&fx.is_stale===false&&updated>0&&age>=-120000&&age<=1200000){currentFxRate=rate;currentFxIsValid=true;$('fxRate').textContent=formatNum(rate,0)+' تومان';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · زمان منبع: '+new Date(fx.source_updated_at).toLocaleString('fa-IR')}else{$('fxRate').textContent='نرخ دلار قدیمی است';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · آخرین زمان منبع: '+(fx.source_updated_at?new Date(fx.source_updated_at).toLocaleString('fa-IR'):'نامشخص')+' · نرخ برای ارزش‌گذاری قابل اتکا نیست.'}}else{$('fxRate').textContent='نرخ دلار دریافت نشد';$('fxUpdated').textContent=fr.error?'خطا در دریافت نرخ دلار':'نرخ ثبت نشده است'}marketRows=attachMarketAssetMetadata(marketData,pairData,metadataRows);renderMarketPriceFreshness();renderCategoryButtons();renderMarkets();renderDashboardSummary();await refreshMarketTickers(forceTickerRefresh)}
 let marketExtrasLoaded=false,marketExtrasPromise=null;
 async function loadMarketExtras(force=false){if(marketExtrasLoaded&&!force)return true;if(marketExtrasPromise)return marketExtrasPromise;marketExtrasPromise=(async()=>{const [featuredResult,autoResult]=await Promise.allSettled([loadFeaturedMarketAssets(),refreshAutoMarkets()]);if(featuredResult.status==='rejected')throw featuredResult.reason;if(autoResult.status==='rejected')throw autoResult.reason;if(autoResult.value===false)throw new Error('کشف خودکار دارایی‌های بازار کامل نشد.');await refreshMarketTickers();marketExtrasLoaded=true;renderCategoryButtons();renderMarkets();renderDashboardSummary();return true})();try{return await marketExtrasPromise}finally{marketExtrasPromise=null}}
 async function loadFeaturedMarketAssets(){
@@ -3036,8 +3036,10 @@ async function loadConditionalOrders(){
   supabaseClient.from('market_prices').select('symbol,price,updated_at').in('symbol',symbols),
   orderIds.length?supabaseClient.rpc('get_my_order_reservations',{p_order_ids:orderIds}):Promise.resolve({data:[],error:null})
  ]);
- const prices=priceResult.error?[]:(priceResult.data||[]);
- const reservations=reservationResult.error?[]:(reservationResult.data||[]);
+ if(priceResult.error)throw priceResult.error;
+ if(reservationResult.error)throw reservationResult.error;
+ const prices=priceResult.data||[];
+ const reservations=reservationResult.data||[];
  for(const o of data){
   const row=document.createElement('article');row.className='open-order-row';
   const details=document.createElement('div');details.className='open-order-details';
@@ -3113,8 +3115,10 @@ async function loadStopLimitOrders(){
   parentIds.length?supabaseClient.from('orders').select('id,filled_amount,remaining_amount,status').eq('user_id',userData.user.id).in('id',parentIds):Promise.resolve({data:[],error:null})
  ]);
  if(parentResult.error)throw parentResult.error;
- const prices=priceResult.error?[]:(priceResult.data||[]);
- const reservations=reservationResult.error?[]:(reservationResult.data||[]);
+ if(priceResult.error)throw priceResult.error;
+ if(reservationResult.error)throw reservationResult.error;
+ const prices=priceResult.data||[];
+ const reservations=reservationResult.data||[];
  const parentOrders=new Map((parentResult.data||[]).map(x=>[x.id,x]));
  for(const o of data){
   const row=document.createElement('article');row.className='open-order-row';
@@ -3177,8 +3181,10 @@ async function loadOpenOrders(){
   supabaseClient.rpc('get_my_order_reservations',{p_order_ids:ids}),
   supabaseClient.from('market_prices').select('symbol,price,updated_at').in('symbol',symbols)
  ]);
- const reservations=reservationResult.error?[]:(reservationResult.data||[]);
- const prices=priceResult.error?[]:(priceResult.data||[]);
+ if(reservationResult.error)throw reservationResult.error;
+ if(priceResult.error)throw priceResult.error;
+ const reservations=reservationResult.data||[];
+ const prices=priceResult.data||[];
  for(const o of data){
   const reservation=reservations.find(r=>r.order_id===o.id);
   const market=prices.find(p=>p.symbol===o.symbol);
