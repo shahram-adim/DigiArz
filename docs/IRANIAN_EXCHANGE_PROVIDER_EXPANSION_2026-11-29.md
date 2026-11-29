@@ -87,3 +87,14 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - [x] fixture تأیید می‌کند observation matching به‌تنهایی demo trading pair را فعال نمی‌کند؛ فعال‌سازی جفت‌ارز همچنان از مسیر مجاز admin و شروط قیمت/حجم/تازگی انجام می‌شود.
 - [!] این fixture یک مدل رفتاری از بدنهٔ trigger بازیابی‌شده است؛ migration اصلی ایجاد trigger در inventory محلی موجود نیست. بنابراین این تست، برابری کامل schema/trigger/ACL با Production را ادعا نمی‌کند.
 - [ ] هنوز باید adapter واقعی → observation upsert → اجرای matcher → trigger/listing در یک تست end-to-end واحد و بدون تماس Production بازسازی شود؛ همچنین مسیر price-feed CoinGecko و فعال‌سازی دستی demo pair جداگانه تست شود.
+
+
+## مانع انتشار کشف‌شده در schema زنده Production — ۲۹ نوامبر ۲۰۲۶
+- تعریف زندهٔ CHECK constraint روی `public.exchange_asset_observations.exchange` فقط این providerها را می‌پذیرد: `nobitex, wallex, bitpin, ramzinex, tabdeal, ompfinex, exir, bit24, balinex, abantether, okex, tetherland, kifpool`.
+- شناسه‌های `raastin` و `sarrafex` که در Edge Function شاخهٔ PR #70 اضافه شده‌اند، در این allowlist نیستند؛ بنابراین upsert آن‌ها به جدول فعلی Production با check violation رد می‌شود. تا اصلاح schema، افزودن provider در parser به معنی ingestion موفق نیست.
+- CHECK جداگانهٔ `exchange_asset_sync_requests.exchange` فقط هفت منبع processor قدیمی را می‌پذیرد؛ مسیر مستقیم Edge Function فعلاً از این جدول استفاده نمی‌کند، پس این constraint را نباید بی‌دلیل به فهرست ۱۵تایی تغییر داد.
+- migration ثبت‌شدهٔ `20261115101709_create_exchange_asset_observations` در Supabase history وجود دارد، اما فایل ایجاد جدول در repository قابل بازیابی نیست. فایل setup فعلی CI نیز CHECK constraint واقعی را حذف کرده؛ به همین دلیل integration CI سبز می‌شود، با اینکه Production دو provider جدید را نمی‌پذیرد.
+- بررسی read-only توابع نشان داد `process_iran_exchange_asset_sync()` و `request_iran_exchange_asset_sync()` مالک `postgres`، `SECURITY DEFINER` و `search_path='' ` هستند و EXECUTE آن‌ها به `postgres/service_role` محدود است. wrapper مدیریتی `admin_request_exchange_asset_sync()` برای authenticated/service_role قابل اجراست اما در بدنه super-admin را بررسی می‌کند.
+- trigger زندهٔ `trg_auto_list_verified_exchange_asset` پس از تغییر match_status/coingecko_id/is_active اجرا می‌شود؛ تابع private آن فقط postgres را در ACL دارد و ورود به curated listing به تطبیق یکتا، active بودن دارایی canonical، قیمت مثبت و تازه و نبود برخورد نماد وابسته است.
+- نتیجه: CI فعلی فقط adapter و matching را در schema ساده‌شده می‌آزماید؛ انتشار providerهای جدید هنوز آماده نیست. قبل از انتشار باید DDL معتبر جدول از migration مفقود یا snapshot schema بازیابی شود، سپس migration محدود و rollback-safe برای allowlist و تست schema-contract تهیه شود.
+- در این مرحله هیچ migration یا تغییر Production ساخته/اعمال نشد؛ cronهای موجود نیز دست‌نخورده باقی ماندند.
