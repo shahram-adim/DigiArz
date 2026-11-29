@@ -80,3 +80,25 @@ test('PostgreSQL fixture reproduces the deployed plain-insert 23505 and verifies
   assert.match(sql, /ON CONFLICT \(exchange, asset_symbol, quote_currency\)/);
   assert.match(sql, /ROLLBACK;/);
 });
+
+
+test('history snapshots use the atomic service-role RPC instead of a read-then-insert pre-check', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  const candidate = fs.readFileSync(path.join(__dirname, '../supabase/drafts/2026-11-30_atomic_toman_history_writer.sql'), 'utf8');
+  assert.match(source, /\/rest\/v1\/rpc\/record_toman_market_price_history/);
+  assert.match(source, /p_rows:\s*historyRows/);
+  assert.match(source, /p_recorded_at:\s*fetchedAt/);
+  assert.doesNotMatch(source, /market_toman_price_history\?select=exchange,asset_symbol,recorded_at/);
+  assert.match(source, /Number\.isSafeInteger\(historyInserted\)/);
+  assert.match(candidate, /pg_advisory_xact_lock/);
+  assert.match(candidate, /ORDER BY 1, 2/);
+  assert.match(candidate, /recorded_at >= v_recorded_at - INTERVAL '6 hours'/);
+  assert.match(candidate, /REVOKE ALL ON FUNCTION public\.record_toman_market_price_history\(jsonb, timestamptz\) FROM PUBLIC, anon, authenticated;/);
+  assert.match(candidate, /GRANT EXECUTE ON FUNCTION public\.record_toman_market_price_history\(jsonb, timestamptz\) TO service_role;/);
+});
+
+test('workflow runs the two-session Toman history race against disposable PostgreSQL', () => {
+  const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/exact-decimal-tests.yml'), 'utf8');
+  assert.match(workflow, /Run atomic Toman history writer concurrency regression/);
+  assert.match(workflow, /toman_market_history_atomicity\.sh/);
+});
