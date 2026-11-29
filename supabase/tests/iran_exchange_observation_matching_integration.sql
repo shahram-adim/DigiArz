@@ -1,8 +1,8 @@
 -- Synthetic observations exercise the captured Main processor in disposable PostgreSQL.
 -- No provider API, Edge Function, Supabase project, or Production data is accessed.
 
-INSERT INTO public.crypto_assets (coingecko_id, symbol, name, is_active) VALUES
-  ('cardano', 'ADA', 'Cardano', true),
+INSERT INTO public.crypto_assets (coingecko_id, symbol, name, is_active, current_price_usd, last_updated) VALUES
+  ('cardano', 'ADA', 'Cardano', true, 1.0, now()),
   ('bitcoin', 'BTC', 'Bitcoin', true),
   ('solana', 'SOL', 'Solana', true),
   ('solana-classic', 'SOL', 'Solana Classic', true),
@@ -53,6 +53,14 @@ BEGIN
       v_status, v_coingecko, v_quote;
   END IF;
 
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id = 'cardano') THEN
+    RAISE EXCEPTION 'A uniquely matched, active, fresh Cardano observation should enter the curated listing queue';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE pair_symbol = 'ADAUSDT' AND is_enabled IS TRUE) THEN
+    RAISE EXCEPTION 'Observation matching must not automatically enable a demo trading pair';
+  END IF;
+
   SELECT match_status, coingecko_id INTO v_status, v_coingecko
   FROM public.exchange_asset_observations
   WHERE exchange = 'raastin' AND market_symbol = 'BTCUSDT';
@@ -60,6 +68,9 @@ BEGIN
   IF v_status <> 'pending' OR v_coingecko IS NOT NULL THEN
     RAISE EXCEPTION 'Raastin without a verified asset name must remain pending; got status %, id %',
       v_status, v_coingecko;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id = 'bitcoin') THEN
+    RAISE EXCEPTION 'Ticker-only Raastin observation must not enter curated listings';
   END IF;
 
   SELECT match_status, coingecko_id, quote_symbol
@@ -70,6 +81,9 @@ BEGIN
   IF v_status <> 'ambiguous' OR v_coingecko IS NOT NULL OR v_quote <> 'IRT' THEN
     RAISE EXCEPTION 'Duplicate SOL identity must remain ambiguous and preserve IRT; got status %, id %, quote %',
       v_status, v_coingecko, v_quote;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id IN ('solana', 'solana-classic')) THEN
+    RAISE EXCEPTION 'Ambiguous SOL observations must not enter curated listings';
   END IF;
 
   SELECT match_status INTO v_status
