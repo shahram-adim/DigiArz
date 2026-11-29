@@ -5,7 +5,7 @@ INSERT INTO public.crypto_assets (coingecko_id, symbol, name, is_active, current
   ('cardano', 'ADA', 'Cardano', true, 1.0, now()),
   ('bitcoin', 'BTC', 'Bitcoin', true, 60000, now()),
   ('solana', 'SOL', 'Solana', true, 150, now()),
-  ('solana-classic', 'SOL', 'Solana Classic', true, 0.01, now()),
+  ('solana-duplicate', 'SOL', 'Solana', true, 0.01, now()),
   ('inactive-asset', 'XYZ', 'Inactive Asset', false, 1, now());
 
 INSERT INTO public.exchange_asset_observations
@@ -87,7 +87,7 @@ BEGIN
     RAISE EXCEPTION 'Duplicate SOL identity must remain ambiguous and preserve IRT; got status %, id %, quote %',
       v_status, v_coingecko, v_quote;
   END IF;
-  IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id IN ('solana', 'solana-classic')) THEN
+  IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id IN ('solana', 'solana-duplicate')) THEN
     RAISE EXCEPTION 'Ambiguous SOL observations must not enter curated listings';
   END IF;
 
