@@ -2005,3 +2005,15 @@
 - [!] موفقیت Cron صرفاً اجرای بدون خطای تابع را نشان می‌دهد و صحت semantic وضعیت بازارها یا کامل بودن snapshot را اثبات نمی‌کند.
 - [x] هیچ Job اجرا/تکرار، متوقف، ویرایش یا زمان‌بندی آن تغییر داده نشد؛ فقط متادیتا و سوابق خوانده شدند.
 - [ ] Exact decimal CI روی HEAD قبلی در حال اجرا بود: ۲۱/۳۱ مرحله، race test دو نشست در حال اجرا؛ پس از ثبت این سند، CI جدید روی commit مستندات نیز باید بررسی شود.
+
+
+### ممیزی سازگاری schema واقعی Production با providerهای جدید — ۲۹ نوامبر ۲۰۲۶
+- [x] تعریف زندهٔ CHECK constraint جدول `public.exchange_asset_observations` فقط ۱۳ شناسهٔ قبلی را می‌پذیرد و `raastin` و `sarrafex` در allowlist نیستند؛ در نتیجه upsert مستقیم Edge Function برای این دو provider در Production با check violation رد خواهد شد.
+- [x] Edge Function شاخهٔ PR #70 شامل ۱۵ provider است؛ دو provider جدید در parser و helper upsert حضور دارند، اما محدودیت جدول Production هنوز به‌روزرسانی نشده است.
+- [x] inventory زندهٔ migrationها ثبت `20261115101709_create_exchange_asset_observations` را نشان می‌دهد، اما فایل migration ایجاد جدول در repository قابل بازیابی نبود؛ بنابراین نباید schema آن را از fixture ساده‌شده یا از روی حدس بازسازی کرد.
+- [!] فایل `iran_exchange_observation_matching_setup.sql` در PR، CHECK constraint واقعی exchange را مدل نمی‌کند. تست integration فعلی به همین دلیل insertهای Raastin/Sarrafex را می‌پذیرد و با وجود سبز بودن CI، این ناسازگاری Production را کشف نمی‌کند.
+- [x] سایر وضعیت‌های read-only بررسی‌شده: جدول observations دارای unique(exchange,market_symbol)، FK اختیاری coingecko_id و checkهای match_status است؛ جدول request قدیمی فقط هفت provider SQL قدیمی را مجاز می‌کند. تابع process و request مالک postgres، SECURITY DEFINER با search_path خالی و EXECUTE فقط برای postgres/service_role هستند؛ تابع admin wrapper برای authenticated/service_role قابل اجراست و super-admin را داخل بدنه بررسی می‌کند.
+- [x] trigger زندهٔ `trg_auto_list_verified_exchange_asset` پس از INSERT یا UPDATE ستون‌های match_status/coingecko_id/is_active اجرا می‌شود؛ تابع private آن SECURITY DEFINER است و فقط postgres در ACL آن EXECUTE دارد. شرط ورود به curated listing علاوه بر match یکتا، active بودن crypto asset و قیمت مثبت/تازه و نبود برخورد نماد را بررسی می‌کند.
+- [!] CI سبز فعلی، رفتار parser و matching را در schema مدل‌شده ثابت می‌کند، نه قابلیت upsert providerهای جدید روی Production. این CI نباید به‌عنوان اثبات آماده‌بودن انتشار Raastin/Sarrafex تفسیر شود.
+- [ ] اقدام لازم پیش از هر انتشار: بازیابی/تطبیق DDL معتبر جدول از migration مفقود یا snapshot schema، سپس طراحی migration محدود و rollback-safe برای allowlist providerها و افزودن regression test schema-contract که در CI با همان CHECK واقعی اجرا شود. هیچ migration اصلاحی در این مرحله ساخته یا اعمال نشد.
+- [x] هیچ SQL تغییردهنده، migration، db push، تغییر ACL/trigger/cron/worker، deploy یا merge انجام نشد.
