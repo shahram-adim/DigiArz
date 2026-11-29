@@ -20,6 +20,7 @@ Nobitex، Wallex (والکس)، Bitpin، Ramzinex، Tabdeal (تبدیل)، OMPFi
 - `raastin_adapter.ts` این mapping را صریحاً پیاده می‌کند و تنها وقتی `enable === true` باشد بازار را active علامت می‌زند؛ unknown status و false هرگز active نمی‌شوند.
 - `index.ts` رکوردهای دارای سه فیلد `name/asset/base_asset` را پیدا می‌کند و از adapter استفاده می‌کند.
 - Quote اصلی حفظ می‌شود: USDT همان USDT و IRT همان IRT است؛ واحد ریال نباید با تومان اشتباه شود.
+- فهرست عمومی راستین نام انسانی/فارسی دارایی ارائه نمی‌کند؛ `asset_name` فعلاً عمداً null می‌ماند تا matcher بر اساس ticker تنها هویت را تأیید نکند. بنابراین observation راستین ممکن است تا تأمین نام/alias معتبر در وضعیت pending بماند. endpoint جزئیات بازار و order book در مستندات وجود دارند، اما ingest قیمت و عمق بازار مرحله‌ای جداست و در این PR فعال نشده است.
 - تست‌های Deno برای BTC/USDT، USDT/IRT، وضعیت enable و داده ناقص/نماد نامعتبر نوشته شده‌اند.
 
 ## صرافکس — پیاده‌سازی فعلی در PR #70
