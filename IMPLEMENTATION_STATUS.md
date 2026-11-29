@@ -2548,3 +2548,13 @@ UI بازطراحی سه‌تم — انتقال امن به Main جاری — �
 - [!] مسیر فعلی فعال‌سازی دارایی جدید در migration 20261113180000_add_admin_pair_activation_engine.sql به عضویت در admin_market_listings، حجم ۲۴ساعته حداقل ۱ میلیون دلار، رتبهٔ بازار حداکثر ۲۰۰۰، قیمت تازهٔ CoinGecko و یکتایی نماد وابسته است. این شروط می‌توانند مانع معاملهٔ بعضی دارایی‌های موجود/آینده در کاتالوگ DigiArz شوند؛ با تصمیم جدید مالک باید بازطراحی شوند، نه اینکه بی‌قیدوشرط حذف شوند. اعتبار قیمت، نماد یکتا، منبع/تازگی قیمت، امنیت و سلامت دفترکل باید همچنان fail-closed بمانند.
 - [ ] گام بعدی در شاخهٔ تست: ترسیم کامل همهٔ مسیرهای Spot/Market/Limit/Stop-Limit/TP-SL و workerها، تعیین یک قاعدهٔ واحد «هر دارایی فعال و قابل معامله در کاتالوگ DigiArz ↔ جفت قابل معامله» و نوشتن تست‌های رگرسیون برای دارایی‌های فعلی و اضافه‌شده در آینده؛ بدون نوشتن Production.
 - [!] این مرحله صرفاً تصمیم مالک و source audit است. هیچ جفتی در Production تغییر نکرد؛ هیچ migration، db push، worker/Cron/Edge Function، merge، deploy یا هزینه‌ای انجام نشد. PR #66 همچنان Draft و ادغام‌نشده باقی می‌ماند.
+
+
+### 2026-11-29 — mobile navigation re-tap and page-scoped pull-to-refresh
+- [x] Re-tapping the active mobile bottom-navigation item now scrolls the app to the top without switching tabs.
+- [x] Added a top-of-page downward touch gesture with a 72px threshold, horizontal-swipe protection, nested-scroll checks, and exclusions for form controls/tables.
+- [x] Pull-to-refresh dispatches read/refresh operations for the active dashboard, markets, Toman market, trade/chart, assets, orders, history, settings, or admin page; concurrent refreshes are guarded.
+- [x] Added accessible loading/success/error feedback styled separately for dark-gold, white-glass, and indigo-glass themes.
+- [x] Added source regression tests for repeated navigation taps and page-scoped pull-to-refresh.
+- [ ] Exact-head CI and Android candidate APK verification pending; real-device gesture acceptance remains required.
+- No merge, rebase, Production/Supabase database, migration, Cron/Worker, deployment, or release changes.
