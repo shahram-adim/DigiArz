@@ -1838,3 +1838,16 @@
 - [!] پس از commit آخر، GitHub هنوز workflow run یا status جدیدی برای HEAD برنگردانده است؛ تست جدید را CI-passed اعلام نمی‌کنیم. run قبلی Exact decimal tests مربوط به commit قبلی بود و تست parser جدید را پوشش نمی‌دهد.
 - [x] PR #70 همچنان Draft، باز، ادغام‌نشده و در آخرین بررسی mergeable=true بود؛ شاخه ۱۱ commit جلوتر و صفر commit عقب‌تر از Main است.
 - [ ] مرحله بعد: دریافت run جدید و بررسی log تست Deno؛ سپس طراحی processor Raastin فقط به‌صورت test-first و در محیط PostgreSQL دورریختنی، پس از reconcile کردن schema/trigger/ACL واقعی. Sarmayex همچنان منتظر API رسمی read-only است.
+
+
+### وضعیت نهایی ادامه — ۲۹ نوامبر ۲۰۲۶
+- [x] بازبینی دوبارهٔ PR #70 و فایل‌های واقعی branch انجام شد؛ adapter اختصاصی TypeScript و تست‌های Deno از قبل در branch وجود داشتند. به‌جای نگه‌داشتن دو پیاده‌سازی موازی، parser JS و تست Node تکراری حذف شدند و import بلااستفاده پاک شد.
+- [x] adapter واحد `raastin_adapter.ts` حفظ شد؛ تست‌ها mapping دقیق `name/asset/base_asset`، حفظ IRT در برابر تومان، شرط `enable === true` و رد داده ناقص را پوشش می‌دهند.
+- [x] اجرای محلی تست‌های Deno با Node 22 type stripping و shim برای Deno.test انجام شد: ۴ تست از ۴ تست PASS. این اجرای محلی، جایگزین CI رسمی Deno نیست.
+- [x] workflow شاخه PR #70 شامل نصب Deno و اجرای `deno test supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts` است.
+- [x] مستندات رسمی صرافکس بررسی شد: endpoint عمومی `GET Exchanger/query/market` بدون token مستند است؛ ریشه کامل API هنوز مشخص نشده، بنابراین صرافکس candidate است و هنوز به رجیستری اضافه نشده است.
+- [x] وضعیت سرمایکس روشن نگه داشته شد: وجود feedهای ثالث دلیل کافی برای اتصال رسمی نیست؛ endpoint عمومی رسمی/مجاز هنوز pending است.
+- [!] برای HEAD فعلی هنوز run جدید CI از GitHub تأیید نشده؛ تا آن زمان CI را سبز اعلام نمی‌کنیم.
+- [ ] گام بعد: تأیید run رسمی CI، سپس تست integration در PostgreSQL دورریختنی برای مسیر observation → matching → canonical → pair/price. هیچ SQL/Production write بدون بررسی و مجوز انجام نمی‌شود.
+- [ ] بررسی ریشه API صرافکس و endpoint رسمی سرمایکس؛ سپس اضافه‌کردن adapterهای آن‌ها در صورت تأیید.
+- [ ] تکمیل ممیزی مسیر ingestion برای Bitpin، Ramzinex، Balinex، OK-EX و Tetherland؛ وجودشان در رجیستری discovery به‌تنهایی اثبات نمی‌کند که کل زنجیره پردازش/معامله کامل است.
