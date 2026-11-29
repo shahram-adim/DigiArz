@@ -1923,3 +1923,14 @@
 - [ ] نصب، بازکردن و لمس عملی APK روی گوشی Android مالک همچنان انجام نشده و نیازمند آزمون دستگاه واقعی است.
 - [ ] پس از این ثبت مستندات، CI باید دوباره روی HEAD جدید اجرا شود تا وضعیت نهایی همین commit نیز تأیید شود.
 - [!] PR #69 باز، Draft، ادغام‌نشده و mergeable است؛ شاخه ۴۶ کامیت جلو و صفر عقب Main است. هیچ Merge، انتشار عمومی، تغییر Supabase/Production/DB، migration، wallet/order/trade، worker/cron یا هزینهٔ جدید انجام نشد.
+
+
+## اصلاح شکست CI در PR #69 — 2026-11-29 18:15 +03:30
+- [x] بررسی زندهٔ PR #69 روی HEAD `bf2950506695e9d535cd1b02e09ea96e88a111b8`؛ PR باز، Draft و ادغام‌نشده بود.
+- [x] اجرای UI visual review شماره `46274334159` و Exact Decimal شماره `46274334170` بررسی شد؛ هر دو در تست منبعی Node متوقف شدند و مراحل بعدی به‌دلیل fail-fast اجرا نشدند. Android candidate شماره `46274334173` موفق بود.
+- [x] علت مشترک هر دو شکست: تست `tests/independent-ui.test.js` هنوز متن خطای قدیمی `First market asset row is obscured by sticky header` را انتظار داشت، درحالی‌که harness جاری پیام دقیق‌تر `Market heading/first row capture is obscured by sticky header` را تولید می‌کند. این ناسازگاری assertion بود، نه شکست واقعی اندازه‌گیری بصری یا تست مالی.
+- [x] فقط assertion قدیمی با متن فعلی harness هماهنگ شد؛ commit اصلاحی: `8b594fcbb4d47acee16a1db951dcb42993885573`.
+- [ ] اجرای مجدد Exact Decimal و UI visual review روی HEAD اصلاحی و تأیید سبز شدن هر دو؛ در زمان ثبت این یادداشت هنوز run جدیدی برای این HEAD قابل مشاهده نبود.
+- [ ] Android candidate تازه از HEAD اصلاحی و سپس نصب/لمس‌آزمایی APK روی دستگاه واقعی.
+- [!] تا این مرحله هیچ تغییر Production/Supabase/DB، migration، db push، worker/cron، Edge Function، RLS/grant، merge یا انتشار انجام نشده است.
+- گام بعد: بررسی نتیجهٔ CI روی HEAD جدید؛ در صورت شکست واقعی، فقط علت مشخص‌شده اصلاح و دوباره آزمون شود. PR #69 تا تکمیل آزمون‌ها و تأیید دستی مالک Draft باقی می‌ماند.
