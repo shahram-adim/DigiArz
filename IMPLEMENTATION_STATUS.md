@@ -1837,3 +1837,14 @@
 - [ ] اجرای مجدد Exact decimal، UI visual review و Android candidate روی HEAD جدید و بازبینی artifactها.
 - [ ] آزمون نصب و لمس واقعی APK روی دستگاه Android همچنان نیازمند تأیید مالک است.
 - [!] فقط CSS، harness تست و این گزارش در شاخه Draft تغییر کردند؛ هیچ Production/Supabase/DB، migration، wallet/order/trade، worker/cron، Edge Function، merge یا انتشار انجام نشد.
+
+
+## نتیجهٔ بازبینی artifactهای commit 94083b73 — 2026-11-29
+- [x] Exact decimal tests: workflow 46252895895، همهٔ 26 گام موفق.
+- [x] UI visual review: workflow 46252895960، همهٔ 11 گام موفق؛ اسکرین‌شات‌ها تب «بازار» را در نوار موبایل فعال نشان می‌دهند.
+- [x] آزمون خودکار انتهای فهرست بازار پس از اسکرول، عبور آخرین ردیف از بالای نوار پایین را کنترل می‌کند و workflow موفق است.
+- [x] Android candidate APK: workflow 46252895927، همهٔ 16 گام موفق؛ APK استخراج و SHA-256 آن با BUILD-INFO تطبیق داده شد.
+- [x] APK آزمایشی: 4,153,721 بایت؛ SHA-256: a5b3501f4f86a80438d7fe3f67c025e4fe0280be89d47ae92a47e3e9f1260128
+- [!] تصاویر بصری از fallback محلی لوگوها استفاده می‌کنند و API/لوگوهای زنده مسدود بوده‌اند؛ صحت دریافت لوگوهای واقعی و دادهٔ زنده هنوز با این تست اثبات نشده است.
+- [ ] نصب و آزمون عملی APK روی دستگاه Android توسط مالک.
+- [!] PR #69 باز و Draft و ادغام‌نشده باقی می‌ماند؛ هیچ Production/Supabase/DB/worker/cron یا انتشار عمومی انجام نشد.
