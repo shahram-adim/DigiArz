@@ -7,8 +7,11 @@ DECLARE
   v_constraint text;
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 0 THEN
-    RAISE EXCEPTION 'A provider rejected by the Production allowlist was unexpectedly persisted: % rows', v_count;
+  IF v_count <> 1 OR NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange = 'wallex' AND market_symbol = 'SCHEMA-CONTRACT-USDT'
+  ) THEN
+    RAISE EXCEPTION 'Expected only the accepted legacy schema-contract row; observed % rows', v_count;
   END IF;
 
   SELECT pg_get_constraintdef(oid) INTO v_constraint
