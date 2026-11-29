@@ -18,7 +18,7 @@ const KIFPOOL_BODY = {
 const EXCHANGES = [
   { id: "nobitex", url: "https://apiv2.nobitex.ir/v2/options", kind: "nobitex" },
   { id: "wallex", url: "https://api.wallex.ir/v1/markets", kind: "markets" },
-  { id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/tickers/", kind: "markets" },
+  { id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/markets/", kind: "markets" },
   { id: "ramzinex", url: "https://api.ramzinex.ir/exchange/api/v1.0/exchange/pairs", kind: "markets" },
   { id: "tabdeal", url: "https://api-web.tabdeal.org/r/plots/currencies/dynamic-info/", kind: "markets" },
   { id: "ompfinex", url: "https://api.ompfinex.com/v2/market", kind: "markets" },
@@ -111,7 +111,7 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
       ? /^[A-Z][A-Z0-9_-]{0,39}$/.test(market)
       : /^[A-Z0-9_-]{2,40}$/.test(market);
     if (!validMarket) continue;
-    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","status","state"]);
+    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","tradable","status","state"]);
     const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
     const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["name","title","fullName","full_name"]);
     const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : !inactive;
