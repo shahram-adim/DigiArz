@@ -354,20 +354,23 @@ async function resetPageScroll(page) {
               return {ok:rowRect.bottom<=navRect.top-4,rowBottom:rowRect.bottom,navTop:navRect.top};
             });
             if(!endVisibility.ok)throw new Error('Last market asset row is obscured by bottom navigation: '+JSON.stringify(endVisibility));
-            const firstMarketRow=marketRows.locator(':scope > .coin').first();
-            await firstMarketRow.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+            const boardHeading=page.locator('#tab-markets .market-board-head strong');
+            await boardHeading.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
             await page.evaluate(()=>{
               const header=document.querySelector('.top');
-              const offset=(header?.getBoundingClientRect().height||80)+8;
+              const offset=(header?.getBoundingClientRect().height||80)+12;
               window.scrollBy(0,-offset);
             });
-            const startVisibility=await page.evaluate(()=>{
+            const captureVisibility=await page.evaluate(()=>{
+              const heading=document.querySelector('#tab-markets .market-board-head strong');
               const first=document.querySelector('#marketList > .coin:first-child');
               const header=document.querySelector('.top');
-              if(!first||!header)return {ok:false,reason:'market first row or sticky header is missing'};
-              return {ok:first.getBoundingClientRect().top>=header.getBoundingClientRect().bottom+4};
+              if(!heading||!first||!header)return {ok:false,reason:'market board heading, first row, or sticky header is missing'};
+              const headerBottom=header.getBoundingClientRect().bottom;
+              const headingRect=heading.getBoundingClientRect(),firstRect=first.getBoundingClientRect();
+              return {ok:headingRect.top>=headerBottom+4 && firstRect.top>=headingRect.bottom,headingTop:headingRect.top,headerBottom,firstRowTop:firstRect.top};
             });
-            if(!startVisibility.ok)throw new Error('First market asset row is obscured by sticky header');
+            if(!captureVisibility.ok)throw new Error('Market heading/first row capture is obscured by sticky header: '+JSON.stringify(captureVisibility));
             await page.waitForTimeout(100);
             await page.screenshot({path:path.join(output,['mobile',theme,'markets-assetrows'].join('-')+'.png'),fullPage:false,animations:'disabled'});
           }
