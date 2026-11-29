@@ -1786,3 +1786,48 @@
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
 - [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
+
+
+## نوبت QA شبانه — ثبت اتمیک تاریخچه قیمت تومانی — ۳۰ نوامبر ۲۰۲۶
+
+### مبنای تازه و وضعیت واقعی
+- [x] جدیدترین commitهای main مستقیماً از GitHub خوانده شدند؛ HEAD پیش از این اقدام fc6c335a49f82ce9212df203b9de2a93b60f0e43 بود. چهار commit اخیر پیش از این اقدام، تست رقابت Stop-Limit بین trigger و cancellation را تکمیل و مستند کرده بودند؛ این کار تکرار نشد.
+- [x] فایل جاری IMPLEMENTATION_STATUS.md، کد Edge Function، helperهای persistence، تست‌های Toman و workflow از شاخه main خوانده شدند.
+- [x] Supabase gfoaubfilhttnwjykaox در وضعیت ACTIVE_HEALTHY و PostgreSQL 17.11.0.018 است؛ ۵۵ migration تا 20261121050216 ثبت شده و Development Branch موجود نیست.
+- [x] aggregate فقط‌خواندنی بازار: market_toman_prices و market_toman_price_history هرکدام ۳۷۳ ردیف دارند؛ آخرین timestamp هر دو 2026-11-17 22:04:26.622 UTC است و در پنج دقیقه اخیر هیچ ردیف تازه‌ای وجود ندارد.
+- [x] جدول تاریخچه فقط PK روی id و ایندکس lookup روی (exchange, asset_symbol, recorded_at DESC) دارد؛ Unique Constraint منطقی برای کلید exchange/asset/window وجود ندارد. تابع RPC هم‌نامی در schema عمومی پیدا نشد.
+- [x] Edge Function مستقر refresh-toman-market-prices هنوز نسخه ۳ با SHA-256 bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391 است؛ source مستقر هنوز read-then-insert تاریخچه و plain POST برای قیمت جاری دارد. نسخه main پیش از این اقدام برای قیمت جاری upsert و عدم حذف خودکار را پیاده کرده بود، اما Production هنوز به‌روز نشده است.
+- [x] در پنجره لاگ بررسی‌شده، منابع قابل مشاهده فقط pgbouncer_logs (۳ ردیف) و postgres_logs (۴۰۹ ردیف) بودند؛ Edge Function logs در خروجی این اتصال ظاهر نشدند و از این رو علت runtime خطاها از لاگ قابل تعیین نیست.
+- [x] Advisor آخرین مشاهده‌شده: Security شامل ۱۵ مورد RLS بدون Policy، ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated و یک هشدار حفاظت رمز افشاشده؛ Performance شامل ۹ FK بدون ایندکس پوششی، ۱۱ RLS initplan، دو جدول backup بدون PK و ۱۲ ایندکس unused؛ Health بدون یافته.
+
+### شکاف اولویت‌دار
+- [x] کد main قبلی ابتدا شش ساعت تاریخچه را GET می‌کرد، سپس در حافظه exchange:asset_symbol را فیلتر و در درخواست جداگانه INSERT می‌کرد. دو refresh هم‌زمان می‌توانستند هر دو pre-check را قبل از INSERT دیگری انجام دهند و برای یک ارز در یک پنجره شش‌ساعته دو snapshot بسازند.
+- [x] داده موجود تا این لحظه duplicate دقیق نشان نمی‌داد؛ بنابراین این یک race قابل بازتولید از الگوی کد و نبود قید یکتا بود، نه ادعای وقوع قطعی در Production.
+
+### اصلاح کد و Candidate
+- [x] Candidate جدید supabase/drafts/2026-11-30_atomic_toman_history_writer.sql اضافه شد. تابع public.record_toman_market_price_history(jsonb, timestamptz) برای هر exchange/asset قفل advisory تراکنشی می‌گیرد، قفل‌ها را با ترتیب ثابت می‌گیرد، payload تکراری را dedupe می‌کند و حداکثر یک snapshot در پنجره لغزان شش‌ساعته ثبت می‌کند.
+- [x] تابع Candidate با SECURITY DEFINER، مالک postgres و search_path خالی طراحی شده و EXECUTE فقط به service_role داده می‌شود؛ PUBLIC، anon و authenticated صریحاً revoke می‌شوند.
+- [x] supabase/functions/refresh-toman-market-prices/index.ts از read-then-insert به فراخوانی RPC اتمیک تغییر کرد؛ پاسخ عددی RPC اعتبارسنجی می‌شود و خطای تاریخچه همچنان به‌صورت warning گزارش می‌شود، بدون آنکه موفقیت upsert قیمت جاری به‌اشتباه شکست بخورد.
+- [x] tests/toman-market-persistence.test.js تست‌های ساختاری برای استفاده از RPC، حذف pre-check و ACL Candidate دریافت کرد.
+- [x] supabase/tests/toman_market_history_atomicity.sh اضافه شد: دو نشست واقعی PostgreSQL 17 را هم‌زمان اجرا می‌کند، انتظار نشست دوم روی advisory lock را اثبات می‌کند، سپس نتیجه ۱ درج و ۰ درج را کنترل می‌کند؛ مرز شش‌ساعته، dedupe ورودی و ACL نیز بررسی می‌شوند.
+- [x] workflow .github/workflows/exact-decimal-tests.yml اجرای harness جدید را در دیتابیس جداگانه و دورریختنی PostgreSQL اضافه کرد.
+
+### Commitهای این نوبت
+- 32b3a5afe0f64a6bf648c6502112dde460c2edb2 — افزودن Candidate RPC اتمیک.
+- a1a97c3904f3f2c2eba17532aed4a4020dcdf6c1 — افزودن harness رقابت دو نشست.
+- 9b26cb02df2346c0a0b0ff4c4804520bc937b0b5 — اتصال Edge Function به RPC.
+- 0603529423269bcf21ce579c0df696cbcd82090b — تست‌های Regression برای handler و Candidate.
+- e8d059a311bc570d63cda83c8d315675b6221d25 — افزودن مرحله CI در PostgreSQL 17.
+
+### تست و ایمنی
+- [x] تست قبلی Stop-Limit trigger/cancel روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 در Run 46256620883 موفق بود: ۸۸/۸۸ تست Node/browser و race دو‌نشستی PASS؛ این نتیجه مربوط به commit قبلی است، نه تغییرات امروز.
+- [!] CI مربوط به Candidate جدید در زمان ثبت این گزارش هنوز از اتصال موجود قابل تأیید نبود؛ تا دریافت نتیجه GitHub Actions، موفقیت تست جدید ادعا نمی‌شود.
+- [x] هیچ Migration در Supabase Production اجرا نشد؛ هیچ Edge Function deploy یا refresh دستی انجام نشد؛ هیچ داده، سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی کاربر خوانده یا تغییر داده نشد.
+- [x] Candidate در supabase/drafts باقی ماند و workflow فقط از دیتابیس دورریختنی PostgreSQL 17 استفاده می‌کند. هیچ پروژه/branch جدید و هزینه‌ای ساخته نشد.
+
+### ریسک و گام بعد
+1. نتیجه CI جدید را روی آخرین commit بررسی کن؛ اگر SQL race یا ACL شکست خورد، لاگ همان مرحله را اصلاح کن و تست را دوباره اجرا کن.
+2. پیش از هر انتشار، Candidate RPC را در محیط ایزوله با schema/ACL parity اجرا کن. Development Branch فعلاً وجود ندارد؛ پروژه/branch پولی بدون موافقت مالک ساخته نشود.
+3. ترتیب rollout در صورت تأیید مالک: ابتدا migration افزایشی RPC و تأیید ACL، سپس deploy نسخه Edge Function؛ deploy قبل از وجود RPC باعث history_warning می‌شود، هرچند upsert قیمت جاری جداگانه ادامه می‌یابد.
+4. پس از رفع مانع مجاز استقرار، تازگی بازار تومانی و تاریخچه را فقط با aggregateهای غیرشخصی پایش کن.
+
