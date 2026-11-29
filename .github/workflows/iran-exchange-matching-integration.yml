@@ -40,6 +40,8 @@ jobs:
           deno-version: v2.x
       - name: Test fail-closed super-admin RPC authorization
         run: deno test supabase/functions/sync-iran-exchange-assets/authorization_test.ts
+      - name: Test bounded provider-fetch concurrency
+        run: deno test supabase/functions/sync-iran-exchange-assets/bounded_concurrency_test.ts
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
