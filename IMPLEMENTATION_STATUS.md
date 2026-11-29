@@ -2558,3 +2558,12 @@ UI بازطراحی سه‌تم — انتقال امن به Main جاری — �
 - [x] Added source regression tests for repeated navigation taps and page-scoped pull-to-refresh.
 - [ ] Exact-head CI and Android candidate APK verification pending; real-device gesture acceptance remains required.
 - No merge, rebase, Production/Supabase database, migration, Cron/Worker, deployment, or release changes.
+
+
+## Pull-to-refresh failure-state correction — 2026-11-29
+- Follow-up source review found that `refreshTomanMarket()` handled errors internally and returned no result, which could make the pull-to-refresh indicator report success after a failed Toman-market refresh.
+- The Toman refresher now returns an explicit boolean result; a failed refresh or failed table reload returns `false`, and the page-specific pull-to-refresh handler converts that result into a failed refresh state. Successful completion returns `true` only after the market table reload succeeds.
+- Added source-level regression assertions covering failure propagation and success-only-after-reload behavior.
+- Code commit: `a08eb847b7e358eed6bf129f14aa32da352ffe93`; test commit: `531f2b708c93df08bf2954bd57bd8821ed44d09d`.
+- CI and visual/Android candidate validation for these exact commits remain pending verification. No physical-device test has been performed.
+- PR #66 remains Draft and unmerged. No merge, deployment, release, Production/Supabase write, migration, db push, Cron/worker change, or paid infrastructure change was performed.
