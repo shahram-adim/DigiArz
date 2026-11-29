@@ -237,7 +237,7 @@ async function resetPageScroll(page) {
       await page.route('**/*', route => {
         const url = route.request().url();
         if (/^https?:\/\/(?:[^/]+\.)?supabase\.co\//i.test(url)) return route.abort();
-        if (/^https?:\\/\\/assets\\.coincap\\.io\\//i.test(url)) return route.abort();
+        if (url.includes('assets.coincap.io')) return route.abort();
         return route.continue();
       });
       await page.goto('http://127.0.0.1:4173/index.html', { waitUntil:'domcontentloaded' });
