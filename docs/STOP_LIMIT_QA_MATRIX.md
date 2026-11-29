@@ -560,4 +560,5 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] Exact-decimal Run 46256394182 روی commit 832b8fe با نتیجه failure پایان یافت؛ مرحله Node/browser گزارش ۸۷ موفق و ۱ ناموفق داشت و مراحل PostgreSQL به علت fail-fast اجرا نشدند.
 - [x] علت دقیق: snapshot جدید cancel_stop_limit_order از قالب‌بندی فایل Migration کپی شده بود، نه متن canonical خروجی pg_get_functiondef؛ fingerprint آزمون با مقدار زنده برابر نبود. این خطا در خود تست آشکار شد و پنهان نشد.
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
-- [ ] اجرای مجدد CI روی commit اصلاحی هنوز pending است؛ هیچ ادعای موفقیت برای race test ثبت نمی‌شود.
+- [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
+- [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
