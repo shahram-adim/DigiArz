@@ -17,7 +17,11 @@ test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adap
 
 test('Iran exchange observation upsert retains provider payload and active flag', () => {
   assert.match(source, /source_payload: o, is_active: isActive/);
-  assert.match(source, /exchange_asset_observations\?on_conflict=exchange,market_symbol/);
+  assert.match(source, /import \{ upsertExchangeObservations \} from "\.\/postgrest_upsert\.ts"/);
+  assert.match(source, /upsertExchangeObservations\(\{/);
+  const upsert = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/postgrest_upsert.ts', 'utf8');
+  assert.match(upsert, /exchange_asset_observations\?on_conflict=exchange,market_symbol/);
+  assert.match(upsert, /resolution=merge-duplicates,return-minimal/);
 });
 
 test('provider ingestion uses bounded fetch concurrency and keeps database writes outside the worker mapper', () => {
