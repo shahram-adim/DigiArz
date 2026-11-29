@@ -65,3 +65,14 @@
 
 ## یافته جدید درباره سرمایکس
 یک وب‌سایت ثالث در ۲۸ نوامبر ۲۰۲۶ قیمت‌های تعدادی از دارایی‌های سرمایکس را با زمان‌های به‌روزرسانی مختلف نمایش می‌دهد و ۵۵ دارایی در چهار صفحه فهرست کرده است. این منبع فقط نشان می‌دهد یک feed ثالث از قیمت‌های سرمایکس استفاده می‌کند؛ نه API رسمی سرمایکس را اثبات می‌کند و نه کامل‌بودن کل بازار را. بنابراین اتصال مستقیم Sarmayex همچنان pending می‌ماند تا endpoint عمومی رسمی/مجاز و نوع بازار تأیید شود.
+
+
+## ممیزی پردازشگر SQL در Main فعلی
+فایل migration موجود در Main با نام `supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql` بازبینی شد. CTE مربوط به `rows` در تابع `public.process_iran_exchange_asset_sync()` فقط این هفت منبع را پردازش می‌کند:
+`nobitex`, `wallex`, `tabdeal`, `ompfinex`, `exir`, `abantether`, `kifpool`.
+در این نسخه، مسیر SQL برای `raastin` وجود ندارد. بنابراین اضافه‌کردن parser در Edge Function به‌تنهایی observation را تا canonical matching پیش نمی‌برد. همچنین migration history در `supabase/MIGRATION_RECONCILIATION.md` شکاف فایل‌های منبع دارد؛ هر طراحی migration جدید باید ابتدا با وضعیت واقعی Production و فایل‌های گمشده reconcile شود. هیچ migration یا DB تغییر داده نشده است.
+
+## CI تست parser
+workflow موجود `.github/workflows/exact-decimal-tests.yml` اکنون یک مرحله نصب Deno و اجرای تست مستقل Raastin دارد:
+`deno test supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts`.
+پس از push آخرین commit، GitHub برای HEAD جدید هنوز run/status جدیدی برنگردانده است؛ بنابراین این تست‌ها هنوز CI-passed محسوب نمی‌شوند. اجرای workflow قبلی مربوط به commit قدیمی‌تر بود و اثبات اجرای تست parser جدید نیست.
