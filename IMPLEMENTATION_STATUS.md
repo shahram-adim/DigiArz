@@ -1940,3 +1940,13 @@
 - [x] علت موضعی: تست Node با جست‌وجوی رشته‌ای در فایل helper، هدر `Prefer` را دوباره بررسی می‌کرد؛ رفتار واقعی همان هدر از طریق fetch mock و `Headers.get("Prefer")` در `postgrest_upsert_test.ts` پوشش داده شده است. assertion متنی تکراری حذف می‌شود و تست رفتاری دقیق حفظ می‌گردد.
 - [ ] اجرای مجدد CI روی commit اصلاحی و تأیید هر دو workflow لازم است؛ تا آن زمان این اصلاح تأییدشدهٔ نهایی محسوب نمی‌شود.
 - [x] هیچ API واقعی provider یا Supabase Production فراخوانی نشد؛ هیچ migration، db push، تغییر Production، cron/worker، merge یا deploy انجام نشد.
+
+
+## نتیجه CI و توسعه harness آفلاین ingestion — ۲۹ نوامبر ۲۰۲۶
+- [x] هر دو workflow روی HEAD `409110c89a77b5225c9e9a36d3d0d4a27942f5ac` موفق شدند: Exact decimal run `46303433844` و Iranian exchange matching run `46303433856`.
+- [x] بازبینی نشان داد integration SQL موجود observations را دستی وارد می‌کرد؛ اتصال adapter تا PostgREST و processor به‌صورت زنجیره‌ای پوشش داده نشده بود.
+- [x] harness آفلاین تکمیلی اضافه شد: payload ثابت Raastin/Sarrafex → adapterهای واقعی → helper واقعی PostgREST با fetch mock → SQL خروجی → processor واقعی migration → بررسی curated listing در PostgreSQL دورریختنی.
+- [x] انتظار: Sarrafex/Cardano با نام canonical یکتا curated شود؛ Raastin/BTC بدون نام معتبر pending بماند؛ هیچ demo pair فعال نشود.
+- [ ] نتیجه CI روی commit حاوی harness جدید باید بررسی شود.
+- [!] هیچ API واقعی provider یا Supabase Production لمس نمی‌شود. PostgreSQL fixture حداقلی است و برابری کامل schema، trigger، ACL و dependencyهای Production را اثبات نمی‌کند.
+- [x] هیچ db push، migration Production، cron/worker، merge یا deploy انجام نشد.
