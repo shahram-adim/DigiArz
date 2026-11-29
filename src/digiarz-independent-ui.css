@@ -6634,3 +6634,13 @@ body.light-theme .hero{box-shadow:0 12px 30px rgba(40,104,215,.07)!important}
   body #appView #tab-markets #marketList>.coin .price-toman,
   body #appView #tab-markets #marketList>.coin .price-toman strong{font-size:8px!important}
 }
+
+
+/* 2026-11-29: reserve full mobile navigation clearance on the page scroll surface.
+   The market list is a horizontal scroller, so its own bottom padding cannot
+   create vertical page clearance for the fixed navigation overlay. */
+@media(max-width:700px){
+  #appView .wrap{
+    padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
