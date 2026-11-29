@@ -1828,3 +1828,12 @@
 - Android candidate APK: run `46251992790`, SUCCESS; artifact `15306487869`. Extracted APK size 4,153,557 bytes; SHA-256 `d325fd409ff690f57b5d91b2c13c5e97431ebefbd7745b051b1db84cba190919`. BUILD-INFO records workflow run `46251992790`, source PR merge ref, built at `2026-11-29T10:26:22Z`; ZIP integrity check passed.
 - APK remains an isolated PR candidate, not a production release. Physical Android installation and remote-logo verification remain outstanding.
 - PR #69 remains open, Draft, and unmerged. No Production/Supabase/database/migration/worker/cron/Edge Function or live trading changes.
+
+
+## اصلاح فضای امن نوار پایین و همگام‌سازی تب در تست بصری — 2026-11-29
+- [x] علت ساختاری هم‌پوشانی: فهرست بازار یک اسکرولر افقی با overflow-y:hidden است؛ padding انتهایی خود فهرست نمی‌تواند فضای عمودی صفحه را برای نوار پایین ثابت ایجاد کند.
+- [x] در عرض‌های موبایل، padding انتهایی سطح اسکرول اصلی .wrap به ۱۸۰px به‌علاوه safe-area افزایش یافت؛ ارتفاع/رفتار خود نوار پایین تغییر نکرد.
+- [x] تست بصری اکنون هم‌زمان با نمایش هر تب، active و aria-current را در هر دو نوار ناوبری دسکتاپ و موبایل تنظیم می‌کند؛ بنابراین تصویر بازار دیگر به‌اشتباه تب خانه را فعال نشان نمی‌دهد.
+- [ ] اجرای مجدد Exact decimal، UI visual review و Android candidate روی HEAD جدید و بازبینی artifactها.
+- [ ] آزمون نصب و لمس واقعی APK روی دستگاه Android همچنان نیازمند تأیید مالک است.
+- [!] فقط CSS، harness تست و این گزارش در شاخه Draft تغییر کردند؛ هیچ Production/Supabase/DB، migration، wallet/order/trade، worker/cron، Edge Function، merge یا انتشار انجام نشد.
