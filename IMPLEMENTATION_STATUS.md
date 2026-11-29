@@ -1989,3 +1989,11 @@
 - [!] CTEهای matching عمومی روی observationهای موجود شرط `last_seen_at` یا timestamp سمت provider ندارند؛ در نتیجه freshness مشاهدهٔ صرافی به‌صورت مستقل gate نمی‌شود. شرط ۲۴ساعتهٔ trigger fixture به `crypto_assets.last_updated` مربوط است و این شکاف را نمی‌بندد.
 - [x] این مورد به‌عنوان ریسک مسیر legacy ثبت شد؛ هیچ تغییر migration، SQL Production، schema، trigger، ACL یا db push انجام نشد. رفع آن نیازمند طرح migration جداگانه، تست parity و تأیید صریح صاحب پروژه است.
 - [ ] اقدام بعدی: ترسیم تمام مسیرهای ingestion قدیمی/جدید به تفکیک provider و تعیین اینکه هر provider کدام processor را واقعاً فراخوانی می‌کند؛ سپس طرح سازگاری status/freshness بدون غیرفعال‌سازی اشتباه بازارها در outage یا پاسخ ناقص.
+
+
+### تأیید مستقیم مسیر legacy در Supabase Production — ۲۹ نوامبر ۲۰۲۶
+- [x] با پرس‌وجوی فقط‌خواندنی `pg_get_functiondef`، تعریف زندهٔ `public.process_iran_exchange_asset_sync()` در پروژه Supabase بررسی شد؛ تابع زنده شامل `coalesce(x->>'status'='LISTED', true)` برای OMPFinex و `coalesce((x->>'is_active')::boolean,true)` برای AbanTether است. بنابراین fail-open فقط در migration قدیمی نیست و در تعریف فعلی تابع Production نیز وجود دارد.
+- [x] تاریخچهٔ `supabase_migrations.schema_migrations` نشان داد migrationهای `20261115102729` (schedule), `20261116195749` (gzip), `20261116195814` (deduplicate) و `20261116200009` (auto-list) ثبت شده‌اند؛ migration مسئله‌دار `20261116195814` در Production اعمال شده است.
+- [!] این اثبات به تابع زنده محدود است؛ هنوز تعیین نشده کدام cron/job یا caller آن را در چه تناوبی فراخوانی می‌کند و آیا Edge Function جدید همزمان در عمل استفاده می‌شود.
+- [ ] گام بعد: ممیزی فقط‌خواندنی pg_cron/job command و توابع caller، سپس طراحی regression fixture برای status مفقود/null/نامعتبر، بدون اجرای هیچ processor یا تغییر در Production.
+- [x] هیچ SQL تغییردهنده، migration، db push، تغییر cron/worker، deploy یا merge انجام نشد.
