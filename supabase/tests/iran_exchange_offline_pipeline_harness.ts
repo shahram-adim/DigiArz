@@ -10,7 +10,8 @@ const rows: ExchangeObservation[] = [];
 for (const f of fixtures) {
  const parsed = f.exchange === "sarrafex" ? parseSarrafexMarket(f.payload) : parseRaastinMarket(f.payload);
  assert(parsed, "fixed provider fixture rejected");
- const row: ExchangeObservation = {exchange:f.exchange,market_symbol:parsed.market_symbol,base_symbol:parsed.base_symbol,quote_symbol:parsed.quote_symbol,asset_name:f.exchange==="sarrafex"?parsed.asset_name:null,source_url:f.source_url,source_payload:f.payload,is_active:parsed.is_active};
+ const assetName = "asset_name" in parsed ? parsed.asset_name : null;
+ const row: ExchangeObservation = {exchange:f.exchange,market_symbol:parsed.market_symbol,base_symbol:parsed.base_symbol,quote_symbol:parsed.quote_symbol,asset_name:assetName,source_url:f.source_url,source_payload:f.payload,is_active:parsed.is_active};
  let url="", init:RequestInit|undefined;
  const count=await upsertExchangeObservations({supabaseUrl:"https://offline-fixture.supabase.co",serviceKey:"offline-test-key",rows:[row],fetcher:async(u,i)=>{url=String(u);init=i;return new Response(null,{status:201});}});
  assert(count===1 && url.endsWith("/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol"),"mocked PostgREST endpoint/count mismatch");
