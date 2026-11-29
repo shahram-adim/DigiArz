@@ -6674,6 +6674,6 @@ body.light-theme .hero{box-shadow:0 12px 30px rgba(40,104,215,.07)!important}
 /* 2026-11-29: keep the actual market-board title below the sticky brand bar. */
 @media(max-width:700px){
   #appView #tab-markets .market-board-v34{
-    margin-top:28px!important;
+    margin-top:56px!important;
   }
 }
