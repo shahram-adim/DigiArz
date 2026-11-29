@@ -242,6 +242,13 @@ async function resetPageScroll(page) {
             const target=document.getElementById('tab-'+name);
             if (!target) return false;
             target.classList.remove('hidden');target.style.display='block';
+            // Keep both desktop and mobile navigation state aligned with the section under test.
+            document.querySelectorAll('.tabs [data-tab],.mobile-bottom-nav [data-tab]').forEach(button=>{
+              const active=button.dataset.tab===name;
+              button.classList.toggle('active',active);
+              if(active) button.setAttribute('aria-current','page');
+              else button.removeAttribute('aria-current');
+            });
             return true;
           }, tab);
           if (!visible) throw new Error('Missing UI section: tab-'+tab);
