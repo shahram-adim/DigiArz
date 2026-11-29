@@ -502,3 +502,22 @@ test('Toman refresh distinguishes a successful write from a failed table reload'
   assert.equal(status.type, 'err');
   assert.match(status.message, /ذخیره 373 قیمت انجام شد، اما بازخوانی جدول ناموفق بود/);
 });
+
+
+test('mobile pull-to-refresh refreshes the active tab and resets scroll on repeated tab selection', () => {
+  assert.match(html, /function getActiveAppTab\(\)/);
+  assert.match(html, /function scrollCurrentPageToTop\(\)/);
+  assert.match(html, /async function refreshActiveAppTab\(\)/);
+  assert.match(html, /function installPullToRefresh\(\)/);
+  assert.match(html, /addEventListener\('touchstart'/);
+  assert.match(html, /addEventListener\('touchmove'/);
+  assert.match(html, /addEventListener\('touchend'/);
+  assert.match(html, /addEventListener\('touchcancel'/);
+  assert.match(html, /installPullToRefresh\(\);/);
+  assert.match(html, /classList\.contains\('active'\)\)\{scrollCurrentPageToTop\(\);return\}/);
+  assert.match(html, /\.da-pull-refresh-indicator\[data-state="refreshing"\]/);
+  assert.match(html, /\.da-pull-refresh-indicator\[data-state="error"\]/);
+  for (const tab of ['dashboard','markets','toman','trade','assets','orders','history','chart','settings','admin']) {
+    assert.match(html, new RegExp(tab + ':async\\(\\)=>'));
+  }
+});
