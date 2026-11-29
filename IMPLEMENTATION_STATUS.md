@@ -1792,3 +1792,11 @@
 ### مرحله بعد
 1. نصب APK artifact همین HEAD روی گوشی Android و آزمون ورود، سه تم، لمس مجدد تب فعال، pull-to-refresh، حفظ داده در شبکه ضعیف، جلوگیری از درخواست تکراری، لوگوها و قیمت‌های زنده.
 2. ثبت نتیجه آزمون واقعی؛ سپس ادامه ممیزی‌های باقیمانده در محیط آزمایشی، بدون تغییر Production تا تأیید مالک.
+
+
+### تأیید اصالت APK و اجرای CI پس از ثبت گزارش — 2026-11-29
+- [x] Exact decimal run `46250546320` روی commit مستندات `530454ea6c5ef8a6ab8a112c6a8e2e9662988b93` نیز SUCCESS شد؛ تغییر این commit فقط گزارش وضعیت بود.
+- [x] artifact ساخت APK با شناسه `15306035645` دریافت و محتویات ZIP بررسی شد: `app-debug.apk` به حجم 4,152,751 بایت به‌همراه `BUILD-INFO.txt`.
+- [x] SHA-256 خود APK با محاسبه مجدد تطبیق داده شد: `9bee15eeb8124a5c8b10e34a4af43fed6c9feb4dfc5ab860594a4f8f6ce8d0eb`.
+- [!] Build provenance نشان می‌دهد workflow رویداد pull_request از ref آزمایشی `refs/pull/69/merge` و merge-test SHA `aff5c10a5bbf04107dfb50ba7eb4b7a2cbcb5675` ساخته است؛ PR head مربوط به کد `8a52d92c56f1d95c31965fdf95899ff7e7fb54ab` بوده. این رفتار استاندارد CI برای pull_request است و به معنی merge شدن PR در main نیست.
+- [x] PR #69 همچنان open و Draft و merged=false است؛ هیچ Merge یا انتشار انجام نشده است.
