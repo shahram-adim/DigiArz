@@ -41,3 +41,19 @@ Deno.test("conflicting duplicate names are cleared before canonical matching", (
   assert(rows.length === 1, "same identity duplicate should remain one observation");
   assert(rows[0].asset_name === null, "conflicting names must not influence canonical matching");
 });
+
+Deno.test("unknown provider status fails closed instead of being assumed active", () => {
+  const rows = extractExchangeObservations(generic, [
+    { symbol: "ABCUSDT", baseAsset: "ABC", quoteAsset: "USDT", name: "Alpha" },
+  ]);
+  assert(rows.length === 1, "market identity should still be staged");
+  assert(rows[0].is_active === false, "missing status must not be treated as active");
+});
+
+Deno.test("explicit listed provider status is recognized as active", () => {
+  const rows = extractExchangeObservations(generic, [
+    { symbol: "ABCUSDT", baseAsset: "ABC", quoteAsset: "USDT", name: "Alpha", status: "LISTED" },
+  ]);
+  assert(rows.length === 1, "expected one observation");
+  assert(rows[0].is_active === true, "explicit LISTED status should be active");
+});
