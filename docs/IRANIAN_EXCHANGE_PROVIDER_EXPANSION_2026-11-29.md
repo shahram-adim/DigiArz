@@ -98,3 +98,6 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - trigger زندهٔ `trg_auto_list_verified_exchange_asset` پس از تغییر match_status/coingecko_id/is_active اجرا می‌شود؛ تابع private آن فقط postgres را در ACL دارد و ورود به curated listing به تطبیق یکتا، active بودن دارایی canonical، قیمت مثبت و تازه و نبود برخورد نماد وابسته است.
 - نتیجه: CI فعلی فقط adapter و matching را در schema ساده‌شده می‌آزماید؛ انتشار providerهای جدید هنوز آماده نیست. قبل از انتشار باید DDL معتبر جدول از migration مفقود یا snapshot schema بازیابی شود، سپس migration محدود و rollback-safe برای allowlist و تست schema-contract تهیه شود.
 - در این مرحله هیچ migration یا تغییر Production ساخته/اعمال نشد؛ cronهای موجود نیز دست‌نخورده باقی ماندند.
+
+- جدول observations در Production مالک postgres، دارای RLS فعال و FORCE RLS خاموش است؛ ACL و role grants فقط postgres و service_role را شامل می‌شوند و دسترسی مستقیم anon/authenticated مشاهده نشد. Edge Function از service_role برای upsert استفاده می‌کند؛ بنابراین مانع فعلی providerهای جدید، CHECK constraint است نه نبود مجوز INSERT برای service_role.
+- هر دو CI workflow روی commit کد `7ccd6002` سبز شدند. commitهای بعدی صرفاً مستندات را تغییر داده‌اند و به‌علت path filters اجرای جدید نساخته‌اند؛ CI سبز، مانع CHECK در Production را رفع نمی‌کند.
