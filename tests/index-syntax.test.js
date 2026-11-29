@@ -549,4 +549,8 @@ test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()
     assert.match(loader,/return true/,'successful loader result is explicit: '+startToken);
     assert.match(loader,/return false/,'failed loader result is explicit: '+startToken);
   }
+  assert.ok(html.includes("if(featuredResult.status==='rejected')throw featuredResult.reason"),'market refresh propagates featured-asset loading failures');
+  assert.ok(html.includes("if(autoResult.status==='rejected')throw autoResult.reason"),'market refresh propagates auto-discovery promise failures');
+  assert.ok(html.includes("if(autoResult.value===false)throw new Error('کشف خودکار دارایی‌های بازار کامل نشد.')"),'market refresh propagates handled auto-discovery failures');
+  assert.ok(html.includes("return result.errors.length===0;"),'auto-discovery reports partial-source failures explicitly');
 });
