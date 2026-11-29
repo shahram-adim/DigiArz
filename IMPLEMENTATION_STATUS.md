@@ -1800,3 +1800,13 @@
 - [x] SHA-256 خود APK با محاسبه مجدد تطبیق داده شد: `9bee15eeb8124a5c8b10e34a4af43fed6c9feb4dfc5ab860594a4f8f6ce8d0eb`.
 - [!] Build provenance نشان می‌دهد workflow رویداد pull_request از ref آزمایشی `refs/pull/69/merge` و merge-test SHA `aff5c10a5bbf04107dfb50ba7eb4b7a2cbcb5675` ساخته است؛ PR head مربوط به کد `8a52d92c56f1d95c31965fdf95899ff7e7fb54ab` بوده. این رفتار استاندارد CI برای pull_request است و به معنی merge شدن PR در main نیست.
 - [x] PR #69 همچنان open و Draft و merged=false است؛ هیچ Merge یا انتشار انجام نشده است.
+
+
+## Physical Android screenshot follow-up — 2026-11-29
+- Owner confirmed the supplied screenshot was captured from the previously delivered Android candidate APK.
+- Confirmed a narrow-screen cascade conflict: an earlier compact 3-column market layout was superseded later by a 5-column layout at max-width 900px, leaving very narrow identity and sparkline columns on Android WebView.
+- Added a final, higher-specificity mobile override in `src/digiarz-independent-ui.css` on this draft branch only: four-column compact market row, identity text ellipsis, visible mini-sparkline, readable 24h change and dual-currency prices, with a tighter rule below 390px.
+- Change commit: `ba84636e7a05c9690f68a26301f941092720de18`.
+- Status: code committed to PR #69 branch; automated run has not yet been observed for this commit and no new APK has been built or device-tested. Logo fallback and bottom navigation still require physical retest; the existing JS fallback path was inspected and retained without changes.
+- Remaining: run UI/visual and Android candidate workflows against the new head; inspect screenshots at narrow Android viewport; install the new APK and verify all three themes, logo fallback, last-row clearance above bottom navigation, refresh and tab scroll behavior.
+- Production/Supabase/database/migrations/trading workers/cron/Edge Functions remain untouched. PR #69 remains Draft and unmerged.
