@@ -1877,3 +1877,14 @@
 - [x] PR #70 در آخرین بررسی open، Draft، unmerged و mergeable=true است؛ HEAD نهایی اسناد `ff093605775810125efb87570902b120f0c0b446` است.
 - [!] CI سبز، صحت parser و regressionهای موجود را ثابت می‌کند؛ fixture واقعی provider و end-to-end admission/tradable در Production را ثابت نمی‌کند.
 - [ ] مرحله بعد: اجرای تست یکپارچهٔ مسیر observation → matching → canonical → pair/price فقط در PostgreSQL دورریختنی با schema/ACL/trigger بازسازی‌شده؛ سپس ادامهٔ adapterهای باقی‌مانده. هیچ Production write یا migration بدون مجوز صریح.
+
+### به‌روزرسانی ادامه PR #70 — ۲۹ نوامبر ۲۰۲۶، ۱۹:۲۹ UTC
+- [x] روی HEAD کد d266dda14a8cc2ef6b38ebd630f98cf5e4d4ccad، matching integration run 46301149661 با نتیجه success کامل شد؛ ۱۲ مرحله موفق، صفر شکست. این اجرا شامل تست authorization fail-closed، bounded concurrency و fixture PostgreSQL گسترش‌یافته تا admission به curated listing است.
+- [x] fixture ایزوله رفتار بازیابی‌شدهٔ auto_list_verified_exchange_asset() را مدل می‌کند: فقط observation با وضعیت matched، فعال، دارای canonical ID یکتا و metadata تازه می‌تواند وارد admin_market_listings شود. pending/ambiguous/unmatched وارد listing نمی‌شوند.
+- [x] fixture تأیید می‌کند matching به‌تنهایی demo trading pair را فعال نمی‌کند؛ فعال‌سازی جفت‌ارز از مسیر جداگانهٔ admin با شروط قیمت، تازگی و نقدشوندگی انجام می‌شود.
+- [!] migration اصلی ایجاد trigger و تمام schema/ACLهای Production در inventory محلی بازیابی نشده‌اند؛ fixture یک مدل رفتاری صریح است، نه ادعای parity کامل Production.
+- [!] Exact decimal run 46301149634 روی همان HEAD در آخرین بررسی هنوز در حال اجرای مرحلهٔ lock-timeout rehearsal بود؛ ۱۱ مرحله کامل و صفر شکست ثبت شده بود. نتیجهٔ نهایی باید پیش از اعلام سبز بررسی شود.
+- [x] اجرای قبلی fixture روی commit f8d4bce به‌علت ناهماهنگی تعداد مقادیر INSERT شکست خورد؛ log دقیق بررسی و ردیف‌ها اصلاح شدند. اجرای بعدی matching روی 84a61ee با run 46301105939 موفق شد؛ اجرای تازه روی HEAD کد d266dda نیز موفق است.
+- [x] PR #70 همچنان Open/Draft/Unmerged و GitHub mergeable=true است؛ این وضعیت اجازهٔ merge محسوب نمی‌شود.
+- [x] هیچ merge، deploy، db push، migration، Supabase/Production write، cron/worker change یا API زنده از Edge Function انجام نشده است.
+- [ ] اقدام بعدی: تکمیل Exact CI؛ سپس تست provider adapter/extract → PostgREST upsert → processor → curated listing در fixture یکپارچهٔ واقعی‌تر. پس از آن، آزمون feed قیمت CoinGecko و فعال‌سازی دستی demo pair به‌صورت جداگانه؛ بدون دست‌زدن به Production.
