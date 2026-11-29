@@ -1819,3 +1819,12 @@
 - `workflow_dispatch` is enabled in both workflows. The available GitHub connector in this session exposes read/download and file-update operations but no workflow-dispatch action; no dispatch was attempted and no workflow configuration was changed merely to force a run.
 - Next: owner can manually run the two workflow_dispatch workflows from GitHub Actions on the PR branch, or rely on GitHub's PR synchronize trigger if enabled for the connected app. After successful runs, download visual artifact and APK, verify APK provenance/checksum, then request physical-device retest.
 - No production, Supabase, DB, migration, worker, cron, Edge Function, wallet/order/trade, or user data changes.
+
+
+## Android narrow-market fix CI results — 2026-11-29
+- Candidate source commit under test: `0692de10e2b2e30b4a4a2b7cd4d22a1a7f56fa1f`.
+- Exact decimal / browser / isolated PostgreSQL / Market / Limit / Stop-Limit / TP-SL lifecycle and two-session race suite: run `46251992795`, SUCCESS (26/26 steps).
+- UI visual review: run `46251992806`, SUCCESS; artifact `15306522391` (30,323,619 bytes; 72 screenshots). Mobile market close-ups reviewed for dark, light and luxury themes. Narrow mobile row layout, text truncation behavior, logos represented by local fallback fixtures, and 24h/price columns render compactly. The harness asserts last asset row clears the fixed bottom nav and first row clears the sticky header. Remote logo requests are intentionally blocked and replaced by local SVG fixtures, so real remote logo loading remains a device/runtime check.
+- Android candidate APK: run `46251992790`, SUCCESS; artifact `15306487869`. Extracted APK size 4,153,557 bytes; SHA-256 `d325fd409ff690f57b5d91b2c13c5e97431ebefbd7745b051b1db84cba190919`. BUILD-INFO records workflow run `46251992790`, source PR merge ref, built at `2026-11-29T10:26:22Z`; ZIP integrity check passed.
+- APK remains an isolated PR candidate, not a production release. Physical Android installation and remote-logo verification remain outstanding.
+- PR #69 remains open, Draft, and unmerged. No Production/Supabase/database/migration/worker/cron/Edge Function or live trading changes.
