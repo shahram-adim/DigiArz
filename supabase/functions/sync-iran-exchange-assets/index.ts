@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { parseRaastinMarket } from "./raastin_adapter.ts";
+import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
 
 const KIFPOOL_BODY = {
   operationName: "headerCoins",
@@ -27,6 +28,7 @@ const EXCHANGES = [
   { id: "tetherland", url: "https://service.tetherland.com/api/v5", kind: "markets" },
   { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" },
   { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "raastin" },
+  { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" },
 ] as const;
 
 const norm = (v: unknown): string | null => {
@@ -70,6 +72,12 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     let quote = norm(quoteRaw);
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
     const raastin = exchange.kind === "raastin" ? parseRaastinMarket(o) : null;
+    const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(o) : null;
+    if (exchange.kind === "sarrafex") {
+      base = sarrafex?.base_symbol ?? null;
+      quote = sarrafex?.quote_symbol ?? null;
+      market = sarrafex?.market_symbol ?? null;
+    }
     if (exchange.kind === "raastin") {
       // Raastin schema: name=market symbol, asset=traded/base asset, base_asset=quote.
       base = raastin?.base_symbol ?? null;
@@ -104,8 +112,8 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     if (!validMarket) continue;
     const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","status","state"]);
     const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
-    const name = exchange.kind === "raastin" ? null : get(o, ["name","title","fullName","full_name"]);
-    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : !inactive;
+    const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["name","title","fullName","full_name"]);
+    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : !inactive;
     out.set(market, {
       exchange: exchange.id, market_symbol: market, base_symbol: base,
       quote_symbol: quote, asset_name: typeof name === "string" ? name.slice(0,120) : null,
