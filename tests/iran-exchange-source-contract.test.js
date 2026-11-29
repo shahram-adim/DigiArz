@@ -23,5 +23,5 @@ test('provider ingestion uses bounded fetch concurrency and keeps database write
   assert.match(source, /const providerConcurrency = 4/);
   assert.match(source, /mapWithConcurrency\(batch, providerConcurrency/);
   assert.match(source, /for \(const item of fetched\)/);
-  assert.match(source, /Database writes should not create a burst/i);
+  assert.match(source, /PostgREST writes should not create a burst/i);
 });
