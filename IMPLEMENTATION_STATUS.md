@@ -1950,3 +1950,14 @@
 - [ ] نتیجه CI روی commit حاوی harness جدید باید بررسی شود.
 - [!] هیچ API واقعی provider یا Supabase Production لمس نمی‌شود. PostgreSQL fixture حداقلی است و برابری کامل schema، trigger، ACL و dependencyهای Production را اثبات نمی‌کند.
 - [x] هیچ db push، migration Production، cron/worker، merge یا deploy انجام نشد.
+
+
+## 2026-11-29 — PR #70 offline adapter-to-PostgREST integration verification
+
+- Branch: `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`; tested HEAD: `0e3ee1660a9ec8ff2f1b009e0d8eb6de70a9dd56`.
+- The offline adapter-to-PostgREST harness now asserts the two required Prefer directives independently, avoiding false failures from directive formatting/order.
+- CI run `46304568945` (Iranian exchange matching integration) completed successfully on this HEAD. The real Sarrafex and Raastin parsers feed the actual PostgREST upsert helper with mocked transport; captured observations are then applied to a disposable PostgreSQL database and processed by the captured SQL processor.
+- Validation passed: the valid Sarrafex/Cardano observation is matched and admitted to curated listings; Raastin/BTC without a trusted canonical asset name remains pending and is not admitted; no demo trading pair is auto-enabled.
+- The disposable PostgreSQL test is isolated; no Production Supabase/database writes, migration, merge, or deploy occurred.
+- Exact-decimal workflow run `46304568930` is still running; at last check 14 of 30 steps completed, with the combined atomic exact-decimal rollout rehearsal in progress. No final result is claimed yet.
+- Remaining: wait for exact-decimal CI conclusion, inspect any failures, then reassess PR #70. PR remains open, Draft, unmerged.
