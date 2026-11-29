@@ -68,12 +68,12 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     let base = norm(baseRaw);
     let quote = norm(quoteRaw);
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
+    const raastin = exchange.kind === "raastin" ? parseRaastinMarket(o) : null;
     if (exchange.kind === "raastin") {
       // Raastin schema: name=market symbol, asset=traded/base asset, base_asset=quote.
-      const parsed = parseRaastinMarket(o);
-      base = parsed?.base_symbol ?? null;
-      quote = parsed?.quote_symbol ?? null;
-      market = parsed?.market_symbol ?? null;
+      base = raastin?.base_symbol ?? null;
+      quote = raastin?.quote_symbol ?? null;
+      market = raastin?.market_symbol ?? null;
     }
     if (exchange.kind === "nobitex" || exchange.kind === "coins") {
       if (!base) base = norm(get(o, ["code","symbol","currency","coin"]));
@@ -103,11 +103,12 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     if (!validMarket) continue;
     const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","status","state"]);
     const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
-    const name = get(o, ["name","title","fullName","full_name"]);
+    const name = exchange.kind === "raastin" ? null : get(o, ["name","title","fullName","full_name"]);
+    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : !inactive;
     out.set(market, {
       exchange: exchange.id, market_symbol: market, base_symbol: base,
       quote_symbol: quote, asset_name: typeof name === "string" ? name.slice(0,120) : null,
-      source_url: exchange.url, source_payload: o, is_active: !inactive,
+      source_url: exchange.url, source_payload: o, is_active: isActive,
     });
   }
   return [...out.values()];
