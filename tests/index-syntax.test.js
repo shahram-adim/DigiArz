@@ -521,6 +521,7 @@ test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()
   }
   assert.ok(html.includes("window.scrollY>0"),'gesture is armed only at document top');
   assert.ok(html.includes("[data-no-pull-refresh]"),'explicitly excluded interactive controls are protected');
+  assert.ok(html.includes("pullGestureActive=false;pullGestureDistance=0;\\n   const indicator=document.getElementById('daPullRefreshIndicator')"),'cancelled horizontal/upward gestures clear the indicator');
   const start=html.indexOf("async function refreshTomanMarket(){");
   const end=html.indexOf("\nfunction formatExchangeSyncDate",start);
   assert.ok(start>=0&&end>start,'Toman refresh boundaries exist');
