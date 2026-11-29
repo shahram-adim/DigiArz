@@ -6,14 +6,14 @@ on:
     paths:
       - 'supabase/functions/sync-iran-exchange-assets/**'
       - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
-      - 'supabase/tests/iran_exchange_observation_matching_*.sql'
+      - 'supabase/tests/iran_exchange_*'
       - '.github/workflows/iran-exchange-matching-integration.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/functions/sync-iran-exchange-assets/**'
       - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
-      - 'supabase/tests/iran_exchange_observation_matching_*.sql'
+      - 'supabase/tests/iran_exchange_*'
       - '.github/workflows/iran-exchange-matching-integration.yml'
 
 jobs:
