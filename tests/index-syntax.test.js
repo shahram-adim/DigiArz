@@ -534,13 +534,13 @@ test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()
     ["async function loadOrderBook","async function loadRecentMarketTrades"],
     ["async function loadRecentMarketTrades","async function loadCandles"],
     ["async function loadCandles","async function loadPerformance"],
-    ["async function loadPerformance","async function loadReviews"],
-    ["async function loadReviews","async function loadCoinNews"],
+    ["async function loadPerformance","async function loadCoinNews"],
+    ["async function loadReviews","async function submitReview"],
     ["async function loadCoinNews","function bindTabs"],
-    ["async function loadAdminUsers","async function loadAdminMarketListings"],
+    ["async function loadAdminUsers","async function submitAdminAdjustment"],
     ["async function loadAdminMarketListings","async function loadAdminPairReview"],
-    ["async function loadAdminPairReview","async function loadExchangeAssetSyncReport"],
-    ["async function loadExchangeAssetSyncReport","function formatExchangeSyncDate"]
+    ["async function loadAdminPairReview","async function enableAdminMarketPair"],
+    ["async function loadExchangeAssetSyncReport","async function runExchangeAssetSyncNow"]
   ];
   for(const [startToken,endToken] of refreshAwareLoaders){
     const start=html.indexOf(startToken),end=html.indexOf(endToken,start+startToken.length);
