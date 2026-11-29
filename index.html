@@ -3533,7 +3533,12 @@ function installPullToRefresh(){
  document.addEventListener('touchmove',event=>{
   if(!pullGestureActive||!event.touches[0])return;
   const touch=event.touches[0],dx=touch.clientX-pullStartX,dy=touch.clientY-pullStartY;
-  if(Math.abs(dx)>Math.abs(dy)*0.8||dy<0){pullGestureActive=false;return}
+  if(Math.abs(dx)>Math.abs(dy)*0.8||dy<0){
+   pullGestureActive=false;pullGestureDistance=0;
+   const indicator=document.getElementById('daPullRefreshIndicator');
+   if(indicator){indicator.classList.remove('is-visible');indicator.setAttribute('aria-hidden','true');indicator.style.removeProperty('--pull-offset')}
+   return;
+  }
   pullGestureDistance=dy;
   if(dy>8){
    event.preventDefault();
