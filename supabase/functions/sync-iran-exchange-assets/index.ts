@@ -1,5 +1,4 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { extractRaastinMarkets } from "./raastin-parser.js";
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 
 const KIFPOOL_BODY = {
