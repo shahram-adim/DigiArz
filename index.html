@@ -3431,9 +3431,10 @@ async function refreshTomanMarket(){
    if(!data?.success)throw new Error(data?.error||'پاسخ نامعتبر از تابع بازار');
    const summary=Object.entries(data.sources||{}).map(([k,v])=>`${tomanExchangeNames[k]||k}: ${v.ok?'OK ('+v.count+')':'ناموفق'}`).join(' | ');
    const loaded=await loadTomanMarket();
-   if(loaded===false){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما بازخوانی جدول ناموفق بود. ${summary}`,'err');return;}
+   if(loaded===false){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما بازخوانی جدول ناموفق بود. ${summary}`,'err');return false;}
    showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد. ${summary}`, 'ok');
- }catch(e){showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err')}
+   return true;
+ }catch(e){showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err');return false}
  finally{btn.disabled=false}
 }
 function formatExchangeSyncDate(value){if(!value)return 'ثبت نشده';const d=new Date(value);return Number.isNaN(d.getTime())?'نامشخص':d.toLocaleString('fa-IR')}
@@ -3616,7 +3617,7 @@ async function refreshActiveAppTab(){
  const refreshers={
   dashboard:async()=>{await loadDashboard();if(dashboardLoadErrors?.length)throw new Error('برخی بخش‌های داشبورد به‌روزرسانی نشدند.')},
   markets:async()=>{await Promise.all([loadMarkets(true),loadMarketExtras(true)])},
-  toman:async()=>{await refreshTomanMarket()},
+  toman:async()=>{if(await refreshTomanMarket()===false)throw new Error('بازار تومانی به‌روزرسانی نشد.')},
   trade:async()=>{await Promise.all([loadOrderBook(),loadRecentMarketTrades(),loadCandles(),loadPerformance()])},
   assets:async()=>{await Promise.all([loadWallet(),loadAssets()])},
   orders:async()=>{await Promise.all([loadOpenOrders(),loadAllOrders()])},
