@@ -25,6 +25,7 @@ const EXCHANGES = [
   { id: "okex", url: "https://azapi.ok-ex.io/api/v1/asset/otc", kind: "markets" },
   { id: "tetherland", url: "https://service.tetherland.com/api/v5", kind: "markets" },
   { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" },
+  { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "markets" },
 ] as const;
 
 const norm = (v: unknown): string | null => {
@@ -92,7 +93,7 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
       ? /^[A-Z][A-Z0-9_-]{0,39}$/.test(market)
       : /^[A-Z0-9_-]{2,40}$/.test(market);
     if (!validMarket) continue;
-    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","status","state"]);
+    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","status","state"]);
     const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
     const name = get(o, ["name","title","fullName","full_name"]);
     out.set(market, {
