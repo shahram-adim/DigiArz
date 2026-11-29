@@ -156,6 +156,56 @@ async function renderOfflineLogoFallbacks(page) {
   });
 }
 
+
+// Exercise the real inline onerror handler and its full fallback chain.
+// Network failures are deliberate fixtures; the app's own handler must render the final SVG.
+async function verifyActualCoinLogoErrorFallback(page) {
+  const result = await page.evaluate(async () => {
+    if (typeof window.handleCoinLogoError !== 'function') {
+      throw new Error('Production handleCoinLogoError handler is not available on window');
+    }
+    const holder = document.createElement('span');
+    holder.className = 'coin-icon';
+    const image = document.createElement('img');
+    image.alt = 'BTC';
+    image.dataset.symbol = 'BTC';
+    image.dataset.customImageUrl = '1';
+    image.dataset.fallbackIndex = '0';
+    image.setAttribute('onerror', 'handleCoinLogoError(this)');
+    holder.append(image);
+    document.body.append(holder);
+
+    const failures = [];
+    image.addEventListener('error', () => failures.push(image.currentSrc || image.src));
+    image.src = 'https://gfoaubfilhttnwjykaox.supabase.co/functions/v1/app-assets?asset=logo&symbol=btc&image_url=https%3A%2F%2Finvalid.example%2Fbtc.png';
+
+    const deadline = Date.now() + 7000;
+    while (!holder.classList.contains('coin-logo-fallback') && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    const svg = holder.querySelector('svg');
+    const label = svg?.querySelector('text')?.textContent || '';
+    const outcome = {
+      fallbackRendered: holder.classList.contains('coin-logo-fallback'),
+      svgRendered: !!svg,
+      label,
+      failedRequests: failures.length,
+      imageStillPresent: !!holder.querySelector('img'),
+      accessibleName: holder.getAttribute('aria-label') || ''
+    };
+    holder.remove();
+    return outcome;
+  });
+
+  if (!result.fallbackRendered || !result.svgRendered || result.imageStillPresent || result.label !== 'BTC' || !result.accessibleName.includes('BTC')) {
+    throw new Error('Real logo error fallback failed: ' + JSON.stringify(result));
+  }
+  if (result.failedRequests < 2) {
+    throw new Error('Fallback test did not traverse the failed remote-image chain: ' + JSON.stringify(result));
+  }
+  return result;
+}
+
 async function resetPageScroll(page) {
   await page.evaluate(() => {
     window.scrollTo(0, 0);
@@ -187,11 +237,14 @@ async function resetPageScroll(page) {
       await page.route('**/*', route => {
         const url = route.request().url();
         if (/^https?:\/\/(?:[^/]+\.)?supabase\.co\//i.test(url)) return route.abort();
+        if (/^https?:\\/\\/assets\\.coincap\\.io\\//i.test(url)) return route.abort();
         return route.continue();
       });
       await page.goto('http://127.0.0.1:4173/index.html', { waitUntil:'domcontentloaded' });
       await page.waitForTimeout(1200);
       await seedVisualFixtures(page);
+      const logoFallbackResult = await verifyActualCoinLogoErrorFallback(page);
+      console.log('Actual logo error fallback verified:', viewport.name, JSON.stringify(logoFallbackResult));
       for (const theme of themes) {
         await page.evaluate(selected => {
           document.body.classList.toggle('light-theme', selected==='light');
