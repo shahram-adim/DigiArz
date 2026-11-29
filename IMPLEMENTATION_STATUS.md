@@ -1786,3 +1786,34 @@
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
 - [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
+
+
+## گسترش منابع صرافی‌های ایرانی — ۲۹ نوامبر ۲۰۲۶
+
+### Done
+- مبنای زنده Main و وضعیت PRهای باز بررسی شد؛ Main در زمان شروع روی `fc6c335a49f82ce9212df203b9de2a93b60f0e43` بود.
+- شاخه مستقل `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` از Main ساخته شد؛ PR #67 و #69 تغییر نکردند.
+- تأیید شد تبدیل (Tabdeal)، آبان‌تتر و والکس از قبل در رجیستری `sync-iran-exchange-assets` وجود دارند؛ از تعریف تکراری آن‌ها جلوگیری شد.
+- `raastin` به discovery عمومی اضافه شد؛ فیلد `enable` نیز برای تشخیص بازار غیرفعال در parser لحاظ شد.
+- سند `docs/IRANIAN_EXCHANGE_PROVIDER_EXPANSION_2026-11-29.md` ایجاد شد.
+- commitهای شاخه: `3583b4cc47ed3b2e82a5753ccc47a7d7f7fdf995` (کد discovery) و `430b5187238991484ff37519b54fde4fa9489360` (مستندات).
+
+### Result
+- منبع راستین API عمومی مستند برای فهرست بازارها دارد؛ فیلدهای نمونه `name`, `asset`, `base_asset`, `enable` و حداقل/حداکثر مقدار معامله را ارائه می‌کنند.
+- واحد قیمت بازارهای ریالی راستین طبق مستندات، ریال است؛ نباید به‌اشتباه تومان فرض شود.
+- سرمایکس در منابع ثانویه به‌عنوان صرافی دارای بازار OTC/P2P و صدها دارایی دیده می‌شود، اما endpoint عمومی رسمی و قابل اتکای آن در این بررسی تأیید نشد؛ در وضعیت pending باقی می‌ماند.
+- اضافه‌شدن راستین فقط discovery است؛ SQL processor، canonical admission و tradable شدن آن هنوز انجام نشده است.
+
+### Remaining
+1. ساخت fixture واقعی و parser regression برای Raastin و اتصال processor SQL متناظر در محیط PostgreSQL دورریختنی.
+2. دریافت/تأیید endpoint عمومی رسمی read-only برای Sarmayex؛ بدون حدس endpoint یا scraping شکننده.
+3. ممیزی تعداد بازارهای فعال و دارایی‌های یکتا به تفکیک Tabdeal، AbanTether، Wallex، Raastin، Sarmayex و سایر منابع.
+4. تکمیل زنجیره canonical asset/pair/price و آزمون‌های Market/Limit/TP-SL/Stop-Limit/OCO.
+
+### Safety
+- Edge Function اجرا یا deploy نشده؛ هیچ API زنده‌ای از کد DigiArz فراخوانی نشده است.
+- هیچ SQL processor، migration، db push، Production/Supabase write، cron/worker، سفارش واقعی، کیف پول، موجودی، merge یا انتشار انجام نشده است.
+- هیچ هزینه یا سرویس پولی ایجاد نشده است.
+
+### Next
+- ادامه از شاخه مستقل و تکمیل parser/fixture راستین و processor متناظر در محیط تست؛ سپس بررسی مسیر رسمی سرمایکس. هیچ تغییری در Production بدون تأیید صریح مالک.
