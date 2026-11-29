@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { parseRaastinMarket } from "./raastin_adapter.ts";
 
 const KIFPOOL_BODY = {
   operationName: "headerCoins",
@@ -69,10 +70,10 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
     if (exchange.kind === "raastin") {
       // Raastin schema: name=market symbol, asset=traded/base asset, base_asset=quote.
-      base = norm(get(o, ["asset"]));
-      quote = norm(get(o, ["base_asset"]));
-      const rawName = get(o, ["name"]);
-      market = typeof rawName === "string" ? rawName.trim().toUpperCase().replace(/[\\s_]/g, "") : null;
+      const parsed = parseRaastinMarket(o);
+      base = parsed?.base_symbol ?? null;
+      quote = parsed?.quote_symbol ?? null;
+      market = parsed?.market_symbol ?? null;
     }
     if (exchange.kind === "nobitex" || exchange.kind === "coins") {
       if (!base) base = norm(get(o, ["code","symbol","currency","coin"]));
