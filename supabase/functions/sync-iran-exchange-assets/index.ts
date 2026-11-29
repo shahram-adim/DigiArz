@@ -33,8 +33,6 @@ const EXCHANGES = [
   { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" },
 ] as const;
 
-const providerConcurrency = 4;
-
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
