@@ -1496,3 +1496,26 @@ test('mobile navigation keeps Persian labels unbroken and high contrast in every
     assert.ok(final.includes(token),'mobile navigation readability includes '+token);
   }
 });
+
+
+test('re-tapping the active mobile bottom-navigation icon returns to the top without changing tabs',()=>{
+  assert.ok(html.includes("function scrollCurrentPageToTop()"));
+  assert.ok(html.includes("window.scrollTo({top:0,left:0,behavior:'smooth'})"));
+  assert.ok(html.includes("if(b.classList.contains('active')){scrollCurrentPageToTop();return}"));
+});
+
+test('pull-to-refresh is top-only, gesture-safe and refreshes the currently selected page',()=>{
+  for(const token of ["function refreshActiveAppTab()","function canStartPullRefresh(target)","function installPullToRefresh()",
+    "addEventListener('touchstart'","addEventListener('touchmove'","addEventListener('touchend'",
+    "event.preventDefault()","pullGestureDistance>=72","loadDashboard()","loadMarkets(true)","refreshTomanMarket()",
+    "loadOrderBook()","loadAssets()","loadOpenOrders()","loadHistory()","loadCandles()","loadAdminUsers()"]){
+    assert.ok(html.includes(token),'pull-to-refresh implementation includes '+token);
+  }
+  assert.ok(html.includes("window.scrollY>0"),'gesture is only armed at the document top');
+  assert.ok(html.includes("[data-no-pull-refresh]"),'interactive and explicitly excluded controls are protected');
+  for(const token of ['.da-pull-refresh-indicator','body.dark-theme .da-pull-refresh-indicator',
+    'body.light-theme .da-pull-refresh-indicator','body.luxury-theme .da-pull-refresh-indicator',
+    'prefers-reduced-motion:reduce']){
+    assert.ok(css.includes(token),'pull-to-refresh visual state includes '+token);
+  }
+});
