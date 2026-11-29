@@ -9,7 +9,9 @@ Nobitex، Wallex (والکس)، Bitpin، Ramzinex، Tabdeal (تبدیل)، OMPFi
 
 ### منابع جدید / در حال بررسی
 - **Raastin (راستین):** به رجیستری discovery اضافه شده؛ adapter اختصاصی schema و تست واحد دارد.
-- **Sarmayex (سرمایکس):** در فهرست هدف است، اما API عمومی رسمی و مجاز read-only هنوز تأیید نشده؛ وضعیت `pending_official_public_market_feed`.
+- **Sarmayex (سرمایکس):** در فهرست هدف است؛ صفحه رسمی قیمت‌ها عمومی و بیش از ۵۳۰ دارایی فعال را اعلام می‌کند، اما API عمومی مستند و پایدار هنوز تأیید نشده؛ وضعیت `pending_official_public_market_feed`.
+- **Nipoto (نیپوتو):** وب‌سایت رسمی صفحه `/apidocs/` را به‌عنوان مستندات API معرفی می‌کند؛ بررسی محتوای قرارداد و endpointها در صف است، هنوز به رجیستری اضافه نشده.
+- **Excoino (اکسکوینو):** صفحه رسمی داده‌های بازار دارد، اما مستندات API عمومی قابل اتکا در این بررسی پیدا نشد؛ فعلاً candidate.
 - **Sarrafex (صرافکس):** مستندات رسمی، endpoint عمومی فهرست بازار `GET Exchanger/query/market` بدون نیاز به توکن و فیلدهای شناسه جفت، نماد، نام فارسی/انگلیسی، قیمت آخر، حجم و قابلیت خرید/فروش را معرفی می‌کند. ریشهٔ کامل API و دسترسی شبکه باید قبل از افزودن به رجیستری تأیید شود؛ فعلاً candidate است، نه منبع فعال.
 
 ## راستین — پیاده‌سازی فعلی در PR #70
@@ -43,6 +45,7 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 ## سرمایکس و صرافکس
 - صفحه رسمی قیمت‌های سرمایکس `https://sarmayex.com/currencies` عمومی است و در نسخه بررسی‌شده، بیش از ۵۳۰ دارایی فعال را اعلام می‌کند؛ بااین‌حال مستندات API عمومی یا قرارداد پایدار feed از سوی خود صرافی در دسترس نبود. host `api.sarmayex.com` در یک منبع ثالث دیده می‌شود، اما این به‌تنهایی endpoint یا مجوز اتصال را ثابت نمی‌کند. فعلاً از صفحه رسمی فقط به‌عنوان مرجع کشف نام/نماد استفاده می‌کنیم؛ برای قیمت‌گیری خودکار و tradable شدن، API رسمی/مجاز و نوع بازار باید تأیید شود.
 - Sarrafex در PR #70 با host رسمی و مسیر عمومی مستندشده اضافه شده است؛ هنوز دریافت fixture واقعی و تست integration از مسیر داده تا canonical/pair لازم است.
+- Nipoto و Excoino در فهرست گسترش بعدی ثبت شده‌اند؛ تا زمانی که قرارداد رسمی قابل parse یا feed پایدار در دسترس نباشد، endpoint حدسی وارد کد نمی‌شود.
 
 ## دروازه‌های پذیرش هر صرافی
 1. مستندات رسمی یا اجازه دسترسی عمومی read-only و fixture واقعی versioned.
@@ -63,6 +66,8 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - Raastin API: https://docs.raastin.com/
 - Sarrafex API Base URL and auth: https://apidocs.sarrafex.com/Beginners/Authentication/
 - Sarrafex public market list: https://apidocs.sarrafex.com/Exchange/MarketConfig/
+- Nipoto API docs landing: https://nipoto.com/apidocs/
+- Excoino public market overview: https://www.excoino.com/overview-market
 - Sarrafex market API docs: https://apidocs.sarrafex.com/Exchange/MarketConfig/
 - Wallex API docs: https://api-docs.wallex.ir/
 - AbanTether API docs: https://docs.abantether.com/#api
