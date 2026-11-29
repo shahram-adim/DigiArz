@@ -1470,3 +1470,13 @@ test('premium market header omits source and freshness labels without changing m
   assert.match(html, /id="marketList"/);
   assert.match(html, /id="marketAvgChange"/);
 });
+
+
+test('mobile section headings scroll clear of the sticky app header',()=>{
+  const css=fs.readFileSync('src/digiarz-independent-ui.css','utf8');
+  const fix=css.slice(css.lastIndexOf('keep mobile section headings clear of the sticky app header'));
+  assert.ok(fix.includes('@media(max-width:700px)'));
+  assert.ok(fix.includes('#appView .section-title'));
+  assert.ok(fix.includes('#appView #tab-markets h2'));
+  assert.ok(fix.includes('scroll-margin-top:108px!important;'));
+});
