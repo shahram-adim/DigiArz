@@ -547,7 +547,8 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] Cancel-first case holds the pending conditional/parent/reservation locks after cancellation. The trigger worker must use SKIP LOCKED, report zero triggered orders, and create no child on the following cycle.
 - [x] Verification checks parent/conditional/child states, one-or-zero child count, reservation arithmetic, unchanged virtual wallets, and absence of trades/transactions when no fill occurred.
 - [x] The harness loads captured Production snapshots for process_stop_limit_orders, place_limit_order, cancel_limit_order, and cancel_stop_limit_order. Snapshot fingerprints were read-only checked against Production on 2026-11-29.
-- [ ] GitHub Actions result is pending; do not report this regression as passed until the workflow completes successfully.
+- [x] Exact-decimal Run 46256620883 on commit f6e17585dcdd4935736958687ac1210d3c1ed002 completed with success; 88/88 Node/browser tests passed and the new two-session trigger/cancel SQL race printed PASS.
+- [!] This evidence is disposable PostgreSQL 17 CI, not an isolated Supabase branch with full Production schema/ACL parity.
 
 ### Safety and scope
 - The new test runs only in a disposable PostgreSQL 17 GitHub Actions database with fixed test UUIDs.

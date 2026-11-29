@@ -1756,6 +1756,7 @@
 - [!] این موفقیت فقط در PostgreSQL 17 دورریختنی GitHub Actions است؛ محیط Supabase ایزوله با schema/ACL parity هنوز در دسترس نیست.
 
 ### فایل‌های تغییرکرده
+- Commit harness اولیه: 832b8feea2142e8efafc993af7adf48038f1e889؛ اصلاح snapshot canonical: f6e17585dcdd4935736958687ac1210d3c1ed002.
 - supabase/tests/stop_limit_production_cancel_stop_limit_order_snapshot.sql (جدید)
 - supabase/tests/exact_decimal_stop_limit_trigger_cancel_race_setup.sql (جدید)
 - supabase/tests/exact_decimal_stop_limit_trigger_cancel_race.sh (جدید)
@@ -1766,15 +1767,15 @@
 - IMPLEMENTATION_STATUS.md
 
 ### تست و ایمنی
-- آزمون Node و workflow پس از ثبت commit اجرا می‌شوند؛ در این لحظه نتیجه‌ای ادعا نمی‌شود.
+- [x] Exact-decimal Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 سبز شد: ۸۸ تست Node/browser موفق، صفر ناموفق، و race جدید trigger/cancel در PostgreSQL 17 دورریختنی با پیام PASS.
 - بررسی Supabase فقط metadata تابع‌ها، ACL مؤثر، cron schedule/history و migration history بود.
 - هیچ سفارش، معامله، رزرو، کیف پول، موجودی، دارایی، trade، transaction یا سابقه مالی Production خوانده یا تغییر داده نشد.
 - هیچ Worker/RPC مالی، Migration، Grant، Policy، Cron، Edge Function، deploy، refresh، APK release، Merge یا عملیات برگشت‌ناپذیر اجرا نشد.
 - هیچ پروژه یا branch جدید و هیچ هزینه‌ای ایجاد نشد.
 
 ### ریسک و گام بعد
-1. نتیجه کامل GitHub Actions روی commit این اقدام بررسی و هر شکست با لاگ دقیق اصلاح شود.
-2. پس از سبز شدن CI، امکان محیط Supabase ایزوله با schema/ACL parity فقط با منبع و مجوز موجود بررسی شود؛ پروژه/branch پولی بدون تأیید ساخته نشود.
+1. CI روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 سبز شد؛ نتیجه در Run 46256620883 ثبت است.
+2. محیط Supabase ایزوله با schema/ACL parity فقط در صورت وجود منبع و مجوز بررسی شود؛ پروژه/branch پولی بدون تأیید ساخته نشود.
 3. اختلاف قفل child در loop همگام‌سازی Production با candidate جداگانه بررسی شود؛ این تست جدید آن ریسک را رفع نمی‌کند.
 4. پس از بستن دروازه QA مالی، کار UI صفحه سفارش‌ها و آزمون بصری Android ادامه یابد.
 
