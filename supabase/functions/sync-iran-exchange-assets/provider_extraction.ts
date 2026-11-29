@@ -1,0 +1,115 @@
+import { parseRaastinMarket } from "./raastin_adapter.ts";
+import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
+
+export type ExchangeConfig = { id: string; url: string; kind: string };
+
+const norm = (v: unknown): string | null => {
+  if (typeof v !== "string" && typeof v !== "number") return null;
+  const s = String(v).trim().toUpperCase();
+  return /^[A-Z0-9]{2,20}$/.test(s) ? s : null;
+};
+const get = (o: Record<string, unknown>, keys: string[]) => {
+  for (const k of keys) if (o[k] !== undefined && o[k] !== null) return o[k];
+  return null;
+};
+function records(root: unknown): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const seen = new Set<object>();
+  const walk = (v: unknown, depth: number) => {
+    if (!v || typeof v !== "object" || depth > 7 || seen.has(v as object)) return;
+    seen.add(v as object);
+    if (Array.isArray(v)) {
+      for (const x of v.slice(0, 10000)) walk(x, depth + 1);
+      return;
+    }
+    const o = v as Record<string, unknown>;
+    const keys = Object.keys(o);
+    if (keys.some(k => ["symbol","market","pair","baseAsset","base_currency","baseCurrency","currency","coin"].includes(k)) || (keys.includes("name") && keys.includes("asset") && keys.includes("base_asset"))) out.push(o);
+    for (const [k, x] of Object.entries(o)) {
+      if (["message","description","html"].includes(k)) continue;
+      walk(x, depth + 1);
+    }
+  };
+  walk(root, 0);
+  return out;
+}
+export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown) {
+  const out = new Map<string, Record<string, unknown>>();
+  const conflictedMarkets = new Set<string>();
+  for (const o of records(payload)) {
+    const baseRaw = get(o, ["baseAsset","base_asset","baseCurrency","base_currency","base","currency","coin","asset","code"]);
+    const quoteRaw = get(o, ["quoteAsset","quote_asset","quoteCurrency","quote_currency","quote"]);
+    const marketRaw = get(o, ["symbol","market","pair","marketSymbol","market_symbol","name"]);
+    let base = norm(baseRaw);
+    let quote = norm(quoteRaw);
+    let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
+    const raastin = exchange.kind === "raastin" ? parseRaastinMarket(o) : null;
+    const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(o) : null;
+    if (exchange.kind === "sarrafex") {
+      base = sarrafex?.base_symbol ?? null;
+      quote = sarrafex?.quote_symbol ?? null;
+      market = sarrafex?.market_symbol ?? null;
+    }
+    if (exchange.kind === "raastin") {
+      // Raastin schema: name=market symbol, asset=traded/base asset, base_asset=quote.
+      base = raastin?.base_symbol ?? null;
+      quote = raastin?.quote_symbol ?? null;
+      market = raastin?.market_symbol ?? null;
+    }
+    if (exchange.kind === "nobitex" || exchange.kind === "coins") {
+      if (!base) base = norm(get(o, ["code","symbol","currency","coin"]));
+      market = base ?? market;
+    }
+    if (exchange.kind === "kifpool") {
+      const rawSymbol = get(o, ["symbol"]);
+      const symbol = typeof rawSymbol === "string" ? rawSymbol.trim().toUpperCase() : "";
+      if (/^[A-Z][A-Z0-9]{0,19}$/.test(symbol)) {
+        base = symbol;
+        market = symbol;
+      } else {
+        base = null;
+        market = null;
+      }
+      quote = "IRT";
+    }
+    if (!base && market) {
+      const m = market.replace(/[-_/]/g, "");
+      const q = ["IRT","IRR","USDT","USDC","BTC","ETH"].find(x => m.endsWith(x) && m.length > x.length);
+      if (q) { base = norm(m.slice(0, -q.length)); quote = q; }
+    }
+    if (!base || !market || market.length > 40) continue;
+    const validMarket = exchange.kind === "kifpool"
+      ? /^[A-Z][A-Z0-9_-]{0,39}$/.test(market)
+      : /^[A-Z0-9_-]{2,40}$/.test(market);
+    if (!validMarket) continue;
+    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","tradable","status","state"]);
+    const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
+    const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["name","title","fullName","full_name"]);
+    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : !inactive;
+    if (conflictedMarkets.has(market)) continue;
+    const existing = out.get(market);
+    if (existing) {
+      if (existing.base_symbol !== base || existing.quote_symbol !== quote) {
+        // A provider response that assigns one market key to multiple identities
+        // is unsafe to persist. Exclude it for this entire response (fail closed).
+        out.delete(market);
+        conflictedMarkets.add(market);
+        continue;
+      }
+      // Duplicate identical market identities are collapsed conservatively:
+      // any inactive duplicate keeps the market inactive; conflicting names
+      // are cleared so they cannot influence canonical matching.
+      if (existing.asset_name !== (typeof name === "string" ? name.slice(0,120) : null)) {
+        existing.asset_name = null;
+      }
+      existing.is_active = existing.is_active === true && isActive;
+      continue;
+    }
+    out.set(market, {
+      exchange: exchange.id, market_symbol: market, base_symbol: base,
+      quote_symbol: quote, asset_name: typeof name === "string" ? name.slice(0,120) : null,
+      source_url: exchange.url, source_payload: o, is_active: isActive,
+    });
+  }
+  return [...out.values()];
+}
