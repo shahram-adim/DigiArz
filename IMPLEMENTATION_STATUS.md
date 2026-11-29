@@ -1900,3 +1900,10 @@
 - [!] این تست، قرارداد درخواست HTTP را با fetch mock بررسی می‌کند؛ اتصال زنده به PostgREST/Supabase یا اجرای API صرافی‌ها نیست. تست SQL موجود همچنان processor را در PostgreSQL دورریختنی با fixture مدل رفتاری trigger می‌آزماید، نه با schema کامل Production.
 - [ ] مرحله بعد: دریافت و بررسی CI دقیق HEAD جدید؛ سپس ساخت harness آفلاین ترکیبی که parser/extract → PostgREST request contract → processor SQL → curated listing را با payloadهای ثابت و بدون API زنده اجرا کند. Feed قیمت و فعال‌سازی دستی demo pair جداگانه باقی می‌مانند.
 - [x] هیچ API زنده، Edge Function، Supabase/Production write، migration، db push، cron/worker، merge یا deploy اجرا نشده است.
+
+### نتیجهٔ CI پس از استخراج PostgREST — ۲۹ نوامبر ۲۰۲۶
+- [x] Matching run `46302077569` روی HEAD `cccba459702a5e2d90e27cf6d731abb1f2a4ee76`: تست authorization، bounded concurrency، تست جدید PostgREST upsert و PostgreSQL matcher-to-curated-listing همگی موفق شدند؛ Job در حال اتمام cleanup بود.
+- [!] Exact decimal run `46302077515` روی همان HEAD شکست خورد: ۹۰ تست از ۹۱ تست موفق شدند. شکست فقط تست source-contract قدیمی بود که هنوز endpoint PostgREST را داخل `index.ts` جست‌وجو می‌کرد، درحالی‌که endpoint به helper منتقل شده بود. لاگ دقیق بررسی شد.
+- [x] تست source-contract اصلاح شد تا import و فراخوانی helper را در handler و conflict target/Prefer را در فایل helper بررسی کند.
+- [!] commit اصلاح تست: `b7b62598f1819e1ef3fc8880bdeb41428d7cead2`. CI دقیق این HEAD باید دوباره تکمیل شود؛ تا آن زمان Exact CI سبز نیست.
+- [x] هیچ تغییر Production/Supabase یا اجرای API زنده انجام نشد.
