@@ -1,0 +1,51 @@
+name: Iranian exchange matching integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/sync-iran-exchange-assets/**'
+      - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
+      - 'supabase/tests/iran_exchange_observation_matching_*.sql'
+      - '.github/workflows/iran-exchange-matching-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/sync-iran-exchange-assets/**'
+      - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
+      - 'supabase/tests/iran_exchange_observation_matching_*.sql'
+      - '.github/workflows/iran-exchange-matching-integration.yml'
+
+jobs:
+  observation-matching:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply captured processor and run disposable integration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE digiarz_iran_exchange_matching_test;"
+          psql -h localhost -U postgres -d digiarz_iran_exchange_matching_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_observation_matching_setup.sql \
+            -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
+            -f supabase/tests/iran_exchange_observation_matching_integration.sql
