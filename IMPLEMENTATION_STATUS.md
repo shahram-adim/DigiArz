@@ -1829,3 +1829,12 @@
 - [!] یک منبع ثالث برای قیمت‌های سرمایکس ۵۵ دارایی در چهار صفحه را نمایش می‌دهد، اما این endpoint رسمی صرافی نیست و جایگزین API رسمی نمی‌شود.
 - [ ] هنوز باید parser راستین در تست Deno اجرا، fixture versioned ثبت، processor SQL متناظر در محیط تست پیاده‌سازی و مسیر canonical/pair/price کامل شود.
 - [ ] برای سرمایکس endpoint رسمی read-only و مجاز باید از خود سرویس تأیید شود؛ تا آن زمان در حالت pending می‌ماند.
+
+
+### بررسی SQL و CI — ادامه ۲۹ نوامبر ۲۰۲۶
+- [x] migration موجود در Main `20261116195814_deduplicate_iran_exchange_sync_rows.sql` خوانده شد؛ تابع `process_iran_exchange_asset_sync()` در CTE خود هفت منبع Nobitex, Wallex, Tabdeal, OMPFinex, Exir, AbanTether و Kifpool را پردازش می‌کند؛ Raastin هنوز processor SQL ندارد.
+- [x] محدودیت migration history از `supabase/MIGRATION_RECONCILIATION.md` دوباره تأیید شد؛ به همین دلیل migration جدید یا تغییر Production ساخته/اعمال نشد.
+- [x] workflow `.github/workflows/exact-decimal-tests.yml` در شاخه PR #70 به Deno مجهز شد تا تست parser راستین اجرا شود.
+- [!] پس از commit آخر، GitHub هنوز workflow run یا status جدیدی برای HEAD برنگردانده است؛ تست جدید را CI-passed اعلام نمی‌کنیم. run قبلی Exact decimal tests مربوط به commit قبلی بود و تست parser جدید را پوشش نمی‌دهد.
+- [x] PR #70 همچنان Draft، باز، ادغام‌نشده و در آخرین بررسی mergeable=true بود؛ شاخه ۱۱ commit جلوتر و صفر commit عقب‌تر از Main است.
+- [ ] مرحله بعد: دریافت run جدید و بررسی log تست Deno؛ سپس طراحی processor Raastin فقط به‌صورت test-first و در محیط PostgreSQL دورریختنی، پس از reconcile کردن schema/trigger/ACL واقعی. Sarmayex همچنان منتظر API رسمی read-only است.
