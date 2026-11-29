@@ -3475,6 +3475,11 @@ function getActiveAppTab(){
 function scrollCurrentPageToTop(){
  window.scrollTo({top:0,left:0,behavior:'smooth'});
 }
+async function runRefreshTasks(tasks){
+ const results=await Promise.all(tasks);
+ if(results.some(result=>result===false))throw new Error('بخشی از داده‌های این صفحه به‌روزرسانی نشد؛ پیام خطای همان بخش را بررسی کنید.');
+ return true;
+}
 async function refreshActiveAppTab(){
  if(pullRefreshPromise)return pullRefreshPromise;
  const name=getActiveAppTab();
@@ -3482,13 +3487,13 @@ async function refreshActiveAppTab(){
   dashboard:async()=>{await loadDashboard();if(dashboardLoadErrors?.length)throw new Error('برخی بخش‌های داشبورد به‌روزرسانی نشدند.')},
   markets:async()=>{await Promise.all([loadMarkets(true),loadMarketExtras(true)])},
   toman:async()=>{if(await refreshTomanMarket()===false)throw new Error('بازار تومانی به‌روزرسانی نشد.')},
-  trade:async()=>{await Promise.all([loadOrderBook(),loadRecentMarketTrades(),loadCandles(),loadPerformance()])},
+  trade:async()=>{await runRefreshTasks([loadOrderBook(),loadRecentMarketTrades(),loadCandles(),loadPerformance()])},
   assets:async()=>{await Promise.all([loadWallet(),loadAssets()])},
   orders:async()=>{await Promise.all([loadOpenOrders(),loadAllOrders()])},
   history:async()=>{await loadHistory()},
-  chart:async()=>{await Promise.all([loadCandles(),loadPerformance(),loadReviews(),loadCoinNews()])},
+  chart:async()=>{await runRefreshTasks([loadCandles(),loadPerformance(),loadReviews(),loadCoinNews()])},
   settings:async()=>{await Promise.all([loadWallet(),loadAssets()])},
-  admin:async()=>{await Promise.all([loadAdminUsers(),loadAdminMarketListings(),loadExchangeAssetSyncReport(),window.DigiDailyAds?.loadAdmin()])}
+  admin:async()=>{await runRefreshTasks([loadAdminUsers(),loadAdminMarketListings(),loadExchangeAssetSyncReport(),window.DigiDailyAds?.loadAdmin()])}
  };
  const refresh=refreshers[name];
  if(!refresh)throw new Error('به‌روزرسانی این صفحه در دسترس نیست.');
