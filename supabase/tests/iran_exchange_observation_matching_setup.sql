@@ -27,6 +27,8 @@ CREATE TABLE public.exchange_asset_observations (
   last_seen_at timestamptz NOT NULL DEFAULT now(),
   coingecko_id text,
   match_status text NOT NULL DEFAULT 'pending',
+  CONSTRAINT exchange_asset_observations_exchange_check CHECK (exchange = ANY (ARRAY['nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir','bit24','balinex','abantether','okex','tetherland','kifpool']::text[])),
+  CONSTRAINT exchange_asset_observations_match_status_check CHECK (match_status = ANY (ARRAY['pending','matched','ambiguous','unmatched']::text[])),
   UNIQUE (exchange, market_symbol)
 );
 
