@@ -83,13 +83,16 @@ BEGIN
   IF NEW.match_status = 'matched'
      AND NEW.is_active IS TRUE
      AND NEW.coingecko_id IS NOT NULL
-     AND (
-       TG_OP = 'INSERT'
-       OR OLD.match_status IS DISTINCT FROM NEW.match_status
-       OR OLD.coingecko_id IS DISTINCT FROM NEW.coingecko_id
-       OR OLD.is_active IS DISTINCT FROM NEW.is_active
-     )
   THEN
+    IF TG_OP = 'UPDATE' THEN
+      IF OLD.match_status IS NOT DISTINCT FROM NEW.match_status
+         AND OLD.coingecko_id IS NOT DISTINCT FROM NEW.coingecko_id
+         AND OLD.is_active IS NOT DISTINCT FROM NEW.is_active
+      THEN
+        RETURN NEW;
+      END IF;
+    END IF;
+
     INSERT INTO public.admin_market_listings(coingecko_id, added_by)
     SELECT ca.coingecko_id, NULL::uuid
     FROM public.crypto_assets ca
