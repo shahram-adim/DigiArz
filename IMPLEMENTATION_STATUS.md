@@ -2017,3 +2017,10 @@
 - [!] CI سبز فعلی، رفتار parser و matching را در schema مدل‌شده ثابت می‌کند، نه قابلیت upsert providerهای جدید روی Production. این CI نباید به‌عنوان اثبات آماده‌بودن انتشار Raastin/Sarrafex تفسیر شود.
 - [ ] اقدام لازم پیش از هر انتشار: بازیابی/تطبیق DDL معتبر جدول از migration مفقود یا snapshot schema، سپس طراحی migration محدود و rollback-safe برای allowlist providerها و افزودن regression test schema-contract که در CI با همان CHECK واقعی اجرا شود. هیچ migration اصلاحی در این مرحله ساخته یا اعمال نشد.
 - [x] هیچ SQL تغییردهنده، migration، db push، تغییر ACL/trigger/cron/worker، deploy یا merge انجام نشد.
+
+
+### تکمیل ممیزی دسترسی جدول observations و وضعیت آزمون‌ها — ۲۹ نوامبر ۲۰۲۶
+- [x] جدول `public.exchange_asset_observations` مالک postgres، دارای RLS فعال و FORCE RLS خاموش است؛ ACL جدول فقط postgres و service_role را شامل می‌شود. در role_table_grants هیچ دسترسی مستقیم anon/authenticated دیده نشد؛ این با upsert Edge Function از service_role سازگار است.
+- [x] تابع matcher/trigger در این مسیر از طریق INSERT/UPDATE اجرا می‌شود؛ نقش service_role مجوزهای لازم روی جدول را دارد. هیچ مجوز عمومی جدیدی مشاهده نشد.
+- [x] روی commit کد `7ccd6002` هر دو workflow سبز شدند: Iranian exchange matching integration و Exact decimal tests. دو commit بعدی فقط مستندات را تغییر داده‌اند و به‌علت فیلتر مسیر workflow برای docs اجراهای تازه‌ای نساختند؛ بنابراین CI کد تأییدشده است، اما برای HEAD مستنداتی جدید اجرای جداگانه‌ای وجود ندارد.
+- [!] موفقیت integration به‌دلیل حذف CHECK واقعی provider از fixture، مانع Production مربوط به Raastin/Sarrafex را پوشش نمی‌دهد؛ تا زمان schema-contract و migration مجاز، providerهای جدید قابل انتشار محسوب نمی‌شوند.
