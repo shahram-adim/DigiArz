@@ -2024,3 +2024,15 @@
 - [x] تابع matcher/trigger در این مسیر از طریق INSERT/UPDATE اجرا می‌شود؛ نقش service_role مجوزهای لازم روی جدول را دارد. هیچ مجوز عمومی جدیدی مشاهده نشد.
 - [x] روی commit کد `7ccd6002` هر دو workflow سبز شدند: Iranian exchange matching integration و Exact decimal tests. دو commit بعدی فقط مستندات را تغییر داده‌اند و به‌علت فیلتر مسیر workflow برای docs اجراهای تازه‌ای نساختند؛ بنابراین CI کد تأییدشده است، اما برای HEAD مستنداتی جدید اجرای جداگانه‌ای وجود ندارد.
 - [!] موفقیت integration به‌دلیل حذف CHECK واقعی provider از fixture، مانع Production مربوط به Raastin/Sarrafex را پوشش نمی‌دهد؛ تا زمان schema-contract و migration مجاز، providerهای جدید قابل انتشار محسوب نمی‌شوند.
+
+
+### بستن شکاف تست CHECK واقعی providerها در CI — ۲۹ نوامبر ۲۰۲۶
+- [x] fixture PostgreSQL برای `exchange_asset_observations` اکنون همان CHECK زندهٔ Production را با ۱۳ provider مجاز بازسازی می‌کند؛ CHECK مربوط به `match_status` نیز صریح است.
+- [x] تست schema-contract تعریف CHECK را از کاتالوگ می‌خواند، وجود ۱۳ provider فعلی را کنترل می‌کند، درج یک provider قدیمی مجاز را می‌پذیرد و درج `raastin` و `sarrafex` را با نام دقیق constraint ردشده assert می‌کند.
+- [x] تست matcher از providerهای مجاز `kifpool` و `wallex` استفاده می‌کند تا سناریوهای match/ambiguous/pending/unmatched و curated listing را بدون نقض CHECK آزمایش کند.
+- [x] تست adapter-to-PostgREST جداگانه همان ردیف‌های Raastin/Sarrafex را تولید می‌کند و انتظار دارد درج واقعی آن‌ها با CHECK فعلی fail شود؛ پس از خطا، هیچ observation جدیدی نباید در DB آزمایشی باقی بماند.
+- [x] CI Iranian exchange matching روی commit `2207303fd5711252362959ff53a6d88b2c59f4dd` موفق شد؛ run `46307319518`. تست‌های authorization، bounded concurrency، PostgREST upsert، adapter fixture، processor matcher، schema-contract و rejection check همگی گذشتند.
+- [!] در اجرای قبلی، سناریوی SOL با نام‌های متفاوت `Solana` و `Solana Classic` انتظار ambiguous داشت ولی matcher به‌درستی یکی را انتخاب کرد؛ fixture به دو canonical identity با نماد و نام دقیقاً تکراری تغییر یافت و CI جدید سبز شد. این اصلاح فقط fixture را دقیق‌تر کرد و منطق Production را تغییر نداد.
+- [ ] Exact decimal workflow روی همین HEAD هنوز در مرحلهٔ بررسی lock-timeout migration بود؛ تا اتمام آن، نتیجهٔ کلی CI کامل اعلام نمی‌شود.
+- [!] این تست، ناسازگاری schema فعلی را به‌صورت یک رفتار مسدودکننده و مورد انتظار ثبت می‌کند؛ هیچ migration برای افزودن providerهای جدید ساخته یا اعمال نشده است.
+- [x] هیچ SQL تغییردهنده، migration، db push، تغییر Supabase/Production، cron/worker، merge یا deploy انجام نشد.
