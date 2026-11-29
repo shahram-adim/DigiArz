@@ -17,3 +17,11 @@ test('Iran exchange observation upsert retains provider payload and active flag'
   assert.match(source, /source_payload: o, is_active: isActive/);
   assert.match(source, /exchange_asset_observations\?on_conflict=exchange,market_symbol/);
 });
+
+test('provider ingestion uses bounded fetch concurrency and keeps database writes outside the worker mapper', () => {
+  assert.match(source, /import \{ mapWithConcurrency \} from "\.\/bounded_concurrency\.ts"/);
+  assert.match(source, /const providerConcurrency = 4/);
+  assert.match(source, /mapWithConcurrency\(batch, providerConcurrency/);
+  assert.match(source, /for \(const item of fetched\)/);
+  assert.match(source, /Database writes should not create a burst/i);
+});
