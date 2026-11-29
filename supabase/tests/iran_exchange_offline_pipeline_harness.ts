@@ -14,8 +14,11 @@ for (const f of fixtures) {
  const row: ExchangeObservation = {exchange:f.exchange,market_symbol:parsed.market_symbol,base_symbol:parsed.base_symbol,quote_symbol:parsed.quote_symbol,asset_name:assetName,source_url:f.source_url,source_payload:f.payload,is_active:parsed.is_active};
  let url="", init:RequestInit|undefined;
  const count=await upsertExchangeObservations({supabaseUrl:"https://offline-fixture.supabase.co",serviceKey:"offline-test-key",rows:[row],fetcher:async(u,i)=>{url=String(u);init=i;return new Response(null,{status:201});}});
- assert(count===1 && url.endsWith("/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol"),"mocked PostgREST endpoint/count mismatch");
- assert(init?.method==="POST" && new Headers(init.headers).get("Prefer")==="resolution=merge-duplicates,return-minimal","PostgREST upsert contract mismatch");
+ assert(count===1,`mocked PostgREST count mismatch: ${count}`);
+ assert(url==="https://offline-fixture.supabase.co/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol",`mocked PostgREST URL mismatch: ${url}`);
+ assert(init?.method==="POST",`PostgREST method mismatch: ${init?.method}`);
+ const prefer=new Headers(init?.headers).get("Prefer");
+ assert(prefer==="resolution=merge-duplicates,return-minimal",`PostgREST Prefer mismatch: ${JSON.stringify(prefer)}`);
  const sent=JSON.parse(String(init?.body)); assert(sent.length===1 && sent[0].source_payload,"raw provider payload lost before PostgREST");
  rows.push(row);
 }
