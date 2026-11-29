@@ -25,7 +25,7 @@ const EXCHANGES = [
   { id: "okex", url: "https://azapi.ok-ex.io/api/v1/asset/otc", kind: "markets" },
   { id: "tetherland", url: "https://service.tetherland.com/api/v5", kind: "markets" },
   { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" },
-  { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "markets" },
+  { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "raastin" },
 ] as const;
 
 const norm = (v: unknown): string | null => {
@@ -49,7 +49,7 @@ function records(root: unknown): Record<string, unknown>[] {
     }
     const o = v as Record<string, unknown>;
     const keys = Object.keys(o);
-    if (keys.some(k => ["symbol","market","pair","baseAsset","base_currency","baseCurrency","currency","coin"].includes(k))) out.push(o);
+    if (keys.some(k => ["symbol","market","pair","baseAsset","base_currency","baseCurrency","currency","coin"].includes(k)) || (keys.includes("name") && keys.includes("asset") && keys.includes("base_asset"))) out.push(o);
     for (const [k, x] of Object.entries(o)) {
       if (["message","description","html"].includes(k)) continue;
       walk(x, depth + 1);
@@ -67,6 +67,13 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     let base = norm(baseRaw);
     let quote = norm(quoteRaw);
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
+    if (exchange.kind === "raastin") {
+      // Raastin schema: name=market symbol, asset=traded/base asset, base_asset=quote.
+      base = norm(get(o, ["asset"]));
+      quote = norm(get(o, ["base_asset"]));
+      const rawName = get(o, ["name"]);
+      market = typeof rawName === "string" ? rawName.trim().toUpperCase().replace(/[\\s_]/g, "") : null;
+    }
     if (exchange.kind === "nobitex" || exchange.kind === "coins") {
       if (!base) base = norm(get(o, ["code","symbol","currency","coin"]));
       market = base ?? market;
