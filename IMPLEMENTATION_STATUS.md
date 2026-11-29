@@ -1981,3 +1981,11 @@
 - [!] این محدودیت‌ها باید به‌عنوان شکاف چرخه‌عمر داده در نظر گرفته شوند؛ دریافت تازهٔ یک payload قدیمی یا ناقص نباید به‌تنهایی مدرک فعال‌بودن بازار تلقی شود.
 - [ ] اقدام بعدی: طراحی قرارداد مستقل برای `provider_fetched_at`، `provider_updated_at` (فقط در صورت وجود timestamp مستند برای هر provider)، وضعیت کامل/ناقص snapshot و سیاست چندمرحله‌ای missing-market؛ سپس تست‌های stale, partial-response, provider-outage و reappearance در PostgreSQL دورریختنی.
 - [!] هیچ schema، migration، trigger، ACL، دادهٔ Supabase/Production یا منطق Worker/Cron تغییر نکرده است. تا زمان اثبات کامل بودن snapshot و تعیین TTL به تفکیک provider، نباید بازارهای غایب را با یک پاسخ ناقص غیرفعال کرد.
+
+
+### ممیزی مسیر SQL قدیمی ingestion و matching — ۲۹ نوامبر ۲۰۲۶
+- [x] migration موجود `20261116195814_deduplicate_iran_exchange_sync_rows.sql` بازبینی شد؛ تابع `process_iran_exchange_asset_sync()` علاوه بر ingest درخواست‌های قدیمی، matching را روی observationهای موجود جدول اجرا می‌کند.
+- [!] در مسیر SQL قدیمی، چند provider وضعیت بازار را fail-open می‌سازند: OMPFinex از `coalesce(status='LISTED', true)` استفاده می‌کند و AbanTether از `coalesce(is_active::boolean, true)`; بنابراین status مفقود می‌تواند active شود. چند شاخهٔ دیگر این تابع نیز `is_active=true` ثابت می‌نویسند. این مسیر با fail-closed بودن parser جدید Edge Function هم‌ارز نیست.
+- [!] CTEهای matching عمومی روی observationهای موجود شرط `last_seen_at` یا timestamp سمت provider ندارند؛ در نتیجه freshness مشاهدهٔ صرافی به‌صورت مستقل gate نمی‌شود. شرط ۲۴ساعتهٔ trigger fixture به `crypto_assets.last_updated` مربوط است و این شکاف را نمی‌بندد.
+- [x] این مورد به‌عنوان ریسک مسیر legacy ثبت شد؛ هیچ تغییر migration، SQL Production، schema، trigger، ACL یا db push انجام نشد. رفع آن نیازمند طرح migration جداگانه، تست parity و تأیید صریح صاحب پروژه است.
+- [ ] اقدام بعدی: ترسیم تمام مسیرهای ingestion قدیمی/جدید به تفکیک provider و تعیین اینکه هر provider کدام processor را واقعاً فراخوانی می‌کند؛ سپس طرح سازگاری status/freshness بدون غیرفعال‌سازی اشتباه بازارها در outage یا پاسخ ناقص.
