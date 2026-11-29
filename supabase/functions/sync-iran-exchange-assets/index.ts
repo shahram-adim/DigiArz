@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
 
@@ -135,7 +136,15 @@ Deno.serve(async (req: Request) => {
     headers: { apikey: anonKey, Authorization: auth, "Content-Type": "application/json" },
     body: JSON.stringify({}),
   });
-  if (!adminCheck.ok) return Response.json({ error: "Super administrator access required" }, { status: 403 });
+  let adminCheckBody: unknown = null;
+  try {
+    adminCheckBody = await adminCheck.json();
+  } catch {
+    // Invalid/empty RPC responses fail closed.
+  }
+  if (!isSuperAdminRpcAuthorized(adminCheck.ok, adminCheckBody)) {
+    return Response.json({ error: "Super administrator access required" }, { status: 403 });
+  }
 
   const results: Record<string, unknown>[] = [];
   for (const ex of EXCHANGES) {
