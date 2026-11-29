@@ -3,6 +3,7 @@ import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
+import { upsertExchangeObservations } from "./postgrest_upsert.ts";
 
 const KIFPOOL_BODY = {
   operationName: "headerCoins",
@@ -197,15 +198,12 @@ Deno.serve(async (req: Request) => {
         continue;
       }
       try {
-        if (item.rows.length) {
-          const write = await fetch(`${supabaseUrl}/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol`, {
-            method: "POST",
-            headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-            body: JSON.stringify(item.rows.map(row => ({ ...row, last_seen_at: new Date().toISOString() }))),
-          });
-          if (!write.ok) throw new Error(`Database write failed: ${write.status} ${(await write.text()).slice(0, 180)}`);
-        }
-        results.push({ exchange: item.exchange.id, status: "ok", observations: item.rows.length });
+        const persisted = await upsertExchangeObservations({
+          supabaseUrl,
+          serviceKey,
+          rows: item.rows,
+        });
+        results.push({ exchange: item.exchange.id, status: "ok", observations: persisted });
       } catch (e) {
         results.push({ exchange: item.exchange.id, status: "error", message: String(e).slice(0, 240) });
       }
