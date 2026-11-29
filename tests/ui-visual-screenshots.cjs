@@ -326,6 +326,14 @@ async function resetPageScroll(page) {
             await page.screenshot({path:path.join(output,['mobile',theme,'dashboard-marketrows'].join('-')+'.png'),fullPage:false,animations:'disabled'});
           }
           if (viewport.name==='mobile' && tab==='markets') {
+            const initialHeadingVisibility=await page.evaluate(()=>{
+              const heading=document.querySelector('#tab-markets .section-title');
+              const header=document.querySelector('.top');
+              if(!heading||!header)return {ok:false,reason:'market heading or sticky header is missing'};
+              const headingRect=heading.getBoundingClientRect(),headerRect=header.getBoundingClientRect();
+              return {ok:headingRect.top>=headerRect.bottom+4,headingTop:headingRect.top,headerBottom:headerRect.bottom};
+            });
+            if(!initialHeadingVisibility.ok)throw new Error('Market section heading is obscured on initial mobile render: '+JSON.stringify(initialHeadingVisibility));
             const marketRows=page.locator('#marketList');
             const lastMarketRow=marketRows.locator(':scope > .coin').last();
             await lastMarketRow.evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
