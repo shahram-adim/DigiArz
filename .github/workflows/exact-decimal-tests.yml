@@ -228,6 +228,19 @@ jobs:
             -f supabase/drafts/2026-11-15_exact_decimal_process_limit_orders.sql \
             -f supabase/tests/exact_decimal_stop_limit_cancel_race_setup.sql
           bash supabase/tests/exact_decimal_stop_limit_cancel_race.sh
+      - name: Run two-session Stop-Limit trigger-versus-cancel races against captured Production functions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_stop_limit_trigger_cancel_race_test;"
+          psql -h localhost -U postgres -d digiarz_stop_limit_trigger_cancel_race_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/exact_decimal_stop_limit_setup.sql \
+            -f supabase/tests/stop_limit_production_place_limit_order_snapshot.sql \
+            -f supabase/tests/stop_limit_production_cancel_limit_order_snapshot.sql \
+            -f supabase/tests/stop_limit_production_cancel_stop_limit_order_snapshot.sql \
+            -f supabase/tests/stop_limit_production_worker_snapshot.sql \
+            -f supabase/tests/exact_decimal_stop_limit_trigger_cancel_race_setup.sql
+          DB_NAME=digiarz_stop_limit_trigger_cancel_race_test bash supabase/tests/exact_decimal_stop_limit_trigger_cancel_race.sh
       - name: Compile and run isolated Stop-Limit parent-child lifecycle integration
         env:
           PGPASSWORD: postgres

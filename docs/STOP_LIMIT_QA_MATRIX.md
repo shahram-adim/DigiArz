@@ -532,3 +532,34 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] Exact-decimal Run #2419 (`46139853183`) completed with `success` on main commit `67570844c8b0301695ff5f8ce4fe987c57e1056e`.
 - [x] All 22 substantive PostgreSQL/Node steps and cleanup succeeded, including the new migration-chain source assertion, exact-decimal regressions, Limit/TP-SL/Stop-Limit lifecycle tests, and two-session cancellation/worker races.
 - [!] This is disposable GitHub Actions PostgreSQL 17 evidence. It does not supply the missing Supabase Development Branch or full Production schema/ACL parity harness.
+
+
+## Two-session pending trigger versus cancellation — 2026-11-29
+
+### Gap confirmed in the existing race harness
+- The existing two-session Stop-Limit race script exercises child Limit worker versus parent cancellation and child-fill versus parent synchronization.
+- It did not explicitly hold a pending conditional/parent lock inside the trigger worker while a user cancellation attempts the same pending Stop-Limit order.
+- This is a separate interleaving: a successful child-fill/cancel race does not prove pending trigger/cancel serialization.
+
+### Added isolated regression
+- [x] Added a disposable PostgreSQL fixture with two independent virtual users and fresh BTCUSDT market price.
+- [x] Worker-first case pauses the captured Production trigger worker during child Limit insertion. Cancellation must wait for the conditional/parent locks, then cancel the one created child and release parent plus child reservations exactly once.
+- [x] Cancel-first case holds the pending conditional/parent/reservation locks after cancellation. The trigger worker must use SKIP LOCKED, report zero triggered orders, and create no child on the following cycle.
+- [x] Verification checks parent/conditional/child states, one-or-zero child count, reservation arithmetic, unchanged virtual wallets, and absence of trades/transactions when no fill occurred.
+- [x] The harness loads captured Production snapshots for process_stop_limit_orders, place_limit_order, cancel_limit_order, and cancel_stop_limit_order. Snapshot fingerprints were read-only checked against Production on 2026-11-29.
+- [x] Exact-decimal Run 46256620883 on commit f6e17585dcdd4935736958687ac1210d3c1ed002 completed with success; 88/88 Node/browser tests passed and the new two-session trigger/cancel SQL race printed PASS.
+- [!] This evidence is disposable PostgreSQL 17 CI, not an isolated Supabase branch with full Production schema/ACL parity.
+
+### Safety and scope
+- The new test runs only in a disposable PostgreSQL 17 GitHub Actions database with fixed test UUIDs.
+- No Supabase Production order, reservation, wallet, asset balance, trade, transaction, worker, or RPC was used for this test.
+- This is still not a Supabase isolated-branch parity test. No Development Branch is currently available; do not create a paid project/branch without owner approval.
+- The Production-versus-candidate child-row lock discrepancy in the parent/child sync loop remains a separate open review item.
+
+
+### اصلاح آزمون اولیه snapshot — 2026-11-29
+- [x] Exact-decimal Run 46256394182 روی commit 832b8fe با نتیجه failure پایان یافت؛ مرحله Node/browser گزارش ۸۷ موفق و ۱ ناموفق داشت و مراحل PostgreSQL به علت fail-fast اجرا نشدند.
+- [x] علت دقیق: snapshot جدید cancel_stop_limit_order از قالب‌بندی فایل Migration کپی شده بود، نه متن canonical خروجی pg_get_functiondef؛ fingerprint آزمون با مقدار زنده برابر نبود. این خطا در خود تست آشکار شد و پنهان نشد.
+- [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
+- [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
+- [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
