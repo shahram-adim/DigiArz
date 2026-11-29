@@ -21,7 +21,7 @@ test('Iran exchange observation upsert retains provider payload and active flag'
   assert.match(source, /upsertExchangeObservations\(\{/);
   const upsert = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/postgrest_upsert.ts', 'utf8');
   assert.match(upsert, /exchange_asset_observations\?on_conflict=exchange,market_symbol/);
-  assert.ok(upsert.includes("Prefer") && upsert.includes("resolution=merge-duplicates,return-minimal"));
+  // Exact Prefer semantics are asserted behaviorally by postgrest_upsert_test.ts.
 });
 
 test('provider ingestion uses bounded fetch concurrency and keeps database writes outside the worker mapper', () => {
