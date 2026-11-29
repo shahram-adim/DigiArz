@@ -554,3 +554,35 @@ test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()
   assert.ok(html.includes("if(autoResult.value===false)throw new Error('کشف خودکار دارایی‌های بازار کامل نشد.')"),'market refresh propagates handled auto-discovery failures');
   assert.ok(html.includes("return result.errors.length===0;"),'auto-discovery reports partial-source failures explicitly');
 });
+
+
+test('pull-to-refresh waits for ticker refresh and propagates order detail query failures', () => {
+  const marketStart = html.indexOf('async function loadMarkets(forceTickerRefresh=false){');
+  const marketEnd = html.indexOf('let marketExtrasLoaded=', marketStart);
+  assert.ok(marketStart >= 0 && marketEnd > marketStart, 'market loader boundaries found');
+  const marketLoader = html.slice(marketStart, marketEnd);
+  assert.ok(marketLoader.includes('await refreshMarketTickers(forceTickerRefresh)'), 'market refresh waits for ticker data');
+  assert.doesNotMatch(marketLoader, /refreshMarketTickers\(forceTickerRefresh\)\.catch/);
+
+  const orderStart = html.indexOf('async function loadOpenOrders(){');
+  const orderEnd = html.indexOf('const orderStatusFa=', orderStart);
+  assert.ok(orderStart >= 0 && orderEnd > orderStart, 'open order loader boundaries found');
+  const orderLoader = html.slice(orderStart, orderEnd);
+  assert.ok(orderLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'limit reservation errors propagate');
+  assert.ok(orderLoader.includes('if(priceResult.error)throw priceResult.error;'), 'limit market-price errors propagate');
+
+  const conditionalStart = html.indexOf('async function loadConditionalOrders(){');
+  const conditionalEnd = html.indexOf('async function cancelConditionalExitOrder(', conditionalStart);
+  assert.ok(conditionalStart >= 0 && conditionalEnd > conditionalStart, 'conditional order loader boundaries found');
+  const conditionalLoader = html.slice(conditionalStart, conditionalEnd);
+  assert.ok(conditionalLoader.includes('if(priceResult.error)throw priceResult.error;'), 'conditional market-price errors propagate');
+  assert.ok(conditionalLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'conditional reservation errors propagate');
+
+  const stopStart = html.indexOf('async function loadStopLimitOrders(){');
+  const stopEnd = html.indexOf('async function cancelStopLimitOrder(', stopStart);
+  assert.ok(stopStart >= 0 && stopEnd > stopStart, 'stop-limit loader boundaries found');
+  const stopLoader = html.slice(stopStart, stopEnd);
+  assert.ok(stopLoader.includes('if(parentResult.error)throw parentResult.error;'), 'stop-limit parent-order errors propagate');
+  assert.ok(stopLoader.includes('if(priceResult.error)throw priceResult.error;'), 'stop-limit market-price errors propagate');
+  assert.ok(stopLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'stop-limit reservation errors propagate');
+});
