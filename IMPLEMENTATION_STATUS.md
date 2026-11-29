@@ -1907,3 +1907,12 @@
 - [x] تست source-contract اصلاح شد تا import و فراخوانی helper را در handler و conflict target/Prefer را در فایل helper بررسی کند.
 - [!] commit اصلاح تست: `b7b62598f1819e1ef3fc8880bdeb41428d7cead2`. CI دقیق این HEAD باید دوباره تکمیل شود؛ تا آن زمان Exact CI سبز نیست.
 - [x] هیچ تغییر Production/Supabase یا اجرای API زنده انجام نشد.
+
+
+### پیگیری اصلاح تست قرارداد PostgREST — ۲۹ نوامبر ۲۰۲۶
+- [x] Matching integration run `46302403285` روی HEAD `d467c861e8ee605f935b3058c0e6c8313183199f` با نتیجه success کامل شد.
+- [!] Exact decimal run `46302403291` روی همان HEAD شکست خورد؛ بررسی log نشان داد Regex اصلاح‌شده به‌علت escape اضافی، whitespace را به‌صورت نادرست match می‌کرد. این شکست مربوط به assertion تست source-contract است، نه اجرای PostgREST یا دیتابیس.
+- [x] assertion شکننده با بررسی literal رشتهٔ header جایگزین شد؛ commit جدید `db14424886202c3d8f82f51adadb5d57ec2bb42d`.
+- [!] CI روی commit جدید هنوز باید اجرا و تأیید شود؛ نتیجهٔ runهای قبلی به HEAD جدید تعمیم داده نمی‌شود.
+- [ ] پس از سبزشدن CI، ساخت harness آفلاین ترکیبی Adapter/extract → PostgREST request contract → processor SQL → curated listing با payload ثابت.
+- [x] هیچ API زنده، Supabase/Production write، migration، db push، cron/worker change، merge یا deploy انجام نشده است.
