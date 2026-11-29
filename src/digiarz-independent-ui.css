@@ -6644,3 +6644,11 @@ body.light-theme .hero{box-shadow:0 12px 30px rgba(40,104,215,.07)!important}
     padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+
+/* Use the same native Tether mark in the authentication artwork and market references. */
+.ref-coin-row .ref-tether-logo{display:inline-flex;flex:0 0 28px;width:28px;height:28px;align-items:center;justify-content:center}
+.ref-coin-row .ref-tether-logo svg{display:block;width:100%;height:100%}
+#authView .ref-usdt-coin .ref-tether-logo{display:inline-flex;width:49px;height:49px;align-items:center;justify-content:center}
+#authView .ref-usdt-coin .ref-tether-logo svg{display:block;width:100%;height:100%}
+@media(max-width:760px){#authView .ref-usdt-coin .ref-tether-logo{width:30px;height:30px}}
