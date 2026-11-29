@@ -528,4 +528,25 @@ test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()
   const body=html.slice(start,end);
   assert.ok(body.includes("return false;"),'Toman failures propagate');
   assert.ok(body.includes("return true;"),'Toman success is explicit');
+  assert.ok(html.includes("async function runRefreshTasks(tasks)"),'refresh tasks use explicit loader results');
+  assert.ok(html.includes("results.some(result=>result===false)"),'a failed loader makes the page refresh fail');
+  const refreshAwareLoaders=[
+    ["async function loadOrderBook","async function loadRecentMarketTrades"],
+    ["async function loadRecentMarketTrades","async function loadCandles"],
+    ["async function loadCandles","async function loadPerformance"],
+    ["async function loadPerformance","async function loadReviews"],
+    ["async function loadReviews","async function loadCoinNews"],
+    ["async function loadCoinNews","function bindTabs"],
+    ["async function loadAdminUsers","async function loadAdminMarketListings"],
+    ["async function loadAdminMarketListings","async function loadAdminPairReview"],
+    ["async function loadAdminPairReview","async function loadExchangeAssetSyncReport"],
+    ["async function loadExchangeAssetSyncReport","function formatExchangeSyncDate"]
+  ];
+  for(const [startToken,endToken] of refreshAwareLoaders){
+    const start=html.indexOf(startToken),end=html.indexOf(endToken,start+startToken.length);
+    assert.ok(start>=0&&end>start,'refresh-aware loader boundaries exist: '+startToken);
+    const loader=html.slice(start,end);
+    assert.match(loader,/return true/,'successful loader result is explicit: '+startToken);
+    assert.match(loader,/return false/,'failed loader result is explicit: '+startToken);
+  }
 });
