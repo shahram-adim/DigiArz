@@ -334,6 +334,14 @@ async function resetPageScroll(page) {
               return {ok:headingRect.top>=headerRect.bottom+4,headingTop:headingRect.top,headerBottom:headerRect.bottom};
             });
             if(!initialHeadingVisibility.ok)throw new Error('Market section heading is obscured on initial mobile render: '+JSON.stringify(initialHeadingVisibility));
+            const marketBoardTitleVisibility=await page.evaluate(()=>{
+              const heading=document.querySelector('#tab-markets .market-board-head');
+              const header=document.querySelector('.top');
+              if(!heading||!header)return {ok:false,reason:'market board title or sticky header is missing'};
+              const headingRect=heading.getBoundingClientRect(),headerRect=header.getBoundingClientRect();
+              return {ok:headingRect.top>=headerRect.bottom+8,headingTop:headingRect.top,headerBottom:headerRect.bottom};
+            });
+            if(!marketBoardTitleVisibility.ok)throw new Error('Market asset-list title is obscured by sticky header: '+JSON.stringify(marketBoardTitleVisibility));
             const marketRows=page.locator('#marketList');
             const lastMarketRow=marketRows.locator(':scope > .coin').last();
             await lastMarketRow.evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
