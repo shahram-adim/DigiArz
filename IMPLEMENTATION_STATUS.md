@@ -1971,3 +1971,13 @@
 - [!] CIها در محیط‌های آزمایشی GitHub Actions/ PostgreSQL دورریختنی اجرا شده‌اند؛ این نتایج مجوز Migration، db push یا تغییر Production نیستند و برابری کامل fixture با تمام schema/ACL/triggerهای Production را ثابت نمی‌کنند.
 - [x] هیچ API زنده provider، Supabase/Production write، Migration، db push، تغییر cron/worker، merge یا deploy انجام نشده است.
 - [ ] گام بعد: ادامه ممیزی قرارداد داده و freshness/provenance و سپس طراحی harness برای اثبات end-to-end admission با وضعیت/منبع/زمان مشاهده؛ PR #70 همچنان Draft و ادغام‌نشده باقی بماند تا بررسی کامل و تأیید صریح صاحب پروژه.
+
+
+### ممیزی تازگی و چرخه‌عمر مشاهده‌های صرافی — ۲۹ نوامبر ۲۰۲۶
+- [x] مسیر واقعی ingestion و helper ثبت PostgREST بازبینی شد: `last_seen_at` توسط DigiArz و در زمان upsert تولید می‌شود؛ این مقدار زمان دریافت/مشاهدهٔ مجدد توسط DigiArz است، نه زمان انتشار یا آخرین تغییر داده در صرافی.
+- [x] payload خام provider در `source_payload` حفظ می‌شود، اما قرارداد عمومی فعلی timestamp معتبر و استانداردشده‌ای برای زمان به‌روزرسانی سمت provider تعریف نمی‌کند؛ بنابراین تازگی واقعی feed از `last_seen_at` به‌تنهایی قابل اثبات نیست.
+- [x] مسیر upsert فقط ردیف‌های حاضر در پاسخ جاری را merge می‌کند. در کد Edge Function بررسی‌شده، reconciliation صریح برای غیبت بازار از پاسخ کامل provider یا deactivation پس از چند snapshot معتبر دیده نشد؛ در نتیجه مشاهدهٔ قبلی ممکن است با وضعیت active باقی بماند.
+- [x] fixture بازیابی‌شده شرط تازگی ۲۴ ساعته را روی `crypto_assets.last_updated` و قیمت مرجع اعمال می‌کند، نه روی `exchange_asset_observations.last_seen_at`؛ trigger fixture نیز فقط مسیر auto-list را مدل می‌کند و حذف/تعلیق listing قدیمی را پوشش نمی‌دهد.
+- [!] این محدودیت‌ها باید به‌عنوان شکاف چرخه‌عمر داده در نظر گرفته شوند؛ دریافت تازهٔ یک payload قدیمی یا ناقص نباید به‌تنهایی مدرک فعال‌بودن بازار تلقی شود.
+- [ ] اقدام بعدی: طراحی قرارداد مستقل برای `provider_fetched_at`، `provider_updated_at` (فقط در صورت وجود timestamp مستند برای هر provider)، وضعیت کامل/ناقص snapshot و سیاست چندمرحله‌ای missing-market؛ سپس تست‌های stale, partial-response, provider-outage و reappearance در PostgreSQL دورریختنی.
+- [!] هیچ schema، migration، trigger، ACL، دادهٔ Supabase/Production یا منطق Worker/Cron تغییر نکرده است. تا زمان اثبات کامل بودن snapshot و تعیین TTL به تفکیک provider، نباید بازارهای غایب را با یک پاسخ ناقص غیرفعال کرد.
