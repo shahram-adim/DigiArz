@@ -1862,3 +1862,9 @@
 - [!] run جدید GitHub Actions برای HEAD پس از اضافه‌شدن تست Sarrafex در حال اجراست؛ نتیجه نهایی هنوز اعلام نمی‌شود.
 - [ ] پس از CI، fixture واقعی و integration test برای Raastin/Sarrafex از observation تا matching و canonical pair در PostgreSQL دورریختنی.
 - [ ] Sarmayex همچنان منتظر API رسمی عمومی read-only است.
+
+
+### بررسی رسمی صفحه قیمت سرمایکس — ۲۹ نوامبر ۲۰۲۶
+- [x] صفحه رسمی `https://sarmayex.com/currencies` بررسی شد؛ فهرست عمومی قیمت‌ها و اعلام «+530 ارز فعال» دارد.
+- [!] این صفحه عمومی، مستندات API یا قرارداد feed پایدار نیست. host `api.sarmayex.com` فقط در منبع ثالث دیده شد؛ endpoint و مجوز دسترسی از خود صرافی تأیید نشده است.
+- [ ] مسیر بعدی سرمایکس: تأیید رسمی endpoint عمومی read-only یا قرارداد feed؛ تا آن زمان از scraping شکننده و endpoint حدسی استفاده نمی‌شود.
