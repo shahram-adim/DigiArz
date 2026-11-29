@@ -1916,3 +1916,12 @@
 - [!] CI روی commit جدید هنوز باید اجرا و تأیید شود؛ نتیجهٔ runهای قبلی به HEAD جدید تعمیم داده نمی‌شود.
 - [ ] پس از سبزشدن CI، ساخت harness آفلاین ترکیبی Adapter/extract → PostgREST request contract → processor SQL → curated listing با payload ثابت.
 - [x] هیچ API زنده، Supabase/Production write، migration، db push، cron/worker change، merge یا deploy انجام نشده است.
+
+
+## اصلاح شکست CI قرارداد upsert صرافی‌ها — ۲۹ نوامبر ۲۰۲۶
+- [x] اجرای Exact Decimal روی HEAD قبلی `fe97d1a5c8a1846a1b65803930b20a0c16ba3a8f` با run `46302653279` شکست خورد؛ ۹۰ تست از ۹۱ تست موفق شدند.
+- [x] علت دقیق: تست `tests/iran-exchange-source-contract.test.js` وجود هدر را با متن `"Prefer": ...` می‌سنجید، درحالی‌که کد TypeScript از کلید object بدون کوتیشن `Prefer: "..." ` استفاده می‌کند. این ناسازگاری صرفاً در assertion بود، نه در درخواست PostgREST.
+- [x] assertion به شکل literal مطابق syntax واقعی کد اصلاح شد؛ commit اصلاح تست: `04230af71f3ab29c4a68c44304a84c946a1cace1`.
+- [!] اجرای Matching قبلی روی HEAD پیشین موفق بود؛ CI تازه روی commit اصلاح‌شده باید جداگانه بررسی شود و تا آن زمان این اصلاح تأییدشدهٔ CI محسوب نمی‌شود.
+- [!] هیچ API واقعی provider، Supabase Production، migration، db push، cron/worker، merge یا deploy اجرا/تغییر داده نشد.
+- [ ] گام بعد: تأیید HEAD جدید و اجرای مجدد Exact Decimal و Iranian exchange matching روی همان SHA؛ پس از سبز شدن هر دو، توسعه harness آفلاین ترکیبی ادامه یابد.
