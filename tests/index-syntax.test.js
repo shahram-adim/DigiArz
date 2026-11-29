@@ -585,4 +585,9 @@ test('pull-to-refresh waits for ticker refresh and propagates order detail query
   assert.ok(stopLoader.includes('if(parentResult.error)throw parentResult.error;'), 'stop-limit parent-order errors propagate');
   assert.ok(stopLoader.includes('if(priceResult.error)throw priceResult.error;'), 'stop-limit market-price errors propagate');
   assert.ok(stopLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'stop-limit reservation errors propagate');
+
+  const allStart = html.indexOf('async function loadAllOrders(){');
+  const allEnd = html.indexOf('function renderAllOrders(){', allStart);
+  assert.ok(allStart >= 0 && allEnd > allStart, 'all-orders loader boundaries found');
+  assert.ok(html.slice(allStart, allEnd).includes('if(cr.error)throw cr.error;'), 'all-orders conditional detail errors propagate');
 });
