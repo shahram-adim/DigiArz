@@ -2656,6 +2656,7 @@ function handleCoinLogoError(img){
  if(img.classList.contains('asset-logo')&&holder?.classList.contains('asset-detail-head')){const fallback=document.createElement('span');fallback.className='asset-logo';renderCoinLogoFallback(fallback,symbol);img.replaceWith(fallback);return}
  if(holder)renderCoinLogoFallback(holder,symbol);else img.style.display='none';
 }
+window.handleCoinLogoError=handleCoinLogoError;
 function coinLogo(symbol,sizeClass='coin-icon',imageUrl=''){const clean=cleanCoinSymbol(symbol);if(clean==='USDT')return `<span class="${sizeClass} tether-logo" role="img" aria-label="لوگوی تتر USDT"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#26A17B"/><path d="M10 10h28v6H26.5v5.1c6.8.4 11.5 1.6 11.5 3.4 0 2-6.3 3.6-14 3.6s-14-1.6-14-3.6c0-1.8 4.7-3 11.5-3.4V16H10zM21.5 26h5v12h-5z" fill="#fff"/></svg></span>`;const custom=safeCoinImageUrl(imageUrl)||getCoinLogoImageUrl(clean),initial=logoUrl(clean,custom);return `<span class="${sizeClass}" aria-label="لوگوی ${safeText(clean)}"><img src="${safeText(initial)}" data-symbol="${safeText(clean)}" data-custom-image-url="${custom?'1':'0'}" data-image-url="${safeText(custom)}" data-fallback-index="0" alt="${safeText(clean)}" loading="lazy" decoding="async" onerror="handleCoinLogoError(this)"></span>`}
 function updateQuickTradeEstimate(side){
  const symbol=String($(side+'Symbol')?.value||'').trim().toUpperCase(),amountRaw=String($(side+'Amount')?.value??'').trim(),root=$(side+'Estimate');if(!root)return;
