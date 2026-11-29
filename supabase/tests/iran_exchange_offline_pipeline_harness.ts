@@ -18,7 +18,8 @@ for (const f of fixtures) {
  assert(url==="https://offline-fixture.supabase.co/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol",`mocked PostgREST URL mismatch: ${url}`);
  assert(init?.method==="POST",`PostgREST method mismatch: ${init?.method}`);
  const prefer=new Headers(init?.headers).get("Prefer");
- assert(prefer==="resolution=merge-duplicates,return-minimal",`PostgREST Prefer mismatch: ${JSON.stringify(prefer)}`);
+ const preferDirectives=new Set((prefer??"").split(",").map(value=>value.trim().toLowerCase()));
+ assert(preferDirectives.has("resolution=merge-duplicates") && preferDirectives.has("return=minimal"),`PostgREST Prefer directives mismatch: actual=${JSON.stringify(prefer)} expected both resolution=merge-duplicates and return=minimal`);
  const sent=JSON.parse(String(init?.body)); assert(sent.length===1 && sent[0].source_payload,"raw provider payload lost before PostgREST");
  rows.push(row);
 }
