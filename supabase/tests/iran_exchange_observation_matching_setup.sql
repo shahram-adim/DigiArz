@@ -9,7 +9,9 @@ CREATE TABLE public.crypto_assets (
   coingecko_id text PRIMARY KEY,
   symbol text NOT NULL,
   name text NOT NULL,
-  is_active boolean NOT NULL DEFAULT true
+  is_active boolean NOT NULL DEFAULT true,
+  current_price_usd numeric NOT NULL DEFAULT 1,
+  last_updated timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE public.exchange_asset_observations (
@@ -55,3 +57,71 @@ EXCEPTION WHEN others THEN
   RETURN NULL;
 END;
 $$;
+
+-- Behavior-level model of the recovered auto_list_verified_exchange_asset()
+-- trigger body. The original trigger-creation migration is absent from the
+-- checked-in migration inventory, so this is deliberately not claimed as
+-- full Production schema/trigger parity.
+CREATE TABLE public.admin_market_listings (
+  coingecko_id text PRIMARY KEY,
+  added_by uuid
+);
+
+CREATE TABLE public.demo_trading_pairs (
+  pair_symbol text PRIMARY KEY,
+  base_coingecko_id text NOT NULL,
+  is_enabled boolean NOT NULL DEFAULT false
+);
+
+CREATE OR REPLACE FUNCTION private.auto_list_verified_exchange_asset()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NEW.match_status = 'matched'
+     AND NEW.is_active IS TRUE
+     AND NEW.coingecko_id IS NOT NULL
+     AND (
+       TG_OP = 'INSERT'
+       OR OLD.match_status IS DISTINCT FROM NEW.match_status
+       OR OLD.coingecko_id IS DISTINCT FROM NEW.coingecko_id
+       OR OLD.is_active IS DISTINCT FROM NEW.is_active
+     )
+  THEN
+    INSERT INTO public.admin_market_listings(coingecko_id, added_by)
+    SELECT ca.coingecko_id, NULL::uuid
+    FROM public.crypto_assets ca
+    WHERE ca.coingecko_id = NEW.coingecko_id
+      AND ca.is_active IS TRUE
+      AND ca.current_price_usd > 0
+      AND ca.last_updated >= now() - interval '24 hours'
+      AND (
+        SELECT count(*)
+        FROM public.crypto_assets c2
+        WHERE c2.is_active IS TRUE
+          AND upper(c2.symbol) = upper(ca.symbol)
+      ) = 1
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.admin_market_listings l
+        JOIN public.crypto_assets c2 USING (coingecko_id)
+        WHERE upper(c2.symbol) = upper(ca.symbol)
+          AND l.coingecko_id <> ca.coingecko_id
+      )
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.demo_trading_pairs dp
+        WHERE dp.pair_symbol = upper(ca.symbol) || 'USDT'
+          AND dp.base_coingecko_id <> ca.coingecko_id
+      )
+    ON CONFLICT (coingecko_id) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER fixture_auto_list_verified_exchange_asset
+AFTER INSERT OR UPDATE ON public.exchange_asset_observations
+FOR EACH ROW EXECUTE FUNCTION private.auto_list_verified_exchange_asset();
