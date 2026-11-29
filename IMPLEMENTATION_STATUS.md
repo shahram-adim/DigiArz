@@ -1810,3 +1810,12 @@
 - Status: code committed to PR #69 branch; automated run has not yet been observed for this commit and no new APK has been built or device-tested. Logo fallback and bottom navigation still require physical retest; the existing JS fallback path was inspected and retained without changes.
 - Remaining: run UI/visual and Android candidate workflows against the new head; inspect screenshots at narrow Android viewport; install the new APK and verify all three themes, logo fallback, last-row clearance above bottom navigation, refresh and tab scroll behavior.
 - Production/Supabase/database/migrations/trading workers/cron/Edge Functions remain untouched. PR #69 remains Draft and unmerged.
+
+
+## CI trigger inspection for Android screenshot fix — 2026-11-29
+- Current PR head at inspection: `3322d416a83e1a4792e02f17bf844d1f23ff50dd`; PR #69 remains open, Draft, unmerged.
+- No pull-request workflow runs were returned for this head at inspection.
+- Workflow inspection found `ui-visual-review.yml` push trigger is restricted to the older branch `integration/premium-ui-mainline-2026-11-27`; `android-candidate-apk.yml` push trigger is restricted to `integration/premium-ui-mainline-2026-11-27`. Both have pull_request triggers for PRs targeting main, but no run is currently visible for this head.
+- `workflow_dispatch` is enabled in both workflows. The available GitHub connector in this session exposes read/download and file-update operations but no workflow-dispatch action; no dispatch was attempted and no workflow configuration was changed merely to force a run.
+- Next: owner can manually run the two workflow_dispatch workflows from GitHub Actions on the PR branch, or rely on GitHub's PR synchronize trigger if enabled for the connected app. After successful runs, download visual artifact and APK, verify APK provenance/checksum, then request physical-device retest.
+- No production, Supabase, DB, migration, worker, cron, Edge Function, wallet/order/trade, or user data changes.
