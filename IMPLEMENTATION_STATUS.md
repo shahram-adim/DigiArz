@@ -1776,3 +1776,19 @@
 - [ ] اجرای CI روی HEAD جدید و بررسی نتایج نهایی.
 - [ ] نصب و لمس‌آزمایی APK روی دستگاه Android واقعی؛ این مورد از CI قابل اثبات نیست.
 - [!] هیچ جدول، RPC، Worker، Cron، Migration، Edge Function یا داده Production تغییر نکرد؛ هیچ Merge یا انتشار انجام نشد.
+
+
+## تکمیل CI روی HEAD نهایی PR #69 — 2026-11-29
+- [x] HEAD نهایی شاخه: `8a52d92c56f1d95c31965fdf95899ff7e7fb54ab`.
+- [x] Exact decimal run `46250137562`: SUCCESS؛ job `exact-decimal` کامل شد.
+- [x] UI visual review run `46250137578`: SUCCESS؛ تمام مراحل از regression tests تا تولید و بارگذاری تصاویر موفق؛ artifact ID `15305423024` (حدود 30.3 MB).
+- [x] Android candidate run `46250137568`: SUCCESS؛ APK debug و BUILD-INFO با provenance تولید شد؛ artifact ID `15306035645` (حدود 3.7 MB).
+- [x] مقایسه زنده با Main: 25 commit جلوتر، صفر عقب‌تر؛ 16 فایل تغییر یافته.
+- [!] تصاویر بصری از fixtureهای synthetic استفاده می‌کنند و Supabase/logo proxy مسدود بوده‌اند؛ صحت قیمت زنده و لوگوهای remote همچنان نیازمند آزمون runtime است.
+- [!] APK جدید فقط candidate است؛ نصب و لمس‌آزمایی روی دستگاه Android واقعی هنوز انجام نشده است.
+- [x] PR #69 همچنان Open، Draft، mergeable و merged=false است.
+- [x] هیچ Merge، Production write، Migration، db push، Deploy یا تغییر Worker/Cron انجام نشد.
+
+### مرحله بعد
+1. نصب APK artifact همین HEAD روی گوشی Android و آزمون ورود، سه تم، لمس مجدد تب فعال، pull-to-refresh، حفظ داده در شبکه ضعیف، جلوگیری از درخواست تکراری، لوگوها و قیمت‌های زنده.
+2. ثبت نتیجه آزمون واقعی؛ سپس ادامه ممیزی‌های باقیمانده در محیط آزمایشی، بدون تغییر Production تا تأیید مالک.
