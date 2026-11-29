@@ -3,7 +3,7 @@ name: Exact decimal tests
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/mobile-refresh-mainline-2026-11-29]
   pull_request:
     branches: [main]
 
