@@ -65,5 +65,16 @@ jobs:
           psql -h localhost -U postgres -d digiarz_iran_exchange_pipeline_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/iran_exchange_observation_matching_setup.sql \
             -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
-            -f /tmp/iran-exchange-observations.sql \
+            -f supabase/tests/iran_exchange_observation_schema_contract.sql
+          set +e
+          psql -h localhost -U postgres -d digiarz_iran_exchange_pipeline_test -v ON_ERROR_STOP=1 \
+            -f /tmp/iran-exchange-observations.sql > /tmp/iran-exchange-rejection.log 2>&1
+          write_status=$?
+          set -e
+          if [ "$write_status" -eq 0 ]; then
+            echo "Expected Raastin/Sarrafex upsert to fail the current Production CHECK constraint"
+            exit 1
+          fi
+          grep -q "exchange_asset_observations_exchange_check" /tmp/iran-exchange-rejection.log
+          psql -h localhost -U postgres -d digiarz_iran_exchange_pipeline_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/iran_exchange_offline_pipeline_validation.sql
