@@ -1868,3 +1868,12 @@
 - [x] صفحه رسمی `https://sarmayex.com/currencies` بررسی شد؛ فهرست عمومی قیمت‌ها و اعلام «+530 ارز فعال» دارد.
 - [!] این صفحه عمومی، مستندات API یا قرارداد feed پایدار نیست. host `api.sarmayex.com` فقط در منبع ثالث دیده شد؛ endpoint و مجوز دسترسی از خود صرافی تأیید نشده است.
 - [ ] مسیر بعدی سرمایکس: تأیید رسمی endpoint عمومی read-only یا قرارداد feed؛ تا آن زمان از scraping شکننده و endpoint حدسی استفاده نمی‌شود.
+
+
+### نتیجه نهایی CI گسترش صرافی‌ها — ۲۹ نوامبر ۲۰۲۶
+- [x] GitHub Actions Run `46278882286` روی commit کد `809fc72ee2247ee7d3bf32ab65b070d24cd21984` با نتیجه نهایی `success` تکمیل شد.
+- [x] تست‌های Deno راستین و صرافکس، تست‌های Node/browser شامل source-contract، و همه مراحل PostgreSQL/race workflow موفق شدند.
+- [x] پس از این run فقط اسناد coverage/status و متن PR به‌روزرسانی شد؛ کد adapterها و workflow تست تغییر نکرد.
+- [x] PR #70 در آخرین بررسی open، Draft، unmerged و mergeable=true است؛ HEAD نهایی اسناد `ff093605775810125efb87570902b120f0c0b446` است.
+- [!] CI سبز، صحت parser و regressionهای موجود را ثابت می‌کند؛ fixture واقعی provider و end-to-end admission/tradable در Production را ثابت نمی‌کند.
+- [ ] مرحله بعد: اجرای تست یکپارچهٔ مسیر observation → matching → canonical → pair/price فقط در PostgreSQL دورریختنی با schema/ACL/trigger بازسازی‌شده؛ سپس ادامهٔ adapterهای باقی‌مانده. هیچ Production write یا migration بدون مجوز صریح.
