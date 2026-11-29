@@ -335,7 +335,7 @@ async function resetPageScroll(page) {
             });
             if(!initialHeadingVisibility.ok)throw new Error('Market section heading is obscured on initial mobile render: '+JSON.stringify(initialHeadingVisibility));
             const marketBoardTitleVisibility=await page.evaluate(()=>{
-              const heading=document.querySelector('#tab-markets .market-board-head');
+              const heading=document.querySelector('#tab-markets .market-board-head strong');
               const header=document.querySelector('.top');
               if(!heading||!header)return {ok:false,reason:'market board title or sticky header is missing'};
               const headingRect=heading.getBoundingClientRect(),headerRect=header.getBoundingClientRect();
