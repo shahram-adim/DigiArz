@@ -1726,3 +1726,30 @@
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی کاربر خوانده یا تغییر داده نشد.
 - [x] هیچ Worker/RPC مالی اجرا نشد.
 - [x] هیچ Migration، Grant، Policy، Cron، Edge Function Deploy، refresh دستی، حذف داده، Merge یا انتشار نسخه Production انجام نشد.
+
+
+## یکپارچه‌سازی رابط سه‌تمی و موبایل روی Main فعلی — 2026-11-29
+
+### مبنا و دامنه
+- شاخه مستقل: `integration/ui-three-theme-mobile-reconciled-2026-11-29`، بر پایه HEAD فعلی `main` با SHA `be3eeb05d27816b81d5e780806f8f7284d992621`.
+- کار رابط ممتاز PR #66 از commit `ab69d79d51c28b94c7a5498a9959d329d0016487` به‌صورت انتخابی منتقل شد؛ تاریخچه قدیمی شاخه روی Main بازنویسی نشد.
+- قابلیت‌های موبایل PR #68 از شاخه `fix/mobile-refresh-mainline-2026-11-29` منتقل شد: pull-to-refresh برای تب فعال، پیام وضعیت موفق/خطا، جلوگیری از شروع gesture روی ورودی‌ها/نمودارها و بازگشت به بالای صفحه با لمس مجدد تب فعال.
+- سه تم light/dark/luxury، پوسته ممتاز ورود، پل ارتباطی biometric، ماژول ارزش‌گذاری دقیق پرتفوی، تست‌ها و workflowهای بصری و APK آزمایشی منتقل شدند.
+- حذف پنل‌های مستقل Top Gainers/Top Losers حفظ شد؛ چهار شناسه پنل قدیمی در index نهایی وجود ندارند.
+- اصلاحات دسترس‌پذیری Main حفظ شدند: ۴۸ کنترل فرم و نام‌گذاری/اتصال labelهای اصلاح‌شده؛ تغییرات فایل `tests/form-accessibility.test.js` و گزارش‌های QA Main دست‌نخورده باقی ماندند.
+- `sw.js` به cache shell v65 و فایل CSS تم مستقل متصل است؛ `package.json` اسکریپت `prepare:android` را دارد.
+
+### بررسی ایمنی
+- مقایسه با Main: شاخه ۱۷ commit جلوتر و صفر commit عقب‌تر؛ ۱۵ فایل تغییر یافته.
+- فایل‌های Production/Supabase، migration، wallet/order/trade/reservation، cron، worker، Edge Function، RLS/grant و داده‌های کاربر تغییر نکردند.
+- هیچ merge، db push، deploy، انتشار Pages/APK یا تغییر Production انجام نشده است.
+- این شاخه فقط candidate است؛ تا تکمیل CI، بررسی بصری و نصب واقعی APK تأییدشده محسوب نمی‌شود.
+
+### تست‌های لازم
+- [ ] CI کامل workflowهای UI visual review، exact-decimal و Android candidate روی HEAD یکپارچه.
+- [ ] بررسی artifact تصاویر هر سه تم و تمام تب‌ها؛ تصاویر synthetic جایگزین تأیید live-data نیستند.
+- [ ] نصب APK روی دستگاه Android و آزمون لمس/اسکرول/تغییر تم/ورود.
+- [ ] بازبینی دستی صفحه بازار برای عدم بازگشت پنل‌های حذف‌شده و حفظ ردیف دارایی‌ها.
+
+### گام بعد
+- بازکردن PR به‌صورت Draft برای اجرای CI؛ بدون Merge تا بررسی نتایج و تأیید صریح مالک.
