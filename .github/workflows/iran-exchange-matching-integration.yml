@@ -35,6 +35,11 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test fail-closed super-admin RPC authorization
+        run: deno test supabase/functions/sync-iran-exchange-assets/authorization_test.ts
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
