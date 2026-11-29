@@ -502,3 +502,29 @@ test('Toman refresh distinguishes a successful write from a failed table reload'
   assert.equal(status.type, 'err');
   assert.match(status.message, /ذخیره 373 قیمت انجام شد، اما بازخوانی جدول ناموفق بود/);
 });
+
+
+test('mobile active-tab re-tap scrolls to the top without changing tabs',()=>{
+  assert.ok(html.includes("function scrollCurrentPageToTop()"));
+  assert.ok(html.includes("window.scrollTo({top:0,left:0,behavior:'smooth'})"));
+  assert.ok(html.includes("if(b.classList.contains('active')){scrollCurrentPageToTop();return}"));
+});
+
+test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()=>{
+  for(const token of ["function refreshActiveAppTab()","function canStartPullRefresh(target)","function installPullToRefresh()",
+    "addEventListener('touchstart'","addEventListener('touchmove'","addEventListener('touchend'","addEventListener('touchcancel'",
+    "pullGestureDistance>=72","loadDashboard()","loadMarkets(true)","refreshTomanMarket()","loadOrderBook()",
+    "loadAssets()","loadOpenOrders()","loadHistory()","loadCandles()","loadAdminUsers()",
+    "body.dark-theme .da-pull-refresh-indicator","body.light-theme .da-pull-refresh-indicator",
+    "body.luxury-theme .da-pull-refresh-indicator","prefers-reduced-motion:reduce"]) {
+    assert.ok(html.includes(token),'missing pull-refresh contract: '+token);
+  }
+  assert.ok(html.includes("window.scrollY>0"),'gesture is armed only at document top');
+  assert.ok(html.includes("[data-no-pull-refresh]"),'explicitly excluded interactive controls are protected');
+  const start=html.indexOf("async function refreshTomanMarket(){");
+  const end=html.indexOf("\nfunction formatExchangeSyncDate",start);
+  assert.ok(start>=0&&end>start,'Toman refresh boundaries exist');
+  const body=html.slice(start,end);
+  assert.ok(body.includes("return false;"),'Toman failures propagate');
+  assert.ok(body.includes("return true;"),'Toman success is explicit');
+});
