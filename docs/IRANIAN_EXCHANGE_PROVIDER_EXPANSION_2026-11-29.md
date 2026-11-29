@@ -20,6 +20,14 @@ Nobitex، Wallex (والکس)، Bitpin، Ramzinex، Tabdeal (تبدیل)، OMPFi
 - Quote اصلی حفظ می‌شود: USDT همان USDT و IRT همان IRT است؛ واحد ریال نباید با تومان اشتباه شود.
 - تست‌های Deno برای BTC/USDT، USDT/IRT، وضعیت enable و داده ناقص/نماد نامعتبر نوشته شده‌اند.
 
+## صرافکس — پیاده‌سازی فعلی در PR #70
+- Base URL رسمی: \`https://api.sarrafex.com\`.
+- endpoint عمومی بازار: \`GET /Exchanger/query/market\`؛ طبق مستندات نیاز به توکن ندارد.
+- پاسخ در \`value[]\` شامل \`assetPairId\`، \`pair\`، \`symbol\`، \`faName\`، \`enName\`، \`baseAssetId\`، \`counterAssetId\`، \`latestRate\`، \`canBuy\` و \`canSell\` است.
+- adapter، \`counterAssetId\` را base/traded asset و \`baseAssetId\` را quote در نظر می‌گیرد؛ این نگاشت با نمونه ADA/USDT در مستندات منطبق است.
+- فقط بازارهایی که هر دو قابلیت \`canBuy=true\` و \`canSell=true\` دارند active می‌شوند؛ بازار یک‌طرفه به‌اشتباه برای خریدوفروش دوطرفه فعال نمی‌شود.
+- تست Deno برای نگاشت ADA/USDT، وضعیت یک‌طرفه و داده نامعتبر اضافه شده است.
+
 ## مسیر داده و پردازش
 Edge Function پس از استخراج، observationها را مستقیماً در `exchange_asset_observations` upsert می‌کند. تابع SQL موجود در Main در CTE ورودی net/http هفت منبع را فهرست می‌کند؛ با این حال مرحلهٔ matching پایین‌تر روی observationهای عمومی جدول اجرا می‌شود. برای اطمینان از اینکه Raastin پس از upsert واقعاً وارد matching، canonical identity و pair provisioning می‌شود، تست یکپارچهٔ disposable PostgreSQL لازم است. هیچ‌یک از این‌ها را نباید با «قابل معامله شدن قطعی» یکی گرفت.
 
@@ -34,7 +42,7 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 
 ## سرمایکس و صرافکس
 - Sarmayex در منابع ثالث به‌عنوان پلتفرم OTC/P2P/Spot و دارای صدها دارایی معرفی شده است، اما این شواهد endpoint رسمی را ثابت نمی‌کند. اتصال فقط پس از دریافت API رسمی/مجاز و تعیین market type انجام می‌شود.
-- Sarrafex docs مسیر عمومی بازار و فیلدهای مفید را مستند می‌کند؛ اما URL پایه/host اجرایی باید از مستندات رسمی یا پشتیبانی تأیید شود. endpoint حدسی وارد کد نمی‌شود.
+- Sarrafex در PR #70 با host رسمی و مسیر عمومی مستندشده اضافه شده است؛ هنوز دریافت fixture واقعی و تست integration از مسیر داده تا canonical/pair لازم است.
 
 ## دروازه‌های پذیرش هر صرافی
 1. مستندات رسمی یا اجازه دسترسی عمومی read-only و fixture واقعی versioned.
@@ -53,6 +61,8 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 
 ## منابع رسمی
 - Raastin API: https://docs.raastin.com/
+- Sarrafex API Base URL and auth: https://apidocs.sarrafex.com/Beginners/Authentication/
+- Sarrafex public market list: https://apidocs.sarrafex.com/Exchange/MarketConfig/
 - Sarrafex market API docs: https://apidocs.sarrafex.com/Exchange/MarketConfig/
 - Wallex API docs: https://api-docs.wallex.ir/
 - AbanTether API docs: https://docs.abantether.com/#api
