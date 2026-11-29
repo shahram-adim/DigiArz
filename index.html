@@ -3233,7 +3233,8 @@ async function loadAllOrders(){
  let conditionalMap=new Map();
  if(conditionalIds.length){
   const cr=await supabaseClient.from('conditional_orders').select('order_id,order_kind,trigger_price,limit_price,execution_order_id').eq('user_id',userData.user.id).in('order_id',conditionalIds);
-  if(!cr.error)conditionalMap=new Map((cr.data||[]).map(x=>[x.order_id,x]));
+  if(cr.error)throw cr.error;
+  conditionalMap=new Map((cr.data||[]).map(x=>[x.order_id,x]));
  }
  allOrderRows=(data||[]).map(o=>({...o,conditional_detail:conditionalMap.get(o.id)||null}));renderAllOrders();renderDashboardActivity();
 }
