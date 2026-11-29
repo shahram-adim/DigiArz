@@ -1907,3 +1907,19 @@
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
 - [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
+
+
+## نتیجهٔ اصلاح fallback لوگو، بازبینی سه تم و APK کاندید — ۲۹ نوامبر ۲۰۲۶
+
+- [x] علت شکست visual run قبلی مشخص شد: تابع `handleCoinLogoError` داخل IIFE تعریف شده بود اما handler درون‌خطی HTML آن را در scope سراسری می‌خواند؛ دسترسی کنترل‌شدهٔ `window.handleCoinLogoError=handleCoinLogoError` افزوده شد.
+- [x] اصلاح روی شاخهٔ Draft در commit `46c3c79732f4e6878768b995adc4f308de957192` ثبت شد؛ هیچ تغییر Production یا Main انجام نشد.
+- [x] Exact Decimal workflow `46272917353`: success.
+- [x] UI Visual Review workflow `46272917357`: success؛ ۷۲ capture در دو viewport (موبایل/دسکتاپ)، سه تم (dark/light/luxury) و ده بخش برنامه به‌علاوه شش تصویر ورود و نماهای نزدیک ردیف بازار/داشبورد تولید شد.
+- [x] APK candidate workflow `46272917437`: success؛ build، بررسی provenance و upload همگی موفق.
+- [x] artifact تصویری `DigiArz-UI-visual-review`، شناسه `15315290768`، SHA-256: `18a3a838fa80238703ff7090c85375d807c5b86c590fbc14194925b2bb466403`.
+- [x] APK آزمایشی `app-debug.apk`، حجم 4,154,328 بایت؛ SHA-256 محاسبه‌شده و منطبق با BUILD-INFO: `d98d8933a483f5a0463640c2aaf4d65b6bc4c030a2b5db4236db5f9ebfe48936`. بسته ZIP artifact شناسه `15314364785` است.
+- [x] commit ساخت APK `a8f6f10b39f84398917a086bb606e119f5f171b5`، merge candidate خودکار GitHub با والدهای Main `fc6c335a49f82ce9212df203b9de2a93b60f0e43` و PR head `46c3c79732f4e6878768b995adc4f308de957192` است؛ این merge صرفاً ref موقت CI است، نه merge کردن PR به Main.
+- [!] تصاویر harness از fixtureهای محلی استفاده می‌کنند؛ درخواست‌های Supabase/API و proxy لوگو در محیط تست مسدود بودند. SVG داخلی تتر در ردیف بازار قابل مشاهده است؛ صحت لوگوهای زندهٔ سایر دارایی‌ها با این artifact اثبات نشده است.
+- [ ] نصب، بازکردن و لمس عملی APK روی گوشی Android مالک همچنان انجام نشده و نیازمند آزمون دستگاه واقعی است.
+- [ ] پس از این ثبت مستندات، CI باید دوباره روی HEAD جدید اجرا شود تا وضعیت نهایی همین commit نیز تأیید شود.
+- [!] PR #69 باز، Draft، ادغام‌نشده و mergeable است؛ شاخه ۴۶ کامیت جلو و صفر عقب Main است. هیچ Merge، انتشار عمومی، تغییر Supabase/Production/DB، migration، wallet/order/trade، worker/cron یا هزینهٔ جدید انجام نشد.
