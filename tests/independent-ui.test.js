@@ -1181,6 +1181,10 @@ test('USDT is pinned first in the market list with a dedicated Tether logo and p
   assert.ok(html.includes('function coinLogo(symbol,sizeClass='));
   assert.ok(html.includes('if(clean===\'USDT\')return'));
   assert.ok(html.includes('fill="#26A17B"'));
+  assert.ok(html.includes("USDT:'#26A17B'"),'Tether uses its official green in generic SVG fallbacks');
+  assert.ok(!html.includes('assets.coincap.io/assets/icons/usdt@2x.png'),'Tether identity artwork must not depend on a remote CoinCap logo');
+  assert.ok(html.includes('class="tether-logo ref-tether-logo"'),'authentication and reference artwork use the native Tether mark');
+  assert.ok(html.includes('M10 10h28v6H26.5v5.1'),'Tether mark uses the corrected, consistent glyph geometry');
 });
 
 test('pinned Tether market row keeps the same frameless responsive treatment in all themes',()=>{
