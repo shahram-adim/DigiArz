@@ -44,6 +44,8 @@ jobs:
         run: deno test supabase/functions/sync-iran-exchange-assets/bounded_concurrency_test.ts
       - name: Test PostgREST observation upsert contract
         run: deno test supabase/functions/sync-iran-exchange-assets/postgrest_upsert_test.ts
+      - name: Build offline adapter-to-PostgREST fixture
+        run: deno run supabase/tests/iran_exchange_offline_pipeline_harness.ts > /tmp/iran-exchange-observations.sql
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -54,7 +56,14 @@ jobs:
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -c "CREATE DATABASE digiarz_iran_exchange_matching_test;"
+            psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+              -c "CREATE DATABASE digiarz_iran_exchange_pipeline_test;"
           psql -h localhost -U postgres -d digiarz_iran_exchange_matching_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/iran_exchange_observation_matching_setup.sql \
             -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
             -f supabase/tests/iran_exchange_observation_matching_integration.sql
+          psql -h localhost -U postgres -d digiarz_iran_exchange_pipeline_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_observation_matching_setup.sql \
+            -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
+            -f /tmp/iran-exchange-observations.sql \
+            -f supabase/tests/iran_exchange_offline_pipeline_validation.sql
