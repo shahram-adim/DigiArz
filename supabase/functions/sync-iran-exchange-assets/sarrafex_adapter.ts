@@ -20,7 +20,9 @@ export function parseSarrafexMarket(value: Record<string, unknown>): SarrafexMar
   const base = clean(value.counterAssetId);
   const quote = clean(value.baseAssetId);
   if (!market || !base || !quote) return null;
-  const name = typeof value.faName === 'string' ? value.faName : typeof value.enName === 'string' ? value.enName : null;
+  // The SQL matcher normalizes Latin names only. Prefer enName; Persian faName
+  // remains available in source_payload and must not be fed into that matcher.
+  const name = typeof value.enName === 'string' && value.enName.trim() ? value.enName.trim() : null;
   return {
     market_symbol: market,
     base_symbol: base,
