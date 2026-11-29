@@ -1851,3 +1851,14 @@
 - [ ] گام بعد: تأیید run رسمی CI، سپس تست integration در PostgreSQL دورریختنی برای مسیر observation → matching → canonical → pair/price. هیچ SQL/Production write بدون بررسی و مجوز انجام نمی‌شود.
 - [ ] بررسی ریشه API صرافکس و endpoint رسمی سرمایکس؛ سپس اضافه‌کردن adapterهای آن‌ها در صورت تأیید.
 - [ ] تکمیل ممیزی مسیر ingestion برای Bitpin، Ramzinex، Balinex، OK-EX و Tetherland؛ وجودشان در رجیستری discovery به‌تنهایی اثبات نمی‌کند که کل زنجیره پردازش/معامله کامل است.
+
+
+### افزودن صرافکس به منابع بازار — ۲۹ نوامبر ۲۰۲۶
+- [x] مستندات رسمی Sarrafex تأیید کرد Base URL برابر `https://api.sarrafex.com` است و `GET /Exchanger/query/market` عمومی و بدون توکن است.
+- [x] Sarrafex به رجیستری discovery اضافه شد.
+- [x] adapter اختصاصی `sarrafex_adapter.ts` با نگاشت مستند `counterAssetId → base_symbol` و `baseAssetId → quote_symbol` اضافه شد.
+- [x] برای جلوگیری از فعال‌سازی نادرست، فقط بازارهایی active می‌شوند که هر دو `canBuy=true` و `canSell=true` باشند.
+- [x] تست‌های Deno صرافکس برای جفت ADA/USDT، بازار یک‌طرفه و هویت نامعتبر اضافه شدند؛ اجرای محلی combined adapter tests برابر ۷/۷ PASS بود.
+- [!] run جدید GitHub Actions برای HEAD پس از اضافه‌شدن تست Sarrafex در حال اجراست؛ نتیجه نهایی هنوز اعلام نمی‌شود.
+- [ ] پس از CI، fixture واقعی و integration test برای Raastin/Sarrafex از observation تا matching و canonical pair در PostgreSQL دورریختنی.
+- [ ] Sarmayex همچنان منتظر API رسمی عمومی read-only است.
