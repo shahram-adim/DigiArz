@@ -1764,5 +1764,5 @@
 - [!] تصاویر بصری از داده‌های synthetic استفاده می‌کنند؛ درخواست‌های Supabase و logo proxy در harness مسدود بودند، پس این تصاویر صحت قیمت زنده یا دسترس‌پذیری لوگوی remote را اثبات نمی‌کنند.
 - [x] Android candidate run #253 با نتیجه SUCCESS؛ build نصب‌پذیر debug و ثبت provenance کامل شد؛ artifact ID: `15305086998` (حدود ۳٫۷ MB).
 - [!] APK روی دستگاه فیزیکی نصب و لمس‌آزمایی نشده است؛ خروجی CI فقط candidate است، نه انتشار نهایی.
-- وضعیت شاخه در مقایسه با Main: 19 commit جلوتر، 0 عقب‌تر؛ PR #69 باز و Draft باقی می‌ماند.
+- وضعیت شاخه در مقایسه با Main: 20 commit جلوتر، 0 عقب‌تر؛ PR #69 باز و Draft باقی می‌ماند.
 - هیچ Merge، Production write، migration، db push، deploy یا انتشار عمومی انجام نشده است.
