@@ -1961,3 +1961,13 @@
 - The disposable PostgreSQL test is isolated; no Production Supabase/database writes, migration, merge, or deploy occurred.
 - Exact-decimal workflow run `46304568930` is still running; at last check 14 of 30 steps completed, with the combined atomic exact-decimal rollout rehearsal in progress. No final result is claimed yet.
 - Remaining: wait for exact-decimal CI conclusion, inspect any failures, then reassess PR #70. PR remains open, Draft, unmerged.
+
+
+### تأیید CI و سخت‌سازی وضعیت بازارهای ورودی — ۲۹ نوامبر ۲۰۲۶
+- [x] روی HEAD کد `b589b5146e11337e22ab53eb77f7d89c727da397`، Iranian exchange matching integration run `46305358277` با نتیجه نهایی `success` و ۱۴ مرحله موفق تکمیل شد.
+- [x] روی همان HEAD، Exact decimal run `46305358241` با نتیجه نهایی `success` و ۳۲ مرحله موفق تکمیل شد؛ شامل parser/provider extraction tests، arithmetic regressions، widening/preflight/lock-timeout/rollback rehearsals، Market/Limit، Stop-Limit، TP/SL و race tests دو نشست.
+- [x] استخراج generic provider اکنون fail-closed است: فقدان یا ناشناخته‌بودن status به‌هیچ‌وجه بازار را active نمی‌کند؛ فقط مقادیر صریح مثبت مانند `true`، `1`، `active` و `listed` اجازه active شدن می‌دهند. دو regression test برای unknown status و explicit LISTED اضافه و در CI اجرا شدند.
+- [x] بازبینی فایل‌های `provider_extraction.ts`، `raastin_adapter.ts`، `sarrafex_adapter.ts` و تست‌های Deno انجام شد؛ parserهای اختصاصی Raastin/Sarrafex همچنان شروط فعال‌سازی مستند خود را اعمال می‌کنند. برخورد هویت تکراری حذف می‌شود، تضاد نام‌ها نام را پاک می‌کند و duplicate غیرفعال مانع فعال‌شدن بازار می‌شود.
+- [!] CIها در محیط‌های آزمایشی GitHub Actions/ PostgreSQL دورریختنی اجرا شده‌اند؛ این نتایج مجوز Migration، db push یا تغییر Production نیستند و برابری کامل fixture با تمام schema/ACL/triggerهای Production را ثابت نمی‌کنند.
+- [x] هیچ API زنده provider، Supabase/Production write، Migration، db push، تغییر cron/worker، merge یا deploy انجام نشده است.
+- [ ] گام بعد: ادامه ممیزی قرارداد داده و freshness/provenance و سپس طراحی harness برای اثبات end-to-end admission با وضعیت/منبع/زمان مشاهده؛ PR #70 همچنان Draft و ادغام‌نشده باقی بماند تا بررسی کامل و تأیید صریح صاحب پروژه.
