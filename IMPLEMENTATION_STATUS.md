@@ -2033,6 +2033,6 @@
 - [x] تست adapter-to-PostgREST جداگانه همان ردیف‌های Raastin/Sarrafex را تولید می‌کند و انتظار دارد درج واقعی آن‌ها با CHECK فعلی fail شود؛ پس از خطا، هیچ observation جدیدی نباید در DB آزمایشی باقی بماند.
 - [x] CI Iranian exchange matching روی commit `2207303fd5711252362959ff53a6d88b2c59f4dd` موفق شد؛ run `46307319518`. تست‌های authorization، bounded concurrency، PostgREST upsert، adapter fixture، processor matcher، schema-contract و rejection check همگی گذشتند.
 - [!] در اجرای قبلی، سناریوی SOL با نام‌های متفاوت `Solana` و `Solana Classic` انتظار ambiguous داشت ولی matcher به‌درستی یکی را انتخاب کرد؛ fixture به دو canonical identity با نماد و نام دقیقاً تکراری تغییر یافت و CI جدید سبز شد. این اصلاح فقط fixture را دقیق‌تر کرد و منطق Production را تغییر نداد.
-- [ ] Exact decimal workflow روی همین HEAD هنوز در مرحلهٔ بررسی lock-timeout migration بود؛ تا اتمام آن، نتیجهٔ کلی CI کامل اعلام نمی‌شود.
+- [x] Exact decimal workflow روی commit کد `2207303fd5711252362959ff53a6d88b2c59f4dd` نیز موفق شد؛ run `46307319520`، شامل آزمون‌های واقعی دو نشست برای raceهای Limit، TP-SL و Stop-Limit و lifecycleهای مرتبط.
 - [!] این تست، ناسازگاری schema فعلی را به‌صورت یک رفتار مسدودکننده و مورد انتظار ثبت می‌کند؛ هیچ migration برای افزودن providerهای جدید ساخته یا اعمال نشده است.
 - [x] هیچ SQL تغییردهنده، migration، db push، تغییر Supabase/Production، cron/worker، merge یا deploy انجام نشد.
