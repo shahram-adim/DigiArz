@@ -263,39 +263,38 @@ Deno.serve(async (req: Request) => {
     // Automatic pruning is intentionally disabled to avoid deleting valid rows after
     // a partial or truncated upstream response.
 
-    stage = "history_read";
+    stage = "history_write";
     let historySaved = 0;
     let historyWarning: string | null = null;
     try {
-      const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-      const historyResponse = await fetch(
-        supabaseUrl + "/rest/v1/market_toman_price_history?select=exchange,asset_symbol,recorded_at&recorded_at=gte." + encodeURIComponent(cutoff) + "&limit=10000",
-        { headers: serviceHeaders, signal: AbortSignal.timeout(10000) },
-      );
-      if (!historyResponse.ok) throw new Error("History pre-check failed: " + historyResponse.status);
-      const recentHistory = await historyResponse.json();
-      const seen = new Set((recentHistory || []).map((item: any) => item.exchange + ":" + item.asset_symbol));
-      const historyRows = rows
-        .filter(row => !seen.has(row.exchange + ":" + row.asset_symbol))
-        .map(row => ({
-          exchange: row.exchange, asset_symbol: row.asset_symbol,
-          price_toman: row.price_toman, bid_toman: row.bid_toman,
-          ask_toman: row.ask_toman, change_24h_pct: row.change_24h_pct,
-          volume_24h_toman: row.volume_24h_toman,
-          asset_name_fa: row.asset_name_fa, asset_name_en: row.asset_name_en,
-          recorded_at: fetchedAt,
-        }));
-      if (historyRows.length) {
-        stage = "history_write";
-        const historyWrite = await fetch(supabaseUrl + "/rest/v1/market_toman_price_history", {
+      const historyRows = rows.map(row => ({
+        exchange: row.exchange,
+        asset_symbol: row.asset_symbol,
+        price_toman: row.price_toman,
+        bid_toman: row.bid_toman,
+        ask_toman: row.ask_toman,
+        change_24h_pct: row.change_24h_pct,
+        volume_24h_toman: row.volume_24h_toman,
+        asset_name_fa: row.asset_name_fa,
+        asset_name_en: row.asset_name_en,
+      }));
+      const historyWrite = await fetch(
+        supabaseUrl + "/rest/v1/rpc/record_toman_market_price_history",
+        {
           method: "POST",
-          headers: { ...serviceHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify(historyRows),
+          headers: { ...serviceHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_rows: historyRows, p_recorded_at: fetchedAt }),
           signal: AbortSignal.timeout(15000),
-        });
-        if (!historyWrite.ok) throw new Error("History write failed: " + historyWrite.status + " " + (await historyWrite.text()).slice(0, 180));
-        historySaved = historyRows.length;
+        },
+      );
+      if (!historyWrite.ok) {
+        throw new Error("Atomic history RPC failed: " + historyWrite.status + " " + (await historyWrite.text()).slice(0, 180));
       }
+      const historyInserted = await historyWrite.json();
+      if (!Number.isSafeInteger(historyInserted) || historyInserted < 0 || historyInserted > historyRows.length) {
+        throw new Error("Atomic history RPC returned an invalid inserted-row count");
+      }
+      historySaved = historyInserted;
     } catch (error) {
       historyWarning = String(error).slice(0, 220);
     }
