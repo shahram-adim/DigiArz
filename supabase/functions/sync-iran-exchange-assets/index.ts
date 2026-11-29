@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { extractRaastinMarkets } from "./raastin-parser.js";
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 
 const KIFPOOL_BODY = {
@@ -60,6 +61,7 @@ function records(root: unknown): Record<string, unknown>[] {
   return out;
 }
 function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
+  if (exchange.id === "raastin") return extractRaastinMarkets(payload, exchange.url);
   const out = new Map<string, Record<string, unknown>>();
   for (const o of records(payload)) {
     const baseRaw = get(o, ["baseAsset","base_asset","baseCurrency","base_currency","base","currency","coin","asset","code"]);
