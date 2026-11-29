@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
+import { mapWithConcurrency } from "./bounded_concurrency.ts";
 
 const KIFPOOL_BODY = {
   operationName: "headerCoins",
@@ -147,46 +148,69 @@ Deno.serve(async (req: Request) => {
   }
 
   const results: Record<string, unknown>[] = [];
-  for (const ex of EXCHANGES) {
-    try {
-      const response = ex.kind === "kifpool"
-        ? await fetch(ex.url, {
+  const providerConcurrency = 4;
+
+  // Provider APIs are independent. Fetch in small bounded batches to avoid
+  // serially accumulating 12–15s timeouts across all providers, while keeping
+  // database upserts sequential to avoid a burst of writes on the Free project.
+  for (let offset = 0; offset < EXCHANGES.length; offset += providerConcurrency) {
+    const batch = EXCHANGES.slice(offset, offset + providerConcurrency);
+    const fetched = await mapWithConcurrency(batch, providerConcurrency, async (ex) => {
+      try {
+        const response = ex.kind === "kifpool"
+          ? await fetch(ex.url, {
+              method: "POST",
+              headers: {
+                accept: "application/json",
+                "content-type": "application/json",
+                origin: "https://kifpool.me",
+                referer: "https://kifpool.me/markets",
+                "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
+              },
+              body: JSON.stringify(KIFPOOL_BODY),
+              signal: AbortSignal.timeout(15000),
+            })
+          : await fetch(ex.url, {
+              headers: { accept: "application/json", "user-agent": "DigiArz-market-catalog/1.0" },
+              signal: AbortSignal.timeout(12000),
+            });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        if (ex.kind === "kifpool" && (!payload?.data?.coinList?.coins || payload?.errors?.length)) {
+          throw new Error("Kifpool persisted GraphQL market query failed");
+        }
+        const rows = extract(ex, payload);
+        if (ex.kind === "kifpool" && rows.length < 100) {
+          throw new Error(`Kifpool returned an unexpectedly small catalog: ${rows.length}`);
+        }
+        return { exchange: ex, rows };
+      } catch (e) {
+        return { exchange: ex, error: String(e).slice(0, 240) };
+      }
+    });
+
+    // Keep writes serialized: provider fetches benefit from bounded parallelism,
+    // but PostgREST writes should not create a burst against the Free database.
+    for (const item of fetched) {
+      if ("error" in item) {
+        results.push({ exchange: item.exchange.id, status: "error", message: item.error });
+        continue;
+      }
+      try {
+        if (item.rows.length) {
+          const write = await fetch(`${supabaseUrl}/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol`, {
             method: "POST",
-            headers: {
-              accept: "application/json",
-              "content-type": "application/json",
-              origin: "https://kifpool.me",
-              referer: "https://kifpool.me/markets",
-              "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
-            },
-            body: JSON.stringify(KIFPOOL_BODY),
-            signal: AbortSignal.timeout(15000),
-          })
-        : await fetch(ex.url, {
-            headers: { accept: "application/json", "user-agent": "DigiArz-market-catalog/1.0" },
-            signal: AbortSignal.timeout(12000),
+            headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify(item.rows.map(row => ({ ...row, last_seen_at: new Date().toISOString() }))),
           });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
-      if (ex.kind === "kifpool" && (!payload?.data?.coinList?.coins || payload?.errors?.length)) {
-        throw new Error("Kifpool persisted GraphQL market query failed");
+          if (!write.ok) throw new Error(`Database write failed: ${write.status} ${(await write.text()).slice(0, 180)}`);
+        }
+        results.push({ exchange: item.exchange.id, status: "ok", observations: item.rows.length });
+      } catch (e) {
+        results.push({ exchange: item.exchange.id, status: "error", message: String(e).slice(0, 240) });
       }
-      const rows = extract(ex, payload);
-      if (ex.kind === "kifpool" && rows.length < 100) {
-        throw new Error(`Kifpool returned an unexpectedly small catalog: ${rows.length}`);
-      }
-      if (rows.length) {
-        const write = await fetch(`${supabaseUrl}/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol`, {
-          method: "POST",
-          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(rows.map(row => ({ ...row, last_seen_at: new Date().toISOString() }))),
-        });
-        if (!write.ok) throw new Error(`Database write failed: ${write.status} ${(await write.text()).slice(0,180)}`);
-      }
-      results.push({ exchange: ex.id, status: "ok", observations: rows.length });
-    } catch (e) {
-      results.push({ exchange: ex.id, status: "error", message: String(e).slice(0,240) });
     }
   }
+
   return Response.json({ success: results.some(x => x.status === "ok"), results, note: "Observations are staged only; no assets or demo trading pairs are automatically enabled." });
 });
