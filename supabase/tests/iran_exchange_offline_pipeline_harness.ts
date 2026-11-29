@@ -1,0 +1,22 @@
+import { parseRaastinMarket } from "../functions/sync-iran-exchange-assets/raastin_adapter.ts";
+import { parseSarrafexMarket } from "../functions/sync-iran-exchange-assets/sarrafex_adapter.ts";
+import { upsertExchangeObservations, type ExchangeObservation } from "../functions/sync-iran-exchange-assets/postgrest_upsert.ts";
+function assert(ok: unknown, message: string): asserts ok { if (!ok) throw new Error(message); }
+const fixtures = [
+ { exchange:"sarrafex", source_url:"https://api.sarrafex.com/Exchanger/query/market", payload:{symbol:"ADAUSDT",counterAssetId:"ADA",baseAssetId:"USDT",faName:"کاردانو",enName:"Cardano",canBuy:true,canSell:true} },
+ { exchange:"raastin", source_url:"https://api.raastin.com/api/v1/market/symbols/", payload:{name:"BTCUSDT",asset:"BTC",base_asset:"USDT",enable:true} },
+] as const;
+const rows: ExchangeObservation[] = [];
+for (const f of fixtures) {
+ const parsed = f.exchange === "sarrafex" ? parseSarrafexMarket(f.payload) : parseRaastinMarket(f.payload);
+ assert(parsed, "fixed provider fixture rejected");
+ const row: ExchangeObservation = {exchange:f.exchange,market_symbol:parsed.market_symbol,base_symbol:parsed.base_symbol,quote_symbol:parsed.quote_symbol,asset_name:f.exchange==="sarrafex"?parsed.asset_name:null,source_url:f.source_url,source_payload:f.payload,is_active:parsed.is_active};
+ let url="", init:RequestInit|undefined;
+ const count=await upsertExchangeObservations({supabaseUrl:"https://offline-fixture.supabase.co",serviceKey:"offline-test-key",rows:[row],fetcher:async(u,i)=>{url=String(u);init=i;return new Response(null,{status:201});}});
+ assert(count===1 && url.endsWith("/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol"),"mocked PostgREST endpoint/count mismatch");
+ assert(init?.method==="POST" && new Headers(init.headers).get("Prefer")==="resolution=merge-duplicates,return-minimal","PostgREST upsert contract mismatch");
+ const sent=JSON.parse(String(init?.body)); assert(sent.length===1 && sent[0].source_payload,"raw provider payload lost before PostgREST");
+ rows.push(row);
+}
+const q=(v:string|null)=>v===null?"NULL":"\x27"+v.replaceAll("\x27","\x27\x27")+"\x27";
+for(const r of rows) console.log("INSERT INTO public.exchange_asset_observations(exchange,market_symbol,base_symbol,quote_symbol,asset_name,source_url,source_payload,is_active) VALUES ("+[r.exchange,r.market_symbol,r.base_symbol,r.quote_symbol,r.asset_name,r.source_url].map(q).join(",") + "," + q(JSON.stringify(r.source_payload)) + "::jsonb," + (r.is_active?"TRUE":"FALSE") + ");");
