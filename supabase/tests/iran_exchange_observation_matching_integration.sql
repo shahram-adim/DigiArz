@@ -3,10 +3,10 @@
 
 INSERT INTO public.crypto_assets (coingecko_id, symbol, name, is_active, current_price_usd, last_updated) VALUES
   ('cardano', 'ADA', 'Cardano', true, 1.0, now()),
-  ('bitcoin', 'BTC', 'Bitcoin', true),
-  ('solana', 'SOL', 'Solana', true),
-  ('solana-classic', 'SOL', 'Solana Classic', true),
-  ('inactive-asset', 'XYZ', 'Inactive Asset', false);
+  ('bitcoin', 'BTC', 'Bitcoin', true, 60000, now()),
+  ('solana', 'SOL', 'Solana', true, 150, now()),
+  ('solana-classic', 'SOL', 'Solana Classic', true, 0.01, now()),
+  ('inactive-asset', 'XYZ', 'Inactive Asset', false, 1, now());
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
@@ -55,6 +55,11 @@ BEGIN
 
   IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id = 'cardano') THEN
     RAISE EXCEPTION 'A uniquely matched, active, fresh Cardano observation should enter the curated listing queue';
+  END IF;
+
+  IF (SELECT count(*) FROM public.admin_market_listings) <> 1 THEN
+    RAISE EXCEPTION 'Only the uniquely verified Cardano asset should be curated; got % listings',
+      (SELECT count(*) FROM public.admin_market_listings);
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE pair_symbol = 'ADAUSDT' AND is_enabled IS TRUE) THEN
