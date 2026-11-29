@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-11-28
+آخرین به‌روزرسانی: 2026-11-29
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -1726,3 +1726,52 @@
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی کاربر خوانده یا تغییر داده نشد.
 - [x] هیچ Worker/RPC مالی اجرا نشد.
 - [x] هیچ Migration، Grant، Policy، Cron، Edge Function Deploy، refresh دستی، حذف داده، Merge یا انتشار نسخه Production انجام نشد.
+
+
+## اقدام روزانه QA موتور Stop-Limit — ۲۹ نوامبر ۲۰۲۶
+
+### مبنای واقعی این اجرا
+- HEAD شاخه main پیش از تغییر: be3eeb05d27816b81d5e780806f8f7284d992621؛ آخرین commit با پیام docs(qa): record form accessibility and Android CI results در 2026-11-28 ثبت شده بود.
+- فایل IMPLEMENTATION_STATUS.md، ماتریس QA، فایل‌های race، Migrationها، workflow و ساختار فایل‌های UI مستقیماً از main خوانده شدند.
+- Supabase gfoaubfilhttnwjykaox در وضعیت ACTIVE_HEALTHY و PostgreSQL 17.11.0.018 است؛ ۵۵ migration تا 20261121050216 ثبت شده و فهرست Development Branch خالی است.
+- fingerprint زنده process_stop_limit_orders برابر 66357ab4a2247019f22a8b6ab6eac6fe است؛ owner=postgres، SECURITY DEFINER، search_path خالی و EXECUTE فقط برای service_role.
+- fingerprintهای زنده place_limit_order و cancel_limit_order به‌ترتیب 3eab167c47bf8ff2e1705b9f243380ec و 69360684173b6aabebc5ff4e4de2eed9 هستند؛ cancel_stop_limit_order برابر 82cedc2c442b0c826a8684044aed5f8d است. هر سه تابع مالک postgres و SECURITY DEFINER با search_path خالی‌اند.
+- cron شماره ۸ و ۱۲ فعال و هر دو یک‌دقیقه‌ای هستند؛ پنج اجرای اخیر Stop-Limit در 2026-11-29 بین 11:04 و 11:08 UTC موفق ثبت شده‌اند. این فقط موفقیت invocation است، نه اثبات اجرای چرخه سفارش.
+- index.html در این commit تغییر نکرده است؛ ساختار ۱۰ تب و فرم Stop-Limit موجود از بررسی قبلی حفظ شده‌اند. این اقدام عمداً روی دروازه QA موتور متمرکز است.
+
+### شکاف مشخص
+- تست دو‌نشستی قبلی، رقابت child Limit worker با لغو والد و همگام‌سازی parent/child را پوشش می‌داد؛ اما interleaving مستقل «لغو سفارش شرطی pending در برابر trigger worker که همان conditional/parent را قفل می‌کند» به‌صورت مستقیم در harness وجود نداشت.
+- موفقیت race فرزند، به‌تنهایی serialization بین trigger و cancellation پیش از ایجاد فرزند را ثابت نمی‌کند.
+
+### اقدام اجرایی
+- [x] snapshot تابع cancel_stop_limit_order با fingerprint خوانده‌شده از Production به مجموعه snapshotهای QA افزوده شد.
+- [x] fixture جدید دو کاربر مجازی مستقل، قیمت تازه BTCUSDT، سفارش شرطی pending و رزرو معتبر را فقط در PostgreSQL دورریختنی آماده می‌کند.
+- [x] سناریوی worker-first: trigger worker هنگام INSERT فرزند مکث می‌کند؛ لغو باید روی قفل conditional/parent منتظر بماند و پس از trigger، همان فرزند یگانه را لغو کند.
+- [x] سناریوی cancel-first: تراکنش لغو قفل‌ها را نگه می‌دارد؛ trigger worker باید SKIP LOCKED کند، صفر سفارش triggerشده گزارش دهد و در چرخه بعدی نیز فرزند نسازد.
+- [x] verify SQL وضعیت parent/conditional/child، تعداد فرزند، رزرو والد/فرزند، موجودی مجازی و نبود trade/transaction بدون fill را کنترل می‌کند.
+- [x] workflow Exact-decimal برای اجرای دو نشست در PostgreSQL 17 دورریختنی به‌روزرسانی شد.
+- [x] آزمون Node برای اتصال فایل‌ها به workflow و تطبیق fingerprint snapshot افزوده شد.
+- [ ] نتیجه CI هنوز در انتظار اجراست؛ تا ثبت conclusion نهایی، این regression «موفق» محسوب نمی‌شود.
+
+### فایل‌های تغییرکرده
+- supabase/tests/stop_limit_production_cancel_stop_limit_order_snapshot.sql (جدید)
+- supabase/tests/exact_decimal_stop_limit_trigger_cancel_race_setup.sql (جدید)
+- supabase/tests/exact_decimal_stop_limit_trigger_cancel_race.sh (جدید)
+- supabase/tests/exact_decimal_stop_limit_trigger_cancel_race_verify.sql (جدید)
+- tests/stop-limit-trigger-cancel-race.test.js (جدید)
+- .github/workflows/exact-decimal-tests.yml
+- docs/STOP_LIMIT_QA_MATRIX.md
+- IMPLEMENTATION_STATUS.md
+
+### تست و ایمنی
+- آزمون Node و workflow پس از ثبت commit اجرا می‌شوند؛ در این لحظه نتیجه‌ای ادعا نمی‌شود.
+- بررسی Supabase فقط metadata تابع‌ها، ACL مؤثر، cron schedule/history و migration history بود.
+- هیچ سفارش، معامله، رزرو، کیف پول، موجودی، دارایی، trade، transaction یا سابقه مالی Production خوانده یا تغییر داده نشد.
+- هیچ Worker/RPC مالی، Migration، Grant، Policy، Cron، Edge Function، deploy، refresh، APK release، Merge یا عملیات برگشت‌ناپذیر اجرا نشد.
+- هیچ پروژه یا branch جدید و هیچ هزینه‌ای ایجاد نشد.
+
+### ریسک و گام بعد
+1. نتیجه کامل GitHub Actions روی commit این اقدام بررسی و هر شکست با لاگ دقیق اصلاح شود.
+2. پس از سبز شدن CI، امکان محیط Supabase ایزوله با schema/ACL parity فقط با منبع و مجوز موجود بررسی شود؛ پروژه/branch پولی بدون تأیید ساخته نشود.
+3. اختلاف قفل child در loop همگام‌سازی Production با candidate جداگانه بررسی شود؛ این تست جدید آن ریسک را رفع نمی‌کند.
+4. پس از بستن دروازه QA مالی، کار UI صفحه سفارش‌ها و آزمون بصری Android ادامه یابد.

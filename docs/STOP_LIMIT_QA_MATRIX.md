@@ -532,3 +532,25 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] Exact-decimal Run #2419 (`46139853183`) completed with `success` on main commit `67570844c8b0301695ff5f8ce4fe987c57e1056e`.
 - [x] All 22 substantive PostgreSQL/Node steps and cleanup succeeded, including the new migration-chain source assertion, exact-decimal regressions, Limit/TP-SL/Stop-Limit lifecycle tests, and two-session cancellation/worker races.
 - [!] This is disposable GitHub Actions PostgreSQL 17 evidence. It does not supply the missing Supabase Development Branch or full Production schema/ACL parity harness.
+
+
+## Two-session pending trigger versus cancellation — 2026-11-29
+
+### Gap confirmed in the existing race harness
+- The existing two-session Stop-Limit race script exercises child Limit worker versus parent cancellation and child-fill versus parent synchronization.
+- It did not explicitly hold a pending conditional/parent lock inside the trigger worker while a user cancellation attempts the same pending Stop-Limit order.
+- This is a separate interleaving: a successful child-fill/cancel race does not prove pending trigger/cancel serialization.
+
+### Added isolated regression
+- [x] Added a disposable PostgreSQL fixture with two independent virtual users and fresh BTCUSDT market price.
+- [x] Worker-first case pauses the captured Production trigger worker during child Limit insertion. Cancellation must wait for the conditional/parent locks, then cancel the one created child and release parent plus child reservations exactly once.
+- [x] Cancel-first case holds the pending conditional/parent/reservation locks after cancellation. The trigger worker must use SKIP LOCKED, report zero triggered orders, and create no child on the following cycle.
+- [x] Verification checks parent/conditional/child states, one-or-zero child count, reservation arithmetic, unchanged virtual wallets, and absence of trades/transactions when no fill occurred.
+- [x] The harness loads captured Production snapshots for process_stop_limit_orders, place_limit_order, cancel_limit_order, and cancel_stop_limit_order. Snapshot fingerprints were read-only checked against Production on 2026-11-29.
+- [ ] GitHub Actions result is pending; do not report this regression as passed until the workflow completes successfully.
+
+### Safety and scope
+- The new test runs only in a disposable PostgreSQL 17 GitHub Actions database with fixed test UUIDs.
+- No Supabase Production order, reservation, wallet, asset balance, trade, transaction, worker, or RPC was used for this test.
+- This is still not a Supabase isolated-branch parity test. No Development Branch is currently available; do not create a paid project/branch without owner approval.
+- The Production-versus-candidate child-row lock discrepancy in the parent/child sync loop remains a separate open review item.
