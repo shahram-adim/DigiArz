@@ -1925,3 +1925,11 @@
 - [!] اجرای Matching قبلی روی HEAD پیشین موفق بود؛ CI تازه روی commit اصلاح‌شده باید جداگانه بررسی شود و تا آن زمان این اصلاح تأییدشدهٔ CI محسوب نمی‌شود.
 - [!] هیچ API واقعی provider، Supabase Production، migration، db push، cron/worker، merge یا deploy اجرا/تغییر داده نشد.
 - [ ] گام بعد: تأیید HEAD جدید و اجرای مجدد Exact Decimal و Iranian exchange matching روی همان SHA؛ پس از سبز شدن هر دو، توسعه harness آفلاین ترکیبی ادامه یابد.
+
+
+## اصلاح دوم assertion قرارداد PostgREST — ۲۹ نوامبر ۲۰۲۶
+- [x] اجرای Exact Decimal روی commit `8906128690b0401c01c44903049753f2be439afb` با run `46302972660` مجدداً در تست ۴۵ شکست خورد؛ آزمون Iranian exchange matching با run `46302972649` روی همان commit موفق شد.
+- [x] لاگ نشان داد assertion متنی هدر همچنان با متن فایل helper تطبیق نداشت. برای حذف شکنندگی نقل‌قول/فرمت، تست اکنون وجود مستقل tokenهای `Prefer` و `resolution=merge-duplicates,return-minimal` را بررسی می‌کند؛ commit اصلاح دوم: `7048a3c412296ee303fd4215ce746ef61d51436c`.
+- [!] این تغییر فقط تست قرارداد است؛ صحت رفتاری هدر همچنان با تست fetch-mock مستقل `postgrest_upsert_test.ts` پوشش داده می‌شود.
+- [ ] اجرای هر دو workflow روی HEAD جدید باید بررسی شود.
+- [!] هیچ API واقعی provider، Supabase Production، migration، db push، cron/worker، merge یا deploy اجرا/تغییر داده نشد.
