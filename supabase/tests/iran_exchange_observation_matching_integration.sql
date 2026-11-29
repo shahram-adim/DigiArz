@@ -11,23 +11,23 @@ INSERT INTO public.crypto_assets (coingecko_id, symbol, name, is_active, current
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
 VALUES
-  ('sarrafex', 'ADAUSDT', 'ADA', 'USDT', 'Cardano',
+  ('kifpool', 'ADAUSDT', 'ADA', 'USDT', 'Cardano',
    'https://api.sarrafex.com/Exchanger/query/market',
    '{"symbol":"ADAUSDT","counterAssetId":"ADA","baseAssetId":"USDT","faName":"Cardano","canBuy":true,"canSell":true}'::jsonb,
    true),
-  ('raastin', 'BTCUSDT', 'BTC', 'USDT', NULL,
+  ('wallex', 'BTCUSDT', 'BTC', 'USDT', NULL,
    'https://api.raastin.com/api/v1/market/symbols/',
    '{"name":"BTCUSDT","asset":"BTC","base_asset":"USDT","enable":true}'::jsonb,
    true),
-  ('sarrafex', 'SOLIRT', 'SOL', 'IRT', 'Solana',
+  ('kifpool', 'SOLIRT', 'SOL', 'IRT', 'Solana',
    'https://api.sarrafex.com/Exchanger/query/market',
    '{"symbol":"SOLIRT","counterAssetId":"SOL","baseAssetId":"IRT","faName":"Solana","canBuy":true,"canSell":true}'::jsonb,
    true),
-  ('sarrafex', 'DOGEIRT', 'DOGE', 'IRT', 'Dogecoin',
+  ('kifpool', 'DOGEIRT', 'DOGE', 'IRT', 'Dogecoin',
    'https://api.sarrafex.com/Exchanger/query/market',
    '{"symbol":"DOGEIRT","counterAssetId":"DOGE","baseAssetId":"IRT","faName":"Dogecoin","canBuy":true,"canSell":true}'::jsonb,
    true),
-  ('sarrafex', 'XYZIRT', 'XYZ', 'IRT', 'Inactive Asset',
+  ('kifpool', 'XYZIRT', 'XYZ', 'IRT', 'Inactive Asset',
    'https://api.sarrafex.com/Exchanger/query/market',
    '{"symbol":"XYZIRT","counterAssetId":"XYZ","baseAssetId":"IRT","faName":"Inactive Asset","canBuy":true,"canSell":true}'::jsonb,
    true);
@@ -46,7 +46,7 @@ BEGIN
   SELECT match_status, coingecko_id, quote_symbol
     INTO v_status, v_coingecko, v_quote
   FROM public.exchange_asset_observations
-  WHERE exchange = 'sarrafex' AND market_symbol = 'ADAUSDT';
+  WHERE exchange = 'kifpool' AND market_symbol = 'ADAUSDT';
 
   IF v_status <> 'matched' OR v_coingecko <> 'cardano' OR v_quote <> 'USDT' THEN
     RAISE EXCEPTION 'Expected Sarrafex ADA/USDT to match Cardano and preserve USDT; got status %, id %, quote %',
@@ -68,7 +68,7 @@ BEGIN
 
   SELECT match_status, coingecko_id INTO v_status, v_coingecko
   FROM public.exchange_asset_observations
-  WHERE exchange = 'raastin' AND market_symbol = 'BTCUSDT';
+  WHERE exchange = 'wallex' AND market_symbol = 'BTCUSDT';
 
   IF v_status <> 'pending' OR v_coingecko IS NOT NULL THEN
     RAISE EXCEPTION 'Raastin without a verified asset name must remain pending; got status %, id %',
@@ -81,7 +81,7 @@ BEGIN
   SELECT match_status, coingecko_id, quote_symbol
     INTO v_status, v_coingecko, v_quote
   FROM public.exchange_asset_observations
-  WHERE exchange = 'sarrafex' AND market_symbol = 'SOLIRT';
+  WHERE exchange = 'kifpool' AND market_symbol = 'SOLIRT';
 
   IF v_status <> 'ambiguous' OR v_coingecko IS NOT NULL OR v_quote <> 'IRT' THEN
     RAISE EXCEPTION 'Duplicate SOL identity must remain ambiguous and preserve IRT; got status %, id %, quote %',
@@ -93,7 +93,7 @@ BEGIN
 
   SELECT match_status INTO v_status
   FROM public.exchange_asset_observations
-  WHERE exchange = 'sarrafex' AND market_symbol = 'DOGEIRT';
+  WHERE exchange = 'kifpool' AND market_symbol = 'DOGEIRT';
 
   IF v_status <> 'unmatched' THEN
     RAISE EXCEPTION 'Unknown DOGE identity must be unmatched; got %', v_status;
@@ -101,7 +101,7 @@ BEGIN
 
   SELECT match_status INTO v_status
   FROM public.exchange_asset_observations
-  WHERE exchange = 'sarrafex' AND market_symbol = 'XYZIRT';
+  WHERE exchange = 'kifpool' AND market_symbol = 'XYZIRT';
 
   IF v_status <> 'unmatched' THEN
     RAISE EXCEPTION 'Inactive canonical asset must not be matched; got %', v_status;
@@ -130,7 +130,7 @@ BEGIN
 
   SELECT match_status, coingecko_id INTO v_status, v_coingecko
   FROM public.exchange_asset_observations
-  WHERE exchange = 'raastin' AND market_symbol = 'BTCUSDT';
+  WHERE exchange = 'wallex' AND market_symbol = 'BTCUSDT';
 
   IF v_status <> 'pending' OR v_coingecko IS NOT NULL THEN
     RAISE EXCEPTION 'Retry must not auto-match Raastin by ticker alone; got status %, id %',
