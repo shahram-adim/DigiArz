@@ -6663,4 +6663,9 @@ body.light-theme .hero{box-shadow:0 12px 30px rgba(40,104,215,.07)!important}
   #appView #tab-markets h2{
     scroll-margin-top:108px!important;
   }
+  /* The first market heading is visible on initial render too; scroll-margin alone
+     only affects programmatic scrolling and cannot clear a sticky header at scrollY=0. */
+  #appView #tab-markets .section-title{
+    margin-top:18px!important;
+  }
 }
