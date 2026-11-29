@@ -521,3 +521,25 @@ test('mobile pull-to-refresh refreshes the active tab and resets scroll on repea
     assert.match(html, new RegExp(tab + ':async\\(\\)=>'));
   }
 });
+test('market and open-order refreshes propagate ticker, reservation and price lookup failures', () => {
+  assert.match(html, /await refreshMarketTickers\\(forceTickerRefresh\\)/);
+  const start = html.indexOf('async function loadOpenOrders()');
+  const end = html.indexOf('\\nconst orderStatusFa', start);
+  assert.ok(start >= 0 && end > start, 'open-order loader boundaries found');
+  const loader = html.slice(start, end);
+  assert.match(loader, /if\\(reservationResult\\.error\\)throw new Error\\('خواندن وضعیت رزرو سفارش‌ها ناموفق بود:/);
+  assert.match(loader, /if\\(priceResult\\.error\\)throw new Error\\('خواندن قیمت بازار برای سفارش‌های باز ناموفق بود:/);
+});
+
+test('market extras do not report a successful refresh when automatic discovery fails', () => {
+  const start = html.indexOf('async function refreshAutoMarkets()');
+  const end = html.indexOf('function currentBase()', start);
+  assert.ok(start >= 0 && end > start, 'automatic market refresh boundaries found');
+  const refresh = html.slice(start, end);
+  assert.match(refresh, /return false/);
+  const extrasStart = html.indexOf('async function loadMarketExtras(');
+  const extrasEnd = html.indexOf('async function loadFeaturedMarketAssets()', extrasStart);
+  const extras = html.slice(extrasStart, extrasEnd);
+  assert.match(extras, /Promise\\.all\\(\\[loadFeaturedMarketAssets\\(\\),refreshAutoMarkets\\(\\)\\]\\)/);
+  assert.match(extras, /results\\.some\\(result=>result===false\\)/);
+});
