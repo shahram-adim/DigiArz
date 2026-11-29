@@ -1933,3 +1933,10 @@
 - [!] این تغییر فقط تست قرارداد است؛ صحت رفتاری هدر همچنان با تست fetch-mock مستقل `postgrest_upsert_test.ts` پوشش داده می‌شود.
 - [ ] اجرای هر دو workflow روی HEAD جدید باید بررسی شود.
 - [!] هیچ API واقعی provider، Supabase Production، migration، db push، cron/worker، merge یا deploy اجرا/تغییر داده نشد.
+
+
+## رفع شکست CI در مسیر ingestion صرافی‌های ایرانی — ۲۹ نوامبر ۲۰۲۶
+- [x] اجرای Exact decimal روی HEAD قبلی `da14cde7305bb993cc9d64101f9ac20967f98ccc` نشان داد ۹۰ تست از ۹۱ تست موفق‌اند و فقط تست متنی `Iran exchange observation upsert retains provider payload and active flag` شکست می‌خورد.
+- [x] علت موضعی: تست Node با جست‌وجوی رشته‌ای در فایل helper، هدر `Prefer` را دوباره بررسی می‌کرد؛ رفتار واقعی همان هدر از طریق fetch mock و `Headers.get("Prefer")` در `postgrest_upsert_test.ts` پوشش داده شده است. assertion متنی تکراری حذف می‌شود و تست رفتاری دقیق حفظ می‌گردد.
+- [ ] اجرای مجدد CI روی commit اصلاحی و تأیید هر دو workflow لازم است؛ تا آن زمان این اصلاح تأییدشدهٔ نهایی محسوب نمی‌شود.
+- [x] هیچ API واقعی provider یا Supabase Production فراخوانی نشد؛ هیچ migration، db push، تغییر Production، cron/worker، merge یا deploy انجام نشد.
