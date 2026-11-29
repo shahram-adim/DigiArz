@@ -83,9 +83,12 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
       : /^[A-Z0-9_-]{2,40}$/.test(market);
     if (!validMarket) continue;
     const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","tradable","status","state"]);
-    const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
+    // Unknown provider status is not evidence that a market is tradable.
+    // Only explicit affirmative values may enter the active matching path.
+    const isExplicitlyActive = activeRaw === true || activeRaw === 1 ||
+      (typeof activeRaw === "string" && ["1","true","active","enabled","listed","trading","tradable","online"].includes(activeRaw.trim().toLowerCase()));
     const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["name","title","fullName","full_name"]);
-    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : !inactive;
+    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : isExplicitlyActive;
     if (conflictedMarkets.has(market)) continue;
     const existing = out.get(market);
     if (existing) {
