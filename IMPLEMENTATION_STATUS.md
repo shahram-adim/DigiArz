@@ -1775,3 +1775,10 @@
 2. پس از سبز شدن CI، امکان محیط Supabase ایزوله با schema/ACL parity فقط با منبع و مجوز موجود بررسی شود؛ پروژه/branch پولی بدون تأیید ساخته نشود.
 3. اختلاف قفل child در loop همگام‌سازی Production با candidate جداگانه بررسی شود؛ این تست جدید آن ریسک را رفع نمی‌کند.
 4. پس از بستن دروازه QA مالی، کار UI صفحه سفارش‌ها و آزمون بصری Android ادامه یابد.
+
+
+### اصلاح آزمون اولیه snapshot — 2026-11-29
+- [x] Exact-decimal Run 46256394182 روی commit 832b8fe با نتیجه failure پایان یافت؛ مرحله Node/browser گزارش ۸۷ موفق و ۱ ناموفق داشت و مراحل PostgreSQL به علت fail-fast اجرا نشدند.
+- [x] علت دقیق: snapshot جدید cancel_stop_limit_order از قالب‌بندی فایل Migration کپی شده بود، نه متن canonical خروجی pg_get_functiondef؛ fingerprint آزمون با مقدار زنده برابر نبود. این خطا در خود تست آشکار شد و پنهان نشد.
+- [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
+- [ ] اجرای مجدد CI روی commit اصلاحی هنوز pending است؛ هیچ ادعای موفقیت برای race test ثبت نمی‌شود.

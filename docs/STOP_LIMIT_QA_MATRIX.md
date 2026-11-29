@@ -554,3 +554,10 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - No Supabase Production order, reservation, wallet, asset balance, trade, transaction, worker, or RPC was used for this test.
 - This is still not a Supabase isolated-branch parity test. No Development Branch is currently available; do not create a paid project/branch without owner approval.
 - The Production-versus-candidate child-row lock discrepancy in the parent/child sync loop remains a separate open review item.
+
+
+### اصلاح آزمون اولیه snapshot — 2026-11-29
+- [x] Exact-decimal Run 46256394182 روی commit 832b8fe با نتیجه failure پایان یافت؛ مرحله Node/browser گزارش ۸۷ موفق و ۱ ناموفق داشت و مراحل PostgreSQL به علت fail-fast اجرا نشدند.
+- [x] علت دقیق: snapshot جدید cancel_stop_limit_order از قالب‌بندی فایل Migration کپی شده بود، نه متن canonical خروجی pg_get_functiondef؛ fingerprint آزمون با مقدار زنده برابر نبود. این خطا در خود تست آشکار شد و پنهان نشد.
+- [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
+- [ ] اجرای مجدد CI روی commit اصلاحی هنوز pending است؛ هیچ ادعای موفقیت برای race test ثبت نمی‌شود.

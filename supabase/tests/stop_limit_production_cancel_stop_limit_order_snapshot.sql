@@ -1,13 +1,13 @@
--- Read-only Production source snapshot for Stop-Limit QA, captured 2026-11-26.
--- Source: pg_get_functiondef('public.cancel_stop_limit_order(uuid)'::regprocedure).
+-- Read-only Production source snapshot for Stop-Limit QA, captured 2026-11-29.
+-- Exact source returned by pg_get_functiondef('public.cancel_stop_limit_order(uuid)'::regprocedure).
 -- PostgreSQL md5(pg_get_functiondef(...)): 82cedc2c442b0c826a8684044aed5f8d
 -- Verified metadata: owner=postgres; SECURITY DEFINER; search_path=""; EXECUTE anon=false, authenticated=true, service_role=true.
 -- TEST FIXTURE ONLY. Never apply this file to Production or treat it as a migration.
 CREATE OR REPLACE FUNCTION public.cancel_stop_limit_order(p_order_id uuid)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO ''
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
 DECLARE
   v_uid uuid := auth.uid();
