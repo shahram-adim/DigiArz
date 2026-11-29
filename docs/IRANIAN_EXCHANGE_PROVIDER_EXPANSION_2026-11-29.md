@@ -14,6 +14,10 @@ Nobitex، Wallex (والکس)، Bitpin، Ramzinex، Tabdeal (تبدیل)، OMPFi
 - **Excoino (اکسکوینو):** صفحه رسمی داده‌های بازار دارد، اما مستندات API عمومی قابل اتکا در این بررسی پیدا نشد؛ فعلاً candidate.
 - **Sarrafex (صرافکس):** مستندات رسمی، endpoint عمومی فهرست بازار `GET Exchanger/query/market` بدون نیاز به توکن و فیلدهای شناسه جفت، نماد، نام فارسی/انگلیسی، قیمت آخر، حجم و قابلیت خرید/فروش را معرفی می‌کند. ریشهٔ کامل API و دسترسی شبکه باید قبل از افزودن به رجیستری تأیید شود؛ فعلاً candidate است، نه منبع فعال.
 
+## اصلاح Bitpin در PR #70
+- قرارداد رسمی Bitpin، endpointهای فهرست بازار و تیکر را جدا می‌کند؛ برای discovery باید `GET /api/v1/mkt/markets/` استفاده شود، نه `/tickers/`.
+- adapter عمومی از `base`, `quote`, `name` و `tradable` پاسخ بازار استفاده می‌کند؛ بنابراین `tradable=false` دیگر به‌اشتباه active تلقی نمی‌شود.
+
 ## راستین — پیاده‌سازی فعلی در PR #70
 - Endpoint فهرست بازار عمومی: `GET https://api.raastin.com/api/v1/market/symbols/`.
 - schema مستند: `name` = market symbol، `asset` = traded/base asset، `base_asset` = quote asset، `enable` = وضعیت فعال.
