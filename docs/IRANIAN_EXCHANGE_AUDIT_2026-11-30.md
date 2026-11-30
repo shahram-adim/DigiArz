@@ -491,3 +491,21 @@
 - هیچ endpoint زنده فراخوانی نشده و هیچ کد/adapter/registry تغییر نکرده است.
 
 منبع رسمی AssetConfig: https://apidocs.sarrafex.com/Exchange/AssetConfig/
+
+
+## تفکیک بازار حرفه‌ای و خرید آسان سرمایکس و دسترسی مستندات Nipoto — ۳۰ نوامبر ۲۰۲۶
+
+### Sarmayex
+- بازخوانی صفحه رسمی `https://sarmayex.com/currencies` نشان می‌دهد ناوبری سایت، «بازار حرفه‌ای» را به `market.sarmayex.com` و «خرید و فروش آسان» را به مسیر جداگانه ارجاع می‌دهد.
+- همان صفحه، جدول دارایی‌ها/قیمت‌ها را در بخش عمومی نمایش می‌دهد و در توضیحات رسمی نیز خرید آسان (OTC) را از بازار معامله حرفه‌ای (P2P) جدا می‌کند.
+- نتیجهٔ فنی: قیمت‌ها و نمادهای صفحهٔ عمومی می‌توانند فقط منبع کمکی discovery باشند؛ تا زمانی که feed رسمی بازار حرفه‌ای یا قرارداد API عمومی read-only تأیید نشود، نباید قیمت خرید آسان/OTC به‌عنوان bid/ask یا آخرین معاملهٔ P2P ثبت شود.
+- API/OpenAPI و fixture پایدار همچنان تأیید نشده‌اند؛ هیچ endpoint حدسی اضافه نشد.
+
+### Nipoto
+- URL رسمی مستندات `https://docs.nipoto.com/apidocs/` در بررسی فعلی از طریق ابزار بازیابی قابل دسترسی نبود (خطای دسترسی داخلی).
+- این خطا به معنی نبود API نیست؛ صرفاً یعنی محتوای endpoint/schema در این بررسی قابل تأیید نشد. مسیر endpoint یا auth حدس زده نمی‌شود.
+- نیاز باقی‌مانده: نسخهٔ کامل مستندات 1.0.3 یا پاسخ نمونه/fixture قابل انتساب به provider و تأیید عمومی بودن read-only.
+
+منابع:
+- Sarmayex official currencies/market navigation: https://sarmayex.com/currencies
+- Nipoto official API docs landing: https://docs.nipoto.com/apidocs/
