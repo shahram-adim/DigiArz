@@ -12,6 +12,7 @@ SET LOCAL statement_timeout = '60s';
 DO $preflight$
 DECLARE
   v_definition text;
+  v_constraint text;
 BEGIN
   SELECT pg_get_constraintdef(oid)
     INTO v_definition
@@ -21,12 +22,19 @@ BEGIN
     AND contype = 'c';
 
   IF v_definition IS NULL
-     OR position('nobitex' in v_definition) = 0
-     OR position('kifpool' in v_definition) = 0
      OR position('raastin' in v_definition) > 0
      OR position('sarrafex' in v_definition) > 0 THEN
     RAISE EXCEPTION 'Unexpected Production provider CHECK; stop and re-audit before applying: %', v_definition;
   END IF;
+
+  FOREACH v_constraint IN ARRAY ARRAY[
+    'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+    'bit24','balinex','abantether','okex','tetherland','kifpool'
+  ] LOOP
+    IF position(v_constraint in v_definition) = 0 THEN
+      RAISE EXCEPTION 'Production allowlist unexpectedly omits existing provider %: %', v_constraint, v_definition;
+    END IF;
+  END LOOP;
 
   IF EXISTS (
     SELECT 1
