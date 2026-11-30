@@ -146,3 +146,15 @@
 - Snapshot اصلاح‌شدهٔ Kifpool در run `46447308604` با موفقیت اجرا شد: ۱٬۲۴۹ ردیف coin catalog، ۱٬۲۴۹ نماد یکتا و صفر تکرار. یک نماد غیرمتعارف `OIL(USOON)` نیز حفظ شد و به ticker استاندارد تبدیل نشد.
 - پاسخ زنده فقط فیلدهای هویت/نام/قیمت/تصویر داشت؛ market pair و Spot tradability گزارش نمی‌کرد. این snapshot به‌صراحت `market_pairs_reported=false` و `spot_tradability_reported=false` ثبت کرد؛ هیچ IRT pair یا فعال‌بودن معاملاتی از آن استنتاج نشد.
 - Snapshot workflow در HEAD `5a9fc0d9dfa6f3136f8a7f2a4c4f8007ec3e8da6` هر سه job Arzinja، Tabdeal و Kifpool را با موفقیت اجرا کرد. Exact Decimal و Matching روی همین HEAD در حال اجرا هستند؛ نتیجهٔ نهایی آن‌ها هنوز ثبت نشده است.
+
+## جمع‌بندی نهایی وضعیت PR #70 در HEAD مربوط به ۳۰ نوامبر
+این بخش، یادداشت‌های موقت و قدیمی‌تر همین فایل دربارهٔ در انتظار بودن snapshot یا عدم اجرای Kifpool را به‌روزرسانی می‌کند:
+- HEAD بررسی‌شده: `f95576731c50a26c479b59eee17d7bfad86ffa7b`.
+- Exact Decimal run `46447434802`: موفق، همهٔ ۳۹ مرحلهٔ تست اصلی و مراحل cleanup با نتیجه نهایی success (۴۰/۴۰ step).
+- Matching run `46447434548`: موفق.
+- Live snapshot run `46447434782`: هر سه job Arzinja، Tabdeal و Kifpool موفق.
+- Kifpool: ۱٬۲۴۹ coin catalog rows، ۱٬۲۴۹ نماد یکتا، بدون duplicate؛ تنها کاتالوگ سکه است و هیچ market pair یا Spot tradability را اثبات نمی‌کند.
+- Tabdeal: snapshot عمومی پیشین ۱٬۰۱۵ بازار صریحاً فعال Spot و ۵۱۰ دارایی پایه را نشان داد؛ این شمارش به‌معنای canonical/curated DigiArz نیست.
+- Arzinja: snapshot عمومی P2P شامل ۲۳ ردیف معتبر و فعال بود؛ P2P نباید به‌عنوان Spot order book تفسیر شود.
+- Bit24 همچنان متوقف بر تأیید رسمی معنای Spot status و مسیر read-only بدون اطلاعات کیف پول است.
+- این commit فقط مستندات شاخه است. هیچ Merge، deploy، migration، db push، Production write، تغییر cron/worker، سفارش یا تغییر موتور معاملاتی انجام نشده است.
