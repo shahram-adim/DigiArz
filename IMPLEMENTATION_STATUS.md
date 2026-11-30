@@ -2580,3 +2580,12 @@
 - [x] برای هر ۱۱ مورد، curated ticker collision وجود ندارد و demo-pair collision نیز وجود ندارد؛ مانع فعلی فقط تکرار ticker در کل crypto_assets است که auto-list فعلی را متوقف می‌کند.
 - [x] draft exception این مانع را فقط برای Arzinja slug→CoinGecko ID دقیق (و شش alias allowlist‌شده) برمی‌دارد؛ سایر منبع‌ها و تطبیق‌های ticker-only همچنان fail-closed می‌مانند.
 - [!] این ۱۱ مورد هنوز به Production curated listing اضافه نشده‌اند؛ این کار پس از تأیید صریح مالک برای migration/function replacement و sync انجام می‌شود.
+
+
+## نتیجهٔ نهایی تست‌های slug/alias و Exact Decimal — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration run `46383075358` روی commit کد `ea17d6e4e9c9c9aac3fb43e51bb95e028e46620b` با نتیجهٔ success و ۱۹ مرحله موفق تکمیل شد؛ candidate PostgreSQL تمام شش slug alias Arzinja را در کنار BTC/AVAX آزمود و canonical IDهای درست را انتخاب کرد.
+- [x] آزمون duplicate-ticker decoyها موفق شد: فقط canonicalهای Bitcoin، Avalanche، BNB، NEAR، Pepe، Polygon، Shiba و Gains Network وارد curated listing آزمایشی شدند؛ decoyهای هم‌نماد وارد نشدند.
+- [x] Exact Decimal run `46382827370` روی commit `b91955c85e74909a55ef582723c677be0b0a84d4` با نتیجهٔ success و ۴۰ مرحله موفق تکمیل شد؛ Stop-Limit raceها، TP/SL lifecycle، atomic Toman history و سایر regressionها موفق بودند.
+- [x] live Arzinja snapshot workflow `46383075364` موفق شد و snapshot ۲۳ بازار P2P را با baseAssetSlug ثبت کرد.
+- [!] Exact Decimalهای تکراری که صرفاً به‌دلیل تغییرات مستنداتی بعدی اجرا شده‌اند در صورت ادامه تا پایان فقط به‌عنوان docs-head checks ثبت می‌شوند؛ هیچ کد/مهاجرت تازه‌ای را بدون تست matching تأییدشده فرض نمی‌کنیم.
+- [x] PR #70 همچنان Draft، باز، ادغام‌نشده و mergeable است؛ Production دست‌نخورده مانده است.
