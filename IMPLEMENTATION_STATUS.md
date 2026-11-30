@@ -2440,3 +2440,11 @@
 - [x] هیچ parser، adapter، registry، endpoint عملیاتی، Production data، Migration، db push، Deploy، Merge، Cron/worker یا موتور سفارش تغییر نکرد.
 - [ ] تصمیم باز Bit24: یا fixture مجاز/قابل انتساب برای endpoint v3 فعلی ارائه شود، یا با تأیید مالک و پس از طراحی secret management امن، adapter جداگانه برای endpoint رسمی v2 نوشته شود؛ تا آن زمان provider از نظر قرارداد live unresolved می‌ماند.
 - [ ] گام بعد: بررسی نهایی CI روی HEAD جدید و ادامهٔ کشف قراردادهای رسمی Sarmayex/Nipoto؛ بدون حدس endpoint و بدون فعال‌سازی منبع فاقد قرارداد.
+
+## وضعیت جاری PR #70 پس از ممیزی رسمی Bit24 — ۳۰ نوامبر ۲۰۲۶
+- [x] PR #70 باز، Draft و ادغام‌نشده است؛ HEAD مستندات `a9d3212551275e8d0772218094151804aeddb417`؛ GitHub در آخرین پاسخ `mergeable=true` گزارش کرد. وضعیت mergeability قبلاً موقتاً false هم برگشته بود؛ در آخرین بررسی true است.
+- [x] Matching Integration run `46378957820` روی commit کد/مستندات پیشین با نتیجه success تکمیل شد؛ job `observation-matching` بدون شکست بود.
+- [!] Exact Decimal run `46378957871` در آخرین بررسی هنوز in_progress بود؛ ۲۶ مرحله تکمیل‌شده، مرحلهٔ واقعی race دو نشست Limit worker/cancellation در حال اجرا و مراحل TP-SL/Stop-Limit و atomic Toman history writer pending بودند. نتیجه نهایی را تا پایان run اعلام نمی‌کنیم.
+- [!] commitهای مستنداتی بعدی (`e0e1886`, `a9d3212`) هیچ فایل کد/تست را تغییر نداده‌اند؛ workflow تازه‌ای برای HEAD مستندات ثبت نشده است. نتایج CI را به‌عنوان نتیجهٔ runهای روی کد پیشین معرفی می‌کنیم، نه ادعای اجرای جدید روی آخرین commit مستندات.
+- [x] جست‌وجوی تازه برای مستندات رسمی Nipoto و Sarmayex انجام شد؛ دسترسی مستقیم به docs.nipoto.com و docs.sarmayex.com از ابزار بازیابی ممکن نشد و نتیجهٔ قابل استناد جدیدی برای قرارداد read-only به دست نیامد. endpoint حدسی اضافه نشد.
+- [x] هیچ کد، تست موفق قبلی، API زنده، Production/Supabase، migration، db push، deploy، merge، cron/worker یا موتور سفارش تغییر/اجرا نشد.
