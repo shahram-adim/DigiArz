@@ -182,3 +182,24 @@
 
 ### ایمنی و نتیجه
 هیچ fixture زنده‌ای ساخته یا جعل نشد؛ هیچ API زنده‌ای از کد DigiArz فراخوانی نشد؛ هیچ endpoint یا adapter تغییر نکرد؛ هیچ alias حدسی اضافه نشد؛ و هیچ Production write، migration، deploy، تغییر Cron یا موتور سفارش انجام نشد.
+
+
+## الحاقیه بررسی تکمیلی چهارم — تأیید host عمومی رمزینکس از SDK رسمی و اصلاح endpoint — ۳۰ نوامبر ۲۰۲۶
+
+### شواهد رسمی از مخزن سازمانی Ramzinex
+- فایل اجرایی `src/RamzinexApi.php` در مخزن رسمی `ramzinex/php-sdk`، commit `03b0d1e29cafea3e1c4c9679aa720405e3dbc671`، مستقیماً این مسیرها را روی host عمومی `https://publicapi.ramzinex.com` فراخوانی می‌کند:
+  - `getAllPrice()`: `GET /exchange/api/v1.0/exchange/pairs`
+  - `getPrice($pairId)`: `GET /exchange/api/v1.0/exchange/pairs/{pairId}`
+  - `getOrderBook($pairId)`: `GET /exchange/api/v1.0/exchange/orderbooks/{pairId}/buys_sells`
+- هر سه متد با `execute(...)` پیش‌فرض فراخوانی می‌شوند و آرگومان `$private=true` را نمی‌دهند؛ در همان SDK، هدر Bearer فقط وقتی `$private == true` است به‌صورت خودکار افزوده می‌شود. این شاهد رسمی، host و مسیر عمومی بازارها/دفتر سفارش را بسیار قوی‌تر از سرنخ پروژه ثالث تأیید می‌کند.
+- نمونه README برای `getPrice(272)` نیز ساختارهایی چون `pair_id`, `base_currency_id`, `quote_currency_id`, `buy`, `sell` را نشان می‌دهد؛ با این حال این نمونه به‌تنهایی fixture زنده یا schema کامل پاسخ `getAllPrice()` نیست.
+
+### اصلاح محدود در DigiArz
+- endpoint رمزینکس در رجیستری provider از host تأییدنشده `api.ramzinex.ir` به host رسمی SDK یعنی `publicapi.ramzinex.com` تغییر کرد؛ path نسخه‌دار `/exchange/api/v1.0/exchange/pairs` بدون تغییر ماند.
+- یک source-contract regression اضافه شد تا host و path رسمی در تغییرات بعدی ناخواسته برنگردد.
+- parser عمومی، mapping بازار، quote-unit، و منطق فعال/غیرفعال دست‌نخورده ماندند؛ چون هنوز پاسخ زندهٔ API و fixture versioned در این ممیزی ثبت نشده و نباید schema پاسخ را از روی حدس تغییر داد.
+
+### مرز تأیید و ایمنی
+- این تغییر فقط در شاخه PR #70 است؛ هیچ deploy یا فراخوانی Edge Function انجام نشده.
+- صفحه endpoint مستقیم از طریق مرورگر پژوهشی قابل دریافت نبود؛ بنابراین response payload زنده، تعداد بازارها، quote-unitهای هر بازار و ساختار دقیق همه فیلدهای `getAllPrice()` هنوز تأیید نشده‌اند.
+- هیچ سفارش، wallet، balance، deposit یا withdrawal استفاده نشده؛ هیچ Production write/migration/db push، Cron یا موتور سفارش تغییر نکرده است.
