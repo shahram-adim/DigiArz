@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isSuperAdminRpcAuthorized } from "./authorization.ts";
+import { isCronSecretAuthorized } from "./cron_authorization.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
 import { fetchAllBit24Markets } from "./bit24_adapter.ts";
@@ -27,48 +28,85 @@ const EXCHANGES = [
   { id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/market/all-market", kind: "arzinja" },
 ] as const;
 
+const SCHEDULED_EXCHANGES = new Set(["bit24", "kifpool", "tabdeal"]);
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const auth = req.headers.get("Authorization") ?? "";
-  if (!auth.startsWith("Bearer ")) return Response.json({ error: "Authentication required" }, { status: 401 });
 
-  const adminCheck = await fetch(`${supabaseUrl}/rest/v1/rpc/is_current_user_super_admin`, {
-    method: "POST",
-    headers: { apikey: anonKey, Authorization: auth, "Content-Type": "application/json" },
-    body: JSON.stringify({}),
-  });
-  let adminCheckBody: unknown = null;
-  try {
-    adminCheckBody = await adminCheck.json();
-  } catch {
-    // Invalid/empty RPC responses fail closed.
-  }
-  if (!isSuperAdminRpcAuthorized(adminCheck.ok, adminCheckBody)) {
-    return Response.json({ error: "Super administrator access required" }, { status: 403 });
+  // Scheduler requests use a dedicated secret and are restricted to the three
+  // providers whose legacy SQL ingestion must be retired in the paired draft.
+  // All other invocations retain the existing super-admin RPC authorization.
+  const cronAuthorized = isCronSecretAuthorized(
+    req.headers.get("x-digiarz-cron-secret"),
+    Deno.env.get("DIGIARZ_EXCHANGE_SYNC_CRON_SECRET") ?? "",
+  );
+
+  if (!cronAuthorized) {
+    const auth = req.headers.get("Authorization") ?? "";
+    if (!auth.startsWith("Bearer ")) {
+      return Response.json({ error: "Authentication required" }, { status: 401 });
+    }
+
+    const adminCheck = await fetch(`${supabaseUrl}/rest/v1/rpc/is_current_user_super_admin`, {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: auth, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    let adminCheckBody: unknown = null;
+    try {
+      adminCheckBody = await adminCheck.json();
+    } catch {
+      // Invalid/empty RPC responses fail closed.
+    }
+    if (!isSuperAdminRpcAuthorized(adminCheck.ok, adminCheckBody)) {
+      return Response.json({ error: "Super administrator access required" }, { status: 403 });
+    }
   }
 
+  const selectedExchanges = cronAuthorized
+    ? EXCHANGES.filter(ex => SCHEDULED_EXCHANGES.has(ex.id))
+    : EXCHANGES;
   const results: Record<string, unknown>[] = [];
   const providerConcurrency = 4;
 
   // Provider APIs are independent. Fetch in small bounded batches to avoid
-  // serially accumulating 12–15s timeouts across all providers, while keeping
-  // database upserts sequential to avoid a burst of writes on the Free project.
-  for (let offset = 0; offset < EXCHANGES.length; offset += providerConcurrency) {
-    const batch = EXCHANGES.slice(offset, offset + providerConcurrency);
+  // serially accumulating timeouts. Database upserts remain sequential.
+  for (let offset = 0; offset < selectedExchanges.length; offset += providerConcurrency) {
+    const batch = selectedExchanges.slice(offset, offset + providerConcurrency);
     const fetched = await mapWithConcurrency(batch, providerConcurrency, async (ex) => {
       try {
         let payload: unknown;
         if (ex.kind === "bit24") {
-          payload = await fetchAllBit24Markets({ url: ex.url, apiKey: Deno.env.get("BIT24_API_KEY") ?? "", timeoutMs: 12000 });
+          payload = await fetchAllBit24Markets({
+            url: ex.url,
+            apiKey: Deno.env.get("BIT24_API_KEY") ?? "",
+            timeoutMs: 12000,
+          });
         } else if (ex.kind === "kifpool") {
           payload = await fetchAllKifpoolCoins({
             url: ex.url,
-            headers: { accept: "application/json", "content-type": "application/json", origin: "https://kifpool.me", referer: "https://kifpool.me/markets", "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0" },
-            body: { operationName: "headerCoins", variables: { search: "", offset: 0, limit: 2000 }, extensions: { persistedQuery: { version: 1, sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c" } } },
-            pageSize: 2000, timeoutMs: 12000,
+            headers: {
+              accept: "application/json",
+              "content-type": "application/json",
+              origin: "https://kifpool.me",
+              referer: "https://kifpool.me/markets",
+              "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
+            },
+            body: {
+              operationName: "headerCoins",
+              variables: { search: "", offset: 0, limit: 2000 },
+              extensions: {
+                persistedQuery: {
+                  version: 1,
+                  sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c",
+                },
+              },
+            },
+            pageSize: 2000,
+            timeoutMs: 12000,
           });
         } else if (ex.kind === "arzinja") {
           payload = await fetchAllArzinjaMarkets({ url: ex.url, timeoutMs: 12000 });
@@ -87,8 +125,6 @@ Deno.serve(async (req: Request) => {
       }
     });
 
-    // Keep writes serialized: provider fetches benefit from bounded parallelism,
-    // but PostgREST writes should not create a burst against the Free database.
     for (const item of fetched) {
       if ("error" in item) {
         results.push({ exchange: item.exchange.id, status: "error", message: item.error });
@@ -107,5 +143,10 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  return Response.json({ success: results.some(x => x.status === "ok"), results, note: "Observations are staged only; no assets or demo trading pairs are automatically enabled." });
+  return Response.json({
+    success: results.some(x => x.status === "ok"),
+    run_mode: cronAuthorized ? "scheduled_three_provider" : "super_admin_full_catalog",
+    results,
+    note: "Observations are staged only; no assets or demo trading pairs are automatically enabled.",
+  });
 });
