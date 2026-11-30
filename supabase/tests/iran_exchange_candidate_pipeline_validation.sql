@@ -1,13 +1,13 @@
 -- Runs only in the disposable candidate-schema database.
--- The harness has inserted one legacy control row plus Raastin and Sarrafex.
+-- The harness inserts exactly two provider observations: Raastin and Sarrafex.
 DO $$
 DECLARE
   v_count bigint;
   v_definition text;
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 3 THEN
-    RAISE EXCEPTION 'Expected legacy + Raastin + Sarrafex observations, got %', v_count;
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Expected exactly Raastin + Sarrafex observations, got %', v_count;
   END IF;
 
   SELECT pg_get_constraintdef(oid) INTO v_definition
