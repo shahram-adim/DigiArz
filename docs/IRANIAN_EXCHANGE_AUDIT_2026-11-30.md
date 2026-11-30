@@ -150,3 +150,35 @@
 - برای Sarmayex، Nipoto، Excoino، Raastin، Ramzinex، Balinex، OK-EX و Tetherland هنوز fixture زندهٔ قابل انتساب و versioned که در این بررسی از endpoint رسمی عمومی read-only دریافت شده باشد، ثبت نشده است.
 - نمونه‌های مستندات رسمی می‌توانند بعداً با برچسب روشن `documentation_example` برای تست قرارداد parser استفاده شوند؛ هرگز نباید با fixture زنده اشتباه گرفته شوند.
 - هیچ API زنده‌ای از کد DigiArz اجرا نشد، هیچ endpoint یا adapter تغییر نکرد، هیچ alias حدسی اضافه نشد، و هیچ Production write/migration/deploy یا تغییر Cron/موتور سفارش انجام نشد.
+
+
+## الحاقیه بررسی تکمیلی سوم — جزئیات قرارداد دفتر سفارش راستین و Postman رمزینکس — ۳۰ نوامبر ۲۰۲۶
+
+### راستین — قرارداد عمومی و معیار سنجش عمق بازار
+بازخوانی مستقیم مستند رسمی API (بخش‌های خطوط 36 تا 144 و 234 تا 235 صفحه مستندات) موارد زیر را روشن می‌کند:
+- API عمومی بازارها بدون توکن است و محدودیت اعلام‌شدهٔ کلی ۱۰۰ درخواست در دقیقه دارد.
+- فهرست بازار: `GET /api/v1/market/symbols/` با فیلدهای `name`, `asset`, `base_asset`, `enable`, محدودیت‌های مقدار و اندازه گام.
+- جزئیات بازار: `GET /api/v1/market/symbols/{symbol}` و فیلدهای قیمت/تغییر/حجم.
+- دفتر سفارش عمومی: `GET /api/v1/market/depth/{symbol}` با `last_trade`, `bids[]`, `asks[]`. این endpoint برای بررسی شواهد order-book مناسب است.
+- معاملات اخیر عمومی: `GET /api/v1/market/trades/?symbol={symbol}`.
+- نکته واحد: مستند رسمی صریحاً می‌گوید قیمت بازارهای ریالی به ریال و قیمت بازارهای تتری به USDT است؛ پس `IRT` باید در ingestion با واحد ریال تفسیر شود و نباید مستقیماً تومان فرض شود.
+- مسیرهای ثبت/لغو سفارش، wallet، balance و withdrawal خصوصی هستند؛ در محدوده این کار استفاده نمی‌شوند.
+
+**نتیجه فنی برای DigiArz:** parser فعلی فقط `enable === true` را active می‌کند؛ این برای «فعال طبق فهرست بازار» محافظه‌کارانه و درست است، اما اثبات عمق قابل معامله نیست. گزارش آتی باید سه وضعیت را جدا کند: (۱) enabled در فهرست، (۲) پاسخ معتبر دفتر سفارش با bid/ask قابل قبول، (۳) قابل معامله آزمایشی در DigiArz پس از canonical match و curated/demo pair. در این مرحله adapter و schema تغییر نکرده‌اند و fixture زنده همچنان موجود نیست.
+
+### رمزینکس — پیوند رسمی Postman قابل دسترسی، محتوای collection استخراج‌ناپذیر
+- README مخزن سازمانی `ramzinex/php-sdk` مستقیماً به collection رسمی Postman با عنوان «Ramzinex API» در `https://documenter.getpostman.com/view/15475713/UyxnD4dH` پیوند می‌دهد.
+- بازکردن پیوند Postman در این بررسی موفق شد، اما صفحه هیچ متن/خط قابل استخراجی برنگرداند؛ بنابراین هنوز نمی‌توان از روی محتوای collection، endpointها، host و auth عمومی را مستقل و قطعی تأیید کرد.
+- README SDK نمونهٔ `getPrice(272)` را با token و headerهای `Authorization2` و `x-api-key` نشان می‌دهد؛ این نمونه به‌تنهایی اثبات نمی‌کند که endpoint فهرست جفت‌ها خصوصی است یا عمومی. نباید از آن نتیجه بیش از حد گرفت.
+- پروژه ثالث Ramzinex MCP endpointهای market pairs و order book را public/no-auth معرفی می‌کند، اما چون منبع ثالث است، تنها سرنخ باقی می‌ماند و برای تغییر کد DigiArz کافی نیست.
+- نتیجه اجرایی: هیچ endpoint تغییر نکرد؛ دریافت متن export شدهٔ collection یا تأیید کتبی تیم Ramzinex و سپس fixture واقعی read-only هنوز لازم است.
+
+### تفکیک معیارهای شمارش بازار
+از این پس در گزارش providerها، در صورت وجود داده کافی، این سه شمارش باید جدا ارائه شوند:
+1. `provider_enabled`: بازار در پاسخ رسمی provider صریحاً فعال است.
+2. `orderbook_verified`: endpoint رسمی order book پاسخ معتبر داده و ساختار bid/ask را با قیمت/مقدار معتبر نشان می‌دهد؛ ticker یا OTC quote به‌تنهایی کافی نیست.
+3. `digiarz_demo_tradable`: همان تعریف موجود گزارش؛ canonical match + curated asset + fresh positive price + active demo pair.
+این شمارش‌ها جایگزین یکدیگر نیستند و تعداد observation را نباید با تعداد دارایی canonical یکتا یکی گرفت.
+
+### ایمنی و نتیجه
+هیچ fixture زنده‌ای ساخته یا جعل نشد؛ هیچ API زنده‌ای از کد DigiArz فراخوانی نشد؛ هیچ endpoint یا adapter تغییر نکرد؛ هیچ alias حدسی اضافه نشد؛ و هیچ Production write، migration، deploy، تغییر Cron یا موتور سفارش انجام نشد.
