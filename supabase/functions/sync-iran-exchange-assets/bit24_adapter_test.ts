@@ -1,7 +1,7 @@
 import { fetchAllBit24Markets, parseBit24Market } from "./bit24_adapter.ts";
 
 function assert(ok: unknown, message: string): asserts ok { if (!ok) throw new Error(message); }
-function market(id: number, active = false) {
+function market(id: number, extra: Record<string, unknown> = {}) {
   return {
     id,
     market_name: "BTC/IRT",
@@ -9,7 +9,7 @@ function market(id: number, active = false) {
     quote_coin: { symbol: "IRT", name: "Toman", fa_name: "تومان", coin_type: 1 },
     margin_order_status: { index: 1, name: "فعال" },
     bot_order_status: { index: 1, name: "فعال" },
-    ...(active ? { is_spot_trading_allowed: true } : {}),
+    ...extra,
   };
 }
 function page(results: unknown[], current_page: number, total_data: number, per_page: number) {
@@ -28,7 +28,8 @@ Deno.test("Bit24 v2 parser maps documented nested identity and Persian name", ()
   assert(parsed.asset_name === "بیت کوین", "Persian base asset name missing");
   assert(parsed.is_active === false, "margin/bot status must not imply Spot is active");
   assert(parsed.provider_market_id === "7", "provider market id lost");
-  assert(parseBit24Market(market(8, true))?.is_active === true, "explicit Spot permission not preserved");
+  assert(parseBit24Market(market(8, { is_spot_trading_allowed: true }))?.is_active === false,
+    "undocumented Spot status must not activate a market");
 });
 
 Deno.test("Bit24 v2 pagination sends API key and retrieves all pages", async () => {
