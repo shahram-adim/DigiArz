@@ -27,6 +27,7 @@ const nextScheduledSnapshot = {
 Deno.test("future asset appearing on a later scheduled snapshot is ingested once across all three providers", async () => {
   const persisted = new Map<string, Record<string, unknown>>();
   let cycle = 0;
+  const persistedCount = () => persisted.size;
   const mockPostgrest = async (_url: string | URL | Request, init?: RequestInit) => {
     assert(init?.method === "POST", "observation persistence must use POST upsert");
     const headers = new Headers(init?.headers);
@@ -61,11 +62,11 @@ Deno.test("future asset appearing on a later scheduled snapshot is ingested once
 
   // The asset does not exist in the previous scheduled catalogue.
   await runScheduledCycle(null);
-  assert(persisted.size === 0, "an absent asset must not be invented from a seed list");
+  assert(persistedCount() === 0, "an absent asset must not be invented from a seed list");
 
   // It appears in the next provider snapshots and is ingested without code/seed edits.
   await runScheduledCycle(nextScheduledSnapshot);
-  assert(persisted.size === 3, "one observation per provider should be persisted");
+  assert(persistedCount() === 3, "one observation per provider should be persisted");
 
   const catalog = persisted.get("kifpool:NOVA");
   const bit24Market = persisted.get("bit24:NOVAIRT");
