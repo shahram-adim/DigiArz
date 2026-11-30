@@ -8,7 +8,7 @@ export type TabdealMarket = {
 };
 
 const symbolPattern = /^[A-Z0-9]{2,30}$/;
-const assetPattern = /^[A-Z0-9]{2,20}$/;
+const assetPattern = /^[A-Z0-9]{1,20}$/;
 
 /** Parse only spot markets explicitly marked TRADING by Tabdeal exchangeInfo. */
 export function parseTabdealMarket(value: unknown): {
