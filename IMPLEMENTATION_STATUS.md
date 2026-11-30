@@ -2490,7 +2490,7 @@
 ## افزودن منبع ارزینجا P2P و تکمیل مرحلهٔ کشف بازار — ۳۰ نوامبر ۲۰۲۶
 - [x] قرارداد رسمی ارزینجا بررسی شد: Public API بدون احراز هویت، base URL `https://api-v2.arzinja.app/api` و `GET /v1/services/market/all-market`.
 - [x] adapter اختصاصی `arzinja_adapter.ts` با انتخاب اجباری `provider_type=p2p`، صفحه‌بندی کامل، کنترل metadata، جلوگیری از صفحه تکراری و رد کاتالوگ ناقص اضافه شد.
-- [x] هویت بازار از wrapper تک‌کلیدی و فیلدهای `pair/baseAsset/quoteAsset` استخراج می‌شود؛ نام فارسی از `faBaseAsset` حفظ می‌شود؛ `IRT` بدون تبدیل حفظ می‌شود.
+- [x] هویت بازار از wrapper تک‌کلیدی و فیلدهای `pair/baseAsset/quoteAsset` استخراج می‌شود؛ نام انگلیسی `enBaseAsset` برای matcher و نام فارسی `faBaseAsset` در payload حفظ می‌شود؛ `IRT` بدون تبدیل حفظ می‌شود.
 - [x] active فقط با هر سه شرط عددی `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` پذیرفته می‌شود؛ OTC و convert به‌عنوان P2P وارد نمی‌شوند.
 - [x] تست‌های parser، P2P selection، pagination، تغییر metadata، پاسخ ناقص و extraction به CI اضافه شدند.
 - [x] offline harness و candidate schema اکنون چهار provider جدید Raastin/Sarrafex/Phinix/Arzinja را پوشش می‌دهند؛ candidate allowlist از ۱۳ به ۱۷ provider توسعه یافت.
