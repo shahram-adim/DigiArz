@@ -2634,3 +2634,13 @@
 - [!] Exact Decimal run `46481127532` روی همان commit در زمان ثبت این checkpoint هنوز در حال اجرای raceهای دو نشست Limit و Stop-Limit است؛ تا پایان آن نتیجهٔ نهایی اعلام نمی‌شود.
 - [x] PR #70 در آخرین بررسی باز، Draft، ادغام‌نشده و mergeable بود؛ آخرین HEAD مستنداتی شاخه `eebe69c0ec1dd713e94b0cb4de0ec49af8df6da4`.
 - [x] هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker یا تغییر موتور سفارش انجام نشده است.
+
+
+## Future automatic asset admission regression — ۳۰ نوامبر ۲۰۲۶
+- [x] الزام دائمی مالک برای کشف و افزودن خودکار ارزهای جدید Kifpool، Bit24 و Tabdeal به فهرست دارایی‌های DigiArz به‌صورت تست‌پذیر پیاده‌سازی شد؛ این مسیر فقط observation و curated display را پوشش می‌دهد.
+- [x] تست Deno جدید `supabase/tests/future_asset_admission_test.ts`: دارایی فرضی NOVA در snapshot قبلی وجود ندارد، در چرخه بعدی هر سه provider ظاهر می‌شود، سه observation مستقل ثبت می‌شوند و تکرار snapshot بعدی با conflict key ثابت `exchange,market_symbol` بدون duplicate باقی می‌ماند.
+- [x] Harness یکپارچه adapter → extraction → PostgREST برای NOVA از هر سه صرافی گسترش یافت؛ نام/هویت منبع حفظ می‌شود، Kifpool quote-free/inactive و Bit24 identity-only/inactive می‌ماند، Tabdeal فقط با `TRADING` + `isSpotTradingAllowed=true` active می‌شود.
+- [x] Candidate PostgreSQL fixture یک canonical asset با شناسه `nova-token` را در سه provider مشاهده می‌کند و باید پس از processor به یک `admin_market_listings` واحد برسد؛ هیچ demo pair جدیدی ایجاد نمی‌شود.
+- [x] Matching workflow اکنون تست آینده‌نگر و idempotency را اجرا می‌کند.
+- [!] این آزمون‌ها هنوز Draft/CI هستند؛ PR #70 باز و Draft باقی می‌ماند. هیچ Production migration، db push، Edge Function deploy، live sync/write، cron/worker change یا demo pair activation انجام نشده است.
+- [ ] گام بعدی: اجرای CI روی همین HEAD، بررسی نتیجه PostgreSQL candidate، و سپس ممیزی دقیق end-to-end production parity و طرح انتشار جداگانه برای تأیید مالک.
