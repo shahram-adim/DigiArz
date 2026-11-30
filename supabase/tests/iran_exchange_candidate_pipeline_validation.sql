@@ -1,5 +1,5 @@
 -- Runs only in the disposable candidate-schema database.
--- The harness inserts exactly two provider observations: Raastin and Sarrafex.
+-- The harness inserts exactly three provider observations: Raastin, Sarrafex and Phinix.
 DO $$
 DECLARE
   v_count bigint;
@@ -8,8 +8,8 @@ DECLARE
   v_expected text[];
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 2 THEN
-    RAISE EXCEPTION 'Expected exactly Raastin + Sarrafex observations, got %', v_count;
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'Expected exactly Raastin + Sarrafex + Phinix observations, got %', v_count;
   END IF;
 
   SELECT pg_get_constraintdef(oid) INTO v_definition
@@ -30,11 +30,11 @@ BEGIN
   FROM unnest(ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool',
-    'raastin','sarrafex'
+    'raastin','sarrafex','phinix'
   ]::text[]) AS provider;
 
   IF v_actual IS DISTINCT FROM v_expected THEN
-    RAISE EXCEPTION 'Candidate allowlist is not the exact expected 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+    RAISE EXCEPTION 'Candidate allowlist is not the exact expected 16-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
 $$;
