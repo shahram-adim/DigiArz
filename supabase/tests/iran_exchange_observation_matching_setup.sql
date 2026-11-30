@@ -72,7 +72,17 @@ CREATE TABLE public.admin_market_listings (
 CREATE TABLE public.demo_trading_pairs (
   pair_symbol text PRIMARY KEY,
   base_coingecko_id text NOT NULL,
-  is_enabled boolean NOT NULL DEFAULT false
+  quote_asset text NOT NULL DEFAULT 'USDT',
+  is_enabled boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE public.market_prices (
+  symbol text PRIMARY KEY,
+  price numeric NOT NULL,
+  source text NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE OR REPLACE FUNCTION private.auto_list_verified_exchange_asset()
