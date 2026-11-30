@@ -2551,3 +2551,13 @@
 - [x] تست candidate pipeline برای هر سه observation اضافه شد؛ دو رکورد GAINS هم‌نماد در fixture قرار دارند تا ثابت شود GNS فقط به `gains-network` متصل می‌شود؛ ETNM نیز به `electroneum` متصل می‌شود، بدون درج دارایی تکراری.
 - [!] مشاهدات GNS در OMPFinex نام دارایی ندارند؛ عمداً به هیچ CoinGecko ID متصل نمی‌شوند تا شواهد هویتی قوی‌تر برسد.
 - [!] این تغییر فقط draft است و منتظر CI تازه می‌ماند؛ هیچ Production function، observation، crypto_assets، migration history یا cron/worker تغییر نکرده است.
+
+
+## دریافت زنده و تطبیق هویت ۲۳ بازار Arzinja P2P — ۳۰ نوامبر ۲۰۲۶
+- [x] مسیر عملیاتی Arzinja با GET عمومی تأیید شد: /api/v1/market/all-market; مسیر مستنداتی /api/v1/services/market/all-market در درخواست زنده 404 داد، درحالی‌که pagination link مسیر کوتاه را نشان می‌دهد.
+- [x] snapshot زنده: ۲۳ بازار P2P فعال، ۲۳ base asset و quote=IRT؛ فهرست کامل symbol/slug در docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md ثبت شد.
+- [x] هر ۲۳ نماد در crypto_assets از قبل موجودند؛ بنابراین دارایی canonical جدید برای این snapshot لازم نیست. ۱۲ نماد در curated listing هستند؛ ۱۱ نماد به‌دلیل ticker collision/ابهام از auto-list guard عبور نکرده‌اند.
+- [x] draft matcher برای ۱۷ slug مستقیم و شش alias تأییدشده، تطبیق CoinGecko ID را از طریق source_payload[market_symbol].baseAssetSlug اضافه می‌کند؛ symbol مورد انتظار نیز کنترل می‌شود.
+- [x] draft auto-list فقط برای slug→ID دقیق اجازهٔ عبور از شمارش ticker تکراری می‌دهد؛ unique curated ticker و demo-pair collision guards حذف نشده‌اند.
+- [!] تست candidate PostgreSQL برای BTC/AVAX با decoyهای هم‌نماد در حال اجراست؛ تا نتیجهٔ سبز، این aliasها Production-ready محسوب نمی‌شوند.
+- [x] هیچ Production write، sync، Edge Function invocation، migration، deploy، merge یا تغییر موتور سفارش انجام نشد.
