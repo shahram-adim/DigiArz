@@ -51,14 +51,24 @@ BEGIN;
 SET LOCAL lock_timeout='3s';
 SET LOCAL statement_timeout='60s';
 DO $b3$
-DECLARE d text; a text[]; e text[]; v boolean;
+DECLARE d text; current_d text; a text[]; e text[]; v boolean;
 BEGIN
  SELECT pg_get_constraintdef(oid),convalidated INTO d,v
  FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
  AND conname='exchange_asset_observations_exchange_check_v2' AND contype='c';
- IF d IS NULL OR v IS DISTINCT FROM true THEN
-   RAISE EXCEPTION 'Expected validated rollback CHECK';
+ SELECT pg_get_constraintdef(oid) INTO current_d
+ FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
+ AND conname='exchange_asset_observations_exchange_check' AND contype='c';
+ IF d IS NULL OR current_d IS NULL OR v IS DISTINCT FROM true THEN
+   RAISE EXCEPTION 'Expected current 15-provider and validated rollback CHECKs';
  END IF;
+ SELECT array_agg(captures[1] ORDER BY captures[1]) INTO a
+ FROM regexp_matches(current_d,'''([^'']+)''','g') AS matches(captures);
+ SELECT array_agg(provider ORDER BY provider) INTO e FROM unnest(ARRAY[
+  'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+  'bit24','balinex','abantether','okex','tetherland','kifpool','raastin','sarrafex'
+ ]::text[]) AS provider;
+ IF a IS DISTINCT FROM e THEN RAISE EXCEPTION 'Current CHECK is not exact 15-provider set: %',a; END IF;
  SELECT array_agg(captures[1] ORDER BY captures[1]) INTO a
  FROM regexp_matches(d,'''([^'']+)''','g') AS matches(captures);
  SELECT array_agg(provider ORDER BY provider) INTO e FROM unnest(ARRAY[
