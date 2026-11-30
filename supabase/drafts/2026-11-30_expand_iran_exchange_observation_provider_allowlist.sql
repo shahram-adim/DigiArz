@@ -121,6 +121,22 @@ BEGIN
   IF v_actual IS DISTINCT FROM v_expected THEN
     RAISE EXCEPTION 'Baseline CHECK changed before validation. Actual: %, expected: %', v_actual, v_expected;
   END IF;
+
+  SELECT array_agg(captures[1] ORDER BY captures[1])
+    INTO v_actual
+  FROM regexp_matches(v_new, '''([^'']+)''', 'g') AS matches(captures);
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
+    'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+    'bit24','balinex','abantether','okex','tetherland','kifpool',
+    'raastin','sarrafex'
+  ]::text[]) AS provider;
+
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Stage 2 candidate CHECK is not the exact 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+  END IF;
 END;
 $stage2_preflight$;
 
@@ -226,6 +242,10 @@ COMMIT;
 -- BEGIN;
 -- SET LOCAL lock_timeout = '3s';
 -- SET LOCAL statement_timeout = '60s';
+-- LOCK TABLE public.exchange_asset_observations IN ACCESS EXCLUSIVE MODE;
+-- The explicit lock closes the gap between checking for new-provider rows
+-- and installing the restrictive NOT VALID CHECK; no concurrent insert can
+-- race into that gap.
 -- DO $rollback_preflight$
 -- BEGIN
 --   IF EXISTS (
