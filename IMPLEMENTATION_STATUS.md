@@ -2499,3 +2499,12 @@
 - [!] CI تازه برای adapter و SQL candidate/rollback در انتظار نتیجهٔ کامل GitHub Actions است؛ موفقیت‌های CI قبلی به تغییرات تازه تعمیم داده نمی‌شوند.
 - [x] هیچ Production/Supabase write، migration، db push، deploy، Edge Function invocation، sync، merge، cron/worker یا تغییر موتور سفارش انجام نشد.
 - [ ] پس از CI موفق، مرحلهٔ بعد دریافت fixture زندهٔ فقط‌خواندنی و استخراج فهرست نمادهای جدید نسبت به کاتالوگ موجود است؛ فعال‌سازی Production یا migration فقط با تأیید صریح مالک.
+
+
+## تطبیق read-only نمادهای عمومی ارزینجا با کاتالوگ Production — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت پروژه Supabase فقط‌خواندنی بررسی شد: `ACTIVE_HEALTHY`؛ `crypto_assets` دارای ۱۹٬۰۴۲ ردیف و `exchange_asset_observations` دارای ۴٬۹۷۵ ردیف است.
+- [x] جدول observations در Production فعلاً دادهٔ ۸ منبع دارد: AbanTether، Bit24، Exir، Kifpool، Nobitex، OMPFinex، Tabdeal و Wallex؛ Raastin، Sarrafex، Phinix و Arzinja هنوز در دادهٔ Production ثبت نشده‌اند. CHECK فعلی observations همچنان فقط ۱۳ provider قدیمی را می‌پذیرد.
+- [x] فهرست عمومی فعلی homepage ارزینجا نمادهایی مانند BTC، ETH، PAXG، BNB، SOL، SPCXB، PUMP، SLVON، XRP و PEPE را نشان می‌دهد؛ تطبیق read-only نشان داد همهٔ این نمادها از قبل در `crypto_assets` وجود دارند. `PUMP` سه شناسهٔ CoinGecko متفاوت دارد؛ نباید بر اساس ticker تنها انتخاب شود.
+- [x] نتیجه: در این snapshot عمومی، نماد canonical جدیدی برای درج قطعی پیدا نشد؛ ارزش افزودهٔ adapterهای جدید، افزایش پوشش مشاهدهٔ بازار و شناسایی جفت‌ارزهای تازه است، نه درج کورکورانهٔ دارایی تکراری.
+- [!] فهرست homepage به‌تنهایی ثابت نمی‌کند همهٔ این نمادها در P2P/advanced market فعال‌اند؛ فقط endpoint رسمی Arzinja با `provider_type=p2p` مبنای فعال‌سازی خواهد بود. هیچ API زندهٔ صرافی فراخوانی نشد.
+- [x] فقط SELECT و metadata read انجام شد؛ هیچ داده، سفارش، wallet، balance، Production CHECK، cron یا worker تغییر نکرد.
