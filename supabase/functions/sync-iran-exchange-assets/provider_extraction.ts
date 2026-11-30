@@ -1,5 +1,6 @@
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
+import { parseTabdealMarket, extractTabdealMarkets } from "./tabdeal_adapter.ts";
 
 export type ExchangeConfig = { id: string; url: string; kind: string };
 
@@ -36,7 +37,8 @@ function records(root: unknown): Record<string, unknown>[] {
 export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown) {
   const out = new Map<string, Record<string, unknown>>();
   const conflictedMarkets = new Set<string>();
-  for (const o of records(payload)) {
+  const sourceRecords = exchange.kind === "tabdeal" ? extractTabdealMarkets(payload) : records(payload);
+  for (const o of sourceRecords) {
     const baseRaw = get(o, ["baseAsset","base_asset","baseCurrency","base_currency","base","currency","coin","asset","code"]);
     const quoteRaw = get(o, ["quoteAsset","quote_asset","quoteCurrency","quote_currency","quote"]);
     const marketRaw = get(o, ["symbol","market","pair","marketSymbol","market_symbol","name"]);
@@ -45,6 +47,7 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
     const raastin = exchange.kind === "raastin" ? parseRaastinMarket(o) : null;
     const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(o) : null;
+    const tabdeal = exchange.kind === "tabdeal" ? parseTabdealMarket(o) : null;
     if (exchange.kind === "sarrafex") {
       base = sarrafex?.base_symbol ?? null;
       quote = sarrafex?.quote_symbol ?? null;
