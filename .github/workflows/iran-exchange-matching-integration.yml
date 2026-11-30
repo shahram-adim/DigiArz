@@ -79,9 +79,9 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \\
-            -f supabase/tests/iran_exchange_three_provider_scheduler_setup.sql \\
-            -f supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql \\
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_three_provider_scheduler_setup.sql \
+            -f supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql \
             -f supabase/tests/iran_exchange_three_provider_scheduler_validation.sql
       - name: Create isolated baseline and candidate databases
         env:
