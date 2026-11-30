@@ -43,6 +43,25 @@ INSERT INTO public.crypto_assets
   (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
 VALUES ('cardano', 'ADA', 'Cardano', true, 1, now());
 
+-- Existing canonical assets from the Production snapshot: two distinct GAINS
+-- CoinGecko identities share the ticker; source aliases must select by ID+name.
+INSERT INTO public.crypto_assets
+  (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
+VALUES
+  ('gains', 'GAINS', 'Gains', true, 0.3, now()),
+  ('gains-network', 'GAINS', 'Gains', true, 0.3, now()),
+  ('electroneum', 'ETN', 'Electroneum', true, 0.0012, now());
+
+INSERT INTO public.exchange_asset_observations
+  (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
+VALUES
+  ('abantether', 'GNS', 'GNS', NULL, 'Gains Network',
+   'https://api.abantether.ir/api/v2/manager/coins', '{"symbol":"GNS","name":"Gains Network"}'::jsonb, true),
+  ('kifpool', 'GNS', 'GNS', 'IRT', 'Gains Network',
+   'https://kifpool.me/api/graphql', '{"nameId":"gains-network-gns","symbol":"GNS"}'::jsonb, true),
+  ('kifpool', 'ETNM', 'ETNM', 'IRT', 'Electroneum',
+   'https://kifpool.me/api/graphql', '{"nameId":"electroneum","symbol":"ETNM"}'::jsonb, true);
+
 -- The captured processor performs the global matching pass over observations.
 SELECT public.process_iran_exchange_asset_sync();
 
@@ -69,6 +88,35 @@ BEGIN
 
   IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id = 'cardano') THEN
     RAISE EXCEPTION 'Verified Sarrafex/Cardano observation did not enter curated listing';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='abantether' AND market_symbol='GNS'
+      AND match_status='matched' AND coingecko_id='gains-network'
+  ) THEN
+    RAISE EXCEPTION 'Legacy GNS from AbanTether must map to canonical CoinGecko gains-network, not same-ticker Gains';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='GNS'
+      AND match_status='matched' AND coingecko_id='gains-network'
+  ) THEN
+    RAISE EXCEPTION 'Kifpool legacy GNS nameId must map to canonical gains-network after verified rebrand';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='ETNM'
+      AND match_status='matched' AND coingecko_id='electroneum'
+  ) THEN
+    RAISE EXCEPTION 'Kifpool ETNM ticker alias must map to existing canonical ETN Electroneum asset';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains-network')
+     OR NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='electroneum') THEN
+    RAISE EXCEPTION 'Verified GNS/ETNM aliases did not flow into curated market listings';
   END IF;
 
   IF NOT EXISTS (
