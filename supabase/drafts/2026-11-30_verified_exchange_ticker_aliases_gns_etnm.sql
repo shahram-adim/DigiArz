@@ -65,7 +65,6 @@ begin
  update public.exchange_asset_observations o
  set quote_symbol=null,is_active=false,coingecko_id=null,match_status='pending'
  where o.exchange='kifpool'
-   and o.is_active is true
    and o.market_symbol=o.base_symbol
    and o.quote_symbol='IRT'
    and o.source_payload ? 'nameId';
