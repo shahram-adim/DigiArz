@@ -30,9 +30,10 @@ export function parseBit24Market(value: unknown): Record<string, unknown> | null
   if (!/^[A-Z0-9]{2,20}$/.test(base) || !/^[A-Z0-9]{2,20}$/.test(quote) ||
       marketName !== `${base}/${quote}`) return null;
 
-  // The published v2 schema exposes margin/bot status, not Spot status.
-  // Never infer Spot tradability from either of those unrelated flags.
-  const active = row.is_spot_trading_allowed === true;
+  // The official v2 market-list schema has no Spot-enabled boolean.
+  // Ignore undocumented extension fields as well as margin/bot flags.
+  // Keep the observation inactive until a separately verified Spot signal exists.
+  const active = false;
 
   return {
     symbol: base + quote,
