@@ -3104,16 +3104,18 @@ async function loadStopLimitOrders(){
  if(error)throw error;
  root.replaceChildren();
  if(!data?.length){const empty=document.createElement('div');empty.className='muted small';empty.textContent='سفارش Stop-Limit بازی وجود ندارد.';root.append(empty);return}
- const pending=data.filter(o=>o.status==='pending'),symbols=[...new Set(pending.map(o=>o.symbol))],parentIds=[...new Set(data.map(o=>o.order_id).filter(Boolean))];
- const [priceResult,reservationResult,parentResult]=await Promise.all([
+ const pending=data.filter(o=>o.status==='pending'),symbols=[...new Set(pending.map(o=>o.symbol))],parentIds=[...new Set(data.map(o=>o.order_id).filter(Boolean))],childIds=[...new Set(data.filter(o=>o.status==='triggered').map(o=>o.execution_order_id).filter(Boolean))];
+ const [priceResult,reservationResult,parentResult,childResult]=await Promise.all([
   symbols.length?supabaseClient.from('market_prices').select('symbol,price,updated_at').in('symbol',symbols):Promise.resolve({data:[],error:null}),
   pending.length?supabaseClient.rpc('get_my_order_reservations',{p_order_ids:pending.map(o=>o.order_id)}):Promise.resolve({data:[],error:null}),
-  parentIds.length?supabaseClient.from('orders').select('id,filled_amount,remaining_amount,status').eq('user_id',userData.user.id).in('id',parentIds):Promise.resolve({data:[],error:null})
+  parentIds.length?supabaseClient.from('orders').select('id,filled_amount,remaining_amount,status').eq('user_id',userData.user.id).in('id',parentIds):Promise.resolve({data:[],error:null}),
+  childIds.length?supabaseClient.from('orders').select('id,status,filled_amount,remaining_amount,price').eq('user_id',userData.user.id).eq('order_type','limit').in('id',childIds):Promise.resolve({data:[],error:null})
  ]);
  if(parentResult.error)throw parentResult.error;
  const prices=priceResult.error?[]:(priceResult.data||[]);
  const reservations=reservationResult.error?[]:(reservationResult.data||[]);
  const parentOrders=new Map((parentResult.data||[]).map(x=>[x.id,x]));
+ const childOrders=new Map((childResult.error?[]:(childResult.data||[])).map(x=>[x.id,x]));
  for(const o of data){
   const row=document.createElement('article');row.className='open-order-row';
   const details=document.createElement('div');details.className='open-order-details';
@@ -3142,7 +3144,17 @@ async function loadStopLimitOrders(){
    else{marketLine.textContent='قیمت تازه بازار در دسترس نیست؛ سفارش تا دریافت قیمت معتبر فعال نمی‌شود.'}
    details.append(title,meta,state,marketLine);
   }else{
-   state.textContent='وضعیت: فعال شد؛ سفارش Limit فرزند '+(o.execution_order_id||'ثبت شده')+' در موتور معاملات قرار دارد.';
+   const child=childOrders.get(o.execution_order_id);
+   if(childResult.error){
+    state.textContent='وضعیت: فعال شد؛ دریافت وضعیت سفارش Limit فرزند ناموفق بود.';
+   }else if(!o.execution_order_id){
+    state.textContent='وضعیت: فعال شد؛ شناسه سفارش Limit فرزند ثبت نشده است؛ سفارش نیازمند بررسی است.';
+   }else if(!child){
+    state.textContent='وضعیت: فعال شد؛ سفارش Limit فرزند پیدا نشد؛ سفارش نیازمند بررسی است.';
+   }else{
+    const childStatus=orderStatusFa[child.status]||String(child.status||'نامشخص');
+    state.textContent='وضعیت: فعال شد؛ سفارش Limit فرزند: '+childStatus+' · تکمیل‌شده: '+formatNum(child.filled_amount??0,18)+' · باقی‌مانده: '+formatNum(child.remaining_amount??0,18)+' · قیمت Limit: '+formatNum(child.price??o.limit_price,18)+' USDT.';
+   }
    details.append(title,meta,state);
   }
   const cancel=document.createElement('button');cancel.type='button';cancel.className='danger';cancel.textContent=o.status==='pending'?'لغو و آزادسازی':'لغو سفارش Limit';

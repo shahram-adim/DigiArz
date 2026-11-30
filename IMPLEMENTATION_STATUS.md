@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-11-30
+آخرین به‌روزرسانی: 2026-12-01
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -1882,3 +1882,38 @@
 1. بعد از این زیرساخت، تکمیل UI سفارش Stop-Limit: واکشی امن child از `orders` با scope همان user و نمایش وضعیت/filled/remaining child در کنار parent.
 2. سپس تکمیل منبع‌وفاداری بازار تومانی: دو منبع واقعی موجود در Production stale هستند و مسیر فعلی main هنوز Bitpin را به‌جای Bit24/Kifpool فراخوانی می‌کند؛ قبل از deploy باید API قرارداد هر چهار منبع بررسی و تست شود.
 3. بررسی هشدارهای امنیتی Advisor (به‌ویژه دو SECURITY DEFINER قابل اجرا برای anon و Leaked Password Protection خاموش) فقط در مسیر ممیزی؛ هیچ Grant/Policy حساس بدون تأیید تغییر نکند.
+
+
+## نوبت QA شبانه — نمایش وضعیت سفارش فرزند Stop-Limit — ۱ دسامبر ۲۰۲۶
+
+### مبنای تازه و وضعیت واقعی
+- [x] HEAD شاخه `main` مستقیماً از GitHub خوانده شد: `3534abac8207a91d623261fb6b06becf810b79bc`. آخرین commitهای جدید شامل اصلاح سازگاری ordinality در Candidate تاریخچه تومان، اصلاح regression guard و ثبت نتیجه CI بودند؛ این کارها تکرار نشدند.
+- [x] اجرای GitHub Actions Run `46404320769` روی commit `c2466f577d279abc750c495b4b5288b09584359d` با نتیجه `success` تأیید شد: job موفق، ۲۴ مرحله اصلی موفق، ۹۱ تست Node/browser و مرحله ۲۴ رقابت دو نشست تاریخچه تومان در PostgreSQL 17 دورریختنی PASS.
+- [x] Supabase `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است؛ ۵۵ migration تا `20261121050216` ثبت شده و Development Branch خالی است.
+- [x] فهرست Edge Function زنده نشان می‌دهد `refresh-toman-market-prices` هنوز نسخه ۳ با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است؛ Candidate جدید main مستقر نشده است.
+- [x] aggregate فقط‌خواندنی بازار: `market_toman_prices` تعداد ۳۷۳ ردیف (۲۲۱ Nobitex و ۱۵۲ Wallex) و `market_toman_price_history` نیز ۳۷۳ ردیف دارد؛ آخرین `fetched_at/recorded_at` هر دو `2026-11-17 22:04:26.622 UTC` است. داده بازار تومانی همچنان stale است.
+- [!] Edge Function فعلی main از Nobitex، Wallex و Bitpin استفاده می‌کند؛ این با فهرست منبع موردتأیید پروژه (Nobitex، Wallex، Bit24 و Kifpool) منطبق نیست. تا بررسی قرارداد API و تست providerها، deploy انجام نشود.
+- [x] Supabase Advisor: دو SECURITY DEFINER برای anon، ۲۳ مورد برای authenticated و هشدار Leaked Password Protection خاموش؛ Performance یک گروه RLS initplan با ۱۱ مورد؛ Health بدون هشدار گزارش‌شده. هیچ مجوز یا تنظیم Auth تغییر نکرد.
+
+### شکاف اولویت‌دار UI
+- [x] `loadStopLimitOrders()` اطلاعات سفارش والد را از `orders` می‌خواند، اما برای سفارش‌های Triggered فقط شناسه `execution_order_id` را نشان می‌داد؛ وضعیت واقعی Limit فرزند، مقدار پرشده و مانده فرزند در فهرست Stop-Limit قابل مشاهده نبود.
+- [x] برای شناسه‌های فرزند فقط سفارش‌های Triggered، واکشی جداگانه از `orders` افزوده شد؛ query با `user_id` نشست فعلی و `order_type='limit'` محدود است.
+- [x] وضعیت فارسی، مقدار filled، remaining و قیمت Limit فرزند نمایش داده می‌شود. خطای query یا نبود child به پیام روشن نیازمند بررسی تبدیل می‌شود و کارت سفارش والد همچنان قابل مشاهده می‌ماند.
+- [x] هیچ RPC مالی، worker، سفارش یا رزروی اجرا نشد؛ این تغییر فقط مسیر خواندن UI را توسعه می‌دهد.
+
+### فایل‌های تغییر‌یافته
+- `index.html` — واکشی محدود و نمایش وضعیت سفارش Limit فرزند.
+- `tests/index-syntax.test.js` — Regression guard برای scope کاربر، نوع Limit، نمایش fill/remaining و مدیریت خطای child.
+- `IMPLEMENTATION_STATUS.md` — ثبت این نوبت و شواهد تازه.
+
+### تست و ایمنی
+- [x] CI پایه Candidate تاریخچه تومان: Run `46404320769` موفق؛ ۹۱ تست Node/browser و ۲۴ مرحله اصلی موفق.
+- [ ] CI تغییر UI این نوبت پس از push باید جداگانه بررسی شود؛ تا دریافت نتیجه run جدید، موفقیت آن ادعا نمی‌شود.
+- [x] هیچ Migration، DDL، Grant، Policy، Edge Function deploy، Cron یا تنظیم Auth روی Production انجام نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی کاربر خوانده/ایجاد/تغییر داده نشد.
+
+### گام بعد
+1. نتیجه CI تغییر UI را روی commit این نوبت دریافت و لاگ هر شکست را بررسی کن.
+2. منبع‌وفاداری بازار تومانی را برای Nobitex، Wallex، Bit24 و Kifpool با قراردادهای API و fixtureهای مستقل تکمیل کن؛ Bitpin را بدون تأیید مالک جایگزین نکن.
+3. Candidate اتمیک تاریخچه را فقط پس از parity/ACL ایزوله و تأیید مالک به rollout نزدیک کن؛ ترتیب صحیح در صورت مجوز: Migration RPC، بررسی ACL، سپس deploy Edge Function.
+4. هشدارهای SECURITY DEFINER و Leaked Password Protection فقط با ممیزی موردی و تأیید مالک تغییر کنند.

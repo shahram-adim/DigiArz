@@ -502,3 +502,20 @@ test('Toman refresh distinguishes a successful write from a failed table reload'
   assert.equal(status.type, 'err');
   assert.match(status.message, /ذخیره 373 قیمت انجام شد، اما بازخوانی جدول ناموفق بود/);
 });
+
+
+test('Stop-Limit active list reads child Limit execution state with same-user scope', () => {
+  const start = html.indexOf('async function loadStopLimitOrders(){');
+  const end = html.indexOf('\\nasync function cancelStopLimitOrder', start);
+  assert.ok(start >= 0 && end > start, 'Stop-Limit loader boundaries found');
+  const body = html.slice(start, end);
+  assert.ok(body.includes("data.filter(o=>o.status==='triggered').map(o=>o.execution_order_id)"), 'only triggered child IDs are loaded');
+  assert.ok(body.includes("supabaseClient.from('orders').select('id,status,filled_amount,remaining_amount,price')"), 'child Limit state is read from orders');
+  assert.ok(body.includes(".eq('user_id',userData.user.id).eq('order_type','limit').in('id',childIds)"), 'child lookup is scoped to the current user and Limit orders');
+  assert.ok(body.includes("const childOrders=new Map((childResult.error?[]:(childResult.data||[])).map(x=>[x.id,x]));"), 'child results are indexed by ID');
+  assert.ok(body.includes("orderStatusFa[child.status]"), 'child status is localized');
+  assert.ok(body.includes("formatNum(child.filled_amount??0,18)"), 'child filled amount is displayed at asset precision');
+  assert.ok(body.includes("formatNum(child.remaining_amount??0,18)"), 'child remaining amount is displayed at asset precision');
+  assert.ok(body.includes("if(childResult.error)"), 'child read failures are shown without hiding the parent order');
+  assert.ok(body.includes("else if(!child)"), 'missing child rows produce an explicit review state');
+});
