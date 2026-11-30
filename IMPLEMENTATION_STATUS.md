@@ -2313,3 +2313,13 @@
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: دریافت fixture واقعی و قابل انتساب برای پاسخ فهرست بازار Ramzinex و درخواست رسمی API/نمونهٔ پاسخ از Balinex و Tetherland؛ تا آن زمان endpointهای حدسی فعال نشوند و PR Draft بماند.
 - [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل CI روی HEAD مستندات PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] پس از بررسی مجدد، Iranian exchange matching integration #128 / run `46373409989` روی HEAD `94681596ecac44e889553e04999c74fbb6458b3b` با نتیجه completed/success تکمیل شد.
+- [x] Exact Decimal #2634 / run `46373410050` نیز روی همان HEAD completed/success شد؛ job اصلی `exact-decimal` موفق و تمام ۳۳ مرحلهٔ آزمون تخصصی موفق شدند، شامل typecheck، adapterها، identity collision، exact-decimal/browser، PostgreSQL arithmetic، widening/preflight/rollback rehearsals، Market/Limit، Stop-Limit/TP-SL و raceهای دو نشست.
+- [!] HEAD فعلی فقط commit مستندات است و هیچ کد/adapter جدیدی در آن تغییر نکرده؛ سبز بودن CI تأیید اجرای workflowهای موجود روی همین tree است، نه تأیید قرارداد API زنده یا رفع موانع provider.
+- [x] وضعیت PR #70 تأیید شد: open، Draft، unmerged، mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD `94681596ecac44e889553e04999c74fbb6458b3b`، ۲۱۶ commit.
+- [x] هیچ کد، parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: فقط در صورت دریافت قرارداد/fixture رسمی و قابل انتساب برای Ramzinex، Balinex یا Tetherland ادامهٔ بررسی فنی؛ تا آن زمان از endpoint حدسی و تغییر parser خودداری شود.
