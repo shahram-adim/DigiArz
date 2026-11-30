@@ -225,6 +225,6 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - [x] پارامتر `provider_type` مقادیر `otc`, `exchange`, `p2p` دارد؛ adapter صریحاً `provider_type=p2p` را می‌فرستد تا خرید آسان/OTC با بازار P2P مخلوط نشود.
 - [x] صفحه‌بندی با `page` و `per_page` (حداکثر ۱۰۰) و metadata شامل `total`, `count`, `current_page`, `total_pages` پیاده شد؛ metadata متغیر، صفحه ناقص/تکراری یا JSON نامعتبر کل دریافت را fail-closed می‌کند.
 - [x] پاسخ نمونهٔ رسمی `result[]` از wrapperهای تک‌کلیدی pair مانند `BTCIRT` تشکیل شده و فیلدهای `pair`, `baseAsset`, `quoteAsset`, `faBaseAsset`, `buyStatus`, `sellStatus`, `exchangeStatus` را نشان می‌دهد.
-- [x] adapter فقط وقتی هر سه فیلد `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` باشند بازار را active می‌داند؛ `IRT` بدون تبدیل حفظ می‌شود و نام فارسی base asset برای matcher ثبت می‌شود.
+- [x] adapter فقط وقتی هر سه فیلد `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` باشند بازار را active می‌داند؛ `IRT` بدون تبدیل حفظ می‌شود و نام انگلیسی `enBaseAsset` برای matcher ثبت می‌شود تا با SQL فعلی سازگار باشد؛ نام فارسی `faBaseAsset` در `source_payload` حفظ می‌شود.
 - [!] نمونهٔ مستندات شامل داده‌های قدیمی است؛ endpoint زنده در این مرحله فراخوانی نشده و تعداد فعلی بازارها/نمادهای جدید ادعا نمی‌شود.
 - [ ] پس از CI موفق و دریافت fixture تازه، فهرست بازارهای P2P و ارزهای واقعاً جدید نسبت به کاتالوگ DigiArz استخراج و به تفکیک نام/نماد بررسی شود.
