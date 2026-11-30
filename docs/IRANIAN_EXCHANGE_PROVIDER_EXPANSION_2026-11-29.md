@@ -174,3 +174,13 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 8. [ ] fixture واقعی و تعداد observed/active/matched/ambiguous/unmatched برای هر provider جدید، قبل از اعلام قابل معامله بودن ثبت شود.
 
 **ایمنی:** این ممیزی فقط SELECT و خواندن GitHub بود. هیچ INSERT/UPDATE/DELETE/ALTER، اجرای processor، migration، db push، deploy، Edge Function، تغییر cron، merge یا Production write انجام نشد.
+
+## تکمیل قرارداد صرافکس — دفتر سفارش عمومی
+- Base URL رسمی REST از صفحه Authentication: `https://api.sarrafex.com`.
+- سقف عمومی کل API: ۵۰۰ درخواست در دقیقه/IP؛ سقف اختصاصی Market Config، Orderbook و Tradebook هرکدام در مستندات ۶۰ درخواست در ثانیه اعلام شده است. برای پیاده‌سازی باید سقف کلی ۵۰۰/min/IP رعایت شود.
+- Market list: `GET /Exchanger/query/market` بدون توکن؛ شامل `assetPairId`, `symbol`, `pair`, `baseAssetId`, `counterAssetId`, `faName`, `enName`, `latestRate`, `volume`, `timestamp`, `canBuy`, `canSell`.
+- Orderbook: `GET /Exchanger/query/orderbook` بدون توکن، پارامتر اجباری `CounterAssetId`، خروجی `bids[]/asks[]` با `price/quantity`.
+- Tradebook: `GET /Exchanger/query/tradebook` بدون توکن، خروجی `book[]` با `isBuy/price/amount/creationTime`.
+- این شواهد رسمی، وجود endpoint orderbook را مستند می‌کند؛ اما هنوز پاسخ زنده/fixture versioned نداریم و adapter فعلی فقط market discovery است. هیچ API زنده‌ای از DigiArz فراخوانی نشده و هیچ orderbook adapter یا status `orderbook_verified` ساخته نشده است.
+- واحد quote برای `IRT` از همین صفحات REST صریحاً مشخص نیست؛ تومان فرض نشود.
+- منابع: https://apidocs.sarrafex.com/Beginners/Authentication/ ، https://apidocs.sarrafex.com/Exchange/MarketConfig/ ، https://apidocs.sarrafex.com/Exchange/Orderbook/ ، https://apidocs.sarrafex.com/Exchange/Tradebook/
