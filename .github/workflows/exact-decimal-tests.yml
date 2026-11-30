@@ -47,6 +47,8 @@ jobs:
         run: deno test supabase/functions/sync-iran-exchange-assets/sarrafex_adapter_test.ts
       - name: Run Phinix market parser unit tests
         run: deno test supabase/functions/sync-iran-exchange-assets/phinix_adapter_test.ts
+      - name: Run Arzinja P2P market parser and pagination tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/arzinja_adapter_test.ts
       - name: Run provider extraction identity collision regressions
         run: deno test supabase/functions/sync-iran-exchange-assets/provider_extraction_test.ts
       - name: Run exact decimal and browser integration tests
