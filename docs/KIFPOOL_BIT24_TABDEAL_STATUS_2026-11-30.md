@@ -116,3 +116,13 @@
 - روی HEAD پیش از این تغییر، run 46444904542 برای Arzinja snapshot موفق بود، Matching run 46444904316 موفق بود و Exact Decimal run 46444904349 هنگام ثبت این یادداشت هنوز در مرحله ۳۰ از ۳۵ (Stop-Limit race) در حال اجرا بود.
 - هیچ API زندهٔ Bit24 یا Kifpool فراخوانی نشده؛ Kifpool GraphQL همچنان فقط قرارداد POST موجود و تست pagination آفلاین دارد. Bit24 نیز به‌علت ابهام Spot و نیاز به credential از این snapshot حذف است.
 - هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker یا تغییر موتور سفارش انجام نشده است.
+
+## نتیجهٔ snapshot زندهٔ Tabdeal — ۳۰ نوامبر ۲۰۲۶
+- پس از اجرای GET-only روی endpoint عمومی exchangeInfo، workflow run 46445761027 با نتیجه success تکمیل شد؛ job مستقل Tabdeal و job Arzinja هر دو موفق بودند.
+- Snapshot Tabdeal در 2026-11-30T15:03:03Z: تعداد کل/معتبر بازارها 1,015؛ تعداد بازارهای دارای status=TRADING و isSpotTradingAllowed=true برابر 1,015؛ تعداد دارایی‌های پایه یکتا 510؛ quoteها: IRT برابر 506 بازار و USDT برابر 509 بازار.
+- اختلاف مجموع quoteها با تعداد کل ردیف‌ها وجود ندارد: 506 + 509 = 1,015.
+- کشف مهم parser: 18 ردیف معتبر Tabdeal از نماد پایهٔ تک‌حرفی (مانند F/T/Q/W) استفاده می‌کردند؛ regex قبلی حداقل دو حرف می‌خواست و snapshot را fail-closed متوقف می‌کرد. الگوی asset ticker به حداقل یک کاراکتر اصلاح و تست اختصاصی اضافه شد.
+- پس از اصلاح، snapshot کامل 1,015/1,015 ردیف را پذیرفت. این نتیجه شمارش زندهٔ endpoint عمومی است، نه تعداد دارایی‌های canonical یا دارایی‌های آمادهٔ demo trading در DigiArz.
+- Arzinja در همان run: 23 ردیف معتبر، 23 بازار فعال و 23 دارایی پایه یکتا؛ این تأیید مجدد snapshot عمومی P2P قبلی است.
+- Bit24 و Kifpool همچنان عمداً از live snapshot حذف‌اند: Bit24 به علت ابهام Spot و API key؛ Kifpool به دلیل نیاز به قرارداد POST/GraphQL و عدم راه‌اندازی امن snapshot مستقل در این مرحله.
+- هیچ داده حسابی، wallet، سفارش یا secret خوانده نشد؛ هیچ Production write، migration، deploy یا sync عملیاتی انجام نشد.
