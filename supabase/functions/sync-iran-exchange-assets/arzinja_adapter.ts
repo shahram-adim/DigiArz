@@ -42,7 +42,8 @@ export function parseArzinjaMarket(value: unknown): ArzinjaMarket | null {
   const base = clean(row.baseAsset);
   const quote = clean(row.quoteAsset);
   if (!/^[A-Z0-9_-]{2,40}$/.test(pair) || pair !== key || !base || !quote || base === quote) return null;
-  const rawName = row.faBaseAsset;
+  // The current SQL matcher normalizes Latin names; retain Persian faBaseAsset in source_payload.
+  const rawName = row.enBaseAsset;
   const assetName = typeof rawName === "string" && rawName.trim().length > 0 ? rawName.trim().slice(0, 120) : null;
   return {
     market_symbol: pair,
