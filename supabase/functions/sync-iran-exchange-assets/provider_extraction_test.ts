@@ -94,3 +94,22 @@ Deno.test("extracts Tabdeal exchangeInfo with strict spot trading permission", a
   assert(eth?.is_active === false, "BREAK market should be inactive");
   assert(sol?.is_active === false, "non-spot market should be inactive");
 });
+
+
+Deno.test("extracts OK-EX official Spot pairs and honors isTrade strictly", () => {
+  const config: ExchangeConfig = {
+    id: "okex",
+    url: "https://sapi.ok-ex.io/api/v1/spot/public/pairs",
+    kind: "okex",
+  };
+  const rows = extractExchangeObservations(config, [
+    { symbol: "BTCUSDT", base: "BTC", quote: "USDT", isTrade: true },
+    { symbol: "ETHUSDT", base: "ETH", quote: "USDT", isTrade: false },
+    { symbol: "SOLUSDT", base: "SOL", quote: "USDT", isTrade: "true" },
+  ]);
+  assert(rows.length === 3, "expected all valid OK-EX market observations");
+  assert(rows.find(row => row.market_symbol === "BTCUSDT")?.is_active === true, "isTrade=true should be active");
+  assert(rows.find(row => row.market_symbol === "ETHUSDT")?.is_active === false, "isTrade=false should be inactive");
+  assert(rows.find(row => row.market_symbol === "SOLUSDT")?.is_active === false, "string status must not be treated as true");
+  assert(rows[0].asset_name === null, "no undocumented human name should be invented");
+});
