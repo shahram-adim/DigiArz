@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/tests/iran_exchange_live_snapshot.ts'
+      - '.github/workflows/iran-exchange-live-snapshot.yml'
 
 permissions:
   contents: read
