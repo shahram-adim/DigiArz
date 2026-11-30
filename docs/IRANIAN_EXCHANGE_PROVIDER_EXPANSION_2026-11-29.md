@@ -138,3 +138,39 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - هیچ Edge Function اجرا یا deploy نشده؛ هیچ API زنده‌ای از کد DigiArz فراخوانی نشده است.
 - هیچ Production/Supabase write، migration، db push، merge، cron/worker یا تغییر دارایی/جفت‌ارز انجام نشده است.
 - [ ] مرحله بعد: اجرای CI روی HEAD جدید؛ سپس دریافت fixture عمومی فقط‌خواندنی برای endpoint v3 بیت۲۴ و endpoint exchangeInfo تبدیل در محیط مستقل و تطبیق تعداد کل بازارها، نام‌های فارسی و وضعیت active.
+
+## ممیزی read-only زندهٔ Production — ۳۰ نوامبر ۲۰۲۶
+
+این بخش از queryهای فقط‌خواندنی روی پروژهٔ فعال DigiArz تهیه شده است؛ هیچ ردیفی تغییر نکرده و هیچ تابع sync اجرا نشده است.
+
+### وضعیت واقعی کاتالوگ سه منبع مورد سؤال
+| منبع | observation بازار | نماد پایهٔ یکتا | active | matched | ambiguous | pending | unmatched |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| کیف‌پول‌من (Kifpool) | 1,272 | 1,272 | 1,272 | 1,121 | 19 | 90 | 42 |
+| بیت۲۴ (Bit24) | 351 | 176 | 351 | 291 | 26 | 34 | 0 |
+| تبدیل (Tabdeal) | 1,138 | 626 | 1,138 | 331 | 127 | 658 | 22 |
+
+- مجموع سه منبع: 2,761 بازار/observation و 1,376 نماد پایهٔ یکتا در اجتماع این سه منبع؛ این عدد تعداد دارایی‌های قابل معامله نیست.
+- 1,743 observation از این سه منبع در وضعیت matched هستند. matched بودن فقط تطبیق هویت canonical را نشان می‌دهد، نه داشتن قیمت تازه، ورود به فهرست curated یا فعال بودن جفت‌ارز آزمایشی.
+- کل جدول در زمان ممیزی 4,975 observation و 1,614 نماد پایهٔ یکتا داشت؛ 3,028 observation matched و 296 ambiguous بودند.
+- در جدول Production هنوز هیچ observation برای raastin یا sarrafex وجود ندارد؛ این با deploy نشدن Edge Function جدید و CHECK فعلی سازگار است.
+
+### مسیر واقعی processor و زمان‌بندی
+- پروژه در وضعیت ACTIVE_HEALTHY است و migration history شامل 20261115101709_create_exchange_asset_observations است؛ اما فایل SQL متناظر در مسیرهای بررسی‌شدهٔ GitHub با همان نام پیدا نشد. بنابراین history دیتابیس وجود migration را ثابت می‌کند، نه در دسترس بودن متن migration در repository.
+- CHECK جدول exchange_asset_observations.exchange هنوز فقط ۱۳ provider قدیمی را می‌پذیرد و raastin/sarrafex را رد می‌کند.
+- CHECK جدول exchange_asset_sync_requests.exchange جداست و فقط هفت منبع processor قدیمی را می‌پذیرد. این allowlist نباید صرفاً برای Edge Function مستقیم گسترش داده شود؛ Edge Function جدید این صف را نمی‌نویسد.
+- cron زندهٔ job 13 هر ۱۰ دقیقه request_iran_exchange_asset_sync() را اجرا می‌کند و job 14 در دقیقه‌های 1 و 31 هر ساعت process_iran_exchange_asset_sync() را اجرا می‌کند.
+- processor SQL در بخش ingestion صف، هفت منبع قدیمی را استخراج می‌کند؛ اما بخش matching پایین‌تر روی observationهای عمومی جدول اجرا می‌شود. بنابراین پس از پذیرش schema و upsert مستقیم provider جدید، matching سراسری در نوبت processor بعدی انجام می‌شود؛ لازم نیست نام provider جدید به CHECK صف قدیمی افزوده شود.
+- trigger trg_auto_list_verified_exchange_asset پس از تغییر match status، canonical ID یا active status اجرا می‌شود. بااین‌حال ورود به curated listing همچنان به شروط تابع trigger، از جمله تطبیق یکتا و قیمت مثبت/تازه و نبود برخورد نماد وابسته است.
+
+### تصمیم فنی و کارهای باقی‌مانده
+1. [x] محدودیت واقعی CHECK در Production و تفاوت آن با CHECK صف قدیمی، با query زنده تأیید شد.
+2. [x] شمارش per-provider برای Kifpool، Bit24 و Tabdeal از دادهٔ Production به دست آمد.
+3. [x] ثابت شد CI فعلی به‌تنهایی پذیرش providerهای جدید در schema Production را اثبات نمی‌کند.
+4. [ ] پیش از هر انتشار، متن migration مفقود از منبع معتبر بازیابی یا DDL کامل جدول/ایندکس‌ها/ACL/RLS از schema snapshot بازسازی و بازبینی شود.
+5. [ ] پس از تأیید مالک برای migration، فقط CHECK جدول observations به‌صورت محدود و rollback-safe به‌روزرسانی شود؛ CHECK صف sync قدیمی بدون نیاز واقعی دست‌نخورده بماند.
+6. [ ] schema-contract تست باید هم allowlist فعلی را بازتولید کند و هم پس از migration پیشنهادی، پذیرش دقیق raastin و sarrafex را ثابت کند.
+7. [ ] تست یکپارچهٔ adapter → PostgREST contract → matching سراسری → trigger/curated listing با schema نزدیک به Production تکمیل شود.
+8. [ ] fixture واقعی و تعداد observed/active/matched/ambiguous/unmatched برای هر provider جدید، قبل از اعلام قابل معامله بودن ثبت شود.
+
+**ایمنی:** این ممیزی فقط SELECT و خواندن GitHub بود. هیچ INSERT/UPDATE/DELETE/ALTER، اجرای processor، migration، db push، deploy، Edge Function، تغییر cron، merge یا Production write انجام نشد.
