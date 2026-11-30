@@ -2485,3 +2485,17 @@
 - [!] CI تازه برای commitهای این تغییر در انتظار اجرای GitHub Actions است؛ نتیجهٔ قبلی ۳۳ مرحله‌ای به تغییرات جدید تعمیم داده نمی‌شود.
 - [x] هیچ Production/Supabase write، migration، db push، deploy، Edge Function invocation، sync، merge، cron/worker یا تغییر موتور سفارش انجام نشد.
 - [ ] پس از CI موفق، نیازمند fixture زندهٔ read-only و مستند وضعیت فعال بودن فینیکس هستیم؛ سپس observationها فقط پس از مجوز صریح مالک برای migration/استقرار می‌توانند وارد Production شوند.
+
+
+## افزودن منبع ارزینجا P2P و تکمیل مرحلهٔ کشف بازار — ۳۰ نوامبر ۲۰۲۶
+- [x] قرارداد رسمی ارزینجا بررسی شد: Public API بدون احراز هویت، base URL `https://api-v2.arzinja.app/api` و `GET /v1/services/market/all-market`.
+- [x] adapter اختصاصی `arzinja_adapter.ts` با انتخاب اجباری `provider_type=p2p`، صفحه‌بندی کامل، کنترل metadata، جلوگیری از صفحه تکراری و رد کاتالوگ ناقص اضافه شد.
+- [x] هویت بازار از wrapper تک‌کلیدی و فیلدهای `pair/baseAsset/quoteAsset` استخراج می‌شود؛ نام فارسی از `faBaseAsset` حفظ می‌شود؛ `IRT` بدون تبدیل حفظ می‌شود.
+- [x] active فقط با هر سه شرط عددی `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` پذیرفته می‌شود؛ OTC و convert به‌عنوان P2P وارد نمی‌شوند.
+- [x] تست‌های parser، P2P selection، pagination، تغییر metadata، پاسخ ناقص و extraction به CI اضافه شدند.
+- [x] offline harness و candidate schema اکنون چهار provider جدید Raastin/Sarrafex/Phinix/Arzinja را پوشش می‌دهند؛ candidate allowlist از ۱۳ به ۱۷ provider توسعه یافت.
+- [x] draft CHECK فقط برای `exchange_asset_observations.exchange` است؛ CHECK صف `exchange_asset_sync_requests.exchange` و Production دست‌نخورده باقی ماندند.
+- [!] هیچ API زندهٔ ارزینجا/فینیکس فراخوانی نشده و شمارش واقعی/تازهٔ بازارها هنوز ثبت نشده است؛ نمونه‌های مستندات قدیمی هستند.
+- [!] CI تازه برای adapter و SQL candidate/rollback در انتظار نتیجهٔ کامل GitHub Actions است؛ موفقیت‌های CI قبلی به تغییرات تازه تعمیم داده نمی‌شوند.
+- [x] هیچ Production/Supabase write، migration، db push، deploy، Edge Function invocation، sync، merge، cron/worker یا تغییر موتور سفارش انجام نشد.
+- [ ] پس از CI موفق، مرحلهٔ بعد دریافت fixture زندهٔ فقط‌خواندنی و استخراج فهرست نمادهای جدید نسبت به کاتالوگ موجود است؛ فعال‌سازی Production یا migration فقط با تأیید صریح مالک.
