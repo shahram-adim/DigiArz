@@ -18,7 +18,21 @@ try {
 
 const raw = extractTabdealMarkets(payload);
 const parsed = raw.map(parseTabdealMarket);
-if (parsed.some((row) => row === null)) {
+const malformed = raw.flatMap((value, index) => parsed[index] === null ? [{
+  index,
+  keys: Object.keys(value).sort(),
+  fields: Object.fromEntries(["symbol", "baseAsset", "quoteAsset", "status", "isSpotTradingAllowed"].map((key) => {
+    const field = (value as Record<string, unknown>)[key];
+    return [key, typeof field === "string" ? field.slice(0, 80) : field ?? null];
+  })),
+}] : []);
+if (malformed.length > 0) {
+  console.error(JSON.stringify({
+    provider: "tabdeal",
+    malformed_market_rows: malformed.length,
+    total_market_rows: raw.length,
+    malformed_samples: malformed.slice(0, 20),
+  }, null, 2));
   throw new Error("Tabdeal live exchangeInfo contains malformed rows; refusing partial snapshot");
 }
 const markets = parsed.filter((row) => row !== null);
