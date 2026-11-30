@@ -1,4 +1,4 @@
--- The offline harness emits the same three new-provider rows as the Edge Function.
+-- The offline harness emits the same four new-provider rows as the Edge Function.
 -- The schema-contract test expects the current Production CHECK to reject them;
 -- therefore no rows may be persisted in this disposable pipeline database.
 DO $$
@@ -23,7 +23,8 @@ BEGIN
      OR position('kifpool' in v_constraint) = 0
      OR position('raastin' in v_constraint) > 0
      OR position('sarrafex' in v_constraint) > 0
-     OR position('phinix' in v_constraint) > 0 THEN
+     OR position('phinix' in v_constraint) > 0
+     OR position('arzinja' in v_constraint) > 0 THEN
     RAISE EXCEPTION 'Disposable schema does not match the observed Production provider allowlist: %', v_constraint;
   END IF;
 END;
