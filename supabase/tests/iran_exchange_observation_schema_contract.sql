@@ -1,5 +1,5 @@
 -- Contract copied from the read-only Production pg_constraint definition.
--- This test intentionally asserts that the current schema rejects the three
+-- This test intentionally asserts that the current schema rejects the four
 -- newly added providers until an approved schema migration is prepared/applied.
 DO $$
 DECLARE
@@ -74,7 +74,17 @@ BEGIN
     GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
     IF v_constraint <> 'exchange_asset_observations_exchange_check' THEN RAISE; END IF;
   END;
+  BEGIN
+    INSERT INTO public.exchange_asset_observations
+      (exchange, market_symbol, base_symbol, quote_symbol, source_url, source_payload, is_active)
+    VALUES
+      ('arzinja', 'SCHEMA-CONTRACT-ARZINJA', 'ARZINJA', 'IRT', 'https://api-v2.arzinja.app/api/v1/services/market/all-market', '{}'::jsonb, false);
+    RAISE EXCEPTION 'Arzinja unexpectedly passed the current Production CHECK';
+  EXCEPTION WHEN check_violation THEN
+    GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
+    IF v_constraint <> 'exchange_asset_observations_exchange_check' THEN RAISE; END IF;
+  END;
 END;
-$$;
+$;
 
-SELECT 'Production exchange allowlist contract: PASS (legacy accepted; Raastin/Sarrafex/Phinix rejected)' AS result;
+SELECT 'Production exchange allowlist contract: PASS (legacy accepted; Raastin/Sarrafex/Phinix/Arzinja rejected)' AS result;
