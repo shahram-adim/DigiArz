@@ -1,10 +1,11 @@
 import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
+import { parseOkexSpotPair } from "./okex_adapter.ts";
 import { parseTabdealMarket, extractTabdealMarkets } from "./tabdeal_adapter.ts";
 import { parseBit24Market } from "./bit24_adapter.ts";
 import type { ExchangeObservation } from "./postgrest_upsert.ts";
 
-export type ExchangeConfig = { id: string; url: string; kind: "nobitex" | "markets" | "coins" | "tabdeal" | "bit24" | "kifpool" | "raastin" | "sarrafex" };
+export type ExchangeConfig = { id: string; url: string; kind: "nobitex" | "markets" | "coins" | "tabdeal" | "bit24" | "kifpool" | "raastin" | "sarrafex" | "okex" };
 
 const norm = (v: unknown): string | null => {
   if (typeof v !== "string" && typeof v !== "number") return null;
@@ -54,10 +55,16 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
     const raastin = exchange.kind === "raastin" ? parseRaastinMarket(source) : null;
     const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(source) : null;
+    const okex = exchange.kind === "okex" ? parseOkexSpotPair(source) : null;
     if (exchange.kind === "sarrafex") {
       base = sarrafex?.base_symbol ?? null;
       quote = sarrafex?.quote_symbol ?? null;
       market = sarrafex?.market_symbol ?? null;
+    }
+    if (exchange.kind === "okex") {
+      base = okex?.base_symbol ?? null;
+      quote = okex?.quote_symbol ?? null;
+      market = okex?.market_symbol ?? null;
     }
     if (exchange.kind === "raastin") {
       // Raastin schema: name=market symbol, asset=traded/base asset, base_asset=quote.
@@ -96,8 +103,8 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     // Only explicit affirmative values may enter the active matching path.
     const isExplicitlyActive = activeRaw === true || activeRaw === 1 ||
       (typeof activeRaw === "string" && ["1","true","active","enabled","listed","trading","tradable","online"].includes(activeRaw.trim().toLowerCase()));
-    const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["asset_name","name","title","fullName","full_name"]);
-    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : isExplicitlyActive;
+    const name = exchange.kind === "raastin" || exchange.kind === "okex" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["asset_name","name","title","fullName","full_name"]);
+    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : exchange.kind === "okex" ? okex?.is_active === true : isExplicitlyActive;
     if (conflictedMarkets.has(market)) continue;
     const existing = out.get(market);
     if (existing) {
