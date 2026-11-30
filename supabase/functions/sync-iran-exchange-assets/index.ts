@@ -69,7 +69,9 @@ Deno.serve(async (req: Request) => {
     const fetched = await mapWithConcurrency(batch, providerConcurrency, async (ex) => {
       try {
         let payload: unknown;
-        if (ex.kind === "bit24") {\n          payload = await fetchAllBit24Markets({ url: ex.url, timeoutMs: 12000 });\n        } else if (ex.kind === "kifpool") {
+        if (ex.kind === "bit24") {
+          payload = await fetchAllBit24Markets({ url: ex.url, timeoutMs: 12000 });
+        } else if (ex.kind === "kifpool") {
           payload = await fetchAllKifpoolCoins({
             url: ex.url,
             headers: {
