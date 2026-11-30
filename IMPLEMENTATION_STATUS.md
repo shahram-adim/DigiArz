@@ -2282,3 +2282,13 @@
 - [x] هیچ API زنده از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، Production write، migration، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
 - [ ] گام بعد: ثبت نتیجهٔ نهایی Exact Decimal #2630؛ سپس ادامهٔ دریافت fixture رسمی Ramzinex و قرارداد رسمی Balinex/Tetherland، بدون حدس endpoint.
 - [ ] PR #70 Draft باقی بماند؛ Merge و هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## نتیجهٔ نهایی CI پس از اصلاح مستندات — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration #125 / run `46372503601` روی HEAD `0163944558d72a04dd3c765fa260f246a9e74908` completed/success شد؛ تمام مراحل authorization fail-closed، concurrency، PostgREST upsert contract، adapter/source-contract، offline fixture، schema matching و rollback rehearsal موفق شدند.
+- [x] Exact Decimal #2631 / run `46372503592` روی همان HEAD completed/success شد؛ همهٔ ۳۳ مرحلهٔ اصلی موفق شدند، شامل آزمون‌های real two-session برای Limit worker/cancel، TP-SL، Stop-Limit child، trigger-versus-cancel، parent-child lifecycle، invalid-reservation retry و atomic Toman history writer.
+- [x] هر دو CI جدید دقیقاً روی HEAD فعلی PR اجرا و موفق شدند؛ این نتیجه صرفاً اعتبار CI روی شاخه است و به‌معنای مجوز rollout یا تغییر Production نیست.
+- [x] وضعیت زنده PR #70 همچنان open، Draft، unmerged و mergeable است؛ HEAD `0163944558d72a04dd3c765fa260f246a9e74908`، تعداد ۲۱۳ commit.
+- [x] هیچ Merge، Deploy، db push، Migration یا Production write انجام نشد؛ هیچ Cron یا موتور سفارش Production تغییر نکرد.
+- [ ] ادامهٔ کار: شواهد رسمی/fixture قابل انتساب برای Balinex و Tetherland و fixture read-only Ramzinex؛ تا زمان دریافت شواهد، هیچ parser یا endpoint حدسی اضافه نشود.
+- [ ] PR #70 Draft باقی بماند؛ هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
