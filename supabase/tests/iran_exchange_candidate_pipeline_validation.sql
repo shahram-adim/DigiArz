@@ -41,7 +41,12 @@ $$;
 
 INSERT INTO public.crypto_assets
   (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
-VALUES ('cardano', 'ADA', 'Cardano', true, 1, now());
+VALUES
+  ('cardano', 'ADA', 'Cardano', true, 1, now()),
+  ('bitcoin', 'BTC', 'Bitcoin', true, 90000, now()),
+  ('bitcoin-ai-2', 'BTC', 'Bitcoin AI', true, 0.01, now()),
+  ('avalanche-2', 'AVAX', 'Avalanche', true, 20, now()),
+  ('avalanche-fake', 'AVAX', 'Avalanche Fake', true, 0.001, now());
 
 -- Existing canonical assets from the Production snapshot: two distinct GAINS
 -- CoinGecko identities share the ticker; source aliases must select by ID+name.
@@ -61,6 +66,13 @@ VALUES
    'https://kifpool.me/api/graphql', '{"nameId":"gains-network-gns","symbol":"GNS"}'::jsonb, true),
   ('kifpool', 'ETNM', 'ETNM', 'IRT', 'Electroneum',
    'https://kifpool.me/api/graphql', '{"nameId":"electroneum","symbol":"ETNM"}'::jsonb, true);
+
+INSERT INTO public.exchange_asset_observations
+  (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
+VALUES
+  ('arzinja', 'AVAXIRT', 'AVAX', 'IRT', 'Avalanche',
+   'https://api-v2.arzinja.app/api/v1/market/all-market',
+   '{"AVAXIRT":{"baseAsset":"AVAX","baseAssetSlug":"avalanche","enBaseAsset":"Avalanche","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true);
 
 -- The captured processor performs the global matching pass over observations.
 SELECT public.process_iran_exchange_asset_sync();
@@ -148,6 +160,36 @@ BEGIN
       AND asset_name = 'Bitcoin' AND source_payload->'BTCIRT'->>'faBaseAsset' = 'بیت کوین' AND is_active IS TRUE
   ) THEN
     RAISE EXCEPTION 'Arzinja P2P market must preserve IRT, English matcher name, Persian source name and affirmative status fields';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='arzinja' AND market_symbol='BTCIRT'
+      AND match_status='matched' AND coingecko_id='bitcoin'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='arzinja' AND market_symbol='AVAXIRT'
+      AND match_status='matched' AND coingecko_id='avalanche-2'
+  ) THEN
+    RAISE EXCEPTION 'Arzinja canonical slugs must resolve Bitcoin and the avalanche alias without ticker-only matching';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='bitcoin')
+     OR NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='avalanche-2') THEN
+    RAISE EXCEPTION 'Verified Arzinja slug identities must pass the guarded curated-listing exception';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id IN ('bitcoin-ai-2','avalanche-fake')) THEN
+    RAISE EXCEPTION 'Arzinja slug matching must not curate duplicate-ticker decoy assets';
+  END IF;
+
+  IF (
+    SELECT count(*)
+    FROM public.admin_market_listings l
+    JOIN public.crypto_assets ca USING(coingecko_id)
+    WHERE upper(ca.symbol) IN ('BTC','AVAX')
+  ) <> 2 THEN
+    RAISE EXCEPTION 'Exactly one canonical Bitcoin and Avalanche listing should be curated';
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE is_enabled IS TRUE) THEN
