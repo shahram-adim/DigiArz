@@ -158,3 +158,14 @@
 - Arzinja: snapshot عمومی P2P شامل ۲۳ ردیف معتبر و فعال بود؛ P2P نباید به‌عنوان Spot order book تفسیر شود.
 - Bit24 همچنان متوقف بر تأیید رسمی معنای Spot status و مسیر read-only بدون اطلاعات کیف پول است.
 - این commit فقط مستندات شاخه است. هیچ Merge، deploy، migration، db push، Production write، تغییر cron/worker، سفارش یا تغییر موتور معاملاتی انجام نشده است.
+
+
+## به‌روزرسانی نهایی پس از بررسی مجدد — ۳۰ نوامبر ۲۰۲۶
+- HEAD بررسی‌شده: `b1a22c919fae7b4c1008a96429543b2aa5f9517e`؛ PR #70 باز، Draft، ادغام‌نشده و mergeable=true بود.
+- Exact Decimal run `46447838554` روی همین HEAD با نتیجه success تکمیل شد؛ هر ۴۰ مرحله موفق و بدون مرحله شکست‌خورده بود.
+- Matching integration run `46447838729` روی همین HEAD با نتیجه success تکمیل شد.
+- Live read-only snapshot run `46447838576` روی همین HEAD با نتیجه success تکمیل شد؛ هر سه job مربوط به Tabdeal، Arzinja و Kifpool موفق بودند.
+- Kifpool: صفحه رسمی `https://kifpool.me/` در بخش «توسعه‌دهندگان» به مرجع API در `https://api.kifpool.app/reference` پیوند می‌دهد. این پیوند، مرجع رسمی‌تری برای ادامهٔ بررسی قرارداد بازار است؛ اما محتوای قابل خواندن endpoint/schema از مرجع API در این بررسی استخراج نشد. بنابراین هنوز هیچ endpoint بازار/Spot یا فیلد وضعیت جدیدی تأیید نشده است.
+- دامنه `docs.kifpool.io` از سایت رسمی Kifpool به‌عنوان مرجع API پیوند نشده است؛ مثال‌های آن نباید به‌عنوان قرارداد رسمی Kifpool وارد adapter شوند.
+- تا دریافت قرارداد واقعی از مرجع رسمی یا کد/fixture قابل انتساب، Kifpool `headerCoins` فقط catalog metadata محسوب می‌شود؛ market pairs و Spot tradability همچنان اثبات‌نشده‌اند.
+- هیچ Bit24 credential/account/wallet endpoint، هیچ Production write، migration، db push، deploy، merge، sync عملیاتی یا تغییر cron/worker/موتور سفارش انجام نشده است.
