@@ -2,6 +2,14 @@
 -- This intentionally models only the columns and dependencies referenced by the
 -- captured migration; it is not a replacement for the missing Production DDL.
 
+DO $fixture_roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role; END IF;
+END;
+$fixture_roles$;
+
 CREATE SCHEMA private;
 CREATE SCHEMA net;
 
