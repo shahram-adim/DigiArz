@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
+import { fetchAllKifpoolCoins } from "./kifpool_pagination.ts";
 import { extractExchangeObservations } from "./provider_extraction.ts";
 
 const KIFPOOL_BODY = {
@@ -66,27 +67,27 @@ Deno.serve(async (req: Request) => {
     const batch = EXCHANGES.slice(offset, offset + providerConcurrency);
     const fetched = await mapWithConcurrency(batch, providerConcurrency, async (ex) => {
       try {
-        const response = ex.kind === "kifpool"
-          ? await fetch(ex.url, {
-              method: "POST",
-              headers: {
-                accept: "application/json",
-                "content-type": "application/json",
-                origin: "https://kifpool.me",
-                referer: "https://kifpool.me/markets",
-                "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
-              },
-              body: JSON.stringify(KIFPOOL_BODY),
-              signal: AbortSignal.timeout(15000),
-            })
-          : await fetch(ex.url, {
-              headers: { accept: "application/json", "user-agent": "DigiArz-market-catalog/1.0" },
-              signal: AbortSignal.timeout(12000),
-            });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        if (ex.kind === "kifpool" && (!payload?.data?.coinList?.coins || payload?.errors?.length)) {
-          throw new Error("Kifpool persisted GraphQL market query failed");
+        let payload: unknown;
+        if (ex.kind === "kifpool") {
+          payload = await fetchAllKifpoolCoins({
+            url: ex.url,
+            headers: {
+              accept: "application/json",
+              "content-type": "application/json",
+              origin: "https://kifpool.me",
+              referer: "https://kifpool.me/markets",
+              "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
+            },
+            body: KIFPOOL_BODY,
+            timeoutMs: 15000,
+          });
+        } else {
+          const response = await fetch(ex.url, {
+            headers: { accept: "application/json", "user-agent": "DigiArz-market-catalog/1.0" },
+            signal: AbortSignal.timeout(12000),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          payload = await response.json();
         }
         const rows = extractExchangeObservations(ex, payload);
         if (ex.kind === "kifpool" && rows.length < 100) {
