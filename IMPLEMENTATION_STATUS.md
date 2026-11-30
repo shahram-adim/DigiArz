@@ -2173,3 +2173,17 @@
 - [!] این وضعیت CI مربوط به HEAD کد `5749fe50...` است. ثبت همین گزارش، commit مستندات جدید می‌سازد و CI روی HEAD مستندات ممکن است دوباره اجرا شود؛ نتیجهٔ آن را جداگانه بررسی کن.
 - [ ] گام بعد: ادامهٔ ممیزی قرارداد رسمی providerها و جداسازی provider_enabled / orderbook_verified / DigiArz demo_tradable؛ parser را بدون پاسخ واقعی API یا fixture نسخه‌دار تغییر نده.
 - [ ] هیچ Merge یا اجرای Production migration بدون تأیید صریح مالک انجام نشود.
+
+
+## PR #70 — تکمیل ممیزی Order Book صرافکس — ۳۰ نوامبر ۲۰۲۶
+
+- [x] مستند رسمی Sarrafex تأیید می‌کند Base URL برابر `https://api.sarrafex.com` است؛ سقف عمومی تجمیعی ۵۰۰ درخواست/دقیقه/IP و سقف اختصاصی endpointهای market/orderbook/tradebook تا ۶۰ درخواست/ثانیه اعلام شده است.
+- [x] `GET /Exchanger/query/market` عمومی و بدون توکن است و market ID، نماد، base/counter asset، نام فارسی/انگلیسی، قیمت، حجم، timestamp و flags خرید/فروش را مستند می‌کند.
+- [x] `GET /Exchanger/query/orderbook` عمومی و بدون توکن است؛ پارامتر اجباری `CounterAssetId` و خروجی `bids/asks` با `price/quantity` دارد.
+- [x] `GET /Exchanger/query/tradebook` نیز عمومی و بدون توکن و دارای `isBuy/price/amount/creationTime` است.
+- [!] این شواهد، وجود endpoint رسمی orderbook را ثابت می‌کند؛ اما sampleهای مستندات (از جمله timestampهای ۲۰۲۴) fixture زنده نیستند. adapter DigiArz همچنان فقط market discovery انجام می‌دهد و هیچ orderbook/tradebook API از کد اجرا نشده است.
+- [!] quote unit برای `IRT` در صفحات REST بررسی‌شده صریحاً تعریف نشده؛ تومان فرض نشود و تبدیل ریال/تومان انجام نشود.
+- [x] گزارش ممیزی و یادداشت provider expansion به‌روز شدند؛ تغییر adapter یا Production انجام نشد.
+- [x] CI روی آخرین HEAD کد قبل از مستندات `5749fe50bed2f270c6c08153b5c2285da8c11ac4` سبز بود: Matching #109 / `46368617442` (۱۷/۱۷) و Exact Decimal #2615 / `46368617382` (۳۸/۳۸).
+- [!] HEAD فعلی پس از دو commit مستندات `92d64675f87b88cf2cf90be1407a7063589b1b94` است؛ CI قبلی روی HEAD کد است، نه این HEAD مستندات. PR همچنان Draft و ادغام‌نشده است.
+- [ ] گام بعد: تکمیل قرارداد رسمی Ramzinex/Balinex/OK-EX/Tetherland و جمع‌آوری fixture زنده read-only فقط در محیط مجاز؛ تا آن زمان endpoint/parser حدسی تغییر نکند.
