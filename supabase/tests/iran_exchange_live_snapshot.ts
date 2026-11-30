@@ -3,7 +3,7 @@ import {
   parseArzinjaMarket,
 } from "../functions/sync-iran-exchange-assets/arzinja_adapter.ts";
 
-const endpoint = "https://api-v2.arzinja.app/api/v1/services/market/all-market";
+const endpoint = "https://api-v2.arzinja.app/api/v1/market/all-market";
 const raw = await fetchAllArzinjaMarkets({ url: endpoint, timeoutMs: 15000, perPage: 100 });
 const parsed = raw.map(parseArzinjaMarket);
 if (parsed.some((row) => row === null)) {
