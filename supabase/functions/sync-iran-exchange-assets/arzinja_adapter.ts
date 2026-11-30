@@ -3,6 +3,7 @@ export type ArzinjaMarket = {
   base_symbol: string;
   quote_symbol: string;
   asset_name: string | null;
+  asset_slug: string | null;
   is_active: boolean;
 };
 
@@ -44,12 +45,15 @@ export function parseArzinjaMarket(value: unknown): ArzinjaMarket | null {
   if (!/^[A-Z0-9_-]{2,40}$/.test(pair) || pair !== key || !base || !quote || base === quote) return null;
   // The current SQL matcher normalizes Latin names; retain Persian faBaseAsset in source_payload.
   const rawName = row.enBaseAsset;
+  const rawSlug = row.baseAssetSlug;
+  const assetSlug = typeof rawSlug === "string" && /^[a-z0-9][a-z0-9-]{0,119}$/.test(rawSlug.trim()) ? rawSlug.trim() : null;
   const assetName = typeof rawName === "string" && rawName.trim().length > 0 ? rawName.trim().slice(0, 120) : null;
   return {
     market_symbol: pair,
     base_symbol: base,
     quote_symbol: quote,
     asset_name: assetName,
+    asset_slug: assetSlug,
     // Official P2P market sample exposes numeric buyStatus/sellStatus/exchangeStatus.
     // Require all three affirmative; do not confuse OTC/convert availability with P2P.
     is_active: row.buyStatus === 1 && row.sellStatus === 1 && row.exchangeStatus === 1,
