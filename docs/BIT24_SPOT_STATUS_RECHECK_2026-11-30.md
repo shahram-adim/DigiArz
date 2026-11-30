@@ -27,3 +27,15 @@
 - مستند رسمی Bit24: https://docs.bit24.cash/
 - بخش «لیست بازارها»: `GET /pro/capi/v2/markets` و schema پاسخ.
 - بخش «اطلاعات دارایی»: `GET /asset/capi/v1/wallet/assets` و schema `markets[].is_active`.
+## بازبینی مستقیم مستند رسمی و سخت‌گیری parser — تکمیل ۳۰ نوامبر ۲۰۲۶
+- مستند رسمی جاری در https://docs.bit24.cash/ endpoint فهرست بازار را دقیقاً `GET /pro/capi/v2/markets` معرفی می‌کند؛ درخواست به هدر `X-BIT24-APIKEY` نیاز دارد، بدون کلید اختصاصی است و محدودیت مستند آن ۲۵۰ درخواست در دقیقه است.
+- قرارداد صفحه‌بندی شامل `current_page`, `per_page`, `total_data`, `last_page`, `has_paginate` و `results` است. پارامتر `only_margin_markets=0` همهٔ بازارها و `1` فقط بازارهای مارجین را فیلتر می‌کند.
+- schema رسمی market row شامل `market_name`, `base_coin`, `quote_coin`, `margin_order_status`, `bot_order_status` و `market_24h_information` است؛ فیلد Spot status در schema رسمی فهرست بازار وجود ندارد.
+- مستند رسمی یک endpoint مجزای Order Book با مسیر `GET /pro/capi/v2/markets/order-books` نیز نشان می‌دهد و برای ثبت Spot order نیز مسیر مجزا دارد؛ وجود این endpointها به‌تنهایی مجوز یا وضعیت Spot هر ردیف را اثبات نمی‌کند.
+- endpoint `GET /asset/capi/v1/wallet/assets` شامل balance/available_balance/in_orders و اطلاعات حساب است. هرچند نمونهٔ آن `markets[].is_active` دارد، برای market discovery عمومی یا CI استفاده نمی‌شود تا دادهٔ حساب خوانده نشود و معنای Spot status بدون تأیید مستقل فرض نشود.
+- اصلاح امنیتی parser: چون `is_spot_trading_allowed` در schema رسمی مستند نیست، حتی اگر این فیلد به‌صورت extension در payload ظاهر شود نادیده گرفته می‌شود؛ adapter اکنون تمام observationهای Bit24 را inactive نگه می‌دارد تا سیگنال Spot جداگانه و مستند تأیید شود. تست regression نیز ورودی synthetic با `is_spot_trading_allowed=true` را رد می‌کند.
+- هیچ توکن Bit24 استفاده یا درخواست زنده‌ای اجرا نشده است. مسیر ingestion همچنان فقط از secret محیطی `BIT24_API_KEY` استفاده می‌کند؛ هیچ credential در log یا source payload ذخیره نمی‌شود.
+
+## وضعیت
+- این نتیجه صرفاً ممیزی قرارداد رسمی و تست آفلاین است؛ نه تأیید بازار زنده و نه فعال‌سازی observationها.
+- برای فعال‌سازی بعدی، باید از Bit24 یک فیلد/endpoint رسمی read-only برای وضعیت Spot دریافت شود یا با مجوز owner، یک روش تأییدشدهٔ جداگانه با fixture قابل انتساب طراحی شود. استفاده از wallet/assets به‌عنوان جایگزین خودکار پذیرفته نیست.
