@@ -129,3 +129,24 @@
 
 ### نتیجه این الحاقیه
 هیچ alias فارسی حدسی اضافه نشد، هیچ endpoint تغییری نکرد، و هیچ Production write/migration/deploy یا اجرای API از کد DigiArz انجام نشد.
+
+
+## الحاقیه بررسی تکمیلی دوم — پیوند رسمی مستندات رمزینکس و تفکیک fixture — ۳۰ نوامبر ۲۰۲۶
+
+### رمزینکس — مرجع رسمی مستندات دقیق‌تر شد
+- README مخزن عمومی سازمانی `ramzinex/php-sdk` مستقیماً به مستندات API در Postman پیوند می‌دهد: `https://documenter.getpostman.com/view/15475713/UyxnD4dH`.
+- همان README برای نمونه `getPrice(272)` از توکن و headerهای احراز هویت استفاده می‌کند و نمونه پاسخ شامل `pair_id`, `base_currency_id`, `quote_currency_id`, `base_precision`, `quote_precision`, `buy` و `sell` است. این نمونه برای درک مدل داده مفید است، اما به‌تنهایی endpoint عمومی بدون احراز هویت یا پاسخ واقعی زنده را ثابت نمی‌کند.
+- مستندات Postman از لینک مخزن سازمانی باز شد، اما محتوای collection در این بررسی قابل استخراج ماشینی نبود؛ بنابراین مسیرها، host عمومی و schema دقیق هنوز به صورت مستقل از متن collection تأیید نشده‌اند.
+- پروژه ثالث `dwin-gharibi/ramzinex-mcp` مسیرهای عمومی روی `publicapi.ramzinex.com` را فهرست می‌کند، اما صریحاً غیررسمی است. این منبع فقط سرنخ است و نباید مبنای تغییر endpoint یا پذیرش fixture در DigiArz قرار گیرد.
+- نتیجه: endpoint فعلی DigiArz یعنی `https://api.ramzinex.ir/exchange/api/v1.0/exchange/pairs` بدون تغییر باقی می‌ماند؛ fixture واقعی همچنان دریافت‌نشده است.
+
+### راستین — تفکیک نمونه مستندات از fixture واقعی
+- مستند رسمی، schema عمومی فهرست بازار را با `name`, `asset`, `base_asset`, `enable` و فیلدهای محدودیت معامله نشان می‌دهد؛ endpoint جزئیات بازار و order book عمومی نیز مستند شده‌اند.
+- نمونه‌های JSON در صفحه مستندات، نمونه‌های قراردادی/آموزشی هستند و پاسخ زندهٔ ضبط‌شده از API محسوب نمی‌شوند. بنابراین در وضعیت فعلی هیچ fixture واقعیِ versioned از endpoint راستین در مخزن ادعا نمی‌شود.
+- مستند رسمی تصریح می‌کند قیمت بازارهای ریالی به ریال است. هر ingestion آینده باید واحد IRT را صریحاً حفظ کند و تبدیل ریال/تومان را فقط در لایه نمایش/نرمال‌سازی کنترل‌شده انجام دهد.
+- هیچ endpoint سفارش‌گذاری، کیف پول، برداشت یا داده خصوصی برای این ممیزی فراخوانی نمی‌شود.
+
+### وضعیت fixture و تصمیم اجرایی
+- برای Sarmayex، Nipoto، Excoino، Raastin، Ramzinex، Balinex، OK-EX و Tetherland هنوز fixture زندهٔ قابل انتساب و versioned که در این بررسی از endpoint رسمی عمومی read-only دریافت شده باشد، ثبت نشده است.
+- نمونه‌های مستندات رسمی می‌توانند بعداً با برچسب روشن `documentation_example` برای تست قرارداد parser استفاده شوند؛ هرگز نباید با fixture زنده اشتباه گرفته شوند.
+- هیچ API زنده‌ای از کد DigiArz اجرا نشد، هیچ endpoint یا adapter تغییر نکرد، هیچ alias حدسی اضافه نشد، و هیچ Production write/migration/deploy یا تغییر Cron/موتور سفارش انجام نشد.
