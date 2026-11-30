@@ -96,3 +96,12 @@
 
 ## خط قرمز
 این مرحله هیچ Migration، db push، Merge، Deploy، Production write، کیف پول/موجودی، سفارش، Cron/worker یا موتور سفارش را تغییر نمی‌دهد. PR #70 باید Draft باقی بماند.
+
+
+## Verification refresh — HEAD `843c78461040218cbdcac498ee53aa3d97c41f1a`
+- PR #70 was re-read after the report commit: open, Draft, unmerged, mergeable=true; current changed-file count 49.
+- Matching integration run `46444473687`: completed success.
+- Exact decimal run `46444474070`: completed success. All 35 numbered test steps completed successfully, including Kifpool pagination, Bit24 pagination, Tabdeal exchangeInfo parser, provider extraction regressions, isolated order lifecycle and race tests, and atomic Toman history writer.
+- Live read-only snapshot run `46444473685`: completed success, but this workflow only runs the Arzinja public P2P snapshot. It is not evidence of live Kifpool, Bit24 or Tabdeal API responses.
+- Therefore Kifpool pagination and Bit24/Tabdeal adapter contract tests are CI-verified on this HEAD; Bit24 Spot semantics and fresh live snapshots for these three providers remain unresolved.
+- No production endpoint was called from this verification, no account data or credentials were read, and no production write/migration/deploy/merge occurred.
