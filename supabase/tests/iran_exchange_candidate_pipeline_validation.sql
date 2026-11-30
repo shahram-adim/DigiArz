@@ -163,8 +163,8 @@ BEGIN
   FROM public.exchange_asset_observations
   WHERE exchange = 'bit24' AND market_symbol = 'BTCIRT';
 
-  IF v_status <> 'pending' OR v_id IS NOT NULL THEN
-    RAISE EXCEPTION 'Bit24 without explicit Spot permission must remain pending; got status %, id %', v_status, v_id;
+  IF v_status <> 'matched' OR v_id <> 'bitcoin' THEN
+    RAISE EXCEPTION 'Bit24 exact base_coin identity should match canonical Bitcoin for display without enabling Spot; got status %, id %', v_status, v_id;
   END IF;
 
   IF NOT EXISTS (
