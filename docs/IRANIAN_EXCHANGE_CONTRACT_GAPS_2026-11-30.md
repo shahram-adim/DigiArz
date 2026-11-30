@@ -68,3 +68,15 @@ SDK رسمی Tabdeal در مخزن https://github.com/Tabdeal-Exchange/tabdeal-p
 - PR #70 باید Draft باقی بماند تا قراردادهای زنده و مسیر adapter-to-PostgREST-to-matcher با شواهد کافی تأیید شوند.
 
 هیچ Merge، deploy، migration، db push، Production write، Edge Function invocation، sync زنده یا تغییر در cron/worker/موتور سفارش انجام نشده است.
+
+## به‌روزرسانی پیاده‌سازی Bit24 در شاخه PR #70
+
+پس از تطبیق مجدد مستند رسمی در ۳۰ نوامبر:
+- آدرس Adapter از endpoint غیرمستند/حل‌نشده v3 به endpoint مستند رسمی `GET https://rest.bit24.cash/pro/capi/v2/markets` تغییر داده شد.
+- درخواست فقط با هدر `X-BIT24-APIKEY` اجرا می‌شود. مقدار فقط از متغیر محیطی `BIT24_API_KEY` خوانده می‌شود؛ اگر خالی باشد، Adapter پیش از هر درخواست شبکه fail-closed می‌کند. هیچ secret در مخزن یا کد قرار نگرفته و هیچ secret جدیدی در Supabase تنظیم نشده است.
+- Parser با schema مستند v2 کار می‌کند: `data.results[]`، `market_name`، `base_coin.symbol/fa_name` و `quote_coin.symbol`؛ صفحه‌بندی `page/per_page/current_page/last_page/total_data/has_paginate` نیز کنترل می‌شود.
+- تست‌های جدید schema تو‌در‌تو، هویت base/quote، نام فارسی، هدر API key، صفحه‌بندی چندصفحه‌ای، نبود secret و پاسخ ناقص/تکراری را پوشش می‌دهند.
+- مستند رسمی فقط `margin_order_status` و `bot_order_status` را در نمونهٔ پاسخ بازار نشان می‌دهد و این‌ها مجوز Spot نیستند. بنابراین Adapter هیچ‌یک را معادل Spot نمی‌گیرد؛ فقط یک فیلد صریح `is_spot_trading_allowed=true` (در صورت ارائهٔ واقعی از سوی provider) می‌تواند active را true کند. تا وقتی این فیلد در پاسخ مستند/زنده تأیید نشده، مشاهده‌ها inactive می‌مانند و وارد مسیر tradable نمی‌شوند.
+- هنوز fixture واقعی API و اثبات رفتار زندهٔ Bit24 نداریم. اجرای live API نیازمند secret از قبل تأییدشده و تزریق امن آن در محیط تست/عملیاتی است؛ این مرحله secret نساخته یا تنظیم نکرده است.
+
+این تغییر فقط روی شاخه feature و در وضعیت Draft انجام شده است. هیچ Migration، deploy، Production write، sync زنده، تغییر cron/worker یا موتور سفارش انجام نشده است.
