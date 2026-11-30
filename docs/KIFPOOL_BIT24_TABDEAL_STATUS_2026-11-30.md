@@ -105,3 +105,14 @@
 - Live read-only snapshot run `46444473685`: completed success, but this workflow only runs the Arzinja public P2P snapshot. It is not evidence of live Kifpool, Bit24 or Tabdeal API responses.
 - Therefore Kifpool pagination and Bit24/Tabdeal adapter contract tests are CI-verified on this HEAD; Bit24 Spot semantics and fresh live snapshots for these three providers remain unresolved.
 - No production endpoint was called from this verification, no account data or credentials were read, and no production write/migration/deploy/merge occurred.
+
+## به‌روزرسانی snapshot عمومی Tabdeal — ۳۰ نوامبر ۲۰۲۶
+- قرارداد عمومی رسمی Tabdeal از مسیر GET https://api1.tabdeal.org/r/api/v1/exchangeInfo در یک job مستقل GET-only اضافه شد.
+- اسکریپت supabase/tests/tabdeal_live_snapshot.ts فقط endpoint عمومی exchangeInfo را می‌خواند؛ هیچ token، API key، حساب، wallet یا داده سفارش استفاده نمی‌شود.
+- Parser موجود بدون تغییر استفاده می‌شود: پاسخ باید آرایه top-level معتبر باشد و فقط status=TRADING به‌همراه isSpotTradingAllowed=true به‌عنوان Spot فعال شمرده می‌شود.
+- خروجی snapshot فقط زمان دریافت، تعداد ردیف‌ها، تعداد دارایی‌های پایه، شمارش quoteها و نمادهای Spot فعال را گزارش می‌کند؛ payload کامل provider ذخیره/چاپ نمی‌شود.
+- Workflow فقط مجوز شبکه api1.tabdeal.org را برای job Tabdeal می‌دهد و job Arzinja را مستقل نگه می‌دارد.
+- این تغییر روی شاخه Draft است؛ نتیجه live Tabdeal تا پایان job تازه هنوز تأیید نشده و نباید شمارش یا موفقیت فرض شود.
+- روی HEAD پیش از این تغییر، run 46444904542 برای Arzinja snapshot موفق بود، Matching run 46444904316 موفق بود و Exact Decimal run 46444904349 هنگام ثبت این یادداشت هنوز در مرحله ۳۰ از ۳۵ (Stop-Limit race) در حال اجرا بود.
+- هیچ API زندهٔ Bit24 یا Kifpool فراخوانی نشده؛ Kifpool GraphQL همچنان فقط قرارداد POST موجود و تست pagination آفلاین دارد. Bit24 نیز به‌علت ابهام Spot و نیاز به credential از این snapshot حذف است.
+- هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker یا تغییر موتور سفارش انجام نشده است.
