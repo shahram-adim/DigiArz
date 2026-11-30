@@ -2353,3 +2353,16 @@
 - [x] منبع رسمی Balinex در صفحهٔ محصول، وجود بازار و داده‌های قیمت را نشان می‌دهد؛ اما در محتوای بررسی‌شده قرارداد API/OpenAPI یا WebSocket منتشرشده‌ای برای تثبیت endpointها پیدا نشد.
 - [x] هیچ کد، parser، adapter، registry یا تنظیم Production تغییر نکرد؛ هیچ API زنده، Migration، Deploy، db push، Cron یا موتور سفارش اجرا/دستکاری نشد.
 - [ ] گام بعد: دریافت قرارداد/fixture رسمی از Balinex و Tetherland و fixture پاسخ واقعی Ramzinex؛ تا آن زمان این سه provider از نظر قرارداد کامل تأییدنشده باقی بمانند.
+
+
+## تکمیل CI روی HEAD مستندات و بازبینی شواهد SDK رسمی — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت PR #70 پیش از ثبت این گزارش دوباره بررسی شد: open، Draft، unmerged و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` و HEAD `102c0bf5da38f85dddb2a363fa3c6c1be6d98d87`.
+- [x] Iranian exchange matching integration run `46374704065` روی HEAD `102c0bf5da38f85dddb2a363fa3c6c1be6d98d87` با conclusion=success تکمیل شد؛ job `observation-matching` و مراحل اصلی از جمله candidate CHECK expansion، offline provider pipeline و rollback rehearsal همگی موفق شدند.
+- [x] Exact Decimal run `46374704054` روی همان HEAD با conclusion=success تکمیل شد؛ job `exact-decimal` و هر ۳۸ مرحله موفق شدند و مرحلهٔ failure وجود نداشت.
+- [!] این CI فقط workflowهای مخزن و محیط‌های آزمون/دورریختنی را روی HEAD فعلی تأیید می‌کند؛ قرارداد API زندهٔ providerها، صحت feed واقعی یا آمادگی Production را اثبات نمی‌کند.
+- [x] مخزن SDK رسمی Ramzinex با مالک `ramzinex` بررسی شد: آخرین push ثبت‌شده در metadata آن ۲۵ ژوئن ۲۰۲۳ است و در tree فعلی فقط README، composer.json و `src/RamzinexApi.php` دیده می‌شود؛ پوشهٔ tests، fixture یا نمونهٔ پاسخ نسخه‌دار در tree وجود ندارد. بنابراین همان مسیرهای متدهای SDK قبلاً بررسی‌شده باقی می‌مانند، اما fixture کامل پاسخ `pairs` از این SDK قابل استخراج/تأیید نیست.
+- [!] بررسی وب جدید صرفاً نتایج ثالث/غیررسمی دربارهٔ محدودیت feed بالینکس و تترلند ارائه کرد؛ این نتایج سند provider نیستند و هیچ قرارداد یا schema جدیدی را تثبیت نمی‌کنند.
+- [x] هیچ parser، adapter، registry، fixture عملیاتی یا endpoint تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: PR #70 Draft باقی بماند؛ برای Ramzinex fixture واقعی و قابل انتساب و برای Balinex/Tetherland قرارداد رسمی یا پاسخ نمونهٔ مورد تأیید provider لازم است. تا آن زمان endpointهای حل‌نشده فعال یا بازنویسی نشوند.
+- [ ] هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
