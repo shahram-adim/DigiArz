@@ -2323,3 +2323,13 @@
 - [x] هیچ کد، parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: فقط در صورت دریافت قرارداد/fixture رسمی و قابل انتساب برای Ramzinex، Balinex یا Tetherland ادامهٔ بررسی فنی؛ تا آن زمان از endpoint حدسی و تغییر parser خودداری شود.
+
+
+## تکمیل CI شماره‌های ۱۲۹ و ۲۶۳۵ روی HEAD کد PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] Iranian exchange matching integration #129 / run `46373739336` روی HEAD کد `b27393d3cab60341d82870586bde8cdb4ff0fa7a` با conclusion=success تکمیل شد؛ هر ۱۵ مرحله موفق بود، شامل authorization fail-closed، bounded concurrency، PostgREST upsert contract، همه adapterها و extraction، source-contract، fixture آفلاین، baseline/candidate schema checks و rollback rehearsal.
+- [x] Exact Decimal #2635 / run `46373739334` روی همان HEAD کد با conclusion=success تکمیل شد؛ هر ۳۳ مرحلهٔ اصلی موفق بود، شامل Deno typecheck، تست pagination و adapterها، identity collision، exact decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback rehearsals، Market/Limit، Stop-Limit/TP-SL lifecycle و raceهای دو نشست، invalid-reservation retry و atomic Toman history writer.
+- [x] هر دو workflow دقیقاً روی HEAD کد `b27393d` اجرا و موفق شدند. این CI صرفاً اعتبار تست‌های مخزن را تأیید می‌کند و قرارداد زنده یا fixture رسمی providerها را اثبات نمی‌کند.
+- [!] شواهد رسمی/fixture کامل برای Ramzinex، Balinex و Tetherland همچنان ناکافی است؛ سرنخ‌های غیررسمی iran-crypto-mcp/MCPField فقط ثالث‌اند و نباید به‌عنوان قرارداد یا منبع کپی کد تلقی شوند. اطلاعیهٔ رسمی بازنشرشدهٔ Tetherland در ۲۹ نوامبر فقط بازگشایی معاملات تتر-تومان را اعلام می‌کند و هیچ endpoint/schema عمومی API را تأیید نمی‌کند.
+- [x] هیچ parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: فقط با دریافت مستندات رسمی/fixture قابل انتساب برای providerهای باقیمانده ادامه یابد؛ PR #70 Draft بماند و Merge/تغییر Production فقط با تأیید صریح مالک.
