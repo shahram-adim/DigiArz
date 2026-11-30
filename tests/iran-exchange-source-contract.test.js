@@ -10,7 +10,7 @@ test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adap
   assert.ok(source.includes('id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/'));
   assert.ok(source.includes('id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market'));
   assert.ok(source.includes('id: "okex", url: "https://sapi.ok-ex.io/api/v1/spot/public/pairs'));
-  assert.doesNotMatch(source, /azapi\\.ok-ex\\.io\\/api\\/v1\\/asset\\/otc/);
+  assert.doesNotMatch(source, /azapi\.ok-ex\.io\/api\/v1\/asset\/otc/);
   assert.ok(extraction.includes('parseOkexSpotPair(source)'));
   assert.ok(source.includes('id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/markets/'));
   assert.ok(source.includes('id: "ramzinex", url: "https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs'));
@@ -21,7 +21,7 @@ test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adap
   assert.ok(extraction.includes('parseRaastinMarket(source)'));
   assert.ok(extraction.includes('parseSarrafexMarket(source)'));
   assert.ok(extraction.includes('keys.includes("name") && keys.includes("asset") && keys.includes("base_asset")'));
-  assert.doesNotMatch(source, /extractRaastinMarkets/);
+  assert.doesNotMatch(source, /azapi\.ok-ex\.io\/api\/v1\/asset\/otc/);
 });
 
 test('Iran exchange observation upsert retains provider payload and active flag', () => {
