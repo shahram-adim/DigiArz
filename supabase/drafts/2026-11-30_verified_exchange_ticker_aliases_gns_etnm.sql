@@ -32,10 +32,6 @@ begin
   union all
   select 'abantether',upper(x->>'symbol'),upper(x->>'symbol'),null::text,x->>'name','https://api.abantether.ir/api/v2/manager/coins',x,coalesce((x->>'is_active')::boolean,true)
   from resp r cross join lateral jsonb_array_elements(r.j->'data') x where r.exchange='abantether' and x->>'coin_type'='COIN'
-  union all
-  select 'kifpool',upper(x->>'symbol'),upper(x->>'symbol'),'IRT'::text,coalesce(x->>'name',x->>'title'),'https://kifpool.me/api/graphql',x,true
-  from resp r cross join lateral jsonb_array_elements(r.j->'data'->'coinList'->'coins') x
-  where r.exchange='kifpool' and r.j->'errors' is null and coalesce(x->>'symbol','') ~ '^[A-Za-z][A-Za-z0-9]{0,19}$'
  )
  insert into public.exchange_asset_observations(exchange,market_symbol,base_symbol,quote_symbol,asset_name,source_url,source_payload,is_active,last_seen_at)
  select d.exchange,d.market_symbol,d.base_symbol,d.quote_symbol,d.asset_name,d.source_url,d.source_payload,d.is_active,now()
@@ -54,6 +50,16 @@ begin
     OR public.exchange_asset_observations.last_seen_at IS NULL
     OR public.exchange_asset_observations.last_seen_at < now() - interval '30 minutes';
  get diagnostics v_ingested=row_count;
+ -- Kifpool headerCoins is a coin catalog, not a market feed. Quarantine
+ -- historical synthetic symbol/IRT observations before the matcher runs.
+ -- Keep source_payload for audit; do not delete curated listings or demo pairs.
+ update public.exchange_asset_observations o
+ set is_active=false,coingecko_id=null,match_status='pending'
+ where o.exchange='kifpool'
+   and o.is_active is true
+   and o.market_symbol=o.base_symbol
+   and o.quote_symbol='IRT'
+   and o.source_payload ? 'nameId';
  update public.exchange_asset_sync_requests q set processed_at=now(),http_status=r.status_code,error_message=case when r.status_code=200 and private.try_parse_jsonb(r.content) is null then 'Invalid JSON response; skipped safely and will retry on next scheduled sync' else left(r.error_msg,500) end
  from net._http_response r where r.id=q.request_id and q.processed_at is null;
  get diagnostics v_processed=row_count;
@@ -265,7 +271,8 @@ CREATE OR REPLACE FUNCTION private.auto_list_verified_exchange_asset()
  SET search_path TO ''
 AS $function$
 begin
- if new.match_status='matched'
+ if new.exchange <> 'kifpool'
+    and new.match_status='matched'
     and new.is_active is true
     and new.coingecko_id is not null
     and (
