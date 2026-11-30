@@ -2247,3 +2247,16 @@
 - [x] هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
 - [ ] گام بعد: درخواست مستقیم OpenAPI/fixture نسخه‌دار از Balinex و Tetherland و نمونهٔ read-only قابل انتساب از Ramzinex؛ تا آن زمان هیچ endpoint حدسی اضافه نشود و PR Draft باقی بماند.
 - [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## بازبینی CI و سرنخ‌های تکمیلی مستندات — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70: باز، Draft، ادغام‌نشده و mergeable؛ HEAD برابر `ff3772b310cd2ed085866364c45c0e6a91e6ffea`.
+- [x] Matching Integration Run #122 / `46371665992` روی همین HEAD با نتیجه completed/success؛ job `observation-matching` موفق.
+- [x] Exact Decimal Run #2628 / `46371665944` روی همین HEAD با نتیجه completed/success؛ job `exact-decimal` موفق.
+- [!] یک فهرست ثالث TGJU به `docs.tetherland.com/docs/tetherland` به‌عنوان وب‌سرویس تترلند اشاره می‌کند، در حالی که وب‌سایت رسمی `tetherland.ir` به `docs.tetherland.ir/docs/tetherland` پیوند می‌دهد. مقصد هر دو آدرس در بررسی وب قابل بازیابی نبود؛ TGJU منبع رسمی تترلند نیست و این اختلاف دامنه هنوز حل نشده است. هیچ‌یک را به‌عنوان قرارداد API معتبر نپذیرید.
+- [!] مستند API قابل مشاهده برای دامنهٔ `api.blynex.com` متعلق به نام Blynex است، نه Balinex؛ شباهت نوشتاری نام‌ها دلیل کافی برای انتساب endpointها به بالینکس نیست. این مورد نباید در registry صرافی Balinex استفاده شود.
+- [x] صفحهٔ رسمی Balinex وجود بیش از ۱۰۰ رمزارز و ۱۹۹ بازار و مسیر اپلیکیشن `app.balinex.com` را نشان می‌دهد، اما در محتوای قابل مشاهدهٔ آن قرارداد API/OpenAPI یا WebSocket منتشر نشده است.
+- [!] SDK رسمی Ramzinex نمونهٔ پاسخ یک جفت بازار را نشان می‌دهد، اما نمونهٔ موجود پاسخ `getPrice(pairId)` است و schema کامل پاسخ `getAllPrice()` یا fixture نسخه‌دار فهرست بازار را اثبات نمی‌کند؛ adapter فعلی تغییر نکرد.
+- [x] هیچ API از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: درخواست سند/fixture رسمی از تیم‌های Balinex و Tetherland و fixture واقعی read-only برای Ramzinex؛ PR #70 تا تکمیل این شواهد Draft باقی بماند.
+- [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
