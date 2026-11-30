@@ -51,16 +51,16 @@ BEGIN;
 SET LOCAL lock_timeout='3s';
 SET LOCAL statement_timeout='60s';
 DO $b3$
-DECLARE d text; current_d text; a text[]; e text[]; v boolean;
+DECLARE d text; current_d text; a text[]; e text[]; v boolean; current_v boolean;
 BEGIN
  SELECT pg_get_constraintdef(oid),convalidated INTO d,v
  FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
  AND conname='exchange_asset_observations_exchange_check_v2' AND contype='c';
- SELECT pg_get_constraintdef(oid) INTO current_d
+ SELECT pg_get_constraintdef(oid),convalidated INTO current_d,current_v
  FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
  AND conname='exchange_asset_observations_exchange_check' AND contype='c';
- IF d IS NULL OR current_d IS NULL OR v IS DISTINCT FROM true THEN
-   RAISE EXCEPTION 'Expected current 15-provider and validated rollback CHECKs';
+ IF d IS NULL OR current_d IS NULL OR v IS DISTINCT FROM true OR current_v IS DISTINCT FROM true THEN
+   RAISE EXCEPTION 'Expected both current 15-provider and rollback 13-provider CHECKs validated';
  END IF;
  SELECT array_agg(captures[1] ORDER BY captures[1]) INTO a
  FROM regexp_matches(current_d,'''([^'']+)''','g') AS matches(captures);
