@@ -2419,3 +2419,12 @@
 - [!] پارامتر اجباری `CounterAssetId` در Orderbook هنوز نمونهٔ درخواست یا مقدار تأییدشده ندارد؛ هیچ query/adapter حدسی اضافه نشد.
 - [x] گزارش ممیزی با تفکیک asset-level و market-level به‌روز شد؛ هیچ API زنده فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+
+
+## تمایز OTC/P2P سرمایکس و دسترسی مستندات Nipoto — ۳۰ نوامبر ۲۰۲۶
+- [x] صفحه رسمی سرمایکس `/currencies` بازخوانی شد: پیوند «بازار حرفه‌ای» به `market.sarmayex.com` جدا از مسیر «خرید و فروش آسان» است؛ متن رسمی نیز OTC و P2P را دو محصول جدا معرفی می‌کند.
+- [!] فهرست عمومی ارزها/قیمت‌های صفحه currencies به‌تنهایی قرارداد feed بازار حرفه‌ای نیست؛ نباید قیمت OTC را به‌عنوان bid/ask یا آخرین معامله P2P ingest کرد. API عمومی read-only و fixture پایدار هنوز تأیید نشده‌اند.
+- [!] مستندات رسمی Nipoto در `https://docs.nipoto.com/apidocs/` از طریق ابزار بازیابی فعلی قابل دسترسی نبود؛ این به معنی نبود API نیست و هیچ endpoint/schema حدسی ثبت نمی‌شود.
+- [x] گزارش ممیزی با این تفکیک و محدودیت دسترسی به‌روزرسانی شد.
+- [x] هیچ adapter، parser، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz اجرا نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
