@@ -8,7 +8,7 @@ const fixtures = [
  { exchange:"sarrafex", source_url:"https://api.sarrafex.com/Exchanger/query/market", payload:{symbol:"ADAUSDT",counterAssetId:"ADA",baseAssetId:"USDT",faName:"کاردانو",enName:"Cardano",canBuy:true,canSell:true} },
  { exchange:"raastin", source_url:"https://api.raastin.com/api/v1/market/symbols/", payload:{name:"BTCUSDT",asset:"BTC",base_asset:"USDT",enable:true} },
  { exchange:"phinix", source_url:"https://api.phinix.ir/v1/markets", payload:{symbol:"BTCTMN",baseAsset:"BTC",quoteAsset:"TMN",faBaseAsset:"بیت کوین",faQuoteAsset:"تومان"} },
- { exchange:"arzinja", source_url:"https://api-v2.arzinja.app/api/v1/services/market/all-market", payload:{BTCIRT:{pair:"BTCIRT",baseAsset:"BTC",quoteAsset:"IRT",faBaseAsset:"بیت کوین",faQuoteAsset:"تومان",buyStatus:1,sellStatus:1,exchangeStatus:1}} },
+ { exchange:"arzinja", source_url:"https://api-v2.arzinja.app/api/v1/services/market/all-market", payload:{BTCIRT:{pair:"BTCIRT",baseAsset:"BTC",quoteAsset:"IRT",faBaseAsset:"بیت کوین",enBaseAsset:"Bitcoin",faQuoteAsset:"تومان",buyStatus:1,sellStatus:1,exchangeStatus:1}} },
 ] as const;
 const rows: ExchangeObservation[] = [];
 for (const f of fixtures) {
