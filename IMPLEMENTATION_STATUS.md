@@ -2389,3 +2389,14 @@
 - [x] هیچ کد، parser، adapter، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
 - [ ] گام بعد: فقط با سند رسمی/fixture قابل انتساب providerها پیشروی فنی؛ PR #70 Draft بماند. هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل شواهد رسمی صرافکس — ۳۰ نوامبر ۲۰۲۶
+- [x] مستند رسمی MarketConfig بازخوانی شد: `GET /Exchanger/query/market` بدون توکن، rate limit اعلام‌شده ۶۰ درخواست/ثانیه، OData و schema نمونه `value[]` شامل symbol/pair/baseAssetId/counterAssetId/enName/faName/canBuy/canSell/latestRate/timestamp.
+- [x] مستند رسمی Orderbook بررسی شد: `GET /Exchanger/query/orderbook` بدون توکن و ۶۰ درخواست/ثانیه؛ پارامتر اجباری `CounterAssetId` و خروجی bids/asks با price/quantity.
+- [x] مستند رسمی Tradebook بررسی شد: `GET /Exchanger/query/tradebook` بدون توکن و ۶۰ درخواست/ثانیه؛ خروجی book شامل isBuy/price/amount/creationTime.
+- [!] هر سه سند نمونه‌های دارای timestamp سال ۲۰۲۴ دارند؛ وجود قرارداد عمومی را اثبات می‌کنند، نه freshness یا fixture زنده در تاریخ فعلی. معنای دقیق فیلتر CounterAssetId در orderbook نیز باید با fixture provider تأیید شود.
+- [!] Adapter فعلی PR فقط بازارها را parse می‌کند؛ orderbook/tradebook adapter یا polling اضافه نشد. اجرای API زنده از کد DigiArz انجام نشد.
+- [x] گزارش ممیزی `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` با همین جزئیات و لینک‌های رسمی تکمیل شد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: در صورت دریافت fixture واقعی/مورد تأیید provider، تست آفلاین parsing و تعیین semantics پارامتر orderbook؛ PR #70 Draft باقی بماند و تغییر Production فقط با تأیید صریح مالک.
