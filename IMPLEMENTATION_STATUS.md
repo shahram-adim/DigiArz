@@ -2410,3 +2410,12 @@
 - [!] timestamp نمونه‌های رسمی بازار و orderbook مربوط به آگوست ۲۰۲۴ است؛ سند، قرارداد را نشان می‌دهد نه freshness دادهٔ زنده.
 - [x] جست‌وجوی جدید در دامنهٔ رسمی Sarmayex، سند عمومی API یا قرارداد read-only قابل استناد پیدا نکرد؛ هیچ endpoint حدسی افزوده نشد.
 - [x] هیچ کد، parser، adapter، registry، endpoint عملیاتی یا API زنده‌ای تغییر/اجرا نشد؛ هیچ Production write، Migration، Deploy، Cron یا تغییر موتور سفارش انجام نشد.
+
+
+## تفکیک وضعیت دارایی و جفت‌ارز صرافکس — ۳۰ نوامبر ۲۰۲۶
+- [x] مستند رسمی AssetConfig بررسی شد: endpoint مستقل دارایی‌ها فیلدهایی مانند `id`, `name`, `faName`, `isEnabled`, `canTrade` دارد.
+- [x] مستند MarketConfig فیلدهای مستقل بازار مانند `assetPairId`, `pair`, `symbol`, `canBuy`, `canSell`, `baseAssetId`, `counterAssetId`, `acceptedOrderTypes` را نشان می‌دهد.
+- [!] `canTrade` در سطح دارایی جایگزین قابلیت معاملهٔ جفت‌ارز نیست؛ adapter فعلی بدون تغییر و fail-closed باقی ماند و هر دو `canBuy=true` و `canSell=true` را برای active می‌خواهد.
+- [!] پارامتر اجباری `CounterAssetId` در Orderbook هنوز نمونهٔ درخواست یا مقدار تأییدشده ندارد؛ هیچ query/adapter حدسی اضافه نشد.
+- [x] گزارش ممیزی با تفکیک asset-level و market-level به‌روز شد؛ هیچ API زنده فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
