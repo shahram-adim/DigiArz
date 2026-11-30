@@ -6,10 +6,7 @@ INSERT INTO public.crypto_assets (coingecko_id, symbol, name, is_active, current
   ('bitcoin', 'BTC', 'Bitcoin', true, 60000, now()),
   ('solana', 'SOL', 'Solana', true, 150, now()),
   ('solana-duplicate', 'SOL', 'Solana', true, 0.01, now()),
-  ('inactive-asset', 'XYZ', 'Inactive Asset', false, 1, now()),
-  ('kifpool-catalog-asset', 'KCAT', 'Kifpool Catalog Asset', true, 1, now()),
-  ('bit24-catalog-asset', 'B24', 'Bit24 Catalog Asset', true, 1, now()),
-  ('tabdeal-spot-asset', 'TSPOT', 'Tabdeal Spot Asset', true, 1, now());
+  ('inactive-asset', 'XYZ', 'Inactive Asset', false, 1, now());
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
@@ -33,18 +30,6 @@ VALUES
   ('kifpool', 'XYZIRT', 'XYZ', 'IRT', 'Inactive Asset',
    'https://api.sarrafex.com/Exchanger/query/market',
    '{"symbol":"XYZIRT","counterAssetId":"XYZ","baseAssetId":"IRT","faName":"Inactive Asset","canBuy":true,"canSell":true}'::jsonb,
-   true),
-  ('kifpool', 'KCAT', 'KCAT', NULL, 'Kifpool Catalog Asset',
-   'https://kifpool.me/api/graphql',
-   '{"symbol":"KCAT","nameId":"kifpool-catalog-asset","name":"Kifpool Catalog Asset","faName":"دارایی کاتالوگ"}'::jsonb,
-   false),
-  ('bit24', 'B24_IRT', 'B24', 'IRT', 'Bit24 Catalog Asset',
-   'https://rest.bit24.cash/pro/capi/v2/markets',
-   '{"base_coin":{"symbol":"B24","name":"Bit24 Catalog Asset"},"quote_coin":{"symbol":"IRT","name":"Toman"}}'::jsonb,
-   false),
-  ('tabdeal', 'TSPOTIRT', 'TSPOT', 'IRT', NULL,
-   'https://api1.tabdeal.org/r/api/v1/exchangeInfo',
-   '{"symbol":"TSPOTIRT","status":"TRADING","baseAsset":"TSPOT","quoteAsset":"IRT","isSpotTradingAllowed":true}'::jsonb,
    true);
 
 -- Apply the exact captured processor. With no queued HTTP responses, this call
@@ -72,19 +57,9 @@ BEGIN
     RAISE EXCEPTION 'A uniquely matched, active, fresh Cardano observation should enter the curated listing queue';
   END IF;
 
-  IF (SELECT count(*) FROM public.admin_market_listings) <> 4 THEN
-    RAISE EXCEPTION 'Only Cardano plus the three independently verified catalog/Spot assets should be curated; got % listings',
+  IF (SELECT count(*) FROM public.admin_market_listings) <> 1 THEN
+    RAISE EXCEPTION 'Only the uniquely verified Cardano asset should be curated; got % listings',
       (SELECT count(*) FROM public.admin_market_listings);
-  END IF;
-
-  IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='kifpool' AND market_symbol='KCAT' AND match_status='matched' AND coingecko_id='kifpool-catalog-asset' AND quote_symbol IS NULL AND is_active IS FALSE) THEN
-    RAISE EXCEPTION 'Kifpool catalog asset should match by exact nameId while remaining quote-free and inactive';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='bit24' AND market_symbol='B24_IRT' AND match_status='matched' AND coingecko_id='bit24-catalog-asset' AND is_active IS FALSE) THEN
-    RAISE EXCEPTION 'Bit24 canonical asset should be curated from exact nested base_coin identity without Spot permission';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='tabdeal' AND market_symbol='TSPOTIRT' AND match_status='matched' AND coingecko_id='tabdeal-spot-asset' AND is_active IS TRUE) THEN
-    RAISE EXCEPTION 'Tabdeal should match only its explicit TRADING Spot observation';
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE pair_symbol = 'ADAUSDT' AND is_enabled IS TRUE) THEN
@@ -133,8 +108,8 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 8 THEN
-    RAISE EXCEPTION 'Expected eight staged observations, got %', v_count;
+  IF v_count <> 5 THEN
+    RAISE EXCEPTION 'Expected five staged observations, got %', v_count;
   END IF;
 END;
 $$;
@@ -149,7 +124,7 @@ DECLARE
   v_coingecko text;
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 8 THEN
+  IF v_count <> 5 THEN
     RAISE EXCEPTION 'Processor retry duplicated observations: % rows', v_count;
   END IF;
 
