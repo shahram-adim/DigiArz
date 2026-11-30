@@ -12,7 +12,7 @@ test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adap
   assert.ok(source.includes('id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/'));
   assert.ok(source.includes('id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market'));
   assert.ok(source.includes('id: "phinix", url: "https://api.phinix.ir/v1/markets'));
-  assert.ok(source.includes('id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/services/market/all-market'));
+  assert.ok(source.includes('id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/market/all-market'));
   assert.ok(extraction.includes('parseArzinjaMarket(source)'));
   assert.ok(extraction.includes('extractArzinjaMarkets(payload)'));
   assert.ok(arzinja.includes('provider_type'));
