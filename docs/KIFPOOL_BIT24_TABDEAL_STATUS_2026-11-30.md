@@ -142,3 +142,7 @@
 - snapshot script اصلاح شد تا فقط coin catalog را با هویت symbol/nameId/name/faName گزارش کند؛ `market_pairs_reported=false` و `spot_tradability_reported=false` به‌صراحت ثبت می‌شوند و هیچ جفت IRT مصنوعی ساخته نمی‌شود.
 - در adapter اصلی هم رفتار فعلی fail-closed باقی می‌ماند: چون پاسخ `headerCoins` status صریح ندارد، `is_active` برای همه ردیف‌ها false می‌ماند. برای تشخیص بازار Spot فعال باید قرارداد endpoint دیگری با فیلدهای صریح بازار و وضعیت آن مستند و بررسی شود؛ از query حدسی یا فیلدهای قیمت/نام چنین نتیجه‌ای گرفته نمی‌شود.
 - اجرای اصلاح‌شدهٔ snapshot و CI روی commit تازه در انتظار تکمیل است.
+
+- Snapshot اصلاح‌شدهٔ Kifpool در run `46447308604` با موفقیت اجرا شد: ۱٬۲۴۹ ردیف coin catalog، ۱٬۲۴۹ نماد یکتا و صفر تکرار. یک نماد غیرمتعارف `OIL(USOON)` نیز حفظ شد و به ticker استاندارد تبدیل نشد.
+- پاسخ زنده فقط فیلدهای هویت/نام/قیمت/تصویر داشت؛ market pair و Spot tradability گزارش نمی‌کرد. این snapshot به‌صراحت `market_pairs_reported=false` و `spot_tradability_reported=false` ثبت کرد؛ هیچ IRT pair یا فعال‌بودن معاملاتی از آن استنتاج نشد.
+- Snapshot workflow در HEAD `5a9fc0d9dfa6f3136f8a7f2a4c4f8007ec3e8da6` هر سه job Arzinja، Tabdeal و Kifpool را با موفقیت اجرا کرد. Exact Decimal و Matching روی همین HEAD در حال اجرا هستند؛ نتیجهٔ نهایی آن‌ها هنوز ثبت نشده است.
