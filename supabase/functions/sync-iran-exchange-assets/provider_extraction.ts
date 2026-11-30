@@ -65,7 +65,8 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
       base = arzinja.base_symbol;
       quote = arzinja.quote_symbol;
       market = arzinja.market_symbol;
-    }\n    if (exchange.kind === "phinix") {
+    }
+    if (exchange.kind === "phinix") {
       if (!phinix) continue;
       base = phinix.base_symbol;
       quote = phinix.quote_symbol;
