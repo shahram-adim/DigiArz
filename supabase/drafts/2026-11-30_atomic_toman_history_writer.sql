@@ -93,7 +93,7 @@ BEGIN
       r.volume_24h_toman,
       r.asset_name_fa,
       r.asset_name_en,
-      r.ordinality
+      e.ordinality
     FROM pg_catalog.jsonb_array_elements(p_rows) WITH ORDINALITY AS e(value, ordinality)
     CROSS JOIN LATERAL pg_catalog.jsonb_to_record(e.value) AS r(
       exchange text,
