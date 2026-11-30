@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { isCronSecretAuthorized } from "./cron_authorization.ts";
+import { selectScheduledExchanges } from "./scheduled_providers.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
 import { fetchAllBit24Markets } from "./bit24_adapter.ts";
@@ -28,7 +29,6 @@ const EXCHANGES = [
   { id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/market/all-market", kind: "arzinja" },
 ] as const;
 
-const SCHEDULED_EXCHANGES = new Set(["bit24", "kifpool", "tabdeal"]);
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const selectedExchanges = cronAuthorized
-    ? EXCHANGES.filter(ex => SCHEDULED_EXCHANGES.has(ex.id))
+    ? selectScheduledExchanges(EXCHANGES)
     : EXCHANGES;
   const results: Record<string, unknown>[] = [];
   const providerConcurrency = 4;
