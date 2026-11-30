@@ -69,3 +69,15 @@ Deno.test("Tabdeal exchangeInfo accepts the SDK-shaped top-level array and fails
   try { extractTabdealMarkets([representativeMarket, null]); } catch { malformed = true; }
   assert(malformed, "malformed record in array must reject the complete catalog");
 });
+
+Deno.test("Tabdeal parser accepts documented one-character base-asset symbols", () => {
+  const parsed = parseTabdealMarket({
+    ...representativeMarket,
+    symbol: "FIRT",
+    baseAsset: "F",
+    quoteAsset: "IRT",
+  });
+  assert(parsed, "valid one-character Tabdeal asset rejected");
+  assert(parsed.base_symbol === "F" && parsed.market_symbol === "FIRT", "one-character asset identity mismatch");
+  assert(parsed.is_active, "explicit active one-character spot market should be active");
+});
