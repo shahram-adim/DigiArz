@@ -35,9 +35,13 @@
 ## Tabdeal — مسیر عمومی رسمی تأیید شد؛ schema زنده همچنان باز است
 SDK رسمی Tabdeal در مخزن https://github.com/Tabdeal-Exchange/tabdeal-python، متد `exchange_info` را به‌عنوان endpoint عمومی بدون نیاز به احراز هویت معرفی می‌کند. در کد رسمی، `base_read_url` برابر `https://api1.tabdeal.org/r/api/v1/` و مسیر `exchangeInfo` است؛ بنابراین host/path فعلی PR با SDK رسمی سازگار است.
 
-بااین‌حال، SDK رسمی مدل کامل پاسخ `exchangeInfo` را در همان متد تعریف نمی‌کند. adapter فعلی DigiArz فیلدهای `symbol`, `baseAsset`, `quoteAsset`, `status`, `isSpotTradingAllowed` را انتظار دارد و فقط `status=TRADING` و `isSpotTradingAllowed=true` را active می‌شمارد. این سیاست fail-closed است، اما schema باید با پاسخ واقعی یا fixture رسمی قابل انتساب تأیید شود؛ موفقیت parser tests فقط fixtureهای آفلاین را تأیید می‌کند.
+مستندات رسمی توسعه‌دهندگان Tabdeal در https://docs.tabdeal.org/ اکنون schema نمونهٔ کامل را نیز منتشر می‌کنند: پاسخ `exchangeInfo` یک آرایهٔ top-level است و هر ردیف شامل `symbol`، `tabdealSymbol`، `status`، `baseAsset`، `quoteAsset`، precisionها، `orderTypes`، `isSpotTradingAllowed` و `permissions` است. مستند رسمی صریحاً می‌گوید بدون پارامتر نماد، همهٔ بازارها برگردانده می‌شوند و احراز هویت `NONE` است.
 
-منبع رسمی: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py و https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/client.py
+بنابراین adapter فعلی DigiArz از نظر مسیر، envelope آرایه‌ای و فیلدهای لازم با قرارداد رسمی مستندشده منطبق است؛ شرط fail-closed آن (`status=TRADING` و `isSpotTradingAllowed=true`) نیز با هدف کشف Spot سازگار است. این مرحله را می‌توان «schema مستند رسمی تأیید شد» دانست؛ اما تعداد و محتوای پاسخ زنده در تاریخ اجرا هنوز independently snapshot نشده است، پس ادعای شمارش زنده بازارها نمی‌کنیم. تست‌های موفق CI قبلی تکرار نشدند.
+
+مستند رسمی همچنین endpointهای عمومی depth و trades را معرفی می‌کند؛ این‌ها برای فاز بعدی feed بازار قابل استفاده‌اند، اما در این مرحله polling یا adapter قیمت/دفتر سفارش جدیدی اضافه نشده است.
+
+منابع رسمی: https://docs.tabdeal.org/ (بخش «لیست بازارها» و «لیست سفارشات»)؛ https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py و https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/client.py
 
 ## Kifpool — صفحه‌بندی قبلی بازسازی/تکرار نشد
 بازبینی کد موجود نشان می‌دهد helper با offset/limit، خطای HTTP/GraphQL/JSON، صفحه تکراری و overflow عددی fail-closed می‌کند. تست‌های قبلی ۴۵۰۰ دارایی در سه صفحه و مضرب دقیق ۴۰۰۰ را پوشش داده‌اند. در این مرحله هیچ تست موفقی دوباره اجرا نشد و هیچ تغییر در pagination اعمال نشد.
