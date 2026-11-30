@@ -46,6 +46,18 @@ jobs:
         run: deno test supabase/functions/sync-iran-exchange-assets/bounded_concurrency_test.ts
       - name: Test PostgREST observation upsert contract
         run: deno test supabase/functions/sync-iran-exchange-assets/postgrest_upsert_test.ts
+      - name: Test all provider adapters and strict observation extraction
+        run: |
+          deno test \
+            supabase/functions/sync-iran-exchange-assets/bit24_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/kifpool_pagination_test.ts \
+            supabase/functions/sync-iran-exchange-assets/okex_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/provider_extraction_test.ts \
+            supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/sarrafex_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/tabdeal_adapter_test.ts
+      - name: Test provider source contract and endpoint allowlist
+        run: node --test tests/iran-exchange-source-contract.test.js
       - name: Build offline adapter-to-PostgREST fixture
         run: deno run supabase/tests/iran_exchange_offline_pipeline_harness.ts > /tmp/iran-exchange-observations.sql
       - name: Install PostgreSQL client
