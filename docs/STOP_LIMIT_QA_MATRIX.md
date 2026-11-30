@@ -563,3 +563,44 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
 - [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
+
+
+## رفع شکست CI نویسنده اتمیک تاریخچه تومان — ۳۰ نوامبر ۲۰۲۶
+
+### مبنا و علت قطعی
+- [x] HEAD شاخه main پیش از اصلاح: `124cc85e53e867056169c9697359939bdad4e2b6`؛ آخرین تغییر، ثبت Candidate تاریخچه تومان بود.
+- [x] Run #46319430789 در مرحله ۲۴ با شکست پایان یافت؛ ۲۳ مرحله قبلی از جمله تست‌های Stop-Limit، TP/SL، رزرو و رقابت‌های دو‌نشستی موفق بودند.
+- [x] لاگ دقیق PostgreSQL 17 علت را مشخص کرد: `WITH ORDINALITY cannot be used with a column definition list` در استفاده از `jsonb_to_recordset(p_rows) WITH ORDINALITY`. بنابراین تست هم‌زمانی پیش از رسیدن writer اول به مکث کنترل‌شده متوقف می‌شد؛ این شکست، خطای syntax در Candidate بود نه شکست قفل advisory.
+
+### اصلاح آماده‌شده
+- [x] تبدیل ورودی آرایه به `jsonb_array_elements(p_rows) WITH ORDINALITY AS item(value, ordinality)` و استخراج رکورد هر عضو با `CROSS JOIN LATERAL jsonb_to_record(item.value)`.
+- [x] حفظ ترتیب ورودی با `item.ordinality` تا `DISTINCT ON` همچنان اولین ردیف هر کلید را نگه دارد.
+- [x] افزودن تست Node ساختاری برای جلوگیری از بازگشت syntax نامعتبر PostgreSQL.
+- [ ] اجرای مجدد PostgreSQL 17 CI روی commit اصلاحی هنوز باید به نتیجه success برسد؛ تا آن زمان Candidate تأییدشده تلقی نمی‌شود.
+
+### مرز ایمنی
+- هیچ SQL یا Migration روی Supabase Production اجرا نشد؛ هیچ RPC یا Edge Function تولیدی فراخوانی یا deploy نشد.
+- تست رقابت فقط در دیتابیس موقت GitHub Actions اجرا می‌شود؛ هیچ سفارش، رزرو، موجودی، کیف پول یا سابقه مالی کاربر وارد fixture نشده است.
+
+### گام بعد
+1. اجرای CI جدید و بررسی مرحله atomic Toman history writer تا PASS.
+2. سپس بازبینی parity و ACL در محیط ایزوله؛ Production فاقد Development Branch است و ایجاد Branch/Project پولی بدون موافقت مالک انجام نشود.
+3. پس از QA زیرساخت، بازگشت به UI سفارش Stop-Limit و نمایش وضعیت مستقل سفارش فرزند.
+
+
+### اصلاح تست ساختاری پس از اجرای اول — ۳۰ نوامبر ۲۰۲۶
+- [x] Run #46404156871 روی commit `ce239c8a03d595f471433572f8ce1ecb0afc95d8` پیش از ورود به PostgreSQL با شکست Node متوقف شد: ۸۱ تست موفق و یک فایل تست به علت escape بیش‌ازحد در regex جدید parse نشد.
+- [x] Candidate SQL دیگر در این Run اجرا نشد؛ این شکست به معنی رد syntax اصلاح‌شده PostgreSQL نبود و به معنی تأیید آن هم نیست.
+- [x] نگهبان ساختاری regex پیچیده را با بررسی literal `includes` جایگزین کرد تا escapeهای JavaScript/RegExp عامل شکست نباشند.
+- [ ] اجرای کامل بعدی باید هم Node/browser و هم PostgreSQL 17 race harness را تا پایان اجرا کند.
+
+
+### نتیجه نهایی اصلاح Candidate — ۳۰ نوامبر ۲۰۲۶
+- [x] اصلاح SQL و تست ساختاری در commit `c2466f577d279abc750c495b4b5288b09584359d` روی main ثبت شد.
+- [x] Run #46404320769 با نتیجه `success` تکمیل شد؛ ۲۸ مرحله موفق، صفر مرحله ناموفق.
+- [x] تست‌های Node/browser: `91/91` موفق، صفر ناموفق.
+- [x] مرحله ۲۴، `Run atomic Toman history writer concurrency regression`، موفق شد؛ خروجی harness: `atomic Toman market-history two-session race, six-hour boundary, deduplication and ACL: PASS`.
+- [x] race دو نشست نشان داد writer دوم روی advisory lock منتظر می‌ماند؛ writer اول یک snapshot ثبت کرد و writer دوم در پنجره شش‌ساعته صفر ردیف ثبت کرد. مرز شش ساعت، dedupe ورودی و ACL نیز PASS شدند.
+- [x] تمام تست‌های پیشین در همان workflow نیز اجرا شدند؛ از جمله Stop-Limit trigger/cancel، parent-child lifecycle، retry invalid reservation و TP/SL.
+- [!] این موفقیت فقط روی PostgreSQL 17 دورریختنی GitHub Actions است؛ به معنی تأیید schema/ACL کامل Production یا مجوز deploy نیست.
+- [x] هیچ Migration، RPC، Edge Function یا داده مالی Supabase Production تغییر نکرد.
