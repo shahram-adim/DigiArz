@@ -71,6 +71,15 @@ BEGIN
     RAISE EXCEPTION 'Verified Sarrafex/Cardano observation did not enter curated listing';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange = 'phinix' AND market_symbol = 'BTCTMN'
+      AND base_symbol = 'BTC' AND quote_symbol = 'TMN'
+      AND asset_name = 'بیت کوین' AND is_active IS FALSE
+  ) THEN
+    RAISE EXCEPTION 'Phinix Toman quote/name must be preserved and unknown active status must remain inactive';
+  END IF;
+
   IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE is_enabled IS TRUE) THEN
     RAISE EXCEPTION 'Observation ingestion/matching must not enable demo trading pairs';
   END IF;
