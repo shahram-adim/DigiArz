@@ -360,3 +360,28 @@
 - Order book: https://apidocs.sarrafex.com/Exchange/Orderbook/
 - Trade book: https://apidocs.sarrafex.com/Exchange/Tradebook/
 - WebSocket market snapshot: https://apidocs.sarrafex.com/Websocket/MarketSnapshot/
+
+
+## الحاقیه — قرارداد رسمی OK-EX Spot Public API — ۳۰ نوامبر ۲۰۲۶
+
+مستندات توسعه‌دهندگان که مستقیماً از وب‌سایت OK-EX لینک شده‌اند، قرارداد رسمی REST بازار Spot را معرفی می‌کنند:
+
+- Spot REST base URL: `https://sapi.ok-ex.io`؛ Futures base URL جداگانه `https://fapi.ok-ex.io` است.
+- جفت‌های بازار: `GET /api/v1/spot/public/pairs`. نمونهٔ مستندات: `symbol`, `base`, `quote`, `priceTick`, `quantityTick`, `minNotional`, `maxNotional`, `orderTypes`, `isTrade`, `isCancelOrder`.
+- همهٔ tickerها: `GET /api/v1/spot/public/tickers`; تیکر یک نماد: `GET /api/v1/spot/public/ticker/{symbol}`. نمونه شامل `lastPrice`, `openPrice`, `highPrice`, `lowPrice`, `volume`, `quoteVolume`, `priceChange`, `priceChangePercent`, `weightedAvgPrice`, `updateTime` است.
+- دفتر سفارش: `GET /api/v1/spot/public/books` با `symbol` اجباری و `limit` اختیاری (۵، ۱۰، ۲۰، ۵۰، ۱۰۰؛ پیش‌فرض ۱۰۰). متن مستندات وجود bids/asks را تأیید می‌کند، اما پاسخ نمونه و schema سطح قیمت/مقدار را منتشر نکرده است.
+- معاملات اخیر: `GET /api/v1/spot/public/trades` با `symbol` اجباری و `limit` اختیاری (پیش‌فرض ۵۰۰، حداکثر ۱۰۰۰). نمونه دارای `id`, `price`, `qty`, `quoteQty`, `time`, `isBuyerMaker` است.
+- کندل: `GET /api/v1/spot/public/candles` با symbol، interval، startTime و endTime اجباری؛ بازه‌های نمونه از 1m تا 1d.
+- احراز هویت: مستندات API Key/Secret و HMAC SHA-256 را برای APIهای امضاشده/حساب کاربری الزام می‌کنند. مسیرهای بازار با پیشوند `/public/` مشخص شده‌اند و مجموعهٔ Postman لینک‌شده برای این درخواست‌ها header خالی دارد؛ بااین‌حال در مستند رسمی جملهٔ صریح «بدون احراز هویت» برای هر endpoint درج نشده است.
+- محدودیت نرخ درخواست در صفحات بررسی‌شده مستند نشده است؛ rate limit را unknown نگه دارید و تا روشن شدن آن polling تهاجمی اضافه نکنید.
+- تفاوت قالب نماد: پاسخ نمونهٔ pairs و متن API، `BTCUSDT` را نشان می‌دهند؛ مجموعهٔ Postman لینک‌شده در نمونهٔ books از `BTC-USDT` استفاده می‌کند. adapter فعلی `symbol` را دقیقاً از pairs حفظ می‌کند و آن را برای endpoint عمق بازار بازنویسی/حدس نمی‌زند.
+- نمونهٔ رسمی pairs فقط BTC/USDT را نشان می‌دهد؛ پشتیبانی quote تومانی/ریالی یا تعریف واحد `IRT` از این سند اثبات نمی‌شود.
+- مستند WebSocket و SDK در صفحهٔ رسمی در وضعیت «به‌زودی» قرار دارند؛ مسیر فعلی DigiArz از REST pairs استفاده می‌کند.
+- endpoint قدیمی `https://azapi.ok-ex.io/api/v1/asset/otc` به‌عنوان spot orderbook contract تأیید نشده بود و از registry discovery حذف شد؛ جایگزین آن endpoint مستند `https://sapi.ok-ex.io/api/v1/spot/public/pairs` است.
+- adapter جدید فقط pair identity و `isTrade === true` را می‌خواند؛ هیچ ticker/books/trades API فراخوانی نشده است. دادهٔ خام pair در `source_payload` حفظ می‌شود. وجود orderbook endpoint در مستندات به‌تنهایی به معنی `orderbook_verified` زنده یا `DigiArz demo_tradable` نیست.
+
+منابع:
+- مستندات رسمی: https://docs.ok-ex.io/docs/api/getting-started
+- Spot market API: https://docs.ok-ex.io/docs/api/market-api
+- Authentication: https://docs.ok-ex.io/docs/api/authentication
+- Postman collection لینک‌شده از مستندات رسمی: https://github.com/amatisdadepardaz/ok-ex-api-postman
