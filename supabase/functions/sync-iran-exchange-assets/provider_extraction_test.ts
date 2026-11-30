@@ -59,21 +59,34 @@ Deno.test("explicit listed provider status is recognized as active", () => {
 });
 
 
-Deno.test("extracts Bit24 market with Persian name and numeric active flag", async () => {
+Deno.test("extracts documented Bit24 v2 market and keeps Spot inactive without explicit permission", async () => {
   const { extractExchangeObservations } = await import("./provider_extraction.ts");
   const rows = extractExchangeObservations(
-    { id: "bit24", url: "https://pro.bit24.cash/api/v3/markets", kind: "bit24" },
+    { id: "bit24", url: "https://rest.bit24.cash/pro/capi/v2/markets", kind: "bit24" },
     [{
-      id: 21, base_coin_id: 7, base_coin_name: "Bitcoin", base_coin_fa_name: "بیت کوین",
-      base_coin_symbol: "BTC", quote_coin_id: 2, quote_coin_symbol: "IRT",
-      quote_coin_name: "Toman", quote_coin_fa_name: "تومان", is_active: 1,
+      id: 21, market_name: "BTC/IRT",
+      base_coin: { symbol: "BTC", name: "Bitcoin", fa_name: "بیت کوین" },
+      quote_coin: { symbol: "IRT", name: "Toman", fa_name: "تومان" },
+      margin_order_status: { index: 1, name: "فعال" },
+      bot_order_status: { index: 1, name: "فعال" },
     }],
   );
   assert(rows.length === 1, "expected one Bit24 observation");
   assert(rows[0].base_symbol === "BTC" && rows[0].quote_symbol === "IRT", "Bit24 pair identity mismatch");
   assert(rows[0].asset_name === "بیت کوین", "Bit24 Persian asset name missing");
-  assert(rows[0].is_active === true, "Bit24 is_active=1 should be active");
-  assert((rows[0].source_payload as Record<string, unknown>).base_coin_id === 7, "provider payload lost");
+  assert(rows[0].is_active === false, "margin/bot status must not imply Spot permission");
+  assert((rows[0].source_payload as Record<string, unknown>).market_name === "BTC/IRT", "provider payload lost");
+
+  const spotRows = extractExchangeObservations(
+    { id: "bit24", url: "https://rest.bit24.cash/pro/capi/v2/markets", kind: "bit24" },
+    [{
+      id: 22, market_name: "BTC/IRT",
+      base_coin: { symbol: "BTC", name: "Bitcoin", fa_name: "بیت کوین" },
+      quote_coin: { symbol: "IRT", name: "Toman", fa_name: "تومان" },
+      is_spot_trading_allowed: true,
+    }],
+  );
+  assert(spotRows.length === 1 && spotRows[0].is_active === true, "explicit Spot permission should be active");
 });
 
 Deno.test("extracts Tabdeal exchangeInfo with strict spot trading permission", async () => {
