@@ -52,6 +52,7 @@ jobs:
             supabase/functions/sync-iran-exchange-assets/bit24_adapter_test.ts \
             supabase/functions/sync-iran-exchange-assets/kifpool_pagination_test.ts \
             supabase/functions/sync-iran-exchange-assets/okex_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/phinix_adapter_test.ts \
             supabase/functions/sync-iran-exchange-assets/provider_extraction_test.ts \
             supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts \
             supabase/functions/sync-iran-exchange-assets/sarrafex_adapter_test.ts \
