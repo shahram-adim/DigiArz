@@ -5,6 +5,7 @@ import { parsePhinixMarket } from "./phinix_adapter.ts";
 import { extractArzinjaMarkets, parseArzinjaMarket } from "./arzinja_adapter.ts";
 import { parseTabdealMarket, extractTabdealMarkets } from "./tabdeal_adapter.ts";
 import { parseBit24Market } from "./bit24_adapter.ts";
+import type { KifpoolGraphqlPayload } from "./kifpool_pagination.ts";
 import type { ExchangeObservation } from "./postgrest_upsert.ts";
 
 export type ExchangeConfig = { id: string; url: string; kind: "nobitex" | "markets" | "coins" | "tabdeal" | "bit24" | "kifpool" | "raastin" | "sarrafex" | "okex" | "phinix" | "arzinja" };
@@ -40,10 +41,30 @@ function records(root: unknown): Record<string, unknown>[] {
   return out;
 }
 export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown): ExchangeObservation[] {
-  // Kifpool's verified headerCoins response is metadata-only: it exposes coin
-  // identity/name/price fields, not market pairs or explicit Spot status.
-  // Never synthesize a market symbol or IRT quote from a coin catalog row.
-  if (exchange.kind === "kifpool") return [];
+  // Kifpool headerCoins is a catalog, not a market feed. Persist catalog-only
+  // observations with no quote and is_active=false; never synthesize pairs.
+  if (exchange.kind === "kifpool") {
+    const root = payload as KifpoolGraphqlPayload;
+    const coins = root?.data?.coinList?.coins;
+    if (!Array.isArray(coins)) throw new Error("Kifpool catalog payload is malformed");
+    const seen = new Set<string>();
+    const rows: ExchangeObservation[] = [];
+    for (const value of coins) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Kifpool catalog contains malformed coin row");
+      const coin = value as Record<string, unknown>;
+      const base = typeof coin.symbol === "string" ? coin.symbol.trim().toUpperCase() : "";
+      if (!/^[A-Z0-9][A-Z0-9()_.-]{0,39}$/.test(base)) throw new Error("Kifpool catalog contains invalid coin symbol");
+      if (seen.has(base)) throw new Error("Kifpool catalog contains duplicate symbol " + base);
+      seen.add(base);
+      const name = typeof coin.name === "string" && coin.name.trim() ? coin.name.trim().slice(0, 120)
+        : typeof coin.title === "string" && coin.title.trim() ? coin.title.trim().slice(0, 120) : null;
+      rows.push({
+        exchange: exchange.id, market_symbol: base, base_symbol: base, quote_symbol: null,
+        asset_name: name, source_url: exchange.url, source_payload: coin, is_active: false,
+      });
+    }
+    return rows;
+  }
 
   const out = new Map<string, ExchangeObservation>();
   const conflictedMarkets = new Set<string>();
