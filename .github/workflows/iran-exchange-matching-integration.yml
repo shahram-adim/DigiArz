@@ -9,6 +9,7 @@ on:
       - 'supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql'
       - 'supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql'
       - 'supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql'
+      - 'supabase/drafts/2026-12-01_auto_enable_verified_exchange_demo_pairs.sql'
       - 'supabase/tests/iran_exchange_three_provider_scheduler_*'
       - 'supabase/tests/iran_exchange_*'
       - '.github/workflows/iran-exchange-matching-integration.yml'
@@ -126,6 +127,9 @@ jobs:
           psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
             -f /tmp/iran-exchange-observations.sql \
             -f supabase/tests/iran_exchange_candidate_pipeline_validation.sql
+          psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-01_auto_enable_verified_exchange_demo_pairs.sql \
+            -f supabase/tests/iran_exchange_verified_demo_pair_admission.sql
       - name: Rehearse provider allowlist rollback on disposable PostgreSQL
         env:
           PGPASSWORD: postgres
