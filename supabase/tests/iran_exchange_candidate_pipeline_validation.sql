@@ -84,7 +84,7 @@ BEGIN
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange = 'arzinja' AND market_symbol = 'BTCIRT'
       AND base_symbol = 'BTC' AND quote_symbol = 'IRT'
-      AND asset_name = 'Bitcoin' AND source_payload->>'faBaseAsset' = 'بیت کوین' AND is_active IS TRUE
+      AND asset_name = 'Bitcoin' AND source_payload->'BTCIRT'->>'faBaseAsset' = 'بیت کوین' AND is_active IS TRUE
   ) THEN
     RAISE EXCEPTION 'Arzinja P2P market must preserve IRT, English matcher name, Persian source name and affirmative status fields';
   END IF;
