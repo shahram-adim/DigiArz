@@ -1,11 +1,11 @@
-import { extractExchangeObservations } from "./provider_extraction.ts";
+import { extractExchangeObservations, type ExchangeConfig } from "./provider_extraction.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-const sarrafex = { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" };
-const generic = { id: "sample", url: "https://example.test/markets", kind: "markets" };
+const sarrafex: ExchangeConfig = { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" };
+const generic: ExchangeConfig = { id: "sample", url: "https://example.test/markets", kind: "markets" };
 
 Deno.test("extracts a single Sarrafex market with explicit base and quote identity", () => {
   const rows = extractExchangeObservations(sarrafex, { value: [
