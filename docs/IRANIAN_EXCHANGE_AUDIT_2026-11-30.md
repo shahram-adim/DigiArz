@@ -509,3 +509,22 @@
 منابع:
 - Sarmayex official currencies/market navigation: https://sarmayex.com/currencies
 - Nipoto official API docs landing: https://docs.nipoto.com/apidocs/
+
+
+## بازبینی تکمیلی سرمایکس و اکسکوینو — ۳۰ نوامبر ۲۰۲۶
+
+### Sarmayex
+- صفحه رسمی عمومی سرمایکس قبلاً بازار حرفه‌ای را از خرید آسان/OTC جدا می‌کرد؛ جست‌وجوی تازه نیز سند API/OpenAPI رسمی قابل بازیابی برای feed عمومی بازار حرفه‌ای پیدا نکرد.
+- نتایج ثالث دربارهٔ امکان API از طریق درخواست پشتیبانی وجود دارند، اما سند provider محسوب نمی‌شوند و قرارداد endpoint/auth/schema را اثبات نمی‌کنند؛ بنابراین هیچ مسیر API یا adapter حدسی اضافه نشد.
+- نتیجه: Sarmayex همچنان برای ingest مستقیم بازار حرفه‌ای unresolved است؛ در صورت دریافت سند رسمی یا fixture مورد تأیید provider، ابتدا parser آفلاین و قرارداد read-only بررسی می‌شود.
+
+### Excoino
+- صفحه رسمی بازار https://excoino.com/market/ در بازیابی متنی فقط پوستهٔ JavaScript/iframe را نشان داد؛ schema یا endpoint عمومی قابل استناد از آن استخراج نشد.
+- شرایط رسمی Excoino Market (نتیجه جست‌وجوی صفحه رسمی) بازار را به‌عنوان فضای خریدوفروش بین کاربران توصیف می‌کند؛ همچنین صریحاً می‌گوید قیمت‌های درج‌شده توسط کاربران ثبت و مدیریت می‌شوند و Excoino در تعیین آن‌ها نقشی ندارد. سند همچنین به محدودیت معامله/انتقال دارایی‌های BSC در همان محصول اشاره می‌کند.
+- بنابراین نباید داده‌های user-posted marketplace را بدون تفکیک نوع سفارش/منبع، معادل feed متمرکز اسپات یا آخرین معامله تلقی کرد. قرارداد REST/WebSocket عمومی و پایدار همچنان تأیید نشده است.
+- هیچ endpoint، parser یا adapter جدیدی اضافه نشد و هیچ API زنده فراخوانی نشد.
+
+منابع:
+- Excoino official market page: https://excoino.com/market/
+- Excoino official Market terms surfaced at https://excoino.com/ (نتیجه رسمی شرایط و مقررات اکسکوینو مارکت)
+- Sarmayex official currencies/market navigation: https://sarmayex.com/currencies
