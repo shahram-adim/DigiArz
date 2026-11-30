@@ -3,6 +3,7 @@ import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
 import { fetchAllKifpoolCoins } from "./kifpool_pagination.ts";
+import { fetchAllBit24Markets } from "./bit24_adapter.ts";
 import { extractExchangeObservations } from "./provider_extraction.ts";
 
 const KIFPOOL_BODY = {
@@ -68,7 +69,7 @@ Deno.serve(async (req: Request) => {
     const fetched = await mapWithConcurrency(batch, providerConcurrency, async (ex) => {
       try {
         let payload: unknown;
-        if (ex.kind === "kifpool") {
+        if (ex.kind === "bit24") {\n          payload = await fetchAllBit24Markets({ url: ex.url, timeoutMs: 12000 });\n        } else if (ex.kind === "kifpool") {
           payload = await fetchAllKifpoolCoins({
             url: ex.url,
             headers: {
