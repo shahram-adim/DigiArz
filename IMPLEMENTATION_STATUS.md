@@ -2121,3 +2121,31 @@
 - [x] هیچ Production migration، db push، deploy، Edge Function invocation، تغییر Cron/order engine، DML، یا تغییر دادهٔ مالی انجام نشد.
 - [ ] منتظر نتیجهٔ نهایی Exact Decimal #2607 بمان؛ در صورت شکست، فقط لاگ مرحلهٔ شکست‌خورده را بررسی و اصلاح کن.
 - [ ] پس از CI سبز، گزارش ممیزی مستقل Draft و rollback را کامل کن؛ PR همچنان Draft بماند تا تأیید صریح مالک.
+
+
+## PR #70 — ایمن‌سازی مرحله‌ای CHECK providerها — ۳۰ نوامبر ۲۰۲۶
+
+### تغییر انجام‌شده
+- [x] بازبینی PostgreSQL 17 نشان داد نسخهٔ قبلی Draft، افزودن CHECK با `NOT VALID`، اعتبارسنجی و تعویض نام constraint را در یک transaction انجام می‌داد؛ بنابراین قفل قوی مرحلهٔ ADD تا پایان اسکن VALIDATE نگه داشته می‌شد.
+- [x] فایل `supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql` اصلاح شد: سه transaction مستقل برای (۱) افزودن CHECK جدید `NOT VALID`، (۲) اعتبارسنجی جداگانه، (۳) جابه‌جایی کوتاه نام constraint پس از اعتبارسنجی.
+- [x] هر مرحله preflight fail-closed و `lock_timeout='3s'` دارد؛ اعتبارسنجی سقف `statement_timeout='5min'` دارد.
+- [x] rollback برای حالت قبل از swap و بعد از swap به‌صورت مسیرهای جدا و مرحله‌ای مستند شد؛ اجرای rollback خودکار نیست.
+- [x] فقط فایل Draft تغییر کرد؛ adapter، schema اجرایی، Production و جدول `exchange_asset_sync_requests` دست‌نخورده ماندند.
+
+### بررسی Production فقط‌خواندنی
+- [x] قید `public.exchange_asset_observations.exchange` هنوز validated و دقیقاً شامل همان ۱۳ provider قبلی است.
+- [x] قید `public.exchange_asset_sync_requests.exchange` همچنان همان هفت provider قدیمی را می‌پذیرد؛ عمداً خارج از scope است.
+- [x] شمارش زنده: `raastin_rows=0`، `sarrafex_rows=0` و `rows_outside_current_allowlist=0`.
+- [x] هیچ constraint با نام candidate `exchange_asset_observations_exchange_check_v2` در Production وجود ندارد.
+- [!] هیچ DDL/DML، migration، db push، deploy، Edge Function invocation، Cron/order-engine change یا نوشتن Production انجام نشد.
+
+### CI و وضعیت PR
+- [x] PR #70 باز، Draft، ادغام‌نشده و mergeable است؛ HEAD کد/مهاجرت `854601024a265c786a77e84fa6090e83dd32d5da`.
+- [x] Matching Integration Run #103 / `46367903301` روی HEAD فعلی با نتیجه `success` تکمیل شد؛ ۱۶ مرحله موفق.
+- [!] Exact Decimal Run #2609 / `46367903261` روی همان HEAD در زمان ثبت این یادداشت هنوز `in_progress` است؛ مرحلهٔ ۲۱ از ۳۳ مرحلهٔ اصلی (`Rehearse the combined atomic exact-decimal rollout candidate`) در حال اجرا بود و failure ثبت نشده بود.
+- [x] Exact Decimal Run #2608 / `46367705011` روی HEAD قبلی `24bdc6d` با نتیجه `success` تکمیل شد؛ این نتیجه جایگزین CI جدید روی HEAD فعلی نیست.
+
+### گام بعد
+- [ ] نتیجهٔ نهایی Exact Decimal #2609 را بررسی کن.
+- [ ] در صورت شکست، فقط لاگ مرحلهٔ شکست‌خورده را بررسی و در همان شاخه اصلاح کن.
+- [ ] پس از CI نهایی، Draft migration را از نظر stage-resume و rollback یک بار دیگر بازبینی کن؛ هرگز بدون تأیید صریح مالک روی Production اجرا نشود.
