@@ -2377,3 +2377,15 @@
 - [x] هیچ کد، parser، adapter، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
 - [ ] گام بعد: PR #70 همچنان Draft بماند؛ فقط با سند رسمی/fixture قابل انتساب providerها پیشروی فنی انجام شود. هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تأیید CI روی HEAD فعلی PR #70 و بررسی دوباره Excoino — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زندهٔ PR #70 بررسی شد: open، Draft، unmerged و mergeable=true؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` و HEAD `899885a8576fb2d8e6751b20b65e3a77a4775ff7`؛ ۲۲۲ commit و ۳۷ فایل تغییرکرده.
+- [x] Iranian exchange matching integration run `46375478534` روی همین HEAD با conclusion=success تکمیل شد؛ job `observation-matching` شامل ۱۹ مرحله و بدون شکست، از جمله authorization fail-closed، bounded concurrency، PostgREST upsert contract، adapter/extraction، provider source contract، offline fixture، baseline/candidate schema، CHECK expansion و rollback rehearsal.
+- [x] Exact decimal tests run `46375478538` روی همین HEAD با conclusion=success تکمیل شد؛ job `exact-decimal` شامل ۳۸ مرحله و بدون شکست، از جمله typecheck، parserهای Kifpool/Bit24/Tabdeal/Raastin/Sarrafex، identity collision، exact decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit، Stop-Limit/TP-SL، raceهای دو نشست و atomic Toman history writer.
+- [!] این CI فقط کد و تست‌های مخزن و محیط‌های ایزوله/دورریختنی را تأیید می‌کند؛ API زنده، fixture واقعی providerها یا آمادگی Production را اثبات نمی‌کند.
+- [x] صفحهٔ رسمی Excoino برای Market Overview دادهٔ عمومی بازار و جفت‌ارزها را نمایش می‌دهد: https://www.excoino.com/overview-market ؛ صفحهٔ رسمی اصلی نیز بازارهای معاملاتی را نشان می‌دهد: https://www.excoino.com/ .
+- [!] در شواهد رسمی بررسی‌شده، API/OpenAPI یا قرارداد پایدار read-only برای Excoino پیدا نشد؛ نمایش داده در وب‌سایت، مجوز یا قرارداد API محسوب نمی‌شود. هیچ endpoint حدسی یا adapter جدیدی اضافه نشد.
+- [x] هیچ کد، parser، adapter، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: فقط با سند رسمی/fixture قابل انتساب providerها پیشروی فنی؛ PR #70 Draft بماند. هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
