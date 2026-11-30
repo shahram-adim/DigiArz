@@ -443,7 +443,7 @@ BEGIN
 END;
 $$;
 
-DO $
+DO $kifpool_quote_free$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
@@ -454,6 +454,6 @@ BEGIN
     RAISE EXCEPTION 'Kifpool headerCoins catalog observations must remain quote-free; synthetic quote was retained';
   END IF;
 END;
-$;
+$kifpool_quote_free$;
 
 SELECT 'candidate allowlist + adapter upsert + global matching + curated listing: PASS' AS result;
