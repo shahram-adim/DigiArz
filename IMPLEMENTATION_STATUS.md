@@ -2292,3 +2292,11 @@
 - [x] هیچ Merge، Deploy، db push، Migration یا Production write انجام نشد؛ هیچ Cron یا موتور سفارش Production تغییر نکرد.
 - [ ] ادامهٔ کار: شواهد رسمی/fixture قابل انتساب برای Balinex و Tetherland و fixture read-only Ramzinex؛ تا زمان دریافت شواهد، هیچ parser یا endpoint حدسی اضافه نشود.
 - [ ] PR #70 Draft باقی بماند؛ هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## بررسی مجدد منابع رسمی Balinex و Tetherland — ۳۰ نوامبر ۲۰۲۶
+- [x] وب‌سایت رسمی Balinex در `https://www.balinex.com/` تعداد بیش از ۱۰۰ رمزارز و ۱۹۹ بازار و لینک اپلیکیشن `app.balinex.com` را نمایش می‌دهد؛ در محتوای قابل مشاهده، سند API/OpenAPI یا قرارداد WebSocket پیدا نشد. این صفحه فقط وجود بازارهای اسپات/معامله را در سطح محصول تأیید می‌کند، نه قرارداد فنی API.
+- [x] مستند رسمی Tetherland در `https://docs.tetherland.ir/docs/tetherland` در بررسی فعلی قابل بازیابی نبود. کانال رسمی Tetherland مسیرهای دسترسی `tetherland.ir` و `app.tetherland.ir` را اعلام کرده و اختلال دامنه `.com` را توضیح داده است؛ این اطلاعیه هیچ endpoint یا schema عمومی API را تأیید نمی‌کند.
+- [!] بنابراین endpoint ثالث `service.tetherland.com/api/v5/currencies` و candidateهای Balinex همچنان غیرقابل‌استفاده برای تثبیت قرارداد یا پیاده‌سازی‌اند؛ نیاز به OpenAPI/مستندات رسمی یا fixture read-only با منشأ قابل انتساب پابرجاست.
+- [x] این بررسی فقط اسناد عمومی وب بود؛ هیچ endpoint زنده‌ای از کد DigiArz فراخوانی نشد و هیچ parser، adapter، registry یا Production تغییر نکرد.
+- [ ] گام بعد: پیگیری مستقیم مستندات/نمونهٔ پاسخ از پشتیبانی رسمی Balinex و Tetherland و fixture واقعی read-only Ramzinex؛ تا دریافت شواهد، provider جدیدی فعال نشود.
