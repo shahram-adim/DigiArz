@@ -31,7 +31,7 @@ BEGIN
     RAISE EXCEPTION 'Production allowlist differs from the exact expected 13-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
-$$schema_contract$;
+$schema_contract$;
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, source_url, source_payload, is_active)
