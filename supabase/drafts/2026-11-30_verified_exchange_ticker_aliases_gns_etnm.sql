@@ -35,7 +35,7 @@ begin
   union all
   -- Preserve the live Production Kifpool headerCoins ingestion path.
   -- These are catalog rows only; the quarantine below prevents synthetic IRT markets.
-  select 'kifpool',upper(x->>'symbol'),upper(x->>'symbol'),'IRT'::text,coalesce(x->>'name',x->>'title'),'https://kifpool.me/api/graphql',x,true
+  select 'kifpool',upper(x->>'symbol'),upper(x->>'symbol'),null::text,coalesce(x->>'name',x->>'title'),'https://kifpool.me/api/graphql',x,false
   from resp r cross join lateral jsonb_array_elements(r.j->'data'->'coinList'->'coins') x
   where r.exchange='kifpool' and r.j->'errors' is null
     and length(coalesce(x->>'symbol','')) between 1 and 20
@@ -63,7 +63,7 @@ begin
  -- historical synthetic symbol/IRT observations before the matcher runs.
  -- Keep source_payload for audit; do not delete curated listings or demo pairs.
  update public.exchange_asset_observations o
- set is_active=false,coingecko_id=null,match_status='pending'
+ set quote_symbol=null,is_active=false,coingecko_id=null,match_status='pending'
  where o.exchange='kifpool'
    and o.is_active is true
    and o.market_symbol=o.base_symbol
