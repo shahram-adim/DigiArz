@@ -210,9 +210,7 @@ begin
   and (o.coingecko_id IS NOT NULL OR o.match_status IS DISTINCT FROM 'unmatched');
  return jsonb_build_object('processed_requests',v_processed,'upserted_rows',v_ingested);
 end;
-$function$
-
-
+$function$;
 
 -- Keep the duplicate-ticker guard except for this evidence-backed legacy GNS alias.
 -- The existing curated-listing uniqueness trigger still prevents a second GAINS listing,
