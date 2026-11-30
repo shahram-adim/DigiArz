@@ -1,5 +1,5 @@
 -- Runs only in the disposable candidate-schema database.
--- The harness inserts exactly four provider observations: Raastin, Sarrafex, Phinix and Arzinja.
+-- The harness inserts five observations: Bit24 plus Raastin, Sarrafex, Phinix and Arzinja.
 DO $$
 DECLARE
   v_count bigint;

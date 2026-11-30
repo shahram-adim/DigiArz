@@ -1,4 +1,4 @@
--- The offline harness emits the same four new-provider rows as the Edge Function.
+-- The offline harness emits four new-provider rows plus the Bit24 observation.
 -- The schema-contract test expects the current Production CHECK to reject them;
 -- therefore no rows may be persisted in this disposable pipeline database.
 DO $$
