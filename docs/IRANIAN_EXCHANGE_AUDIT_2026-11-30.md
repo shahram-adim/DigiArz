@@ -417,3 +417,30 @@
 - Balinex: وجود بازار معاملاتی و سفارش Market/Limit در سایت رسمی تأیید شد؛ قرارداد API هنوز نامعلوم است.
 - Tetherland: پیوند رسمی مستندات API شناسایی شد اما مقصد 404 است؛ تفکیک محصول Market از Easy Trade روشن است، ولی endpoint/schema هنوز نامعلوم است.
 - هیچ API زنده‌ای از کد DigiArz فراخوانی نشد؛ هیچ fixture ساختگی، تغییر parser/adapter، migration، deploy، db push، Production write، تغییر Cron یا موتور سفارش انجام نشد.
+
+
+## الحاقیه یازدهم — سرنخ‌های فنی غیررسمی Balinex و Tetherland و بررسی مجوز — ۳۰ نوامبر ۲۰۲۶
+
+### منبع بررسی‌شده و محدودیت حقوقی
+- بستهٔ PyPI با نام `iran-crypto-mcp` نسخهٔ 0.5.2 و مخزن منبع اعلام‌شدهٔ آن `https://github.com/sepehr071/iran-crypto-mcp` بررسی شد. صفحهٔ PyPI صریحاً پروژه را unofficial و read-only معرفی می‌کند؛ همچنین مجوز نسخهٔ فعلی را `PolyForm-Noncommercial-1.0.0` اعلام می‌کند.
+- چون DigiArz محصولی با قابلیت اشتراک/پرداخت است، کد این پروژه یا adapterهای آن نباید کپی، vendoring یا اقتباس شوند بدون اخذ مجوز تجاری مناسب از صاحب اثر. این ممیزی صرفاً به خواندن سرنخ‌های endpoint/رفتار و ثبت آن‌ها به‌عنوان شواهد غیررسمی محدود شد.
+- منبع: https://pypi.org/project/iran-crypto-mcp/ (نسخه 0.5.2، مجوز و disclaimer؛ انتشار ۱۸ نوامبر ۲۰۲۶) و https://github.com/sepehr071/iran-crypto-mcp.
+
+### Balinex — endpoint جدید به‌عنوان سرنخ، نه قرارداد رسمی
+- کد adapter غیررسمی مذکور از `POST https://api.balinex.com/landing/v3/markets/{page}/500` با body شامل `sortMarkets`, `filterLabels`, `search`, `favorite`, `sort`, `populate`, `query` استفاده می‌کند؛ پاسخ مورد انتظار `result.items` و `result.total` است.
+- همان پیاده‌سازی، فیلدهای `baseCurrency`, `quoteCurrency`, `_id`, `price`, `enabled`, `highPrice24h`, `lowPrice24h`, `percentChange24h`, `volume` و `volume24h` را می‌خواند و قیمت را snapshot می‌داند، نه last trade. این‌ها صرفاً schema استنباط‌شده از کد ثالث‌اند؛ هیچ سند رسمی Balinex یا fixture مستقیم/مستقل در این بررسی به‌دست نیامد.
+- endpoint نمودار در همان کد `https://datafeed.balinex.com/api/datafeed/history` با الگوی UDF معرفی شده است؛ این صرفاً سرنخ است و با endpoint قبلی `/api/datafeed` به‌تنهایی قرارداد قابل اتکا ایجاد نمی‌کند.
+- نویسندهٔ آن پروژه ادعا می‌کند دفتر سفارش عمومی Balinex فقط از WebSocket قابل دریافت است و REST آن به ورود نیاز دارد؛ معاملات اخیر عمومی ارائه نمی‌شود. چون هیچ سند رسمی WebSocket، event name، subscription payload یا fixture در دست نیست، این ادعا را تأییدشده تلقی نکنید.
+- نتیجه: endpoint فعلی DigiArz `https://datafeed.balinex.com/api/datafeed` هنوز تأیید نشده است؛ endpoint جدید `api.balinex.com/landing/v3/markets` هم تا زمان تأیید از وب‌سایت رسمی/fixture مستقل نباید در registry یا parser قرار گیرد. orderbook و trades نیز verified نیستند.
+
+### Tetherland — سرنخ قدیمی/غیررسمی درباره فهرست قیمت
+- کد همان پروژهٔ غیررسمی از `GET https://service.tetherland.com/api/v5/currencies` استفاده می‌کند و فیلدهای `symbol`, `toman_amount` یا `price`, `changes_24h` را می‌خواند؛ این اطلاعات، قرارداد رسمی یا live verification محسوب نمی‌شوند.
+- یک افزونهٔ مستقل WordPress نیز دامنهٔ `api.tetherland.com` را برای فهرست عمومی قیمت‌ها ذکر می‌کند؛ یک افزونهٔ GNOME هم از API قیمت تترلند نام می‌برد. این دو منبع ثالث، hostهای متفاوت را نشان می‌دهند و در نتیجه نمی‌توانند host فعلی DigiArz یا host جدید را قطعی کنند.
+- وب‌سایت رسمی Tetherland به `docs.tetherland.ir/docs/tetherland` لینک می‌دهد که هنگام بررسی 404 بود؛ بنابراین schema، auth، quote unit و اینکه این endpoint مربوط به «معامله آسان» است یا «بازار» نامعلوم است.
+- نتیجه: `service.tetherland.com/api/v5/currencies` فقط سرنخ غیررسمی قیمت/فهرست ارز است؛ نباید به‌عنوان market discovery، orderbook یا feed قابل معامله استفاده شود تا سند رسمی/fixture قابل انتساب و تطبیق محصولی فراهم شود.
+
+### اقدام فنی بعدی و خط قرمز
+- برای Balinex: از پشتیبانی/تیم فنی، OpenAPI یا نمونهٔ رسمی بازار و WebSocket (اگر وجود دارد) درخواست شود؛ سپس فقط GET/POST read-only در محیط تست مجاز با payload تأییدشده بررسی شود. از حدس‌زدن subscription message خودداری شود.
+- برای Tetherland: سند رسمی یا تأیید کتبی اینکه `/api/v5/currencies` فهرست قیمت معامله آسان است یا فهرست بازار، همراه با unit و auth، لازم است.
+- هیچ کدی از `iran-crypto-mcp` به DigiArz منتقل نشود؛ مجوز نسخهٔ فعلی non-commercial است.
+- هیچ API از کد DigiArz فراخوانی نشد؛ هیچ تغییر parser/adapter، fixture ساختگی، Production write، migration، db push، deploy، Cron یا موتور سفارش انجام نشد.
