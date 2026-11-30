@@ -228,3 +228,11 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - [x] adapter فقط وقتی هر سه فیلد `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` باشند بازار را active می‌داند؛ `IRT` بدون تبدیل حفظ می‌شود و نام انگلیسی `enBaseAsset` برای matcher ثبت می‌شود تا با SQL فعلی سازگار باشد؛ نام فارسی `faBaseAsset` در `source_payload` حفظ می‌شود.
 - [!] نمونهٔ مستندات شامل داده‌های قدیمی است؛ endpoint زنده در این مرحله فراخوانی نشده و تعداد فعلی بازارها/نمادهای جدید ادعا نمی‌شود.
 - [ ] پس از CI موفق و دریافت fixture تازه، فهرست بازارهای P2P و ارزهای واقعاً جدید نسبت به کاتالوگ DigiArz استخراج و به تفکیک نام/نماد بررسی شود.
+
+
+## Arzinja — مسیر زنده و snapshot P2P
+- [x] درخواست read-only زنده ثابت کرد route عملیاتی GET /api/v1/market/all-market است؛ route نمایشی /api/v1/services/market/all-market در همان host پاسخ 404 می‌دهد، هرچند در عنوان endpoint مستندات آمده است.
+- [x] با provider_type=p2p تعداد ۲۳ بازار فعال و ۲۳ base symbol در snapshot 2026-11-30 08:32 UTC دریافت شد؛ همه quoteها IRT بودند.
+- [x] فیلد baseAssetSlug برای identity resolution استخراج شد. ۱۷ slug مستقیماً CoinGecko ID هستند؛ ۶ alias با جدول allowlist صریح به canonical ID نگاشت می‌شوند.
+- [x] تمام ۲۳ نماد از قبل در crypto_assets وجود دارند؛ این مرحله نباید ردیف دارایی تکراری ایجاد کند. مسئلهٔ باقی‌مانده auto-list امن برای ۱۱ نماد دارای ticker collision است.
+- [!] live snapshot صرفاً GET عمومی بود؛ هیچ Production sync/upsert/curated listing یا Edge Function اجرا نشد.
