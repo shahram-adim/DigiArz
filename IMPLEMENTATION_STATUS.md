@@ -2524,3 +2524,12 @@
 - [x] این اعداد با `list_tables` row estimates اشتباه‌گیر نشوند؛ شمارش دقیق از COUNT(*) خوانده شد.
 - [x] نمادهای نمونهٔ Arzinja که در homepage عمومی دیده شدند، در کاتالوگ موجودند؛ برای PUMP چند شناسهٔ CoinGecko با ticker یکسان وجود دارد و matcher باید از نام انگلیسی دقیق/شناسه استفاده کند.
 - [x] هیچ داده‌ای درج/به‌روزرسانی/حذف نشد؛ این مرحله فقط خواندن وضعیت واقعی Production بود.
+
+
+## نتیجه نهایی CI برای Phinix + Arzinja — ۳۰ نوامبر ۲۰۲۶
+- [x] روی commit کد/تست `92bcb56b3f99d223f4c2afa626e3a7e2e832ec33`، Iranian exchange matching integration run `46380887004` با نتیجهٔ success تکمیل شد؛ job `observation-matching` و تمام ۱۹ مرحله موفق شدند.
+- [x] روی همان commit، Exact decimal tests run `46380886922` با نتیجهٔ success تکمیل شد؛ تمام ۴۰ مرحله موفق شدند، شامل type-check Edge Function، تست‌های اختصاصی Phinix و Arzinja، extraction/collision، pagination، SQL candidate/rollback، exact decimal/browser، PostgreSQL arithmetic، Toman writer، Market/Limit/TP-SL/Stop-Limit lifecycle و تمام raceهای دو نشست.
+- [x] خطاهای موقت CI در commitهای میانی فقط مربوط به escaped newline در provider_extraction، delimiter اشتباه DO block و مسیر assertion مربوط به payload wrapper بودند؛ هر سه اصلاح شدند و اجرای نهایی روی commit `92bcb56` کامل سبز شد.
+- [!] آخرین commitهای بعدی `2b747e7` و `45c81aa` فقط مستندات را تغییر دادند؛ نتیجهٔ CI به‌عنوان run روی کد/تست commit `92bcb56` گزارش می‌شود، نه ادعای اجرای مجدد روی HEAD مستنداتی.
+- [x] هیچ کد مالی، موتور سفارش، wallet، balance، cron/worker، Production schema یا دادهٔ Production تغییر نکرد.
+- [ ] مرحلهٔ واقعی بعد از مجوز صریح مالک: اجرای migration draft برای CHECK جدول observations، deploy نسخهٔ Edge Function و sync read-only کنترل‌شده؛ سپس گزارش فهرست نمادهای تازه و بررسی collision با CoinGecko قبل از افزودن به curated listings.
