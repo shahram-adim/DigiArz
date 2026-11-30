@@ -2644,3 +2644,6 @@
 - [x] Matching workflow اکنون تست آینده‌نگر و idempotency را اجرا می‌کند.
 - [!] این آزمون‌ها هنوز Draft/CI هستند؛ PR #70 باز و Draft باقی می‌ماند. هیچ Production migration، db push، Edge Function deploy، live sync/write، cron/worker change یا demo pair activation انجام نشده است.
 - [ ] گام بعدی: اجرای CI روی همین HEAD، بررسی نتیجه PostgreSQL candidate، و سپس ممیزی دقیق end-to-end production parity و طرح انتشار جداگانه برای تأیید مالک.
+
+- [!] Matching run `46482943490` روی HEAD `faba371a554d5cb6c6ad56e2f61b9bc5c935b204` در تست تازهٔ future asset به TS2367 رسید؛ علت فقط narrow شدن `Map.size` توسط assertion helper بود. تست‌های قبلی providerها در همان اجرا ۴۳ مورد موفق داشتند؛ مرحله‌های PostgreSQL به‌علت fail-fast اجرا نشدند.
+- [x] اصلاح تست با accessor تابعی برای شمارش Map در commit `a45001a20243614b2f491091e012b19361771b4a` ثبت شد؛ CI باید روی HEAD اصلاح‌شده دوباره تأیید شود.
