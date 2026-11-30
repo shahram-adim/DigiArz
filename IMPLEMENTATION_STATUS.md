@@ -2572,3 +2572,11 @@
 - [x] auto-list exception فقط برای slug/ID معتبر Arzinja و aliasهای دقیق GNS فعال است؛ قفل duplicate curated ticker و demo pair collision همچنان برقرار است.
 - [x] تست candidate نشان داد در duplicate tickerها فقط canonical asset درست curated می‌شود؛ Bitcoin AI و Avalanche Fake به‌عنوان decoy وارد listing نمی‌شوند.
 - [x] هیچ Production write، sync، function replacement، migration، deploy، merge، cron/worker یا تغییر سفارش انجام نشد.
+
+
+## فهرست ۱۱ بازار Arzinja آمادهٔ curated شدن پس از تأیید مالک — ۳۰ نوامبر ۲۰۲۶
+- [x] فقط‌خواندنی برای ۱۱ نماد غیر-curated بررسی شد: ADA/cardano، BTC/bitcoin، DOGE/dogecoin، DOT/polkadot، ETH/ethereum، NOT/notcoin، PEPE/pepe، POL/polygon-ecosystem-token، SHIB/shiba-inu، UNI/uniswap و XRP/ripple.
+- [x] هر ۱۱ canonical asset فعال است، قیمت USD مثبت دارد و last_updated آن در snapshot حداکثر ۲۴ ساعت قبل بوده است.
+- [x] برای هر ۱۱ مورد، curated ticker collision وجود ندارد و demo-pair collision نیز وجود ندارد؛ مانع فعلی فقط تکرار ticker در کل crypto_assets است که auto-list فعلی را متوقف می‌کند.
+- [x] draft exception این مانع را فقط برای Arzinja slug→CoinGecko ID دقیق (و شش alias allowlist‌شده) برمی‌دارد؛ سایر منبع‌ها و تطبیق‌های ticker-only همچنان fail-closed می‌مانند.
+- [!] این ۱۱ مورد هنوز به Production curated listing اضافه نشده‌اند؛ این کار پس از تأیید صریح مالک برای migration/function replacement و sync انجام می‌شود.
