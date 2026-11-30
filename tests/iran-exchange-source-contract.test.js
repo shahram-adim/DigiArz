@@ -4,11 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const source = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/index.ts', 'utf8');
 const extraction = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/provider_extraction.ts', 'utf8');
+const phinix = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/phinix_adapter.ts', 'utf8');
 const tabdeal = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/tabdeal_adapter.ts', 'utf8');
 
 test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adapters', () => {
   assert.ok(source.includes('id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/'));
   assert.ok(source.includes('id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market'));
+  assert.ok(source.includes('id: "phinix", url: "https://api.phinix.ir/v1/markets'));
+  assert.ok(extraction.includes('parsePhinixMarket(source)'));
+  assert.ok(phinix.includes('faBaseAsset'));
   assert.ok(source.includes('id: "okex", url: "https://sapi.ok-ex.io/api/v1/spot/public/pairs'));
   assert.equal(source.includes("https://azapi.ok-ex.io/api/v1/asset/otc"), false);
   assert.ok(extraction.includes('parseOkexSpotPair(source)'));
