@@ -456,3 +456,20 @@
 - **Tetherland:** host و schema هنوز unresolved هستند؛ endpoint ثالث `service.tetherland.com/api/v5/currencies` را به‌عنوان market feed یا orderbook تلقی نکنید.
 - **وضعیت PR/CI:** PR #70 روی HEAD `feea5e418b48f956da133f8598a9e481646f268f` باز، Draft، ادغام‌نشده و mergeable است. Matching Integration #124 / run `46372351959` با نتیجه success کامل شد. Exact Decimal #2630 / run `46372351970` در آخرین بررسی هنوز در حال اجرا بود؛ موفقیت آن تا ثبت conclusion نهایی ادعا نمی‌شود.
 - این اصلاح صرفاً مستنداتی است؛ هیچ API زنده از کد DigiArz فراخوانی نشد و هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+
+
+## الحاقیهٔ رسمی صرافکس: بازار، دفتر سفارش و معاملات — ۳۰ نوامبر ۲۰۲۶
+
+بازخوانی مستندات رسمی API صرافکس در `https://apidocs.sarrafex.com/` شواهد دقیق‌تری نسبت به یادداشت قبلی فراهم کرد:
+- بازارها: `GET /Exchanger/query/market`؛ مستند رسمی صریحاً می‌گوید توکن لازم نیست و محدودیت درخواست ۶۰ در ثانیه است. پاسخ در `value[]` شامل `symbol`, `pair`, `baseAssetId`, `counterAssetId`, `enName`, `faName`, `canBuy`, `canSell`, `latestRate`, `timestamp` و سایر مشخصات بازار است. نمونهٔ مستند ADA/USDT مقدار `counterAssetId=ADA` و `baseAssetId=USDT` را نشان می‌دهد.
+- دفتر سفارش: `GET /Exchanger/query/orderbook`؛ عمومی و بدون توکن، محدودیت ۶۰ درخواست در ثانیه. مستندات پارامتر اجباری `CounterAssetId` را ذکر می‌کنند و خروجی `value[]` شامل `AssetPairId`, `Pair`, `bids[]`, `asks[]` با فیلدهای `price` و `quantity` است.
+- معاملات اخیر: `GET /Exchanger/query/tradebook`؛ عمومی و بدون توکن، محدودیت ۶۰ درخواست در ثانیه. خروجی `value[]` شامل `AssetPairId`, `Pair`, `book[]` و در نمونه `isBuy`, `price`, `amount`, `creationTime` است.
+- هر سه endpoint قابلیت OData query را ذکر می‌کنند. نمونه‌های مستندات دارای timestampهای سال ۲۰۲۴ هستند؛ بنابراین قرارداد مستند شده است، اما freshness یا شکل پاسخ زندهٔ امروز را ثابت نمی‌کنند.
+- ابهام باقی‌مانده: نام پارامتر `CounterAssetId` در مستند orderbook با توضیح «ارز اصلی» آمده، اما مثال بازار ADA/USDT و نگاشت شناسه‌ها باید با یک fixture واقعی/مورد تأیید provider تطبیق داده شود. تا آن زمان نباید query parameter را حدس زد یا orderbook adapter نوشت.
+- Adapter فعلی Sarrafex در PR فقط discovery بازار را parse می‌کند؛ این بررسی هیچ orderbook/tradebook adapter یا polling زنده‌ای اضافه نکرد.
+- نتیجه: Sarrafex اکنون از نظر وجود قرارداد رسمی public market + orderbook + tradebook مستند است؛ با این حال، fixture واقعی و end-to-end adapter → extraction → matching هنوز لازم است.
+
+منابع رسمی:
+- Market: https://apidocs.sarrafex.com/Exchange/MarketConfig/
+- Orderbook: https://apidocs.sarrafex.com/Exchange/Orderbook/
+- Tradebook: https://apidocs.sarrafex.com/Exchange/Tradebook/
