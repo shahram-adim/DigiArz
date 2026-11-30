@@ -104,7 +104,7 @@ Deno.test("extracts documented Bit24 v2 market and keeps Spot inactive without e
       is_spot_trading_allowed: true,
     }],
   );
-  assert(spotRows.length === 1 && spotRows[0].is_active === true, "explicit Spot permission should be active");
+  assert(spotRows.length === 1 && spotRows[0].is_active === false, "undocumented Spot extension must be ignored; no verified Spot signal exists");
 });
 
 Deno.test("extracts Tabdeal exchangeInfo with strict spot trading permission", async () => {
