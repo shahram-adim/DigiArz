@@ -26,7 +26,7 @@ const EXCHANGES = [
   { id: "ompfinex", url: "https://api.ompfinex.com/v2/market", kind: "markets" },
   { id: "exir", url: "https://api.exir.io/v2/ticker/all", kind: "markets" },
   { id: "abantether", url: "https://api.abantether.ir/api/v2/manager/coins", kind: "coins" },
-  { id: "bit24", url: "https://pro.bit24.cash/api/v3/markets", kind: "markets" },
+  { id: "bit24", url: "https://pro.bit24.cash/api/v3/markets", kind: "bit24" },
   { id: "balinex", url: "https://datafeed.balinex.com/api/datafeed", kind: "markets" },
   { id: "okex", url: "https://azapi.ok-ex.io/api/v1/asset/otc", kind: "markets" },
   { id: "tetherland", url: "https://service.tetherland.com/api/v5", kind: "markets" },
