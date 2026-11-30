@@ -337,3 +337,26 @@
 - PR #70 روی شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` باز، Draft و ادغام‌نشده باقی می‌ماند؛ این الحاقیه صرفاً مستندات ممیزی است.
 - در بررسی ۳۰ نوامبر ۲۰۲۶، Iranian exchange matching integration روی head `4594292fb0e01523f04aaf3acabfebed7419ee6a` با نتیجه success تمام شده بود. Exact decimal tests run `46366808769` هنوز در حال اجرا بود؛ مرحله ۱۸ از ۳۳ در حال اجرا و مراحل ۱ تا ۱۷ موفق بودند. نتیجه نهایی Exact decimal نباید پیشاپیش فرض شود.
 - هیچ merge، deploy، db push، migration، Production write، اجرای Edge Function، تغییر Cron یا دستکاری موتور سفارش انجام نشد.
+
+
+## الحاقیه تکمیلی — قرارداد رسمی Order Book صرافکس — ۳۰ نوامبر ۲۰۲۶
+
+بازخوانی مستقیم مستندات رسمی صرافکس، شواهد API بازار را دقیق‌تر کرد:
+
+- Base URL رسمی REST: `https://api.sarrafex.com`.
+- سقف کلی APIهای عمومی: ۵۰۰ درخواست در دقیقه به‌ازای هر IP؛ هر endpoint ممکن است سقف اختصاصی پایین‌تری داشته باشد.
+- فهرست بازار: `GET /Exchanger/query/market`، بدون توکن، سقف endpoint اعلام‌شده ۶۰ درخواست در ثانیه. نمونه پاسخ `value[]` شامل `assetPairId`، `pair`، `symbol`، `baseAssetId`، `counterAssetId`، `faName`، `enName`، `latestRate`، `volume`، `timestamp`، `canBuy` و `canSell` است. نمونه رسمی ADA/USDT، `baseAssetId=USDT` و `counterAssetId=ADA` را نشان می‌دهد.
+- دفتر سفارش: `GET /Exchanger/query/orderbook`، بدون توکن، سقف endpoint اعلام‌شده ۶۰ درخواست در ثانیه؛ پارامتر اجباری `CounterAssetId`. پاسخ `value[]` دارای `assetPairId`، `pair`، `bids[]` و `asks[]` است و هر سطح قیمت `price` و `quantity` دارد. این یک قرارداد مستند برای order book است، نه صرفاً ticker/OTC quote.
+- معاملات اخیر: `GET /Exchanger/query/tradebook`، بدون توکن، با `book[]` و فیلدهای `isBuy`، `price`، `amount` و `creationTime`.
+- نرخ محدودیت عملیاتی باید محافظه‌کارانه از سقف کلی ۵۰۰ درخواست در دقیقه/IP پیروی کند؛ سقف ۶۰ درخواست در ثانیهٔ endpoint به معنی مجاز بودن ۶۰ درخواست/ثانیه به‌صورت پایدار نیست.
+- مستندات نمونهٔ بازار و orderbook دارای timestampهای سال ۲۰۲۴ هستند؛ این نمونه‌ها قرارداد/شکل پاسخ مستندشده را نشان می‌دهند و fixture زندهٔ ثبت‌شده از endpoint نیستند.
+- مستندات حاضر واحد quote مربوط به `IRT` را به‌صورت صریح در بخش REST تعریف نمی‌کنند. وجود نمونه `USDC/IRT` در مستند WebSocket به‌تنهایی مجوز فرض تومان یا تبدیل ریال/تومان نیست؛ quote unit تا دریافت سند صریح یا fixture معتبر، unresolved باقی می‌ماند.
+- adapter فعلی DigiArz همچنان فقط discovery بازار را انجام می‌دهد؛ هیچ درخواست orderbook/tradebook به کد اضافه نشده و هیچ API زنده‌ای فراخوانی نشده است. بنابراین برای Sarrafex می‌توان `official_orderbook_endpoint_documented` را ثبت کرد، اما `orderbook_verified` زنده یا `DigiArz demo_tradable` را هنوز اعلام نمی‌کنیم.
+- فیلدهای `canBuy` و `canSell` در پاسخ بازار هر دو حفظ/بررسی می‌شوند؛ adapter فعلی تنها وقتی هر دو مقدار boolean دقیقاً `true` باشند بازار را active علامت می‌زند.
+
+منابع رسمی:
+- Authentication/Base URL/rate limit: https://apidocs.sarrafex.com/Beginners/Authentication/
+- Market config: https://apidocs.sarrafex.com/Exchange/MarketConfig/
+- Order book: https://apidocs.sarrafex.com/Exchange/Orderbook/
+- Trade book: https://apidocs.sarrafex.com/Exchange/Tradebook/
+- WebSocket market snapshot: https://apidocs.sarrafex.com/Websocket/MarketSnapshot/
