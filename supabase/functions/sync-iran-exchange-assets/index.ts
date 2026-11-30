@@ -35,7 +35,7 @@ const EXCHANGES = [
   { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "raastin" },
   { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" },
   { id: "phinix", url: "https://api.phinix.ir/v1/markets", kind: "phinix" },
-  { id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/services/market/all-market", kind: "arzinja" },
+  { id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/market/all-market", kind: "arzinja" },
 ] as const;
 
 Deno.serve(async (req: Request) => {
