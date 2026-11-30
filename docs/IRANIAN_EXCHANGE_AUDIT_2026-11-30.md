@@ -533,7 +533,7 @@
 ## ممیزی قرارداد رسمی ارزینجا — ۳۰ نوامبر ۲۰۲۶
 - مستندات رسمی ارزینجا آدرس پایه `https://api-v2.arzinja.app/api` را معرفی می‌کند و Public endpoints را بدون احراز هویت قابل استفاده می‌داند.
 - فهرست بازارها از `GET /v1/services/market/all-market` ارائه می‌شود؛ پارامتر `provider_type` بین `otc`, `exchange`, `p2p` تمایز می‌گذارد. DigiArz فقط `p2p` را برای این منبع درخواست می‌کند تا جفت‌های خرید آسان به‌عنوان بازار حرفه‌ای تفسیر نشوند.
-- پاسخ نمونهٔ رسمی `result[]` شامل wrapper pair و فیلدهای هویت base/quote و نام فارسی است. status بازار از `buyStatus`, `sellStatus`, `exchangeStatus` می‌آید؛ adapter هر سه مقدار عددی ۱ را برای active لازم می‌داند.
+- پاسخ نمونهٔ رسمی `result[]` شامل wrapper pair و فیلدهای هویت base/quote و نام فارسی است. status بازار از `buyStatus`, `sellStatus`, `exchangeStatus` می‌آید؛ adapter هر سه مقدار عددی ۱ را برای active لازم می‌داند. نام انگلیسی `enBaseAsset` برای matcher و نام فارسی `faBaseAsset` در payload ممیزی نگهداری می‌شود.
 - pagination مستند با `page`, `per_page` و `pagination.total/count/current_page/total_pages` انجام می‌شود. helper تمام صفحات را کنترل می‌کند و در صورت تغییر metadata، صفحهٔ تکراری یا دریافت ناقص هیچ کاتالوگ ناقصی را برای upsert برنمی‌گرداند.
 - endpoint عمومی read-only است؛ هیچ API زنده‌ای در این مرحله فراخوانی نشده و هیچ fixture تازه/شمارش زنده ثبت نشده است.
 - منابع رسمی: https://arzinja.info/api-docs (بخش Public services و Markets Pair List).
