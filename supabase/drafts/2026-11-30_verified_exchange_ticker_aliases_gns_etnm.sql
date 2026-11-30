@@ -145,7 +145,7 @@ begin
         ('usd-coin','usdcoin','usdc'),
         ('vapor-wallet','vaporwallet','vaporfund'),
         ('zignaly','zignaly','zigfinance'),
-        ('0x','0x','0xprotocol')
+        (chr(48)||chr(120),chr(48)||chr(120),'0xprotocol')
        ) as aliases(coingecko_id,legacy_name,current_name)
        where aliases.coingecko_id=ca.coingecko_id
         and aliases.legacy_name=regexp_replace(lower(o.asset_name),'[^a-z0-9]','','g')
