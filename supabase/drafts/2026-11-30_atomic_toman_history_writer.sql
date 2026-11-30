@@ -94,7 +94,8 @@ BEGIN
       r.asset_name_fa,
       r.asset_name_en,
       r.ordinality
-    FROM pg_catalog.jsonb_to_recordset(p_rows) WITH ORDINALITY AS r(
+    FROM pg_catalog.jsonb_array_elements(p_rows) WITH ORDINALITY AS e(value, ordinality)
+    CROSS JOIN LATERAL pg_catalog.jsonb_to_record(e.value) AS r(
       exchange text,
       asset_symbol text,
       price_toman numeric,
@@ -103,8 +104,7 @@ BEGIN
       change_24h_pct numeric,
       volume_24h_toman numeric,
       asset_name_fa text,
-      asset_name_en text,
-      ordinality bigint
+      asset_name_en text
     )
   ),
   deduped AS (
