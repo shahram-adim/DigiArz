@@ -1,0 +1,107 @@
+# ممیزی منابع صرافی و شمارش Production — ۳۰ نوامبر ۲۰۲۶
+
+## دامنه و ایمنی
+این گزارش از بررسی GitHub، مستندات عمومی قابل دسترس و فقط SELECT روی پروژه DigiArz Production تهیه شده است. زمان snapshot پایگاه داده: `2026-11-30 06:14:07 UTC`.
+
+- PR #70 روی شاخه مستقل باقی می‌ماند؛ Draft و ادغام‌نشده.
+- هیچ migration، DDL، db push، deploy، Edge Function، API زنده از کد DigiArz، سفارش، کیف پول، موجودی یا تغییر Cron اجرا نشده است.
+- موتور سفارش‌ها و Cronهای موجود دست‌نخورده‌اند.
+- شمارش صفر در جدول observations به معنی «هیچ مشاهده‌ای در DigiArz Production» است، نه اثبات اینکه صرافی در وب‌سایت خود بازار ندارد.
+
+## شمارش واقعی observations در Production
+
+| صرافی | Observed markets | Active | Matched | Ambiguous | Pending | Unmatched | DigiArz demo-tradable mapped assets |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sarmayex | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Nipoto | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Excoino | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Raastin | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Ramzinex | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Balinex | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| OK-EX (provider key: okex) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Tetherland | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+در این snapshot، هشت منبع بالا هیچ ردیفی در `public.exchange_asset_observations` ندارند. بنابراین برای هیچ‌کدام تعداد قابل معاملهٔ تأییدشده از روی Production قابل ادعا نیست.
+
+### خط مبنای منابع دارای observation
+| صرافی | Observed | Active | Matched | Ambiguous | Pending | Unmatched | DigiArz demo-tradable mapped assets |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| AbanTether | 948 | 948 | 733 | 66 | 131 | 18 | 361 |
+| Bit24 | 351 | 351 | 291 | 26 | 34 | 0 | 89 |
+| Exir | 59 | 59 | 15 | 2 | 42 | 0 | 3 |
+| Kifpool | 1,272 | 1,272 | 1,121 | 19 | 90 | 42 | 359 |
+| Nobitex | 352 | 352 | 258 | 26 | 41 | 27 | 158 |
+| OMPFinex | 482 | 391 | 0 | 0 | 482 | 0 | 0 |
+| Tabdeal | 1,138 | 1,138 | 331 | 127 | 658 | 22 | 98 |
+| Wallex | 373 | 373 | 279 | 30 | 58 | 6 | 86 |
+
+تعریف ستون آخر: تعداد دارایی‌های canonical یکتا که در همان منبع observation فعال و matched دارند، دارایی canonical فعال و در curated listing است، و برای آن یک demo pair فعال با قیمت مثبت و تازه (حداکثر ۲ دقیقه) وجود دارد. این معیار، «قابل معامله در صرافی بیرونی» نیست؛ فقط آمادگی معاملهٔ آزمایشی در DigiArz را می‌سنجد. عددهای matched نیز تعداد observation هستند، نه تعداد دارایی یکتا.
+
+## وضعیت قرارداد API و fixture
+
+### Sarmayex
+- صفحه رسمی `https://sarmayex.com/currencies` فهرست دارایی‌ها و قیمت‌ها را نمایش می‌دهد.
+- در بررسی فعلی، قرارداد رسمی API عمومی/پایدار برای فهرست بازار یا feed قیمت تأیید نشد.
+- وضعیت: `pending_official_public_market_feed`. صفحه عمومی می‌تواند منبع کمکی کشف نام/نماد باشد، نه مجوز ساخت endpoint حدسی.
+- نیاز باقی‌مانده: سند رسمی یا تأیید کتبی feed read-only، قرارداد فیلدها، market ID، واحد quote و fixture واقعی.
+
+### Nipoto
+- صفحه رسمی بازار و درگاه مستندات API با نسخه‌ای که در یادداشت PR ثبت شده، شناسایی شده است؛ اما محتوای endpointها و schema پاسخ در دسترس بررسی فعلی قرار نگرفت.
+- Nipoto خود را فرامارکتی معرفی می‌کند؛ نمایش قیمت بازارهای دیگر به‌تنهایی اثبات order book یا بازار قابل معامله در خود Nipoto نیست.
+- نیاز باقی‌مانده: دریافت متن کامل API 1.0.3، تأیید endpoint عمومی read-only، provenance قیمت، شناسه بازار، market type و fixture واقعی.
+
+### Excoino
+- صفحات رسمی `/coins` و `/overview-market` داده‌های قیمت/بازار را نمایش می‌دهند و وب‌سایت، بازار Spot P2P و OTC را جدا می‌کند.
+- مستند رسمی API عمومی و پایدار برای feed بازار در این بررسی تأیید نشد.
+- نیاز باقی‌مانده: سند رسمی feed، تعیین اینکه هر داده از order book بازار P2P است یا قیمت OTC/نمایش، و fixture واقعی با bid/ask یا شواهد قابل معامله بودن.
+
+### Raastin
+- قرارداد رسمی مستندشده: `GET https://api.raastin.com/api/v1/market/symbols/`؛ عمومی و بدون توکن.
+- فیلدها: `name` بازار، `asset` دارایی معامله‌شده، `base_asset` دارایی quote، `enable` وضعیت بازار. مستندات همچنین endpoint جزئیات بازار و order book عمومی را معرفی می‌کنند.
+- Adapter شاخه PR #70 نگاشت این فیلدها را پیاده کرده و فقط `enable === true` را active می‌شمارد؛ IRT را بدون تبدیل به تومان حفظ می‌کند.
+- شکاف نام/alias: schema عمومی symbols نام انسانی/فارسی دارایی ندارد. endpoint جزئیات بازار نیز در نمونه مستندشده نام انسانی canonical ارائه نمی‌کند. بنابراین `asset_name` عمداً null است و ticker تنها برای تطبیق کافی نیست.
+- نیاز باقی‌مانده: دریافت فهرست رسمی نام/alias از منبع معتبر (ترجیحاً نام فارسی صرافی‌های ایرانی، سپس منبع رسمی پروژه)، fixture واقعی versioned و آزمون مسیر parser تا matching. هیچ alias حدسی اضافه نشود.
+
+### Ramzinex
+- مخزن SDK متعلق به سازمان `ramzinex` به مستندات Postman رسمی پیوند می‌دهد و نمونهٔ پاسخ قیمت/شناسه جفت را نشان می‌دهد.
+- endpoint فعلی در کد DigiArz یعنی `https://api.ramzinex.ir/exchange/api/v1.0/exchange/pairs` هنوز با قرارداد رسمی/پاسخ واقعی قابل بازیابی در این ممیزی تطبیق داده نشده است.
+- نیاز باقی‌مانده: استخراج collection رسمی Postman، تعیین base URL و auth دقیق endpoint عمومی، fixture واقعی جفت‌ها، وضعیت فعال و order book.
+
+### Balinex
+- وب‌سایت رسمی وجود بازارهای معاملاتی را اعلام می‌کند؛ مستند عمومی API قابل اتکا در بررسی فعلی پیدا نشد.
+- endpoint فعلی کد `https://datafeed.balinex.com/api/datafeed` تا زمان دریافت سند/fixture رسمی تأییدنشده است.
+- نیاز باقی‌مانده: سند API، schema/pagination، market ID، quote و fixture واقعی.
+
+### OK-EX
+- وب‌سایت رسمی بازار حرفه‌ای و تبادل سریع را معرفی می‌کند؛ قرارداد رسمی API برای endpoint فعلی تأیید نشده است.
+- endpoint فعلی کد `https://azapi.ok-ex.io/api/v1/asset/otc` نامزد بررسی است، نه قرارداد تأییدشده؛ وجود `otc` در مسیر به‌تنهایی order book بودن بازار را ثابت نمی‌کند.
+- نیاز باقی‌مانده: سند رسمی و تفکیک OTC از order-book، سپس fixture واقعی.
+
+### Tetherland
+- قرارداد رسمی API برای endpoint فعلی `https://service.tetherland.com/api/v5` در این بررسی تأیید نشد.
+- نیاز باقی‌مانده: سند رسمی، auth، schema، pagination، market type و fixture واقعی.
+
+## معیار گزارش «واقعاً قابل معامله»
+برای هر صرافی باید دو عدد جدا ثبت شود:
+1. **بازار فعال صرافی:** فقط پس از اثبات status/enable و قابلیت معامله در قرارداد provider؛ برای بازارهای order-book، وجود bid/ask یا endpoint معتبر order book لازم است. قیمت OTC یا ticker به‌تنهایی کافی نیست.
+2. **قابل معامله در DigiArz (Demo):** observation فعال و matched + canonical asset فعال و curated + قیمت مثبت و تازه + demo pair فعال. این معیار به‌هیچ‌وجه معامله واقعی در صرافی بیرونی نیست.
+
+## موانع مشترک و مراحل بعدی
+1. دریافت قرارداد رسمی و fixture واقعی Sarmayex/Nipoto/Excoino؛ تا آن زمان هیچ endpoint حدسی اضافه نشود.
+2. تأمین alias معتبر Raastin و سپس تست canonical matching؛ بدون نام/alias معتبر در pending بماند.
+3. برای Ramzinex/Balinex/OK-EX/Tetherland قرارداد فعلی کد با سند رسمی تطبیق داده و fixture واقعی ثبت شود؛ parser عمومی به‌تنهایی تأیید end-to-end نیست.
+4. اجرای fixtureهای provider در تست آفلاین/CI و بازسازی زنجیرهٔ adapter → extraction → PostgREST contract → matcher → curated listing با schema نزدیک Production.
+5. پیش از هر پذیرش provider جدید، محدودیت CHECK جدول observations و migration مفقود باید جداگانه بررسی شود؛ هیچ تغییر Production بدون تأیید صریح مالک.
+
+## منابع بررسی‌شده
+- Raastin API docs: https://docs.raastin.com/
+- Sarmayex official currencies: https://sarmayex.com/currencies
+- Nipoto API docs landing: https://docs.nipoto.com/apidocs/
+- Excoino official coins: https://www.excoino.com/coins
+- Excoino market overview: https://www.excoino.com/overview-market
+- Balinex official site: https://www.balinex.com/
+- OK-EX official site: https://www.ok-ex.io/
+- Ramzinex SDK repository (links to Postman API docs): https://github.com/ramzinex/php-sdk
+
+## وضعیت نهایی ایمنی
+این گزارش روی شاخه PR #70 ثبت می‌شود. PR باید Draft و ادغام‌نشده باقی بماند. هیچ Production write، migration، db push، deploy، اجرای Edge Function، تماس API زنده از کد DigiArz، تغییر Cron، موتور سفارش، سفارش واقعی، کیف پول یا موجودی در این مرحله انجام نشده است.
