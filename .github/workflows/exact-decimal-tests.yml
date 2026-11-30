@@ -31,6 +31,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Install Supabase Edge Runtime type dependency for Deno check
+        run: npm install --no-save --package-lock=false openai@^4.52.5
       - name: Type-check Iranian exchange sync Edge Function entrypoint
         run: deno check supabase/functions/sync-iran-exchange-assets/index.ts
       - name: Run Kifpool multi-page catalog pagination tests
