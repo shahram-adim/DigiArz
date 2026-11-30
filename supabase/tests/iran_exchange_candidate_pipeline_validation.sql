@@ -119,6 +119,19 @@ BEGIN
     RAISE EXCEPTION 'Verified GNS/ETNM aliases did not flow into curated market listings';
   END IF;
 
+  IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains') THEN
+    RAISE EXCEPTION 'Same-ticker unrelated Gains asset must not be auto-curated from legacy GNS evidence';
+  END IF;
+
+  IF (
+    SELECT count(*)
+    FROM public.admin_market_listings l
+    JOIN public.crypto_assets ca USING (coingecko_id)
+    WHERE upper(ca.symbol)='GAINS'
+  ) <> 1 THEN
+    RAISE EXCEPTION 'Exactly one verified GAINS canonical identity should be curated';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange = 'phinix' AND market_symbol = 'BTCTMN'
