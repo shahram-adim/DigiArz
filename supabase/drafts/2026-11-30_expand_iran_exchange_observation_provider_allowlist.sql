@@ -12,7 +12,8 @@ SET LOCAL statement_timeout = '60s';
 DO $preflight$
 DECLARE
   v_definition text;
-  v_constraint text;
+  v_actual text[];
+  v_expected text[];
 BEGIN
   SELECT pg_get_constraintdef(oid)
     INTO v_definition
@@ -21,20 +22,26 @@ BEGIN
     AND conname = 'exchange_asset_observations_exchange_check'
     AND contype = 'c';
 
-  IF v_definition IS NULL
-     OR position('raastin' in v_definition) > 0
-     OR position('sarrafex' in v_definition) > 0 THEN
-    RAISE EXCEPTION 'Unexpected Production provider CHECK; stop and re-audit before applying: %', v_definition;
+  IF v_definition IS NULL THEN
+    RAISE EXCEPTION 'Missing Production provider CHECK; stop and re-audit before applying';
   END IF;
 
-  FOREACH v_constraint IN ARRAY ARRAY[
+  -- Compare the complete set, not just the presence of known names. This
+  -- fails closed if Production has gained, lost, or renamed any provider.
+  SELECT array_agg(m[1] ORDER BY m[1])
+    INTO v_actual
+  FROM regexp_matches(v_definition, '''([^'']+)''', 'g') AS m;
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool'
-  ] LOOP
-    IF position(v_constraint in v_definition) = 0 THEN
-      RAISE EXCEPTION 'Production allowlist unexpectedly omits existing provider %: %', v_constraint, v_definition;
-    END IF;
-  END LOOP;
+  ]::text[]) AS provider;
+
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Unexpected Production provider CHECK set; stop and re-audit. Actual: %, expected: %', v_actual, v_expected;
+  END IF;
 
   IF EXISTS (
     SELECT 1
