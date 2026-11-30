@@ -481,3 +481,13 @@
 - نمونهٔ بازار صریحاً `baseAssetId=USDT` و `counterAssetId=ADA` دارد. این نمونه نگاشت فعلی parser را برای جفت ADA/USDT تأیید می‌کند؛ اما معنای پارامتر `CounterAssetId` در endpoint دفتر سفارش همچنان به دلیل توضیح متنی مبهم و نبود fixture هم‌زمان، نیازمند تأیید provider است.
 - مستند MarketConfig اکنون در خروجی بازیابی‌شده فیلدهای `canBuy` و `canSell` را جداگانه توصیف می‌کند؛ parser فعلی هر دو را برای active شدن لازم می‌داند. این سیاست fail-closed باقی می‌ماند.
 - نمونه‌های Market و Orderbook همچنان timestampهای آگوست ۲۰۲۴ دارند؛ schema رسمی قابل استناد است اما دادهٔ تازهٔ زنده محسوب نمی‌شود.
+
+
+## تفکیک قرارداد دارایی و بازار در صرافکس — ۳۰ نوامبر ۲۰۲۶
+- مستند رسمی `GET /Exchanger/query/asset` یک فهرست مستقل دارایی‌ها معرفی می‌کند؛ فیلدهایی مانند `id`, `name`, `faName`, `isEnabled` و `canTrade` در سطح دارایی قرار دارند.
+- مستند رسمی `GET /Exchanger/query/market` فیلدهای بازار/جفت‌ارز مانند `assetPairId`, `pair`, `symbol`, `canBuy`, `canSell`, `baseAssetId`, `counterAssetId`, `acceptedOrderTypes` و قیمت/حجم را جداگانه تعریف می‌کند.
+- بنابراین `canTrade` در AssetConfig نباید به‌تنهایی برای فعال‌سازی یک market pair استفاده شود؛ تصمیم فعال بودن بازار باید بر اساس وضعیت خود بازار و semantics تأییدشدهٔ provider باشد. Adapter فعلی همچنان fail-closed است و هر دو `canBuy=true` و `canSell=true` را لازم می‌داند.
+- مستند Orderbook همچنان `CounterAssetId` را پارامتر اجباری می‌داند، اما مثال درخواست/مقدار دقیق و معنای فیلتر را نشان نمی‌دهد؛ query واقعی یا adapter دفتر سفارش تا دریافت fixture/تأیید provider مسدود می‌ماند.
+- هیچ endpoint زنده فراخوانی نشده و هیچ کد/adapter/registry تغییر نکرده است.
+
+منبع رسمی AssetConfig: https://apidocs.sarrafex.com/Exchange/AssetConfig/
