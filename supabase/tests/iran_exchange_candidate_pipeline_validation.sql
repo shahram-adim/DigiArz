@@ -8,8 +8,8 @@ DECLARE
   v_expected text[];
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 4 THEN
-    RAISE EXCEPTION 'Expected exactly Raastin + Sarrafex + Phinix + Arzinja observations, got %', v_count;
+  IF v_count <> 5 THEN
+    RAISE EXCEPTION 'Expected exactly Bit24 + Raastin + Sarrafex + Phinix + Arzinja observations, got %', v_count;
   END IF;
 
   SELECT pg_get_constraintdef(oid) INTO v_definition
@@ -107,6 +107,24 @@ DECLARE
   v_status text;
   v_id text;
 BEGIN
+  SELECT match_status, coingecko_id INTO v_status, v_id
+  FROM public.exchange_asset_observations
+  WHERE exchange = 'bit24' AND market_symbol = 'BTCIRT';
+
+  IF v_status <> 'pending' OR v_id IS NOT NULL THEN
+    RAISE EXCEPTION 'Bit24 without explicit Spot permission must remain pending; got status %, id %', v_status, v_id;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='bit24' AND market_symbol='BTCIRT'
+      AND base_symbol='BTC' AND quote_symbol='IRT'
+      AND asset_name='بیت کوین' AND is_active IS FALSE
+      AND source_payload->>'market_name'='BTC/IRT'
+  ) THEN
+    RAISE EXCEPTION 'Bit24 source identity, Persian name, raw payload or fail-closed Spot status was not preserved';
+  END IF;
+
   SELECT match_status, coingecko_id INTO v_status, v_id
   FROM public.exchange_asset_observations
   WHERE exchange = 'sarrafex' AND market_symbol = 'ADAUSDT';
