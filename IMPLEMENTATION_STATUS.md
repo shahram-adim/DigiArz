@@ -2508,3 +2508,12 @@
 - [x] نتیجه: در این snapshot عمومی، نماد canonical جدیدی برای درج قطعی پیدا نشد؛ ارزش افزودهٔ adapterهای جدید، افزایش پوشش مشاهدهٔ بازار و شناسایی جفت‌ارزهای تازه است، نه درج کورکورانهٔ دارایی تکراری.
 - [!] فهرست homepage به‌تنهایی ثابت نمی‌کند همهٔ این نمادها در P2P/advanced market فعال‌اند؛ فقط endpoint رسمی Arzinja با `provider_type=p2p` مبنای فعال‌سازی خواهد بود. هیچ API زندهٔ صرافی فراخوانی نشد.
 - [x] فقط SELECT و metadata read انجام شد؛ هیچ داده، سفارش، wallet، balance، Production CHECK، cron یا worker تغییر نکرد.
+
+
+## CI تأیید تغییرات چهار-provider — ۳۰ نوامبر ۲۰۲۶
+- [x] روی commit `92bcb56b3f99d223f4c2afa626e3a7e2e832ec33`، Iranian exchange matching integration run `46380887004` با نتیجهٔ success تکمیل شد؛ هر ۱۹ مرحله موفق، شامل type/source-contract، fixture adapter-to-PostgREST، baseline Production CHECK، candidate CHECK با ۱۷ provider، pipeline processor/curated listing و rollback rehearsal.
+- [x] همان commit، Exact decimal run `46380886922` تا این checkpoint بدون شکست پیش رفته؛ type-check Edge Function، pagination/parserهای قبلی، Phinix و Arzinja P2P parser/pagination، provider extraction collision و exact decimal/browser tests موفق شده‌اند؛ PostgreSQL arithmetic و Toman upsert regressions در حال اجرا هستند.
+- [!] نتیجهٔ Exact decimal تا پایان job اعلام نمی‌شود.
+- [x] اصلاح خطای قبلی SQL delimiter انجام شد: schema contract اکنون از `$schema_contract$` استفاده می‌کند و Matching روی commit جاری آن را با موفقیت اجرا کرد.
+- [x] اصلاح نام canonical Arzinja: `enBaseAsset` برای matcher و `faBaseAsset` داخل raw wrapper payload حفظ می‌شود؛ تست CI این رفتار را تأیید کرده است.
+- [x] هیچ Production write، migration، db push، deploy، Edge Function invocation، sync یا merge انجام نشد.
