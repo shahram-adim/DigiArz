@@ -4,6 +4,7 @@ import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
 import { fetchAllKifpoolCoins } from "./kifpool_pagination.ts";
 import { fetchAllBit24Markets } from "./bit24_adapter.ts";
+import { fetchAllArzinjaMarkets } from "./arzinja_adapter.ts";
 import { extractExchangeObservations } from "./provider_extraction.ts";
 
 const KIFPOOL_BODY = {
@@ -34,6 +35,7 @@ const EXCHANGES = [
   { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "raastin" },
   { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" },
   { id: "phinix", url: "https://api.phinix.ir/v1/markets", kind: "phinix" },
+  { id: "arzinja", url: "https://api-v2.arzinja.app/api/v1/services/market/all-market", kind: "arzinja" },
 ] as const;
 
 Deno.serve(async (req: Request) => {
@@ -72,6 +74,8 @@ Deno.serve(async (req: Request) => {
         let payload: unknown;
         if (ex.kind === "bit24") {
           payload = await fetchAllBit24Markets({ url: ex.url, timeoutMs: 12000 });
+        } else if (ex.kind === "arzinja") {
+          payload = await fetchAllArzinjaMarkets({ url: ex.url, timeoutMs: 12000 });
         } else if (ex.kind === "kifpool") {
           payload = await fetchAllKifpoolCoins({
             url: ex.url,
