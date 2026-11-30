@@ -1,5 +1,4 @@
 import { fetchAllKifpoolCoins } from "../functions/sync-iran-exchange-assets/kifpool_pagination.ts";
-import { extractExchangeObservations } from "../functions/sync-iran-exchange-assets/provider_extraction.ts";
 
 const endpoint = "https://kifpool.me/api/graphql";
 const body = {
@@ -26,35 +25,38 @@ const payload = await fetchAllKifpoolCoins({
   pageSize: 2000,
   timeoutMs: 15000,
 });
-const observations = extractExchangeObservations(
-  { id: "kifpool", url: endpoint, kind: "kifpool" },
-  payload,
-);
-if (observations.length < 100) {
-  throw new Error(`Kifpool public catalog unexpectedly small: ${observations.length}`);
+const coins = payload.data?.coinList?.coins;
+if (!Array.isArray(coins) || coins.length < 100) {
+  throw new Error("Kifpool public coin catalog is missing or unexpectedly small");
 }
-
-const uniqueAssets = new Set(observations.map((row) => row.base_symbol));
-const active = observations.filter((row) => row.is_active);
-const names = observations.filter((row) => typeof row.asset_name === "string" && row.asset_name.trim().length > 0);
+const normalized = coins.map((value, index) => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`Kifpool coin row ${index} is malformed`);
+  }
+  const row = value as Record<string, unknown>;
+  const symbol = typeof row.symbol === "string" ? row.symbol.trim().toUpperCase() : "";
+  if (!/^[A-Z][A-Z0-9]{0,19}$/.test(symbol)) {
+    throw new Error(`Kifpool coin row ${index} has an invalid symbol`);
+  }
+  return {
+    symbol,
+    name_id: typeof row.nameId === "string" ? row.nameId : null,
+    name: typeof row.name === "string" ? row.name.slice(0, 100) : null,
+    fa_name: typeof row.faName === "string" ? row.faName.slice(0, 100) : null,
+  };
+});
+const uniqueSymbols = new Set(normalized.map((row) => row.symbol));
+const duplicateSymbols = normalized.length - uniqueSymbols.size;
 console.log(JSON.stringify({
   provider: "kifpool",
   endpoint: "public persisted GraphQL headerCoins query",
-  method: "POST (read-only query; no account or wallet operation)",
+  method: "POST (read-only coin-catalog query; no account or wallet operation)",
   captured_at: new Date().toISOString(),
-  observations: observations.length,
-  unique_base_assets: uniqueAssets.size,
-  explicitly_active_rows: active.length,
-  rows_with_asset_name: names.length,
-  quote_assets: [...new Set(observations.map((row) => row.quote_symbol))].sort(),
-  market_symbols: observations.map((row) => row.market_symbol).sort(),
-  schema_diagnostics: observations.slice(0, 5).map((row) => {
-    const source = row.source_payload && typeof row.source_payload === "object"
-      ? row.source_payload as Record<string, unknown>
-      : {};
-    const statusFields = Object.fromEntries(Object.entries(source)
-      .filter(([key]) => /active|status|enable|trad|delist|disable|available|listed|market/i.test(key))
-      .map(([key, value]) => [key, value === null ? null : typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? value : Array.isArray(value) ? "array" : "object"]));
-    return { symbol: row.market_symbol, keys: Object.keys(source).sort(), status_fields: statusFields };
-  }),
+  catalog_rows: normalized.length,
+  unique_symbols: uniqueSymbols.size,
+  duplicate_symbol_rows: duplicateSymbols,
+  market_pairs_reported: false,
+  spot_tradability_reported: false,
+  status: "Coin catalog only; no market or Spot status fields are exposed by this response. Do not infer tradability or synthesize IRT pairs.",
+  sample_coins: normalized.slice(0, 25),
 }, null, 2));
