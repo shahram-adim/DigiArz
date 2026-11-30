@@ -4,8 +4,8 @@ function assert(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Error(message);
 }
 
-// Field names and values below follow Tabdeal's published exchangeInfo example.
-const documentedMarket = {
+// Synthetic representative record for parser behavior; not a captured live API response.
+const representativeMarket = {
   symbol: "BTCIRT",
   tabdealSymbol: "BTC_IRT",
   status: "TRADING",
@@ -31,34 +31,41 @@ const documentedMarket = {
   ],
   permissions: ["SPOT"],
 };
-const active = documentedMarket;
 
-Deno.test("Tabdeal parser accepts the published exchangeInfo market sample", () => {
-  const parsed = parseTabdealMarket(documentedMarket);
-  assert(parsed, "documented Tabdeal market rejected");
+Deno.test("Tabdeal parser maps representative spot market identity", () => {
+  const parsed = parseTabdealMarket(representativeMarket);
+  assert(parsed, "valid representative market rejected");
   assert(parsed.market_symbol === "BTCIRT", "canonical market symbol mismatch");
   assert(parsed.base_symbol === "BTC" && parsed.quote_symbol === "IRT", "base/quote mismatch");
   assert(parsed.is_active, "explicit active spot market should be active");
 });
 
-Deno.test("Tabdeal parser keeps non-trading and non-spot markets inactive", () => {
-  const halted = parseTabdealMarket({ ...active, status: "BREAK" });
-  const noSpot = parseTabdealMarket({ ...active, isSpotTradingAllowed: false });
+Deno.test("Tabdeal parser keeps halted and non-spot markets inactive", () => {
+  const halted = parseTabdealMarket({ ...representativeMarket, status: "BREAK" });
+  const noSpot = parseTabdealMarket({ ...representativeMarket, isSpotTradingAllowed: false });
   assert(halted && !halted.is_active, "halted market must remain inactive");
   assert(noSpot && !noSpot.is_active, "non-spot market must remain inactive");
 });
 
 Deno.test("Tabdeal parser rejects incomplete or malformed market identities", () => {
-  assert(parseTabdealMarket({ ...active, quoteAsset: null }) === null, "missing quote accepted");
-  assert(parseTabdealMarket({ ...active, symbol: "BTC/IRT" }) === null, "invalid symbol accepted");
+  assert(parseTabdealMarket({ ...representativeMarket, quoteAsset: null }) === null, "missing quote accepted");
+  assert(parseTabdealMarket({ ...representativeMarket, symbol: "BTC/IRT" }) === null, "invalid symbol accepted");
   assert(parseTabdealMarket(null) === null, "null market accepted");
 });
 
-Deno.test("Tabdeal exchangeInfo supports the documented top-level array and fails closed on unknown envelopes", () => {
-  assert(extractTabdealMarkets([documentedMarket]).length === 1, "documented array response not extracted");
-  assert(extractTabdealMarkets({ symbols: [documentedMarket] }).length === 1, "symbols envelope not extracted");
-  assert(extractTabdealMarkets({ data: { symbols: [documentedMarket] } }).length === 1, "data.symbols envelope not extracted");
-  let rejected = false;
-  try { extractTabdealMarkets({ data: { ticker: [documentedMarket] } }); } catch { rejected = true; }
-  assert(rejected, "unrecognized response shape must fail closed");
+Deno.test("Tabdeal exchangeInfo accepts the SDK-shaped top-level array and fails closed on wrappers", () => {
+  assert(extractTabdealMarkets([representativeMarket]).length === 1, "top-level market array not extracted");
+  for (const wrapper of [
+    { symbols: [representativeMarket] },
+    { data: { symbols: [representativeMarket] } },
+    { data: [representativeMarket] },
+    { data: { ticker: [representativeMarket] } },
+  ]) {
+    let rejected = false;
+    try { extractTabdealMarkets(wrapper); } catch { rejected = true; }
+    assert(rejected, "unverified wrapper shape must be rejected");
+  }
+  let malformed = false;
+  try { extractTabdealMarkets([representativeMarket, null]); } catch { malformed = true; }
+  assert(malformed, "malformed record in array must reject the complete catalog");
 });
