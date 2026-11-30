@@ -1,6 +1,6 @@
 -- DRAFT ONLY — do not apply to Production without explicit owner approval.
--- Scope: expand only exchange_asset_observations.exchange to admit Raastin
--- and Sarrafex. Deliberately leaves exchange_asset_sync_requests.exchange
+-- Scope: expand only exchange_asset_observations.exchange to admit Raastin,
+-- Sarrafex and Phinix. Deliberately leaves exchange_asset_sync_requests.exchange
 -- unchanged.
 --
 -- Execute the THREE forward stages in order. Each stage is a separate
@@ -67,7 +67,7 @@ ALTER TABLE public.exchange_asset_observations
   CHECK (exchange = ANY (ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool',
-    'raastin','sarrafex'
+    'raastin','sarrafex','phinix'
   ]::text[]))
   NOT VALID;
 
@@ -134,11 +134,11 @@ BEGIN
   FROM unnest(ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool',
-    'raastin','sarrafex'
+    'raastin','sarrafex','phinix'
   ]::text[]) AS provider;
 
   IF v_actual IS DISTINCT FROM v_expected THEN
-    RAISE EXCEPTION 'Stage 2 candidate CHECK is not the exact 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+    RAISE EXCEPTION 'Stage 2 candidate CHECK is not the exact 16-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
 $stage2_preflight$;
@@ -208,11 +208,11 @@ BEGIN
   FROM unnest(ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool',
-    'raastin','sarrafex'
+    'raastin','sarrafex','phinix'
   ]::text[]) AS provider;
 
   IF v_actual IS DISTINCT FROM v_expected THEN
-    RAISE EXCEPTION 'Validated v2 CHECK is not the exact 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+    RAISE EXCEPTION 'Validated v2 CHECK is not the exact 16-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
 $stage3_preflight$;
@@ -255,7 +255,7 @@ COMMIT;
 -- BEGIN
 --   IF EXISTS (
 --     SELECT 1 FROM public.exchange_asset_observations
---     WHERE exchange IN ('raastin','sarrafex')
+--     WHERE exchange IN ('raastin','sarrafex','phinix')
 --   ) THEN
 --     RAISE EXCEPTION 'Rollback blocked: Raastin/Sarrafex observations exist';
 --   END IF;
@@ -265,7 +265,7 @@ COMMIT;
 --       AND conname = 'exchange_asset_observations_exchange_check'
 --       AND convalidated
 --   ) THEN
---     RAISE EXCEPTION 'Expected validated 15-provider CHECK is missing';
+--     RAISE EXCEPTION 'Expected validated 16-provider CHECK is missing';
 --   END IF;
 -- END;
 -- $rollback_preflight$;
@@ -322,10 +322,10 @@ COMMIT;
 --   FROM unnest(ARRAY[
 --     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
 --     'bit24','balinex','abantether','okex','tetherland','kifpool',
---     'raastin','sarrafex'
+--     'raastin','sarrafex','phinix'
 --   ]::text[]) AS provider;
 --   IF v_actual IS DISTINCT FROM v_expected THEN
---     RAISE EXCEPTION 'Current CHECK is not the exact 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+--     RAISE EXCEPTION 'Current CHECK is not the exact 16-provider set. Actual: %, expected: %', v_actual, v_expected;
 --   END IF;
 --   SELECT array_agg(captures[1] ORDER BY captures[1]) INTO v_actual
 --   FROM regexp_matches(v_candidate, '''([^'']+)''', 'g') AS matches(captures);
