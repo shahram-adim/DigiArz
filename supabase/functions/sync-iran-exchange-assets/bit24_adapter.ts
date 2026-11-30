@@ -32,10 +32,7 @@ export function parseBit24Market(value: unknown): Record<string, unknown> | null
 
   // The published v2 schema exposes margin/bot status, not Spot status.
   // Never infer Spot tradability from either of those unrelated flags.
-  const spotStatus = object(row.spot_order_status);
-  const active = row.is_spot_trading_allowed === true ||
-    row.is_active === 1 || row.is_active === true ||
-    (spotStatus?.index === 1 && typeof spotStatus.index === "number");
+  const active = row.is_spot_trading_allowed === true;
 
   return {
     symbol: base + quote,
