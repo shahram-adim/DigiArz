@@ -502,3 +502,92 @@ test('Toman refresh distinguishes a successful write from a failed table reload'
   assert.equal(status.type, 'err');
   assert.match(status.message, /ذخیره 373 قیمت انجام شد، اما بازخوانی جدول ناموفق بود/);
 });
+
+
+test('mobile active-tab re-tap scrolls to the top without changing tabs',()=>{
+  assert.ok(html.includes("function scrollCurrentPageToTop()"));
+  assert.ok(html.includes("window.scrollTo({top:0,left:0,behavior:'smooth'})"));
+  assert.ok(html.includes("if(b.classList.contains('active')){scrollCurrentPageToTop();return}"));
+});
+
+test('pull-to-refresh is top-only, gesture-safe, page-scoped and theme-aware',()=>{
+  for(const token of ["function refreshActiveAppTab()","function canStartPullRefresh(target)","function installPullToRefresh()",
+    "addEventListener('touchstart'","addEventListener('touchmove'","addEventListener('touchend'","addEventListener('touchcancel'",
+    "pullGestureDistance>=72","loadDashboard()","loadMarkets(true)","refreshTomanMarket()","loadOrderBook()",
+    "loadAssets()","loadOpenOrders()","loadHistory()","loadCandles()","loadAdminUsers()",
+    "body.dark-theme .da-pull-refresh-indicator","body.light-theme .da-pull-refresh-indicator",
+    "body.luxury-theme .da-pull-refresh-indicator","prefers-reduced-motion:reduce"]) {
+    assert.ok(html.includes(token),'missing pull-refresh contract: '+token);
+  }
+  assert.ok(html.includes("window.scrollY>0"),'gesture is armed only at document top');
+  assert.ok(html.includes("[data-no-pull-refresh]"),'explicitly excluded interactive controls are protected');
+  assert.ok(html.includes("pullGestureActive=false;pullGestureDistance=0;\n   const indicator=document.getElementById('daPullRefreshIndicator')"),'cancelled horizontal/upward gestures clear the indicator');
+  const start=html.indexOf("async function refreshTomanMarket(){");
+  const end=html.indexOf("\nfunction formatExchangeSyncDate",start);
+  assert.ok(start>=0&&end>start,'Toman refresh boundaries exist');
+  const body=html.slice(start,end);
+  assert.ok(body.includes("return false;"),'Toman failures propagate');
+  assert.ok(body.includes("return true;"),'Toman success is explicit');
+  assert.ok(html.includes("async function runRefreshTasks(tasks)"),'refresh tasks use explicit loader results');
+  assert.ok(html.includes("results.some(result=>result===false)"),'a failed loader makes the page refresh fail');
+  const refreshAwareLoaders=[
+    ["async function loadOrderBook","async function loadRecentMarketTrades"],
+    ["async function loadRecentMarketTrades","async function loadCandles"],
+    ["async function loadCandles","async function loadPerformance"],
+    ["async function loadPerformance","async function loadCoinNews"],
+    ["async function loadReviews","async function submitReview"],
+    ["async function loadCoinNews","function bindTabs"],
+    ["async function loadAdminUsers","async function submitAdminAdjustment"],
+    ["async function loadAdminMarketListings","async function loadAdminPairReview"],
+    ["async function loadAdminPairReview","async function enableAdminMarketPair"],
+    ["async function loadExchangeAssetSyncReport","async function runExchangeAssetSyncNow"]
+  ];
+  for(const [startToken,endToken] of refreshAwareLoaders){
+    const start=html.indexOf(startToken),end=html.indexOf(endToken,start+startToken.length);
+    assert.ok(start>=0&&end>start,'refresh-aware loader boundaries exist: '+startToken);
+    const loader=html.slice(start,end);
+    assert.match(loader,/return true/,'successful loader result is explicit: '+startToken);
+    assert.match(loader,/return false/,'failed loader result is explicit: '+startToken);
+  }
+  assert.ok(html.includes("if(featuredResult.status==='rejected')throw featuredResult.reason"),'market refresh propagates featured-asset loading failures');
+  assert.ok(html.includes("if(autoResult.status==='rejected')throw autoResult.reason"),'market refresh propagates auto-discovery promise failures');
+  assert.ok(html.includes("if(autoResult.value===false)throw new Error('کشف خودکار دارایی‌های بازار کامل نشد.')"),'market refresh propagates handled auto-discovery failures');
+  assert.ok(html.includes("return result.errors.length===0;"),'auto-discovery reports partial-source failures explicitly');
+});
+
+
+test('pull-to-refresh waits for ticker refresh and propagates order detail query failures', () => {
+  const marketStart = html.indexOf('async function loadMarkets(forceTickerRefresh=false){');
+  const marketEnd = html.indexOf('let marketExtrasLoaded=', marketStart);
+  assert.ok(marketStart >= 0 && marketEnd > marketStart, 'market loader boundaries found');
+  const marketLoader = html.slice(marketStart, marketEnd);
+  assert.ok(marketLoader.includes('await refreshMarketTickers(forceTickerRefresh)'), 'market refresh waits for ticker data');
+  assert.doesNotMatch(marketLoader, /refreshMarketTickers\(forceTickerRefresh\)\.catch/);
+
+  const orderStart = html.indexOf('async function loadOpenOrders(){');
+  const orderEnd = html.indexOf('const orderStatusFa=', orderStart);
+  assert.ok(orderStart >= 0 && orderEnd > orderStart, 'open order loader boundaries found');
+  const orderLoader = html.slice(orderStart, orderEnd);
+  assert.ok(orderLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'limit reservation errors propagate');
+  assert.ok(orderLoader.includes('if(priceResult.error)throw priceResult.error;'), 'limit market-price errors propagate');
+
+  const conditionalStart = html.indexOf('async function loadConditionalOrders(){');
+  const conditionalEnd = html.indexOf('async function cancelConditionalExitOrder(', conditionalStart);
+  assert.ok(conditionalStart >= 0 && conditionalEnd > conditionalStart, 'conditional order loader boundaries found');
+  const conditionalLoader = html.slice(conditionalStart, conditionalEnd);
+  assert.ok(conditionalLoader.includes('if(priceResult.error)throw priceResult.error;'), 'conditional market-price errors propagate');
+  assert.ok(conditionalLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'conditional reservation errors propagate');
+
+  const stopStart = html.indexOf('async function loadStopLimitOrders(){');
+  const stopEnd = html.indexOf('async function cancelStopLimitOrder(', stopStart);
+  assert.ok(stopStart >= 0 && stopEnd > stopStart, 'stop-limit loader boundaries found');
+  const stopLoader = html.slice(stopStart, stopEnd);
+  assert.ok(stopLoader.includes('if(parentResult.error)throw parentResult.error;'), 'stop-limit parent-order errors propagate');
+  assert.ok(stopLoader.includes('if(priceResult.error)throw priceResult.error;'), 'stop-limit market-price errors propagate');
+  assert.ok(stopLoader.includes('if(reservationResult.error)throw reservationResult.error;'), 'stop-limit reservation errors propagate');
+
+  const allStart = html.indexOf('async function loadAllOrders(){');
+  const allEnd = html.indexOf('function renderAllOrders(){', allStart);
+  assert.ok(allStart >= 0 && allEnd > allStart, 'all-orders loader boundaries found');
+  assert.ok(html.slice(allStart, allEnd).includes('if(cr.error)throw cr.error;'), 'all-orders conditional detail errors propagate');
+});

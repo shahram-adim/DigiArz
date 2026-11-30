@@ -2354,9 +2354,9 @@ async function fetchAllSupabaseRows(queryFactory,pageSize=1000){
  return all;
 }
 function attachMarketAssetMetadata(marketData,pairData,metadataRows){const pairs=new Map((pairData||[]).filter(x=>x.is_enabled!==false).map(x=>[String(x.pair_symbol||'').toUpperCase(),x]));const assets=new Map((metadataRows||[]).map(x=>[String(x.coingecko_id||''),x]));return (marketData||[]).filter(x=>pairs.has(String(x.symbol||'').toUpperCase())).map(row=>{const pair=pairs.get(String(row.symbol||'').toUpperCase()),asset=assets.get(String(pair?.base_coingecko_id||''));return {...row,coingecko_id:pair?.base_coingecko_id||null,name:asset?.name||row.name||null,image_url:asset?.image_url||null,change:asset?.price_change_percentage_24h??null,change_updated_at:asset?.last_updated||null}})}
-async function loadMarkets(forceTickerRefresh=false){const [marketData,pairData,fr]=await Promise.all([fetchAllSupabaseRows(()=>supabaseClient.from('market_prices').select('symbol,price,source,updated_at').order('symbol')),fetchAllSupabaseRows(()=>supabaseClient.from('demo_trading_pairs').select('pair_symbol,is_enabled,base_coingecko_id').eq('is_enabled',true)),supabaseClient.from('market_fx_rates').select('price_toman,source,source_updated_at,is_stale').eq('symbol','USD_IRT').maybeSingle()]);const metadataIds=[...new Set((pairData||[]).map(x=>x.base_coingecko_id).filter(Boolean))],metadataChunks=[];for(let i=0;i<metadataIds.length;i+=100)metadataChunks.push(metadataIds.slice(i,i+100));const metadataRows=(await Promise.all(metadataChunks.map(ids=>fetchAllSupabaseRows(()=>supabaseClient.from('crypto_assets').select('coingecko_id,symbol,name,image_url,price_change_percentage_24h,last_updated').in('coingecko_id',ids))))).flat();const fx=fr.data;currentFxRate=null;currentFxIsValid=false;if(!fr.error&&fx){const rate=Number(fx.price_toman),updated=fx.source_updated_at?new Date(fx.source_updated_at).getTime():0,age=Date.now()-updated;if(Number.isFinite(rate)&&rate>0&&fx.is_stale===false&&updated>0&&age>=-120000&&age<=1200000){currentFxRate=rate;currentFxIsValid=true;$('fxRate').textContent=formatNum(rate,0)+' تومان';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · زمان منبع: '+new Date(fx.source_updated_at).toLocaleString('fa-IR')}else{$('fxRate').textContent='نرخ دلار قدیمی است';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · آخرین زمان منبع: '+(fx.source_updated_at?new Date(fx.source_updated_at).toLocaleString('fa-IR'):'نامشخص')+' · نرخ برای ارزش‌گذاری قابل اتکا نیست.'}}else{$('fxRate').textContent='نرخ دلار دریافت نشد';$('fxUpdated').textContent=fr.error?'خطا در دریافت نرخ دلار':'نرخ ثبت نشده است'}marketRows=attachMarketAssetMetadata(marketData,pairData,metadataRows);renderMarketPriceFreshness();renderCategoryButtons();renderMarkets();renderDashboardSummary();refreshMarketTickers(forceTickerRefresh).catch(e=>console.warn('Market ticker refresh:',e))}
+async function loadMarkets(forceTickerRefresh=false){const [marketData,pairData,fr]=await Promise.all([fetchAllSupabaseRows(()=>supabaseClient.from('market_prices').select('symbol,price,source,updated_at').order('symbol')),fetchAllSupabaseRows(()=>supabaseClient.from('demo_trading_pairs').select('pair_symbol,is_enabled,base_coingecko_id').eq('is_enabled',true)),supabaseClient.from('market_fx_rates').select('price_toman,source,source_updated_at,is_stale').eq('symbol','USD_IRT').maybeSingle()]);const metadataIds=[...new Set((pairData||[]).map(x=>x.base_coingecko_id).filter(Boolean))],metadataChunks=[];for(let i=0;i<metadataIds.length;i+=100)metadataChunks.push(metadataIds.slice(i,i+100));const metadataRows=(await Promise.all(metadataChunks.map(ids=>fetchAllSupabaseRows(()=>supabaseClient.from('crypto_assets').select('coingecko_id,symbol,name,image_url,price_change_percentage_24h,last_updated').in('coingecko_id',ids))))).flat();const fx=fr.data;currentFxRate=null;currentFxIsValid=false;if(!fr.error&&fx){const rate=Number(fx.price_toman),updated=fx.source_updated_at?new Date(fx.source_updated_at).getTime():0,age=Date.now()-updated;if(Number.isFinite(rate)&&rate>0&&fx.is_stale===false&&updated>0&&age>=-120000&&age<=1200000){currentFxRate=rate;currentFxIsValid=true;$('fxRate').textContent=formatNum(rate,0)+' تومان';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · زمان منبع: '+new Date(fx.source_updated_at).toLocaleString('fa-IR')}else{$('fxRate').textContent='نرخ دلار قدیمی است';$('fxUpdated').textContent='منبع: '+safeText(fx.source||'نامشخص')+' · آخرین زمان منبع: '+(fx.source_updated_at?new Date(fx.source_updated_at).toLocaleString('fa-IR'):'نامشخص')+' · نرخ برای ارزش‌گذاری قابل اتکا نیست.'}}else{$('fxRate').textContent='نرخ دلار دریافت نشد';$('fxUpdated').textContent=fr.error?'خطا در دریافت نرخ دلار':'نرخ ثبت نشده است'}marketRows=attachMarketAssetMetadata(marketData,pairData,metadataRows);renderMarketPriceFreshness();renderCategoryButtons();renderMarkets();renderDashboardSummary();await refreshMarketTickers(forceTickerRefresh)}
 let marketExtrasLoaded=false,marketExtrasPromise=null;
-async function loadMarketExtras(force=false){if(marketExtrasLoaded&&!force)return;if(marketExtrasPromise)return marketExtrasPromise;marketExtrasPromise=(async()=>{await Promise.allSettled([loadFeaturedMarketAssets(),refreshAutoMarkets()]);await refreshMarketTickers();marketExtrasLoaded=true;renderCategoryButtons();renderMarkets();renderDashboardSummary()})();try{return await marketExtrasPromise}finally{marketExtrasPromise=null}}
+async function loadMarketExtras(force=false){if(marketExtrasLoaded&&!force)return true;if(marketExtrasPromise)return marketExtrasPromise;marketExtrasPromise=(async()=>{const [featuredResult,autoResult]=await Promise.allSettled([loadFeaturedMarketAssets(),refreshAutoMarkets()]);if(featuredResult.status==='rejected')throw featuredResult.reason;if(autoResult.status==='rejected')throw autoResult.reason;if(autoResult.value===false)throw new Error('کشف خودکار دارایی‌های بازار کامل نشد.');await refreshMarketTickers();marketExtrasLoaded=true;renderCategoryButtons();renderMarkets();renderDashboardSummary();return true})();try{return await marketExtrasPromise}finally{marketExtrasPromise=null}}
 async function loadFeaturedMarketAssets(){
  const [{data,error},{data:discovered,error:discoveredError}]=await Promise.all([
   supabaseClient.rpc('get_admin_market_listings'),
@@ -2391,11 +2391,11 @@ async function searchAdminAssets(){
  finally{$('adminAssetSearchBtn').disabled=false}
 }
 async function loadAdminMarketListings(){
- if(!isSuperAdmin)return;const host=$('adminAssetListings');if(!host)return;host.innerHTML='<div class="muted small">در حال دریافت فهرست…</div>';
+ if(!isSuperAdmin)return true;const host=$('adminAssetListings');if(!host)return true;host.innerHTML='<div class="muted small">در حال دریافت فهرست…</div>';
  try{
   const {data,error}=await supabaseClient.rpc('get_admin_market_listings');if(error)throw error;
   host.replaceChildren();
-  if(!data||!data.length){host.innerHTML='<div class="muted small">هنوز ارزی توسط مدیر به فهرست جدید اضافه نشده است.</div>';featuredMarketRows=[];if(activeMarketCategory==='new')renderMarkets();await loadAdminPairReview();return}
+  if(!data||!data.length){host.innerHTML='<div class="muted small">هنوز ارزی توسط مدیر به فهرست جدید اضافه نشده است.</div>';featuredMarketRows=[];if(activeMarketCategory==='new')renderMarkets();if(await loadAdminPairReview()===false)return false;return true}
   for(const a of data){
    const row=document.createElement('article');row.className='asset-row';
    const info=document.createElement('div');info.className='asset-symbol';
@@ -2405,15 +2405,15 @@ async function loadAdminMarketListings(){
    const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='حذف از فهرست';remove.dataset.removeMarketAsset=a.coingecko_id;
    row.append(info,price,remove);host.append(row);
   }
-  await loadFeaturedMarketAssets();await loadAdminPairReview();
- }catch(e){host.innerHTML='<div class="notice err">دریافت فهرست ارزهای مدیر ناموفق بود: '+safeText(e.message||String(e))+'</div>'}
+  await loadFeaturedMarketAssets();if(await loadAdminPairReview()===false)return false;return true;
+ }catch(e){host.innerHTML='<div class="notice err">دریافت فهرست ارزهای مدیر ناموفق بود: '+safeText(e.message||String(e))+'</div>';return false}
 }
 async function loadAdminPairReview(){
- if(!isSuperAdmin)return;const host=$('adminPairReview');if(!host)return;host.innerHTML='<div class="muted small">در حال بررسی قیمت و شرایط معاملاتی…</div>';
+ if(!isSuperAdmin)return true;const host=$('adminPairReview');if(!host)return true;host.innerHTML='<div class="muted small">در حال بررسی قیمت و شرایط معاملاتی…</div>';
  try{
   const {data,error}=await supabaseClient.rpc('admin_review_market_listings');if(error)throw error;
   host.replaceChildren();
-  if(!data||!data.length){host.innerHTML='<div class="muted small">برای بررسی، ابتدا یک ارز را به فهرست مدیر اضافه کنید.</div>';return}
+  if(!data||!data.length){host.innerHTML='<div class="muted small">برای بررسی، ابتدا یک ارز را به فهرست مدیر اضافه کنید.</div>';return true}
   for(const a of data){
    const row=document.createElement('article');row.className='asset-row';
    const info=document.createElement('div');info.className='asset-symbol';
@@ -2427,7 +2427,8 @@ async function loadAdminPairReview(){
    else{action.className='secondary';action.textContent='هنوز آماده نیست';action.disabled=true}
    row.append(info,action);host.append(row);
   }
- }catch(e){host.innerHTML='<div class="notice err">بررسی جفت‌ارزها ناموفق بود: '+safeText(e.message||String(e))+'</div>'}
+  return true;
+ }catch(e){host.innerHTML='<div class="notice err">بررسی جفت‌ارزها ناموفق بود: '+safeText(e.message||String(e))+'</div>';return false}
 }
 async function enableAdminMarketPair(button){
  if(!isSuperAdmin||!button)return;button.disabled=true;hideMessage($('adminPairMsg'));
@@ -2527,8 +2528,8 @@ async function discoverMultiExchangeMarkets(){
 }
 async function refreshAutoMarkets(){
   const status=$('autoMarketStatus');if(status)status.textContent='در حال شناسایی خودکار جفت‌ارزهای اسپات USDT از Binance، Bybit و OKX…';
-  try{const result=await discoverMultiExchangeMarkets();const existing=new Set(marketRows.filter(x=>!x.auto_discovered).map(x=>String(x.symbol).toUpperCase()));const fresh=result.rows.filter(x=>!existing.has(x.symbol));marketRows=marketRows.filter(x=>!x.auto_discovered).concat(fresh);if(status)status.textContent=`کشف خودکار: ${fresh.length.toLocaleString('fa-IR')} جفت‌ارز جدید از سه صرافی جهانی. موارد تازه تا همگام‌سازی امن سمت سرور فقط نمایشی هستند.${result.errors.length?' منابع ناموفق: '+result.errors.join('؛ '):''}`;
-  }catch(e){if(status)status.textContent='کشف خودکار بازارهای جهانی فعلاً در دسترس نیست؛ فهرست ثبت‌شده در سرور نمایش داده می‌شود.';console.warn('Multi-exchange discovery:',e)}
+  try{const result=await discoverMultiExchangeMarkets();const existing=new Set(marketRows.filter(x=>!x.auto_discovered).map(x=>String(x.symbol).toUpperCase()));const fresh=result.rows.filter(x=>!existing.has(x.symbol));marketRows=marketRows.filter(x=>!x.auto_discovered).concat(fresh);if(status)status.textContent=`کشف خودکار: ${fresh.length.toLocaleString('fa-IR')} جفت‌ارز جدید از سه صرافی جهانی. موارد تازه تا همگام‌سازی امن سمت سرور فقط نمایشی هستند.${result.errors.length?' منابع ناموفق: '+result.errors.join('؛ '):''}`;return result.errors.length===0;
+  }catch(e){if(status)status.textContent='کشف خودکار بازارهای جهانی فعلاً در دسترس نیست؛ فهرست ثبت‌شده در سرور نمایش داده می‌شود.';console.warn('Multi-exchange discovery:',e);return false}
 }
 function currentBase(){return String(selectedSymbol||'BTCUSDT').toUpperCase().replace(/USDT$/,'')}
 function setChartType(type){chartType=['candle','line','area'].includes(type)?type:'candle';if(candleSeries)candleSeries.applyOptions({visible:chartType==='candle'});if(lineSeries)lineSeries.applyOptions({visible:chartType==='line'});if(areaSeries)areaSeries.applyOptions({visible:chartType==='area'});$('chartTypes')?.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.chartType===chartType))}
@@ -2542,7 +2543,7 @@ async function loadReviews(){
   ]);
   if(error)throw error;
   const rows=data||[],viewerId=userData?.user?.id||null;
-  if(!rows.length){summary.textContent='هنوز نظری برای این ارز ثبت نشده است.';list.innerHTML='';return}
+  if(!rows.length){summary.textContent='هنوز نظری برای این ارز ثبت نشده است.';list.innerHTML='';return true}
   const avg=rows.reduce((a,x)=>a+Number(x.rating||0),0)/rows.length;
   summary.textContent=`میانگین امتیاز ${avg.toFixed(1)} از ۵ · ${rows.length} نظر`;
   list.innerHTML='';
@@ -2569,7 +2570,8 @@ async function loadReviews(){
    }
    list.append(el);
   }
- }catch(e){summary.textContent='دریافت نظرات ممکن نشد؛ اتصال یا دسترسی جدول نظرات را بررسی کنید.';list.innerHTML=''}
+  return true;
+ }catch(e){summary.textContent='دریافت نظرات ممکن نشد؛ اتصال یا دسترسی جدول نظرات را بررسی کنید.';list.innerHTML='';return false}
 }
 async function submitReview(){const btn=$('submitReviewBtn'),msg=$('reviewMsg'),comment=$('reviewComment').value.trim(),rating=Number($('reviewRating').value);msg.classList.remove('hidden','err','ok');msg.textContent='';btn.disabled=true;try{if(comment.length<5||comment.length>1000)throw new Error('متن نظر باید بین ۵ تا ۱۰۰۰ نویسه باشد.');if(!Number.isInteger(rating)||rating<1||rating>5)throw new Error('امتیاز معتبر نیست.');const {data:{user},error:ue}=await supabaseClient.auth.getUser();if(ue)throw ue;if(!user)throw new Error('برای ثبت نظر ابتدا وارد حساب شوید.');const {error}=await supabaseClient.from('coin_reviews').insert({user_id:user.id,symbol:selectedSymbol,rating,comment});if(error)throw error;$('reviewComment').value='';msg.textContent='نظر شما با موفقیت ثبت شد.';msg.classList.add('ok');await loadReviews()}catch(e){msg.textContent=e.message||'ثبت نظر انجام نشد.';msg.classList.add('err')}finally{btn.disabled=false}}
 const cleanCoinSymbol=symbol=>String(symbol||'').replace(/USDT$/i,'').replace(/[^a-z0-9]/gi,'').toUpperCase();
@@ -2963,8 +2965,8 @@ async function loadOrderBook(symbolOverride=''){
   render(bidsRoot,data.bids,true);render(asksRoot,data.asks,false);
   const bid=Number(data.bids?.[0]?.[0]),ask=Number(data.asks?.[0]?.[0]);
   $('orderBookMid').textContent=Number.isFinite(bid)&&Number.isFinite(ask)?'قیمت میانی: '+formatNum((bid+ask)/2,8)+' USDT':'قیمت میانی: —';
-  status.textContent='نماد '+symbol+' · ۱۰ سطح خرید و فروش · منبع: '+(response.source||'بازار چندمنبعی')+' · دریافت '+new Date().toLocaleTimeString('fa-IR');
- }catch(e){if(request!==orderBookRequest)return;bidsRoot.textContent='دریافت ناموفق';asksRoot.textContent='دریافت ناموفق';status.textContent='دفتر سفارشات فعلاً در دسترس نیست: '+(e.message||String(e))+' · این داده صرفاً نمای بازار است.'}
+  status.textContent='نماد '+symbol+' · ۱۰ سطح خرید و فروش · منبع: '+(response.source||'بازار چندمنبعی')+' · دریافت '+new Date().toLocaleTimeString('fa-IR');return true;
+ }catch(e){if(request!==orderBookRequest)return false;bidsRoot.textContent='دریافت ناموفق';asksRoot.textContent='دریافت ناموفق';status.textContent='دفتر سفارشات فعلاً در دسترس نیست: '+(e.message||String(e))+' · این داده صرفاً نمای بازار است.';return false}
 }
 async function loadRecentMarketTrades(symbolOverride=''){
  const symbol=String(symbolOverride||$('buySymbol')?.value||selectedSymbol||'BTCUSDT').trim().toUpperCase(),root=$('recentMarketTrades'),status=$('recentTradesStatus');
@@ -2984,8 +2986,8 @@ async function loadRecentMarketTrades(symbolOverride=''){
    time.textContent=Number.isFinite(Number(item.time))?new Date(Number(item.time)).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
    tr.append(price,qty,side,time);root.append(tr)
   }
-  status.textContent='نماد '+symbol+' · '+(Array.isArray(rows)?rows.length:0)+' معامله اخیر · منبع: '+(response.source||'بازار چندمنبعی')+' · دریافت '+new Date().toLocaleTimeString('fa-IR');
- }catch(e){if(request!==recentTradesRequest)return;root.replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='دریافت معاملات اخیر ناموفق بود.';tr.append(td);root.append(tr);status.textContent='داده معاملات اخیر فعلاً در دسترس نیست: '+(e.message||String(e))}
+  status.textContent='نماد '+symbol+' · '+(Array.isArray(rows)?rows.length:0)+' معامله اخیر · منبع: '+(response.source||'بازار چندمنبعی')+' · دریافت '+new Date().toLocaleTimeString('fa-IR');return true;
+ }catch(e){if(request!==recentTradesRequest)return false;root.replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='دریافت معاملات اخیر ناموفق بود.';tr.append(td);root.append(tr);status.textContent='داده معاملات اخیر فعلاً در دسترس نیست: '+(e.message||String(e));return false}
 }
 async function placeLimitOrder(){
  const btn=$('placeLimitBtn'),side=$('limitSide').value,symbol=$('limitSymbol').value.trim().toUpperCase();
@@ -3034,8 +3036,10 @@ async function loadConditionalOrders(){
   supabaseClient.from('market_prices').select('symbol,price,updated_at').in('symbol',symbols),
   orderIds.length?supabaseClient.rpc('get_my_order_reservations',{p_order_ids:orderIds}):Promise.resolve({data:[],error:null})
  ]);
- const prices=priceResult.error?[]:(priceResult.data||[]);
- const reservations=reservationResult.error?[]:(reservationResult.data||[]);
+ if(priceResult.error)throw priceResult.error;
+ if(reservationResult.error)throw reservationResult.error;
+ const prices=priceResult.data||[];
+ const reservations=reservationResult.data||[];
  for(const o of data){
   const row=document.createElement('article');row.className='open-order-row';
   const details=document.createElement('div');details.className='open-order-details';
@@ -3111,8 +3115,10 @@ async function loadStopLimitOrders(){
   parentIds.length?supabaseClient.from('orders').select('id,filled_amount,remaining_amount,status').eq('user_id',userData.user.id).in('id',parentIds):Promise.resolve({data:[],error:null})
  ]);
  if(parentResult.error)throw parentResult.error;
- const prices=priceResult.error?[]:(priceResult.data||[]);
- const reservations=reservationResult.error?[]:(reservationResult.data||[]);
+ if(priceResult.error)throw priceResult.error;
+ if(reservationResult.error)throw reservationResult.error;
+ const prices=priceResult.data||[];
+ const reservations=reservationResult.data||[];
  const parentOrders=new Map((parentResult.data||[]).map(x=>[x.id,x]));
  for(const o of data){
   const row=document.createElement('article');row.className='open-order-row';
@@ -3175,8 +3181,10 @@ async function loadOpenOrders(){
   supabaseClient.rpc('get_my_order_reservations',{p_order_ids:ids}),
   supabaseClient.from('market_prices').select('symbol,price,updated_at').in('symbol',symbols)
  ]);
- const reservations=reservationResult.error?[]:(reservationResult.data||[]);
- const prices=priceResult.error?[]:(priceResult.data||[]);
+ if(reservationResult.error)throw reservationResult.error;
+ if(priceResult.error)throw priceResult.error;
+ const reservations=reservationResult.data||[];
+ const prices=priceResult.data||[];
  for(const o of data){
   const reservation=reservations.find(r=>r.order_id===o.id);
   const market=prices.find(p=>p.symbol===o.symbol);
@@ -3225,7 +3233,8 @@ async function loadAllOrders(){
  let conditionalMap=new Map();
  if(conditionalIds.length){
   const cr=await supabaseClient.from('conditional_orders').select('order_id,order_kind,trigger_price,limit_price,execution_order_id').eq('user_id',userData.user.id).in('order_id',conditionalIds);
-  if(!cr.error)conditionalMap=new Map((cr.data||[]).map(x=>[x.order_id,x]));
+  if(cr.error)throw cr.error;
+  conditionalMap=new Map((cr.data||[]).map(x=>[x.order_id,x]));
  }
  allOrderRows=(data||[]).map(o=>({...o,conditional_detail:conditionalMap.get(o.id)||null}));renderAllOrders();renderDashboardActivity();
 }
@@ -3312,9 +3321,10 @@ async function refreshTomanMarket(){
    if(!data?.success)throw new Error(data?.error||'پاسخ نامعتبر از تابع بازار');
    const summary=Object.entries(data.sources||{}).map(([k,v])=>`${tomanExchangeNames[k]||k}: ${v.ok?'OK ('+v.count+')':'ناموفق'}`).join(' | ');
    const loaded=await loadTomanMarket();
-   if(loaded===false){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما بازخوانی جدول ناموفق بود. ${summary}`,'err');return;}
+   if(loaded===false){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما بازخوانی جدول ناموفق بود. ${summary}`,'err');return false;}
    showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد. ${summary}`, 'ok');
- }catch(e){showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err')}
+   return true;
+ }catch(e){showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err');return false}
  finally{btn.disabled=false}
 }
 function formatExchangeSyncDate(value){if(!value)return 'ثبت نشده';const d=new Date(value);return Number.isNaN(d.getTime())?'نامشخص':d.toLocaleString('fa-IR')}
@@ -3335,7 +3345,7 @@ function exchangeSyncHealth(item,now=Date.now()){
  return {label:'داده تازه',tone:'ok',detail:'آخرین مشاهده '+Math.floor(Math.max(0,age)/60000)+' دقیقه پیش'};
 }
 async function loadExchangeAssetSyncReport(){
- if(!isSuperAdmin)return;const refresh=$('exchangeSyncRefreshBtn');if(refresh)refresh.disabled=true;
+ if(!isSuperAdmin)return true;const refresh=$('exchangeSyncRefreshBtn');if(refresh)refresh.disabled=true;
  const stats=$('exchangeSyncStats'),sources=$('exchangeSyncSources'),issues=$('exchangeSyncIssues');
  try{
   const {data,error}=await supabaseClient.rpc('admin_exchange_asset_sync_report');if(error)throw error;
@@ -3372,8 +3382,8 @@ async function loadExchangeAssetSyncReport(){
    row.append(info,badge);issues.append(row);
   }
   if(!(data.issues||[]).length)issues.textContent='مورد نیازمند بررسی وجود ندارد.';
-  hideMessage($('exchangeSyncMsg'));
- }catch(e){showMessage($('exchangeSyncMsg'),'دریافت گزارش همگام‌سازی ناموفق بود: '+(e.message||String(e)),'err')}
+  hideMessage($('exchangeSyncMsg'));return true;
+ }catch(e){showMessage($('exchangeSyncMsg'),'دریافت گزارش همگام‌سازی ناموفق بود: '+(e.message||String(e)),'err');return false}
  finally{if(refresh)refresh.disabled=false}
 }
 async function runExchangeAssetSyncNow(){
@@ -3385,7 +3395,7 @@ async function runExchangeAssetSyncNow(){
  }catch(e){showMessage($('exchangeSyncMsg'),'ثبت درخواست همگام‌سازی ناموفق بود: '+(e.message||String(e)),'err')}
  finally{btn.disabled=false;btn.textContent=label}
 }
-async function loadAdminUsers(){if(!isSuperAdmin)return;const host=$('adminUsersList');host.innerHTML='<div class="muted small">در حال دریافت کاربران…</div>';hideMessage($('adminUsersMsg'));$('adminRefreshBtn').disabled=true;try{const {data,error}=await supabaseClient.rpc('admin_list_users');if(error)throw error;const users=Array.isArray(data)?data:[];if(!users.length){host.innerHTML='<div class="notice">هنوز کاربری ثبت نشده است.</div>';return}host.innerHTML=users.map(u=>{const email=safeText(u.email||'بدون ایمیل'),status=u.is_active?'<span style="color:var(--green)">فعال</span>':'<span style="color:var(--red)">غیرفعال</span>';return '<article class="card admin-user-card" data-user-id="'+safeText(u.user_id)+'"><div class="section-title"><div><strong>'+email+'</strong><div class="muted small">'+status+' · ثبت‌نام: '+safeText(u.created_at?new Date(u.created_at).toLocaleDateString('fa-IR'):'—')+'</div></div><span class="tag">کاربر آزمایشی</span></div><div class="grid"><div class="stat"><div class="muted small">موجودی USDT</div><div class="value">'+formatNum(u.balance_usdt,4)+'</div></div><div class="stat"><div class="muted small">موجودی تومان</div><div class="value">'+formatNum(Number(u.balance_irr)/10,0)+'</div></div></div><div class="admin-adjust-grid"><select class="admin-currency" aria-label="واحد اعتبار"><option value="USDT">USDT</option><option value="TOMAN">تومان</option></select><select class="admin-direction" aria-label="نوع تغییر"><option value="credit">افزایش اعتبار</option><option value="debit">کاهش اعتبار</option></select><input class="admin-amount" type="number" aria-label="مقدار تغییر اعتبار کاربر" min="0.00000001" step="any" placeholder="مقدار" inputmode="decimal"><input class="admin-reason" type="text" aria-label="دلیل تغییر اعتبار کاربر" maxlength="500" placeholder="دلیل تغییر اعتبار (حداقل ۵ حرف)"><button type="button" class="admin-adjust-btn">ثبت تغییر</button></div></article>'}).join('')}catch(e){showMessage($('adminUsersMsg'),'دریافت فهرست کاربران ناموفق بود: '+(e.message||String(e)),'err');host.innerHTML=''}finally{$('adminRefreshBtn').disabled=false}}
+async function loadAdminUsers(){if(!isSuperAdmin)return true;const host=$('adminUsersList');host.innerHTML='<div class="muted small">در حال دریافت کاربران…</div>';hideMessage($('adminUsersMsg'));$('adminRefreshBtn').disabled=true;try{const {data,error}=await supabaseClient.rpc('admin_list_users');if(error)throw error;const users=Array.isArray(data)?data:[];if(!users.length){host.innerHTML='<div class="notice">هنوز کاربری ثبت نشده است.</div>';return true}host.innerHTML=users.map(u=>{const email=safeText(u.email||'بدون ایمیل'),status=u.is_active?'<span style="color:var(--green)">فعال</span>':'<span style="color:var(--red)">غیرفعال</span>';return '<article class="card admin-user-card" data-user-id="'+safeText(u.user_id)+'"><div class="section-title"><div><strong>'+email+'</strong><div class="muted small">'+status+' · ثبت‌نام: '+safeText(u.created_at?new Date(u.created_at).toLocaleDateString('fa-IR'):'—')+'</div></div><span class="tag">کاربر آزمایشی</span></div><div class="grid"><div class="stat"><div class="muted small">موجودی USDT</div><div class="value">'+formatNum(u.balance_usdt,4)+'</div></div><div class="stat"><div class="muted small">موجودی تومان</div><div class="value">'+formatNum(Number(u.balance_irr)/10,0)+'</div></div></div><div class="admin-adjust-grid"><select class="admin-currency" aria-label="واحد اعتبار"><option value="USDT">USDT</option><option value="TOMAN">تومان</option></select><select class="admin-direction" aria-label="نوع تغییر"><option value="credit">افزایش اعتبار</option><option value="debit">کاهش اعتبار</option></select><input class="admin-amount" type="number" aria-label="مقدار تغییر اعتبار کاربر" min="0.00000001" step="any" placeholder="مقدار" inputmode="decimal"><input class="admin-reason" type="text" aria-label="دلیل تغییر اعتبار کاربر" maxlength="500" placeholder="دلیل تغییر اعتبار (حداقل ۵ حرف)"><button type="button" class="admin-adjust-btn">ثبت تغییر</button></div></article>'}).join('');return true}catch(e){showMessage($('adminUsersMsg'),'دریافت فهرست کاربران ناموفق بود: '+(e.message||String(e)),'err');host.innerHTML='';return false}finally{$('adminRefreshBtn').disabled=false}}
 async function submitAdminAdjustment(card,button){if(!isSuperAdmin||!card)return;const userId=card.dataset.userId,currency=card.querySelector('.admin-currency').value,direction=card.querySelector('.admin-direction').value,amount=Number(card.querySelector('.admin-amount').value),reason=card.querySelector('.admin-reason').value.trim();if(!Number.isFinite(amount)||amount<=0){showMessage($('adminUsersMsg'),'مقدار باید عددی بزرگ‌تر از صفر باشد.','err');return}if(reason.length<5){showMessage($('adminUsersMsg'),'دلیل تغییر اعتبار باید حداقل ۵ نویسه داشته باشد.','err');return}const label=direction==='credit'?'افزایش':'کاهش';if(!confirm(label+' '+formatNum(amount,8)+' '+currency+' برای '+(card.querySelector('strong')?.textContent||'این کاربر')+' ثبت شود؟ این عملیات در سوابق مالی ثبت می‌شود.'))return;button.disabled=true;hideMessage($('adminUsersMsg'));try{const {data,error}=await supabaseClient.rpc('admin_adjust_wallet',{p_user_id:userId,p_currency:currency,p_direction:direction,p_amount:amount,p_reason:reason});if(error)throw error;if(!data?.success)throw new Error('تغییر اعتبار تأیید نشد.');showMessage($('adminUsersMsg'),'تغییر اعتبار با موفقیت ثبت شد. موجودی جدید: '+formatNum(data.balance_after,8)+' '+currency,'ok');await loadAdminUsers();const {data:userData}=await supabaseClient.auth.getUser();if(userData?.user?.id===userId)await loadWallet()}catch(e){showMessage($('adminUsersMsg'),'ثبت تغییر اعتبار انجام نشد: '+(e.message||String(e)),'err');button.disabled=false}}
 let dashboardMarketFilter='all',dashboardMarketLimit=8,dashboardMarketControlsBound=false;
 function renderDashboardMarketPreview(){
@@ -3462,6 +3472,136 @@ function renderDashboardActivity(){
   for(const [kind,message] of messages){const item=document.createElement('div');item.className='dashboard-alert '+kind;item.textContent=message;alerts.append(item)}
  }
 }
+let pullRefreshPromise=null;
+let pullGestureActive=false;
+let pullStartX=0,pullStartY=0,pullGestureDistance=0;
+function getActiveAppTab(){
+ const active=document.querySelector('.mobile-bottom-nav [data-tab].active')||document.querySelector('.tabs [data-tab].active');
+ return active?.dataset.tab||'dashboard';
+}
+function scrollCurrentPageToTop(){
+ window.scrollTo({top:0,left:0,behavior:'smooth'});
+}
+async function runRefreshTasks(tasks){
+ const results=await Promise.all(tasks);
+ if(results.some(result=>result===false))throw new Error('بخشی از داده‌های این صفحه به‌روزرسانی نشد؛ پیام خطای همان بخش را بررسی کنید.');
+ return true;
+}
+async function refreshActiveAppTab(){
+ if(pullRefreshPromise)return pullRefreshPromise;
+ const name=getActiveAppTab();
+ const refreshers={
+  dashboard:async()=>{await loadDashboard();if(dashboardLoadErrors?.length)throw new Error('برخی بخش‌های داشبورد به‌روزرسانی نشدند.')},
+  markets:async()=>{await Promise.all([loadMarkets(true),loadMarketExtras(true)])},
+  toman:async()=>{if(await refreshTomanMarket()===false)throw new Error('بازار تومانی به‌روزرسانی نشد.')},
+  trade:async()=>{await runRefreshTasks([loadOrderBook(),loadRecentMarketTrades(),loadCandles(),loadPerformance()])},
+  assets:async()=>{await Promise.all([loadWallet(),loadAssets()])},
+  orders:async()=>{await Promise.all([loadOpenOrders(),loadAllOrders()])},
+  history:async()=>{await loadHistory()},
+  chart:async()=>{await runRefreshTasks([loadCandles(),loadPerformance(),loadReviews(),loadCoinNews()])},
+  settings:async()=>{await Promise.all([loadWallet(),loadAssets()])},
+  admin:async()=>{await runRefreshTasks([loadAdminUsers(),loadAdminMarketListings(),loadExchangeAssetSyncReport(),window.DigiDailyAds?.loadAdmin()])}
+ };
+ const refresh=refreshers[name];
+ if(!refresh)throw new Error('به‌روزرسانی این صفحه در دسترس نیست.');
+ pullRefreshPromise=Promise.resolve().then(refresh);
+ try{return await pullRefreshPromise}finally{pullRefreshPromise=null}
+}
+function ensurePullRefreshIndicator(){
+ let indicator=document.getElementById('daPullRefreshIndicator');
+ if(indicator)return indicator;
+ indicator=document.createElement('div');
+ indicator.id='daPullRefreshIndicator';
+ indicator.className='da-pull-refresh-indicator';
+ indicator.dataset.state='idle';
+ indicator.setAttribute('role','status');
+ indicator.setAttribute('aria-live','polite');
+ indicator.setAttribute('aria-hidden','true');
+ indicator.innerHTML='<span class="da-pull-refresh-spinner" aria-hidden="true"></span><span class="da-pull-refresh-label">برای تازه‌سازی بکشید</span>';
+ document.body.appendChild(indicator);
+ return indicator;
+}
+function canStartPullRefresh(target){
+ const app=document.getElementById('appView');
+ if(!app?.classList.contains('app-view-active')||!app.contains(target))return false;
+ if(window.scrollY>0||document.documentElement.scrollTop>0||document.body.scrollTop>0)return false;
+ const element=target?.nodeType===1?target:target?.parentElement;
+ if(element?.closest('input,textarea,select,button,a,[contenteditable="true"],[data-no-pull-refresh],.table-wrap,.chart-wrap'))return false;
+ let parent=element;
+ while(parent&&parent!==document.body){
+  const style=window.getComputedStyle(parent);
+  if((style.overflowY==='auto'||style.overflowY==='scroll')&&parent.scrollHeight>parent.clientHeight+1&&parent.scrollTop>0)return false;
+  parent=parent.parentElement;
+ }
+ return true;
+}
+function installPullToRefresh(){
+ if(document.documentElement.dataset.daPullRefreshBound==='1')return;
+ document.documentElement.dataset.daPullRefreshBound='1';
+ document.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1||pullRefreshPromise)return;
+  const touch=event.touches[0];
+  if(!canStartPullRefresh(event.target))return;
+  pullGestureActive=true;pullStartX=touch.clientX;pullStartY=touch.clientY;pullGestureDistance=0;
+ },{passive:true});
+ document.addEventListener('touchmove',event=>{
+  if(!pullGestureActive||!event.touches[0])return;
+  const touch=event.touches[0],dx=touch.clientX-pullStartX,dy=touch.clientY-pullStartY;
+  if(Math.abs(dx)>Math.abs(dy)*0.8||dy<0){
+   pullGestureActive=false;pullGestureDistance=0;
+   const indicator=document.getElementById('daPullRefreshIndicator');
+   if(indicator){indicator.classList.remove('is-visible');indicator.setAttribute('aria-hidden','true');indicator.style.removeProperty('--pull-offset')}
+   return;
+  }
+  pullGestureDistance=dy;
+  if(dy>8){
+   event.preventDefault();
+   const indicator=ensurePullRefreshIndicator();
+   indicator.classList.add('is-visible');
+   indicator.setAttribute('aria-hidden','false');
+   indicator.style.setProperty('--pull-offset',Math.min(42,12+dy*0.32)+'px');
+   indicator.querySelector('.da-pull-refresh-label').textContent=dy>=72?'رها کنید تا تازه‌سازی شود':'برای تازه‌سازی بکشید';
+  }
+ },{passive:false});
+ document.addEventListener('touchend',()=>{
+  if(!pullGestureActive)return;
+  const shouldRefresh=pullGestureDistance>=72;
+  pullGestureActive=false;
+  if(shouldRefresh){
+   const indicator=ensurePullRefreshIndicator();
+   indicator.dataset.state='refreshing';
+   indicator.classList.add('is-visible');
+   indicator.setAttribute('aria-hidden','false');
+   indicator.style.setProperty('--pull-offset','18px');
+   indicator.querySelector('.da-pull-refresh-label').textContent='در حال تازه‌سازی…';
+   Promise.resolve().then(refreshActiveAppTab).then(()=>{
+    indicator.dataset.state='success';
+    indicator.querySelector('.da-pull-refresh-label').textContent='به‌روزرسانی انجام شد';
+   }).catch(error=>{
+    console.warn('DigiArz pull-to-refresh failed:',error);
+    indicator.dataset.state='error';
+    indicator.querySelector('.da-pull-refresh-label').textContent='به‌روزرسانی ناموفق بود';
+   }).finally(()=>{
+    setTimeout(()=>{
+     indicator.classList.remove('is-visible');
+     indicator.setAttribute('aria-hidden','true');
+     indicator.dataset.state='idle';
+     indicator.style.removeProperty('--pull-offset');
+    },1100);
+   });
+  }else{
+   const indicator=document.getElementById('daPullRefreshIndicator');
+   if(indicator){indicator.classList.remove('is-visible');indicator.setAttribute('aria-hidden','true');indicator.style.removeProperty('--pull-offset')}
+  }
+  pullGestureDistance=0;
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{
+  pullGestureActive=false;pullGestureDistance=0;
+  const indicator=document.getElementById('daPullRefreshIndicator');
+  if(indicator){indicator.classList.remove('is-visible');indicator.setAttribute('aria-hidden','true');indicator.style.removeProperty('--pull-offset')}
+ },{passive:true});
+}
+
 function switchTab(name){if(name==='admin'&&!isSuperAdmin)return;if(name==='trade'){loadOrderBook();loadRecentMarketTrades();if(!orderBookTimer)orderBookTimer=setInterval(()=>{if(!$('tab-trade')?.classList.contains('hidden')){loadOrderBook();loadRecentMarketTrades()}},10000)}else if(orderBookTimer){clearInterval(orderBookTimer);orderBookTimer=null}document.querySelectorAll('.tabs [data-tab],.mobile-bottom-nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));['dashboard','markets','toman','trade','assets','orders','history','chart','settings','admin'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==name));if(name==='markets')loadMarketExtras().catch(e=>console.warn('Market extras:',e));if(name==='orders')loadOpenOrders().catch(e=>console.warn('Open orders:',e));if((name==='chart'||name==='trade')&&chart)resizeChart();if(name==='toman'){loadTomanMarket().then(()=>{if(!tomanMarketHasFreshRows)refreshTomanMarket()}).catch(e=>showTomanStatus('خطا در خواندن بازار تومانی: '+(e.message||String(e)),'err'));if(!tomanMarketAutoTimer)tomanMarketAutoTimer=setInterval(()=>{if(!$('tab-toman')?.classList.contains('hidden'))refreshTomanMarket().catch(e=>showTomanStatus('به‌روزرسانی خودکار بازار تومانی ناموفق بود: '+(e.message||String(e)),'err'))},300000)}else if(tomanMarketAutoTimer){clearInterval(tomanMarketAutoTimer);tomanMarketAutoTimer=null}if(name==='admin'){loadAdminUsers();loadAdminMarketListings();loadExchangeAssetSyncReport();window.DigiDailyAds?.loadAdmin()}}
 function ensureChart(){if(chart||!window.LightweightCharts)return;const el=$('priceChart'),volEl=$('volumeChart');const options={layout:{background:{color:'#101318'},textColor:'#c7cbd1'},grid:{vertLines:{color:'#202630'},horzLines:{color:'#202630'}},rightPriceScale:{borderColor:'#30343d'},timeScale:{borderColor:'#30343d',timeVisible:true,secondsVisible:false},crosshair:{mode:1}};chart=LightweightCharts.createChart(el,{...options,width:el.clientWidth,height:el.clientHeight});candleSeries=chart.addCandlestickSeries({upColor:'#0ecb81',downColor:'#f6465d',borderUpColor:'#0ecb81',borderDownColor:'#f6465d',wickUpColor:'#0ecb81',wickDownColor:'#f6465d'});lineSeries=chart.addLineSeries({color:'#f0b90b',lineWidth:2,visible:false});areaSeries=chart.addAreaSeries({lineColor:'#f0b90b',topColor:'rgba(240,185,11,.35)',bottomColor:'rgba(240,185,11,.02)',visible:false});volumeChart=LightweightCharts.createChart(volEl,{...options,width:volEl.clientWidth,height:volEl.clientHeight,rightPriceScale:{borderColor:'#30343d',scaleMargins:{top:.08,bottom:.02}},timeScale:{borderColor:'#30343d',timeVisible:true,secondsVisible:false}});volumeSeries=volumeChart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',scaleMargins:{top:.08,bottom:.02}});volumeChart.priceScale('').applyOptions({scaleMargins:{top:.08,bottom:.02}});if(window.ResizeObserver){chartResizeObserver=new ResizeObserver(resizeChart);chartResizeObserver.observe(el);chartResizeObserver.observe(volEl)}}
 function resizeChart(){if(chart){const el=$('priceChart');chart.applyOptions({width:el.clientWidth,height:el.clientHeight})}if(volumeChart){const el=$('volumeChart');volumeChart.applyOptions({width:el.clientWidth,height:el.clientHeight})}}
@@ -3547,11 +3687,13 @@ async function loadCandles(){
    const last=candles[candles.length-1],high=Math.max(...candles.map(x=>x.high)),low=Math.min(...candles.map(x=>x.low));
    $('chartLastPrice').textContent=formatNum(last.close,10)+' USDT';$('sumLast').textContent=formatNum(last.close,10);$('sumHigh').textContent=formatNum(high,10);$('sumLow').textContent=formatNum(low,10);
    if(msg)msg.textContent=`${candles.length} کندل دریافت شد · بازه ${label} · آخرین به‌روزرسانی: ${new Date(last.time*1000).toLocaleString('fa-IR')}`;
+   return true;
   }catch(e){
    if(requestId!==candleRequestId||symbol!==selectedSymbol||interval!==chartInterval)return;
    if(candleSeries)candleSeries.setData([]);if(lineSeries)lineSeries.setData([]);if(areaSeries)areaSeries.setData([]);if(volumeSeries)volumeSeries.setData([]);
    ['indicatorRsi','indicatorMacd','indicatorSignal','indicatorHistogram'].forEach(id=>{if($(id))$(id).textContent='—'});
    if(msg)msg.textContent='نمودار بارگذاری نشد: '+(e.message||String(e))+'؛ نمودار پاک‌سازی شد و با انتخاب بازه دیگر قابل بارگذاری مجدد است. ممکن است API عمومی Binance در شبکه شما در دسترس نباشد.';
+   return false;
   }
  })();
  candleRequestPromise=task;
@@ -3576,20 +3718,21 @@ async function loadPerformance(){
   const candles=rows.map(candleFromKline).filter(x=>Number.isFinite(x.open)&&Number.isFinite(x.close)&&x.open>0&&x.close>0),last=candles[candles.length-1];
   for(const [id,days] of periods){const el=$(id),first=candles[Math.max(0,candles.length-days)];if(!el)continue;if(candles.length<days||!first){el.textContent='سابقه ناکافی';el.className='muted small';continue}const pct=((last.close/first.open)-1)*100;el.textContent=(pct>0?'+':'')+formatNum(pct,2)+'%';el.className=pct>0?'pos':pct<0?'neg':'muted'}
   $('performanceUpdated').textContent='به‌روزرسانی: '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})+' · Binance';
- }catch(e){if(requestId!==performanceRequestId)return;for(const id of ['perf24',...periods.map(x=>x[0])]){const el=$(id);if(el){el.textContent='ناموجود';el.className='muted small'}}$('performanceUpdated').textContent='دریافت بازده ممکن نشد: '+(e.message||String(e))}
+  return true;
+ }catch(e){if(requestId!==performanceRequestId)return false;for(const id of ['perf24',...periods.map(x=>x[0])]){const el=$(id);if(el){el.textContent='ناموجود';el.className='muted small'}}$('performanceUpdated').textContent='دریافت بازده ممکن نشد: '+(e.message||String(e));return false}
 }
 async function loadCoinNews(){
  const list=$('coinNewsList'),note=$('coinNewsNote');list.innerHTML='<div class="muted small">در حال دریافت اخبار مرتبط…</div>';const base=currentBase();
  try{
   const {data,error}=await supabaseClient.functions.invoke('market-data',{body:{action:'news',category:base}});
   if(error)throw error;if(!data?.success||!Array.isArray(data.rows))throw new Error(data?.error||'سرویس خبر پاسخ معتبر نداد');
-  const rows=data.rows;if(!rows.length){list.innerHTML='<div class="notice">در حال حاضر خبر مرتبطی برای این ارز پیدا نشد.</div>';return}
+  const rows=data.rows;if(!rows.length){list.innerHTML='<div class="notice">در حال حاضر خبر مرتبطی برای این ارز پیدا نشد.</div>';return true}
   list.innerHTML='';for(const item of rows){const article=document.createElement('article');article.className='news-item';const title=document.createElement('a');title.href=item.url||'#';title.target='_blank';title.rel='noopener noreferrer';title.textContent=item.title||'خبر رمزارز';const meta=document.createElement('div');meta.className='news-meta';const source=document.createElement('span');source.textContent=item.source||'منبع خبری';const date=document.createElement('span');date.textContent=item.published_on?new Date(item.published_on*1000).toLocaleString('fa-IR'):'زمان نامشخص';meta.append(source,date);article.append(title,meta);list.appendChild(article)}
-  note.textContent='منبع: CryptoCompare از مسیر امن سرور DigiArz · تیترها به زبان اصلی منبع نمایش داده می‌شوند.'
- }catch(e){list.innerHTML='<div class="notice warn">دریافت اخبار در حال حاضر ممکن نشد. سرویس مرکزی خبر را بررسی کنید.</div>';note.textContent='خطا در دریافت خبر: '+(e.message||String(e))}
+  note.textContent='منبع: CryptoCompare از مسیر امن سرور DigiArz · تیترها به زبان اصلی منبع نمایش داده می‌شوند.';return true;
+ }catch(e){list.innerHTML='<div class="notice warn">دریافت اخبار در حال حاضر ممکن نشد. سرویس مرکزی خبر را بررسی کنید.</div>';note.textContent='خطا در دریافت خبر: '+(e.message||String(e));return false}
 }
 
-function bindTabs(){$('exchangeSyncRefreshBtn')?.addEventListener('click',loadExchangeAssetSyncReport);$('exchangeSyncRunBtn')?.addEventListener('click',runExchangeAssetSyncNow);$('adminRefreshBtn')?.addEventListener('click',loadAdminUsers);$('adminAssetSearchBtn')?.addEventListener('click',searchAdminAssets);$('adminAssetSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchAdminAssets()}});$('adminAssetListingsRefreshBtn')?.addEventListener('click',loadAdminMarketListings);$('adminPairReviewRefreshBtn')?.addEventListener('click',loadAdminMarketListings);$('adminPairReview')?.addEventListener('click',e=>{const on=e.target.closest('[data-enable-market-pair]');const off=e.target.closest('[data-disable-market-pair]');if(on)enableAdminMarketPair(on);else if(off)disableAdminMarketPair(off)});$('adminAssetCandidates')?.addEventListener('click',e=>{const b=e.target.closest('[data-add-market-asset]');if(b)addAdminMarketListing(b)});$('adminAssetListings')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-market-asset]');if(b)removeAdminMarketListing(b)});$('adminUsersList')?.addEventListener('click',e=>{const button=e.target.closest('.admin-adjust-btn');if(button)submitAdminAdjustment(button.closest('.admin-user-card'),button)});$('allGainersBtn')?.addEventListener('click',showAllGainers);$('allLosersBtn')?.addEventListener('click',showAllLosers);$('themeToggle')?.addEventListener('click',cycleTheme);$('authThemeToggle')?.addEventListener('click',cycleTheme);$('themeToggleTop')?.addEventListener('click',cycleTheme);document.querySelectorAll('[data-theme-choice]').forEach(el=>el.addEventListener('click',()=>applyTheme(el.dataset.themeChoice)));document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));document.querySelectorAll('.mobile-bottom-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));$('heroTradeBtn').addEventListener('click',()=>switchTab('trade'));$('heroMarketBtn').addEventListener('click',()=>switchTab('markets'));document.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.dashboardTab)));$('dashboardRefreshBtn')?.addEventListener('click',async()=>{const btn=$('dashboardRefreshBtn');if(!btn||btn.disabled)return;const label=btn.textContent;btn.disabled=true;btn.textContent='در حال به‌روزرسانی…';try{await loadDashboard();btn.textContent=dashboardLoadErrors.length?'به‌روزرسانی با خطا':'به‌روزرسانی شد';}catch(e){console.warn('Dashboard refresh:',e);btn.textContent='به‌روزرسانی ناموفق بود';}finally{setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent=label}},1800)}});$('backMarketBtn').addEventListener('click',()=>switchTab('markets'));$('timeframes').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{chartInterval=b.dataset.interval;$('timeframes').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadCandles()}));$('chartFullscreenBtn')?.addEventListener('click',async()=>{const section=$('chartSection'),btn=$('chartFullscreenBtn');try{if(document.fullscreenElement){await document.exitFullscreen();return}if(section.requestFullscreen){await section.requestFullscreen()}else{section.classList.add('chart-fullscreen');btn.textContent='خروج از تمام‌صفحه'}if(chart)chart.applyOptions({width:$('priceChart').clientWidth,height:$('priceChart').clientHeight});if(volumeChart)volumeChart.applyOptions({width:$('volumeChart').clientWidth,height:$('volumeChart').clientHeight})}catch(e){section.classList.toggle('chart-fullscreen');btn.textContent=section.classList.contains('chart-fullscreen')?'خروج از تمام‌صفحه':'تمام‌صفحه'}});document.addEventListener('fullscreenchange',()=>{const section=$('chartSection'),btn=$('chartFullscreenBtn');if(!section||!btn)return;const active=document.fullscreenElement===section;btn.textContent=active?'خروج از تمام‌صفحه':'تمام‌صفحه';if(chart)chart.applyOptions({width:$('priceChart').clientWidth,height:$('priceChart').clientHeight});if(volumeChart)volumeChart.applyOptions({width:$('volumeChart').clientWidth,height:$('volumeChart').clientHeight})});$('marketList')?.addEventListener('click',event=>{const favorite=event.target.closest('.favorite-btn');if(favorite)return;const row=event.target.closest('.coin[data-symbol]');if(!row||!$('marketList').contains(row))return;event.preventDefault();event.stopPropagation();openChart(row.dataset.symbol).catch(error=>{console.error('Market asset open failed:',error);const message=$('chartMessage');if(message)message.textContent='باز کردن جزئیات ارز ناموفق بود: '+(error?.message||String(error))})},true);$('marketSearch').addEventListener('input',()=>{marketDisplayLimit=80;renderMarkets()});$('marketSort').addEventListener('change',()=>{marketDisplayLimit=80;renderMarkets()});$('marketCurrencyMode')?.addEventListener('change',e=>setCurrencyMode(e.target.value));$('refreshMarketPageBtn')?.addEventListener('click',async()=>{const btn=$('refreshMarketPageBtn');btn.disabled=true;btn.textContent='در حال دریافت…';try{await loadMarkets(true);const note=$('marketPriceFreshness');if(note)note.textContent+=' · فهرست بازار تازه‌سازی شد.'}catch(e){const note=$('marketPriceFreshness');if(note)note.textContent='به‌روزرسانی بازار ناموفق بود: '+(e.message||String(e))}finally{btn.disabled=false;btn.textContent='به‌روزرسانی بازار'}});$('buySymbol')?.addEventListener('input',()=>updateTradeAssetPreview('buy'));$('sellSymbol')?.addEventListener('input',()=>updateTradeAssetPreview('sell'));$('buySymbol')?.addEventListener('change',e=>{loadOrderBook(e.currentTarget.value);loadRecentMarketTrades(e.currentTarget.value)});$('sellSymbol')?.addEventListener('change',e=>{loadOrderBook(e.currentTarget.value);loadRecentMarketTrades(e.currentTarget.value)});$('refreshOrderBookBtn')?.addEventListener('click',loadOrderBook);$('refreshRecentTradesBtn')?.addEventListener('click',loadRecentMarketTrades);updateTradeAssetPreview('buy');updateTradeAssetPreview('sell');document.querySelectorAll('.quick-percent-btn').forEach(button=>button.addEventListener('click',()=>setQuickTradePercent(button.dataset.quickSide,Number(button.dataset.percent))));['buy','sell'].forEach(side=>{const amount=$(side+'Amount'),symbol=$(side+'Symbol');amount?.addEventListener('input',()=>updateQuickTradeEstimate(side));symbol?.addEventListener('input',()=>updateQuickTradeEstimate(side));symbol?.addEventListener('change',()=>updateQuickTradeEstimate(side))});updateQuickTradeEstimate('buy');updateQuickTradeEstimate('sell');$('placeLimitBtn')?.addEventListener('click',placeLimitOrder);$('placeConditionalBtn')?.addEventListener('click',placeConditionalExitOrder);$('stopLimitSide')?.addEventListener('change',updateStopLimitPriceHint);updateStopLimitPriceHint();$('placeStopLimitBtn')?.addEventListener('click',placeStopLimitOrder);$('refreshStopLimitBtn')?.addEventListener('click',()=>loadStopLimitOrders().catch(e=>showMessage($('stopLimitMsg'),'بارگذاری سفارش‌های Stop-Limit ناموفق بود: '+(e.message||String(e)),'err')));$('refreshConditionalBtn')?.addEventListener('click',()=>loadConditionalOrders().catch(e=>showMessage($('conditionalOrderMsg'),'بارگذاری سفارش‌های شرطی ناموفق بود: '+(e.message||String(e)),'err')));$('refreshOrdersBtn')?.addEventListener('click',()=>loadOpenOrders().catch(e=>showMessage($('limitOrderMsg'),'بارگذاری سفارش‌ها ناموفق بود: '+(e.message||String(e)),'err')));$('refreshAllOrdersBtn')?.addEventListener('click',()=>loadAllOrders().catch(e=>showMessage($('allOrdersMsg'),'بارگذاری سفارش‌ها ناموفق بود: '+(e.message||String(e)),'err')));$('refreshHistoryBtn')?.addEventListener('click',()=>loadHistory().catch(e=>showMessage($('allOrdersMsg'),'بارگذاری تاریخچه ناموفق بود: '+(e.message||String(e)),'err')));$('refreshAssetsBtn')?.addEventListener('click',()=>loadAssets().catch(e=>showMessage($('allOrdersMsg'),'بارگذاری دارایی‌ها ناموفق بود: '+(e.message||String(e)),'err')));$('assetSearch')?.addEventListener('input',renderAssets);$('assetSort')?.addEventListener('change',renderAssets);$('historySearch')?.addEventListener('input',renderHistory);$('exportHistoryCsvBtn')?.addEventListener('click',exportHistoryCsv);$('historySideFilter')?.addEventListener('change',renderHistory);$('historyDateFrom')?.addEventListener('change',renderHistory);$('historyDateTo')?.addEventListener('change',renderHistory);$('historyDatePresets')?.addEventListener('click',event=>{const button=event.target.closest('[data-history-range]');if(button)setHistoryDatePreset(button.dataset.historyRange)});$('historyDateFrom')?.addEventListener('change',()=>document.querySelectorAll('[data-history-range]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false')}));$('historyDateTo')?.addEventListener('change',()=>document.querySelectorAll('[data-history-range]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false')}));$('clearHistoryFiltersBtn')?.addEventListener('click',()=>{['historySearch','historyDateFrom','historyDateTo'].forEach(id=>{const field=$(id);if(field)field.value=''});if($('historySideFilter'))$('historySideFilter').value='all';setHistoryDatePreset('all')});$('loadMoreHistoryBtn')?.addEventListener('click',()=>loadMoreHistory().catch(()=>{}));$('orderStatusFilter')?.addEventListener('change',renderAllOrders);$('orderTypeFilter')?.addEventListener('change',renderAllOrders)}
+function bindTabs(){$('exchangeSyncRefreshBtn')?.addEventListener('click',loadExchangeAssetSyncReport);$('exchangeSyncRunBtn')?.addEventListener('click',runExchangeAssetSyncNow);$('adminRefreshBtn')?.addEventListener('click',loadAdminUsers);$('adminAssetSearchBtn')?.addEventListener('click',searchAdminAssets);$('adminAssetSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchAdminAssets()}});$('adminAssetListingsRefreshBtn')?.addEventListener('click',loadAdminMarketListings);$('adminPairReviewRefreshBtn')?.addEventListener('click',loadAdminMarketListings);$('adminPairReview')?.addEventListener('click',e=>{const on=e.target.closest('[data-enable-market-pair]');const off=e.target.closest('[data-disable-market-pair]');if(on)enableAdminMarketPair(on);else if(off)disableAdminMarketPair(off)});$('adminAssetCandidates')?.addEventListener('click',e=>{const b=e.target.closest('[data-add-market-asset]');if(b)addAdminMarketListing(b)});$('adminAssetListings')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-market-asset]');if(b)removeAdminMarketListing(b)});$('adminUsersList')?.addEventListener('click',e=>{const button=e.target.closest('.admin-adjust-btn');if(button)submitAdminAdjustment(button.closest('.admin-user-card'),button)});$('allGainersBtn')?.addEventListener('click',showAllGainers);$('allLosersBtn')?.addEventListener('click',showAllLosers);$('themeToggle')?.addEventListener('click',cycleTheme);$('authThemeToggle')?.addEventListener('click',cycleTheme);$('themeToggleTop')?.addEventListener('click',cycleTheme);document.querySelectorAll('[data-theme-choice]').forEach(el=>el.addEventListener('click',()=>applyTheme(el.dataset.themeChoice)));document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));document.querySelectorAll('.mobile-bottom-nav [data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('active')){scrollCurrentPageToTop();return}switchTab(b.dataset.tab)}));installPullToRefresh();$('heroTradeBtn').addEventListener('click',()=>switchTab('trade'));$('heroMarketBtn').addEventListener('click',()=>switchTab('markets'));document.querySelectorAll('[data-dashboard-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.dashboardTab)));$('dashboardRefreshBtn')?.addEventListener('click',async()=>{const btn=$('dashboardRefreshBtn');if(!btn||btn.disabled)return;const label=btn.textContent;btn.disabled=true;btn.textContent='در حال به‌روزرسانی…';try{await loadDashboard();btn.textContent=dashboardLoadErrors.length?'به‌روزرسانی با خطا':'به‌روزرسانی شد';}catch(e){console.warn('Dashboard refresh:',e);btn.textContent='به‌روزرسانی ناموفق بود';}finally{setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent=label}},1800)}});$('backMarketBtn').addEventListener('click',()=>switchTab('markets'));$('timeframes').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{chartInterval=b.dataset.interval;$('timeframes').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));loadCandles()}));$('chartFullscreenBtn')?.addEventListener('click',async()=>{const section=$('chartSection'),btn=$('chartFullscreenBtn');try{if(document.fullscreenElement){await document.exitFullscreen();return}if(section.requestFullscreen){await section.requestFullscreen()}else{section.classList.add('chart-fullscreen');btn.textContent='خروج از تمام‌صفحه'}if(chart)chart.applyOptions({width:$('priceChart').clientWidth,height:$('priceChart').clientHeight});if(volumeChart)volumeChart.applyOptions({width:$('volumeChart').clientWidth,height:$('volumeChart').clientHeight})}catch(e){section.classList.toggle('chart-fullscreen');btn.textContent=section.classList.contains('chart-fullscreen')?'خروج از تمام‌صفحه':'تمام‌صفحه'}});document.addEventListener('fullscreenchange',()=>{const section=$('chartSection'),btn=$('chartFullscreenBtn');if(!section||!btn)return;const active=document.fullscreenElement===section;btn.textContent=active?'خروج از تمام‌صفحه':'تمام‌صفحه';if(chart)chart.applyOptions({width:$('priceChart').clientWidth,height:$('priceChart').clientHeight});if(volumeChart)volumeChart.applyOptions({width:$('volumeChart').clientWidth,height:$('volumeChart').clientHeight})});$('marketList')?.addEventListener('click',event=>{const favorite=event.target.closest('.favorite-btn');if(favorite)return;const row=event.target.closest('.coin[data-symbol]');if(!row||!$('marketList').contains(row))return;event.preventDefault();event.stopPropagation();openChart(row.dataset.symbol).catch(error=>{console.error('Market asset open failed:',error);const message=$('chartMessage');if(message)message.textContent='باز کردن جزئیات ارز ناموفق بود: '+(error?.message||String(error))})},true);$('marketSearch').addEventListener('input',()=>{marketDisplayLimit=80;renderMarkets()});$('marketSort').addEventListener('change',()=>{marketDisplayLimit=80;renderMarkets()});$('marketCurrencyMode')?.addEventListener('change',e=>setCurrencyMode(e.target.value));$('refreshMarketPageBtn')?.addEventListener('click',async()=>{const btn=$('refreshMarketPageBtn');btn.disabled=true;btn.textContent='در حال دریافت…';try{await loadMarkets(true);const note=$('marketPriceFreshness');if(note)note.textContent+=' · فهرست بازار تازه‌سازی شد.'}catch(e){const note=$('marketPriceFreshness');if(note)note.textContent='به‌روزرسانی بازار ناموفق بود: '+(e.message||String(e))}finally{btn.disabled=false;btn.textContent='به‌روزرسانی بازار'}});$('buySymbol')?.addEventListener('input',()=>updateTradeAssetPreview('buy'));$('sellSymbol')?.addEventListener('input',()=>updateTradeAssetPreview('sell'));$('buySymbol')?.addEventListener('change',e=>{loadOrderBook(e.currentTarget.value);loadRecentMarketTrades(e.currentTarget.value)});$('sellSymbol')?.addEventListener('change',e=>{loadOrderBook(e.currentTarget.value);loadRecentMarketTrades(e.currentTarget.value)});$('refreshOrderBookBtn')?.addEventListener('click',loadOrderBook);$('refreshRecentTradesBtn')?.addEventListener('click',loadRecentMarketTrades);updateTradeAssetPreview('buy');updateTradeAssetPreview('sell');document.querySelectorAll('.quick-percent-btn').forEach(button=>button.addEventListener('click',()=>setQuickTradePercent(button.dataset.quickSide,Number(button.dataset.percent))));['buy','sell'].forEach(side=>{const amount=$(side+'Amount'),symbol=$(side+'Symbol');amount?.addEventListener('input',()=>updateQuickTradeEstimate(side));symbol?.addEventListener('input',()=>updateQuickTradeEstimate(side));symbol?.addEventListener('change',()=>updateQuickTradeEstimate(side))});updateQuickTradeEstimate('buy');updateQuickTradeEstimate('sell');$('placeLimitBtn')?.addEventListener('click',placeLimitOrder);$('placeConditionalBtn')?.addEventListener('click',placeConditionalExitOrder);$('stopLimitSide')?.addEventListener('change',updateStopLimitPriceHint);updateStopLimitPriceHint();$('placeStopLimitBtn')?.addEventListener('click',placeStopLimitOrder);$('refreshStopLimitBtn')?.addEventListener('click',()=>loadStopLimitOrders().catch(e=>showMessage($('stopLimitMsg'),'بارگذاری سفارش‌های Stop-Limit ناموفق بود: '+(e.message||String(e)),'err')));$('refreshConditionalBtn')?.addEventListener('click',()=>loadConditionalOrders().catch(e=>showMessage($('conditionalOrderMsg'),'بارگذاری سفارش‌های شرطی ناموفق بود: '+(e.message||String(e)),'err')));$('refreshOrdersBtn')?.addEventListener('click',()=>loadOpenOrders().catch(e=>showMessage($('limitOrderMsg'),'بارگذاری سفارش‌ها ناموفق بود: '+(e.message||String(e)),'err')));$('refreshAllOrdersBtn')?.addEventListener('click',()=>loadAllOrders().catch(e=>showMessage($('allOrdersMsg'),'بارگذاری سفارش‌ها ناموفق بود: '+(e.message||String(e)),'err')));$('refreshHistoryBtn')?.addEventListener('click',()=>loadHistory().catch(e=>showMessage($('allOrdersMsg'),'بارگذاری تاریخچه ناموفق بود: '+(e.message||String(e)),'err')));$('refreshAssetsBtn')?.addEventListener('click',()=>loadAssets().catch(e=>showMessage($('allOrdersMsg'),'بارگذاری دارایی‌ها ناموفق بود: '+(e.message||String(e)),'err')));$('assetSearch')?.addEventListener('input',renderAssets);$('assetSort')?.addEventListener('change',renderAssets);$('historySearch')?.addEventListener('input',renderHistory);$('exportHistoryCsvBtn')?.addEventListener('click',exportHistoryCsv);$('historySideFilter')?.addEventListener('change',renderHistory);$('historyDateFrom')?.addEventListener('change',renderHistory);$('historyDateTo')?.addEventListener('change',renderHistory);$('historyDatePresets')?.addEventListener('click',event=>{const button=event.target.closest('[data-history-range]');if(button)setHistoryDatePreset(button.dataset.historyRange)});$('historyDateFrom')?.addEventListener('change',()=>document.querySelectorAll('[data-history-range]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false')}));$('historyDateTo')?.addEventListener('change',()=>document.querySelectorAll('[data-history-range]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false')}));$('clearHistoryFiltersBtn')?.addEventListener('click',()=>{['historySearch','historyDateFrom','historyDateTo'].forEach(id=>{const field=$(id);if(field)field.value=''});if($('historySideFilter'))$('historySideFilter').value='all';setHistoryDatePreset('all')});$('loadMoreHistoryBtn')?.addEventListener('click',()=>loadMoreHistory().catch(()=>{}));$('orderStatusFilter')?.addEventListener('change',renderAllOrders);$('orderTypeFilter')?.addEventListener('change',renderAllOrders)}
 async function start(){
  document.body.classList.add('auth-page-active');document.body.classList.remove('dashboard-page-active');
  // Bind the authentication controls before any optional page initialization.
@@ -4053,6 +4196,27 @@ body.luxury-theme #authView .auth-phone-device{border-color:rgba(232,218,183,.8)
   #authView .ref-earth,#authView .ref-gold-coin{animation:none!important;transition:none!important}
 }
 
+
+/* 2026-11-29: accessible pull-to-refresh feedback across dark, light and luxury themes. */
+.da-pull-refresh-indicator{
+ position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:2100;
+ display:flex;align-items:center;gap:9px;min-height:38px;padding:8px 14px;
+ border:1px solid var(--line,#dce1e8);border-radius:999px;
+ background:var(--surface,#ffffff);color:var(--text,#263244);
+ box-shadow:0 10px 28px rgba(0,0,0,.18);backdrop-filter:blur(16px);
+ font-size:11px;font-weight:850;white-space:nowrap;pointer-events:none;
+ opacity:0;transform:translate(-50%,-145%);transition:opacity .18s ease,transform .18s ease;
+}
+.da-pull-refresh-indicator.is-visible{opacity:1;transform:translate(-50%,var(--pull-offset,0px))}
+.da-pull-refresh-spinner{display:block;width:16px;height:16px;flex:0 0 16px;border:2px solid currentColor;border-left-color:transparent;border-radius:50%}
+.da-pull-refresh-indicator[data-state="refreshing"] .da-pull-refresh-spinner{animation:daPullRefreshSpin .72s linear infinite}
+.da-pull-refresh-indicator[data-state="success"] .da-pull-refresh-spinner{border-style:solid;border-left-color:currentColor;opacity:.8}
+.da-pull-refresh-indicator[data-state="error"]{border-color:#d94b5d;color:#d94b5d}
+body.dark-theme .da-pull-refresh-indicator{background:rgba(18,22,30,.97);border-color:rgba(231,185,77,.38);color:#f7f4eb}
+body.light-theme .da-pull-refresh-indicator{background:rgba(255,255,255,.98);border-color:#cfe1fb;color:#176fc1}
+body.luxury-theme .da-pull-refresh-indicator{background:rgba(238,242,255,.98);border-color:#b9c7ff;color:#263b91}
+@keyframes daPullRefreshSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.da-pull-refresh-indicator{transition:none!important}.da-pull-refresh-indicator[data-state="refreshing"] .da-pull-refresh-spinner{animation:none!important}}
 </style>
 
 </body>

@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fix/mobile-refresh-mainline-2026-11-29
     paths:
       - "index.html"
       - "manifest.webmanifest"
