@@ -2212,3 +2212,16 @@
 - [x] PR #70 هنگام این ثبت باز، Draft، ادغام‌نشده و mergeable بود؛ HEAD کد `431d7e298970e04e0e0b265578fb7a7758f4b84e`.
 - [ ] ادامهٔ ممیزی قراردادهای رسمی Ramzinex، Balinex و Tetherland؛ هر تغییر parser فقط پس از سند/fixture معتبر.
 - [ ] Merge یا اجرای Production migration فقط با تأیید صریح مالک.
+
+
+## ادامه ممیزی رسمی providerها — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 بررسی شد: باز، Draft، ادغام‌نشده و mergeable؛ HEAD هنگام بررسی `017ad4789ef8483a17be75db13157a19ce99ab91`.
+- [x] روی همین HEAD، Iranian exchange matching integration run #119 / `46369594053` و Exact decimal tests run #2625 / `46369594120` هر دو با نتیجه نهایی success تکمیل شدند.
+- [x] کد `src/RamzinexApi.php` در مخزن سازمانی `ramzinex/php-sdk` بررسی شد: متدهای رسمی `getAllPrice()` و `getOrderBook($pairId)` به‌ترتیب host/path فعلی discovery و مسیر orderbook روی `publicapi.ramzinex.com` را صریحاً نشان می‌دهند.
+- [!] schema واقعی پاسخ فهرست بازار، قالب نماد، وضعیت فعال، quote unit، rate limit و ساختار depth هنوز با fixture زنده/versioned تأیید نشده‌اند؛ extractor عمومی DigiArz به معنی end-to-end verified نیست و parser تغییر نکرد.
+- [x] وب‌سایت رسمی Balinex، بیش از ۱۰۰ رمزارز/۱۹۹ بازار و راهنمای سفارش Market/Limit را اعلام می‌کند؛ قرارداد API همچنان پیدا نشده و endpoint `datafeed.balinex.com/api/datafeed` تأییدنشده باقی می‌ماند.
+- [x] وب‌سایت رسمی Tetherland پیوند API docs در `docs.tetherland.ir/docs/tetherland` دارد؛ مقصد هنگام بررسی 404 بود. سایت رسمی مسیرهای «معامله آسان» و «بازار تترلند» را جدا می‌کند؛ host/path فعلی DigiArz و schema هنوز تأیید نشده‌اند.
+- [x] گزارش جزئیات در `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` الحاق شد.
+- [x] هیچ API زنده‌ای از کد DigiArz، fixture ساختگی، تغییر parser/adapter، Production write، migration، db push، deploy، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: دریافت fixture واقعی read-only برای Ramzinex و پیگیری مستندات API رسمی Balinex/Tetherland؛ تا آن زمان از تغییر parser و اعلام `orderbook_verified` یا `DigiArz demo_tradable` خودداری شود.
+- [ ] PR #70 Draft باقی بماند؛ هیچ Merge یا تغییر Production بدون تأیید صریح مالک انجام نشود.
