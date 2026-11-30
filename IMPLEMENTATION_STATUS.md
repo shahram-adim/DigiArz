@@ -2533,3 +2533,12 @@
 - [!] آخرین commitهای بعدی `2b747e7` و `45c81aa` فقط مستندات را تغییر دادند؛ نتیجهٔ CI به‌عنوان run روی کد/تست commit `92bcb56` گزارش می‌شود، نه ادعای اجرای مجدد روی HEAD مستنداتی.
 - [x] هیچ کد مالی، موتور سفارش، wallet، balance، cron/worker، Production schema یا دادهٔ Production تغییر نکرد.
 - [ ] مرحلهٔ واقعی بعد از مجوز صریح مالک: اجرای migration draft برای CHECK جدول observations، deploy نسخهٔ Edge Function و sync read-only کنترل‌شده؛ سپس گزارش فهرست نمادهای تازه و بررسی collision با CoinGecko قبل از افزودن به curated listings.
+
+
+## نتیجهٔ نهایی CI برای توسعهٔ چهار منبع جدید — ۳۰ نوامبر ۲۰۲۶
+- [x] Exact Decimal run `46380886922` روی commit کد `92bcb56b3f99d223f4c2afa626e3a7e2e832ec33` با نتیجهٔ success و ۴۰ مرحله موفق تکمیل شد؛ شامل تست‌های قبلی، Arzinja/Phinix، استخراج هویت، exact decimal، browser integration، Limit/Stop-Limit/TP-SL concurrency و lifecycle و atomic Toman history writer.
+- [x] Matching Integration run `46380887004` روی همان commit با نتیجهٔ success و ۱۹ مرحله موفق تکمیل شد؛ شامل provider extraction، offline PostgREST fixture، matcher، candidate CHECK expansion و rollback rehearsal.
+- [x] پس از آن فقط مستندات/وضعیت به‌روزرسانی شدند؛ آخرین HEAD شاخه `4b3c9e78183c4df9506d4e61918b45b522c32461` است. نتایج CI به‌درستی به commit کد `92bcb56` نسبت داده می‌شوند و نه به commit مستنداتی جدیدتر.
+- [x] PR #70 باز، Draft، ادغام‌نشده و mergeable گزارش شده است؛ ۲۹۲ commit و ۴۲ فایل تغییر یافته.
+- [ ] دریافت snapshot زندهٔ read-only از APIهای عمومی و مقایسهٔ نمادها/بازارهای جدید هنوز انجام نشده؛ تا آن زمان هیچ دارایی تازه‌ای را صرفاً از روی نمونهٔ مستندات یا homepage به کاتالوگ Production اضافه نمی‌کنیم.
+- [x] Production DB، CHECK واقعی، سفارش‌ها، wallet/balance، cron/worker و Edge Functionها بدون تغییر مانده‌اند؛ هیچ merge، migration، deploy یا sync انجام نشده است.
