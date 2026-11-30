@@ -1,7 +1,7 @@
 -- Contract copied from the read-only Production pg_constraint definition.
 -- This test intentionally asserts that the current schema rejects the four
 -- newly added providers until an approved schema migration is prepared/applied.
-DO $$
+DO $schema_contract$
 DECLARE
   v_definition text;
   v_actual text[];
@@ -31,14 +31,14 @@ BEGIN
     RAISE EXCEPTION 'Production allowlist differs from the exact expected 13-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
-$$;
+$$schema_contract$;
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, source_url, source_payload, is_active)
 VALUES
   ('wallex', 'SCHEMA-CONTRACT-USDT', 'SCHEMA-CONTRACT', 'USDT', 'https://example.test', '{}'::jsonb, false);
 
-DO $$
+DO $schema_contract$
 DECLARE
   v_constraint text;
 BEGIN
@@ -85,6 +85,6 @@ BEGIN
     IF v_constraint <> 'exchange_asset_observations_exchange_check' THEN RAISE; END IF;
   END;
 END;
-$;
+$schema_contract$;
 
 SELECT 'Production exchange allowlist contract: PASS (legacy accepted; Raastin/Sarrafex/Phinix/Arzinja rejected)' AS result;
