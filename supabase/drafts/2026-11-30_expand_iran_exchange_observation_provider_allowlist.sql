@@ -28,9 +28,9 @@ BEGIN
 
   -- Compare the complete set, not just the presence of known names. This
   -- fails closed if Production has gained, lost, or renamed any provider.
-  SELECT array_agg(m[1] ORDER BY m[1])
+  SELECT array_agg(captures[1] ORDER BY captures[1])
     INTO v_actual
-  FROM regexp_matches(v_definition, '''([^'']+)''', 'g') AS m;
+  FROM regexp_matches(v_definition, '''([^'']+)''', 'g') AS matches(captures);
 
   SELECT array_agg(provider ORDER BY provider)
     INTO v_expected
