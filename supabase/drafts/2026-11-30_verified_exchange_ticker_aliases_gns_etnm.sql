@@ -278,4 +278,52 @@ CREATE OR REPLACE FUNCTION private.auto_list_verified_exchange_asset()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
+begin
+ if new.match_status='matched'
+    and new.is_active is true
+    and new.coingecko_id is not null
+    and (
+      tg_op='INSERT'
+      or old.match_status is distinct from new.match_status
+      or old.coingecko_id is distinct from new.coingecko_id
+      or old.is_active is distinct from new.is_active
+    )
+ then
+  insert into public.admin_market_listings(coingecko_id,added_by)
+  select ca.coingecko_id,null::uuid from public.crypto_assets ca
+  where ca.coingecko_id=new.coingecko_id and ca.is_active is true
+    and ca.current_price_usd>0 and ca.last_updated>=now()-interval '24 hours'
+    and (
+      (select count(*) from public.crypto_assets c2 where c2.is_active is true and upper(c2.symbol)=upper(ca.symbol))=1
+      or (
+        new.exchange in ('abantether','kifpool')
+        and new.base_symbol='GNS'
+        and new.coingecko_id='gains-network'
+        and regexp_replace(lower(new.asset_name),'[^a-z0-9]','','g')='gainsnetwork'
+      )
+      or (
+        new.exchange='arzinja'
+        and (
+          new.coingecko_id=new.source_payload->new.market_symbol->>'baseAssetSlug'
+          or exists (
+            select 1 from (values ('avalanche','avalanche-2','AVAX'),
+      ('binance-coin','binancecoin','BNB'),
+      ('near-protocol','near','NEAR'),
+      ('pe-pe','pepe','PEPE'),
+      ('pol','polygon-ecosystem-token','POL'),
+      ('shiba','shiba-inu','SHIB')) as slug_alias(source_slug,coingecko_id,base_symbol)
+            where slug_alias.source_slug=new.source_payload->new.market_symbol->>'baseAssetSlug'
+              and slug_alias.coingecko_id=new.coingecko_id
+              and slug_alias.base_symbol=upper(new.base_symbol)
+          )
+        )
+      )
+    )
+    and not exists(select 1 from public.admin_market_listings l join public.crypto_assets c2 using(coingecko_id) where upper(c2.symbol)=upper(ca.symbol) and l.coingecko_id<>ca.coingecko_id)
+    and not exists(select 1 from public.demo_trading_pairs dp where dp.pair_symbol=upper(ca.symbol)||'USDT' and dp.base_coingecko_id<>ca.coingecko_id)
+  on conflict(coingecko_id) do nothing;
+ end if;
+ return new;
+end;
+$function$;
