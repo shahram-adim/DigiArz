@@ -563,3 +563,26 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] snapshot از خروجی مستقیم و فقط‌خواندنی pg_get_functiondef پروژه Production بازتولید شد؛ fingerprint مورد انتظار 82cedc2c442b0c826a8684044aed5f8d است.
 - [x] اجرای مجدد CI در Run 46256620883 روی commit f6e17585dcdd4935736958687ac1210d3c1ed002 با نتیجه success پایان یافت؛ ۸۸ تست Node/browser موفق، صفر ناموفق، و مرحله جدید دو‌نشستی trigger/cancel با پیام PASS تکمیل شد.
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
+
+
+## رفع شکست CI نویسنده اتمیک تاریخچه تومان — ۳۰ نوامبر ۲۰۲۶
+
+### مبنا و علت قطعی
+- [x] HEAD شاخه main پیش از اصلاح: `124cc85e53e867056169c9697359939bdad4e2b6`؛ آخرین تغییر، ثبت Candidate تاریخچه تومان بود.
+- [x] Run #46319430789 در مرحله ۲۴ با شکست پایان یافت؛ ۲۳ مرحله قبلی از جمله تست‌های Stop-Limit، TP/SL، رزرو و رقابت‌های دو‌نشستی موفق بودند.
+- [x] لاگ دقیق PostgreSQL 17 علت را مشخص کرد: `WITH ORDINALITY cannot be used with a column definition list` در استفاده از `jsonb_to_recordset(p_rows) WITH ORDINALITY`. بنابراین تست هم‌زمانی پیش از رسیدن writer اول به مکث کنترل‌شده متوقف می‌شد؛ این شکست، خطای syntax در Candidate بود نه شکست قفل advisory.
+
+### اصلاح آماده‌شده
+- [x] تبدیل ورودی آرایه به `jsonb_array_elements(p_rows) WITH ORDINALITY AS item(value, ordinality)` و استخراج رکورد هر عضو با `CROSS JOIN LATERAL jsonb_to_record(item.value)`.
+- [x] حفظ ترتیب ورودی با `item.ordinality` تا `DISTINCT ON` همچنان اولین ردیف هر کلید را نگه دارد.
+- [x] افزودن تست Node ساختاری برای جلوگیری از بازگشت syntax نامعتبر PostgreSQL.
+- [ ] اجرای مجدد PostgreSQL 17 CI روی commit اصلاحی هنوز باید به نتیجه success برسد؛ تا آن زمان Candidate تأییدشده تلقی نمی‌شود.
+
+### مرز ایمنی
+- هیچ SQL یا Migration روی Supabase Production اجرا نشد؛ هیچ RPC یا Edge Function تولیدی فراخوانی یا deploy نشد.
+- تست رقابت فقط در دیتابیس موقت GitHub Actions اجرا می‌شود؛ هیچ سفارش، رزرو، موجودی، کیف پول یا سابقه مالی کاربر وارد fixture نشده است.
+
+### گام بعد
+1. اجرای CI جدید و بررسی مرحله atomic Toman history writer تا PASS.
+2. سپس بازبینی parity و ACL در محیط ایزوله؛ Production فاقد Development Branch است و ایجاد Branch/Project پولی بدون موافقت مالک انجام نشود.
+3. پس از QA زیرساخت، بازگشت به UI سفارش Stop-Limit و نمایش وضعیت مستقل سفارش فرزند.

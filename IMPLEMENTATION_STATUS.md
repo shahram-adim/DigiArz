@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-11-29
+آخرین به‌روزرسانی: 2026-11-30
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -1831,3 +1831,32 @@
 3. ترتیب rollout در صورت تأیید مالک: ابتدا migration افزایشی RPC و تأیید ACL، سپس deploy نسخه Edge Function؛ deploy قبل از وجود RPC باعث history_warning می‌شود، هرچند upsert قیمت جاری جداگانه ادامه می‌یابد.
 4. پس از رفع مانع مجاز استقرار، تازگی بازار تومانی و تاریخچه را فقط با aggregateهای غیرشخصی پایش کن.
 
+
+
+## اصلاح CI نویسنده اتمیک تاریخچه قیمت تومانی — ۳۰ نوامبر ۲۰۲۶
+
+### وضعیت واقعی مبنا
+- [x] آخرین HEAD خوانده‌شده از GitHub main پیش از اصلاح: `124cc85e53e867056169c9697359939bdad4e2b6`.
+- [x] آخرین CI روی این HEAD، Run #46319430789، نتیجه failure داشت؛ مراحل ۱ تا ۲۳ موفق و مرحله ۲۴ با خطای SQL در Candidate جدید تاریخچه تومان ناموفق شد.
+- [x] خطای دقیق PostgreSQL 17: استفاده از `WITH ORDINALITY` همراه `jsonb_to_recordset` و column definition list معتبر نیست. خطا پیش از ورود writer اول به trigger مکث کنترل‌شده رخ داد؛ بنابراین هنوز هیچ نتیجه‌ای درباره صحت رقابت advisory-lock از این Run نمی‌توان گرفت.
+- [x] Supabase `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است؛ ۵۵ migration تا `20261121050216` ثبت شده و فهرست Development Branch خالی است.
+
+### اصلاح کد در مخزن
+- [x] Candidate `supabase/drafts/2026-11-30_atomic_toman_history_writer.sql` اصلاح شد: آرایه JSON با `jsonb_array_elements ... WITH ORDINALITY` باز می‌شود و هر عنصر با `jsonb_to_record(item.value)` به ستون‌های typed تبدیل می‌شود.
+- [x] ترتیب اصلی ورودی از `item.ordinality` حفظ می‌شود تا dedupe اولین ردیف هر exchange/asset را انتخاب کند.
+- [x] تست ساختاری در `tests/toman-market-persistence.test.js` افزوده شد تا syntax نامعتبر قبلی دوباره وارد Candidate نشود.
+- [x] `docs/STOP_LIMIT_QA_MATRIX.md` علت شکست، اصلاح و مرز تست را ثبت کرد.
+- [ ] CI روی commit اصلاحی هنوز باید کامل شود؛ تا مشاهده نتیجه سبز، تست دو‌نشستی تاریخچه تومان PASS اعلام نمی‌شود.
+
+### بررسی Supabase و بازار تومانی — فقط خواندنی
+- [x] پروژه Production سالم است؛ هیچ Development Branch وجود ندارد.
+- [x] aggregate جدول‌های قیمت تومانی نشان داد: `market_toman_prices` شامل ۲۲۱ ردیف Nobitex و ۱۵۲ ردیف Wallex است؛ آخرین timestamp هر دو منبع `2026-11-17 22:04:26.622 UTC` است.
+- [x] `market_toman_price_history` نیز ۲۲۱ ردیف Nobitex و ۱۵۲ ردیف Wallex دارد و آخرین timestamp همان زمان است؛ داده تازه در این دو جدول دیده نشد.
+- [x] فهرست Edge Functionها نسخه ۳ تابع `refresh-toman-market-prices` را با SHA فعلی `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` نشان می‌دهد. این نسخه با Candidate جدید main یکسان نیست و deploy نشده است.
+- [!] منبع فعلی Edge Function در main، Nobitex، Wallex و Bitpin را فراخوانی می‌کند؛ این با فهرست چهار منبع موردتأیید مالک (Nobitex، Wallex، Bit24 و Kifpool) منطبق نیست. Bit24 و Kifpool در این مسیر Toman فعلاً پوشش داده نشده‌اند؛ نباید Bitpin را جایگزین آن دو معرفی کرد.
+- [!] بنابراین قیمت تومانی در Production stale است و پوشش چهارمنبعی تأیید نشده؛ Candidate اتمیک فقط زیرساخت تاریخچه را اصلاح می‌کند و به‌تنهایی تازگی داده را برنمی‌گرداند.
+
+### رابط کاربری و گام بعد
+- [x] ساختار فعلی شامل `index.html` تک‌صفحه‌ای و پوشه‌های `src`, `tests`, `supabase` است؛ صفحه سفارش Stop-Limit داده والد و رزرو را می‌خواند.
+- [ ] گام UI بعدی: دریافت مستقل `execution_order_id` از جدول `orders` و نمایش وضعیت/Fill/remaining سفارش Limit فرزند کنار وضعیت parent؛ این تغییر در این نوبت انجام نشده است.
+- [ ] پس از CI سبز، بررسی parity و ACL Candidate در محیط PostgreSQL ایزوله ادامه یابد. Production بدون تغییر می‌ماند؛ هیچ Migration، Grant، Policy، Edge Function، سفارش، معامله، رزرو، کیف پول، موجودی یا دفترکل کاربر تغییر داده نشده است.
