@@ -4,7 +4,8 @@
 DO $$
 DECLARE
   v_definition text;
-  v_constraint text;
+  v_actual text[];
+  v_expected text[];
 BEGIN
   SELECT pg_get_constraintdef(oid) INTO v_definition
   FROM pg_constraint
@@ -15,20 +16,22 @@ BEGIN
     RAISE EXCEPTION 'Missing Production exchange allowlist CHECK constraint';
   END IF;
 
-  FOREACH v_constraint IN ARRAY ARRAY[
+  SELECT array_agg(m[1] ORDER BY m[1])
+    INTO v_actual
+  FROM regexp_matches(v_definition, '''([^'']+)''', 'g') AS m;
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool'
-  ] LOOP
-    IF position(v_constraint in v_definition) = 0 THEN
-      RAISE EXCEPTION 'Production allowlist unexpectedly omits existing provider %: %', v_constraint, v_definition;
-    END IF;
-  END LOOP;
+  ]::text[]) AS provider;
 
-  IF position('raastin' in v_definition) > 0 OR position('sarrafex' in v_definition) > 0 THEN
-    RAISE EXCEPTION 'Production allowlist changed; review this contract test before updating it: %', v_definition;
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Production allowlist differs from the exact expected 13-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
-$$;
+$;
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, source_url, source_payload, is_active)
