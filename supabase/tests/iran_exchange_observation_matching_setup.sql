@@ -14,14 +14,14 @@ CREATE TABLE cron.job (
   active boolean NOT NULL DEFAULT true
 );
 CREATE FUNCTION cron.schedule(text,text,text) RETURNS bigint
-LANGUAGE plpgsql AS $
+LANGUAGE plpgsql AS $cron_schedule$
 DECLARE v_id bigint;
 BEGIN
   INSERT INTO cron.job(jobname,schedule,command,active)
   VALUES($1,$2,$3,true) RETURNING jobid INTO v_id;
   RETURN v_id;
 END;
-$;
+$cron_schedule$;
 
 CREATE TABLE public.crypto_assets (
   coingecko_id text PRIMARY KEY,
