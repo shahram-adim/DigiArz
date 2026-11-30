@@ -19,6 +19,21 @@
 
 منبع رسمی: https://docs.bit24.cash/ (بخش «لیست بازارها»، نمونه و پارامترهای پاسخ).
 
+### قرارداد رسمی مستند (تکمیل بررسی ۳۰ نوامبر)
+در مستند رسمی جاری، مسیر و schema دقیق به این صورت است:
+- درخواست: `GET https://rest.bit24.cash/pro/capi/v2/markets`
+- احراز هویت: هدر `X-BIT24-APIKEY` الزامی است؛ کلید اختصاصی برای این GET لازم نیست.
+- محدودیت نرخ مستندشده: ۲۵۰ درخواست در دقیقه.
+- پارامترهای صفحه‌بندی: `page` (پیش‌فرض ۱) و `per_page` (پیش‌فرض ۴۰).
+- فیلترهای اختیاری: `base_coin_symbol`، `quote_coin_symbol`، `search_keyword` و `only_margin_markets`.
+- envelope: `success`, `status_code`, `error`, `data`; درون `data` فیلدهای `has_paginate`, `total_data`, `current_page`, `last_page`, `per_page`, `results[]`.
+- هویت جفت: `results[].market_name` و نمادها در `base_coin.symbol` و `quote_coin.symbol`.
+- نام‌ها: `base_coin.name` و `base_coin.fa_name`؛ برای quote نیز همین ساختار وجود دارد.
+- نمونهٔ رسمی، `quote_coin.symbol=IRT` و `quote_coin.name=Toman` و `quote_coin.coin_type=1` را نشان می‌دهد؛ این مدرک رسمی برای همین فیلد quote است، نه مجوز تبدیل همهٔ IRTهای سایر providerها به تومان.
+- وضعیت بازار در نمونه، به‌صورت `margin_order_status` و `bot_order_status` جداگانه ارائه شده است؛ این دو فیلد به‌تنهایی معادل مجوز Spot trading نیستند و باید سیاست فعال‌بودن Spot با provider روشن شود.
+
+منبع: مستند رسمی https://docs.bit24.cash/، بخش «لیست بازارها» و «پارامترهای پاسخ(data)».
+
 ### اختلاف با کد فعلی PR #70
 کد فعلی DigiArz از `https://pro.bit24.cash/api/v3/markets?page=1` بدون API key درخواست می‌فرستد و adapter فعلی ساختار متفاوتی را انتظار دارد:
 - `data.results[]` یا `results[]`
