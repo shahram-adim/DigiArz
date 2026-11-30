@@ -33,6 +33,7 @@ const EXCHANGES = [
   { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" },
   { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "raastin" },
   { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" },
+  { id: "phinix", url: "https://api.phinix.ir/v1/markets", kind: "phinix" },
 ] as const;
 
 Deno.serve(async (req: Request) => {
