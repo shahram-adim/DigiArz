@@ -2517,3 +2517,10 @@
 - [x] اصلاح خطای قبلی SQL delimiter انجام شد: schema contract اکنون از `$schema_contract$` استفاده می‌کند و Matching روی commit جاری آن را با موفقیت اجرا کرد.
 - [x] اصلاح نام canonical Arzinja: `enBaseAsset` برای matcher و `faBaseAsset` داخل raw wrapper payload حفظ می‌شود؛ تست CI این رفتار را تأیید کرده است.
 - [x] هیچ Production write، migration، db push، deploy، Edge Function invocation، sync یا merge انجام نشد.
+
+
+## شمارش دقیق کاتالوگ و وضعیت فهرست بازار Production — read-only
+- [x] شمارش SQL دقیق (SELECT-only): `crypto_assets=19,042`، `admin_market_listings=892`، `enabled_demo_pairs=420`، `matched_observations=3,028` و `distinct_matched_assets=1,321`.
+- [x] این اعداد با `list_tables` row estimates اشتباه‌گیر نشوند؛ شمارش دقیق از COUNT(*) خوانده شد.
+- [x] نمادهای نمونهٔ Arzinja که در homepage عمومی دیده شدند، در کاتالوگ موجودند؛ برای PUMP چند شناسهٔ CoinGecko با ticker یکسان وجود دارد و matcher باید از نام انگلیسی دقیق/شناسه استفاده کند.
+- [x] هیچ داده‌ای درج/به‌روزرسانی/حذف نشد؛ این مرحله فقط خواندن وضعیت واقعی Production بود.
