@@ -2647,3 +2647,17 @@
 
 - [!] Matching run `46482943490` روی HEAD `faba371a554d5cb6c6ad56e2f61b9bc5c935b204` در تست تازهٔ future asset به TS2367 رسید؛ علت فقط narrow شدن `Map.size` توسط assertion helper بود. تست‌های قبلی providerها در همان اجرا ۴۳ مورد موفق داشتند؛ مرحله‌های PostgreSQL به‌علت fail-fast اجرا نشدند.
 - [x] اصلاح تست با accessor تابعی برای شمارش Map در commit `a45001a20243614b2f491091e012b19361771b4a` ثبت شد؛ CI باید روی HEAD اصلاح‌شده دوباره تأیید شود.
+
+
+## Automatic DigiArz demo-pair admission — ۱ دسامبر ۲۰۲۶
+- [x] Draft function `private.auto_enable_verified_exchange_demo_pairs()` added in `supabase/drafts/2026-12-01_auto_enable_verified_exchange_demo_pairs.sql`; a dedicated cron job checks verified Kifpool / Bit24 / Tabdeal observations every minute.
+- [x] Verified canonical Kifpool catalog identity (`nameId`) and exact Bit24 base/quote identity can qualify for DigiArz virtual USDT trading without asserting provider Spot permission. Tabdeal requires `TRADING` and `isSpotTradingAllowed=true`.
+- [x] Automatic admission has no minimum volume/rank threshold (unlike the separate manual admin RPC), but requires active canonical metadata no older than 24h, one active canonical identity per ticker, no conflicting pair symbol, and positive CoinGecko market price no older than two minutes.
+- [x] Curated listing is added before the price gate so the existing `refresh_market_prices()` flow can fetch a price on a later cycle; no pair is enabled until the fresh price is present.
+- [x] Idempotent pair upsert and private audit provenance record provider evidence, CoinGecko price source and timestamp. Function does not touch balances, orders, trades or reservations.
+- [x] Disposable PostgreSQL test `supabase/tests/iran_exchange_verified_demo_pair_admission.sql` verifies convergence of three provider observations into one `NOVAUSDT` demo pair, rerun idempotency, stale-price quarantine, duplicate-ticker quarantine, audit provenance and cron schedule.
+- [x] Matching Integration run `46513781462` on code/test HEAD `068796c3fbd03d5959b3850887cb142aed9f2ee0` completed with success; the earlier fixture issue (missing Supabase roles in disposable PostgreSQL) was corrected and the rerun passed.
+- [x] Live read-only snapshot run `46513558928` completed with success; exact decimal CI run `46513558705` is separate and does not replace the matching result.
+- [!] Latest code/test HEAD above is before the two documentation-only updates; fetch the current PR HEAD for release review. PR #70 remains open and Draft.
+- [ ] Remaining before release: review production schema/function/cron parity and rollback, verify Bit24 API credential/Spot contract separately, inspect current real market-price coverage, then request owner approval for Production migration + scheduler + deployment. No Production change is authorized by this work.
+- [x] No merge, Production DB write, migration/db push, Edge Function deployment, live sync, secret change, cron/worker modification, or user balance/order mutation was performed.
