@@ -2448,3 +2448,15 @@
 - [!] commitهای مستنداتی بعدی (`e0e1886`, `a9d3212`) هیچ فایل کد/تست را تغییر نداده‌اند؛ workflow تازه‌ای برای HEAD مستندات ثبت نشده است. نتایج CI را به‌عنوان نتیجهٔ runهای روی کد پیشین معرفی می‌کنیم، نه ادعای اجرای جدید روی آخرین commit مستندات.
 - [x] جست‌وجوی تازه برای مستندات رسمی Nipoto و Sarmayex انجام شد؛ دسترسی مستقیم به docs.nipoto.com و docs.sarmayex.com از ابزار بازیابی ممکن نشد و نتیجهٔ قابل استناد جدیدی برای قرارداد read-only به دست نیامد. endpoint حدسی اضافه نشد.
 - [x] هیچ کد، تست موفق قبلی، API زنده، Production/Supabase، migration، db push، deploy، merge، cron/worker یا موتور سفارش تغییر/اجرا نشد.
+
+
+## نتیجه نهایی Exact Decimal CI پس از تکمیل raceها — ۳۰ نوامبر ۲۰۲۶
+- [x] Exact Decimal workflow run `46378957871` با conclusion=success تکمیل شد؛ job `exact-decimal` و تمام ۳۳ مرحله موفق شدند.
+- [x] مراحل تکمیل‌شده شامل type-check ورودی Edge Function، تست‌های pagination و parserهای Kifpool/Bit24/Tabdeal/Raastin/Sarrafex، identity collision، exact decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit integration، cancellation، TP-SL و Stop-Limit lifecycle، raceهای دو نشست و atomic Toman history writer بود.
+- [x] Iranian exchange matching integration run `46378957820` نیز پیش‌تر با conclusion=success تکمیل شده بود.
+- [!] هر دو workflow روی commit کد/تست پیش از آخرین مستندات اجرا شدند؛ HEAD فعلی `788308ce907ace85f973ee844261c59f1482988f` شامل تغییرات مستنداتی بعدی است و اجرای CI جدیدی روی آن ادعا نمی‌شود.
+- [x] وضعیت زنده PR #70 دوباره بررسی شد: open، Draft، unmerged، `mergeable=true`؛ HEAD `788308ce907ace85f973ee844261c59f1482988f`، ۲۳۶ commit و ۳۸ فایل تغییرکرده.
+- [x] فقط همین گزارش مستنداتی ثبت شد؛ هیچ کد، adapter، parser، registry یا endpoint تغییر نکرد.
+- [x] هیچ API زندهٔ DigiArz، Edge Function، Production/Supabase write، migration، db push، deploy، merge، cron/worker یا موتور سفارش اجرا/تغییر نشد.
+- [ ] گام بعد: ادامهٔ کشف قراردادهای رسمی و fixtureهای قابل انتساب برای Sarmayex، Nipoto، Excoino، Bit24 v3/v2، Ramzinex، Balinex و Tetherland؛ بدون حدس endpoint یا افزودن کلید API به مخزن.
+- [ ] PR #70 Draft باقی بماند؛ هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
