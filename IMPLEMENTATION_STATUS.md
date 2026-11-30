@@ -2333,3 +2333,13 @@
 - [x] هیچ parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: فقط با دریافت مستندات رسمی/fixture قابل انتساب برای providerهای باقیمانده ادامه یابد؛ PR #70 Draft بماند و Merge/تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل CI شماره‌های ۱۳۰ و ۲۶۳۶ روی HEAD کد PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] Iranian exchange matching integration #130 / run `46374291712` روی HEAD کد `fdefc3568f55f6fe84c219f5adbc31c21f2ef9a4` با conclusion=success تکمیل شد؛ هر ۱۵ مرحلهٔ اصلی و تمام مراحل cleanup موفق شدند: authorization fail-closed، bounded concurrency، PostgREST upsert contract، adapter/extraction، source-contract، fixture آفلاین، baseline/candidate schema، pipeline و rollback rehearsal.
+- [x] Exact Decimal #2636 / run `46374291868` روی همان HEAD با conclusion=success تکمیل شد؛ هر ۳۳ مرحلهٔ اصلی موفق شدند، شامل typecheck، adapterها، identity collision، exact-decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit، Stop-Limit/TP-SL lifecycle و raceهای دو نشست، invalid-reservation retry و atomic Toman history writer.
+- [x] هر دو workflow روی HEAD کد `fdefc356` موفق‌اند؛ این نتیجه صرفاً CI شاخه و محیط‌های دورریختنی را تأیید می‌کند، نه قرارداد API زندهٔ providerها یا آمادگی rollout به Production.
+- [!] fixture کامل و رسمی Ramzinex، قرارداد رسمی Balinex و Tetherland همچنان مانع‌های باز هستند؛ هیچ endpoint ثالث/حدسی به‌عنوان قرارداد رسمی پذیرفته نشد.
+- [x] هیچ parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: ادامهٔ پیگیری فقط بر اساس مستندات رسمی/fixture قابل انتساب برای providerهای باقیمانده؛ PR #70 Draft بماند و هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
