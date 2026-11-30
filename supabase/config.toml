@@ -1,0 +1,5 @@
+# The exchange sync function performs its own fail-closed authorization:
+# either a dedicated scheduler secret or the existing super-admin RPC.
+# Do not disable JWT verification for any other function.
+[functions.sync-iran-exchange-assets]
+verify_jwt = false
