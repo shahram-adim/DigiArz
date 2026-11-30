@@ -66,7 +66,10 @@ VALUES
   ('gains', 'GAINS', 'Gains', true, 0.3, now()),
   ('gains-network', 'GAINS', 'Gains', true, 0.3, now()),
   ('electroneum', 'ETN', 'Electroneum', true, 0.0012, now()),
-  ('litecoin', 'LTC', 'Litecoin', true, 70, now());
+  ('litecoin', 'LTC', 'Litecoin', true, 70, now()),
+  ('kifpool-catalog-asset', 'KCAT', 'Kifpool Catalog Asset', true, 1, now()),
+  ('bit24-catalog-asset', 'B24', 'Bit24 Catalog Asset', true, 1, now()),
+  ('tabdeal-spot-asset', 'TSPOT', 'Tabdeal Spot Asset', true, 1, now());
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
@@ -136,6 +139,18 @@ VALUES
   ('kifpool', 'BTCIRT', 'BTC', 'IRT', 'Bitcoin', 'https://kifpool.me/api/markets',
    '{"market":"BTCIRT","base":"BTC","quote":"IRT","marketId":102,"nameId":"bitcoin"}'::jsonb, true);
 
+-- New three-provider curation fixtures: catalog identity and Spot evidence
+-- remain separate, and no observation in this path creates a demo pair.
+INSERT INTO public.exchange_asset_observations
+  (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
+VALUES
+  ('kifpool', 'KCAT', 'KCAT', NULL, 'Kifpool Catalog Asset', 'https://kifpool.me/api/graphql',
+   '{"symbol":"KCAT","nameId":"kifpool-catalog-asset","name":"Kifpool Catalog Asset","faName":"دارایی کاتالوگ"}'::jsonb, false),
+  ('bit24', 'B24_IRT', 'B24', 'IRT', 'دارایی بیت۲۴', 'https://rest.bit24.cash/pro/capi/v2/markets',
+   '{"base_coin":{"symbol":"B24","name":"Bit24 Catalog Asset","fa_name":"دارایی بیت۲۴"},"quote_coin":{"symbol":"IRT","name":"Toman"}}'::jsonb, false),
+  ('tabdeal', 'TSPOTIRT', 'TSPOT', 'IRT', NULL, 'https://api1.tabdeal.org/r/api/v1/exchangeInfo',
+   '{"symbol":"TSPOTIRT","status":"TRADING","baseAsset":"TSPOT","quoteAsset":"IRT","isSpotTradingAllowed":true}'::jsonb, true);
+
 -- The captured processor performs the global matching pass over observations.
 SELECT public.process_iran_exchange_asset_sync();
 
@@ -194,29 +209,42 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol='GNS'
-      AND is_active IS FALSE AND match_status='pending' AND coingecko_id IS NULL
+      AND is_active IS FALSE AND match_status='matched' AND coingecko_id='gains-network'
   ) THEN
-    RAISE EXCEPTION 'Kifpool metadata-only GNS observation must be quarantined, not matched as a market';
+    RAISE EXCEPTION 'Kifpool catalog GNS must resolve only to the exact canonical Gains Network identity';
   END IF;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol='ETNM'
-      AND is_active IS FALSE AND match_status='pending' AND coingecko_id IS NULL
+      AND is_active IS FALSE AND match_status='matched' AND coingecko_id='electroneum'
   ) THEN
-    RAISE EXCEPTION 'Kifpool metadata-only ETNM observation must be quarantined, not matched as a market';
+    RAISE EXCEPTION 'Kifpool catalog ETNM must resolve to canonical Electroneum without becoming a market';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains-network')
-     OR EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='electroneum') THEN
-    RAISE EXCEPTION 'Only the independent AbanTether GNS evidence may curate gains-network; Kifpool metadata must not curate Electroneum';
+     OR NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='electroneum') THEN
+    RAISE EXCEPTION 'Verified source identity may curate canonical display assets, including Kifpool catalog ETNM';
   END IF;
 
-  IF EXISTS (
-    SELECT 1 FROM public.admin_market_listings
-    WHERE coingecko_id='electroneum'
-  ) THEN
-    RAISE EXCEPTION 'Kifpool catalog metadata must not auto-curate Electroneum';
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='kifpool-catalog-asset') THEN
+    RAISE EXCEPTION 'Quote-free Kifpool catalog identity should enter display curation';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='bit24-catalog-asset') THEN
+    RAISE EXCEPTION 'Bit24 exact base_coin identity should enter display curation without Spot status';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='tabdeal-spot-asset') THEN
+    RAISE EXCEPTION 'Tabdeal explicit TRADING Spot identity should enter display curation';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='kifpool' AND market_symbol='KCAT' AND quote_symbol IS NULL AND is_active IS FALSE AND match_status='matched' AND coingecko_id='kifpool-catalog-asset') THEN
+    RAISE EXCEPTION 'Kifpool catalog row must remain quote-free and inactive after matching';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='bit24' AND market_symbol='B24_IRT' AND is_active IS FALSE AND match_status='matched' AND coingecko_id='bit24-catalog-asset') THEN
+    RAISE EXCEPTION 'Bit24 row must remain inactive after identity-only matching';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='tabdeal' AND market_symbol='TSPOTIRT' AND is_active IS TRUE AND match_status='matched' AND coingecko_id='tabdeal-spot-asset') THEN
+    RAISE EXCEPTION 'Tabdeal row must match only with explicit Spot trading flags';
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains') THEN
@@ -339,12 +367,12 @@ BEGIN
   IF EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol IN ('BTC','ADA','AVAX','BNB','NEAR','PEPE','POL','SHIB')
-      AND (is_active IS DISTINCT FROM false OR match_status IS DISTINCT FROM 'pending' OR coingecko_id IS NOT NULL)
+      AND (is_active IS DISTINCT FROM false OR match_status NOT IN ('matched','pending') OR (match_status='matched' AND coingecko_id IS DISTINCT FROM source_payload->>'nameId'))
   ) OR (
     SELECT count(*) FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol IN ('BTC','ADA','AVAX','BNB','NEAR','PEPE','POL','SHIB')
   ) <> 8 THEN
-    RAISE EXCEPTION 'All eight metadata-only headerCoins rows must be quarantined regardless of ticker/nameId';
+    RAISE EXCEPTION 'All eight headerCoins rows must remain inactive and quote-free from trading; only exact nameId matches may be curated for display';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='cardano') THEN
