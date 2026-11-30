@@ -105,3 +105,27 @@
 
 ## وضعیت نهایی ایمنی
 این گزارش روی شاخه PR #70 ثبت می‌شود. PR باید Draft و ادغام‌نشده باقی بماند. هیچ Production write، migration، db push، deploy، اجرای Edge Function، تماس API زنده از کد DigiArz، تغییر Cron، موتور سفارش، سفارش واقعی، کیف پول یا موجودی در این مرحله انجام نشده است.
+
+
+## الحاقیه بررسی تکمیلی — قرارداد راستین و سرنخ رمزینکس
+
+### راستین — جزئیات دقیق‌تر از مستند رسمی
+بازخوانی مستند رسمی `https://docs.raastin.com/` موارد زیر را صریحاً تأیید می‌کند:
+- `GET /api/v1/market/symbols/` عمومی و بدون احراز هویت است؛ فیلترهای `name`, `asset`, `base_asset` دارد.
+- نمونه فهرست بازار شامل `name`, `asset`, `base_asset`, `taker_fee`, `maker_fee`, `tick_size`, `step_size`, `min_trade_quantity`, `max_trade_quantity`, `enable` است.
+- جزئیات بازار از `GET /api/v1/market/symbols/{symbol}` عمومی است و نمونه آن `price`, `change`, `change_percent`, `high`, `low`, `volume`, `base_volume` دارد.
+- Order Book از `GET /api/v1/market/depth/{symbol}` عمومی است و `bids`, `asks`, `last_trade` را ارائه می‌کند.
+- مستند رسمی تصریح می‌کند قیمت بازارهای ریالی به **ریال** است؛ بنابراین IRT هرگز نباید به‌عنوان تومان نمایش داده شود یا بدون تبدیل واحد با تومان مقایسه شود.
+- بخش سفارش‌گذاری، برداشت و کیف پول خصوصی/حساس است و خارج از محدوده این پروژه read-only قرار دارد؛ هیچ‌یک فراخوانی نمی‌شود.
+
+**محدودیت نام/alias:** بررسی read-only ساختار Production نشان داد `crypto_assets` فقط `coingecko_id`, `symbol`, `name` و فیلدهای قیمت/وضعیت دارد و ستون نام فارسی ندارد؛ جدول عمومی alias/symbol نیز در جست‌وجوی schema پیدا نشد. پس فعلاً منبع داخلی معتبری برای تولید alias فارسی راستین وجود ندارد. تا دریافت منبع رسمی نام‌گذاری از راستین یا نگاشت معتبر صرافی ایرانی، نام انسانی/فارسی را null نگه می‌داریم و ticker-only matching را تأیید نمی‌کنیم.
+
+### رمزینکس — سرنخ تازه، هنوز غیرقطعی
+یک مخزن ثالث GitHub با عنوان Ramzinex MCP، میزبان `https://publicapi.ramzinex.com` را برای market data عمومی معرفی می‌کند و endpoint جفت‌ها، order book و قیمت را فهرست می‌کند. این سرنخ با host فعلی کد DigiArz یعنی `api.ramzinex.ir` متفاوت است؛ اما این مخزن ثالث به‌تنهایی سند رسمی رمزینکس نیست. بنابراین:
+- endpoint فعلی یا host پیشنهادی تغییر داده نشد.
+- هیچ درخواست زنده‌ای به این APIها از کد DigiArz اجرا نشد.
+- قبل از تغییر adapter، باید host و مسیر از مستندات رسمی/collection منتشرشده توسط خود Ramzinex یا پشتیبانی رسمی تأیید شود.
+- fixture معتبر باید از پاسخ واقعی endpoint عمومی read-only و با حذف داده حساس تهیه شود.
+
+### نتیجه این الحاقیه
+هیچ alias فارسی حدسی اضافه نشد، هیچ endpoint تغییری نکرد، و هیچ Production write/migration/deploy یا اجرای API از کد DigiArz انجام نشد.
