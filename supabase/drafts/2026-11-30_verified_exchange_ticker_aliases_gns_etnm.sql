@@ -183,7 +183,7 @@ begin
    and o.source_payload ? 'base_coin' and o.source_payload ? 'quote_coin'
    and upper(o.source_payload->'base_coin'->>'symbol')=upper(o.base_symbol)
    and upper(o.source_payload->'quote_coin'->>'symbol')=upper(o.quote_symbol)
-   and o.asset_name is not null
+   and coalesce(o.source_payload->'base_coin'->>'name',o.asset_name) is not null
    and regexp_replace(lower(coalesce(o.source_payload->'base_coin'->>'name',o.asset_name,'')),'[^a-z0-9]','','g')=regexp_replace(lower(ca.name),'[^a-z0-9]','','g')
  ), tabdeal_unique as (
   select o.id,ca.coingecko_id,count(ca.coingecko_id) over(partition by o.id) candidate_count
