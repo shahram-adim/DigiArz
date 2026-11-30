@@ -195,3 +195,13 @@
 - برای ۳۶۷ curated-only و ۴۸ enabled demo pair، پیش از هر تصمیم باید منبع ایجاد listing/pair، منطق trigger یا job سازنده و feed قیمت هر دارایی جداگانه بررسی شود.
 - هیچ پیشنهاد حذف/غیرفعال‌سازی خودکار از این شمارش‌ها نتیجه نمی‌شود؛ جفت‌های آزمایشی ممکن است از مسیرهای مستقل قبلی یا تصمیم مدیریتی ایجاد شده باشند.
 - این بررسی فقط SELECT بود؛ هیچ Production write، تغییر curated listing، غیرفعال‌سازی demo pair، migration، deploy، db push، cron/worker یا تغییر موتور سفارش انجام نشد.
+
+
+## ریشه‌یابی مسیر curated listing برای Kifpool-only — ۳۰ نوامبر ۲۰۲۶
+- Inventory فقط‌خواندنی triggerها نشان داد روی exchange_asset_observations یک trigger به نام trg_auto_list_verified_exchange_asset پس از INSERT و UPDATE اجرا می‌شود و تابع private.auto_list_verified_exchange_asset را صدا می‌زند.
+- تعریف تابع در Production فقط این شروط را برای ورود به admin_market_listings بررسی می‌کند: match_status='matched'، is_active=true، coingecko_id غیرتهی، crypto_assets فعال با قیمت مثبت و تازه، یکتایی ticker و نبود تعارض curated/demo pair.
+- در تابع فعلی هیچ شرطی برای exchange/provider وجود ندارد؛ بنابراین هر provider که observation آن به‌اشتباه active و matched شود می‌تواند از مسیر trigger به curated listing برسد. Kifpool metadata-only تاریخی نیز با ۱٬۲۷۲ observation فعال این مسیر را واجد شرایط کرده است.
+- در بین ۳۶۷ canonical ID curated-only از نظر matched source، هر ۳۶۷ رکورد admin_market_listings مقدار added_by=NULL دارند؛ ۳۵۳ مورد از آن‌ها در فاصلهٔ دو دقیقه‌ای first_seen_at مشاهده Kifpool ساخته شده‌اند. این هم‌زمانی به‌همراه تعریف trigger، شاهد قوی از مسیر auto-listing است، اما برای ۱۴ مورد باقی‌مانده زمان‌بندی به‌تنهایی علت دقیق را اثبات نمی‌کند.
+- این یافته علت محتمل ورود بخش عمدهٔ Kifpool-only به curated listings را مشخص می‌کند؛ اما به‌تنهایی اثبات نمی‌کند ۴۸ demo pair را همین trigger ساخته است. در inventory فعلی هیچ trigger روی demo_trading_pairs وجود ندارد؛ منشأ آن جفت‌ها باید جداگانه از migration/seed/job یا عملیات مدیریتی ردیابی شود.
+- اقدام پیشنهادی در مرحلهٔ بعد، ساخت fixture دورریختنی برای اصلاح trigger/تابع با allowlist providerهای دارای قرارداد بازار معتبر و تست منفی مخصوص Kifpool metadata-only است؛ این تغییر باید در PR و CI بماند تا قبل از هر Production migration یا function replacement، مالک آن را بررسی کند.
+- هیچ تابع، trigger، listing، pair یا داده Production تغییر نکرده است؛ این بخش فقط از pg_get_functiondef و SELECT استفاده کرده است.
