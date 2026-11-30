@@ -209,3 +209,12 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - Spot market API: https://docs.ok-ex.io/docs/api/market-api
 - Authentication: https://docs.ok-ex.io/docs/api/authentication
 - Postman collection لینک‌شده از مستندات رسمی: https://github.com/amatisdadepardaz/ok-ex-api-postman
+
+
+## فینیکس (Phinix) — منبع رسمی جدید کشف بازار
+- [x] مستندات رسمی فینیکس `https://api-docs.phinix.ir/` endpoint عمومی `GET https://api.phinix.ir/v1/markets` را معرفی می‌کند؛ احراز هویت فقط برای متدهای خصوصی لازم است.
+- [x] نمونهٔ رسمی envelope برابر `result.symbols` است و هر market شامل `symbol`, `baseAsset`, `quoteAsset`, `faBaseAsset`, `faQuoteAsset` و `stats` است؛ نمونهٔ مستند `BTCTMN` را با `quoteAsset=TMN` و نام فارسی «بیت کوین»/«تومان» نشان می‌دهد.
+- [x] adapter اختصاصی Phinix و تست‌های آفلاین اضافه شدند. نماد بازار و quote دقیقاً حفظ می‌شوند؛ `TMN` به‌صورت خودکار به `IRT` یا `IRR` تبدیل نمی‌شود.
+- [!] نمونهٔ رسمی فیلد صریح active/tradable را نشان نمی‌دهد. فقط boolean true در `is_active` یا `isActive` پذیرفته می‌شود؛ در نبود آن observation ثبت‌شده غیرفعال می‌ماند و نباید به curated listing یا pair آزمایشی وارد شود.
+- [!] endpoint زنده از این مرحله فراخوانی نشده و تعداد فعلی بازارها ادعا نمی‌شود. adapter فقط بر اساس قرارداد مستند و fixture رسمی CI شده است.
+- [ ] دریافت پاسخ نمونهٔ تازه از provider یا مستند تکمیلی وضعیت فعال‌بودن برای فعال‌سازی امن بازارها.
