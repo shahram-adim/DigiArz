@@ -2343,3 +2343,13 @@
 - [x] هیچ parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
 - [ ] گام بعد: ادامهٔ پیگیری فقط بر اساس مستندات رسمی/fixture قابل انتساب برای providerهای باقیمانده؛ PR #70 Draft بماند و هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تعیین منشأ endpointهای Balinex و Tetherland در PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] فایل `supabase/functions/sync-iran-exchange-assets/index.ts` در شاخهٔ `main` با همان فایل در شاخهٔ PR مقایسه شد.
+- [x] نشانی‌های فعلی Balinex (`https://datafeed.balinex.com/api/datafeed`) و Tetherland (`https://service.tetherland.com/api/v5`) در `main` نیز وجود داشتند؛ بنابراین افزودن این دو endpoint از تغییرات PR #70 نیست و در این PR تغییری در آن‌ها داده نشده است.
+- [!] منشأ تاریخی آن‌ها در `main`، قرارداد رسمی API یا صحت payload را اثبات نمی‌کند؛ وضعیت فنی هر دو همچنان unresolved است و نباید از آن‌ها برای ادعای پوشش end-to-end، order book یا feed قابل معامله استفاده شود.
+- [x] harness فعلی، adapter/extraction و درخواست PostgREST را با fetch mock آزمایش می‌کند و سپس SQL تولیدشده را در PostgreSQL دورریختنی برای processor/curated-listing بررسی می‌کند؛ این مسیر آفلاین است و پاسخ واقعی provider یا Supabase Production را اثبات نمی‌کند.
+- [x] منبع رسمی Balinex در صفحهٔ محصول، وجود بازار و داده‌های قیمت را نشان می‌دهد؛ اما در محتوای بررسی‌شده قرارداد API/OpenAPI یا WebSocket منتشرشده‌ای برای تثبیت endpointها پیدا نشد.
+- [x] هیچ کد، parser، adapter، registry یا تنظیم Production تغییر نکرد؛ هیچ API زنده، Migration، Deploy، db push، Cron یا موتور سفارش اجرا/دستکاری نشد.
+- [ ] گام بعد: دریافت قرارداد/fixture رسمی از Balinex و Tetherland و fixture پاسخ واقعی Ramzinex؛ تا آن زمان این سه provider از نظر قرارداد کامل تأییدنشده باقی بمانند.
