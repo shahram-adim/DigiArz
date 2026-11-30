@@ -73,7 +73,9 @@ Deno.serve(async (req: Request) => {
   const providerConcurrency = 4;
 
   // Provider APIs are independent. Fetch in small bounded batches to avoid
-  // serially accumulating timeouts. Database upserts remain sequential.
+  // serially accumulating 12–15s timeouts across all providers, while keeping
+  // database upserts sequential to avoid a burst of writes on the Free project.
+  // PostgREST writes should not create a burst against the Free project.
   for (let offset = 0; offset < selectedExchanges.length; offset += providerConcurrency) {
     const batch = selectedExchanges.slice(offset, offset + providerConcurrency);
     const fetched = await mapWithConcurrency(batch, providerConcurrency, async (ex) => {
