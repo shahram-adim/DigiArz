@@ -77,3 +77,53 @@ Deno.test("Bit24 refuses to call without API key and fails closed on malformed p
     assert(rejected, `expected ${label} to fail closed`);
   }
 });
+
+Deno.test("Bit24 v2 catalog fixture survives adapter → extraction → PostgREST without inventing Spot permission", async () => {
+  const { extractExchangeObservations } = await import("./provider_extraction.ts");
+  const { upsertExchangeObservations } = await import("./postgrest_upsert.ts");
+  let apiKeyHeader = "";
+  const catalog = await fetchAllBit24Markets({
+    url: "https://rest.bit24.cash/pro/capi/v2/markets",
+    apiKey: "integration-test-key",
+    perPage: 40,
+    fetcher: async (_input, init) => {
+      apiKeyHeader = new Headers(init?.headers).get("X-BIT24-APIKEY") ?? "";
+      return Response.json(page([market(77)], 1, 1, 40));
+    },
+  });
+  assert(apiKeyHeader === "integration-test-key", "documented API key header was not sent");
+  const observations = extractExchangeObservations(
+    { id: "bit24", url: "https://rest.bit24.cash/pro/capi/v2/markets", kind: "bit24" },
+    catalog,
+  );
+  assert(observations.length === 1, "expected one normalized Bit24 observation");
+  assert(observations[0].market_symbol === "BTCIRT", "market identity changed in extraction");
+  assert(observations[0].base_symbol === "BTC" && observations[0].quote_symbol === "IRT", "base/quote changed in extraction");
+  assert(observations[0].asset_name === "بیت کوین", "Persian name was lost in extraction");
+  assert(observations[0].is_active === false, "margin/bot flags must not activate Spot");
+  let postUrl = "";
+  let postMethod = "";
+  let postPrefer = "";
+  let persisted: Record<string, unknown>[] = [];
+  const count = await upsertExchangeObservations({
+    supabaseUrl: "https://offline-fixture.supabase.co",
+    serviceKey: "offline-service-role-test",
+    rows: observations,
+    fetcher: async (input, init) => {
+      postUrl = String(input);
+      postMethod = init?.method ?? "";
+      postPrefer = new Headers(init?.headers).get("Prefer") ?? "";
+      persisted = JSON.parse(String(init?.body));
+      return new Response(null, { status: 201 });
+    },
+  });
+  assert(count === 1, "PostgREST upsert did not report one observation");
+  assert(postUrl === "https://offline-fixture.supabase.co/rest/v1/exchange_asset_observations?on_conflict=exchange,market_symbol", "unexpected PostgREST target");
+  assert(postMethod === "POST", "observation was not staged through POST upsert");
+  assert(postPrefer.toLowerCase().includes("resolution=merge-duplicates"), "PostgREST upsert conflict policy missing");
+  assert(persisted.length === 1, "unexpected persisted observation count");
+  assert(persisted[0].exchange === "bit24" && persisted[0].market_symbol === "BTCIRT", "persisted provider identity mismatch");
+  assert(persisted[0].is_active === false, "inactive Bit24 market became active before matching");
+  assert((persisted[0].source_payload as Record<string, unknown>).market_name === "BTC/IRT", "raw Bit24 source evidence was not retained");
+  assert(!JSON.stringify(persisted).includes("integration-test-key"), "API key leaked into observation payload");
+});
