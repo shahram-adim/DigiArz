@@ -28,6 +28,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install Supabase Edge Runtime type dependency for Deno check
+        run: npm install --no-save --package-lock=false openai@^4.52.5
+      - name: Type-check Iranian exchange sync Edge Function entrypoint
+        run: deno check supabase/functions/sync-iran-exchange-assets/index.ts
+      - name: Run Kifpool multi-page catalog pagination tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/kifpool_pagination_test.ts
+      - name: Run Bit24 paginated catalog adapter tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/bit24_adapter_test.ts
+      - name: Run Tabdeal exchangeInfo parser unit tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/tabdeal_adapter_test.ts
+      - name: Run Raastin market parser unit tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts
+      - name: Run Sarrafex market parser unit tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/sarrafex_adapter_test.ts
+      - name: Run Phinix market parser unit tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/phinix_adapter_test.ts
+      - name: Run Arzinja P2P market parser and pagination tests
+        run: deno test supabase/functions/sync-iran-exchange-assets/arzinja_adapter_test.ts
+      - name: Run provider extraction identity collision regressions
+        run: deno test supabase/functions/sync-iran-exchange-assets/provider_extraction_test.ts
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
@@ -272,7 +295,6 @@ jobs:
             -f supabase/drafts/2026-11-15_exact_decimal_entrypoint_candidates.sql \
             -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
             -f supabase/tests/exact_decimal_conditional_exit_integration.sql
-
       - name: Run atomic Toman history writer concurrency regression
         env:
           PGPASSWORD: postgres

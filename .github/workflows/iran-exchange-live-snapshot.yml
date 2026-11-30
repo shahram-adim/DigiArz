@@ -1,0 +1,43 @@
+name: Iranian exchange live read-only snapshot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/tests/iran_exchange_live_snapshot.ts'
+      - 'supabase/tests/tabdeal_live_snapshot.ts'
+      - '.github/workflows/iran-exchange-live-snapshot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  arzinja-public-p2p-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Capture public Arzinja P2P market catalog (GET only)
+        run: deno run --allow-net=api-v2.arzinja.app supabase/tests/iran_exchange_live_snapshot.ts
+
+  tabdeal-public-spot-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Capture public Tabdeal Spot market catalog (GET only)
+        run: deno run --allow-net=api1.tabdeal.org supabase/tests/tabdeal_live_snapshot.ts
+
+  kifpool-public-catalog-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Capture public Kifpool GraphQL catalog (read-only query)
+        run: deno run --allow-net=kifpool.me supabase/tests/kifpool_live_snapshot.ts

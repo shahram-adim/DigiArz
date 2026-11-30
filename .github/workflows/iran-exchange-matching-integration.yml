@@ -1,0 +1,142 @@
+name: Iranian exchange matching integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/sync-iran-exchange-assets/**'
+      - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
+      - 'supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql'
+      - 'supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql'
+      - 'supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql'
+      - 'supabase/drafts/2026-12-01_auto_enable_verified_exchange_demo_pairs.sql'
+      - 'supabase/tests/iran_exchange_three_provider_scheduler_*'
+      - 'supabase/tests/iran_exchange_*'
+      - '.github/workflows/iran-exchange-matching-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/sync-iran-exchange-assets/**'
+      - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
+      - 'supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql'
+      - 'supabase/tests/iran_exchange_*'
+      - '.github/workflows/iran-exchange-matching-integration.yml'
+
+jobs:
+  observation-matching:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test fail-closed super-admin RPC authorization
+        run: deno test supabase/functions/sync-iran-exchange-assets/authorization_test.ts
+      - name: Test dedicated scheduler secret authorization
+        run: deno test supabase/functions/sync-iran-exchange-assets/cron_authorization_test.ts
+      - name: Test exact scheduled provider scope
+        run: deno test supabase/functions/sync-iran-exchange-assets/scheduled_providers_test.ts
+      - name: Test bounded provider-fetch concurrency
+        run: deno test supabase/functions/sync-iran-exchange-assets/bounded_concurrency_test.ts
+      - name: Test PostgREST observation upsert contract
+        run: deno test supabase/functions/sync-iran-exchange-assets/postgrest_upsert_test.ts
+      - name: Test all provider adapters and strict observation extraction
+        run: |
+          deno test \
+            supabase/functions/sync-iran-exchange-assets/bit24_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/kifpool_pagination_test.ts \
+            supabase/functions/sync-iran-exchange-assets/okex_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/phinix_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/arzinja_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/provider_extraction_test.ts \
+            supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/sarrafex_adapter_test.ts \
+            supabase/functions/sync-iran-exchange-assets/tabdeal_adapter_test.ts
+      - name: Test future asset discovery and idempotent three-provider admission
+        run: deno test supabase/tests/future_asset_admission_test.ts
+      - name: Test provider source contract and endpoint allowlist
+        run: node --test tests/iran-exchange-source-contract.test.js
+      - name: Build offline adapter-to-PostgREST fixture
+        run: deno run supabase/tests/iran_exchange_offline_pipeline_harness.ts > /tmp/iran-exchange-observations.sql
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Rehearse three-provider scheduler draft on disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_three_provider_scheduler_setup.sql \
+            -f supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql \
+            -f supabase/tests/iran_exchange_three_provider_scheduler_validation.sql
+      - name: Create isolated baseline and candidate databases
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_iran_exchange_matching_test;"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_iran_exchange_baseline_test;"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_iran_exchange_candidate_test;"
+      - name: Verify matcher behavior and current Production schema contract
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_iran_exchange_matching_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_observation_matching_setup.sql \
+            -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
+            -f supabase/tests/iran_exchange_observation_matching_integration.sql
+          psql -h localhost -U postgres -d digiarz_iran_exchange_baseline_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_observation_matching_setup.sql \
+            -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
+            -f supabase/tests/iran_exchange_observation_schema_contract.sql
+          set +e
+          psql -h localhost -U postgres -d digiarz_iran_exchange_baseline_test -v ON_ERROR_STOP=1 \
+            -f /tmp/iran-exchange-observations.sql > /tmp/iran-exchange-rejection.log 2>&1
+          write_status=$?
+          set -e
+          if [ "$write_status" -eq 0 ]; then
+            echo "Expected Raastin/Sarrafex upsert to fail the current Production CHECK constraint"
+            exit 1
+          fi
+          grep -q "exchange_asset_observations_exchange_check" /tmp/iran-exchange-rejection.log
+          psql -h localhost -U postgres -d digiarz_iran_exchange_baseline_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_offline_pipeline_validation.sql
+      - name: Rehearse candidate CHECK expansion and full offline provider pipeline
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_observation_matching_setup.sql \
+            -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
+            -f supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql \
+            -f supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql
+          psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
+            -f /tmp/iran-exchange-observations.sql \
+            -f supabase/tests/iran_exchange_candidate_pipeline_validation.sql
+          psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-01_auto_enable_verified_exchange_demo_pairs.sql \
+            -f supabase/tests/iran_exchange_verified_demo_pair_admission.sql
+      - name: Rehearse provider allowlist rollback on disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_iran_exchange_rollback_test;"
+          psql -h localhost -U postgres -d digiarz_iran_exchange_rollback_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/iran_exchange_observation_matching_setup.sql \
+            -f supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql \
+            -f supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql \
+            -f supabase/tests/iran_exchange_provider_allowlist_rollback.sql

@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-11-30
+آخرین به‌روزرسانی: 2026-11-29
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -1788,6 +1788,256 @@
 - [!] Run 46256394182 روی commit قبلی به علت fingerprint-format mismatch شکست خورد؛ علت اصلاح و تاریخچه شکست حفظ شد.
 
 
+## گسترش منابع صرافی‌های ایرانی — ۲۹ نوامبر ۲۰۲۶
+
+### Done
+- مبنای زنده Main و وضعیت PRهای باز بررسی شد؛ Main در زمان شروع روی `fc6c335a49f82ce9212df203b9de2a93b60f0e43` بود.
+- شاخه مستقل `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` از Main ساخته شد؛ PR #67 و #69 تغییر نکردند.
+- تأیید شد تبدیل (Tabdeal)، آبان‌تتر و والکس از قبل در رجیستری `sync-iran-exchange-assets` وجود دارند؛ از تعریف تکراری آن‌ها جلوگیری شد.
+- `raastin` به discovery عمومی اضافه شد؛ فیلد `enable` نیز برای تشخیص بازار غیرفعال در parser لحاظ شد.
+- سند `docs/IRANIAN_EXCHANGE_PROVIDER_EXPANSION_2026-11-29.md` ایجاد شد.
+- commitهای شاخه: `3583b4cc47ed3b2e82a5753ccc47a7d7f7fdf995` (کد discovery) و `430b5187238991484ff37519b54fde4fa9489360` (مستندات).
+
+### Result
+- منبع راستین API عمومی مستند برای فهرست بازارها دارد؛ فیلدهای نمونه `name`, `asset`, `base_asset`, `enable` و حداقل/حداکثر مقدار معامله را ارائه می‌کنند.
+- واحد قیمت بازارهای ریالی راستین طبق مستندات، ریال است؛ نباید به‌اشتباه تومان فرض شود.
+- سرمایکس در منابع ثانویه به‌عنوان صرافی دارای بازار OTC/P2P و صدها دارایی دیده می‌شود، اما endpoint عمومی رسمی و قابل اتکای آن در این بررسی تأیید نشد؛ در وضعیت pending باقی می‌ماند.
+- اضافه‌شدن راستین فقط discovery است؛ SQL processor، canonical admission و tradable شدن آن هنوز انجام نشده است.
+
+### Remaining
+1. ساخت fixture واقعی و parser regression برای Raastin و اتصال processor SQL متناظر در محیط PostgreSQL دورریختنی.
+2. دریافت/تأیید endpoint عمومی رسمی read-only برای Sarmayex؛ بدون حدس endpoint یا scraping شکننده.
+3. ممیزی تعداد بازارهای فعال و دارایی‌های یکتا به تفکیک Tabdeal، AbanTether، Wallex، Raastin، Sarmayex و سایر منابع.
+4. تکمیل زنجیره canonical asset/pair/price و آزمون‌های Market/Limit/TP-SL/Stop-Limit/OCO.
+
+### Safety
+- Edge Function اجرا یا deploy نشده؛ هیچ API زنده‌ای از کد DigiArz فراخوانی نشده است.
+- هیچ SQL processor، migration، db push، Production/Supabase write، cron/worker، سفارش واقعی، کیف پول، موجودی، merge یا انتشار انجام نشده است.
+- هیچ هزینه یا سرویس پولی ایجاد نشده است.
+
+### Next
+- ادامه از شاخه مستقل و تکمیل parser/fixture راستین و processor متناظر در محیط تست؛ سپس بررسی مسیر رسمی سرمایکس. هیچ تغییری در Production بدون تأیید صریح مالک.
+
+
+### به‌روزرسانی ادامه کار — ۲۹ نوامبر ۲۰۲۶
+- [x] بازبینی PR #70 و diff واقعی انجام شد؛ PR همچنان Draft و باز است و وضعیت mergeable در GitHub به true تغییر کرده است. این به معنی تأیید یا ادغام نیست.
+- [x] بازبینی دقیق مستندات رسمی راستین نشان داد parser عمومی اولیه برای schema `name/asset/base_asset` مناسب نبود؛ این نقص اصلاح شد.
+- [x] parser مستقل `raastin_adapter.ts` اضافه شد و mapping صریح `name → market_symbol`, `asset → base_symbol`, `base_asset → quote_symbol` دارد.
+- [x] تست‌های واحد dependency-free برای BTC/USDT، USDT/IRT، داده ناقص و نماد نامعتبر اضافه شدند.
+- [x] تست و مستندات جدید در همان شاخه PR #70 ثبت شدند.
+- [!] اجرای تست Deno هنوز در CI تأیید نشده است؛ فقط تست‌ها نوشته شده‌اند. هیچ API زنده یا Edge Function اجرا نشده است.
+- [!] یک منبع ثالث برای قیمت‌های سرمایکس ۵۵ دارایی در چهار صفحه را نمایش می‌دهد، اما این endpoint رسمی صرافی نیست و جایگزین API رسمی نمی‌شود.
+- [ ] هنوز باید parser راستین در تست Deno اجرا، fixture versioned ثبت، processor SQL متناظر در محیط تست پیاده‌سازی و مسیر canonical/pair/price کامل شود.
+- [ ] برای سرمایکس endpoint رسمی read-only و مجاز باید از خود سرویس تأیید شود؛ تا آن زمان در حالت pending می‌ماند.
+
+
+### بررسی SQL و CI — ادامه ۲۹ نوامبر ۲۰۲۶
+- [x] migration موجود در Main `20261116195814_deduplicate_iran_exchange_sync_rows.sql` خوانده شد؛ تابع `process_iran_exchange_asset_sync()` در CTE خود هفت منبع Nobitex, Wallex, Tabdeal, OMPFinex, Exir, AbanTether و Kifpool را پردازش می‌کند؛ Raastin هنوز processor SQL ندارد.
+- [x] محدودیت migration history از `supabase/MIGRATION_RECONCILIATION.md` دوباره تأیید شد؛ به همین دلیل migration جدید یا تغییر Production ساخته/اعمال نشد.
+- [x] workflow `.github/workflows/exact-decimal-tests.yml` در شاخه PR #70 به Deno مجهز شد تا تست parser راستین اجرا شود.
+- [!] پس از commit آخر، GitHub هنوز workflow run یا status جدیدی برای HEAD برنگردانده است؛ تست جدید را CI-passed اعلام نمی‌کنیم. run قبلی Exact decimal tests مربوط به commit قبلی بود و تست parser جدید را پوشش نمی‌دهد.
+- [x] PR #70 همچنان Draft، باز، ادغام‌نشده و در آخرین بررسی mergeable=true بود؛ شاخه ۱۱ commit جلوتر و صفر commit عقب‌تر از Main است.
+- [ ] مرحله بعد: دریافت run جدید و بررسی log تست Deno؛ سپس طراحی processor Raastin فقط به‌صورت test-first و در محیط PostgreSQL دورریختنی، پس از reconcile کردن schema/trigger/ACL واقعی. Sarmayex همچنان منتظر API رسمی read-only است.
+
+
+### وضعیت نهایی ادامه — ۲۹ نوامبر ۲۰۲۶
+- [x] بازبینی دوبارهٔ PR #70 و فایل‌های واقعی branch انجام شد؛ adapter اختصاصی TypeScript و تست‌های Deno از قبل در branch وجود داشتند. به‌جای نگه‌داشتن دو پیاده‌سازی موازی، parser JS و تست Node تکراری حذف شدند و import بلااستفاده پاک شد.
+- [x] adapter واحد `raastin_adapter.ts` حفظ شد؛ تست‌ها mapping دقیق `name/asset/base_asset`، حفظ IRT در برابر تومان، شرط `enable === true` و رد داده ناقص را پوشش می‌دهند.
+- [x] اجرای محلی تست‌های Deno با Node 22 type stripping و shim برای Deno.test انجام شد: ۴ تست از ۴ تست PASS. این اجرای محلی، جایگزین CI رسمی Deno نیست.
+- [x] workflow شاخه PR #70 شامل نصب Deno و اجرای `deno test supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts` است.
+- [x] مستندات رسمی صرافکس بررسی شد: endpoint عمومی `GET Exchanger/query/market` بدون token مستند است؛ ریشه کامل API هنوز مشخص نشده، بنابراین صرافکس candidate است و هنوز به رجیستری اضافه نشده است.
+- [x] وضعیت سرمایکس روشن نگه داشته شد: وجود feedهای ثالث دلیل کافی برای اتصال رسمی نیست؛ endpoint عمومی رسمی/مجاز هنوز pending است.
+- [!] برای HEAD فعلی هنوز run جدید CI از GitHub تأیید نشده؛ تا آن زمان CI را سبز اعلام نمی‌کنیم.
+- [ ] گام بعد: تأیید run رسمی CI، سپس تست integration در PostgreSQL دورریختنی برای مسیر observation → matching → canonical → pair/price. هیچ SQL/Production write بدون بررسی و مجوز انجام نمی‌شود.
+- [ ] بررسی ریشه API صرافکس و endpoint رسمی سرمایکس؛ سپس اضافه‌کردن adapterهای آن‌ها در صورت تأیید.
+- [ ] تکمیل ممیزی مسیر ingestion برای Bitpin، Ramzinex، Balinex، OK-EX و Tetherland؛ وجودشان در رجیستری discovery به‌تنهایی اثبات نمی‌کند که کل زنجیره پردازش/معامله کامل است.
+
+
+### افزودن صرافکس به منابع بازار — ۲۹ نوامبر ۲۰۲۶
+- [x] مستندات رسمی Sarrafex تأیید کرد Base URL برابر `https://api.sarrafex.com` است و `GET /Exchanger/query/market` عمومی و بدون توکن است.
+- [x] Sarrafex به رجیستری discovery اضافه شد.
+- [x] adapter اختصاصی `sarrafex_adapter.ts` با نگاشت مستند `counterAssetId → base_symbol` و `baseAssetId → quote_symbol` اضافه شد.
+- [x] برای جلوگیری از فعال‌سازی نادرست، فقط بازارهایی active می‌شوند که هر دو `canBuy=true` و `canSell=true` باشند.
+- [x] تست‌های Deno صرافکس برای جفت ADA/USDT، بازار یک‌طرفه و هویت نامعتبر اضافه شدند؛ اجرای محلی combined adapter tests برابر ۷/۷ PASS بود.
+- [!] run جدید GitHub Actions برای HEAD پس از اضافه‌شدن تست Sarrafex در حال اجراست؛ نتیجه نهایی هنوز اعلام نمی‌شود.
+- [ ] پس از CI، fixture واقعی و integration test برای Raastin/Sarrafex از observation تا matching و canonical pair در PostgreSQL دورریختنی.
+- [ ] Sarmayex همچنان منتظر API رسمی عمومی read-only است.
+
+
+### بررسی رسمی صفحه قیمت سرمایکس — ۲۹ نوامبر ۲۰۲۶
+- [x] صفحه رسمی `https://sarmayex.com/currencies` بررسی شد؛ فهرست عمومی قیمت‌ها و اعلام «+530 ارز فعال» دارد.
+- [!] این صفحه عمومی، مستندات API یا قرارداد feed پایدار نیست. host `api.sarmayex.com` فقط در منبع ثالث دیده شد؛ endpoint و مجوز دسترسی از خود صرافی تأیید نشده است.
+- [ ] مسیر بعدی سرمایکس: تأیید رسمی endpoint عمومی read-only یا قرارداد feed؛ تا آن زمان از scraping شکننده و endpoint حدسی استفاده نمی‌شود.
+
+
+### نتیجه نهایی CI گسترش صرافی‌ها — ۲۹ نوامبر ۲۰۲۶
+- [x] GitHub Actions Run `46278882286` روی commit کد `809fc72ee2247ee7d3bf32ab65b070d24cd21984` با نتیجه نهایی `success` تکمیل شد.
+- [x] تست‌های Deno راستین و صرافکس، تست‌های Node/browser شامل source-contract، و همه مراحل PostgreSQL/race workflow موفق شدند.
+- [x] پس از این run فقط اسناد coverage/status و متن PR به‌روزرسانی شد؛ کد adapterها و workflow تست تغییر نکرد.
+- [x] PR #70 در آخرین بررسی open، Draft، unmerged و mergeable=true است؛ HEAD نهایی اسناد `ff093605775810125efb87570902b120f0c0b446` است.
+- [!] CI سبز، صحت parser و regressionهای موجود را ثابت می‌کند؛ fixture واقعی provider و end-to-end admission/tradable در Production را ثابت نمی‌کند.
+- [ ] مرحله بعد: اجرای تست یکپارچهٔ مسیر observation → matching → canonical → pair/price فقط در PostgreSQL دورریختنی با schema/ACL/trigger بازسازی‌شده؛ سپس ادامهٔ adapterهای باقی‌مانده. هیچ Production write یا migration بدون مجوز صریح.
+
+### به‌روزرسانی ادامه PR #70 — ۲۹ نوامبر ۲۰۲۶، ۱۹:۲۹ UTC
+- [x] روی HEAD کد d266dda14a8cc2ef6b38ebd630f98cf5e4d4ccad، matching integration run 46301149661 با نتیجه success کامل شد؛ ۱۲ مرحله موفق، صفر شکست. این اجرا شامل تست authorization fail-closed، bounded concurrency و fixture PostgreSQL گسترش‌یافته تا admission به curated listing است.
+- [x] fixture ایزوله رفتار بازیابی‌شدهٔ auto_list_verified_exchange_asset() را مدل می‌کند: فقط observation با وضعیت matched، فعال، دارای canonical ID یکتا و metadata تازه می‌تواند وارد admin_market_listings شود. pending/ambiguous/unmatched وارد listing نمی‌شوند.
+- [x] fixture تأیید می‌کند matching به‌تنهایی demo trading pair را فعال نمی‌کند؛ فعال‌سازی جفت‌ارز از مسیر جداگانهٔ admin با شروط قیمت، تازگی و نقدشوندگی انجام می‌شود.
+- [!] migration اصلی ایجاد trigger و تمام schema/ACLهای Production در inventory محلی بازیابی نشده‌اند؛ fixture یک مدل رفتاری صریح است، نه ادعای parity کامل Production.
+- [!] Exact decimal run 46301149634 روی همان HEAD در آخرین بررسی هنوز در حال اجرای مرحلهٔ lock-timeout rehearsal بود؛ ۱۱ مرحله کامل و صفر شکست ثبت شده بود. نتیجهٔ نهایی باید پیش از اعلام سبز بررسی شود.
+- [x] اجرای قبلی fixture روی commit f8d4bce به‌علت ناهماهنگی تعداد مقادیر INSERT شکست خورد؛ log دقیق بررسی و ردیف‌ها اصلاح شدند. اجرای بعدی matching روی 84a61ee با run 46301105939 موفق شد؛ اجرای تازه روی HEAD کد d266dda نیز موفق است.
+- [x] PR #70 همچنان Open/Draft/Unmerged و GitHub mergeable=true است؛ این وضعیت اجازهٔ merge محسوب نمی‌شود.
+- [x] هیچ merge، deploy، db push، migration، Supabase/Production write، cron/worker change یا API زنده از Edge Function انجام نشده است.
+- [ ] اقدام بعدی: تکمیل Exact CI؛ سپس تست provider adapter/extract → PostgREST upsert → processor → curated listing در fixture یکپارچهٔ واقعی‌تر. پس از آن، آزمون feed قیمت CoinGecko و فعال‌سازی دستی demo pair به‌صورت جداگانه؛ بدون دست‌زدن به Production.
+
+
+### ادامه تست یکپارچهٔ ingestion — ۲۹ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 دوباره بررسی شد: Open، Draft، Unmerged، mergeable=true؛ HEAD پیش از این مرحله `e75c4674fa3ffb3e7e214e924655e30c6af232c0` بود.
+- [x] هر دو CI روی HEAD قبلی `e75c4674fa3ffb3e7e214e924655e30c6af232c0` با موفقیت تکمیل شدند: Iranian exchange matching run `46301258193` و Exact decimal run `46301258232`. این نتایج تست جدید PostgREST را پوشش نمی‌دهند.
+- [x] قرارداد PostgREST upsert از handler جدا شد و به helper مستقل `postgrest_upsert.ts` منتقل شد؛ handler اکنون از همان helper استفاده می‌کند.
+- [x] تست‌های helper برای conflict target ثابت `exchange,market_symbol`، idempotent merge، حفظ source_payload، timestamp، خالی‌بودن ورودی، خطای HTTP و الزام HTTPS اضافه شد.
+- [x] workflow matching به اجرای تست جدید `postgrest_upsert_test.ts` متصل شد.
+- [!] HEAD جدید پس از تغییرات: `0e41462b15b3699a24a96260062c30f442de8709`. در لحظه ثبت این یادداشت، GitHub هنوز workflow run متصل به این HEAD را برنگردانده؛ تست جدید CI-passed اعلام نمی‌شود.
+- [!] این تست، قرارداد درخواست HTTP را با fetch mock بررسی می‌کند؛ اتصال زنده به PostgREST/Supabase یا اجرای API صرافی‌ها نیست. تست SQL موجود همچنان processor را در PostgreSQL دورریختنی با fixture مدل رفتاری trigger می‌آزماید، نه با schema کامل Production.
+- [ ] مرحله بعد: دریافت و بررسی CI دقیق HEAD جدید؛ سپس ساخت harness آفلاین ترکیبی که parser/extract → PostgREST request contract → processor SQL → curated listing را با payloadهای ثابت و بدون API زنده اجرا کند. Feed قیمت و فعال‌سازی دستی demo pair جداگانه باقی می‌مانند.
+- [x] هیچ API زنده، Edge Function، Supabase/Production write، migration، db push، cron/worker، merge یا deploy اجرا نشده است.
+
+### نتیجهٔ CI پس از استخراج PostgREST — ۲۹ نوامبر ۲۰۲۶
+- [x] Matching run `46302077569` روی HEAD `cccba459702a5e2d90e27cf6d731abb1f2a4ee76`: تست authorization، bounded concurrency، تست جدید PostgREST upsert و PostgreSQL matcher-to-curated-listing همگی موفق شدند؛ Job در حال اتمام cleanup بود.
+- [!] Exact decimal run `46302077515` روی همان HEAD شکست خورد: ۹۰ تست از ۹۱ تست موفق شدند. شکست فقط تست source-contract قدیمی بود که هنوز endpoint PostgREST را داخل `index.ts` جست‌وجو می‌کرد، درحالی‌که endpoint به helper منتقل شده بود. لاگ دقیق بررسی شد.
+- [x] تست source-contract اصلاح شد تا import و فراخوانی helper را در handler و conflict target/Prefer را در فایل helper بررسی کند.
+- [!] commit اصلاح تست: `b7b62598f1819e1ef3fc8880bdeb41428d7cead2`. CI دقیق این HEAD باید دوباره تکمیل شود؛ تا آن زمان Exact CI سبز نیست.
+- [x] هیچ تغییر Production/Supabase یا اجرای API زنده انجام نشد.
+
+
+### پیگیری اصلاح تست قرارداد PostgREST — ۲۹ نوامبر ۲۰۲۶
+- [x] Matching integration run `46302403285` روی HEAD `d467c861e8ee605f935b3058c0e6c8313183199f` با نتیجه success کامل شد.
+- [!] Exact decimal run `46302403291` روی همان HEAD شکست خورد؛ بررسی log نشان داد Regex اصلاح‌شده به‌علت escape اضافی، whitespace را به‌صورت نادرست match می‌کرد. این شکست مربوط به assertion تست source-contract است، نه اجرای PostgREST یا دیتابیس.
+- [x] assertion شکننده با بررسی literal رشتهٔ header جایگزین شد؛ commit جدید `db14424886202c3d8f82f51adadb5d57ec2bb42d`.
+- [!] CI روی commit جدید هنوز باید اجرا و تأیید شود؛ نتیجهٔ runهای قبلی به HEAD جدید تعمیم داده نمی‌شود.
+- [ ] پس از سبزشدن CI، ساخت harness آفلاین ترکیبی Adapter/extract → PostgREST request contract → processor SQL → curated listing با payload ثابت.
+- [x] هیچ API زنده، Supabase/Production write، migration، db push، cron/worker change، merge یا deploy انجام نشده است.
+
+
+## اصلاح شکست CI قرارداد upsert صرافی‌ها — ۲۹ نوامبر ۲۰۲۶
+- [x] اجرای Exact Decimal روی HEAD قبلی `fe97d1a5c8a1846a1b65803930b20a0c16ba3a8f` با run `46302653279` شکست خورد؛ ۹۰ تست از ۹۱ تست موفق شدند.
+- [x] علت دقیق: تست `tests/iran-exchange-source-contract.test.js` وجود هدر را با متن `"Prefer": ...` می‌سنجید، درحالی‌که کد TypeScript از کلید object بدون کوتیشن `Prefer: "..." ` استفاده می‌کند. این ناسازگاری صرفاً در assertion بود، نه در درخواست PostgREST.
+- [x] assertion به شکل literal مطابق syntax واقعی کد اصلاح شد؛ commit اصلاح تست: `04230af71f3ab29c4a68c44304a84c946a1cace1`.
+- [!] اجرای Matching قبلی روی HEAD پیشین موفق بود؛ CI تازه روی commit اصلاح‌شده باید جداگانه بررسی شود و تا آن زمان این اصلاح تأییدشدهٔ CI محسوب نمی‌شود.
+- [!] هیچ API واقعی provider، Supabase Production، migration، db push، cron/worker، merge یا deploy اجرا/تغییر داده نشد.
+- [ ] گام بعد: تأیید HEAD جدید و اجرای مجدد Exact Decimal و Iranian exchange matching روی همان SHA؛ پس از سبز شدن هر دو، توسعه harness آفلاین ترکیبی ادامه یابد.
+
+
+## اصلاح دوم assertion قرارداد PostgREST — ۲۹ نوامبر ۲۰۲۶
+- [x] اجرای Exact Decimal روی commit `8906128690b0401c01c44903049753f2be439afb` با run `46302972660` مجدداً در تست ۴۵ شکست خورد؛ آزمون Iranian exchange matching با run `46302972649` روی همان commit موفق شد.
+- [x] لاگ نشان داد assertion متنی هدر همچنان با متن فایل helper تطبیق نداشت. برای حذف شکنندگی نقل‌قول/فرمت، تست اکنون وجود مستقل tokenهای `Prefer` و `resolution=merge-duplicates,return-minimal` را بررسی می‌کند؛ commit اصلاح دوم: `7048a3c412296ee303fd4215ce746ef61d51436c`.
+- [!] این تغییر فقط تست قرارداد است؛ صحت رفتاری هدر همچنان با تست fetch-mock مستقل `postgrest_upsert_test.ts` پوشش داده می‌شود.
+- [ ] اجرای هر دو workflow روی HEAD جدید باید بررسی شود.
+- [!] هیچ API واقعی provider، Supabase Production، migration، db push، cron/worker، merge یا deploy اجرا/تغییر داده نشد.
+
+
+## رفع شکست CI در مسیر ingestion صرافی‌های ایرانی — ۲۹ نوامبر ۲۰۲۶
+- [x] اجرای Exact decimal روی HEAD قبلی `da14cde7305bb993cc9d64101f9ac20967f98ccc` نشان داد ۹۰ تست از ۹۱ تست موفق‌اند و فقط تست متنی `Iran exchange observation upsert retains provider payload and active flag` شکست می‌خورد.
+- [x] علت موضعی: تست Node با جست‌وجوی رشته‌ای در فایل helper، هدر `Prefer` را دوباره بررسی می‌کرد؛ رفتار واقعی همان هدر از طریق fetch mock و `Headers.get("Prefer")` در `postgrest_upsert_test.ts` پوشش داده شده است. assertion متنی تکراری حذف می‌شود و تست رفتاری دقیق حفظ می‌گردد.
+- [ ] اجرای مجدد CI روی commit اصلاحی و تأیید هر دو workflow لازم است؛ تا آن زمان این اصلاح تأییدشدهٔ نهایی محسوب نمی‌شود.
+- [x] هیچ API واقعی provider یا Supabase Production فراخوانی نشد؛ هیچ migration، db push، تغییر Production، cron/worker، merge یا deploy انجام نشد.
+
+
+## نتیجه CI و توسعه harness آفلاین ingestion — ۲۹ نوامبر ۲۰۲۶
+- [x] هر دو workflow روی HEAD `409110c89a77b5225c9e9a36d3d0d4a27942f5ac` موفق شدند: Exact decimal run `46303433844` و Iranian exchange matching run `46303433856`.
+- [x] بازبینی نشان داد integration SQL موجود observations را دستی وارد می‌کرد؛ اتصال adapter تا PostgREST و processor به‌صورت زنجیره‌ای پوشش داده نشده بود.
+- [x] harness آفلاین تکمیلی اضافه شد: payload ثابت Raastin/Sarrafex → adapterهای واقعی → helper واقعی PostgREST با fetch mock → SQL خروجی → processor واقعی migration → بررسی curated listing در PostgreSQL دورریختنی.
+- [x] انتظار: Sarrafex/Cardano با نام canonical یکتا curated شود؛ Raastin/BTC بدون نام معتبر pending بماند؛ هیچ demo pair فعال نشود.
+- [ ] نتیجه CI روی commit حاوی harness جدید باید بررسی شود.
+- [!] هیچ API واقعی provider یا Supabase Production لمس نمی‌شود. PostgreSQL fixture حداقلی است و برابری کامل schema، trigger، ACL و dependencyهای Production را اثبات نمی‌کند.
+- [x] هیچ db push، migration Production، cron/worker، merge یا deploy انجام نشد.
+
+
+## 2026-11-29 — PR #70 offline adapter-to-PostgREST integration verification
+
+- Branch: `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`; tested HEAD: `0e3ee1660a9ec8ff2f1b009e0d8eb6de70a9dd56`.
+- The offline adapter-to-PostgREST harness now asserts the two required Prefer directives independently, avoiding false failures from directive formatting/order.
+- CI run `46304568945` (Iranian exchange matching integration) completed successfully on this HEAD. The real Sarrafex and Raastin parsers feed the actual PostgREST upsert helper with mocked transport; captured observations are then applied to a disposable PostgreSQL database and processed by the captured SQL processor.
+- Validation passed: the valid Sarrafex/Cardano observation is matched and admitted to curated listings; Raastin/BTC without a trusted canonical asset name remains pending and is not admitted; no demo trading pair is auto-enabled.
+- The disposable PostgreSQL test is isolated; no Production Supabase/database writes, migration, merge, or deploy occurred.
+- Exact-decimal workflow run `46304568930` is still running; at last check 14 of 30 steps completed, with the combined atomic exact-decimal rollout rehearsal in progress. No final result is claimed yet.
+- Remaining: wait for exact-decimal CI conclusion, inspect any failures, then reassess PR #70. PR remains open, Draft, unmerged.
+
+
+### تأیید CI و سخت‌سازی وضعیت بازارهای ورودی — ۲۹ نوامبر ۲۰۲۶
+- [x] روی HEAD کد `b589b5146e11337e22ab53eb77f7d89c727da397`، Iranian exchange matching integration run `46305358277` با نتیجه نهایی `success` و ۱۴ مرحله موفق تکمیل شد.
+- [x] روی همان HEAD، Exact decimal run `46305358241` با نتیجه نهایی `success` و ۳۲ مرحله موفق تکمیل شد؛ شامل parser/provider extraction tests، arithmetic regressions، widening/preflight/lock-timeout/rollback rehearsals، Market/Limit، Stop-Limit، TP/SL و race tests دو نشست.
+- [x] استخراج generic provider اکنون fail-closed است: فقدان یا ناشناخته‌بودن status به‌هیچ‌وجه بازار را active نمی‌کند؛ فقط مقادیر صریح مثبت مانند `true`، `1`، `active` و `listed` اجازه active شدن می‌دهند. دو regression test برای unknown status و explicit LISTED اضافه و در CI اجرا شدند.
+- [x] بازبینی فایل‌های `provider_extraction.ts`، `raastin_adapter.ts`، `sarrafex_adapter.ts` و تست‌های Deno انجام شد؛ parserهای اختصاصی Raastin/Sarrafex همچنان شروط فعال‌سازی مستند خود را اعمال می‌کنند. برخورد هویت تکراری حذف می‌شود، تضاد نام‌ها نام را پاک می‌کند و duplicate غیرفعال مانع فعال‌شدن بازار می‌شود.
+- [!] CIها در محیط‌های آزمایشی GitHub Actions/ PostgreSQL دورریختنی اجرا شده‌اند؛ این نتایج مجوز Migration، db push یا تغییر Production نیستند و برابری کامل fixture با تمام schema/ACL/triggerهای Production را ثابت نمی‌کنند.
+- [x] هیچ API زنده provider، Supabase/Production write، Migration، db push، تغییر cron/worker، merge یا deploy انجام نشده است.
+- [ ] گام بعد: ادامه ممیزی قرارداد داده و freshness/provenance و سپس طراحی harness برای اثبات end-to-end admission با وضعیت/منبع/زمان مشاهده؛ PR #70 همچنان Draft و ادغام‌نشده باقی بماند تا بررسی کامل و تأیید صریح صاحب پروژه.
+
+
+### ممیزی تازگی و چرخه‌عمر مشاهده‌های صرافی — ۲۹ نوامبر ۲۰۲۶
+- [x] مسیر واقعی ingestion و helper ثبت PostgREST بازبینی شد: `last_seen_at` توسط DigiArz و در زمان upsert تولید می‌شود؛ این مقدار زمان دریافت/مشاهدهٔ مجدد توسط DigiArz است، نه زمان انتشار یا آخرین تغییر داده در صرافی.
+- [x] payload خام provider در `source_payload` حفظ می‌شود، اما قرارداد عمومی فعلی timestamp معتبر و استانداردشده‌ای برای زمان به‌روزرسانی سمت provider تعریف نمی‌کند؛ بنابراین تازگی واقعی feed از `last_seen_at` به‌تنهایی قابل اثبات نیست.
+- [x] مسیر upsert فقط ردیف‌های حاضر در پاسخ جاری را merge می‌کند. در کد Edge Function بررسی‌شده، reconciliation صریح برای غیبت بازار از پاسخ کامل provider یا deactivation پس از چند snapshot معتبر دیده نشد؛ در نتیجه مشاهدهٔ قبلی ممکن است با وضعیت active باقی بماند.
+- [x] fixture بازیابی‌شده شرط تازگی ۲۴ ساعته را روی `crypto_assets.last_updated` و قیمت مرجع اعمال می‌کند، نه روی `exchange_asset_observations.last_seen_at`؛ trigger fixture نیز فقط مسیر auto-list را مدل می‌کند و حذف/تعلیق listing قدیمی را پوشش نمی‌دهد.
+- [!] این محدودیت‌ها باید به‌عنوان شکاف چرخه‌عمر داده در نظر گرفته شوند؛ دریافت تازهٔ یک payload قدیمی یا ناقص نباید به‌تنهایی مدرک فعال‌بودن بازار تلقی شود.
+- [ ] اقدام بعدی: طراحی قرارداد مستقل برای `provider_fetched_at`، `provider_updated_at` (فقط در صورت وجود timestamp مستند برای هر provider)، وضعیت کامل/ناقص snapshot و سیاست چندمرحله‌ای missing-market؛ سپس تست‌های stale, partial-response, provider-outage و reappearance در PostgreSQL دورریختنی.
+- [!] هیچ schema، migration، trigger، ACL، دادهٔ Supabase/Production یا منطق Worker/Cron تغییر نکرده است. تا زمان اثبات کامل بودن snapshot و تعیین TTL به تفکیک provider، نباید بازارهای غایب را با یک پاسخ ناقص غیرفعال کرد.
+
+
+### ممیزی مسیر SQL قدیمی ingestion و matching — ۲۹ نوامبر ۲۰۲۶
+- [x] migration موجود `20261116195814_deduplicate_iran_exchange_sync_rows.sql` بازبینی شد؛ تابع `process_iran_exchange_asset_sync()` علاوه بر ingest درخواست‌های قدیمی، matching را روی observationهای موجود جدول اجرا می‌کند.
+- [!] در مسیر SQL قدیمی، چند provider وضعیت بازار را fail-open می‌سازند: OMPFinex از `coalesce(status='LISTED', true)` استفاده می‌کند و AbanTether از `coalesce(is_active::boolean, true)`; بنابراین status مفقود می‌تواند active شود. چند شاخهٔ دیگر این تابع نیز `is_active=true` ثابت می‌نویسند. این مسیر با fail-closed بودن parser جدید Edge Function هم‌ارز نیست.
+- [!] CTEهای matching عمومی روی observationهای موجود شرط `last_seen_at` یا timestamp سمت provider ندارند؛ در نتیجه freshness مشاهدهٔ صرافی به‌صورت مستقل gate نمی‌شود. شرط ۲۴ساعتهٔ trigger fixture به `crypto_assets.last_updated` مربوط است و این شکاف را نمی‌بندد.
+- [x] این مورد به‌عنوان ریسک مسیر legacy ثبت شد؛ هیچ تغییر migration، SQL Production، schema، trigger، ACL یا db push انجام نشد. رفع آن نیازمند طرح migration جداگانه، تست parity و تأیید صریح صاحب پروژه است.
+- [ ] اقدام بعدی: ترسیم تمام مسیرهای ingestion قدیمی/جدید به تفکیک provider و تعیین اینکه هر provider کدام processor را واقعاً فراخوانی می‌کند؛ سپس طرح سازگاری status/freshness بدون غیرفعال‌سازی اشتباه بازارها در outage یا پاسخ ناقص.
+
+
+### تأیید مستقیم مسیر legacy در Supabase Production — ۲۹ نوامبر ۲۰۲۶
+- [x] با پرس‌وجوی فقط‌خواندنی `pg_get_functiondef`، تعریف زندهٔ `public.process_iran_exchange_asset_sync()` در پروژه Supabase بررسی شد؛ تابع زنده شامل `coalesce(x->>'status'='LISTED', true)` برای OMPFinex و `coalesce((x->>'is_active')::boolean,true)` برای AbanTether است. بنابراین fail-open فقط در migration قدیمی نیست و در تعریف فعلی تابع Production نیز وجود دارد.
+- [x] تاریخچهٔ `supabase_migrations.schema_migrations` نشان داد migrationهای `20261115102729` (schedule), `20261116195749` (gzip), `20261116195814` (deduplicate) و `20261116200009` (auto-list) ثبت شده‌اند؛ migration مسئله‌دار `20261116195814` در Production اعمال شده است.
+- [!] این اثبات به تابع زنده محدود است؛ هنوز تعیین نشده کدام cron/job یا caller آن را در چه تناوبی فراخوانی می‌کند و آیا Edge Function جدید همزمان در عمل استفاده می‌شود.
+- [ ] گام بعد: ممیزی فقط‌خواندنی pg_cron/job command و توابع caller، سپس طراحی regression fixture برای status مفقود/null/نامعتبر، بدون اجرای هیچ processor یا تغییر در Production.
+- [x] هیچ SQL تغییردهنده، migration، db push، تغییر cron/worker، deploy یا merge انجام نشد.
+
+
+### بررسی فقط‌خواندنی اجرای Cron legacy در Production — ۲۹ نوامبر ۲۰۲۶
+- [x] سوابق پنج اجرای اخیر دو Job در `cron.job` و `cron.job_run_details` بررسی شد؛ هر دو فعال‌اند: درخواست با برنامه `*/10 * * * *` و پردازش با برنامه `1,31 * * * *`.
+- [x] هر پنج اجرای قابل مشاهدهٔ Job درخواست و هر پنج اجرای Job پردازش دارای وضعیت `succeeded` هستند. آخرین پردازش حدود ۲۲ ثانیه طول کشیده است؛ آخرین درخواست حدود ۰٫۰۶ ثانیه.
+- [!] موفقیت Cron صرفاً اجرای بدون خطای تابع را نشان می‌دهد و صحت semantic وضعیت بازارها یا کامل بودن snapshot را اثبات نمی‌کند.
+- [x] هیچ Job اجرا/تکرار، متوقف، ویرایش یا زمان‌بندی آن تغییر داده نشد؛ فقط متادیتا و سوابق خوانده شدند.
+- [ ] Exact decimal CI روی HEAD قبلی در حال اجرا بود: ۲۱/۳۱ مرحله، race test دو نشست در حال اجرا؛ پس از ثبت این سند، CI جدید روی commit مستندات نیز باید بررسی شود.
+
+
+### ممیزی سازگاری schema واقعی Production با providerهای جدید — ۲۹ نوامبر ۲۰۲۶
+- [x] تعریف زندهٔ CHECK constraint جدول `public.exchange_asset_observations` فقط ۱۳ شناسهٔ قبلی را می‌پذیرد و `raastin` و `sarrafex` در allowlist نیستند؛ در نتیجه upsert مستقیم Edge Function برای این دو provider در Production با check violation رد خواهد شد.
+- [x] Edge Function شاخهٔ PR #70 شامل ۱۵ provider است؛ دو provider جدید در parser و helper upsert حضور دارند، اما محدودیت جدول Production هنوز به‌روزرسانی نشده است.
+- [x] inventory زندهٔ migrationها ثبت `20261115101709_create_exchange_asset_observations` را نشان می‌دهد، اما فایل migration ایجاد جدول در repository قابل بازیابی نبود؛ بنابراین نباید schema آن را از fixture ساده‌شده یا از روی حدس بازسازی کرد.
+- [!] فایل `iran_exchange_observation_matching_setup.sql` در PR، CHECK constraint واقعی exchange را مدل نمی‌کند. تست integration فعلی به همین دلیل insertهای Raastin/Sarrafex را می‌پذیرد و با وجود سبز بودن CI، این ناسازگاری Production را کشف نمی‌کند.
+- [x] سایر وضعیت‌های read-only بررسی‌شده: جدول observations دارای unique(exchange,market_symbol)، FK اختیاری coingecko_id و checkهای match_status است؛ جدول request قدیمی فقط هفت provider SQL قدیمی را مجاز می‌کند. تابع process و request مالک postgres، SECURITY DEFINER با search_path خالی و EXECUTE فقط برای postgres/service_role هستند؛ تابع admin wrapper برای authenticated/service_role قابل اجراست و super-admin را داخل بدنه بررسی می‌کند.
+- [x] trigger زندهٔ `trg_auto_list_verified_exchange_asset` پس از INSERT یا UPDATE ستون‌های match_status/coingecko_id/is_active اجرا می‌شود؛ تابع private آن SECURITY DEFINER است و فقط postgres در ACL آن EXECUTE دارد. شرط ورود به curated listing علاوه بر match یکتا، active بودن crypto asset و قیمت مثبت/تازه و نبود برخورد نماد را بررسی می‌کند.
+- [!] CI سبز فعلی، رفتار parser و matching را در schema مدل‌شده ثابت می‌کند، نه قابلیت upsert providerهای جدید روی Production. این CI نباید به‌عنوان اثبات آماده‌بودن انتشار Raastin/Sarrafex تفسیر شود.
+- [ ] اقدام لازم پیش از هر انتشار: بازیابی/تطبیق DDL معتبر جدول از migration مفقود یا snapshot schema، سپس طراحی migration محدود و rollback-safe برای allowlist providerها و افزودن regression test schema-contract که در CI با همان CHECK واقعی اجرا شود. هیچ migration اصلاحی در این مرحله ساخته یا اعمال نشد.
+- [x] هیچ SQL تغییردهنده، migration، db push، تغییر ACL/trigger/cron/worker، deploy یا merge انجام نشد.
+
+
+### تکمیل ممیزی دسترسی جدول observations و وضعیت آزمون‌ها — ۲۹ نوامبر ۲۰۲۶
+- [x] جدول `public.exchange_asset_observations` مالک postgres، دارای RLS فعال و FORCE RLS خاموش است؛ ACL جدول فقط postgres و service_role را شامل می‌شود. در role_table_grants هیچ دسترسی مستقیم anon/authenticated دیده نشد؛ این با upsert Edge Function از service_role سازگار است.
+- [x] تابع matcher/trigger در این مسیر از طریق INSERT/UPDATE اجرا می‌شود؛ نقش service_role مجوزهای لازم روی جدول را دارد. هیچ مجوز عمومی جدیدی مشاهده نشد.
+- [x] روی commit کد `7ccd6002` هر دو workflow سبز شدند: Iranian exchange matching integration و Exact decimal tests. دو commit بعدی فقط مستندات را تغییر داده‌اند و به‌علت فیلتر مسیر workflow برای docs اجراهای تازه‌ای نساختند؛ بنابراین CI کد تأییدشده است، اما برای HEAD مستنداتی جدید اجرای جداگانه‌ای وجود ندارد.
+- [!] موفقیت integration به‌دلیل حذف CHECK واقعی provider از fixture، مانع Production مربوط به Raastin/Sarrafex را پوشش نمی‌دهد؛ تا زمان schema-contract و migration مجاز، providerهای جدید قابل انتشار محسوب نمی‌شوند.
+
+
+### بستن شکاف تست CHECK واقعی providerها در CI — ۲۹ نوامبر ۲۰۲۶
+- [x] fixture PostgreSQL برای `exchange_asset_observations` اکنون همان CHECK زندهٔ Production را با ۱۳ provider مجاز بازسازی می‌کند؛ CHECK مربوط به `match_status` نیز صریح است.
+- [x] تست schema-contract تعریف CHECK را از کاتالوگ می‌خواند، وجود ۱۳ provider فعلی را کنترل می‌کند، درج یک provider قدیمی مجاز را می‌پذیرد و درج `raastin` و `sarrafex` را با نام دقیق constraint ردشده assert می‌کند.
+- [x] تست matcher از providerهای مجاز `kifpool` و `wallex` استفاده می‌کند تا سناریوهای match/ambiguous/pending/unmatched و curated listing را بدون نقض CHECK آزمایش کند.
+- [x] تست adapter-to-PostgREST جداگانه همان ردیف‌های Raastin/Sarrafex را تولید می‌کند و انتظار دارد درج واقعی آن‌ها با CHECK فعلی fail شود؛ پس از خطا، هیچ observation جدیدی نباید در DB آزمایشی باقی بماند.
+- [x] CI Iranian exchange matching روی commit `2207303fd5711252362959ff53a6d88b2c59f4dd` موفق شد؛ run `46307319518`. تست‌های authorization، bounded concurrency، PostgREST upsert، adapter fixture، processor matcher، schema-contract و rejection check همگی گذشتند.
+- [!] در اجرای قبلی، سناریوی SOL با نام‌های متفاوت `Solana` و `Solana Classic` انتظار ambiguous داشت ولی matcher به‌درستی یکی را انتخاب کرد؛ fixture به دو canonical identity با نماد و نام دقیقاً تکراری تغییر یافت و CI جدید سبز شد. این اصلاح فقط fixture را دقیق‌تر کرد و منطق Production را تغییر نداد.
+- [x] Exact decimal workflow روی commit کد `2207303fd5711252362959ff53a6d88b2c59f4dd` نیز موفق شد؛ run `46307319520`، شامل آزمون‌های واقعی دو نشست برای raceهای Limit، TP-SL و Stop-Limit و lifecycleهای مرتبط.
+- [!] این تست، ناسازگاری schema فعلی را به‌صورت یک رفتار مسدودکننده و مورد انتظار ثبت می‌کند؛ هیچ migration برای افزودن providerهای جدید ساخته یا اعمال نشده است.
+- [x] هیچ SQL تغییردهنده، migration، db push، تغییر Supabase/Production، cron/worker، merge یا deploy انجام نشد.
+
+
 ## نوبت QA شبانه — ثبت اتمیک تاریخچه قیمت تومانی — ۳۰ نوامبر ۲۰۲۶
 
 ### مبنای تازه و وضعیت واقعی
@@ -1832,36 +2082,513 @@
 4. پس از رفع مانع مجاز استقرار، تازگی بازار تومانی و تاریخچه را فقط با aggregateهای غیرشخصی پایش کن.
 
 
+## ادامه PR #70 — نتیجه CI و تطبیق CHECK زنده Production — ۳۰ نوامبر ۲۰۲۶
 
-## اصلاح CI نویسنده اتمیک تاریخچه قیمت تومانی — ۳۰ نوامبر ۲۰۲۶
+### وضعیت GitHub و آزمون‌ها
+- [x] وضعیت زنده PR #70 بررسی شد: باز، Draft، ادغام‌نشده و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` روی HEAD `fee020b9fcf086dcae8e33be0db1bf22e8d06869`.
+- [x] Iranian exchange matching integration، Run `46366976148` (#95)، روی همین HEAD با نتیجه نهایی success تکمیل شد؛ هر ۱۲ مرحله اصلی، از authorization fail-closed و bounded concurrency تا fixture adapter-to-PostgREST و rehearsal CHECK، موفق شدند.
+- [x] Exact decimal tests، Run `46366976112` (#2601)، روی همان HEAD با نتیجه نهایی success تکمیل شد؛ هر ۳۳ مرحله اصلی و مرحله cleanup موفق شدند، از جمله type-check Edge Function، parserهای Raastin/Sarrafex، آزمون‌های دقت اعشاری و raceهای واقعی دو نشست برای Limit، TP-SL و Stop-Limit.
+- [!] این نتایج فقط تست و rehearsal در CI ایزوله‌اند؛ مجوز انتشار یا اثبات سازگاری Production به‌تنهایی محسوب نمی‌شوند.
 
-### وضعیت واقعی مبنا
-- [x] آخرین HEAD خوانده‌شده از GitHub main پیش از اصلاح: `124cc85e53e867056169c9697359939bdad4e2b6`.
-- [x] آخرین CI روی این HEAD، Run #46319430789، نتیجه failure داشت؛ مراحل ۱ تا ۲۳ موفق و مرحله ۲۴ با خطای SQL در Candidate جدید تاریخچه تومان ناموفق شد.
-- [x] خطای دقیق PostgreSQL 17: استفاده از `WITH ORDINALITY` همراه `jsonb_to_recordset` و column definition list معتبر نیست. خطا پیش از ورود writer اول به trigger مکث کنترل‌شده رخ داد؛ بنابراین هنوز هیچ نتیجه‌ای درباره صحت رقابت advisory-lock از این Run نمی‌توان گرفت.
-- [x] Supabase `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است؛ ۵۵ migration تا `20261121050216` ثبت شده و فهرست Development Branch خالی است.
+### تطبیق فقط‌خواندنی Supabase Production
+- [x] پروژه `gfoaubfilhttnwjykaox` در زمان بررسی `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` بود.
+- [x] کاتالوگ `pg_constraint` نشان داد CHECK زندهٔ `public.exchange_asset_observations.exchange` دقیقاً ۱۳ provider قبلی را می‌پذیرد و `raastin` و `sarrafex` را نمی‌پذیرد؛ قید `match_status` نیز معتبر است.
+- [x] CHECK جدول `public.exchange_asset_sync_requests` همچنان فقط هفت provider قدیمی مسیر SQL را می‌پذیرد. Edge Function جدید PR #70 درخواست‌ها را مستقیماً در `exchange_asset_observations` upsert می‌کند؛ بنابراین مانع مستقیم این دو provider برای مسیر جدید، CHECK جدول observations است. هیچ تغییری در هیچ‌یک از این قیود انجام نشد.
+- [x] فایل draft `supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql` با وضعیت Production تطبیق داده شد: preflight آن با ۱۳ provider موجود هم‌خوان است و فقط CHECK جدول observations را برای دو provider گسترش می‌دهد؛ جدول sync requests را عمداً دست‌نخورده می‌گذارد.
+- [!] تا وقتی draft به‌صورت جداگانه بازبینی و با تأیید صریح مالک اعمال نشده، درج observationهای Raastin/Sarrafex روی Production باید رد شود. وجود adapter و CI سبز به معنی فعال‌شدن این providerها در Production نیست.
 
-### اصلاح کد در مخزن
-- [x] Candidate `supabase/drafts/2026-11-30_atomic_toman_history_writer.sql` اصلاح شد: آرایه JSON با `jsonb_array_elements ... WITH ORDINALITY` باز می‌شود و هر عنصر با `jsonb_to_record(item.value)` به ستون‌های typed تبدیل می‌شود.
-- [x] ترتیب اصلی ورودی از `item.ordinality` حفظ می‌شود تا dedupe اولین ردیف هر exchange/asset را انتخاب کند.
-- [x] تست ساختاری در `tests/toman-market-persistence.test.js` افزوده شد تا syntax نامعتبر قبلی دوباره وارد Candidate نشود.
-- [x] `docs/STOP_LIMIT_QA_MATRIX.md` علت شکست، اصلاح و مرز تست را ثبت کرد.
-- [ ] CI روی commit اصلاحی هنوز باید کامل شود؛ تا مشاهده نتیجه سبز، تست دو‌نشستی تاریخچه تومان PASS اعلام نمی‌شود.
-
-### بررسی Supabase و بازار تومانی — فقط خواندنی
-- [x] پروژه Production سالم است؛ هیچ Development Branch وجود ندارد.
-- [x] aggregate جدول‌های قیمت تومانی نشان داد: `market_toman_prices` شامل ۲۲۱ ردیف Nobitex و ۱۵۲ ردیف Wallex است؛ آخرین timestamp هر دو منبع `2026-11-17 22:04:26.622 UTC` است.
-- [x] `market_toman_price_history` نیز ۲۲۱ ردیف Nobitex و ۱۵۲ ردیف Wallex دارد و آخرین timestamp همان زمان است؛ داده تازه در این دو جدول دیده نشد.
-- [x] فهرست Edge Functionها نسخه ۳ تابع `refresh-toman-market-prices` را با SHA فعلی `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` نشان می‌دهد. این نسخه با Candidate جدید main یکسان نیست و deploy نشده است.
-- [!] منبع فعلی Edge Function در main، Nobitex، Wallex و Bitpin را فراخوانی می‌کند؛ این با فهرست چهار منبع موردتأیید مالک (Nobitex، Wallex، Bit24 و Kifpool) منطبق نیست. Bit24 و Kifpool در این مسیر Toman فعلاً پوشش داده نشده‌اند؛ نباید Bitpin را جایگزین آن دو معرفی کرد.
-- [!] بنابراین قیمت تومانی در Production stale است و پوشش چهارمنبعی تأیید نشده؛ Candidate اتمیک فقط زیرساخت تاریخچه را اصلاح می‌کند و به‌تنهایی تازگی داده را برنمی‌گرداند.
-
-### رابط کاربری و گام بعد
-- [x] ساختار فعلی شامل `index.html` تک‌صفحه‌ای و پوشه‌های `src`, `tests`, `supabase` است؛ صفحه سفارش Stop-Limit داده والد و رزرو را می‌خواند.
-- [ ] گام UI بعدی: دریافت مستقل `execution_order_id` از جدول `orders` و نمایش وضعیت/Fill/remaining سفارش Limit فرزند کنار وضعیت parent؛ این تغییر در این نوبت انجام نشده است.
-- [ ] پس از CI سبز، بررسی parity و ACL Candidate در محیط PostgreSQL ایزوله ادامه یابد. Production بدون تغییر می‌ماند؛ هیچ Migration، Grant، Policy، Edge Function، سفارش، معامله، رزرو، کیف پول، موجودی یا دفترکل کاربر تغییر داده نشده است.
+### ایمنی و گام بعد
+- [x] این نوبت فقط خواندن وضعیت GitHub، فایل‌ها و متادیتای CHECK در Production انجام شد؛ هیچ INSERT/UPDATE/DELETE، migration، db push، deploy، Edge Function invocation، تغییر cron/worker یا تغییر سفارش/کیف پول انجام نشد.
+- [ ] گام بعد: بازبینی نهایی و مستقل draft CHECK expansion و پوشش schema-contract/rollback در CI؛ سپس آماده‌سازی تصمیم انتشار جداگانه برای تأیید مالک. تا آن زمان PR در وضعیت Draft باقی بماند و Production بدون تغییر بماند.
 
 
+## ادامه PR #70 — اصلاح guard فهرست provider و CI مجدد — ۳۰ نوامبر ۲۰۲۶
+
+### وضعیت دقیق GitHub
+- [x] PR #70 باز، Draft، ادغام‌نشده و mergeable باقی مانده است.
+- [x] HEAD فعلی: `2cae01aeff2b758fca6844fe175325a11239a26f`؛ base: `124cc85e53e867056169c9697359939bdad4e2b6`.
+- [x] Matching Integration، Run #101 / `46367519910`، روی همین HEAD با نتیجه `success` بسته شد؛ job `observation-matching` موفق است.
+- [!] Exact Decimal، Run #2607 / `46367519889`، هنوز `in_progress` است؛ ۲۰ مرحله از مراحل اصلی موفق شده‌اند و مرحله ۲۱ با عنوان `Rehearse the combined atomic exact-decimal rollout candidate` در حال اجراست. تا این لحظه failure ثبت نشده؛ ۱۲ مرحلهٔ بعدی هنوز pending هستند.
+- [!] نتیجهٔ قبلی Matching #95 و Exact Decimal #2601 روی HEAD قدیمی `fee020b9` بود و نباید جایگزین نتایج HEAD فعلی تلقی شود.
+
+### اصلاح تست و preflight
+- [x] فایل Draft `supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql` و دو تست `supabase/tests/iran_exchange_observation_schema_contract.sql` و `supabase/tests/iran_exchange_candidate_pipeline_validation.sql` اصلاح شدند تا مجموعهٔ کامل providerها را مقایسه کنند، نه صرفاً وجود نام‌های شناخته‌شده را.
+- [x] Guard از `regexp_matches` با نام‌گذاری صریح capture column استفاده می‌کند؛ تست‌های DO با delimiter صحیح `$$;` بسته می‌شوند.
+- [x] تطبیق syntax extraction در PostgreSQL Production به‌صورت یک عبارت SELECT مستقل و فقط‌خواندنی انجام شد؛ هیچ DDL/DML اجرا نشد.
+- [!] CI اولیه روی تغییر guard شکست خورد؛ علت از لاگ مرحلهٔ مربوط مشخص شد: delimiter اشتباه DO block در دو فایل تست. این خطا اصلاح و CI مجدد اجرا شده است. نتیجهٔ نهایی Exact Decimal هنوز باز است.
+
+### ایمنی و گام بعد
+- [x] هیچ Production migration، db push، deploy، Edge Function invocation، تغییر Cron/order engine، DML، یا تغییر دادهٔ مالی انجام نشد.
+- [ ] منتظر نتیجهٔ نهایی Exact Decimal #2607 بمان؛ در صورت شکست، فقط لاگ مرحلهٔ شکست‌خورده را بررسی و اصلاح کن.
+- [ ] پس از CI سبز، گزارش ممیزی مستقل Draft و rollback را کامل کن؛ PR همچنان Draft بماند تا تأیید صریح مالک.
+
+
+## PR #70 — ایمن‌سازی مرحله‌ای CHECK providerها — ۳۰ نوامبر ۲۰۲۶
+
+### تغییر انجام‌شده
+- [x] بازبینی PostgreSQL 17 نشان داد نسخهٔ قبلی Draft، افزودن CHECK با `NOT VALID`، اعتبارسنجی و تعویض نام constraint را در یک transaction انجام می‌داد؛ بنابراین قفل قوی مرحلهٔ ADD تا پایان اسکن VALIDATE نگه داشته می‌شد.
+- [x] فایل `supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql` اصلاح شد: سه transaction مستقل برای (۱) افزودن CHECK جدید `NOT VALID`، (۲) اعتبارسنجی جداگانه، (۳) جابه‌جایی کوتاه نام constraint پس از اعتبارسنجی.
+- [x] هر مرحله preflight fail-closed و `lock_timeout='3s'` دارد؛ اعتبارسنجی سقف `statement_timeout='5min'` دارد.
+- [x] rollback برای حالت قبل از swap و بعد از swap به‌صورت مسیرهای جدا و مرحله‌ای مستند شد؛ اجرای rollback خودکار نیست.
+- [x] فقط فایل Draft تغییر کرد؛ adapter، schema اجرایی، Production و جدول `exchange_asset_sync_requests` دست‌نخورده ماندند.
+
+### بررسی Production فقط‌خواندنی
+- [x] قید `public.exchange_asset_observations.exchange` هنوز validated و دقیقاً شامل همان ۱۳ provider قبلی است.
+- [x] قید `public.exchange_asset_sync_requests.exchange` همچنان همان هفت provider قدیمی را می‌پذیرد؛ عمداً خارج از scope است.
+- [x] شمارش زنده: `raastin_rows=0`، `sarrafex_rows=0` و `rows_outside_current_allowlist=0`.
+- [x] هیچ constraint با نام candidate `exchange_asset_observations_exchange_check_v2` در Production وجود ندارد.
+- [!] هیچ DDL/DML، migration، db push، deploy، Edge Function invocation، Cron/order-engine change یا نوشتن Production انجام نشد.
+
+### CI و وضعیت PR
+- [x] PR #70 باز، Draft، ادغام‌نشده و mergeable است؛ HEAD کد/مهاجرت `854601024a265c786a77e84fa6090e83dd32d5da`.
+- [x] Matching Integration Run #103 / `46367903301` روی HEAD فعلی با نتیجه `success` تکمیل شد؛ ۱۶ مرحله موفق.
+- [!] Exact Decimal Run #2609 / `46367903261` روی همان HEAD در زمان ثبت این یادداشت هنوز `in_progress` است؛ مرحلهٔ ۲۱ از ۳۳ مرحلهٔ اصلی (`Rehearse the combined atomic exact-decimal rollout candidate`) در حال اجرا بود و failure ثبت نشده بود.
+- [x] Exact Decimal Run #2608 / `46367705011` روی HEAD قبلی `24bdc6d` با نتیجه `success` تکمیل شد؛ این نتیجه جایگزین CI جدید روی HEAD فعلی نیست.
+
+### گام بعد
+- [ ] نتیجهٔ نهایی Exact Decimal #2609 را بررسی کن.
+- [ ] در صورت شکست، فقط لاگ مرحلهٔ شکست‌خورده را بررسی و در همان شاخه اصلاح کن.
+- [ ] پس از CI نهایی، Draft migration را از نظر stage-resume و rollback یک بار دیگر بازبینی کن؛ هرگز بدون تأیید صریح مالک روی Production اجرا نشود.
+
+
+## PR #70 — تکمیل تست staged provider allowlist و rollback — ۳۰ نوامبر ۲۰۲۶
+
+### تغییرات نهایی روی HEAD کد `5749fe50bed2f270c6c08153b5c2285da8c11ac4`
+- [x] Migration Draft سه تراکنش مستقل دارد: افزودن CHECK پانزده‌تایی با `NOT VALID`، اعتبارسنجی جداگانه، و swap کوتاه constraint پس از validation.
+- [x] هر سه مرحلهٔ forward، validated بودن قید baseline را بررسی می‌کنند؛ Stage 2 و Stage 3 مجموعهٔ دقیق providerها را نیز کنترل می‌کنند.
+- [x] مسیر rollback قبل از بررسی نبود observationهای Raastin/Sarrafex، قفل کوتاه `ACCESS EXCLUSIVE` می‌گیرد تا insert هم‌زمان نتواند بین preflight و نصب قید محدودکننده رخ دهد.
+- [x] پیش از swap در rollback، هر دو قید از نظر validated بودن و مجموعهٔ دقیق ۱۵ و ۱۳ provider بررسی می‌شوند.
+- [x] تست جدید `supabase/tests/iran_exchange_provider_allowlist_rollback.sql`، forward migration و rollback کامل را در PostgreSQL جداگانه اجرا و بازگشت به allowlist سیزده‌تایی و رد Raastin/Sarrafex را assert می‌کند.
+- [x] Workflow Matching مرحلهٔ «Rehearse provider allowlist rollback on disposable PostgreSQL» را اجرا می‌کند.
+
+### CI نهایی روی HEAD کد
+- [x] Iranian exchange matching integration Run #109 / `46368617442`: success، ۱۷ از ۱۷ مرحله؛ شامل forward candidate، offline provider pipeline و rollback rehearsal.
+- [x] Exact decimal Run #2615 / `46368617382`: success، ۳۸ از ۳۸ مرحله؛ شامل regressions مالی، lock timeout، atomic DDL، Stop-Limit/TP-SL raceها و Toman history writer.
+- [x] Matching #107 / `46368547635` نیز روی commit قبلی تست rollback را با success گذراند؛ نتیجهٔ نهایی مبنا همان #109 است.
+
+### Production و حاکمیت
+- [x] آخرین بررسی فقط‌خواندنی Production: constraint observations هنوز validated و ۱۳ provider؛ constraint صف sync همان هفت provider؛ observationهای Raastin و Sarrafex صفر؛ هیچ داده‌ای خارج از allowlist فعلی نبود.
+- [x] هیچ migration، DDL/DML، db push، deploy، Edge Function invocation، Cron یا تغییر موتور سفارش در Production انجام نشد.
+- [x] PR #70 در زمان این ثبت باز، Draft، ادغام‌نشده و mergeable بود.
+- [!] این وضعیت CI مربوط به HEAD کد `5749fe50...` است. ثبت همین گزارش، commit مستندات جدید می‌سازد و CI روی HEAD مستندات ممکن است دوباره اجرا شود؛ نتیجهٔ آن را جداگانه بررسی کن.
+- [ ] گام بعد: ادامهٔ ممیزی قرارداد رسمی providerها و جداسازی provider_enabled / orderbook_verified / DigiArz demo_tradable؛ parser را بدون پاسخ واقعی API یا fixture نسخه‌دار تغییر نده.
+- [ ] هیچ Merge یا اجرای Production migration بدون تأیید صریح مالک انجام نشود.
+
+
+## PR #70 — تکمیل ممیزی Order Book صرافکس — ۳۰ نوامبر ۲۰۲۶
+
+- [x] مستند رسمی Sarrafex تأیید می‌کند Base URL برابر `https://api.sarrafex.com` است؛ سقف عمومی تجمیعی ۵۰۰ درخواست/دقیقه/IP و سقف اختصاصی endpointهای market/orderbook/tradebook تا ۶۰ درخواست/ثانیه اعلام شده است.
+- [x] `GET /Exchanger/query/market` عمومی و بدون توکن است و market ID، نماد، base/counter asset، نام فارسی/انگلیسی، قیمت، حجم، timestamp و flags خرید/فروش را مستند می‌کند.
+- [x] `GET /Exchanger/query/orderbook` عمومی و بدون توکن است؛ پارامتر اجباری `CounterAssetId` و خروجی `bids/asks` با `price/quantity` دارد.
+- [x] `GET /Exchanger/query/tradebook` نیز عمومی و بدون توکن و دارای `isBuy/price/amount/creationTime` است.
+- [!] این شواهد، وجود endpoint رسمی orderbook را ثابت می‌کند؛ اما sampleهای مستندات (از جمله timestampهای ۲۰۲۴) fixture زنده نیستند. adapter DigiArz همچنان فقط market discovery انجام می‌دهد و هیچ orderbook/tradebook API از کد اجرا نشده است.
+- [!] quote unit برای `IRT` در صفحات REST بررسی‌شده صریحاً تعریف نشده؛ تومان فرض نشود و تبدیل ریال/تومان انجام نشود.
+- [x] گزارش ممیزی و یادداشت provider expansion به‌روز شدند؛ تغییر adapter یا Production انجام نشد.
+- [x] CI روی آخرین HEAD کد قبل از مستندات `5749fe50bed2f270c6c08153b5c2285da8c11ac4` سبز بود: Matching #109 / `46368617442` (۱۷/۱۷) و Exact Decimal #2615 / `46368617382` (۳۸/۳۸).
+- [!] HEAD فعلی پس از دو commit مستندات `92d64675f87b88cf2cf90be1407a7063589b1b94` است؛ CI قبلی روی HEAD کد است، نه این HEAD مستندات. PR همچنان Draft و ادغام‌نشده است.
+- [ ] گام بعد: تکمیل قرارداد رسمی Ramzinex/Balinex/OK-EX/Tetherland و جمع‌آوری fixture زنده read-only فقط در محیط مجاز؛ تا آن زمان endpoint/parser حدسی تغییر نکند.
+
+
+## PR #70 — جایگزینی OK-EX OTC با Spot Public API رسمی — ۳۰ نوامبر ۲۰۲۶
+
+### تغییرات
+- [x] مستندات developer که از وب‌سایت OK-EX لینک شده‌اند، Spot REST host و endpoint رسمی `GET /api/v1/spot/public/pairs` را تأیید کردند.
+- [x] endpoint قبلی و تأییدنشدهٔ `https://azapi.ok-ex.io/api/v1/asset/otc` از provider registry حذف شد؛ endpoint جدید `https://sapi.ok-ex.io/api/v1/spot/public/pairs` جایگزین شد.
+- [x] parser مستقل `okex_adapter.ts` و تست آن اضافه شد؛ identity از `symbol/base/quote` خوانده می‌شود و نماد provider بدون بازنویسی حفظ می‌شود.
+- [x] فقط `isTrade === true` باعث active شدن observation می‌شود؛ false/missing/string status fail-closed و inactive است.
+- [x] payload اصلی provider در `source_payload` حفظ می‌شود؛ نام فارسی یا market symbol یا quote unit حدس زده نمی‌شود.
+- [x] تست provider extraction و source contract به‌روز شد؛ source contract وجود URL قدیمی OTC را رد می‌کند.
+- [x] Matching workflow اکنون تمام adapter tests و source-contract suite را اجرا می‌کند.
+- [!] API رسمی orderbook `/api/v1/spot/public/books` در docs آمده، اما schema کامل depth و نرخ درخواست روشن نیست؛ اختلاف نمونهٔ `BTCUSDT` و `BTC-USDT` حل نشده. هیچ books/ticker/trades endpointی از DigiArz فراخوانی نمی‌شود.
+
+### CI روی کد نهایی این مرحله
+- [x] Matching Integration Run #118 / `46369323977`: success، ۱۹ از ۱۹ مرحله؛ شامل تست تمام adapterها، source contract، candidate migration و rollback rehearsal.
+- [x] Exact Decimal Run #2624 / `46369323972`: success، ۳۸ از ۳۸ مرحله؛ شامل type-check Edge Function، provider extraction identity regressions، مالی و concurrency tests.
+- [x] اصلاح regex نامعتبر source-contract در commit `431d7e298970e04e0e0b265578fb7a7758f4b84e` انجام شد؛ هر دو CI فوق روی همان HEAD سبز شدند.
+
+### Production و وضعیت PR
+- [x] هیچ درخواست API از Production، هیچ deploy/Edge Function invocation، migration، db push، DDL/DML، Cron یا تغییر موتور سفارش انجام نشد.
+- [x] هیچ تغییر schema یا allowlist provider لازم نبود؛ OK-EX از قبل در allowlist موجود بوده است.
+- [x] PR #70 هنگام این ثبت باز، Draft، ادغام‌نشده و mergeable بود؛ HEAD کد `431d7e298970e04e0e0b265578fb7a7758f4b84e`.
+- [ ] ادامهٔ ممیزی قراردادهای رسمی Ramzinex، Balinex و Tetherland؛ هر تغییر parser فقط پس از سند/fixture معتبر.
+- [ ] Merge یا اجرای Production migration فقط با تأیید صریح مالک.
+
+
+## ادامه ممیزی رسمی providerها — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 بررسی شد: باز، Draft، ادغام‌نشده و mergeable؛ HEAD هنگام بررسی `017ad4789ef8483a17be75db13157a19ce99ab91`.
+- [x] روی همین HEAD، Iranian exchange matching integration run #119 / `46369594053` و Exact decimal tests run #2625 / `46369594120` هر دو با نتیجه نهایی success تکمیل شدند.
+- [x] کد `src/RamzinexApi.php` در مخزن سازمانی `ramzinex/php-sdk` بررسی شد: متدهای رسمی `getAllPrice()` و `getOrderBook($pairId)` به‌ترتیب host/path فعلی discovery و مسیر orderbook روی `publicapi.ramzinex.com` را صریحاً نشان می‌دهند.
+- [!] schema واقعی پاسخ فهرست بازار، قالب نماد، وضعیت فعال، quote unit، rate limit و ساختار depth هنوز با fixture زنده/versioned تأیید نشده‌اند؛ extractor عمومی DigiArz به معنی end-to-end verified نیست و parser تغییر نکرد.
+- [x] وب‌سایت رسمی Balinex، بیش از ۱۰۰ رمزارز/۱۹۹ بازار و راهنمای سفارش Market/Limit را اعلام می‌کند؛ قرارداد API همچنان پیدا نشده و endpoint `datafeed.balinex.com/api/datafeed` تأییدنشده باقی می‌ماند.
+- [x] وب‌سایت رسمی Tetherland پیوند API docs در `docs.tetherland.ir/docs/tetherland` دارد؛ مقصد هنگام بررسی 404 بود. سایت رسمی مسیرهای «معامله آسان» و «بازار تترلند» را جدا می‌کند؛ host/path فعلی DigiArz و schema هنوز تأیید نشده‌اند.
+- [x] گزارش جزئیات در `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` الحاق شد.
+- [x] هیچ API زنده‌ای از کد DigiArz، fixture ساختگی، تغییر parser/adapter، Production write، migration، db push، deploy، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: دریافت fixture واقعی read-only برای Ramzinex و پیگیری مستندات API رسمی Balinex/Tetherland؛ تا آن زمان از تغییر parser و اعلام `orderbook_verified` یا `DigiArz demo_tradable` خودداری شود.
+- [ ] PR #70 Draft باقی بماند؛ هیچ Merge یا تغییر Production بدون تأیید صریح مالک انجام نشود.
+
+
+## سرنخ‌های فنی غیررسمی Balinex/Tetherland و مجوز — ۳۰ نوامبر ۲۰۲۶
+- [x] بستهٔ غیررسمی `iran-crypto-mcp` نسخهٔ 0.5.2 و source repo آن برای شناسایی سرنخ‌های endpoint بررسی شد؛ PyPI مجوز فعلی `PolyForm-Noncommercial-1.0.0` را نشان می‌دهد.
+- [!] به علت غیرتجاری بودن مجوز فعلی و ماهیت محصولی DigiArz، هیچ کد/adapter از آن پروژه نباید کپی یا اقتباس شود مگر با مجوز تجاری صاحب اثر. فقط اطلاعات endpoint به‌عنوان سرنخ غیررسمی ثبت شد.
+- [!] Balinex: کد ثالث از `POST https://api.balinex.com/landing/v3/markets/{page}/500` و body/payload خاص و فیلدهای result.items/total استفاده می‌کند؛ همچنین UDF candles را از `https://datafeed.balinex.com/api/datafeed/history` می‌خواند. هیچ‌یک از این‌ها از مستندات رسمی یا fixture مستقل تأیید نشده‌اند؛ در registry یا parser اعمال نشوند.
+- [!] همان کد ثالث ادعا می‌کند دفتر سفارش Balinex فقط از WebSocket عمومی در دسترس است و REST نیازمند login است؛ subscription schema و eventها نامعلوم‌اند. `orderbook_verified` نکنید.
+- [!] Tetherland: کد ثالث از `GET https://service.tetherland.com/api/v5/currencies` و فیلدهای `symbol/toman_amount/price/changes_24h` استفاده می‌کند؛ WordPress plugin ثالث نیز `api.tetherland.com` را ذکر می‌کند. این اختلاف host و نبود تأیید رسمی مانع تثبیت endpoint است.
+- [x] جزئیات و منابع در `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` ثبت شد.
+- [x] هیچ کدی از منبع ثالث منتقل نشد؛ هیچ API از کد DigiArz اجرا نشد؛ هیچ parser/adapter، Production، migration، deploy، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: دریافت قرارداد/fixture رسمی Balinex و Tetherland؛ سپس بررسی read-only در محیط مجاز و تست adapter اختصاصی در CI. تا آن زمان endpointهای جدید فقط lead هستند و end-to-end verified نیستند.
+
+
+## بازبینی مجدد PR #70 و CI روی HEAD مستندات — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 دوباره بررسی شد: باز، Draft، ادغام‌نشده و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` و HEAD برابر `9e47f9c9a3ad18e0051c348364f9342323dfa223` است.
+- [x] بر خلاف snapshot قبلی که workflow run نشان نمی‌داد، واکشی مجدد GitHub Actions اکنون دو اجرای موفق را دقیقاً روی همین HEAD برمی‌گرداند: Iranian exchange matching integration #121 / `46370650110` و Exact decimal tests #2627 / `46370650123`؛ هر دو completed/success.
+- [x] commit فعلی HEAD فقط `IMPLEMENTATION_STATUS.md` را تغییر داده است؛ بنابراین CI سبز روی HEAD فعلی، پوشش جدید کد یا اجرای live provider را اثبات نمی‌کند؛ صرفاً تست‌های workflow موجود را روی همین tree تأیید می‌کند.
+- [x] وب‌سایت رسمی Tetherland دوباره بررسی شد: صفحهٔ رسمی به مستند API در `docs.tetherland.ir/docs/tetherland` پیوند می‌دهد، اما بازکردن مقصد همچنان 404 است. همان صفحه سرویس «معامله آسان» را از «بازار تترلند» تفکیک می‌کند و برای بازار، سفارش آنی و سفارش عادی با قیمت دلخواه را توصیف می‌کند؛ host و schema API همچنان نامعلوم‌اند.
+- [!] سرنخ‌های تازهٔ جست‌وجو درباره Balinex/Tetherland همچنان از بسته/پروژه‌های ثالث می‌آیند و قرارداد رسمی یا fixture مستقل ایجاد نمی‌کنند؛ به‌ویژه محدودیت مجوز non-commercial بستهٔ ثالث پابرجاست. هیچ کد یا schema از آن اقتباس نشد.
+- [x] هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: درخواست مستقیم OpenAPI/fixture نسخه‌دار از Balinex و Tetherland و نمونهٔ read-only قابل انتساب از Ramzinex؛ تا آن زمان هیچ endpoint حدسی اضافه نشود و PR Draft باقی بماند.
+- [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## بازبینی CI و سرنخ‌های تکمیلی مستندات — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70: باز، Draft، ادغام‌نشده و mergeable؛ HEAD برابر `ff3772b310cd2ed085866364c45c0e6a91e6ffea`.
+- [x] Matching Integration Run #122 / `46371665992` روی همین HEAD با نتیجه completed/success؛ job `observation-matching` موفق.
+- [x] Exact Decimal Run #2628 / `46371665944` روی همین HEAD با نتیجه completed/success؛ job `exact-decimal` موفق.
+- [!] یک فهرست ثالث TGJU به `docs.tetherland.com/docs/tetherland` به‌عنوان وب‌سرویس تترلند اشاره می‌کند، در حالی که وب‌سایت رسمی `tetherland.ir` به `docs.tetherland.ir/docs/tetherland` پیوند می‌دهد. مقصد هر دو آدرس در بررسی وب قابل بازیابی نبود؛ TGJU منبع رسمی تترلند نیست و این اختلاف دامنه هنوز حل نشده است. هیچ‌یک را به‌عنوان قرارداد API معتبر نپذیرید.
+- [!] مستند API قابل مشاهده برای دامنهٔ `api.blynex.com` متعلق به نام Blynex است، نه Balinex؛ شباهت نوشتاری نام‌ها دلیل کافی برای انتساب endpointها به بالینکس نیست. این مورد نباید در registry صرافی Balinex استفاده شود.
+- [x] صفحهٔ رسمی Balinex وجود بیش از ۱۰۰ رمزارز و ۱۹۹ بازار و مسیر اپلیکیشن `app.balinex.com` را نشان می‌دهد، اما در محتوای قابل مشاهدهٔ آن قرارداد API/OpenAPI یا WebSocket منتشر نشده است.
+- [!] SDK رسمی Ramzinex نمونهٔ پاسخ یک جفت بازار را نشان می‌دهد، اما نمونهٔ موجود پاسخ `getPrice(pairId)` است و schema کامل پاسخ `getAllPrice()` یا fixture نسخه‌دار فهرست بازار را اثبات نمی‌کند؛ adapter فعلی تغییر نکرد.
+- [x] هیچ API از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: درخواست سند/fixture رسمی از تیم‌های Balinex و Tetherland و fixture واقعی read-only برای Ramzinex؛ PR #70 تا تکمیل این شواهد Draft باقی بماند.
+- [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## پیگیری CI و سرنخ‌های بیرونی API — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration #123 / run `46372146584` روی HEAD قبلی `d800d870c6d40578439399b61b6ce0fe6050fa90` completed/success شد.
+- [ ] Exact Decimal #2629 / run `46372146617` در آخرین بررسی هنوز in_progress بود؛ تا دریافت conclusion موفق تلقی نشود.
+- [!] یک پیاده‌سازی ثالث و غیررسمی Ramzinex، endpointهای عمومی pairs/orderbook/prices را فهرست می‌کند؛ این اطلاعات به‌تنهایی قرارداد رسمی یا fixture مستقل نیست و نباید جای SDK رسمی/مستندات رسمی را بگیرد. هیچ endpoint تازه‌ای به adapter اضافه نشد.
+- [!] یک فهرست ثالث TGJU دامنهٔ `docs.tetherland.com` را معرفی می‌کند؛ سایت رسمی تترلند همچنان به `docs.tetherland.ir` لینک می‌دهد. این اختلاف صرفاً تأیید می‌کند که سرنخ‌های دامنه متناقض‌اند، نه اینکه یکی از آن‌ها معتبر است.
+- [!] نسخهٔ جدیدتر فهرست غیررسمی iran-crypto-mcp ادعاهای بیشتری دربارهٔ قیمت، کندل و دفتر سفارش Balinex/Tetherland منتشر کرده؛ چون منبع ثالث و غیررسمی است و با محدودیت مجوز non-commercial نسخهٔ بررسی‌شده روبه‌روست، فقط سرنخ تحقیقاتی است و برای کپی کد، تثبیت قرارداد یا فعال‌سازی قابلیت کافی نیست.
+- [x] هیچ کد/adapter، registry، fixture عملیاتی یا parser تغییر نکرد؛ هیچ API از کد DigiArz اجرا نشد.
+- [x] هیچ Migration، Production write، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: انتظار برای Exact Decimal #2629؛ سپس فقط با شواهد رسمی/fixture قابل انتساب، adapterهای باقی‌مانده را بررسی کن. PR #70 Draft باقی بماند.
+
+
+## بازبینی زنده PR #70 و رفع تعارض ممیزی — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70: باز، Draft، ادغام‌نشده و mergeable؛ branch `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD `feea5e418b48f956da133f8598a9e481646f268f`، تعداد ۲۱۱ commit.
+- [x] Iranian exchange matching integration #124 / run `46372351959` روی همین HEAD completed/success شد؛ همهٔ ۱۵ مرحلهٔ اصلی، شامل adapter tests، source-contract، offline pipeline، baseline/candidate schema checks و rollback rehearsal موفق شدند.
+- [ ] Exact Decimal #2630 / run `46372351970` در آخرین بررسی هنوز در حال اجرا بود؛ مراحل type-check، تست adapterها، استخراج هویت، مرورگر، arithmetic، widening rehearsal و preflight موفق بودند؛ lock-timeout rehearsal در حال اجرا بود. نتیجهٔ نهایی هنوز ثبت نشده است.
+- [x] تعارض مستندات ممیزی شناسایی شد: بخش‌های ابتدایی audit file هنوز endpoint قدیمی Ramzinex و OK-EX را ذکر می‌کردند. الحاقیه دوازدهم روشن می‌کند که endpoint فعلی Ramzinex از SDK رسمی `publicapi.ramzinex.com` و endpoint فعلی OK-EX از مستند رسمی Spot Public API روی `sapi.ok-ex.io` است؛ یادداشت‌های قدیمی صرفاً سابقه‌اند و current contract محسوب نمی‌شوند.
+- [x] برای Balinex و Tetherland همچنان سند رسمی/fixture کافی وجود ندارد؛ هیچ endpoint ثالثی به registry اضافه نشد.
+- [x] هیچ API زنده از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، Production write، migration، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: ثبت نتیجهٔ نهایی Exact Decimal #2630؛ سپس ادامهٔ دریافت fixture رسمی Ramzinex و قرارداد رسمی Balinex/Tetherland، بدون حدس endpoint.
+- [ ] PR #70 Draft باقی بماند؛ Merge و هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## نتیجهٔ نهایی CI پس از اصلاح مستندات — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration #125 / run `46372503601` روی HEAD `0163944558d72a04dd3c765fa260f246a9e74908` completed/success شد؛ تمام مراحل authorization fail-closed، concurrency، PostgREST upsert contract، adapter/source-contract، offline fixture، schema matching و rollback rehearsal موفق شدند.
+- [x] Exact Decimal #2631 / run `46372503592` روی همان HEAD completed/success شد؛ همهٔ ۳۳ مرحلهٔ اصلی موفق شدند، شامل آزمون‌های real two-session برای Limit worker/cancel، TP-SL، Stop-Limit child، trigger-versus-cancel، parent-child lifecycle، invalid-reservation retry و atomic Toman history writer.
+- [x] هر دو CI جدید دقیقاً روی HEAD فعلی PR اجرا و موفق شدند؛ این نتیجه صرفاً اعتبار CI روی شاخه است و به‌معنای مجوز rollout یا تغییر Production نیست.
+- [x] وضعیت زنده PR #70 همچنان open، Draft، unmerged و mergeable است؛ HEAD `0163944558d72a04dd3c765fa260f246a9e74908`، تعداد ۲۱۳ commit.
+- [x] هیچ Merge، Deploy، db push، Migration یا Production write انجام نشد؛ هیچ Cron یا موتور سفارش Production تغییر نکرد.
+- [ ] ادامهٔ کار: شواهد رسمی/fixture قابل انتساب برای Balinex و Tetherland و fixture read-only Ramzinex؛ تا زمان دریافت شواهد، هیچ parser یا endpoint حدسی اضافه نشود.
+- [ ] PR #70 Draft باقی بماند؛ هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## بررسی مجدد منابع رسمی Balinex و Tetherland — ۳۰ نوامبر ۲۰۲۶
+- [x] وب‌سایت رسمی Balinex در `https://www.balinex.com/` تعداد بیش از ۱۰۰ رمزارز و ۱۹۹ بازار و لینک اپلیکیشن `app.balinex.com` را نمایش می‌دهد؛ در محتوای قابل مشاهده، سند API/OpenAPI یا قرارداد WebSocket پیدا نشد. این صفحه فقط وجود بازارهای اسپات/معامله را در سطح محصول تأیید می‌کند، نه قرارداد فنی API.
+- [x] مستند رسمی Tetherland در `https://docs.tetherland.ir/docs/tetherland` در بررسی فعلی قابل بازیابی نبود. کانال رسمی Tetherland مسیرهای دسترسی `tetherland.ir` و `app.tetherland.ir` را اعلام کرده و اختلال دامنه `.com` را توضیح داده است؛ این اطلاعیه هیچ endpoint یا schema عمومی API را تأیید نمی‌کند.
+- [!] بنابراین endpoint ثالث `service.tetherland.com/api/v5/currencies` و candidateهای Balinex همچنان غیرقابل‌استفاده برای تثبیت قرارداد یا پیاده‌سازی‌اند؛ نیاز به OpenAPI/مستندات رسمی یا fixture read-only با منشأ قابل انتساب پابرجاست.
+- [x] این بررسی فقط اسناد عمومی وب بود؛ هیچ endpoint زنده‌ای از کد DigiArz فراخوانی نشد و هیچ parser، adapter، registry یا Production تغییر نکرد.
+- [ ] گام بعد: پیگیری مستقیم مستندات/نمونهٔ پاسخ از پشتیبانی رسمی Balinex و Tetherland و fixture واقعی read-only Ramzinex؛ تا دریافت شواهد، provider جدیدی فعال نشود.
+
+
+## نتیجهٔ نهایی CI روی HEAD مستندات و پیگیری API — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زندهٔ PR #70 در زمان بررسی: باز، Draft، ادغام‌نشده و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD برابر `0eed0d201596d854af557038eb9c5e437a7a3d00` و ۲۱۵ commit.
+- [x] Iranian exchange matching integration #127 / run `46373018524` روی همین HEAD completed/success شد.
+- [x] Exact Decimal #2633 / run `46373018457` ابتدا در حال اجرا بود و سپس job `exact-decimal` در `2026-11-30T07:22:47Z` با conclusion=success تکمیل شد؛ ۳۳ مرحلهٔ اصلی موفق، شامل typecheck، adapter tests، exact-decimal/browser، PostgreSQL arithmetic، schema widening rehearsals، Market/Limit/Stop-Limit/TP-SL lifecycle و race tests.
+- [!] مستندات رسمی Ramzinex در مسیر `https://ramzinex.com/exchange/apidocs` در بررسی وب قابل بازیابی نبود. SDK رسمی `ramzinex/php-sdk` مسیر `getAllPrice()` را به `GET https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs` متصل می‌کند؛ این مسیر و وجود متد در SDK تأیید شده، اما schema کامل پاسخ getAllPrice و fixture نسخه‌دار همچنان موجود نیست.
+- [!] نتایج تازهٔ Ramzinex MCP/Glama و iran-crypto-mcp همگی منابع ثالث/غیررسمی هستند؛ صرفاً به‌عنوان سرنخ endpoint یا رفتار بازار ثبت می‌شوند و قرارداد رسمی، fixture مستقل یا مجوز کپی کد نیستند. هیچ کد یا schema از آن‌ها اقتباس نشد.
+- [!] جست‌وجوی مجدد Balinex و Tetherland نیز سند رسمی OpenAPI/WS یا fixture قابل انتساب جدیدی ارائه نکرد؛ اختلاف دامنه‌ها و endpointهای ثالث همچنان حل‌نشده است.
+- [x] هیچ API از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، registry یا fixture عملیاتی تغییر نکرد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: دریافت fixture واقعی و قابل انتساب برای پاسخ فهرست بازار Ramzinex و درخواست رسمی API/نمونهٔ پاسخ از Balinex و Tetherland؛ تا آن زمان endpointهای حدسی فعال نشوند و PR Draft بماند.
+- [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل CI روی HEAD مستندات PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] پس از بررسی مجدد، Iranian exchange matching integration #128 / run `46373409989` روی HEAD `94681596ecac44e889553e04999c74fbb6458b3b` با نتیجه completed/success تکمیل شد.
+- [x] Exact Decimal #2634 / run `46373410050` نیز روی همان HEAD completed/success شد؛ job اصلی `exact-decimal` موفق و تمام ۳۳ مرحلهٔ آزمون تخصصی موفق شدند، شامل typecheck، adapterها، identity collision، exact-decimal/browser، PostgreSQL arithmetic، widening/preflight/rollback rehearsals، Market/Limit، Stop-Limit/TP-SL و raceهای دو نشست.
+- [!] HEAD فعلی فقط commit مستندات است و هیچ کد/adapter جدیدی در آن تغییر نکرده؛ سبز بودن CI تأیید اجرای workflowهای موجود روی همین tree است، نه تأیید قرارداد API زنده یا رفع موانع provider.
+- [x] وضعیت PR #70 تأیید شد: open، Draft، unmerged، mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD `94681596ecac44e889553e04999c74fbb6458b3b`، ۲۱۶ commit.
+- [x] هیچ کد، parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: فقط در صورت دریافت قرارداد/fixture رسمی و قابل انتساب برای Ramzinex، Balinex یا Tetherland ادامهٔ بررسی فنی؛ تا آن زمان از endpoint حدسی و تغییر parser خودداری شود.
+
+
+## تکمیل CI شماره‌های ۱۲۹ و ۲۶۳۵ روی HEAD کد PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] Iranian exchange matching integration #129 / run `46373739336` روی HEAD کد `b27393d3cab60341d82870586bde8cdb4ff0fa7a` با conclusion=success تکمیل شد؛ هر ۱۵ مرحله موفق بود، شامل authorization fail-closed، bounded concurrency، PostgREST upsert contract، همه adapterها و extraction، source-contract، fixture آفلاین، baseline/candidate schema checks و rollback rehearsal.
+- [x] Exact Decimal #2635 / run `46373739334` روی همان HEAD کد با conclusion=success تکمیل شد؛ هر ۳۳ مرحلهٔ اصلی موفق بود، شامل Deno typecheck، تست pagination و adapterها، identity collision، exact decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback rehearsals، Market/Limit، Stop-Limit/TP-SL lifecycle و raceهای دو نشست، invalid-reservation retry و atomic Toman history writer.
+- [x] هر دو workflow دقیقاً روی HEAD کد `b27393d` اجرا و موفق شدند. این CI صرفاً اعتبار تست‌های مخزن را تأیید می‌کند و قرارداد زنده یا fixture رسمی providerها را اثبات نمی‌کند.
+- [!] شواهد رسمی/fixture کامل برای Ramzinex، Balinex و Tetherland همچنان ناکافی است؛ سرنخ‌های غیررسمی iran-crypto-mcp/MCPField فقط ثالث‌اند و نباید به‌عنوان قرارداد یا منبع کپی کد تلقی شوند. اطلاعیهٔ رسمی بازنشرشدهٔ Tetherland در ۲۹ نوامبر فقط بازگشایی معاملات تتر-تومان را اعلام می‌کند و هیچ endpoint/schema عمومی API را تأیید نمی‌کند.
+- [x] هیچ parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: فقط با دریافت مستندات رسمی/fixture قابل انتساب برای providerهای باقیمانده ادامه یابد؛ PR #70 Draft بماند و Merge/تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل CI شماره‌های ۱۳۰ و ۲۶۳۶ روی HEAD کد PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] Iranian exchange matching integration #130 / run `46374291712` روی HEAD کد `fdefc3568f55f6fe84c219f5adbc31c21f2ef9a4` با conclusion=success تکمیل شد؛ هر ۱۵ مرحلهٔ اصلی و تمام مراحل cleanup موفق شدند: authorization fail-closed، bounded concurrency، PostgREST upsert contract، adapter/extraction، source-contract، fixture آفلاین، baseline/candidate schema، pipeline و rollback rehearsal.
+- [x] Exact Decimal #2636 / run `46374291868` روی همان HEAD با conclusion=success تکمیل شد؛ هر ۳۳ مرحلهٔ اصلی موفق شدند، شامل typecheck، adapterها، identity collision، exact-decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit، Stop-Limit/TP-SL lifecycle و raceهای دو نشست، invalid-reservation retry و atomic Toman history writer.
+- [x] هر دو workflow روی HEAD کد `fdefc356` موفق‌اند؛ این نتیجه صرفاً CI شاخه و محیط‌های دورریختنی را تأیید می‌کند، نه قرارداد API زندهٔ providerها یا آمادگی rollout به Production.
+- [!] fixture کامل و رسمی Ramzinex، قرارداد رسمی Balinex و Tetherland همچنان مانع‌های باز هستند؛ هیچ endpoint ثالث/حدسی به‌عنوان قرارداد رسمی پذیرفته نشد.
+- [x] هیچ parser، adapter، registry یا fixture عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: ادامهٔ پیگیری فقط بر اساس مستندات رسمی/fixture قابل انتساب برای providerهای باقیمانده؛ PR #70 Draft بماند و هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تعیین منشأ endpointهای Balinex و Tetherland در PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] فایل `supabase/functions/sync-iran-exchange-assets/index.ts` در شاخهٔ `main` با همان فایل در شاخهٔ PR مقایسه شد.
+- [x] نشانی‌های فعلی Balinex (`https://datafeed.balinex.com/api/datafeed`) و Tetherland (`https://service.tetherland.com/api/v5`) در `main` نیز وجود داشتند؛ بنابراین افزودن این دو endpoint از تغییرات PR #70 نیست و در این PR تغییری در آن‌ها داده نشده است.
+- [!] منشأ تاریخی آن‌ها در `main`، قرارداد رسمی API یا صحت payload را اثبات نمی‌کند؛ وضعیت فنی هر دو همچنان unresolved است و نباید از آن‌ها برای ادعای پوشش end-to-end، order book یا feed قابل معامله استفاده شود.
+- [x] harness فعلی، adapter/extraction و درخواست PostgREST را با fetch mock آزمایش می‌کند و سپس SQL تولیدشده را در PostgreSQL دورریختنی برای processor/curated-listing بررسی می‌کند؛ این مسیر آفلاین است و پاسخ واقعی provider یا Supabase Production را اثبات نمی‌کند.
+- [x] منبع رسمی Balinex در صفحهٔ محصول، وجود بازار و داده‌های قیمت را نشان می‌دهد؛ اما در محتوای بررسی‌شده قرارداد API/OpenAPI یا WebSocket منتشرشده‌ای برای تثبیت endpointها پیدا نشد.
+- [x] هیچ کد، parser، adapter، registry یا تنظیم Production تغییر نکرد؛ هیچ API زنده، Migration، Deploy، db push، Cron یا موتور سفارش اجرا/دستکاری نشد.
+- [ ] گام بعد: دریافت قرارداد/fixture رسمی از Balinex و Tetherland و fixture پاسخ واقعی Ramzinex؛ تا آن زمان این سه provider از نظر قرارداد کامل تأییدنشده باقی بمانند.
+
+
+## تکمیل CI روی HEAD مستندات و بازبینی شواهد SDK رسمی — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت PR #70 پیش از ثبت این گزارش دوباره بررسی شد: open، Draft، unmerged و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` و HEAD `102c0bf5da38f85dddb2a363fa3c6c1be6d98d87`.
+- [x] Iranian exchange matching integration run `46374704065` روی HEAD `102c0bf5da38f85dddb2a363fa3c6c1be6d98d87` با conclusion=success تکمیل شد؛ job `observation-matching` و مراحل اصلی از جمله candidate CHECK expansion، offline provider pipeline و rollback rehearsal همگی موفق شدند.
+- [x] Exact Decimal run `46374704054` روی همان HEAD با conclusion=success تکمیل شد؛ job `exact-decimal` و هر ۳۸ مرحله موفق شدند و مرحلهٔ failure وجود نداشت.
+- [!] این CI فقط workflowهای مخزن و محیط‌های آزمون/دورریختنی را روی HEAD فعلی تأیید می‌کند؛ قرارداد API زندهٔ providerها، صحت feed واقعی یا آمادگی Production را اثبات نمی‌کند.
+- [x] مخزن SDK رسمی Ramzinex با مالک `ramzinex` بررسی شد: آخرین push ثبت‌شده در metadata آن ۲۵ ژوئن ۲۰۲۳ است و در tree فعلی فقط README، composer.json و `src/RamzinexApi.php` دیده می‌شود؛ پوشهٔ tests، fixture یا نمونهٔ پاسخ نسخه‌دار در tree وجود ندارد. بنابراین همان مسیرهای متدهای SDK قبلاً بررسی‌شده باقی می‌مانند، اما fixture کامل پاسخ `pairs` از این SDK قابل استخراج/تأیید نیست.
+- [!] بررسی وب جدید صرفاً نتایج ثالث/غیررسمی دربارهٔ محدودیت feed بالینکس و تترلند ارائه کرد؛ این نتایج سند provider نیستند و هیچ قرارداد یا schema جدیدی را تثبیت نمی‌کنند.
+- [x] هیچ parser، adapter، registry، fixture عملیاتی یا endpoint تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: PR #70 Draft باقی بماند؛ برای Ramzinex fixture واقعی و قابل انتساب و برای Balinex/Tetherland قرارداد رسمی یا پاسخ نمونهٔ مورد تأیید provider لازم است. تا آن زمان endpointهای حل‌نشده فعال یا بازنویسی نشوند.
+- [ ] هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل نهایی CI روی HEAD مستندات PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 بررسی شد: open، Draft، unmerged و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD کد/مستندات `556f7ba4827b2470beb1afeafa324dff0338c7dc`.
+- [x] Iranian exchange matching integration run `46375170539` روی همین HEAD با conclusion=success تکمیل شد؛ job `observation-matching` و هر ۱۹ مرحله موفق شدند، شامل authorization fail-closed، bounded concurrency، adapter/extraction، PostgREST upsert contract، offline pipeline، candidate CHECK rehearsal و rollback rehearsal.
+- [x] Exact Decimal tests run `46375170611` روی همین HEAD با conclusion=success تکمیل شد؛ job `exact-decimal` و هر ۳۸ مرحله موفق شدند، شامل typecheck، pagination و adapter tests، identity collision، exact-decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit، Stop-Limit/TP-SL lifecycle، raceهای دو نشست و atomic Toman history writer.
+- [!] این دو CI فقط تست‌های مخزن و محیط‌های دورریختنی را تأیید می‌کنند؛ قرارداد API زندهٔ providerها، fixture واقعی یا آمادگی Production را اثبات نمی‌کنند.
+- [!] جست‌وجوی تکمیلی برای مستندات رسمی Nipoto نتیجهٔ قابل استنادی نداد؛ وضعیت قرارداد رسمی Sarmayex/Nipoto/Excoino و شواهد ناقص Ramzinex/Balinex/Tetherland بدون تغییر باقی است.
+- [x] هیچ کد، parser، adapter، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: PR #70 همچنان Draft بماند؛ فقط با سند رسمی/fixture قابل انتساب providerها پیشروی فنی انجام شود. هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تأیید CI روی HEAD فعلی PR #70 و بررسی دوباره Excoino — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زندهٔ PR #70 بررسی شد: open، Draft، unmerged و mergeable=true؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` و HEAD `899885a8576fb2d8e6751b20b65e3a77a4775ff7`؛ ۲۲۲ commit و ۳۷ فایل تغییرکرده.
+- [x] Iranian exchange matching integration run `46375478534` روی همین HEAD با conclusion=success تکمیل شد؛ job `observation-matching` شامل ۱۹ مرحله و بدون شکست، از جمله authorization fail-closed، bounded concurrency، PostgREST upsert contract، adapter/extraction، provider source contract، offline fixture، baseline/candidate schema، CHECK expansion و rollback rehearsal.
+- [x] Exact decimal tests run `46375478538` روی همین HEAD با conclusion=success تکمیل شد؛ job `exact-decimal` شامل ۳۸ مرحله و بدون شکست، از جمله typecheck، parserهای Kifpool/Bit24/Tabdeal/Raastin/Sarrafex، identity collision، exact decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit، Stop-Limit/TP-SL، raceهای دو نشست و atomic Toman history writer.
+- [!] این CI فقط کد و تست‌های مخزن و محیط‌های ایزوله/دورریختنی را تأیید می‌کند؛ API زنده، fixture واقعی providerها یا آمادگی Production را اثبات نمی‌کند.
+- [x] صفحهٔ رسمی Excoino برای Market Overview دادهٔ عمومی بازار و جفت‌ارزها را نمایش می‌دهد: https://www.excoino.com/overview-market ؛ صفحهٔ رسمی اصلی نیز بازارهای معاملاتی را نشان می‌دهد: https://www.excoino.com/ .
+- [!] در شواهد رسمی بررسی‌شده، API/OpenAPI یا قرارداد پایدار read-only برای Excoino پیدا نشد؛ نمایش داده در وب‌سایت، مجوز یا قرارداد API محسوب نمی‌شود. هیچ endpoint حدسی یا adapter جدیدی اضافه نشد.
+- [x] هیچ کد، parser، adapter، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: فقط با سند رسمی/fixture قابل انتساب providerها پیشروی فنی؛ PR #70 Draft بماند. هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل شواهد رسمی صرافکس — ۳۰ نوامبر ۲۰۲۶
+- [x] مستند رسمی MarketConfig بازخوانی شد: `GET /Exchanger/query/market` بدون توکن، rate limit اعلام‌شده ۶۰ درخواست/ثانیه، OData و schema نمونه `value[]` شامل symbol/pair/baseAssetId/counterAssetId/enName/faName/canBuy/canSell/latestRate/timestamp.
+- [x] مستند رسمی Orderbook بررسی شد: `GET /Exchanger/query/orderbook` بدون توکن و ۶۰ درخواست/ثانیه؛ پارامتر اجباری `CounterAssetId` و خروجی bids/asks با price/quantity.
+- [x] مستند رسمی Tradebook بررسی شد: `GET /Exchanger/query/tradebook` بدون توکن و ۶۰ درخواست/ثانیه؛ خروجی book شامل isBuy/price/amount/creationTime.
+- [!] هر سه سند نمونه‌های دارای timestamp سال ۲۰۲۴ دارند؛ وجود قرارداد عمومی را اثبات می‌کنند، نه freshness یا fixture زنده در تاریخ فعلی. معنای دقیق فیلتر CounterAssetId در orderbook نیز باید با fixture provider تأیید شود.
+- [!] Adapter فعلی PR فقط بازارها را parse می‌کند؛ orderbook/tradebook adapter یا polling اضافه نشد. اجرای API زنده از کد DigiArz انجام نشد.
+- [x] گزارش ممیزی `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` با همین جزئیات و لینک‌های رسمی تکمیل شد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: در صورت دریافت fixture واقعی/مورد تأیید provider، تست آفلاین parsing و تعیین semantics پارامتر orderbook؛ PR #70 Draft باقی بماند و تغییر Production فقط با تأیید صریح مالک.
+
+
+## وضعیت CI و بازخوانی schema صرافکس — ۳۰ نوامبر ۲۰۲۶
+- [x] روی HEAD مستنداتی `87390810b733bfc18e4921aff99b48d5fc9c81e1`، matching run `46376153347` با conclusion=success تکمیل شد؛ تمام ۱۹ مرحلهٔ job observation-matching موفق بودند.
+- [!] Exact decimal run `46376153359` هنگام آخرین بررسی هنوز in_progress بود؛ ۲۰ مرحله از مسیر اصلی تکمیل شده و مرحلهٔ combined atomic exact-decimal rollout candidate در حال اجرا بود؛ مراحل بعدی lifecycle/race هنوز pending بودند. نتیجهٔ نهایی هنوز ادعا نمی‌شود.
+- [x] مستند رسمی MarketConfig صرافکس schema فیلد `name` را علاوه بر `enName` و `faName` نشان می‌دهد؛ نمونه ADA/USDT مقدار `baseAssetId=USDT` و `counterAssetId=ADA` دارد و نگاشت فعلی parser را تأیید می‌کند.
+- [!] ابهام معنای پارامتر `CounterAssetId` در endpoint orderbook همچنان باز است؛ fixture واقعی/تأیید provider لازم است. Parser فعلی active را فقط وقتی هر دو `canBuy=true` و `canSell=true` باشند می‌پذیرد.
+- [!] timestamp نمونه‌های رسمی بازار و orderbook مربوط به آگوست ۲۰۲۴ است؛ سند، قرارداد را نشان می‌دهد نه freshness دادهٔ زنده.
+- [x] جست‌وجوی جدید در دامنهٔ رسمی Sarmayex، سند عمومی API یا قرارداد read-only قابل استناد پیدا نکرد؛ هیچ endpoint حدسی افزوده نشد.
+- [x] هیچ کد، parser، adapter، registry، endpoint عملیاتی یا API زنده‌ای تغییر/اجرا نشد؛ هیچ Production write، Migration، Deploy، Cron یا تغییر موتور سفارش انجام نشد.
+
+
+## تفکیک وضعیت دارایی و جفت‌ارز صرافکس — ۳۰ نوامبر ۲۰۲۶
+- [x] مستند رسمی AssetConfig بررسی شد: endpoint مستقل دارایی‌ها فیلدهایی مانند `id`, `name`, `faName`, `isEnabled`, `canTrade` دارد.
+- [x] مستند MarketConfig فیلدهای مستقل بازار مانند `assetPairId`, `pair`, `symbol`, `canBuy`, `canSell`, `baseAssetId`, `counterAssetId`, `acceptedOrderTypes` را نشان می‌دهد.
+- [!] `canTrade` در سطح دارایی جایگزین قابلیت معاملهٔ جفت‌ارز نیست؛ adapter فعلی بدون تغییر و fail-closed باقی ماند و هر دو `canBuy=true` و `canSell=true` را برای active می‌خواهد.
+- [!] پارامتر اجباری `CounterAssetId` در Orderbook هنوز نمونهٔ درخواست یا مقدار تأییدشده ندارد؛ هیچ query/adapter حدسی اضافه نشد.
+- [x] گزارش ممیزی با تفکیک asset-level و market-level به‌روز شد؛ هیچ API زنده فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+
+
+## تمایز OTC/P2P سرمایکس و دسترسی مستندات Nipoto — ۳۰ نوامبر ۲۰۲۶
+- [x] صفحه رسمی سرمایکس `/currencies` بازخوانی شد: پیوند «بازار حرفه‌ای» به `market.sarmayex.com` جدا از مسیر «خرید و فروش آسان» است؛ متن رسمی نیز OTC و P2P را دو محصول جدا معرفی می‌کند.
+- [!] فهرست عمومی ارزها/قیمت‌های صفحه currencies به‌تنهایی قرارداد feed بازار حرفه‌ای نیست؛ نباید قیمت OTC را به‌عنوان bid/ask یا آخرین معامله P2P ingest کرد. API عمومی read-only و fixture پایدار هنوز تأیید نشده‌اند.
+- [!] مستندات رسمی Nipoto در `https://docs.nipoto.com/apidocs/` از طریق ابزار بازیابی فعلی قابل دسترسی نبود؛ این به معنی نبود API نیست و هیچ endpoint/schema حدسی ثبت نمی‌شود.
+- [x] گزارش ممیزی با این تفکیک و محدودیت دسترسی به‌روزرسانی شد.
+- [x] هیچ adapter، parser، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz اجرا نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+
+
+## بازبینی رسمی قرارداد Bit24 و تأیید schema تبدیل — ۳۰ نوامبر ۲۰۲۶
+- [x] مستند رسمی Bit24 دوباره بررسی شد: `GET https://rest.bit24.cash/pro/capi/v2/markets`؛ نیازمند `X-BIT24-APIKEY`، بدون نیاز به secret key برای GET، سقف مستند ۲۵۰ درخواست در دقیقه، صفحه‌بندی `page/per_page` با پیش‌فرض ۱/۴۰.
+- [x] schema رسمی Bit24 اکنون مستند شده: envelope `data.results[])، metadata شامل `last_page`، هویت جفت با `market_name` و nested `base_coin/quote_coin)، نام فارسی `base_coin.fa_name`. نمونهٔ رسمی quote را با `symbol=IRT`, `name=Toman`, `coin_type=1` مشخص می‌کند.
+- [!] Adapter فعلی PR #70 همچنان برای endpoint متفاوت `https://pro.bit24.cash/api/v3/markets` و schema flat قبلی نوشته شده است؛ آن را بدون fixture v3 یا تصمیم آگاهانه برای مهاجرت به endpoint رسمی v2 تغییر ندادیم. استفاده از API key نیازمند secret management امن و مجوز مالک است؛ کلید شخصی وارد کد/مخزن نشده است.
+- [x] مستندات رسمی Tabdeal پاسخ top-level array و فیلدهای `symbol/baseAsset/quoteAsset/status/isSpotTradingAllowed` و احراز هویت NONE را تأیید می‌کند؛ Adapter فعلی با schema مستند سازگار است، اما تعداد پاسخ زنده هنوز snapshot نشده است.
+- [x] یادداشت جزئیات در `docs/IRANIAN_EXCHANGE_CONTRACT_GAPS_2026-11-30.md` به‌روزرسانی شد.
+- [x] هیچ تست موفق قبلی تکرار نشد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ parser، adapter، registry، endpoint عملیاتی، Production data، Migration، db push، Deploy، Merge، Cron/worker یا موتور سفارش تغییر نکرد.
+- [ ] تصمیم باز Bit24: یا fixture مجاز/قابل انتساب برای endpoint v3 فعلی ارائه شود، یا با تأیید مالک و پس از طراحی secret management امن، adapter جداگانه برای endpoint رسمی v2 نوشته شود؛ تا آن زمان provider از نظر قرارداد live unresolved می‌ماند.
+- [ ] گام بعد: بررسی نهایی CI روی HEAD جدید و ادامهٔ کشف قراردادهای رسمی Sarmayex/Nipoto؛ بدون حدس endpoint و بدون فعال‌سازی منبع فاقد قرارداد.
+
+## وضعیت جاری PR #70 پس از ممیزی رسمی Bit24 — ۳۰ نوامبر ۲۰۲۶
+- [x] PR #70 باز، Draft و ادغام‌نشده است؛ HEAD مستندات `a9d3212551275e8d0772218094151804aeddb417`؛ GitHub در آخرین پاسخ `mergeable=true` گزارش کرد. وضعیت mergeability قبلاً موقتاً false هم برگشته بود؛ در آخرین بررسی true است.
+- [x] Matching Integration run `46378957820` روی commit کد/مستندات پیشین با نتیجه success تکمیل شد؛ job `observation-matching` بدون شکست بود.
+- [!] Exact Decimal run `46378957871` در آخرین بررسی هنوز in_progress بود؛ ۲۶ مرحله تکمیل‌شده، مرحلهٔ واقعی race دو نشست Limit worker/cancellation در حال اجرا و مراحل TP-SL/Stop-Limit و atomic Toman history writer pending بودند. نتیجه نهایی را تا پایان run اعلام نمی‌کنیم.
+- [!] commitهای مستنداتی بعدی (`e0e1886`, `a9d3212`) هیچ فایل کد/تست را تغییر نداده‌اند؛ workflow تازه‌ای برای HEAD مستندات ثبت نشده است. نتایج CI را به‌عنوان نتیجهٔ runهای روی کد پیشین معرفی می‌کنیم، نه ادعای اجرای جدید روی آخرین commit مستندات.
+- [x] جست‌وجوی تازه برای مستندات رسمی Nipoto و Sarmayex انجام شد؛ دسترسی مستقیم به docs.nipoto.com و docs.sarmayex.com از ابزار بازیابی ممکن نشد و نتیجهٔ قابل استناد جدیدی برای قرارداد read-only به دست نیامد. endpoint حدسی اضافه نشد.
+- [x] هیچ کد، تست موفق قبلی، API زنده، Production/Supabase، migration، db push، deploy، merge، cron/worker یا موتور سفارش تغییر/اجرا نشد.
+
+
+## نتیجه نهایی Exact Decimal CI پس از تکمیل raceها — ۳۰ نوامبر ۲۰۲۶
+- [x] Exact Decimal workflow run `46378957871` با conclusion=success تکمیل شد؛ job `exact-decimal` و تمام ۳۳ مرحله موفق شدند.
+- [x] مراحل تکمیل‌شده شامل type-check ورودی Edge Function، تست‌های pagination و parserهای Kifpool/Bit24/Tabdeal/Raastin/Sarrafex، identity collision، exact decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit integration، cancellation، TP-SL و Stop-Limit lifecycle، raceهای دو نشست و atomic Toman history writer بود.
+- [x] Iranian exchange matching integration run `46378957820` نیز پیش‌تر با conclusion=success تکمیل شده بود.
+- [!] هر دو workflow روی commit کد/تست پیش از آخرین مستندات اجرا شدند؛ HEAD فعلی `788308ce907ace85f973ee844261c59f1482988f` شامل تغییرات مستنداتی بعدی است و اجرای CI جدیدی روی آن ادعا نمی‌شود.
+- [x] وضعیت زنده PR #70 دوباره بررسی شد: open، Draft، unmerged، `mergeable=true`؛ HEAD `788308ce907ace85f973ee844261c59f1482988f`، ۲۳۶ commit و ۳۸ فایل تغییرکرده.
+- [x] فقط همین گزارش مستنداتی ثبت شد؛ هیچ کد، adapter، parser، registry یا endpoint تغییر نکرد.
+- [x] هیچ API زندهٔ DigiArz، Edge Function، Production/Supabase write، migration، db push، deploy، merge، cron/worker یا موتور سفارش اجرا/تغییر نشد.
+- [ ] گام بعد: ادامهٔ کشف قراردادهای رسمی و fixtureهای قابل انتساب برای Sarmayex، Nipoto، Excoino، Bit24 v3/v2، Ramzinex، Balinex و Tetherland؛ بدون حدس endpoint یا افزودن کلید API به مخزن.
+- [ ] PR #70 Draft باقی بماند؛ هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## بازبینی تکمیلی قرارداد سرمایکس و اکسکوینو — ۳۰ نوامبر ۲۰۲۶
+- [x] جست‌وجوی تازه برای API/OpenAPI عمومی سرمایکس انجام شد؛ سند رسمی قابل بازیابی برای endpoint/schema عمومی بازار حرفه‌ای پیدا نشد. نتایج ثالث درباره درخواست API از پشتیبانی، قرارداد provider محسوب نمی‌شوند و مبنای adapter قرار نگرفتند.
+- [x] صفحه رسمی Excoino Market در بازیابی متنی فقط پوسته JavaScript/iframe را نشان داد و schema یا endpoint عمومی قابل استناد ارائه نکرد.
+- [x] شرایط رسمی Excoino Market بازار را به‌صورت user-posted marketplace توصیف می‌کند: قیمت‌ها توسط کاربران ثبت و مدیریت می‌شوند و Excoino در تعیین آن‌ها نقش ندارد؛ شرایط همان محصول به دارایی‌های BSC اشاره می‌کند. این منبع را بدون تفکیک به‌عنوان feed متمرکز Spot یا آخرین معامله ingest نمی‌کنیم.
+- [!] قرارداد REST/WebSocket عمومی و پایدار برای Sarmayex و Excoino هنوز تأیید نشده؛ هیچ endpoint حدسی یا adapter جدیدی اضافه نشد.
+- [x] گزارش ممیزی docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md تکمیل شد؛ هیچ API زنده فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron/worker یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: ادامهٔ بررسی قرارداد رسمی/fixture برای providerهای unresolved؛ PR #70 Draft باقی بماند.
+
+
+## افزودن منبع جدید فینیکس به کشف ارزها — ۳۰ نوامبر ۲۰۲۶
+- [x] قرارداد رسمی فینیکس بررسی شد: مستندات `https://api-docs.phinix.ir/`، متد عمومی بدون احراز هویت `GET https://api.phinix.ir/v1/markets`، envelope نمونه `result.symbols` و فیلدهای `symbol`, `baseAsset`, `quoteAsset`, `faBaseAsset`, `faQuoteAsset`.
+- [x] adapter مستقل `phinix_adapter.ts` و تست‌های اختصاصی `phinix_adapter_test.ts` اضافه شد؛ نگاشت نماد و هویت base/quote دقیقاً حفظ می‌شود و نام فارسی base asset از `faBaseAsset` گرفته می‌شود.
+- [x] quote `TMN` که مستندات آن را تومان معرفی می‌کند، بدون تبدیل به `IRT` یا `IRR` حفظ می‌شود.
+- [x] چون نمونه رسمی پرچم صریح وضعیت فعال را نشان نمی‌دهد، فقط boolean literal true در `is_active` یا `isActive` پذیرفته می‌شود؛ در نبود آن observation غیرفعال باقی می‌ماند. هیچ وضعیت Spot/Tradable از روی وجود در فهرست حدس زده نمی‌شود.
+- [x] منبع `phinix` به رجیستری Edge Function اضافه شد؛ استخراج‌کنندهٔ مشترک فقط ردیف‌های دارای market/base/quote معتبر را می‌پذیرد.
+- [x] تست‌های آفلاین Deno و منبع‌قرارداد CI به Phinix گسترش یافتند؛ workflow matching و exact-decimal برای اجرای تازه روی commit کد تغییرکرده آماده شدند.
+- [x] offline adapter-to-PostgREST harness اکنون سه provider جدید (Raastin، Sarrafex، Phinix) را پوشش می‌دهد؛ تست candidate schema quote=TMN و inactive ماندن وضعیت نامشخص را بررسی می‌کند.
+- [x] پیش‌نویس CHECK فقط برای جدول `exchange_asset_observations` از ۱۵ به ۱۶ provider توسعه یافت؛ CHECK صف قدیمی `exchange_asset_sync_requests` همچنان دست‌نخورده است. schema-contract فعلی نیز پذیرش Phinix را تا زمان migration مجاز، رد می‌کند.
+- [!] endpoint زندهٔ فینیکس از کد DigiArz فراخوانی نشده و شمارش زندهٔ بازارها هنوز نداریم؛ نمونهٔ مستندات قدیمی است و برای اثبات تازگی داده کافی نیست.
+- [!] CI تازه برای commitهای این تغییر در انتظار اجرای GitHub Actions است؛ نتیجهٔ قبلی ۳۳ مرحله‌ای به تغییرات جدید تعمیم داده نمی‌شود.
+- [x] هیچ Production/Supabase write، migration، db push، deploy، Edge Function invocation، sync، merge، cron/worker یا تغییر موتور سفارش انجام نشد.
+- [ ] پس از CI موفق، نیازمند fixture زندهٔ read-only و مستند وضعیت فعال بودن فینیکس هستیم؛ سپس observationها فقط پس از مجوز صریح مالک برای migration/استقرار می‌توانند وارد Production شوند.
+
+
+## افزودن منبع ارزینجا P2P و تکمیل مرحلهٔ کشف بازار — ۳۰ نوامبر ۲۰۲۶
+- [x] قرارداد رسمی ارزینجا بررسی شد: Public API بدون احراز هویت، base URL `https://api-v2.arzinja.app/api` و `GET /v1/services/market/all-market`.
+- [x] adapter اختصاصی `arzinja_adapter.ts` با انتخاب اجباری `provider_type=p2p`، صفحه‌بندی کامل، کنترل metadata، جلوگیری از صفحه تکراری و رد کاتالوگ ناقص اضافه شد.
+- [x] هویت بازار از wrapper تک‌کلیدی و فیلدهای `pair/baseAsset/quoteAsset` استخراج می‌شود؛ نام انگلیسی `enBaseAsset` برای matcher و نام فارسی `faBaseAsset` در payload حفظ می‌شود؛ `IRT` بدون تبدیل حفظ می‌شود.
+- [x] active فقط با هر سه شرط عددی `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` پذیرفته می‌شود؛ OTC و convert به‌عنوان P2P وارد نمی‌شوند.
+- [x] تست‌های parser، P2P selection، pagination، تغییر metadata، پاسخ ناقص و extraction به CI اضافه شدند.
+- [x] offline harness و candidate schema اکنون چهار provider جدید Raastin/Sarrafex/Phinix/Arzinja را پوشش می‌دهند؛ candidate allowlist از ۱۳ به ۱۷ provider توسعه یافت.
+- [x] draft CHECK فقط برای `exchange_asset_observations.exchange` است؛ CHECK صف `exchange_asset_sync_requests.exchange` و Production دست‌نخورده باقی ماندند.
+- [!] هیچ API زندهٔ ارزینجا/فینیکس فراخوانی نشده و شمارش واقعی/تازهٔ بازارها هنوز ثبت نشده است؛ نمونه‌های مستندات قدیمی هستند.
+- [!] CI تازه برای adapter و SQL candidate/rollback در انتظار نتیجهٔ کامل GitHub Actions است؛ موفقیت‌های CI قبلی به تغییرات تازه تعمیم داده نمی‌شوند.
+- [x] هیچ Production/Supabase write، migration، db push، deploy، Edge Function invocation، sync، merge، cron/worker یا تغییر موتور سفارش انجام نشد.
+- [ ] پس از CI موفق، مرحلهٔ بعد دریافت fixture زندهٔ فقط‌خواندنی و استخراج فهرست نمادهای جدید نسبت به کاتالوگ موجود است؛ فعال‌سازی Production یا migration فقط با تأیید صریح مالک.
+
+
+## تطبیق read-only نمادهای عمومی ارزینجا با کاتالوگ Production — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت پروژه Supabase فقط‌خواندنی بررسی شد: `ACTIVE_HEALTHY`؛ `crypto_assets` دارای ۱۹٬۰۴۲ ردیف و `exchange_asset_observations` دارای ۴٬۹۷۵ ردیف است.
+- [x] جدول observations در Production فعلاً دادهٔ ۸ منبع دارد: AbanTether، Bit24، Exir، Kifpool، Nobitex، OMPFinex، Tabdeal و Wallex؛ Raastin، Sarrafex، Phinix و Arzinja هنوز در دادهٔ Production ثبت نشده‌اند. CHECK فعلی observations همچنان فقط ۱۳ provider قدیمی را می‌پذیرد.
+- [x] فهرست عمومی فعلی homepage ارزینجا نمادهایی مانند BTC، ETH، PAXG، BNB، SOL، SPCXB، PUMP، SLVON، XRP و PEPE را نشان می‌دهد؛ تطبیق read-only نشان داد همهٔ این نمادها از قبل در `crypto_assets` وجود دارند. `PUMP` سه شناسهٔ CoinGecko متفاوت دارد؛ نباید بر اساس ticker تنها انتخاب شود.
+- [x] نتیجه: در این snapshot عمومی، نماد canonical جدیدی برای درج قطعی پیدا نشد؛ ارزش افزودهٔ adapterهای جدید، افزایش پوشش مشاهدهٔ بازار و شناسایی جفت‌ارزهای تازه است، نه درج کورکورانهٔ دارایی تکراری.
+- [!] فهرست homepage به‌تنهایی ثابت نمی‌کند همهٔ این نمادها در P2P/advanced market فعال‌اند؛ فقط endpoint رسمی Arzinja با `provider_type=p2p` مبنای فعال‌سازی خواهد بود. هیچ API زندهٔ صرافی فراخوانی نشد.
+- [x] فقط SELECT و metadata read انجام شد؛ هیچ داده، سفارش، wallet، balance، Production CHECK، cron یا worker تغییر نکرد.
+
+
+## CI تأیید تغییرات چهار-provider — ۳۰ نوامبر ۲۰۲۶
+- [x] روی commit `92bcb56b3f99d223f4c2afa626e3a7e2e832ec33`، Iranian exchange matching integration run `46380887004` با نتیجهٔ success تکمیل شد؛ هر ۱۹ مرحله موفق، شامل type/source-contract، fixture adapter-to-PostgREST، baseline Production CHECK، candidate CHECK با ۱۷ provider، pipeline processor/curated listing و rollback rehearsal.
+- [x] همان commit، Exact decimal run `46380886922` تا این checkpoint بدون شکست پیش رفته؛ type-check Edge Function، pagination/parserهای قبلی، Phinix و Arzinja P2P parser/pagination، provider extraction collision و exact decimal/browser tests موفق شده‌اند؛ PostgreSQL arithmetic و Toman upsert regressions در حال اجرا هستند.
+- [!] نتیجهٔ Exact decimal تا پایان job اعلام نمی‌شود.
+- [x] اصلاح خطای قبلی SQL delimiter انجام شد: schema contract اکنون از `$schema_contract$` استفاده می‌کند و Matching روی commit جاری آن را با موفقیت اجرا کرد.
+- [x] اصلاح نام canonical Arzinja: `enBaseAsset` برای matcher و `faBaseAsset` داخل raw wrapper payload حفظ می‌شود؛ تست CI این رفتار را تأیید کرده است.
+- [x] هیچ Production write، migration، db push، deploy، Edge Function invocation، sync یا merge انجام نشد.
+
+
+## شمارش دقیق کاتالوگ و وضعیت فهرست بازار Production — read-only
+- [x] شمارش SQL دقیق (SELECT-only): `crypto_assets=19,042`، `admin_market_listings=892`، `enabled_demo_pairs=420`، `matched_observations=3,028` و `distinct_matched_assets=1,321`.
+- [x] این اعداد با `list_tables` row estimates اشتباه‌گیر نشوند؛ شمارش دقیق از COUNT(*) خوانده شد.
+- [x] نمادهای نمونهٔ Arzinja که در homepage عمومی دیده شدند، در کاتالوگ موجودند؛ برای PUMP چند شناسهٔ CoinGecko با ticker یکسان وجود دارد و matcher باید از نام انگلیسی دقیق/شناسه استفاده کند.
+- [x] هیچ داده‌ای درج/به‌روزرسانی/حذف نشد؛ این مرحله فقط خواندن وضعیت واقعی Production بود.
+
+
+## نتیجه نهایی CI برای Phinix + Arzinja — ۳۰ نوامبر ۲۰۲۶
+- [x] روی commit کد/تست `92bcb56b3f99d223f4c2afa626e3a7e2e832ec33`، Iranian exchange matching integration run `46380887004` با نتیجهٔ success تکمیل شد؛ job `observation-matching` و تمام ۱۹ مرحله موفق شدند.
+- [x] روی همان commit، Exact decimal tests run `46380886922` با نتیجهٔ success تکمیل شد؛ تمام ۴۰ مرحله موفق شدند، شامل type-check Edge Function، تست‌های اختصاصی Phinix و Arzinja، extraction/collision، pagination، SQL candidate/rollback، exact decimal/browser، PostgreSQL arithmetic، Toman writer، Market/Limit/TP-SL/Stop-Limit lifecycle و تمام raceهای دو نشست.
+- [x] خطاهای موقت CI در commitهای میانی فقط مربوط به escaped newline در provider_extraction، delimiter اشتباه DO block و مسیر assertion مربوط به payload wrapper بودند؛ هر سه اصلاح شدند و اجرای نهایی روی commit `92bcb56` کامل سبز شد.
+- [!] آخرین commitهای بعدی `2b747e7` و `45c81aa` فقط مستندات را تغییر دادند؛ نتیجهٔ CI به‌عنوان run روی کد/تست commit `92bcb56` گزارش می‌شود، نه ادعای اجرای مجدد روی HEAD مستنداتی.
+- [x] هیچ کد مالی، موتور سفارش، wallet، balance، cron/worker، Production schema یا دادهٔ Production تغییر نکرد.
+- [ ] مرحلهٔ واقعی بعد از مجوز صریح مالک: اجرای migration draft برای CHECK جدول observations، deploy نسخهٔ Edge Function و sync read-only کنترل‌شده؛ سپس گزارش فهرست نمادهای تازه و بررسی collision با CoinGecko قبل از افزودن به curated listings.
+
+
+## نتیجهٔ نهایی CI برای توسعهٔ چهار منبع جدید — ۳۰ نوامبر ۲۰۲۶
+- [x] Exact Decimal run `46380886922` روی commit کد `92bcb56b3f99d223f4c2afa626e3a7e2e832ec33` با نتیجهٔ success و ۴۰ مرحله موفق تکمیل شد؛ شامل تست‌های قبلی، Arzinja/Phinix، استخراج هویت، exact decimal، browser integration، Limit/Stop-Limit/TP-SL concurrency و lifecycle و atomic Toman history writer.
+- [x] Matching Integration run `46380887004` روی همان commit با نتیجهٔ success و ۱۹ مرحله موفق تکمیل شد؛ شامل provider extraction، offline PostgREST fixture، matcher، candidate CHECK expansion و rollback rehearsal.
+- [x] پس از آن فقط مستندات/وضعیت به‌روزرسانی شدند؛ آخرین HEAD شاخه `4b3c9e78183c4df9506d4e61918b45b522c32461` است. نتایج CI به‌درستی به commit کد `92bcb56` نسبت داده می‌شوند و نه به commit مستنداتی جدیدتر.
+- [x] PR #70 باز، Draft، ادغام‌نشده و mergeable گزارش شده است؛ ۲۹۲ commit و ۴۲ فایل تغییر یافته.
+- [ ] دریافت snapshot زندهٔ read-only از APIهای عمومی و مقایسهٔ نمادها/بازارهای جدید هنوز انجام نشده؛ تا آن زمان هیچ دارایی تازه‌ای را صرفاً از روی نمونهٔ مستندات یا homepage به کاتالوگ Production اضافه نمی‌کنیم.
+- [x] Production DB، CHECK واقعی، سفارش‌ها، wallet/balance، cron/worker و Edge Functionها بدون تغییر مانده‌اند؛ هیچ merge، migration، deploy یا sync انجام نشده است.
+
+
+## حل نام‌های نمادی قدیمی در مشاهدات صرافی‌ها — ۳۰ نوامبر ۲۰۲۶
+- [x] بررسی فقط‌خواندنی Production نشان داد Kifpool نماد `ETNM` را با نام Electroneum و `nameId=electroneum` می‌فرستد؛ دارایی canonical از قبل با `coingecko_id=electroneum`, `symbol=ETN` موجود است. این مورد ارز جدید نیست؛ alias نماد منبع است.
+- [x] دو دارایی متفاوت با ticker مشترک `GAINS` در `crypto_assets` وجود دارند: `gains` و `gains-network`. مشاهده‌های AbanTether و Kifpool با نماد قدیمی `GNS` و نام Gains Network به‌طور مشخص به `gains-network` مربوط‌اند؛ نباید با تطبیق ticker به `gains` اشتباه متصل شوند.
+- [x] draft مستقل `supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql` از تعریف read-only تابع فعلی Production ساخته شد؛ aliasهای Kifpool ETNM و AbanTether/Kifpool GNS فقط با شناسه/نام منبع و CoinGecko ID مشخص اعمال می‌شوند.
+- [x] تست candidate pipeline برای هر سه observation اضافه شد؛ دو رکورد GAINS هم‌نماد در fixture قرار دارند تا ثابت شود GNS فقط به `gains-network` متصل می‌شود؛ ETNM نیز به `electroneum` متصل می‌شود، بدون درج دارایی تکراری.
+- [!] مشاهدات GNS در OMPFinex نام دارایی ندارند؛ عمداً به هیچ CoinGecko ID متصل نمی‌شوند تا شواهد هویتی قوی‌تر برسد.
+- [!] این تغییر فقط draft است و منتظر CI تازه می‌ماند؛ هیچ Production function، observation، crypto_assets، migration history یا cron/worker تغییر نکرده است.
+
+
+## دریافت زنده و تطبیق هویت ۲۳ بازار Arzinja P2P — ۳۰ نوامبر ۲۰۲۶
+- [x] مسیر عملیاتی Arzinja با GET عمومی تأیید شد: /api/v1/market/all-market; مسیر مستنداتی /api/v1/services/market/all-market در درخواست زنده 404 داد، درحالی‌که pagination link مسیر کوتاه را نشان می‌دهد.
+- [x] snapshot زنده: ۲۳ بازار P2P فعال، ۲۳ base asset و quote=IRT؛ فهرست کامل symbol/slug در docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md ثبت شد.
+- [x] هر ۲۳ نماد در crypto_assets از قبل موجودند؛ بنابراین دارایی canonical جدید برای این snapshot لازم نیست. ۱۲ نماد در curated listing هستند؛ ۱۱ نماد به‌دلیل ticker collision/ابهام از auto-list guard عبور نکرده‌اند.
+- [x] draft matcher برای ۱۷ slug مستقیم و شش alias تأییدشده، تطبیق CoinGecko ID را از طریق source_payload[market_symbol].baseAssetSlug اضافه می‌کند؛ symbol مورد انتظار نیز کنترل می‌شود.
+- [x] draft auto-list فقط برای slug→ID دقیق اجازهٔ عبور از شمارش ticker تکراری می‌دهد؛ unique curated ticker و demo-pair collision guards حذف نشده‌اند.
+- [!] تست candidate PostgreSQL برای BTC/AVAX با decoyهای هم‌نماد در حال اجراست؛ تا نتیجهٔ سبز، این aliasها Production-ready محسوب نمی‌شوند.
+- [x] هیچ Production write، sync، Edge Function invocation، migration، deploy، merge یا تغییر موتور سفارش انجام نشد.
+
+
+## CI تأیید matcher بر اساس slug زندهٔ Arzinja و aliasهای منبع — ۳۰ نوامبر ۲۰۲۶
+- [x] Iranian exchange matching integration run `46382827320` روی commit کد `b91955c85e74909a55ef582723c677be0b0a84d4` با نتیجهٔ success و ۱۹ مرحله موفق تکمیل شد؛ شامل candidate PostgreSQL با دو decoy هم‌نماد BTC و AVAX، تطبیق Arzinja از slug به CoinGecko ID canonical، ورود فقط Bitcoin/Avalanche canonical به curated listing، رد decoyها، GNS/ETNM aliasها، ۱۷-provider CHECK و rollback rehearsal.
+- [x] live snapshot workflow `46382827400` روی همان commit موفق شد؛ parser slugها و فهرست ۲۳ بازار P2P را تأیید کرد.
+- [!] Exact Decimal run `46382827370` روی همان commit هنوز در حال اجراست؛ تا این checkpoint ۱۶ مرحله موفق و PostgreSQL arithmetic/Toman upsert regressions در حال اجرا بودند.
+- [x] مسیر زنده Arzinja در adapter به `/api/v1/market/all-market` اصلاح شد؛ route `/api/v1/services/market/all-market` با GET زنده 404 و مسیر کوتاه با GET زنده 200 برگرداند.
+- [x] Arzinja slug resolver شامل ۱۷ direct ID و شش alias مشخص است؛ هیچ تطبیق صرفاً بر اساس ticker انجام نمی‌شود.
+- [x] auto-list exception فقط برای slug/ID معتبر Arzinja و aliasهای دقیق GNS فعال است؛ قفل duplicate curated ticker و demo pair collision همچنان برقرار است.
+- [x] تست candidate نشان داد در duplicate tickerها فقط canonical asset درست curated می‌شود؛ Bitcoin AI و Avalanche Fake به‌عنوان decoy وارد listing نمی‌شوند.
+- [x] هیچ Production write، sync، function replacement، migration، deploy، merge، cron/worker یا تغییر سفارش انجام نشد.
+
+
+## فهرست ۱۱ بازار Arzinja آمادهٔ curated شدن پس از تأیید مالک — ۳۰ نوامبر ۲۰۲۶
+- [x] فقط‌خواندنی برای ۱۱ نماد غیر-curated بررسی شد: ADA/cardano، BTC/bitcoin، DOGE/dogecoin، DOT/polkadot، ETH/ethereum، NOT/notcoin، PEPE/pepe، POL/polygon-ecosystem-token، SHIB/shiba-inu، UNI/uniswap و XRP/ripple.
+- [x] هر ۱۱ canonical asset فعال است، قیمت USD مثبت دارد و last_updated آن در snapshot حداکثر ۲۴ ساعت قبل بوده است.
+- [x] برای هر ۱۱ مورد، curated ticker collision وجود ندارد و demo-pair collision نیز وجود ندارد؛ مانع فعلی فقط تکرار ticker در کل crypto_assets است که auto-list فعلی را متوقف می‌کند.
+- [x] draft exception این مانع را فقط برای Arzinja slug→CoinGecko ID دقیق (و شش alias allowlist‌شده) برمی‌دارد؛ سایر منبع‌ها و تطبیق‌های ticker-only همچنان fail-closed می‌مانند.
+- [!] این ۱۱ مورد هنوز به Production curated listing اضافه نشده‌اند؛ این کار پس از تأیید صریح مالک برای migration/function replacement و sync انجام می‌شود.
+
+
+## نتیجهٔ نهایی تست‌های slug/alias و Exact Decimal — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration run `46383075358` روی commit کد `ea17d6e4e9c9c9aac3fb43e51bb95e028e46620b` با نتیجهٔ success و ۱۹ مرحله موفق تکمیل شد؛ candidate PostgreSQL تمام شش slug alias Arzinja را در کنار BTC/AVAX آزمود و canonical IDهای درست را انتخاب کرد.
+- [x] آزمون duplicate-ticker decoyها موفق شد: فقط canonicalهای Bitcoin، Avalanche، BNB، NEAR، Pepe، Polygon، Shiba و Gains Network وارد curated listing آزمایشی شدند؛ decoyهای هم‌نماد وارد نشدند.
+- [x] Exact Decimal run `46382827370` روی commit `b91955c85e74909a55ef582723c677be0b0a84d4` با نتیجهٔ success و ۴۰ مرحله موفق تکمیل شد؛ Stop-Limit raceها، TP/SL lifecycle، atomic Toman history و سایر regressionها موفق بودند.
+- [x] live Arzinja snapshot workflow `46383075364` موفق شد و snapshot ۲۳ بازار P2P را با baseAssetSlug ثبت کرد.
+- [!] Exact Decimalهای تکراری که صرفاً به‌دلیل تغییرات مستنداتی بعدی اجرا شده‌اند در صورت ادامه تا پایان فقط به‌عنوان docs-head checks ثبت می‌شوند؛ هیچ کد/مهاجرت تازه‌ای را بدون تست matching تأییدشده فرض نمی‌کنیم.
+- [x] PR #70 همچنان Draft، باز، ادغام‌نشده و mergeable است؛ Production دست‌نخورده مانده است.
 ### اصلاح دوم در regression guard — ۳۰ نوامبر ۲۰۲۶
 - [x] Run #46404156871 روی commit `ce239c8a03d595f471433572f8ce1ecb0afc95d8` در مرحله Node/browser شکست خورد: ۸۱ تست موفق؛ یک خطای parse در regex تازه‌افزوده‌شده به‌دلیل escape بیش‌ازحد.
 - [x] چون fail-fast فعال بود، مراحل PostgreSQL از جمله race harness این Run اجرا نشدند؛ بنابراین این اجرا هیچ نتیجه‌ای درباره SQL Candidate نمی‌دهد.
@@ -1882,3 +2609,55 @@
 1. بعد از این زیرساخت، تکمیل UI سفارش Stop-Limit: واکشی امن child از `orders` با scope همان user و نمایش وضعیت/filled/remaining child در کنار parent.
 2. سپس تکمیل منبع‌وفاداری بازار تومانی: دو منبع واقعی موجود در Production stale هستند و مسیر فعلی main هنوز Bitpin را به‌جای Bit24/Kifpool فراخوانی می‌کند؛ قبل از deploy باید API قرارداد هر چهار منبع بررسی و تست شود.
 3. بررسی هشدارهای امنیتی Advisor (به‌ویژه دو SECURITY DEFINER قابل اجرا برای anon و Leaked Password Protection خاموش) فقط در مسیر ممیزی؛ هیچ Grant/Policy حساس بدون تأیید تغییر نکند.
+
+
+## توسعهٔ مرحله‌ای فهرست دارایی‌های Kifpool، Bit24 و Tabdeal — ۳۰ نوامبر ۲۰۲۶
+- [x] پیش از تغییر، وضعیت زنده PR #70 و Production فقط‌خواندنی بررسی شد؛ PR باز، Draft، ادغام‌نشده و mergeable است. آخرین HEAD شاخه در این checkpoint: `f18971686a5e5095fb7262148acec77729dd237e`.
+- [x] Snapshot زندهٔ عمومی Kifpool در run `46480809241`: 1,246 رکورد کاتالوگ، 1,246 نماد یکتا، صفر تکراری؛ پاسخ فاقد جفت معاملاتی و وضعیت Spot است. این عدد snapshot endpoint است؛ 1,272 همچنان تعداد observationهای قبلی Production است.
+- [x] Kifpool headerCoins به Edge Function discovery اضافه شد؛ از persisted GraphQL query/hash و pagination تأییدشده استفاده می‌کند. دارایی کاتالوگی با quote تهی و is_active=false ذخیره می‌شود؛ هیچ جفت IRT ساختگی یا Spot status ایجاد نمی‌شود.
+- [x] Bit24: هویت دارایی با nested base_coin/quote_coin و نام انگلیسی canonical match می‌شود؛ نام فارسی در payload حفظ می‌شود. observation همچنان inactive است تا وضعیت Spot از قرارداد رسمی مستقل تأیید شود. هیچ wallet/balance endpoint خوانده نمی‌شود.
+- [x] Tabdeal: snapshot زندهٔ run `46480809241` شامل 1,015 بازار معتبر و 1,015 بازار با status=TRADING و isSpotTradingAllowed=true، تعداد 510 دارایی پایه؛ 506 جفت IRT و 509 جفت USDT.
+- [x] Draft matcher برای Kifpool catalog-only، Bit24 exact base identity و Tabdeal explicit Spot در فایل `supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql` گسترش یافت.
+- [x] تست candidate PostgreSQL برای سه مسیر Kifpool quote-free catalog، Bit24 identity-only inactive و Tabdeal explicit Spot اضافه شد؛ هیچ demo pair خودکار فعال نمی‌شود.
+- [x] تست extraction Kifpool به‌روزرسانی شد تا catalog assets را بدون quote/Spot ثبت کند و duplicate symbols را fail-closed رد کند.
+- [!] Matching run `46480809247` روی HEAD قبلی `2b8ce7b954d9d3d823c25929a6441e3ee630a7ab` به‌دلیل assertion قدیمی تست که Bit24 بدون Spot را باید pending نگه دارد شکست خورد؛ رفتار جدید عمداً Bit24 را با نام/شناسه دقیق برای نمایش match می‌کند ولی inactive نگه می‌دارد. Assertion در commit `f18971686a5e5095fb7262148acec77729dd237e` اصلاح شد؛ CI matching روی این HEAD جدید هنوز باید دوباره تأیید شود.
+- [x] Exact Decimal run `46480809251` روی commit قبلی `2b8ce7b` با نتیجه success تکمیل شد؛ این اجرا تأیید اجرای Exact Decimal است، نه جایگزین matching CI بعد از اصلاح assertion.
+- [x] Live snapshot run `46480809241` success؛ سه job Kifpool، Tabdeal و Arzinja موفق شدند. Arzinja نیز 23 بازار P2P فعال از 23 دارایی پایه ثبت کرد.
+- [x] هیچ Production write، migration، db push، function replacement، deploy، sync عملیاتی، تغییر CHECK، cron/worker، wallet/balance/order یا موتور سفارش انجام نشد.
+- [ ] گام بعدی: اجرای مجدد Matching Integration روی HEAD جدید و رفع هر شکست باقی‌مانده؛ سپس بازبینی نهایی SQL/rollback و end-to-end extraction→PostgREST→processor→curated listing. Bit24 Spot همچنان تا دریافت سیگنال رسمی inactive می‌ماند.
+- [ ] انتشار هر migration، function replacement، Edge Function deploy یا Production sync فقط پس از تأیید صریح مالک.
+
+
+### نتیجهٔ CI پس از اصلاح assertion Bit24 — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration run `46481127513` روی commit کد/تست `f18971686a5e5095fb7262148acec77729dd237e` با نتیجهٔ success تکمیل شد؛ تست provider extraction و candidate PostgreSQL شامل Kifpool quote-free catalog، Bit24 exact identity بدون Spot و Tabdeal صریحاً Spot موفق شد.
+- [x] Live read-only snapshot run `46481127565` روی همان commit با نتیجهٔ success تکمیل شد؛ Kifpool 1,246 نماد کاتالوگ بدون تکرار، Tabdeal 1,015 بازار Spot فعال و Arzinja 23 بازار P2P فعال.
+- [!] Exact Decimal run `46481127532` روی همان commit در زمان ثبت این checkpoint هنوز در حال اجرای raceهای دو نشست Limit و Stop-Limit است؛ تا پایان آن نتیجهٔ نهایی اعلام نمی‌شود.
+- [x] PR #70 در آخرین بررسی باز، Draft، ادغام‌نشده و mergeable بود؛ آخرین HEAD مستنداتی شاخه `eebe69c0ec1dd713e94b0cb4de0ec49af8df6da4`.
+- [x] هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker یا تغییر موتور سفارش انجام نشده است.
+
+
+## Future automatic asset admission regression — ۳۰ نوامبر ۲۰۲۶
+- [x] الزام دائمی مالک برای کشف و افزودن خودکار ارزهای جدید Kifpool، Bit24 و Tabdeal به فهرست دارایی‌های DigiArz به‌صورت تست‌پذیر پیاده‌سازی شد؛ این مسیر فقط observation و curated display را پوشش می‌دهد.
+- [x] تست Deno جدید `supabase/tests/future_asset_admission_test.ts`: دارایی فرضی NOVA در snapshot قبلی وجود ندارد، در چرخه بعدی هر سه provider ظاهر می‌شود، سه observation مستقل ثبت می‌شوند و تکرار snapshot بعدی با conflict key ثابت `exchange,market_symbol` بدون duplicate باقی می‌ماند.
+- [x] Harness یکپارچه adapter → extraction → PostgREST برای NOVA از هر سه صرافی گسترش یافت؛ نام/هویت منبع حفظ می‌شود، Kifpool quote-free/inactive و Bit24 identity-only/inactive می‌ماند، Tabdeal فقط با `TRADING` + `isSpotTradingAllowed=true` active می‌شود.
+- [x] Candidate PostgreSQL fixture یک canonical asset با شناسه `nova-token` را در سه provider مشاهده می‌کند و باید پس از processor به یک `admin_market_listings` واحد برسد؛ هیچ demo pair جدیدی ایجاد نمی‌شود.
+- [x] Matching workflow اکنون تست آینده‌نگر و idempotency را اجرا می‌کند.
+- [!] این آزمون‌ها هنوز Draft/CI هستند؛ PR #70 باز و Draft باقی می‌ماند. هیچ Production migration، db push، Edge Function deploy، live sync/write، cron/worker change یا demo pair activation انجام نشده است.
+- [ ] گام بعدی: اجرای CI روی همین HEAD، بررسی نتیجه PostgreSQL candidate، و سپس ممیزی دقیق end-to-end production parity و طرح انتشار جداگانه برای تأیید مالک.
+
+- [!] Matching run `46482943490` روی HEAD `faba371a554d5cb6c6ad56e2f61b9bc5c935b204` در تست تازهٔ future asset به TS2367 رسید؛ علت فقط narrow شدن `Map.size` توسط assertion helper بود. تست‌های قبلی providerها در همان اجرا ۴۳ مورد موفق داشتند؛ مرحله‌های PostgreSQL به‌علت fail-fast اجرا نشدند.
+- [x] اصلاح تست با accessor تابعی برای شمارش Map در commit `a45001a20243614b2f491091e012b19361771b4a` ثبت شد؛ CI باید روی HEAD اصلاح‌شده دوباره تأیید شود.
+
+
+## Automatic DigiArz demo-pair admission — ۱ دسامبر ۲۰۲۶
+- [x] Draft function `private.auto_enable_verified_exchange_demo_pairs()` added in `supabase/drafts/2026-12-01_auto_enable_verified_exchange_demo_pairs.sql`; a dedicated cron job checks verified Kifpool / Bit24 / Tabdeal observations every minute.
+- [x] Verified canonical Kifpool catalog identity (`nameId`) and exact Bit24 base/quote identity can qualify for DigiArz virtual USDT trading without asserting provider Spot permission. Tabdeal requires `TRADING` and `isSpotTradingAllowed=true`.
+- [x] Automatic admission has no minimum volume/rank threshold (unlike the separate manual admin RPC), but requires active canonical metadata no older than 24h, one active canonical identity per ticker, no conflicting pair symbol, and positive CoinGecko market price no older than two minutes.
+- [x] Curated listing is added before the price gate so the existing `refresh_market_prices()` flow can fetch a price on a later cycle; no pair is enabled until the fresh price is present.
+- [x] Idempotent pair upsert and private audit provenance record provider evidence, CoinGecko price source and timestamp. Function does not touch balances, orders, trades or reservations.
+- [x] Disposable PostgreSQL test `supabase/tests/iran_exchange_verified_demo_pair_admission.sql` verifies convergence of three provider observations into one `NOVAUSDT` demo pair, rerun idempotency, stale-price quarantine, duplicate-ticker quarantine, audit provenance and cron schedule.
+- [x] Matching Integration run `46513781462` on code/test HEAD `068796c3fbd03d5959b3850887cb142aed9f2ee0` completed with success; the earlier fixture issue (missing Supabase roles in disposable PostgreSQL) was corrected and the rerun passed.
+- [x] Live read-only snapshot run `46513558928` completed with success; exact decimal CI run `46513558705` is separate and does not replace the matching result.
+- [!] Latest code/test HEAD above is before the two documentation-only updates; fetch the current PR HEAD for release review. PR #70 remains open and Draft.
+- [ ] Remaining before release: review production schema/function/cron parity and rollback, verify Bit24 API credential/Spot contract separately, inspect current real market-price coverage, then request owner approval for Production migration + scheduler + deployment. No Production change is authorized by this work.
+- [x] No merge, Production DB write, migration/db push, Edge Function deployment, live sync, secret change, cron/worker modification, or user balance/order mutation was performed.
