@@ -40,6 +40,11 @@ function records(root: unknown): Record<string, unknown>[] {
   return out;
 }
 export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown): ExchangeObservation[] {
+  // Kifpool's verified headerCoins response is metadata-only: it exposes coin
+  // identity/name/price fields, not market pairs or explicit Spot status.
+  // Never synthesize a market symbol or IRT quote from a coin catalog row.
+  if (exchange.kind === "kifpool") return [];
+
   const out = new Map<string, ExchangeObservation>();
   const conflictedMarkets = new Set<string>();
   const sourceRecords = exchange.kind === "tabdeal" ? extractTabdealMarkets(payload) : exchange.kind === "arzinja" ? extractArzinjaMarkets(payload) : Array.isArray(payload) && exchange.kind === "bit24" ? payload as Record<string, unknown>[] : records(payload);
@@ -92,27 +97,13 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
       if (!base) base = norm(get(o, ["code","symbol","currency","coin"]));
       market = base ?? market;
     }
-    if (exchange.kind === "kifpool") {
-      const rawSymbol = get(o, ["symbol"]);
-      const symbol = typeof rawSymbol === "string" ? rawSymbol.trim().toUpperCase() : "";
-      if (/^[A-Z][A-Z0-9]{0,19}$/.test(symbol)) {
-        base = symbol;
-        market = symbol;
-      } else {
-        base = null;
-        market = null;
-      }
-      quote = "IRT";
-    }
     if (!base && market) {
       const m = market.replace(/[-_/]/g, "");
       const q = ["IRT","IRR","USDT","USDC","BTC","ETH"].find(x => m.endsWith(x) && m.length > x.length);
       if (q) { base = norm(m.slice(0, -q.length)); quote = q; }
     }
     if (!base || !market || market.length > 40) continue;
-    const validMarket = exchange.kind === "kifpool"
-      ? /^[A-Z][A-Z0-9_-]{0,39}$/.test(market)
-      : /^[A-Z0-9_-]{2,40}$/.test(market);
+    const validMarket = /^[A-Z0-9_-]{2,40}$/.test(market);
     if (!validMarket) continue;
     const activeRaw = get(o, ["is_active","active","enabled","isEnabled","enable","tradable","status","state"]);
     // Unknown provider status is not evidence that a market is tradable.
