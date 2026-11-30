@@ -82,7 +82,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
-  IF NEW.match_status = 'matched'
+  IF NEW.exchange <> 'kifpool'
+     AND NEW.match_status = 'matched'
      AND NEW.is_active IS TRUE
      AND NEW.coingecko_id IS NOT NULL
   THEN
