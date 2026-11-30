@@ -39,17 +39,20 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
   const out = new Map<string, Record<string, unknown>>();
   const conflictedMarkets = new Set<string>();
   const sourceRecords = exchange.kind === "tabdeal" ? extractTabdealMarkets(payload) : Array.isArray(payload) && exchange.kind === "bit24" ? payload as Record<string, unknown>[] : records(payload);
-  for (const o of sourceRecords) {
-    const baseRaw = get(o, ["baseAsset","base_asset","baseCurrency","base_currency","base","currency","coin","asset","code"]);
-    const quoteRaw = get(o, ["quoteAsset","quote_asset","quoteCurrency","quote_currency","quote"]);
+  for (const source of sourceRecords) {
+    const bit24 = exchange.kind === "bit24" ? parseBit24Market(source) : null;
+    const tabdeal = exchange.kind === "tabdeal" ? parseTabdealMarket(source) : null;
+    // Provider-specific adapters normalize their payload before the shared
+    // identity/status pipeline. Keep the original row separately for audit.
+    const o = (bit24 ?? tabdeal ?? source) as Record<string, unknown>;
+    const baseRaw = get(o, ["baseAsset","base_asset","baseCurrency","base_currency","base_symbol","base","currency","coin","asset","code"]);
+    const quoteRaw = get(o, ["quoteAsset","quote_asset","quoteCurrency","quote_currency","quote_symbol","quote"]);
     const marketRaw = get(o, ["symbol","market","pair","marketSymbol","market_symbol","name"]);
     let base = norm(baseRaw);
     let quote = norm(quoteRaw);
     let market = typeof marketRaw === "string" ? marketRaw.trim().toUpperCase().replace(/[\s_]/g, "") : null;
-    const raastin = exchange.kind === "raastin" ? parseRaastinMarket(o) : null;
-    const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(o) : null;
-    const tabdeal = exchange.kind === "tabdeal" ? parseTabdealMarket(o) : null;
-    const bit24 = exchange.kind === "bit24" ? parseBit24Market(o) : null;
+    const raastin = exchange.kind === "raastin" ? parseRaastinMarket(source) : null;
+    const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(source) : null;
     if (exchange.kind === "sarrafex") {
       base = sarrafex?.base_symbol ?? null;
       quote = sarrafex?.quote_symbol ?? null;
@@ -92,7 +95,7 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     // Only explicit affirmative values may enter the active matching path.
     const isExplicitlyActive = activeRaw === true || activeRaw === 1 ||
       (typeof activeRaw === "string" && ["1","true","active","enabled","listed","trading","tradable","online"].includes(activeRaw.trim().toLowerCase()));
-    const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["name","title","fullName","full_name"]);
+    const name = exchange.kind === "raastin" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : get(o, ["asset_name","name","title","fullName","full_name"]);
     const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : isExplicitlyActive;
     if (conflictedMarkets.has(market)) continue;
     const existing = out.get(market);
@@ -116,7 +119,7 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     out.set(market, {
       exchange: exchange.id, market_symbol: market, base_symbol: base,
       quote_symbol: quote, asset_name: typeof name === "string" ? name.slice(0,120) : null,
-      source_url: exchange.url, source_payload: o, is_active: isActive,
+      source_url: exchange.url, source_payload: source, is_active: isActive,
     });
   }
   return [...out.values()];
