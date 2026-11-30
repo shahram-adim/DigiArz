@@ -2260,3 +2260,14 @@
 - [x] هیچ API از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
 - [ ] گام بعد: درخواست سند/fixture رسمی از تیم‌های Balinex و Tetherland و fixture واقعی read-only برای Ramzinex؛ PR #70 تا تکمیل این شواهد Draft باقی بماند.
 - [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
+
+
+## پیگیری CI و سرنخ‌های بیرونی API — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration #123 / run `46372146584` روی HEAD قبلی `d800d870c6d40578439399b61b6ce0fe6050fa90` completed/success شد.
+- [ ] Exact Decimal #2629 / run `46372146617` در آخرین بررسی هنوز in_progress بود؛ تا دریافت conclusion موفق تلقی نشود.
+- [!] یک پیاده‌سازی ثالث و غیررسمی Ramzinex، endpointهای عمومی pairs/orderbook/prices را فهرست می‌کند؛ این اطلاعات به‌تنهایی قرارداد رسمی یا fixture مستقل نیست و نباید جای SDK رسمی/مستندات رسمی را بگیرد. هیچ endpoint تازه‌ای به adapter اضافه نشد.
+- [!] یک فهرست ثالث TGJU دامنهٔ `docs.tetherland.com` را معرفی می‌کند؛ سایت رسمی تترلند همچنان به `docs.tetherland.ir` لینک می‌دهد. این اختلاف صرفاً تأیید می‌کند که سرنخ‌های دامنه متناقض‌اند، نه اینکه یکی از آن‌ها معتبر است.
+- [!] نسخهٔ جدیدتر فهرست غیررسمی iran-crypto-mcp ادعاهای بیشتری دربارهٔ قیمت، کندل و دفتر سفارش Balinex/Tetherland منتشر کرده؛ چون منبع ثالث و غیررسمی است و با محدودیت مجوز non-commercial نسخهٔ بررسی‌شده روبه‌روست، فقط سرنخ تحقیقاتی است و برای کپی کد، تثبیت قرارداد یا فعال‌سازی قابلیت کافی نیست.
+- [x] هیچ کد/adapter، registry، fixture عملیاتی یا parser تغییر نکرد؛ هیچ API از کد DigiArz اجرا نشد.
+- [x] هیچ Migration، Production write، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: انتظار برای Exact Decimal #2629؛ سپس فقط با شواهد رسمی/fixture قابل انتساب، adapterهای باقی‌مانده را بررسی کن. PR #70 Draft باقی بماند.
