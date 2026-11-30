@@ -10,6 +10,7 @@ test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adap
   assert.ok(source.includes('id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/'));
   assert.ok(source.includes('id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market'));
   assert.ok(source.includes('id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/markets/'));
+  assert.ok(source.includes('id: "ramzinex", url: "https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs'));
   assert.ok(extraction.includes('"tradable"'));
   assert.ok(extraction.includes('parseBit24Market(source)'));
   assert.ok(extraction.includes('parseTabdealMarket(source)'));
