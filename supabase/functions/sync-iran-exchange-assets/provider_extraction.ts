@@ -2,11 +2,12 @@ import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
 import { parseOkexSpotPair } from "./okex_adapter.ts";
 import { parsePhinixMarket } from "./phinix_adapter.ts";
+import { extractArzinjaMarkets, parseArzinjaMarket } from "./arzinja_adapter.ts";
 import { parseTabdealMarket, extractTabdealMarkets } from "./tabdeal_adapter.ts";
 import { parseBit24Market } from "./bit24_adapter.ts";
 import type { ExchangeObservation } from "./postgrest_upsert.ts";
 
-export type ExchangeConfig = { id: string; url: string; kind: "nobitex" | "markets" | "coins" | "tabdeal" | "bit24" | "kifpool" | "raastin" | "sarrafex" | "okex" | "phinix" };
+export type ExchangeConfig = { id: string; url: string; kind: "nobitex" | "markets" | "coins" | "tabdeal" | "bit24" | "kifpool" | "raastin" | "sarrafex" | "okex" | "phinix" | "arzinja" };
 
 const norm = (v: unknown): string | null => {
   if (typeof v !== "string" && typeof v !== "number") return null;
@@ -41,7 +42,7 @@ function records(root: unknown): Record<string, unknown>[] {
 export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown): ExchangeObservation[] {
   const out = new Map<string, ExchangeObservation>();
   const conflictedMarkets = new Set<string>();
-  const sourceRecords = exchange.kind === "tabdeal" ? extractTabdealMarkets(payload) : Array.isArray(payload) && exchange.kind === "bit24" ? payload as Record<string, unknown>[] : records(payload);
+  const sourceRecords = exchange.kind === "tabdeal" ? extractTabdealMarkets(payload) : exchange.kind === "arzinja" ? extractArzinjaMarkets(payload) : Array.isArray(payload) && exchange.kind === "bit24" ? payload as Record<string, unknown>[] : records(payload);
   for (const source of sourceRecords) {
     const bit24 = exchange.kind === "bit24" ? parseBit24Market(source) : null;
     const tabdeal = exchange.kind === "tabdeal" ? parseTabdealMarket(source) : null;
@@ -58,7 +59,8 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(source) : null;
     const okex = exchange.kind === "okex" ? parseOkexSpotPair(source) : null;
     const phinix = exchange.kind === "phinix" ? parsePhinixMarket(source) : null;
-    if (exchange.kind === "phinix") {
+    const arzinja = exchange.kind === "arzinja" ? parseArzinjaMarket(source) : null;
+    if (exchange.kind === "arzinja") {\n      if (!arzinja) throw new Error("Arzinja returned a malformed P2P market row; refusing partial catalog");\n      base = arzinja.base_symbol;\n      quote = arzinja.quote_symbol;\n      market = arzinja.market_symbol;\n    }\n    if (exchange.kind === "phinix") {
       if (!phinix) continue;
       base = phinix.base_symbol;
       quote = phinix.quote_symbol;
@@ -111,8 +113,8 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     // Only explicit affirmative values may enter the active matching path.
     const isExplicitlyActive = activeRaw === true || activeRaw === 1 ||
       (typeof activeRaw === "string" && ["1","true","active","enabled","listed","trading","tradable","online"].includes(activeRaw.trim().toLowerCase()));
-    const name = exchange.kind === "raastin" || exchange.kind === "okex" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : exchange.kind === "phinix" ? phinix?.asset_name ?? null : get(o, ["asset_name","name","title","fullName","full_name"]);
-    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : exchange.kind === "okex" ? okex?.is_active === true : exchange.kind === "phinix" ? phinix?.is_active === true : isExplicitlyActive;
+    const name = exchange.kind === "raastin" || exchange.kind === "okex" ? null : exchange.kind === "sarrafex" ? sarrafex?.asset_name ?? null : exchange.kind === "phinix" ? phinix?.asset_name ?? null : exchange.kind === "arzinja" ? arzinja?.asset_name ?? null : get(o, ["asset_name","name","title","fullName","full_name"]);
+    const isActive = exchange.kind === "raastin" ? raastin?.is_active === true : exchange.kind === "sarrafex" ? sarrafex?.is_active === true : exchange.kind === "okex" ? okex?.is_active === true : exchange.kind === "phinix" ? phinix?.is_active === true : exchange.kind === "arzinja" ? arzinja?.is_active === true : isExplicitlyActive;
     if (conflictedMarkets.has(market)) continue;
     const existing = out.get(market);
     if (existing) {
