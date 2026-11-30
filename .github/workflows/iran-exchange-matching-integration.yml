@@ -8,6 +8,8 @@ on:
       - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
       - 'supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql'
       - 'supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql'
+      - 'supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql'
+      - 'supabase/tests/iran_exchange_three_provider_scheduler_*'
       - 'supabase/tests/iran_exchange_*'
       - '.github/workflows/iran-exchange-matching-integration.yml'
   push:
@@ -73,6 +75,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
+      - name: Rehearse three-provider scheduler draft on disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/iran_exchange_three_provider_scheduler_setup.sql \\
+            -f supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql \\
+            -f supabase/tests/iran_exchange_three_provider_scheduler_validation.sql
       - name: Create isolated baseline and candidate databases
         env:
           PGPASSWORD: postgres
