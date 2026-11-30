@@ -58,6 +58,12 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     const sarrafex = exchange.kind === "sarrafex" ? parseSarrafexMarket(source) : null;
     const okex = exchange.kind === "okex" ? parseOkexSpotPair(source) : null;
     const phinix = exchange.kind === "phinix" ? parsePhinixMarket(source) : null;
+    if (exchange.kind === "phinix") {
+      if (!phinix) continue;
+      base = phinix.base_symbol;
+      quote = phinix.quote_symbol;
+      market = phinix.market_symbol;
+    }
     if (exchange.kind === "sarrafex") {
       base = sarrafex?.base_symbol ?? null;
       quote = sarrafex?.quote_symbol ?? null;
