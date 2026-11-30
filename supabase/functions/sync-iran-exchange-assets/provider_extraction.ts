@@ -60,7 +60,12 @@ export function extractExchangeObservations(exchange: ExchangeConfig, payload: u
     const okex = exchange.kind === "okex" ? parseOkexSpotPair(source) : null;
     const phinix = exchange.kind === "phinix" ? parsePhinixMarket(source) : null;
     const arzinja = exchange.kind === "arzinja" ? parseArzinjaMarket(source) : null;
-    if (exchange.kind === "arzinja") {\n      if (!arzinja) throw new Error("Arzinja returned a malformed P2P market row; refusing partial catalog");\n      base = arzinja.base_symbol;\n      quote = arzinja.quote_symbol;\n      market = arzinja.market_symbol;\n    }\n    if (exchange.kind === "phinix") {
+    if (exchange.kind === "arzinja") {
+      if (!arzinja) throw new Error("Arzinja returned a malformed P2P market row; refusing partial catalog");
+      base = arzinja.base_symbol;
+      quote = arzinja.quote_symbol;
+      market = arzinja.market_symbol;
+    }\n    if (exchange.kind === "phinix") {
       if (!phinix) continue;
       base = phinix.base_symbol;
       quote = phinix.quote_symbol;
