@@ -10,7 +10,11 @@ Deno.test("accepts only an exact configured scheduler secret", () => {
   assertEquals(isCronSecretAuthorized("secret-value", ""), false);
 });
 
-Deno.test("never authorizes an unconfigured or empty scheduler secret", () => {
+Deno.test("requires at least 32 UTF-8 bytes for both configured and supplied secrets", () => {
+  const strongSecret = "0123456789abcdef0123456789abcdef";
+  assertEquals(isCronSecretAuthorized(strongSecret, strongSecret), true);
+  assertEquals(isCronSecretAuthorized("secret-value", "secret-value"), false);
+  assertEquals(isCronSecretAuthorized(strongSecret, "short"), false);
   assertEquals(isCronSecretAuthorized("", ""), false);
-  assertEquals(isCronSecretAuthorized("", "secret-value"), false);
+  assertEquals(isCronSecretAuthorized("", strongSecret), false);
 });
