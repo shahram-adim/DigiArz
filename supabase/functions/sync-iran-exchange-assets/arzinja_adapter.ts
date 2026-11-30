@@ -16,6 +16,19 @@ function clean(value: unknown): string | null {
   return /^[A-Z0-9]{2,20}$/.test(normalized) ? normalized : null;
 }
 
+/** Validate and unwrap the documented result array (or a fully fetched page array). */
+export function extractArzinjaMarkets(payload: unknown): Record<string, unknown>[] {
+  if (Array.isArray(payload)) {
+    if (payload.some(item => !object(item))) throw new Error("Arzinja page contains a malformed market wrapper");
+    return payload as Record<string, unknown>[];
+  }
+  const root = object(payload);
+  if (root?.success !== true || !Array.isArray(root.result) || root.result.some(item => !object(item))) {
+    throw new Error("Arzinja response does not contain a successful result[] market list");
+  }
+  return root.result as Record<string, unknown>[];
+}
+
 /** Parse the one-key market object returned by Arzinja's official P2P market list. */
 export function parseArzinjaMarket(value: unknown): ArzinjaMarket | null {
   const wrapper = object(value);
