@@ -59,6 +59,8 @@ jobs:
             supabase/functions/sync-iran-exchange-assets/raastin_adapter_test.ts \
             supabase/functions/sync-iran-exchange-assets/sarrafex_adapter_test.ts \
             supabase/functions/sync-iran-exchange-assets/tabdeal_adapter_test.ts
+      - name: Test future asset discovery and idempotent three-provider admission
+        run: deno test supabase/tests/future_asset_admission_test.ts
       - name: Test provider source contract and endpoint allowlist
         run: node --test tests/iran-exchange-source-contract.test.js
       - name: Build offline adapter-to-PostgREST fixture
