@@ -3,6 +3,7 @@ import { isSuperAdminRpcAuthorized } from "./authorization.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
 import { fetchAllBit24Markets } from "./bit24_adapter.ts";
+import { fetchAllKifpoolCoins } from "./kifpool_pagination.ts";
 import { fetchAllArzinjaMarkets } from "./arzinja_adapter.ts";
 import { extractExchangeObservations } from "./provider_extraction.ts";
 
@@ -19,9 +20,7 @@ const EXCHANGES = [
   { id: "balinex", url: "https://datafeed.balinex.com/api/datafeed", kind: "markets" },
   { id: "okex", url: "https://sapi.ok-ex.io/api/v1/spot/public/pairs", kind: "okex" },
   { id: "tetherland", url: "https://service.tetherland.com/api/v5", kind: "markets" },
-  // Kifpool's verified headerCoins operation is a coin catalog only. It has no
-  // market-pair or Spot-status fields, so it is intentionally excluded from
-  // exchange observations until a real market feed is independently verified.
+  { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" },
   { id: "raastin", url: "https://api.raastin.com/api/v1/market/symbols/", kind: "raastin" },
   { id: "sarrafex", url: "https://api.sarrafex.com/Exchanger/query/market", kind: "sarrafex" },
   { id: "phinix", url: "https://api.phinix.ir/v1/markets", kind: "phinix" },
@@ -64,6 +63,13 @@ Deno.serve(async (req: Request) => {
         let payload: unknown;
         if (ex.kind === "bit24") {
           payload = await fetchAllBit24Markets({ url: ex.url, apiKey: Deno.env.get("BIT24_API_KEY") ?? "", timeoutMs: 12000 });
+        } else if (ex.kind === "kifpool") {
+          payload = await fetchAllKifpoolCoins({
+            url: ex.url,
+            headers: { accept: "application/json", "content-type": "application/json", origin: "https://kifpool.me", referer: "https://kifpool.me/markets", "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0" },
+            body: { operationName: "headerCoins", variables: { search: "", offset: 0, limit: 2000 }, extensions: { persistedQuery: { version: 1, sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c" } } },
+            pageSize: 2000, timeoutMs: 12000,
+          });
         } else if (ex.kind === "arzinja") {
           payload = await fetchAllArzinjaMarkets({ url: ex.url, timeoutMs: 12000 });
         } else {
