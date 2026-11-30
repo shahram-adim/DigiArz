@@ -2236,3 +2236,14 @@
 - [x] جزئیات و منابع در `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` ثبت شد.
 - [x] هیچ کدی از منبع ثالث منتقل نشد؛ هیچ API از کد DigiArz اجرا نشد؛ هیچ parser/adapter، Production، migration، deploy، Cron یا موتور سفارش تغییر نکرد.
 - [ ] گام بعد: دریافت قرارداد/fixture رسمی Balinex و Tetherland؛ سپس بررسی read-only در محیط مجاز و تست adapter اختصاصی در CI. تا آن زمان endpointهای جدید فقط lead هستند و end-to-end verified نیستند.
+
+
+## بازبینی مجدد PR #70 و CI روی HEAD مستندات — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 دوباره بررسی شد: باز، Draft، ادغام‌نشده و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` و HEAD برابر `9e47f9c9a3ad18e0051c348364f9342323dfa223` است.
+- [x] بر خلاف snapshot قبلی که workflow run نشان نمی‌داد، واکشی مجدد GitHub Actions اکنون دو اجرای موفق را دقیقاً روی همین HEAD برمی‌گرداند: Iranian exchange matching integration #121 / `46370650110` و Exact decimal tests #2627 / `46370650123`؛ هر دو completed/success.
+- [x] commit فعلی HEAD فقط `IMPLEMENTATION_STATUS.md` را تغییر داده است؛ بنابراین CI سبز روی HEAD فعلی، پوشش جدید کد یا اجرای live provider را اثبات نمی‌کند؛ صرفاً تست‌های workflow موجود را روی همین tree تأیید می‌کند.
+- [x] وب‌سایت رسمی Tetherland دوباره بررسی شد: صفحهٔ رسمی به مستند API در `docs.tetherland.ir/docs/tetherland` پیوند می‌دهد، اما بازکردن مقصد همچنان 404 است. همان صفحه سرویس «معامله آسان» را از «بازار تترلند» تفکیک می‌کند و برای بازار، سفارش آنی و سفارش عادی با قیمت دلخواه را توصیف می‌کند؛ host و schema API همچنان نامعلوم‌اند.
+- [!] سرنخ‌های تازهٔ جست‌وجو درباره Balinex/Tetherland همچنان از بسته/پروژه‌های ثالث می‌آیند و قرارداد رسمی یا fixture مستقل ایجاد نمی‌کنند؛ به‌ویژه محدودیت مجوز non-commercial بستهٔ ثالث پابرجاست. هیچ کد یا schema از آن اقتباس نشد.
+- [x] هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: درخواست مستقیم OpenAPI/fixture نسخه‌دار از Balinex و Tetherland و نمونهٔ read-only قابل انتساب از Ramzinex؛ تا آن زمان هیچ endpoint حدسی اضافه نشود و PR Draft باقی بماند.
+- [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
