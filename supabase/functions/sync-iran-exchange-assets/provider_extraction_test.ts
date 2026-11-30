@@ -58,23 +58,26 @@ Deno.test("explicit listed provider status is recognized as active", () => {
   assert(rows[0].is_active === true, "explicit LISTED status should be active");
 });
 
-Deno.test("Kifpool coin catalog is never converted into synthetic IRT market observations", () => {
-  const kifpool: ExchangeConfig = {
-    id: "kifpool",
-    url: "https://kifpool.me/api/graphql",
-    kind: "kifpool",
-  };
+Deno.test("Kifpool catalog stages canonical metadata without quote or Spot permission", () => {
+  const kifpool: ExchangeConfig = { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" };
   const rows = extractExchangeObservations(kifpool, {
-    data: {
-      coinList: {
-        coins: [
-          { symbol: "BTC", nameId: "bitcoin", name: "Bitcoin", faName: "بیت کوین", price: 90000 },
-          { symbol: "ETH", nameId: "ethereum", name: "Ethereum", faName: "اتریوم", price: 3000 },
-        ],
-      },
-    },
+    data: { coinList: { coins: [
+      { symbol: "BTC", nameId: "bitcoin", name: "Bitcoin", faName: "بیت کوین", price: 90000 },
+      { symbol: "ETH", nameId: "ethereum", name: "Ethereum", faName: "اتریوم", price: 3000 },
+    ] } },
   });
-  assert(rows.length === 0, "metadata-only coin catalog must not create market observations or synthetic IRT quotes");
+  assert(rows.length === 2, "both catalog assets should be staged");
+  assert(rows.every(row => row.quote_symbol === null && row.is_active === false), "catalog rows must have no quote and remain non-tradable");
+  assert(rows.find(row => row.base_symbol === "BTC")?.asset_name === "Bitcoin", "English identity name should be retained");
+  assert((rows.find(row => row.base_symbol === "BTC")?.source_payload as Record<string, unknown>).nameId === "bitcoin", "canonical nameId evidence must be retained");
+  let duplicateRejected = false;
+  try {
+    extractExchangeObservations(kifpool, { data: { coinList: { coins: [
+      { symbol: "ABC", nameId: "alpha", name: "Alpha" },
+      { symbol: "ABC", nameId: "alpha-2", name: "Alpha 2" },
+    ] } } });
+  } catch { duplicateRejected = true; }
+  assert(duplicateRejected, "duplicate symbols must fail closed rather than overwrite catalog identity");
 });
 
 Deno.test("extracts documented Bit24 v2 market and keeps Spot inactive without explicit permission", async () => {
