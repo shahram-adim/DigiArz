@@ -1,15 +1,25 @@
 -- DRAFT ONLY — do not apply to Production without explicit owner approval.
--- Scope: expand only exchange_asset_observations.exchange to admit the two
--- providers whose adapters are already present in PR #70.
--- Deliberately leaves exchange_asset_sync_requests.exchange unchanged.
+-- Scope: expand only exchange_asset_observations.exchange to admit Raastin
+-- and Sarrafex. Deliberately leaves exchange_asset_sync_requests.exchange
+-- unchanged.
 --
--- Preflight is fail-closed: the live allowlist must still be the known 13
--- providers and must not already contain either new provider.
+-- Execute the THREE forward stages in order. Each stage is a separate
+-- transaction so the ACCESS EXCLUSIVE lock needed to ADD/DROP a CHECK is
+-- released before the potentially long VALIDATE scan.
+-- Every stage is fail-closed and uses short lock_timeout. If a stage fails,
+-- stop; do not skip ahead. Inspect pg_constraint and resume from the
+-- documented state rather than blindly rerunning an earlier stage.
+
+-- =========================================================================
+-- STAGE 1/3 — Add the expanded CHECK as NOT VALID, then commit immediately.
+-- Existing 13-provider CHECK remains active. The new CHECK is enforced for
+-- all new/updated rows from this point onward.
+-- =========================================================================
 BEGIN;
 SET LOCAL lock_timeout = '3s';
 SET LOCAL statement_timeout = '60s';
 
-DO $preflight$
+DO $stage1_preflight$
 DECLARE
   v_definition text;
   v_actual text[];
@@ -23,11 +33,9 @@ BEGIN
     AND contype = 'c';
 
   IF v_definition IS NULL THEN
-    RAISE EXCEPTION 'Missing Production provider CHECK; stop and re-audit before applying';
+    RAISE EXCEPTION 'Missing baseline provider CHECK; stop and re-audit';
   END IF;
 
-  -- Compare the complete set, not just the presence of known names. This
-  -- fails closed if Production has gained, lost, or renamed any provider.
   SELECT array_agg(captures[1] ORDER BY captures[1])
     INTO v_actual
   FROM regexp_matches(v_definition, '''([^'']+)''', 'g') AS matches(captures);
@@ -40,22 +48,19 @@ BEGIN
   ]::text[]) AS provider;
 
   IF v_actual IS DISTINCT FROM v_expected THEN
-    RAISE EXCEPTION 'Unexpected Production provider CHECK set; stop and re-audit. Actual: %, expected: %', v_actual, v_expected;
+    RAISE EXCEPTION 'Unexpected baseline CHECK set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 
   IF EXISTS (
-    SELECT 1
-    FROM pg_constraint
+    SELECT 1 FROM pg_constraint
     WHERE conrelid = 'public.exchange_asset_observations'::regclass
       AND conname = 'exchange_asset_observations_exchange_check_v2'
   ) THEN
-    RAISE EXCEPTION 'Candidate constraint name already exists; stop for manual review';
+    RAISE EXCEPTION 'Stage 1 candidate constraint already exists; inspect current rollout state';
   END IF;
 END;
-$preflight$;
+$stage1_preflight$;
 
--- Validate the expanded CHECK before dropping the old CHECK. Existing rows
--- must already satisfy the 13-provider baseline; new writes remain protected.
 ALTER TABLE public.exchange_asset_observations
   ADD CONSTRAINT exchange_asset_observations_exchange_check_v2
   CHECK (exchange = ANY (ARRAY[
@@ -65,10 +70,132 @@ ALTER TABLE public.exchange_asset_observations
   ]::text[]))
   NOT VALID;
 
+COMMIT;
+
+-- =========================================================================
+-- STAGE 2/3 — Validate separately. VALIDATE CHECK uses SHARE UPDATE
+-- EXCLUSIVE; the ACCESS EXCLUSIVE lock from Stage 1 has already been
+-- released. Set a bounded but realistic validation timeout.
+-- =========================================================================
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+SET LOCAL statement_timeout = '5min';
+
+DO $stage2_preflight$
+DECLARE
+  v_old text;
+  v_new text;
+  v_actual text[];
+  v_expected text[];
+  v_validated boolean;
+BEGIN
+  SELECT pg_get_constraintdef(oid)
+    INTO v_old
+  FROM pg_constraint
+  WHERE conrelid = 'public.exchange_asset_observations'::regclass
+    AND conname = 'exchange_asset_observations_exchange_check'
+    AND contype = 'c';
+
+  SELECT pg_get_constraintdef(oid), convalidated
+    INTO v_new, v_validated
+  FROM pg_constraint
+  WHERE conrelid = 'public.exchange_asset_observations'::regclass
+    AND conname = 'exchange_asset_observations_exchange_check_v2'
+    AND contype = 'c';
+
+  IF v_old IS NULL OR v_new IS NULL OR v_validated IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Unexpected Stage 2 state; expected old CHECK plus unvalidated v2 CHECK';
+  END IF;
+
+  SELECT array_agg(captures[1] ORDER BY captures[1])
+    INTO v_actual
+  FROM regexp_matches(v_old, '''([^'']+)''', 'g') AS matches(captures);
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
+    'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+    'bit24','balinex','abantether','okex','tetherland','kifpool'
+  ]::text[]) AS provider;
+
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Baseline CHECK changed before validation. Actual: %, expected: %', v_actual, v_expected;
+  END IF;
+END;
+$stage2_preflight$;
+
 ALTER TABLE public.exchange_asset_observations
   VALIDATE CONSTRAINT exchange_asset_observations_exchange_check_v2;
 
--- Swap names only after the new CHECK is fully validated.
+COMMIT;
+
+-- =========================================================================
+-- STAGE 3/3 — Brief name swap after v2 is validated. This transaction
+-- obtains ACCESS EXCLUSIVE only for the metadata swap, bounded by 3 seconds.
+-- =========================================================================
+BEGIN;
+SET LOCAL lock_timeout = '3s';
+SET LOCAL statement_timeout = '60s';
+
+DO $stage3_preflight$
+DECLARE
+  v_old text;
+  v_new text;
+  v_actual text[];
+  v_expected text[];
+  v_validated boolean;
+BEGIN
+  SELECT pg_get_constraintdef(oid)
+    INTO v_old
+  FROM pg_constraint
+  WHERE conrelid = 'public.exchange_asset_observations'::regclass
+    AND conname = 'exchange_asset_observations_exchange_check'
+    AND contype = 'c';
+
+  SELECT pg_get_constraintdef(oid), convalidated
+    INTO v_new, v_validated
+  FROM pg_constraint
+  WHERE conrelid = 'public.exchange_asset_observations'::regclass
+    AND conname = 'exchange_asset_observations_exchange_check_v2'
+    AND contype = 'c';
+
+  IF v_old IS NULL OR v_new IS NULL OR v_validated IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Stage 3 requires both CHECKs and a validated v2 CHECK';
+  END IF;
+
+  SELECT array_agg(captures[1] ORDER BY captures[1])
+    INTO v_actual
+  FROM regexp_matches(v_old, '''([^'']+)''', 'g') AS matches(captures);
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
+    'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+    'bit24','balinex','abantether','okex','tetherland','kifpool'
+  ]::text[]) AS provider;
+
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Baseline CHECK changed before swap. Actual: %, expected: %', v_actual, v_expected;
+  END IF;
+
+  SELECT array_agg(captures[1] ORDER BY captures[1])
+    INTO v_actual
+  FROM regexp_matches(v_new, '''([^'']+)''', 'g') AS matches(captures);
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
+    'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+    'bit24','balinex','abantether','okex','tetherland','kifpool',
+    'raastin','sarrafex'
+  ]::text[]) AS provider;
+
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Validated v2 CHECK is not the exact 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+  END IF;
+END;
+$stage3_preflight$;
+
 ALTER TABLE public.exchange_asset_observations
   DROP CONSTRAINT exchange_asset_observations_exchange_check;
 
@@ -78,7 +205,24 @@ ALTER TABLE public.exchange_asset_observations
 
 COMMIT;
 
--- Rollback (run separately, only if no Raastin/Sarrafex rows have been stored):
+-- =========================================================================
+-- ROLLBACK
+-- =========================================================================
+-- A) If Stage 1 or Stage 2 completed but Stage 3 has NOT run:
+-- The original 13-provider CHECK is still active. Remove only the extra
+-- candidate CHECK in a short transaction:
+--
+-- BEGIN;
+-- SET LOCAL lock_timeout = '3s';
+-- ALTER TABLE public.exchange_asset_observations
+--   DROP CONSTRAINT exchange_asset_observations_exchange_check_v2;
+-- COMMIT;
+--
+-- B) If Stage 3 completed, rollback is allowed only if no Raastin/Sarrafex
+-- observations exist. Use three separate transactions, preserving the same
+-- short-lock / validate-outside-ACCESS-EXCLUSIVE discipline:
+--
+-- B1 — Add old 13-provider CHECK under a temporary name, NOT VALID:
 -- BEGIN;
 -- SET LOCAL lock_timeout = '3s';
 -- SET LOCAL statement_timeout = '60s';
@@ -88,19 +232,44 @@ COMMIT;
 --     SELECT 1 FROM public.exchange_asset_observations
 --     WHERE exchange IN ('raastin','sarrafex')
 --   ) THEN
---     RAISE EXCEPTION 'Cannot restore the 13-provider CHECK while Raastin/Sarrafex observations exist';
+--     RAISE EXCEPTION 'Rollback blocked: Raastin/Sarrafex observations exist';
+--   END IF;
+--   IF NOT EXISTS (
+--     SELECT 1 FROM pg_constraint
+--     WHERE conrelid = 'public.exchange_asset_observations'::regclass
+--       AND conname = 'exchange_asset_observations_exchange_check'
+--       AND convalidated
+--   ) THEN
+--     RAISE EXCEPTION 'Expected validated 15-provider CHECK is missing';
 --   END IF;
 -- END;
 -- $rollback_preflight$;
 -- ALTER TABLE public.exchange_asset_observations
---   DROP CONSTRAINT exchange_asset_observations_exchange_check;
--- ALTER TABLE public.exchange_asset_observations
---   ADD CONSTRAINT exchange_asset_observations_exchange_check
+--   ADD CONSTRAINT exchange_asset_observations_exchange_check_v2
 --   CHECK (exchange = ANY (ARRAY[
 --     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
 --     'bit24','balinex','abantether','okex','tetherland','kifpool'
 --   ]::text[]))
 --   NOT VALID;
--- ALTER TABLE public.exchange_asset_observations
---   VALIDATE CONSTRAINT exchange_asset_observations_exchange_check;
 -- COMMIT;
+--
+-- B2 — Validate the old set in its own transaction:
+-- BEGIN;
+-- SET LOCAL lock_timeout = '3s';
+-- SET LOCAL statement_timeout = '5min';
+-- ALTER TABLE public.exchange_asset_observations
+--   VALIDATE CONSTRAINT exchange_asset_observations_exchange_check_v2;
+-- COMMIT;
+--
+-- B3 — Brief swap back:
+-- BEGIN;
+-- SET LOCAL lock_timeout = '3s';
+-- ALTER TABLE public.exchange_asset_observations
+--   DROP CONSTRAINT exchange_asset_observations_exchange_check;
+-- ALTER TABLE public.exchange_asset_observations
+--   RENAME CONSTRAINT exchange_asset_observations_exchange_check_v2
+--   TO exchange_asset_observations_exchange_check;
+-- COMMIT;
+--
+-- Do not execute either rollback path automatically. Re-audit current
+-- pg_constraint state and obtain explicit owner approval first.
