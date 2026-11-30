@@ -35,7 +35,7 @@ const normalized = coins.map((value, index) => {
   }
   const row = value as Record<string, unknown>;
   const symbol = typeof row.symbol === "string" ? row.symbol.trim().toUpperCase() : "";
-  if (!/^[A-Z0-9]{1,20}$/.test(symbol)) {
+  if (!/^[A-Z0-9][A-Z0-9()_.-]{0,39}$/.test(symbol)) {
     const rawSymbol = row.symbol;
     throw new Error(`Kifpool coin row ${index} has invalid symbol metadata: type=${typeof rawSymbol}, value=${typeof rawSymbol === "string" || typeof rawSymbol === "number" ? String(rawSymbol).slice(0, 40) : rawSymbol === null ? "null" : "non-scalar"}`);
   }
@@ -56,7 +56,7 @@ console.log(JSON.stringify({
   catalog_rows: normalized.length,
   unique_symbols: uniqueSymbols.size,
   duplicate_symbol_rows: duplicateSymbols,
-  digit_leading_or_numeric_symbols: normalized.filter((row) => !/^[A-Z]/.test(row.symbol)).map((row) => row.symbol),
+  noncanonical_ticker_formats: normalized.filter((row) => !/^[A-Z0-9]{1,20}$/.test(row.symbol)).map((row) => row.symbol),
   market_pairs_reported: false,
   spot_tradability_reported: false,
   status: "Coin catalog only; no market or Spot status fields are exposed by this response. Do not infer tradability or synthesize IRT pairs.",
