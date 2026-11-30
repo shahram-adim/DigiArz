@@ -15,7 +15,7 @@ function market(id: number, active = false) {
 function page(results: unknown[], current_page: number, total_data: number, per_page: number) {
   const last_page = Math.max(1, Math.ceil(total_data / per_page));
   return { success: true, status_code: 200, error: null, data: {
-    message: "", has_paginate: current_page < last_page ? 1 : 0,
+    message: "", has_paginate: 1,
     total_data, current_page, from: (current_page - 1) * per_page + 1,
     to: (current_page - 1) * per_page + results.length, last_page, per_page, results,
   } };
