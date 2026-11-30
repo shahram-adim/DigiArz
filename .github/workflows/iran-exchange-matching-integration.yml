@@ -45,6 +45,8 @@ jobs:
         run: deno test supabase/functions/sync-iran-exchange-assets/authorization_test.ts
       - name: Test dedicated scheduler secret authorization
         run: deno test supabase/functions/sync-iran-exchange-assets/cron_authorization_test.ts
+      - name: Test exact scheduled provider scope
+        run: deno test supabase/functions/sync-iran-exchange-assets/scheduled_providers_test.ts
       - name: Test bounded provider-fetch concurrency
         run: deno test supabase/functions/sync-iran-exchange-assets/bounded_concurrency_test.ts
       - name: Test PostgREST observation upsert contract
