@@ -157,22 +157,29 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol='GNS'
-      AND match_status='matched' AND coingecko_id='gains-network'
+      AND is_active IS FALSE AND match_status='pending' AND coingecko_id IS NULL
   ) THEN
-    RAISE EXCEPTION 'Kifpool legacy GNS nameId must map to canonical gains-network after verified rebrand';
+    RAISE EXCEPTION 'Kifpool metadata-only GNS observation must be quarantined, not matched as a market';
   END IF;
 
   IF NOT EXISTS (
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol='ETNM'
-      AND match_status='matched' AND coingecko_id='electroneum'
+      AND is_active IS FALSE AND match_status='pending' AND coingecko_id IS NULL
   ) THEN
-    RAISE EXCEPTION 'Kifpool ETNM ticker alias must map to existing canonical ETN Electroneum asset';
+    RAISE EXCEPTION 'Kifpool metadata-only ETNM observation must be quarantined, not matched as a market';
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains-network')
-     OR NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='electroneum') THEN
-    RAISE EXCEPTION 'Verified GNS/ETNM aliases did not flow into curated market listings';
+     OR EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='electroneum') THEN
+    RAISE EXCEPTION 'Only the independent AbanTether GNS evidence may curate gains-network; Kifpool metadata must not curate Electroneum';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.admin_market_listings
+    WHERE coingecko_id='electroneum'
+  ) THEN
+    RAISE EXCEPTION 'Kifpool catalog metadata must not auto-curate Electroneum';
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains') THEN
