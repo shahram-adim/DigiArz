@@ -2366,3 +2366,14 @@
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
 - [ ] گام بعد: PR #70 Draft باقی بماند؛ برای Ramzinex fixture واقعی و قابل انتساب و برای Balinex/Tetherland قرارداد رسمی یا پاسخ نمونهٔ مورد تأیید provider لازم است. تا آن زمان endpointهای حل‌نشده فعال یا بازنویسی نشوند.
 - [ ] هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## تکمیل نهایی CI روی HEAD مستندات PR #70 — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70 بررسی شد: open، Draft، unmerged و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD کد/مستندات `556f7ba4827b2470beb1afeafa324dff0338c7dc`.
+- [x] Iranian exchange matching integration run `46375170539` روی همین HEAD با conclusion=success تکمیل شد؛ job `observation-matching` و هر ۱۹ مرحله موفق شدند، شامل authorization fail-closed، bounded concurrency، adapter/extraction، PostgREST upsert contract، offline pipeline، candidate CHECK rehearsal و rollback rehearsal.
+- [x] Exact Decimal tests run `46375170611` روی همین HEAD با conclusion=success تکمیل شد؛ job `exact-decimal` و هر ۳۸ مرحله موفق شدند، شامل typecheck، pagination و adapter tests، identity collision، exact-decimal/browser، PostgreSQL arithmetic، schema widening/preflight/lock-timeout/rollback، Market/Limit، Stop-Limit/TP-SL lifecycle، raceهای دو نشست و atomic Toman history writer.
+- [!] این دو CI فقط تست‌های مخزن و محیط‌های دورریختنی را تأیید می‌کنند؛ قرارداد API زندهٔ providerها، fixture واقعی یا آمادگی Production را اثبات نمی‌کنند.
+- [!] جست‌وجوی تکمیلی برای مستندات رسمی Nipoto نتیجهٔ قابل استنادی نداد؛ وضعیت قرارداد رسمی Sarmayex/Nipoto/Excoino و شواهد ناقص Ramzinex/Balinex/Tetherland بدون تغییر باقی است.
+- [x] هیچ کد، parser، adapter، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+- [ ] گام بعد: PR #70 همچنان Draft بماند؛ فقط با سند رسمی/fixture قابل انتساب providerها پیشروی فنی انجام شود. هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
