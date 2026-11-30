@@ -10,14 +10,17 @@ test('Iran exchange discovery wires Raastin and Sarrafex to their dedicated adap
   assert.match(source, /id: "sarrafex", url: "https:\/\/api\.sarrafex\.com\/Exchanger\/query\/market/);
   assert.match(source, /id: "bitpin", url: "https:\/\/api\.bitpin\.ir\/api\/v1\/mkt\/markets\//);
   assert.match(extraction, /"tradable"/);
-  assert.match(extraction, /parseRaastinMarket\(o\)/);
-  assert.match(extraction, /parseSarrafexMarket\(o\)/);
+  assert.match(extraction, /parseBit24Market\(source\)/);
+  assert.match(extraction, /parseTabdealMarket\(source\)/);
+  assert.match(extraction, /isSpotTradingAllowed/);
+  assert.match(extraction, /parseRaastinMarket\(source\)/);
+  assert.match(extraction, /parseSarrafexMarket\(source\)/);
   assert.match(extraction, /keys\.includes\("name"\) && keys\.includes\("asset"\) && keys\.includes\("base_asset"\)/);
   assert.doesNotMatch(source, /extractRaastinMarkets/);
 });
 
 test('Iran exchange observation upsert retains provider payload and active flag', () => {
-  assert.match(extraction, /source_payload: o, is_active: isActive/);
+  assert.match(extraction, /source_payload: source, is_active: isActive/);
   assert.match(source, /import \{ upsertExchangeObservations \} from "\.\/postgrest_upsert\.ts"/);
   assert.match(source, /upsertExchangeObservations\(\{/);
   const upsert = fs.readFileSync('supabase/functions/sync-iran-exchange-assets/postgrest_upsert.ts', 'utf8');
