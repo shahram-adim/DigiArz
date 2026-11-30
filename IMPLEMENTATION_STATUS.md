@@ -2609,3 +2609,20 @@
 1. بعد از این زیرساخت، تکمیل UI سفارش Stop-Limit: واکشی امن child از `orders` با scope همان user و نمایش وضعیت/filled/remaining child در کنار parent.
 2. سپس تکمیل منبع‌وفاداری بازار تومانی: دو منبع واقعی موجود در Production stale هستند و مسیر فعلی main هنوز Bitpin را به‌جای Bit24/Kifpool فراخوانی می‌کند؛ قبل از deploy باید API قرارداد هر چهار منبع بررسی و تست شود.
 3. بررسی هشدارهای امنیتی Advisor (به‌ویژه دو SECURITY DEFINER قابل اجرا برای anon و Leaked Password Protection خاموش) فقط در مسیر ممیزی؛ هیچ Grant/Policy حساس بدون تأیید تغییر نکند.
+
+
+## توسعهٔ مرحله‌ای فهرست دارایی‌های Kifpool، Bit24 و Tabdeal — ۳۰ نوامبر ۲۰۲۶
+- [x] پیش از تغییر، وضعیت زنده PR #70 و Production فقط‌خواندنی بررسی شد؛ PR باز، Draft، ادغام‌نشده و mergeable است. آخرین HEAD شاخه در این checkpoint: `f18971686a5e5095fb7262148acec77729dd237e`.
+- [x] Snapshot زندهٔ عمومی Kifpool در run `46480809241`: 1,246 رکورد کاتالوگ، 1,246 نماد یکتا، صفر تکراری؛ پاسخ فاقد جفت معاملاتی و وضعیت Spot است. این عدد snapshot endpoint است؛ 1,272 همچنان تعداد observationهای قبلی Production است.
+- [x] Kifpool headerCoins به Edge Function discovery اضافه شد؛ از persisted GraphQL query/hash و pagination تأییدشده استفاده می‌کند. دارایی کاتالوگی با quote تهی و is_active=false ذخیره می‌شود؛ هیچ جفت IRT ساختگی یا Spot status ایجاد نمی‌شود.
+- [x] Bit24: هویت دارایی با nested base_coin/quote_coin و نام انگلیسی canonical match می‌شود؛ نام فارسی در payload حفظ می‌شود. observation همچنان inactive است تا وضعیت Spot از قرارداد رسمی مستقل تأیید شود. هیچ wallet/balance endpoint خوانده نمی‌شود.
+- [x] Tabdeal: snapshot زندهٔ run `46480809241` شامل 1,015 بازار معتبر و 1,015 بازار با status=TRADING و isSpotTradingAllowed=true، تعداد 510 دارایی پایه؛ 506 جفت IRT و 509 جفت USDT.
+- [x] Draft matcher برای Kifpool catalog-only، Bit24 exact base identity و Tabdeal explicit Spot در فایل `supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql` گسترش یافت.
+- [x] تست candidate PostgreSQL برای سه مسیر Kifpool quote-free catalog، Bit24 identity-only inactive و Tabdeal explicit Spot اضافه شد؛ هیچ demo pair خودکار فعال نمی‌شود.
+- [x] تست extraction Kifpool به‌روزرسانی شد تا catalog assets را بدون quote/Spot ثبت کند و duplicate symbols را fail-closed رد کند.
+- [!] Matching run `46480809247` روی HEAD قبلی `2b8ce7b954d9d3d823c25929a6441e3ee630a7ab` به‌دلیل assertion قدیمی تست که Bit24 بدون Spot را باید pending نگه دارد شکست خورد؛ رفتار جدید عمداً Bit24 را با نام/شناسه دقیق برای نمایش match می‌کند ولی inactive نگه می‌دارد. Assertion در commit `f18971686a5e5095fb7262148acec77729dd237e` اصلاح شد؛ CI matching روی این HEAD جدید هنوز باید دوباره تأیید شود.
+- [x] Exact Decimal run `46480809251` روی commit قبلی `2b8ce7b` با نتیجه success تکمیل شد؛ این اجرا تأیید اجرای Exact Decimal است، نه جایگزین matching CI بعد از اصلاح assertion.
+- [x] Live snapshot run `46480809241` success؛ سه job Kifpool، Tabdeal و Arzinja موفق شدند. Arzinja نیز 23 بازار P2P فعال از 23 دارایی پایه ثبت کرد.
+- [x] هیچ Production write، migration، db push، function replacement، deploy، sync عملیاتی، تغییر CHECK، cron/worker، wallet/balance/order یا موتور سفارش انجام نشد.
+- [ ] گام بعدی: اجرای مجدد Matching Integration روی HEAD جدید و رفع هر شکست باقی‌مانده؛ سپس بازبینی نهایی SQL/rollback و end-to-end extraction→PostgREST→processor→curated listing. Bit24 Spot همچنان تا دریافت سیگنال رسمی inactive می‌ماند.
+- [ ] انتشار هر migration، function replacement، Edge Function deploy یا Production sync فقط پس از تأیید صریح مالک.
