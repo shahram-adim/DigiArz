@@ -24,16 +24,17 @@ DECLARE
   v_definition text;
   v_actual text[];
   v_expected text[];
+  v_old_validated boolean;
 BEGIN
-  SELECT pg_get_constraintdef(oid)
-    INTO v_definition
+  SELECT pg_get_constraintdef(oid), convalidated
+    INTO v_definition, v_old_validated
   FROM pg_constraint
   WHERE conrelid = 'public.exchange_asset_observations'::regclass
     AND conname = 'exchange_asset_observations_exchange_check'
     AND contype = 'c';
 
-  IF v_definition IS NULL THEN
-    RAISE EXCEPTION 'Missing baseline provider CHECK; stop and re-audit';
+  IF v_definition IS NULL OR v_old_validated IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Missing or unvalidated baseline provider CHECK; stop and re-audit';
   END IF;
 
   SELECT array_agg(captures[1] ORDER BY captures[1])
@@ -88,9 +89,10 @@ DECLARE
   v_actual text[];
   v_expected text[];
   v_validated boolean;
+  v_old_validated boolean;
 BEGIN
-  SELECT pg_get_constraintdef(oid)
-    INTO v_old
+  SELECT pg_get_constraintdef(oid), convalidated
+    INTO v_old, v_old_validated
   FROM pg_constraint
   WHERE conrelid = 'public.exchange_asset_observations'::regclass
     AND conname = 'exchange_asset_observations_exchange_check'
@@ -103,8 +105,9 @@ BEGIN
     AND conname = 'exchange_asset_observations_exchange_check_v2'
     AND contype = 'c';
 
-  IF v_old IS NULL OR v_new IS NULL OR v_validated IS DISTINCT FROM false THEN
-    RAISE EXCEPTION 'Unexpected Stage 2 state; expected old CHECK plus unvalidated v2 CHECK';
+  IF v_old IS NULL OR v_old_validated IS DISTINCT FROM true
+     OR v_new IS NULL OR v_validated IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Unexpected Stage 2 state; expected validated old CHECK plus unvalidated v2 CHECK';
   END IF;
 
   SELECT array_agg(captures[1] ORDER BY captures[1])
@@ -160,9 +163,10 @@ DECLARE
   v_actual text[];
   v_expected text[];
   v_validated boolean;
+  v_old_validated boolean;
 BEGIN
-  SELECT pg_get_constraintdef(oid)
-    INTO v_old
+  SELECT pg_get_constraintdef(oid), convalidated
+    INTO v_old, v_old_validated
   FROM pg_constraint
   WHERE conrelid = 'public.exchange_asset_observations'::regclass
     AND conname = 'exchange_asset_observations_exchange_check'
@@ -175,8 +179,9 @@ BEGIN
     AND conname = 'exchange_asset_observations_exchange_check_v2'
     AND contype = 'c';
 
-  IF v_old IS NULL OR v_new IS NULL OR v_validated IS DISTINCT FROM true THEN
-    RAISE EXCEPTION 'Stage 3 requires both CHECKs and a validated v2 CHECK';
+  IF v_old IS NULL OR v_old_validated IS DISTINCT FROM true
+     OR v_new IS NULL OR v_validated IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Stage 3 requires both exact CHECKs to be validated';
   END IF;
 
   SELECT array_agg(captures[1] ORDER BY captures[1])
@@ -293,8 +298,10 @@ COMMIT;
 --   v_actual text[];
 --   v_expected text[];
 --   v_validated boolean;
+--   v_current_validated boolean;
 -- BEGIN
---   SELECT pg_get_constraintdef(oid) INTO v_current
+--   SELECT pg_get_constraintdef(oid), convalidated
+--     INTO v_current, v_current_validated
 --   FROM pg_constraint
 --   WHERE conrelid = 'public.exchange_asset_observations'::regclass
 --     AND conname = 'exchange_asset_observations_exchange_check'
@@ -305,8 +312,9 @@ COMMIT;
 --   WHERE conrelid = 'public.exchange_asset_observations'::regclass
 --     AND conname = 'exchange_asset_observations_exchange_check_v2'
 --     AND contype = 'c';
---   IF v_current IS NULL OR v_candidate IS NULL OR v_validated IS DISTINCT FROM true THEN
---     RAISE EXCEPTION 'Rollback swap requires current 15-provider and validated candidate 13-provider CHECKs';
+--   IF v_current IS NULL OR v_current_validated IS DISTINCT FROM true
+--      OR v_candidate IS NULL OR v_validated IS DISTINCT FROM true THEN
+--     RAISE EXCEPTION 'Rollback swap requires both current and candidate CHECKs validated';
 --   END IF;
 --   SELECT array_agg(captures[1] ORDER BY captures[1]) INTO v_actual
 --   FROM regexp_matches(v_current, '''([^'']+)''', 'g') AS matches(captures);
