@@ -65,7 +65,8 @@ INSERT INTO public.crypto_assets
 VALUES
   ('gains', 'GAINS', 'Gains', true, 0.3, now()),
   ('gains-network', 'GAINS', 'Gains', true, 0.3, now()),
-  ('electroneum', 'ETN', 'Electroneum', true, 0.0012, now());
+  ('electroneum', 'ETN', 'Electroneum', true, 0.0012, now()),
+  ('litecoin', 'LTC', 'Litecoin', true, 70, now());
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
@@ -75,7 +76,11 @@ VALUES
   ('kifpool', 'GNS', 'GNS', 'IRT', 'Gains Network',
    'https://kifpool.me/api/graphql', '{"nameId":"gains-network-gns","symbol":"GNS"}'::jsonb, true),
   ('kifpool', 'ETNM', 'ETNM', 'IRT', 'Electroneum',
-   'https://kifpool.me/api/graphql', '{"nameId":"electroneum","symbol":"ETNM"}'::jsonb, true);
+   'https://kifpool.me/api/graphql', '{"nameId":"electroneum","symbol":"ETNM"}'::jsonb, true),
+  -- Synthetic market-shaped Kifpool pair: unlike headerCoins catalog rows,
+  -- it has a distinct market symbol and must remain eligible for guarded curation.
+  ('kifpool', 'LTCUSDT', 'LTC', 'USDT', 'Litecoin',
+   'https://kifpool.me/api/markets', '{"symbol":"LTCUSDT","nameId":"litecoin","marketId":103}'::jsonb, true);
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
@@ -305,6 +310,16 @@ BEGIN
     WHERE upper(ca.symbol) IN ('BTC','AVAX')
   ) <> 2 THEN
     RAISE EXCEPTION 'Exactly one canonical Bitcoin and Avalanche listing should be curated';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='LTCUSDT'
+      AND is_active IS TRUE AND match_status='matched' AND coingecko_id='litecoin'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='litecoin'
+  ) THEN
+    RAISE EXCEPTION 'Genuine market-shaped Kifpool pair must remain matchable and eligible for guarded curation';
   END IF;
 
   IF NOT EXISTS (
