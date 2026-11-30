@@ -2626,3 +2626,11 @@
 - [x] هیچ Production write، migration، db push، function replacement، deploy، sync عملیاتی، تغییر CHECK، cron/worker، wallet/balance/order یا موتور سفارش انجام نشد.
 - [ ] گام بعدی: اجرای مجدد Matching Integration روی HEAD جدید و رفع هر شکست باقی‌مانده؛ سپس بازبینی نهایی SQL/rollback و end-to-end extraction→PostgREST→processor→curated listing. Bit24 Spot همچنان تا دریافت سیگنال رسمی inactive می‌ماند.
 - [ ] انتشار هر migration، function replacement، Edge Function deploy یا Production sync فقط پس از تأیید صریح مالک.
+
+
+### نتیجهٔ CI پس از اصلاح assertion Bit24 — ۳۰ نوامبر ۲۰۲۶
+- [x] Matching Integration run `46481127513` روی commit کد/تست `f18971686a5e5095fb7262148acec77729dd237e` با نتیجهٔ success تکمیل شد؛ تست provider extraction و candidate PostgreSQL شامل Kifpool quote-free catalog، Bit24 exact identity بدون Spot و Tabdeal صریحاً Spot موفق شد.
+- [x] Live read-only snapshot run `46481127565` روی همان commit با نتیجهٔ success تکمیل شد؛ Kifpool 1,246 نماد کاتالوگ بدون تکرار، Tabdeal 1,015 بازار Spot فعال و Arzinja 23 بازار P2P فعال.
+- [!] Exact Decimal run `46481127532` روی همان commit در زمان ثبت این checkpoint هنوز در حال اجرای raceهای دو نشست Limit و Stop-Limit است؛ تا پایان آن نتیجهٔ نهایی اعلام نمی‌شود.
+- [x] PR #70 در آخرین بررسی باز، Draft، ادغام‌نشده و mergeable بود؛ آخرین HEAD مستنداتی شاخه `eebe69c0ec1dd713e94b0cb4de0ec49af8df6da4`.
+- [x] هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker یا تغییر موتور سفارش انجام نشده است.
