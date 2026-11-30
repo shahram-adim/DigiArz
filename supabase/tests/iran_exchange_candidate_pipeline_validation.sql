@@ -46,7 +46,17 @@ VALUES
   ('bitcoin', 'BTC', 'Bitcoin', true, 90000, now()),
   ('bitcoin-ai-2', 'BTC', 'Bitcoin AI', true, 0.01, now()),
   ('avalanche-2', 'AVAX', 'Avalanche', true, 20, now()),
-  ('avalanche-fake', 'AVAX', 'Avalanche Fake', true, 0.001, now());
+  ('avalanche-fake', 'AVAX', 'Avalanche Fake', true, 0.001, now()),
+  ('binancecoin', 'BNB', 'BNB', true, 550, now()),
+  ('binancecoin-decoy', 'BNB', 'Binance Coin', true, 0.01, now()),
+  ('near', 'NEAR', 'NEAR Protocol', true, 3, now()),
+  ('near-protocol-decoy', 'NEAR', 'NEAR Protocol', true, 0.01, now()),
+  ('pepe', 'PEPE', 'Pepe', true, 0.000003, now()),
+  ('pepe-decoy', 'PEPE', 'Pepe', true, 0.000001, now()),
+  ('polygon-ecosystem-token', 'POL', 'POL (ex-MATIC)', true, 0.08, now()),
+  ('polygon-decoy', 'POL', 'Polygon', true, 0.001, now()),
+  ('shiba-inu', 'SHIB', 'Shiba Inu', true, 0.000004, now()),
+  ('shiba-decoy', 'SHIB', 'Shiba Inu', true, 0.000001, now());
 
 -- Existing canonical assets from the Production snapshot: two distinct GAINS
 -- CoinGecko identities share the ticker; source aliases must select by ID+name.
@@ -72,7 +82,22 @@ INSERT INTO public.exchange_asset_observations
 VALUES
   ('arzinja', 'AVAXIRT', 'AVAX', 'IRT', 'Avalanche',
    'https://api-v2.arzinja.app/api/v1/market/all-market',
-   '{"AVAXIRT":{"baseAsset":"AVAX","baseAssetSlug":"avalanche","enBaseAsset":"Avalanche","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true);
+   '{"AVAXIRT":{"baseAsset":"AVAX","baseAssetSlug":"avalanche","enBaseAsset":"Avalanche","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true),
+  ('arzinja', 'BNBIRT', 'BNB', 'IRT', 'Binance Coin',
+   'https://api-v2.arzinja.app/api/v1/market/all-market',
+   '{"BNBIRT":{"baseAsset":"BNB","baseAssetSlug":"binance-coin","enBaseAsset":"Binance Coin","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true),
+  ('arzinja', 'NEARIRT', 'NEAR', 'IRT', 'NEAR Protocol',
+   'https://api-v2.arzinja.app/api/v1/market/all-market',
+   '{"NEARIRT":{"baseAsset":"NEAR","baseAssetSlug":"near-protocol","enBaseAsset":"NEAR Protocol","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true),
+  ('arzinja', 'PEPEIRT', 'PEPE', 'IRT', 'Pepe',
+   'https://api-v2.arzinja.app/api/v1/market/all-market',
+   '{"PEPEIRT":{"baseAsset":"PEPE","baseAssetSlug":"pe-pe","enBaseAsset":"Pepe","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true),
+  ('arzinja', 'POLIRT', 'POL', 'IRT', 'Polygon',
+   'https://api-v2.arzinja.app/api/v1/market/all-market',
+   '{"POLIRT":{"baseAsset":"POL","baseAssetSlug":"pol","enBaseAsset":"Polygon","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true),
+  ('arzinja', 'SHIBIRT', 'SHIB', 'IRT', 'Shiba Inu',
+   'https://api-v2.arzinja.app/api/v1/market/all-market',
+   '{"SHIBIRT":{"baseAsset":"SHIB","baseAssetSlug":"shiba","enBaseAsset":"Shiba Inu","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true);
 
 -- The captured processor performs the global matching pass over observations.
 SELECT public.process_iran_exchange_asset_sync();
@@ -181,6 +206,38 @@ BEGIN
 
   IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id IN ('bitcoin-ai-2','avalanche-fake')) THEN
     RAISE EXCEPTION 'Arzinja slug matching must not curate duplicate-ticker decoy assets';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM (VALUES
+      ('BNBIRT','binancecoin'),('NEARIRT','near'),('PEPEIRT','pepe'),
+      ('POLIRT','polygon-ecosystem-token'),('SHIBIRT','shiba-inu')
+    ) expected(market_symbol,coingecko_id)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM public.exchange_asset_observations o
+      WHERE o.exchange='arzinja' AND o.market_symbol=expected.market_symbol
+        AND o.match_status='matched' AND o.coingecko_id=expected.coingecko_id
+    )
+  ) THEN
+    RAISE EXCEPTION 'Arzinja slug aliases must resolve all six non-direct canonical IDs safely';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.admin_market_listings
+    WHERE coingecko_id IN ('binancecoin-decoy','near-protocol-decoy','pepe-decoy','polygon-decoy','shiba-decoy')
+  ) THEN
+    RAISE EXCEPTION 'Arzinja source slug must never curate same-ticker decoy assets';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1
+    FROM (VALUES
+      ('binancecoin'),('near'),('pepe'),('polygon-ecosystem-token'),('shiba-inu')
+    ) expected(coingecko_id)
+    WHERE NOT EXISTS (SELECT 1 FROM public.admin_market_listings l WHERE l.coingecko_id=expected.coingecko_id)
+  ) THEN
+    RAISE EXCEPTION 'Verified Arzinja slug aliases must pass the guarded curated-listing exception';
   END IF;
 
   IF (
