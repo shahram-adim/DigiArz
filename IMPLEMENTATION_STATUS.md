@@ -2460,3 +2460,13 @@
 - [x] هیچ API زندهٔ DigiArz، Edge Function، Production/Supabase write، migration، db push، deploy، merge، cron/worker یا موتور سفارش اجرا/تغییر نشد.
 - [ ] گام بعد: ادامهٔ کشف قراردادهای رسمی و fixtureهای قابل انتساب برای Sarmayex، Nipoto، Excoino، Bit24 v3/v2، Ramzinex، Balinex و Tetherland؛ بدون حدس endpoint یا افزودن کلید API به مخزن.
 - [ ] PR #70 Draft باقی بماند؛ هرگونه Merge یا تغییر Production فقط با تأیید صریح مالک.
+
+
+## بازبینی تکمیلی قرارداد سرمایکس و اکسکوینو — ۳۰ نوامبر ۲۰۲۶
+- [x] جست‌وجوی تازه برای API/OpenAPI عمومی سرمایکس انجام شد؛ سند رسمی قابل بازیابی برای endpoint/schema عمومی بازار حرفه‌ای پیدا نشد. نتایج ثالث درباره درخواست API از پشتیبانی، قرارداد provider محسوب نمی‌شوند و مبنای adapter قرار نگرفتند.
+- [x] صفحه رسمی Excoino Market در بازیابی متنی فقط پوسته JavaScript/iframe را نشان داد و schema یا endpoint عمومی قابل استناد ارائه نکرد.
+- [x] شرایط رسمی Excoino Market بازار را به‌صورت user-posted marketplace توصیف می‌کند: قیمت‌ها توسط کاربران ثبت و مدیریت می‌شوند و Excoino در تعیین آن‌ها نقش ندارد؛ شرایط همان محصول به دارایی‌های BSC اشاره می‌کند. این منبع را بدون تفکیک به‌عنوان feed متمرکز Spot یا آخرین معامله ingest نمی‌کنیم.
+- [!] قرارداد REST/WebSocket عمومی و پایدار برای Sarmayex و Excoino هنوز تأیید نشده؛ هیچ endpoint حدسی یا adapter جدیدی اضافه نشد.
+- [x] گزارش ممیزی docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md تکمیل شد؛ هیچ API زنده فراخوانی نشد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron/worker یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: ادامهٔ بررسی قرارداد رسمی/fixture برای providerهای unresolved؛ PR #70 Draft باقی بماند.
