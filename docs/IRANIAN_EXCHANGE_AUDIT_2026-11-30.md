@@ -247,3 +247,38 @@
 ### مرز اطمینان و ایمنی
 - تمام نکات مربوط به ساختار Balinex/OK-EX/Tetherland در این الحاقیه با برچسب «سرنخ ثالث» ثبت شده‌اند، نه قرارداد تأییدشده provider.
 - هیچ API زنده‌ای از کد DigiArz اجرا نشد؛ هیچ endpoint یا adapter تغییر نکرد؛ هیچ Production write، migration، db push، deploy، Edge Function، Cron یا موتور سفارش دستکاری نشد.
+
+
+## الحاقیه هفتم — بازبینی منابع رسمی OK-EX و صفحات عمومی Balinex و وضعیت مستندات Tetherland — ۳۰ نوامبر ۲۰۲۶
+
+### OK-EX — تفکیک قیمت نمایشی از بازار معاملاتی
+- FAQ رسمی OK-EX تصریح می‌کند بخش «قیمت لحظه‌ای» برای مشاهده قیمت بیش از ۸۰۰۰ رمزارز است و صرفاً جنبه اطلاع‌رسانی دارد؛ خریدوفروش در آن بخش انجام نمی‌شود.
+- همان FAQ برای مشاهده دارایی‌های قابل معامله و خریدوفروش، کاربر را به دو بخش «تبادل سریع» و «بازار» ارجاع می‌دهد. این سند رسمی، تفکیک قیمت اطلاع‌رسانی از مسیر معاملاتی را تأیید می‌کند، اما به‌تنهایی وجود endpoint عمومی order book یا schema قابل مصرف برای DigiArz را اثبات نمی‌کند.
+- بنابراین endpoint نامزد فعلی OTC یعنی `/api/v1/asset/otc` نباید order book تلقی شود. تا زمان دریافت قرارداد رسمی برای بخش «بازار»، OK-EX در این ممیزی همچنان برای admission به‌عنوان order-book provider تأییدنشده است.
+- منبع رسمی: https://ok-ex.io/support/faq
+
+### Balinex — صفحه قیمت رسمی و محدودیت شواهد
+- صفحه عمومی رسمی قیمت SEI در Balinex زمان به‌روزرسانی قیمت را هر ۳۰ ثانیه نمایش می‌دهد. این فقط cadence نمایش قیمت در همان صفحه را نشان می‌دهد؛ نه API contract، نه last trade، نه bid/ask و نه schema وب‌سوکت.
+- مقاله آموزشی رسمی Balinex تعریف مفهومی order book را توضیح می‌دهد، اما مستند API یا WebSocket نیست.
+- منبع ثالث جامعه‌محور iran-crypto-mcp همچنان ادعا می‌کند Balinex دفتر سفارش را از WebSocket ارائه می‌کند و snapshot قیمت آن را نباید last trade قابل اجرا دانست؛ این سرنخ مستقل از سوی Balinex تأیید رسمی نشده است.
+- در نتیجه endpoint فعلی DigiArz یعنی `https://datafeed.balinex.com/api/datafeed` همچنان تأییدنشده باقی می‌ماند و هیچ parser یا وضعیت orderbook_verified بر مبنای این شواهد فعال نمی‌شود.
+- منابع رسمی: https://www.balinex.com/price/sei و https://www.balinex.com/mag/common-terms-of-the-cryptocurrency-market/
+- سرنخ ثالث: https://pypi.org/project/iran-crypto-mcp/0.5.2/
+
+### Tetherland — مستند رسمی هنوز غیرقابل بازیابی
+- صفحه اطلاعات بازار TGJU لینک وب‌سرویس را به https://docs.tetherland.com/docs/tetherland معرفی می‌کند، اما بازکردن مستقیم این URL در مرورگر پژوهشی خطای دسترسی داد و جست‌وجوی محدود به دامنه نیز endpoint/schema قابل استنادی برنگرداند.
+- منبع ثالث iran-crypto-mcp، Tetherland را broker و فاقد order book در پیاده‌سازی خود معرفی می‌کند؛ این یافته رسمی نیست و برای نتیجه‌گیری قطعی درباره همه محصولات Tetherland کافی نیست.
+- تا زمان دریافت محتوای قابل بررسی از مستند رسمی یا پاسخ مستندشده از پشتیبانی Tetherland، host/path فعلی `https://service.tetherland.com/api/v5`، روش احراز هویت، واحد قیمت و نوع بازار تأییدنشده می‌ماند.
+- منابع: https://docs.tetherland.com/docs/tetherland ؛ https://www.tgju.org/crypto/exchanges/local/95382/advertising ؛ https://pypi.org/project/iran-crypto-mcp/0.5.2/
+
+### تصمیم ممیزی
+- «قیمت نمایشی»، «quote خرید/فروش OTC»، «بازار معاملاتی» و «دفتر سفارش bid/ask» چهار مفهوم جدا هستند و نباید در یک نوع provider یا یک وضعیت تأیید ادغام شوند.
+- برای OK-EX، فقط بخش قیمت لحظه‌ای به‌صورت رسمی اطلاع‌رسانی است؛ API بازار معاملاتی هنوز مستند نشده.
+- برای Balinex، cadence صفحه قیمت ۳۰ ثانیه‌ای، مدرک API یا اجرای سفارش نیست.
+- برای Tetherland، به‌دلیل عدم دسترسی به مستند رسمی، هیچ schema یا endpointی تأیید نمی‌شود.
+- هیچ fixture زنده‌ای ساخته یا جعل نشد؛ هیچ endpoint، adapter، parser، schema یا Production داده‌ای در این الحاقیه تغییر نکرد.
+
+### وضعیت کنترل‌ها
+- بررسی PR #70 در ۳۰ نوامبر ۲۰۲۶: باز، Draft، ادغام‌نشده؛ head همان commit `c899200be3881ebc79b2af5bf08801e23da70184` و base همان `124cc85e53e867056169c9697359939bdad4e2b6`.
+- هنگام ثبت این الحاقیه، workflow مربوط به Iranian exchange matching integration موفق بود و Exact decimal tests هنوز `in_progress` گزارش می‌شد؛ نتیجه نهایی آن نباید پیشاپیش موفق تلقی شود.
+- هیچ merge، deploy، db push، migration، Production write، اجرای Edge Function، تغییر Cron یا دستکاری موتور سفارش انجام نشد.
