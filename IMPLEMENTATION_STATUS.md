@@ -1901,6 +1901,10 @@
 - [x] وضعیت فارسی، مقدار filled، remaining و قیمت Limit فرزند نمایش داده می‌شود. خطای query یا نبود child به پیام روشن نیازمند بررسی تبدیل می‌شود و کارت سفارش والد همچنان قابل مشاهده می‌ماند.
 - [x] هیچ RPC مالی، worker، سفارش یا رزروی اجرا نشد؛ این تغییر فقط مسیر خواندن UI را توسعه می‌دهد.
 
+### Commitهای این نوبت
+- `b1e795d76936a9808983dd43946673a73cfbb271` — اصلاح UI و افزودن تست Regression.
+- `c3892421d593077cf5c85ff247c83da51b597db8` — اصلاح مرز تست پس از مشاهده شکست CI.
+
 ### فایل‌های تغییر‌یافته
 - `index.html` — واکشی محدود و نمایش وضعیت سفارش Limit فرزند.
 - `tests/index-syntax.test.js` — Regression guard برای scope کاربر، نوع Limit، نمایش fill/remaining و مدیریت خطای child.
@@ -1909,12 +1913,14 @@
 ### تست و ایمنی
 - [x] CI پایه Candidate تاریخچه تومان: Run `46404320769` موفق؛ ۹۱ تست Node/browser و ۲۴ مرحله اصلی موفق.
 - [!] بازبینی بلافاصله پس از push نشان داد مرز انتهایی تست ساختاری، newline را با escape بیش‌ازحد جست‌وجو می‌کرد؛ این فقط خطای test guard بود، نه منطق UI. مرز تست به token مستقیم `async function cancelStopLimitOrder` تغییر کرد.
-- [ ] CI اصلاح UI باید روی commit اصلاح‌کننده دوباره اجرا و بررسی شود؛ اجرای اولیه commit `b1e795d` هنگام این اصلاح هنوز در حال اجرا بود.
+- [!] اجرای اولیه Run `46536072641` روی `b1e795d` به‌علت مرز newline بیش‌ازحد escapeشده در Regression guard شکست خورد؛ مرحله Node/browser متوقف شد و مراحل PostgreSQL skip شدند. این شکست از منطق UI نبود و در commit بعدی فقط مرز تست اصلاح شد.
+- [x] commit اصلاح‌کننده تست: `c3892421d593077cf5c85ff247c83da51b597db8`؛ GitHub Actions Run `46536147687` روی همین SHA با نتیجه `success` پایان یافت: ۲۸/۲۸ مراحل موفق، ۹۲/۹۲ تست Node/browser، صفر شکست؛ مرحله رقابت دو‌نشستی تاریخچه تومان و تست‌های Market/Limit/Stop-Limit/TP-SL نیز PASS شدند.
+- [x] ساخت Android Debug APK روی commit کد `b1e795d76936a9808983dd43946673a73cfbb271` در Run `46536072588` موفق شد؛ Artifact `DigiArz-Android-debug-APK` با اندازه ۳٬۵۲۵٬۳۷۰ بایت بارگذاری شد. نصب روی دستگاه واقعی/Emulator هنوز تأیید نشده است.
 - [x] هیچ Migration، DDL، Grant، Policy، Edge Function deploy، Cron یا تنظیم Auth روی Production انجام نشد.
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی کاربر خوانده/ایجاد/تغییر داده نشد.
 
 ### گام بعد
-1. نتیجه CI تغییر UI را روی commit این نوبت دریافت و لاگ هر شکست را بررسی کن.
+1. [x] نتیجه CI تغییر UI بررسی شد؛ شکست اولیه Regression guard از لاگ مشخص و اصلاح شد؛ اجرای نهایی Run `46536147687` سبز است.
 2. منبع‌وفاداری بازار تومانی را برای Nobitex، Wallex، Bit24 و Kifpool با قراردادهای API و fixtureهای مستقل تکمیل کن؛ Bitpin را بدون تأیید مالک جایگزین نکن.
 3. Candidate اتمیک تاریخچه را فقط پس از parity/ACL ایزوله و تأیید مالک به rollout نزدیک کن؛ ترتیب صحیح در صورت مجوز: Migration RPC، بررسی ACL، سپس deploy Edge Function.
 4. هشدارهای SECURITY DEFINER و Leaked Password Protection فقط با ممیزی موردی و تأیید مالک تغییر کنند.
