@@ -1,0 +1,98 @@
+# وضعیت اجرایی Kifpool، Bit24 و Tabdeal — ۳۰ نوامبر ۲۰۲۶
+
+## مبنا و ایمنی
+- مخزن: `shahram-adim/DigiArz`
+- PR: #70، شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`
+- HEAD بررسی‌شده: `13d74a15a2f47febccbaa4feb5c8308ace24d646`
+- PR باز، Draft، ادغام‌نشده و mergeable است.
+- این گزارش فقط وضعیت موجود در Production snapshot و کد/تست شاخه را تفکیک می‌کند.
+- هیچ API خصوصی، secret، موجودی حساب، سفارش، wallet endpoint، Production write، migration، deploy، sync زنده یا تغییر cron/worker اجرا نشده است.
+
+## Kifpool
+### وضعیت داده در Production snapshot
+| معیار | تعداد |
+|---|---:|
+| Observed | 1,272 |
+| Active | 1,272 |
+| Matched | 1,121 |
+| Ambiguous | 19 |
+| Pending | 90 |
+| Unmatched | 42 |
+| DigiArz demo-tradable mapped assets | 359 |
+
+تعریف demo-tradable: دارایی canonical فعال و curated به‌همراه قیمت مثبت و تازه و demo pair فعال در DigiArz؛ این عدد معامله‌پذیری واقعی در Kifpool نیست.
+
+### پیاده‌سازی و آزمون
+- صفحه‌بندی offset/limit با page size پیش‌فرض 2,000 موجود است.
+- خطای HTTP/GraphQL/JSON، صفحه تکراری، پاسخ ناقص و overflow عددی fail-closed می‌شوند.
+- تست آفلاین 4,500 ردیف در سه صفحه و مضرب دقیق 4,000 با صفحه پایانی خالی را پوشش می‌دهد.
+- تطبیق aliasهای مستند GNS → `gains-network` و ETNM → `electroneum` در draft SQL و fixture دورریختنی آزموده شده است؛ این اصلاحات هنوز در Production اعمال نشده‌اند.
+- 90 مورد Pending فاقد CoinGecko ID متصل معتبرند؛ 19 مورد Ambiguous و 42 مورد Unmatched نیز بدون شاهد هویت/شبکه/قرارداد جدید نباید با ticker-only حدس زده شوند.
+
+نتیجه: صفحه‌بندی Kifpool تکمیل و در CI تأیید شده؛ کار باقیمانده، حل هویت موارد مبهم/بدون شناسه با شواهد معتبر است، نه بازنویسی pagination.
+
+## Bit24
+### وضعیت داده در Production snapshot
+| معیار | تعداد |
+|---|---:|
+| Observed | 351 |
+| Active | 351 |
+| Matched | 291 |
+| Ambiguous | 26 |
+| Pending | 34 |
+| Unmatched | 0 |
+| DigiArz demo-tradable mapped assets | 89 |
+
+این شمارش، snapshot موجود Production است و نباید به‌عنوان اجرای موفق Adapter جدید v2 یا تأیید وضعیت Spot تعبیر شود.
+
+### قرارداد و کد فعلی شاخه
+- قرارداد رسمی مستند: `GET https://rest.bit24.cash/pro/capi/v2/markets` با هدر `X-BIT24-APIKEY`.
+- Parser فعلی nested `base_coin` و `quote_coin`، نام فارسی، شناسه بازار و صفحه‌بندی `data.results[]` را می‌خواند.
+- کلید فقط از متغیر محیطی `BIT24_API_KEY` خوانده می‌شود؛ در نبود کلید، پیش از درخواست شبکه fail-closed می‌کند.
+- مستند v2 فقط `margin_order_status` و `bot_order_status` را نمونه می‌زند؛ هیچ‌کدام مجوز Spot نیستند. Adapter فقط `is_spot_trading_allowed === true` صریح را فعال می‌شمارد.
+- endpoint کیف پول `/asset/capi/v1/wallet/assets` به‌علت بازگرداندن balance/available_balance/in_orders برای discovery یا CI استفاده نمی‌شود.
+- fixture آفلاین، صفحه‌بندی، هدر API key، عدم نشت کلید به payload، نگاشت base/quote و fail-closed بودن Spot را پوشش می‌دهد؛ fixture زنده و مجاز Bit24 هنوز وجود ندارد.
+
+### مانع قطعی
+دو مورد باید از Bit24 به‌صورت رسمی روشن شود:
+1. آیا فیلد `markets[].is_active` در پاسخ wallet/assets دقیقاً وضعیت فعال بودن Spot است؟
+2. آیا endpoint مستقل read-only برای وضعیت Spot بازارها وجود دارد که بدون برگرداندن اطلاعات موجودی/حساب قابل استفاده باشد؟
+
+تا دریافت پاسخ، API key جدیدی ساخته/درج نمی‌شود و هیچ endpoint حسابی فراخوانی نمی‌شود. کلید نباید در چت یا سورس مخزن ارسال شود.
+
+## Tabdeal
+### وضعیت داده در Production snapshot
+| معیار | تعداد |
+|---|---:|
+| Observed | 1,138 |
+| Active | 1,138 |
+| Matched | 331 |
+| Ambiguous | 127 |
+| Pending | 658 |
+| Unmatched | 22 |
+| DigiArz demo-tradable mapped assets | 98 |
+
+این اعداد snapshot Production هستند، نه شمارش تازه از endpoint در این بررسی.
+
+### قرارداد و کد
+- مسیر عمومی مستند/SDK: `https://api1.tabdeal.org/r/api/v1/exchangeInfo`.
+- قرارداد رسمی `exchangeInfo` پاسخ آرایه top-level و فیلدهای `symbol`, `status`, `baseAsset`, `quoteAsset`, `isSpotTradingAllowed` را تعریف می‌کند.
+- Adapter فقط آرایه top-level را می‌پذیرد؛ wrapperهای حدسی را رد می‌کند.
+- بازار تنها وقتی active است که `status === "TRADING"` و `isSpotTradingAllowed === true` باشد.
+- تست‌های parser، هویت جفت، بازار متوقف، بازار غیر Spot، داده ناقص و رد wrapperهای تأییدنشده را پوشش می‌دهند.
+- تلاش برای بازکردن مستقیم endpoint از ابزار مرورگر در این بررسی قابل بازیابی نبود؛ بنابراین snapshot زنده/fixture ضبط‌شده ادعا نمی‌شود.
+
+## CI روی HEAD بررسی‌شده
+- Iranian exchange matching integration: run `46443414893` — success؛ تست adapterهای Bit24/Kifpool/Tabdeal، extraction، PostgREST mock، harness و PostgreSQL دورریختنی اجرا شدند.
+- Exact decimal tests: run `46443414850` — success؛ type-check تابع sync، تست pagination Kifpool، Bit24 و Tabdeal و تمام regressionهای مالی اجرا شدند.
+- Iranian exchange live read-only snapshot: run `46443414790` — success؛ این workflow فقط snapshot عمومی Arzinja P2P را اجرا می‌کند، نه Kifpool/Bit24/Tabdeal.
+- تست‌ها آفلاین/با fixture مصنوعی هستند مگر workflow صریحاً منبع زنده را ذکر کند.
+
+## گام‌های باقیمانده
+1. Kifpool: فقط پرونده‌های Pending/Ambiguous/Unmatched با CoinGecko ID، قرارداد/شبکه یا نام‌گذاری معتبر بررسی شوند؛ pagination بازنویسی نشود.
+2. Bit24: پاسخ رسمی درباره Spot status و endpoint کم‌داده read-only گرفته شود؛ پس از آن، فقط با secret موجود و مجاز، fixture زندهٔ فاقد اطلاعات حساب تهیه شود.
+3. Tabdeal: پس از فراهم‌شدن دسترسی شبکه به endpoint عمومی، یک snapshot GET-only نسخه‌دار تهیه و تعداد بازارهای TRADING + Spot با Production snapshot مقایسه شود؛ تا آن زمان قرارداد و parser مستند/آزموده‌اند، اما live snapshot تأیید نشده است.
+4. سپس fixture آفلاین/CI تا مرحله matcher و curated listing برای Tabdeal گسترش یابد، بدون فعال‌سازی demo pair خودکار.
+
+## خط قرمز
+این مرحله هیچ Migration، db push، Merge، Deploy، Production write، کیف پول/موجودی، سفارش، Cron/worker یا موتور سفارش را تغییر نمی‌دهد. PR #70 باید Draft باقی بماند.
