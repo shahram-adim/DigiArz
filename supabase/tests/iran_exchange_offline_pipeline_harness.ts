@@ -1,16 +1,18 @@
 import { parseRaastinMarket } from "../functions/sync-iran-exchange-assets/raastin_adapter.ts";
 import { parseSarrafexMarket } from "../functions/sync-iran-exchange-assets/sarrafex_adapter.ts";
 import { parsePhinixMarket } from "../functions/sync-iran-exchange-assets/phinix_adapter.ts";
+import { parseArzinjaMarket } from "../functions/sync-iran-exchange-assets/arzinja_adapter.ts";
 import { upsertExchangeObservations, type ExchangeObservation } from "../functions/sync-iran-exchange-assets/postgrest_upsert.ts";
 function assert(ok: unknown, message: string): asserts ok { if (!ok) throw new Error(message); }
 const fixtures = [
  { exchange:"sarrafex", source_url:"https://api.sarrafex.com/Exchanger/query/market", payload:{symbol:"ADAUSDT",counterAssetId:"ADA",baseAssetId:"USDT",faName:"کاردانو",enName:"Cardano",canBuy:true,canSell:true} },
  { exchange:"raastin", source_url:"https://api.raastin.com/api/v1/market/symbols/", payload:{name:"BTCUSDT",asset:"BTC",base_asset:"USDT",enable:true} },
  { exchange:"phinix", source_url:"https://api.phinix.ir/v1/markets", payload:{symbol:"BTCTMN",baseAsset:"BTC",quoteAsset:"TMN",faBaseAsset:"بیت کوین",faQuoteAsset:"تومان"} },
+ { exchange:"arzinja", source_url:"https://api-v2.arzinja.app/api/v1/services/market/all-market", payload:{BTCIRT:{pair:"BTCIRT",baseAsset:"BTC",quoteAsset:"IRT",faBaseAsset:"بیت کوین",faQuoteAsset:"تومان",buyStatus:1,sellStatus:1,exchangeStatus:1}} },
 ] as const;
 const rows: ExchangeObservation[] = [];
 for (const f of fixtures) {
- const parsed = f.exchange === "sarrafex" ? parseSarrafexMarket(f.payload) : f.exchange === "raastin" ? parseRaastinMarket(f.payload) : parsePhinixMarket(f.payload);
+ const parsed = f.exchange === "sarrafex" ? parseSarrafexMarket(f.payload) : f.exchange === "raastin" ? parseRaastinMarket(f.payload) : f.exchange === "phinix" ? parsePhinixMarket(f.payload) : parseArzinjaMarket(f.payload);
  assert(parsed, "fixed provider fixture rejected");
  const assetName = "asset_name" in parsed ? parsed.asset_name : null;
  const row: ExchangeObservation = {exchange:f.exchange,market_symbol:parsed.market_symbol,base_symbol:parsed.base_symbol,quote_symbol:parsed.quote_symbol,asset_name:assetName,source_url:f.source_url,source_payload:f.payload,is_active:parsed.is_active};
