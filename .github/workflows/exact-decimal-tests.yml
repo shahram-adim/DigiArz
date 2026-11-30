@@ -31,6 +31,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Type-check Iranian exchange sync Edge Function entrypoint
+        run: deno check supabase/functions/sync-iran-exchange-assets/index.ts
       - name: Run Kifpool multi-page catalog pagination tests
         run: deno test supabase/functions/sync-iran-exchange-assets/kifpool_pagination_test.ts
       - name: Run Bit24 paginated catalog adapter tests
