@@ -2080,3 +2080,23 @@
 2. پیش از هر انتشار، Candidate RPC را در محیط ایزوله با schema/ACL parity اجرا کن. Development Branch فعلاً وجود ندارد؛ پروژه/branch پولی بدون موافقت مالک ساخته نشود.
 3. ترتیب rollout در صورت تأیید مالک: ابتدا migration افزایشی RPC و تأیید ACL، سپس deploy نسخه Edge Function؛ deploy قبل از وجود RPC باعث history_warning می‌شود، هرچند upsert قیمت جاری جداگانه ادامه می‌یابد.
 4. پس از رفع مانع مجاز استقرار، تازگی بازار تومانی و تاریخچه را فقط با aggregateهای غیرشخصی پایش کن.
+
+
+## ادامه PR #70 — نتیجه CI و تطبیق CHECK زنده Production — ۳۰ نوامبر ۲۰۲۶
+
+### وضعیت GitHub و آزمون‌ها
+- [x] وضعیت زنده PR #70 بررسی شد: باز، Draft، ادغام‌نشده و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29` روی HEAD `fee020b9fcf086dcae8e33be0db1bf22e8d06869`.
+- [x] Iranian exchange matching integration، Run `46366976148` (#95)، روی همین HEAD با نتیجه نهایی success تکمیل شد؛ هر ۱۲ مرحله اصلی، از authorization fail-closed و bounded concurrency تا fixture adapter-to-PostgREST و rehearsal CHECK، موفق شدند.
+- [x] Exact decimal tests، Run `46366976112` (#2601)، روی همان HEAD با نتیجه نهایی success تکمیل شد؛ هر ۳۳ مرحله اصلی و مرحله cleanup موفق شدند، از جمله type-check Edge Function، parserهای Raastin/Sarrafex، آزمون‌های دقت اعشاری و raceهای واقعی دو نشست برای Limit، TP-SL و Stop-Limit.
+- [!] این نتایج فقط تست و rehearsal در CI ایزوله‌اند؛ مجوز انتشار یا اثبات سازگاری Production به‌تنهایی محسوب نمی‌شوند.
+
+### تطبیق فقط‌خواندنی Supabase Production
+- [x] پروژه `gfoaubfilhttnwjykaox` در زمان بررسی `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` بود.
+- [x] کاتالوگ `pg_constraint` نشان داد CHECK زندهٔ `public.exchange_asset_observations.exchange` دقیقاً ۱۳ provider قبلی را می‌پذیرد و `raastin` و `sarrafex` را نمی‌پذیرد؛ قید `match_status` نیز معتبر است.
+- [x] CHECK جدول `public.exchange_asset_sync_requests` همچنان فقط هفت provider قدیمی مسیر SQL را می‌پذیرد. Edge Function جدید PR #70 درخواست‌ها را مستقیماً در `exchange_asset_observations` upsert می‌کند؛ بنابراین مانع مستقیم این دو provider برای مسیر جدید، CHECK جدول observations است. هیچ تغییری در هیچ‌یک از این قیود انجام نشد.
+- [x] فایل draft `supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql` با وضعیت Production تطبیق داده شد: preflight آن با ۱۳ provider موجود هم‌خوان است و فقط CHECK جدول observations را برای دو provider گسترش می‌دهد؛ جدول sync requests را عمداً دست‌نخورده می‌گذارد.
+- [!] تا وقتی draft به‌صورت جداگانه بازبینی و با تأیید صریح مالک اعمال نشده، درج observationهای Raastin/Sarrafex روی Production باید رد شود. وجود adapter و CI سبز به معنی فعال‌شدن این providerها در Production نیست.
+
+### ایمنی و گام بعد
+- [x] این نوبت فقط خواندن وضعیت GitHub، فایل‌ها و متادیتای CHECK در Production انجام شد؛ هیچ INSERT/UPDATE/DELETE، migration، db push، deploy، Edge Function invocation، تغییر cron/worker یا تغییر سفارش/کیف پول انجام نشد.
+- [ ] گام بعد: بازبینی نهایی و مستقل draft CHECK expansion و پوشش schema-contract/rollback در CI؛ سپس آماده‌سازی تصمیم انتشار جداگانه برای تأیید مالک. تا آن زمان PR در وضعیت Draft باقی بماند و Production بدون تغییر بماند.
