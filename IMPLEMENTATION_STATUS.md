@@ -2428,3 +2428,15 @@
 - [x] گزارش ممیزی با این تفکیک و محدودیت دسترسی به‌روزرسانی شد.
 - [x] هیچ adapter، parser، registry یا endpoint عملیاتی تغییر نکرد؛ هیچ API زنده از کد DigiArz اجرا نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
+
+
+## بازبینی رسمی قرارداد Bit24 و تأیید schema تبدیل — ۳۰ نوامبر ۲۰۲۶
+- [x] مستند رسمی Bit24 دوباره بررسی شد: `GET https://rest.bit24.cash/pro/capi/v2/markets`؛ نیازمند `X-BIT24-APIKEY`، بدون نیاز به secret key برای GET، سقف مستند ۲۵۰ درخواست در دقیقه، صفحه‌بندی `page/per_page` با پیش‌فرض ۱/۴۰.
+- [x] schema رسمی Bit24 اکنون مستند شده: envelope `data.results[])، metadata شامل `last_page`، هویت جفت با `market_name` و nested `base_coin/quote_coin)، نام فارسی `base_coin.fa_name`. نمونهٔ رسمی quote را با `symbol=IRT`, `name=Toman`, `coin_type=1` مشخص می‌کند.
+- [!] Adapter فعلی PR #70 همچنان برای endpoint متفاوت `https://pro.bit24.cash/api/v3/markets` و schema flat قبلی نوشته شده است؛ آن را بدون fixture v3 یا تصمیم آگاهانه برای مهاجرت به endpoint رسمی v2 تغییر ندادیم. استفاده از API key نیازمند secret management امن و مجوز مالک است؛ کلید شخصی وارد کد/مخزن نشده است.
+- [x] مستندات رسمی Tabdeal پاسخ top-level array و فیلدهای `symbol/baseAsset/quoteAsset/status/isSpotTradingAllowed` و احراز هویت NONE را تأیید می‌کند؛ Adapter فعلی با schema مستند سازگار است، اما تعداد پاسخ زنده هنوز snapshot نشده است.
+- [x] یادداشت جزئیات در `docs/IRANIAN_EXCHANGE_CONTRACT_GAPS_2026-11-30.md` به‌روزرسانی شد.
+- [x] هیچ تست موفق قبلی تکرار نشد؛ هیچ API زنده از کد DigiArz فراخوانی نشد.
+- [x] هیچ parser، adapter، registry، endpoint عملیاتی، Production data، Migration، db push، Deploy، Merge، Cron/worker یا موتور سفارش تغییر نکرد.
+- [ ] تصمیم باز Bit24: یا fixture مجاز/قابل انتساب برای endpoint v3 فعلی ارائه شود، یا با تأیید مالک و پس از طراحی secret management امن، adapter جداگانه برای endpoint رسمی v2 نوشته شود؛ تا آن زمان provider از نظر قرارداد live unresolved می‌ماند.
+- [ ] گام بعد: بررسی نهایی CI روی HEAD جدید و ادامهٔ کشف قراردادهای رسمی Sarmayex/Nipoto؛ بدون حدس endpoint و بدون فعال‌سازی منبع فاقد قرارداد.
