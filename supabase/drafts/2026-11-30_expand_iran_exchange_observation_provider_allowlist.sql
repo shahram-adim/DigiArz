@@ -239,7 +239,7 @@ COMMIT;
 --   DROP CONSTRAINT exchange_asset_observations_exchange_check_v2;
 -- COMMIT;
 --
--- B) If Stage 3 completed, rollback is allowed only if no Raastin/Sarrafex
+-- B) If Stage 3 completed, rollback is allowed only if no Raastin/Sarrafex/Phinix
 -- observations exist. Use three separate transactions, preserving the same
 -- short-lock / validate-outside-ACCESS-EXCLUSIVE discipline:
 --
