@@ -37,7 +37,7 @@ BEGIN
     RAISE EXCEPTION 'Candidate allowlist is not the exact expected 15-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
-$;
+$$;
 
 INSERT INTO public.crypto_assets
   (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
