@@ -58,6 +58,24 @@ Deno.test("explicit listed provider status is recognized as active", () => {
   assert(rows[0].is_active === true, "explicit LISTED status should be active");
 });
 
+Deno.test("Kifpool coin catalog is never converted into synthetic IRT market observations", () => {
+  const kifpool: ExchangeConfig = {
+    id: "kifpool",
+    url: "https://kifpool.me/api/graphql",
+    kind: "kifpool",
+  };
+  const rows = extractExchangeObservations(kifpool, {
+    data: {
+      coinList: {
+        coins: [
+          { symbol: "BTC", nameId: "bitcoin", name: "Bitcoin", faName: "بیت کوین", price: 90000 },
+          { symbol: "ETH", nameId: "ethereum", name: "Ethereum", faName: "اتریوم", price: 3000 },
+        ],
+      },
+    },
+  });
+  assert(rows.length === 0, "metadata-only coin catalog must not create market observations or synthetic IRT quotes");
+});
 
 Deno.test("extracts documented Bit24 v2 market and keeps Spot inactive without explicit permission", async () => {
   const { extractExchangeObservations } = await import("./provider_extraction.ts");
@@ -107,7 +125,6 @@ Deno.test("extracts Tabdeal exchangeInfo with strict spot trading permission", a
   assert(eth?.is_active === false, "BREAK market should be inactive");
   assert(sol?.is_active === false, "non-spot market should be inactive");
 });
-
 
 Deno.test("extracts OK-EX official Spot pairs and honors isTrade strictly", () => {
   const config: ExchangeConfig = {
