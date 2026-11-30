@@ -38,7 +38,11 @@ begin
   select 'kifpool',upper(x->>'symbol'),upper(x->>'symbol'),'IRT'::text,coalesce(x->>'name',x->>'title'),'https://kifpool.me/api/graphql',x,true
   from resp r cross join lateral jsonb_array_elements(r.j->'data'->'coinList'->'coins') x
   where r.exchange='kifpool' and r.j->'errors' is null
-    and coalesce(x->>'symbol','') ~ '^[A-Za-z][A-Za-z0-9]{0,19} insert into public.exchange_asset_observations(exchange,market_symbol,base_symbol,quote_symbol,asset_name,source_url,source_payload,is_active,last_seen_at)
+    and length(coalesce(x->>'symbol','')) between 1 and 20
+    and left(x->>'symbol',1) ~ '^[A-Za-z]'
+    and x->>'symbol' !~ '[^A-Za-z0-9]'
+ )
+ insert into public.exchange_asset_observations(exchange,market_symbol,base_symbol,quote_symbol,asset_name,source_url,source_payload,is_active,last_seen_at)
  select d.exchange,d.market_symbol,d.base_symbol,d.quote_symbol,d.asset_name,d.source_url,d.source_payload,d.is_active,now()
  from (
   select distinct on (exchange,market_symbol) exchange,market_symbol,base_symbol,quote_symbol,asset_name,source_url,source_payload,is_active
