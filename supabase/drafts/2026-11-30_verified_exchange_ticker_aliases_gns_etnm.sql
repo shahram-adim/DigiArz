@@ -174,7 +174,22 @@ begin
       and regexp_replace(lower(ca.name),'[^a-z0-9]','','g')='gains'
     )
    )
-  where o.exchange='kifpool' and o.is_active is true and o.asset_name is not null and nullif(o.source_payload->>'nameId','') is not null
+  where o.exchange='kifpool' and o.market_symbol=o.base_symbol and o.quote_symbol='IRT' and o.asset_name is not null and nullif(o.source_payload->>'nameId','') is not null
+ ), bit24_exact as (
+  select o.id,ca.coingecko_id,count(ca.coingecko_id) over(partition by o.id) candidate_count
+  from public.exchange_asset_observations o
+  join public.crypto_assets ca on ca.is_active is true and upper(ca.symbol)=upper(o.base_symbol)
+  where o.exchange='bit24'
+   and o.source_payload ? 'base_coin' and o.source_payload ? 'quote_coin'
+   and o.asset_name is not null
+   and regexp_replace(lower(o.asset_name),'[^a-z0-9]','','g')=regexp_replace(lower(ca.name),'[^a-z0-9]','','g')
+ ), tabdeal_unique as (
+  select o.id,ca.coingecko_id,count(ca.coingecko_id) over(partition by o.id) candidate_count
+  from public.exchange_asset_observations o
+  join public.crypto_assets ca on ca.is_active is true and upper(ca.symbol)=upper(o.base_symbol)
+  where o.exchange='tabdeal' and o.is_active is true
+   and o.source_payload->>'status'='TRADING'
+   and o.source_payload->>'isSpotTradingAllowed'='true'
  ), ordinary_candidates as (
   select o.id,ca.coingecko_id,count(ca.coingecko_id) over(partition by o.id) candidate_count
   from public.exchange_asset_observations o join public.crypto_assets ca on ca.is_active is true
@@ -212,6 +227,8 @@ begin
  ), all_candidates as (
   select id,coingecko_id,1::bigint candidate_count from arzinja_exact
   union all select id,coingecko_id,1::bigint candidate_count from kifpool_exact
+  union all select id,coingecko_id,candidate_count from bit24_exact
+  union all select id,coingecko_id,candidate_count from tabdeal_unique
   union all select id,coingecko_id,candidate_count from ordinary_candidates
  ), chosen as (
   select id,min(coingecko_id) filter(where candidate_count=1) coingecko_id,max(candidate_count) candidate_count
@@ -281,8 +298,12 @@ CREATE OR REPLACE FUNCTION private.auto_list_verified_exchange_asset()
 AS $function$
 begin
  if new.match_status='matched'
-    and new.is_active is true
     and new.coingecko_id is not null
+    and (
+      new.is_active is true
+      or (new.exchange='kifpool' and new.market_symbol=new.base_symbol and new.quote_symbol='IRT' and new.source_payload ? 'nameId' and new.coingecko_id=new.source_payload->>'nameId')
+      or (new.exchange='bit24' and new.source_payload ? 'base_coin' and new.source_payload ? 'quote_coin' and new.asset_name is not null and regexp_replace(lower(new.asset_name),'[^a-z0-9]','','g')=(select regexp_replace(lower(ca.name),'[^a-z0-9]','','g') from public.crypto_assets ca where ca.coingecko_id=new.coingecko_id))
+    )
     and (
       tg_op='INSERT'
       or old.match_status is distinct from new.match_status
@@ -296,6 +317,9 @@ begin
     and ca.current_price_usd>0 and ca.last_updated>=now()-interval '24 hours'
     and (
       (select count(*) from public.crypto_assets c2 where c2.is_active is true and upper(c2.symbol)=upper(ca.symbol))=1
+      or (new.exchange='kifpool' and new.market_symbol=new.base_symbol and new.quote_symbol='IRT' and new.source_payload->>'nameId'=ca.coingecko_id)
+      or (new.exchange='bit24' and new.source_payload ? 'base_coin' and new.source_payload ? 'quote_coin' and regexp_replace(lower(coalesce(new.asset_name,'')),'[^a-z0-9]','','g')=regexp_replace(lower(ca.name),'[^a-z0-9]','','g'))
+      or (new.exchange='tabdeal' and new.source_payload->>'status'='TRADING' and new.source_payload->>'isSpotTradingAllowed'='true' and (select count(*) from public.crypto_assets c2 where c2.is_active is true and upper(c2.symbol)=upper(ca.symbol))=1)
       or (
         new.exchange in ('abantether','kifpool')
         and new.base_symbol='GNS'
@@ -320,7 +344,14 @@ begin
         )
       )
     )
-    and not exists(select 1 from public.admin_market_listings l join public.crypto_assets c2 using(coingecko_id) where upper(c2.symbol)=upper(ca.symbol) and l.coingecko_id<>ca.coingecko_id)
+    and (
+      (new.exchange in ('kifpool','bit24','tabdeal') and (
+        (new.exchange='kifpool' and new.market_symbol=new.base_symbol and new.quote_symbol='IRT' and new.source_payload->>'nameId'=ca.coingecko_id)
+        or (new.exchange='bit24' and new.source_payload ? 'base_coin' and new.source_payload ? 'quote_coin' and regexp_replace(lower(coalesce(new.asset_name,'')),'[^a-z0-9]','','g')=regexp_replace(lower(ca.name),'[^a-z0-9]','','g'))
+        or (new.exchange='tabdeal' and new.source_payload->>'status'='TRADING' and new.source_payload->>'isSpotTradingAllowed'='true' and (select count(*) from public.crypto_assets c2 where c2.is_active is true and upper(c2.symbol)=upper(ca.symbol))=1)
+      ))
+      or not exists(select 1 from public.admin_market_listings l join public.crypto_assets c2 using(coingecko_id) where upper(c2.symbol)=upper(ca.symbol) and l.coingecko_id<>ca.coingecko_id)
+    )
     and not exists(select 1 from public.demo_trading_pairs dp where dp.pair_symbol=upper(ca.symbol)||'USDT' and dp.base_coingecko_id<>ca.coingecko_id)
   on conflict(coingecko_id) do nothing;
  end if;
