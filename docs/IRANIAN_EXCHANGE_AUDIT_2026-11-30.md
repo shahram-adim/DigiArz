@@ -537,3 +537,13 @@
 - pagination مستند با `page`, `per_page` و `pagination.total/count/current_page/total_pages` انجام می‌شود. helper تمام صفحات را کنترل می‌کند و در صورت تغییر metadata، صفحهٔ تکراری یا دریافت ناقص هیچ کاتالوگ ناقصی را برای upsert برنمی‌گرداند.
 - endpoint عمومی read-only است؛ هیچ API زنده‌ای در این مرحله فراخوانی نشده و هیچ fixture تازه/شمارش زنده ثبت نشده است.
 - منابع رسمی: https://arzinja.info/api-docs (بخش Public services و Markets Pair List).
+
+
+## Snapshot زندهٔ عمومی Arzinja P2P — ۳۰ نوامبر ۲۰۲۶، 08:32 UTC
+- [x] درخواست read-only با GET https://api-v2.arzinja.app/api/v1/market/all-market?provider_type=p2p&page=1&per_page=100 موفق شد؛ ۲۳ ردیف بازار، همگی active، با quote IRT و ۲۳ نماد پایه دریافت شد.
+- مسیر /api/v1/services/market/all-market که عنوان endpoint در مستندات است در درخواست زنده HTTP 404 برگرداند؛ مسیر کوتاه /api/v1/market/all-market که در pagination link مستندات آمده، HTTP 200 برگرداند. adapter به مسیر زندهٔ تأییدشده اصلاح شد.
+- نمادها و baseAssetSlug زنده: ADA/cardano, ATOM/cosmos, AVAX/avalanche, BNB/binance-coin, BTC/bitcoin, DOGE/dogecoin, DOT/polkadot, ETH/ethereum, LINK/chainlink, LTC/litecoin, NEAR/near-protocol, NOT/notcoin, PAXG/pax-gold, PEPE/pe-pe, POL/pol, SHIB/shiba, SOL/solana, TRX/tron, UNI/uniswap, XAUT/tether-gold, XRP/ripple, ZEC/zcash, ZRO/layerzero.
+- هر ۲۳ نماد حداقل یک رکورد در crypto_assets دارد؛ درج ردیف دارایی جدید لازم نیست. در snapshot فعلی ۱۲ نماد curated هستند و ۱۱ مورد به دلیل تکرار ticker/ابهام هویت از auto-list guard عبور نکرده‌اند.
+- ۱۷ slug مستقیماً با CoinGecko ID برابرند. شش alias دقیق منبع به IDهای canonical موجود نگاشت شدند: avalanche→avalanche-2, binance-coin→binancecoin, near-protocol→near, pe-pe→pepe, pol→polygon-ecosystem-token, shiba→shiba-inu. هر alias علاوه بر slug باید با base symbol مورد انتظار هم منطبق باشد.
+- adapter ArzinjaMarket اکنون asset_slug را نیز parse می‌کند؛ raw wrapper همچنان در source_payload حفظ می‌شود تا matcher SQL بتواند slug را به‌صورت دقیق بررسی کند.
+- هیچ observation، curated listing یا crypto_assets در Production نوشته نشد؛ snapshot فقط در GitHub Actions خوانده و در log ثبت شد.
