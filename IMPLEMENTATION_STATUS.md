@@ -2400,3 +2400,13 @@
 - [x] گزارش ممیزی `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` با همین جزئیات و لینک‌های رسمی تکمیل شد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش Production انجام نشد.
 - [ ] گام بعد: در صورت دریافت fixture واقعی/مورد تأیید provider، تست آفلاین parsing و تعیین semantics پارامتر orderbook؛ PR #70 Draft باقی بماند و تغییر Production فقط با تأیید صریح مالک.
+
+
+## وضعیت CI و بازخوانی schema صرافکس — ۳۰ نوامبر ۲۰۲۶
+- [x] روی HEAD مستنداتی `87390810b733bfc18e4921aff99b48d5fc9c81e1`، matching run `46376153347` با conclusion=success تکمیل شد؛ تمام ۱۹ مرحلهٔ job observation-matching موفق بودند.
+- [!] Exact decimal run `46376153359` هنگام آخرین بررسی هنوز in_progress بود؛ ۲۰ مرحله از مسیر اصلی تکمیل شده و مرحلهٔ combined atomic exact-decimal rollout candidate در حال اجرا بود؛ مراحل بعدی lifecycle/race هنوز pending بودند. نتیجهٔ نهایی هنوز ادعا نمی‌شود.
+- [x] مستند رسمی MarketConfig صرافکس schema فیلد `name` را علاوه بر `enName` و `faName` نشان می‌دهد؛ نمونه ADA/USDT مقدار `baseAssetId=USDT` و `counterAssetId=ADA` دارد و نگاشت فعلی parser را تأیید می‌کند.
+- [!] ابهام معنای پارامتر `CounterAssetId` در endpoint orderbook همچنان باز است؛ fixture واقعی/تأیید provider لازم است. Parser فعلی active را فقط وقتی هر دو `canBuy=true` و `canSell=true` باشند می‌پذیرد.
+- [!] timestamp نمونه‌های رسمی بازار و orderbook مربوط به آگوست ۲۰۲۴ است؛ سند، قرارداد را نشان می‌دهد نه freshness دادهٔ زنده.
+- [x] جست‌وجوی جدید در دامنهٔ رسمی Sarmayex، سند عمومی API یا قرارداد read-only قابل استناد پیدا نکرد؛ هیچ endpoint حدسی افزوده نشد.
+- [x] هیچ کد، parser، adapter، registry، endpoint عملیاتی یا API زنده‌ای تغییر/اجرا نشد؛ هیچ Production write، Migration، Deploy، Cron یا تغییر موتور سفارش انجام نشد.
