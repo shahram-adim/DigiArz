@@ -1,4 +1,5 @@
 -- DRAFT ONLY — do not apply to Production without explicit owner approval.
+BEGIN;
 -- Routes only Bit24, Kifpool and Tabdeal through the dedicated scheduled Edge Function.
 -- Existing request/process cadence is preserved: jobs 13 and 14 are NOT rescheduled.
 --
@@ -164,3 +165,5 @@ $schedule$;
 -- 1) unschedule only the new job by jobname after verifying its jobid;
 -- 2) restore the prior request_iran_exchange_asset_sync() definition;
 -- 3) do not reactivate legacy Kifpool/Tabdeal observations automatically.
+
+COMMIT;
