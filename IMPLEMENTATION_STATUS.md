@@ -1860,3 +1860,10 @@
 - [x] ساختار فعلی شامل `index.html` تک‌صفحه‌ای و پوشه‌های `src`, `tests`, `supabase` است؛ صفحه سفارش Stop-Limit داده والد و رزرو را می‌خواند.
 - [ ] گام UI بعدی: دریافت مستقل `execution_order_id` از جدول `orders` و نمایش وضعیت/Fill/remaining سفارش Limit فرزند کنار وضعیت parent؛ این تغییر در این نوبت انجام نشده است.
 - [ ] پس از CI سبز، بررسی parity و ACL Candidate در محیط PostgreSQL ایزوله ادامه یابد. Production بدون تغییر می‌ماند؛ هیچ Migration، Grant، Policy، Edge Function، سفارش، معامله، رزرو، کیف پول، موجودی یا دفترکل کاربر تغییر داده نشده است.
+
+
+### اصلاح دوم در regression guard — ۳۰ نوامبر ۲۰۲۶
+- [x] Run #46404156871 روی commit `ce239c8a03d595f471433572f8ce1ecb0afc95d8` در مرحله Node/browser شکست خورد: ۸۱ تست موفق؛ یک خطای parse در regex تازه‌افزوده‌شده به‌دلیل escape بیش‌ازحد.
+- [x] چون fail-fast فعال بود، مراحل PostgreSQL از جمله race harness این Run اجرا نشدند؛ بنابراین این اجرا هیچ نتیجه‌ای درباره SQL Candidate نمی‌دهد.
+- [x] تست ساختاری به چهار بررسی literal `includes` تغییر کرد؛ Candidate SQL بدون تغییر باقی ماند.
+- [ ] نتیجه PostgreSQL 17 CI بعدی هنوز لازم است تا اصلاح SQL و رقابت دو نشست تأیید شود.

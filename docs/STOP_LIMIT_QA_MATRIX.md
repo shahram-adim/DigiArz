@@ -586,3 +586,10 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 1. اجرای CI جدید و بررسی مرحله atomic Toman history writer تا PASS.
 2. سپس بازبینی parity و ACL در محیط ایزوله؛ Production فاقد Development Branch است و ایجاد Branch/Project پولی بدون موافقت مالک انجام نشود.
 3. پس از QA زیرساخت، بازگشت به UI سفارش Stop-Limit و نمایش وضعیت مستقل سفارش فرزند.
+
+
+### اصلاح تست ساختاری پس از اجرای اول — ۳۰ نوامبر ۲۰۲۶
+- [x] Run #46404156871 روی commit `ce239c8a03d595f471433572f8ce1ecb0afc95d8` پیش از ورود به PostgreSQL با شکست Node متوقف شد: ۸۱ تست موفق و یک فایل تست به علت escape بیش‌ازحد در regex جدید parse نشد.
+- [x] Candidate SQL دیگر در این Run اجرا نشد؛ این شکست به معنی رد syntax اصلاح‌شده PostgreSQL نبود و به معنی تأیید آن هم نیست.
+- [x] نگهبان ساختاری regex پیچیده را با بررسی literal `includes` جایگزین کرد تا escapeهای JavaScript/RegExp عامل شکست نباشند.
+- [ ] اجرای کامل بعدی باید هم Node/browser و هم PostgreSQL 17 race harness را تا پایان اجرا کند.
