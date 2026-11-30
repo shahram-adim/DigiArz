@@ -5,12 +5,13 @@ function assert(condition: unknown, message: string): asserts condition { if (!c
 
 Deno.test("parses official Arzinja P2P market with matcher-safe English name and explicit three-part status", () => {
   const parsed = parseArzinjaMarket({ BTCIRT: {
-    pair:"BTCIRT", baseAsset:"BTC", quoteAsset:"IRT", faBaseAsset:"بیت کوین", enBaseAsset:"Bitcoin",
+    pair:"BTCIRT", baseAsset:"BTC", quoteAsset:"IRT", faBaseAsset:"بیت کوین", enBaseAsset:"Bitcoin", baseAssetSlug:"bitcoin",
     faQuoteAsset:"تومان", buyStatus:1, sellStatus:1, exchangeStatus:1,
   }});
   assert(parsed !== null, "official sample market should parse");
   assert(parsed.market_symbol === "BTCIRT" && parsed.base_symbol === "BTC" && parsed.quote_symbol === "IRT", "pair identity changed");
   assert(parsed.asset_name === "Bitcoin", "English canonical matcher name missing");
+  assert(parsed.asset_slug === "bitcoin", "CoinGecko-compatible base asset slug missing");
   assert(parsed.is_active, "all three affirmative P2P status fields should activate");
 });
 
