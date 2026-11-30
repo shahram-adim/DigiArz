@@ -99,3 +99,9 @@ The ticker uniqueness conditions are conservative but block many correctly ident
 
 ### مرز انتشار
 PR #70 باید Draft و unmerged باقی بماند. اجرای sync جدید، deploy Edge Function، اعمال SQL، migration یا هرگونه write در Production تا تأیید صریح مالک انجام نمی‌شود.
+
+## تازه‌سازی snapshot عمومی — ۳۰ نوامبر ۲۰۲۶
+- Kifpool GraphQL headerCoins: 1,246 ردیف کاتالوگ، 1,246 نماد یکتا، صفر نماد تکراری؛ پاسخ صراحتاً فاقد جفت معاملاتی و وضعیت Spot است. این snapshot زندهٔ جدید جایگزین شمارش قدیمی 1,272 ردیفی برای خود endpoint در زمان اجرا می‌شود؛ عدد 1,272 همچنان شمارش observationهای فعلی Production است.
+- Tabdeal exchangeInfo: 1,015 ردیف معتبر، هر 1,015 بازار دارای TRADING + isSpotTradingAllowed=true، تعداد 510 دارایی پایه یکتا؛ 506 بازار IRT و 509 بازار USDT.
+- Arzinja snapshot مجدد: 23 بازار P2P فعال از 23 دارایی پایه.
+- این jobها صرفاً درخواست‌های عمومی read-only بودند. هیچ داده‌ای در Supabase Production نوشته نشد.
