@@ -99,6 +99,35 @@ VALUES
    'https://api-v2.arzinja.app/api/v1/market/all-market',
    '{"SHIBIRT":{"baseAsset":"SHIB","baseAssetSlug":"shiba","enBaseAsset":"Shiba Inu","buyStatus":1,"sellStatus":1,"exchangeStatus":1}}'::jsonb, true);
 
+-- Seed one pre-existing curated asset and enabled demo pair. The quarantine
+-- must not delete or disable previously curated/demo rows.
+INSERT INTO public.admin_market_listings(coingecko_id, added_by)
+VALUES ('cardano', NULL);
+INSERT INTO public.demo_trading_pairs(pair_symbol, base_coingecko_id, is_enabled)
+VALUES ('ADAUSDT', 'cardano', true);
+
+-- Broad metadata-only catalog fixtures: arbitrary symbols, but the same
+-- headerCoins shape (market_symbol=base_symbol, quote=IRT, nameId present).
+INSERT INTO public.exchange_asset_observations
+  (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
+VALUES
+  ('kifpool', 'BTC', 'BTC', 'IRT', 'Bitcoin', 'https://kifpool.me/api/graphql', '{"symbol":"BTC","nameId":"bitcoin"}'::jsonb, true),
+  ('kifpool', 'ADA', 'ADA', 'IRT', 'Cardano', 'https://kifpool.me/api/graphql', '{"symbol":"ADA","nameId":"cardano"}'::jsonb, true),
+  ('kifpool', 'AVAX', 'AVAX', 'IRT', 'Avalanche', 'https://kifpool.me/api/graphql', '{"symbol":"AVAX","nameId":"avalanche-2"}'::jsonb, true),
+  ('kifpool', 'BNB', 'BNB', 'IRT', 'BNB', 'https://kifpool.me/api/graphql', '{"symbol":"BNB","nameId":"binancecoin"}'::jsonb, true),
+  ('kifpool', 'NEAR', 'NEAR', 'IRT', 'NEAR Protocol', 'https://kifpool.me/api/graphql', '{"symbol":"NEAR","nameId":"near"}'::jsonb, true),
+  ('kifpool', 'PEPE', 'PEPE', 'IRT', 'Pepe', 'https://kifpool.me/api/graphql', '{"symbol":"PEPE","nameId":"pepe"}'::jsonb, true),
+  ('kifpool', 'POL', 'POL', 'IRT', 'POL', 'https://kifpool.me/api/graphql', '{"symbol":"POL","nameId":"polygon-ecosystem-token"}'::jsonb, true),
+  ('kifpool', 'SHIB', 'SHIB', 'IRT', 'Shiba Inu', 'https://kifpool.me/api/graphql', '{"symbol":"SHIB","nameId":"shiba-inu"}'::jsonb, true);
+
+-- A separately observed Kifpool market pair does not match the synthetic
+-- catalog signature and must remain eligible for identity matching.
+INSERT INTO public.exchange_asset_observations
+  (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
+VALUES
+  ('kifpool', 'BTCUSDT', 'BTC', 'USDT', 'Bitcoin', 'https://kifpool.me/api/markets',
+   '{"market":"BTCUSDT","base":"BTC","quote":"USDT","marketId":101}'::jsonb, true);
+
 -- The captured processor performs the global matching pass over observations.
 SELECT public.process_iran_exchange_asset_sync();
 
@@ -275,8 +304,36 @@ BEGIN
     RAISE EXCEPTION 'Exactly one canonical Bitcoin and Avalanche listing should be curated';
   END IF;
 
-  IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE is_enabled IS TRUE) THEN
-    RAISE EXCEPTION 'Observation ingestion/matching must not enable demo trading pairs';
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='BTCUSDT'
+      AND is_active IS TRUE AND match_status='matched' AND coingecko_id='bitcoin'
+  ) THEN
+    RAISE EXCEPTION 'A non-catalog Kifpool market pair must remain active and match by exact asset identity';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol IN ('BTC','ADA','AVAX','BNB','NEAR','PEPE','POL','SHIB')
+      AND (is_active IS DISTINCT FROM false OR match_status IS DISTINCT FROM 'pending' OR coingecko_id IS NOT NULL)
+  ) OR (
+    SELECT count(*) FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol IN ('BTC','ADA','AVAX','BNB','NEAR','PEPE','POL','SHIB')
+  ) <> 8 THEN
+    RAISE EXCEPTION 'All eight metadata-only headerCoins rows must be quarantined regardless of ticker/nameId';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='cardano') THEN
+    RAISE EXCEPTION 'Pre-existing curated Cardano listing was deleted';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.demo_trading_pairs
+    WHERE pair_symbol='ADAUSDT' AND base_coingecko_id='cardano' AND is_enabled IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Pre-existing enabled ADAUSDT demo pair was deleted or disabled';
+  END IF;
+  IF (SELECT count(*) FROM public.demo_trading_pairs WHERE is_enabled IS TRUE) <> 1 THEN
+    RAISE EXCEPTION 'Observation matching must not create or enable additional demo trading pairs';
   END IF;
 END;
 $$;
