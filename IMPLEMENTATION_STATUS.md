@@ -2300,3 +2300,16 @@
 - [!] بنابراین endpoint ثالث `service.tetherland.com/api/v5/currencies` و candidateهای Balinex همچنان غیرقابل‌استفاده برای تثبیت قرارداد یا پیاده‌سازی‌اند؛ نیاز به OpenAPI/مستندات رسمی یا fixture read-only با منشأ قابل انتساب پابرجاست.
 - [x] این بررسی فقط اسناد عمومی وب بود؛ هیچ endpoint زنده‌ای از کد DigiArz فراخوانی نشد و هیچ parser، adapter، registry یا Production تغییر نکرد.
 - [ ] گام بعد: پیگیری مستقیم مستندات/نمونهٔ پاسخ از پشتیبانی رسمی Balinex و Tetherland و fixture واقعی read-only Ramzinex؛ تا دریافت شواهد، provider جدیدی فعال نشود.
+
+
+## نتیجهٔ نهایی CI روی HEAD مستندات و پیگیری API — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زندهٔ PR #70 در زمان بررسی: باز، Draft، ادغام‌نشده و mergeable؛ شاخه `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD برابر `0eed0d201596d854af557038eb9c5e437a7a3d00` و ۲۱۵ commit.
+- [x] Iranian exchange matching integration #127 / run `46373018524` روی همین HEAD completed/success شد.
+- [x] Exact Decimal #2633 / run `46373018457` ابتدا در حال اجرا بود و سپس job `exact-decimal` در `2026-11-30T07:22:47Z` با conclusion=success تکمیل شد؛ ۳۳ مرحلهٔ اصلی موفق، شامل typecheck، adapter tests، exact-decimal/browser، PostgreSQL arithmetic، schema widening rehearsals، Market/Limit/Stop-Limit/TP-SL lifecycle و race tests.
+- [!] مستندات رسمی Ramzinex در مسیر `https://ramzinex.com/exchange/apidocs` در بررسی وب قابل بازیابی نبود. SDK رسمی `ramzinex/php-sdk` مسیر `getAllPrice()` را به `GET https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs` متصل می‌کند؛ این مسیر و وجود متد در SDK تأیید شده، اما schema کامل پاسخ getAllPrice و fixture نسخه‌دار همچنان موجود نیست.
+- [!] نتایج تازهٔ Ramzinex MCP/Glama و iran-crypto-mcp همگی منابع ثالث/غیررسمی هستند؛ صرفاً به‌عنوان سرنخ endpoint یا رفتار بازار ثبت می‌شوند و قرارداد رسمی، fixture مستقل یا مجوز کپی کد نیستند. هیچ کد یا schema از آن‌ها اقتباس نشد.
+- [!] جست‌وجوی مجدد Balinex و Tetherland نیز سند رسمی OpenAPI/WS یا fixture قابل انتساب جدیدی ارائه نکرد؛ اختلاف دامنه‌ها و endpointهای ثالث همچنان حل‌نشده است.
+- [x] هیچ API از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، registry یا fixture عملیاتی تغییر نکرد.
+- [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: دریافت fixture واقعی و قابل انتساب برای پاسخ فهرست بازار Ramzinex و درخواست رسمی API/نمونهٔ پاسخ از Balinex و Tetherland؛ تا آن زمان endpointهای حدسی فعال نشوند و PR Draft بماند.
+- [ ] Merge یا هر تغییر Production فقط با تأیید صریح مالک.
