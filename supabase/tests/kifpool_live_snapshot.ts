@@ -36,7 +36,8 @@ const normalized = coins.map((value, index) => {
   const row = value as Record<string, unknown>;
   const symbol = typeof row.symbol === "string" ? row.symbol.trim().toUpperCase() : "";
   if (!/^[A-Z][A-Z0-9]{0,19}$/.test(symbol)) {
-    throw new Error(`Kifpool coin row ${index} has an invalid symbol`);
+    const rawSymbol = row.symbol;
+    throw new Error(`Kifpool coin row ${index} has invalid symbol metadata: type=${typeof rawSymbol}, value=${typeof rawSymbol === "string" || typeof rawSymbol === "number" ? String(rawSymbol).slice(0, 40) : rawSymbol === null ? "null" : "non-scalar"}, keys=${Object.keys(row).sort().join(",")}`);
   }
   return {
     symbol,
