@@ -135,3 +135,10 @@
 - Bit24 همچنان عمداً از snapshot حذف است: ابهام معنای Spot و نیاز به API key. هیچ wallet endpoint یا credential استفاده نمی‌شود.
 - CI کامل Exact Decimal روی HEAD قبلی `e48589ebb5d2211361eb7c9d562d60420a893698` با موفقیت تمام ۳۵ مرحله را گذراند؛ Matching run نیز موفق بود.
 - این تغییر صرفاً روی شاخه PR Draft است؛ هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker، سفارش یا تغییر موتور معامله انجام نشده است.
+
+## تفسیر صحیح snapshot عمومی Kifpool — اصلاح مهم
+- پاسخ زندهٔ persisted query با نام `headerCoins` تعداد ۱٬۲۴۱ ردیف کاتالوگ سکه برگرداند؛ فیلدهای مشاهده‌شده شامل `symbol`, `nameId`, `name`, `faName`, قیمت و تصویر بودند.
+- این پاسخ هیچ فیلد وضعیت بازار/Spot، جفت معاملاتی یا فعال‌بودن بازار ارائه نمی‌کند. بنابراین شمارش قبلی که از extractor عمومی برای این coin catalog استفاده می‌کرد و quote پیش‌فرض IRT می‌ساخت، نباید به‌عنوان تعداد market pair یا tradable تلقی شود.
+- snapshot script اصلاح شد تا فقط coin catalog را با هویت symbol/nameId/name/faName گزارش کند؛ `market_pairs_reported=false` و `spot_tradability_reported=false` به‌صراحت ثبت می‌شوند و هیچ جفت IRT مصنوعی ساخته نمی‌شود.
+- در adapter اصلی هم رفتار فعلی fail-closed باقی می‌ماند: چون پاسخ `headerCoins` status صریح ندارد، `is_active` برای همه ردیف‌ها false می‌ماند. برای تشخیص بازار Spot فعال باید قرارداد endpoint دیگری با فیلدهای صریح بازار و وضعیت آن مستند و بررسی شود؛ از query حدسی یا فیلدهای قیمت/نام چنین نتیجه‌ای گرفته نمی‌شود.
+- اجرای اصلاح‌شدهٔ snapshot و CI روی commit تازه در انتظار تکمیل است.
