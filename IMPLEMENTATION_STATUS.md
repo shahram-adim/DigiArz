@@ -2470,3 +2470,18 @@
 - [x] گزارش ممیزی docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md تکمیل شد؛ هیچ API زنده فراخوانی نشد.
 - [x] هیچ Merge، Deploy، db push، Migration، Production write، Edge Function invocation، Cron/worker یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: ادامهٔ بررسی قرارداد رسمی/fixture برای providerهای unresolved؛ PR #70 Draft باقی بماند.
+
+
+## افزودن منبع جدید فینیکس به کشف ارزها — ۳۰ نوامبر ۲۰۲۶
+- [x] قرارداد رسمی فینیکس بررسی شد: مستندات `https://api-docs.phinix.ir/`، متد عمومی بدون احراز هویت `GET https://api.phinix.ir/v1/markets`، envelope نمونه `result.symbols` و فیلدهای `symbol`, `baseAsset`, `quoteAsset`, `faBaseAsset`, `faQuoteAsset`.
+- [x] adapter مستقل `phinix_adapter.ts` و تست‌های اختصاصی `phinix_adapter_test.ts` اضافه شد؛ نگاشت نماد و هویت base/quote دقیقاً حفظ می‌شود و نام فارسی base asset از `faBaseAsset` گرفته می‌شود.
+- [x] quote `TMN` که مستندات آن را تومان معرفی می‌کند، بدون تبدیل به `IRT` یا `IRR` حفظ می‌شود.
+- [x] چون نمونه رسمی پرچم صریح وضعیت فعال را نشان نمی‌دهد، فقط boolean literal true در `is_active` یا `isActive` پذیرفته می‌شود؛ در نبود آن observation غیرفعال باقی می‌ماند. هیچ وضعیت Spot/Tradable از روی وجود در فهرست حدس زده نمی‌شود.
+- [x] منبع `phinix` به رجیستری Edge Function اضافه شد؛ استخراج‌کنندهٔ مشترک فقط ردیف‌های دارای market/base/quote معتبر را می‌پذیرد.
+- [x] تست‌های آفلاین Deno و منبع‌قرارداد CI به Phinix گسترش یافتند؛ workflow matching و exact-decimal برای اجرای تازه روی commit کد تغییرکرده آماده شدند.
+- [x] offline adapter-to-PostgREST harness اکنون سه provider جدید (Raastin، Sarrafex، Phinix) را پوشش می‌دهد؛ تست candidate schema quote=TMN و inactive ماندن وضعیت نامشخص را بررسی می‌کند.
+- [x] پیش‌نویس CHECK فقط برای جدول `exchange_asset_observations` از ۱۵ به ۱۶ provider توسعه یافت؛ CHECK صف قدیمی `exchange_asset_sync_requests` همچنان دست‌نخورده است. schema-contract فعلی نیز پذیرش Phinix را تا زمان migration مجاز، رد می‌کند.
+- [!] endpoint زندهٔ فینیکس از کد DigiArz فراخوانی نشده و شمارش زندهٔ بازارها هنوز نداریم؛ نمونهٔ مستندات قدیمی است و برای اثبات تازگی داده کافی نیست.
+- [!] CI تازه برای commitهای این تغییر در انتظار اجرای GitHub Actions است؛ نتیجهٔ قبلی ۳۳ مرحله‌ای به تغییرات جدید تعمیم داده نمی‌شود.
+- [x] هیچ Production/Supabase write، migration، db push، deploy، Edge Function invocation، sync، merge، cron/worker یا تغییر موتور سفارش انجام نشد.
+- [ ] پس از CI موفق، نیازمند fixture زندهٔ read-only و مستند وضعیت فعال بودن فینیکس هستیم؛ سپس observationها فقط پس از مجوز صریح مالک برای migration/استقرار می‌توانند وارد Production شوند.
