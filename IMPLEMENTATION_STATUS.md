@@ -1867,3 +1867,18 @@
 - [x] چون fail-fast فعال بود، مراحل PostgreSQL از جمله race harness این Run اجرا نشدند؛ بنابراین این اجرا هیچ نتیجه‌ای درباره SQL Candidate نمی‌دهد.
 - [x] تست ساختاری به چهار بررسی literal `includes` تغییر کرد؛ Candidate SQL بدون تغییر باقی ماند.
 - [ ] نتیجه PostgreSQL 17 CI بعدی هنوز لازم است تا اصلاح SQL و رقابت دو نشست تأیید شود.
+
+
+### نتیجه نهایی CI اصلاح تاریخچه تومانی — ۳۰ نوامبر ۲۰۲۶
+- [x] Commit کد/تست اصلاحی: `c2466f577d279abc750c495b4b5288b09584359d`.
+- [x] GitHub Actions Run `46404320769` با نتیجه `success` پایان یافت: ۲۸ مرحله موفق، صفر ناموفق.
+- [x] تست Node/browser: ۹۱ موفق، صفر ناموفق.
+- [x] مرحله ۲۴ (atomic Toman history writer concurrency regression) در PostgreSQL 17 دورریختنی موفق شد؛ خروجی نهایی harness شامل race دو نشست، مرز شش‌ساعته، deduplication و ACL برابر PASS است.
+- [x] تمام تست‌های Stop-Limit و TP/SL موجود در workflow نیز در همین اجرا موفق شدند.
+- [!] این CI، Candidate را در دیتابیس موقت PostgreSQL 17 تأیید می‌کند؛ هنوز Supabase Production parity کامل یا Development Branch وجود ندارد. Candidate در `supabase/drafts` باقی می‌ماند.
+- [x] هیچ تغییر مالی/ساختاری در Production، deploy تابع Edge یا فراخوانی worker/RPC انجام نشد.
+
+### گام بعدی
+1. بعد از این زیرساخت، تکمیل UI سفارش Stop-Limit: واکشی امن child از `orders` با scope همان user و نمایش وضعیت/filled/remaining child در کنار parent.
+2. سپس تکمیل منبع‌وفاداری بازار تومانی: دو منبع واقعی موجود در Production stale هستند و مسیر فعلی main هنوز Bitpin را به‌جای Bit24/Kifpool فراخوانی می‌کند؛ قبل از deploy باید API قرارداد هر چهار منبع بررسی و تست شود.
+3. بررسی هشدارهای امنیتی Advisor (به‌ویژه دو SECURITY DEFINER قابل اجرا برای anon و Leaked Password Protection خاموش) فقط در مسیر ممیزی؛ هیچ Grant/Policy حساس بدون تأیید تغییر نکند.

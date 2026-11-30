@@ -593,3 +593,14 @@ See \`docs/superpowers/reports/2026-11-15-exact-decimal-implementation-checkpoin
 - [x] Candidate SQL دیگر در این Run اجرا نشد؛ این شکست به معنی رد syntax اصلاح‌شده PostgreSQL نبود و به معنی تأیید آن هم نیست.
 - [x] نگهبان ساختاری regex پیچیده را با بررسی literal `includes` جایگزین کرد تا escapeهای JavaScript/RegExp عامل شکست نباشند.
 - [ ] اجرای کامل بعدی باید هم Node/browser و هم PostgreSQL 17 race harness را تا پایان اجرا کند.
+
+
+### نتیجه نهایی اصلاح Candidate — ۳۰ نوامبر ۲۰۲۶
+- [x] اصلاح SQL و تست ساختاری در commit `c2466f577d279abc750c495b4b5288b09584359d` روی main ثبت شد.
+- [x] Run #46404320769 با نتیجه `success` تکمیل شد؛ ۲۸ مرحله موفق، صفر مرحله ناموفق.
+- [x] تست‌های Node/browser: `91/91` موفق، صفر ناموفق.
+- [x] مرحله ۲۴، `Run atomic Toman history writer concurrency regression`، موفق شد؛ خروجی harness: `atomic Toman market-history two-session race, six-hour boundary, deduplication and ACL: PASS`.
+- [x] race دو نشست نشان داد writer دوم روی advisory lock منتظر می‌ماند؛ writer اول یک snapshot ثبت کرد و writer دوم در پنجره شش‌ساعته صفر ردیف ثبت کرد. مرز شش ساعت، dedupe ورودی و ACL نیز PASS شدند.
+- [x] تمام تست‌های پیشین در همان workflow نیز اجرا شدند؛ از جمله Stop-Limit trigger/cancel، parent-child lifecycle، retry invalid reservation و TP/SL.
+- [!] این موفقیت فقط روی PostgreSQL 17 دورریختنی GitHub Actions است؛ به معنی تأیید schema/ACL کامل Production یا مجوز deploy نیست.
+- [x] هیچ Migration، RPC، Edge Function یا داده مالی Supabase Production تغییر نکرد.
