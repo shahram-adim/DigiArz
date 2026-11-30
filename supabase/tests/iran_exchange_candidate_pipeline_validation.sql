@@ -1,5 +1,5 @@
 -- Runs only in the disposable candidate-schema database.
--- The harness inserts exactly three provider observations: Raastin, Sarrafex and Phinix.
+-- The harness inserts exactly four provider observations: Raastin, Sarrafex, Phinix and Arzinja.
 DO $$
 DECLARE
   v_count bigint;
@@ -8,8 +8,8 @@ DECLARE
   v_expected text[];
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 3 THEN
-    RAISE EXCEPTION 'Expected exactly Raastin + Sarrafex + Phinix observations, got %', v_count;
+  IF v_count <> 4 THEN
+    RAISE EXCEPTION 'Expected exactly Raastin + Sarrafex + Phinix + Arzinja observations, got %', v_count;
   END IF;
 
   SELECT pg_get_constraintdef(oid) INTO v_definition
@@ -30,11 +30,11 @@ BEGIN
   FROM unnest(ARRAY[
     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
     'bit24','balinex','abantether','okex','tetherland','kifpool',
-    'raastin','sarrafex','phinix'
+    'raastin','sarrafex','phinix','arzinja'
   ]::text[]) AS provider;
 
   IF v_actual IS DISTINCT FROM v_expected THEN
-    RAISE EXCEPTION 'Candidate allowlist is not the exact expected 16-provider set. Actual: %, expected: %', v_actual, v_expected;
+    RAISE EXCEPTION 'Candidate allowlist is not the exact expected 17-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
 $$;
@@ -78,6 +78,15 @@ BEGIN
       AND asset_name = 'بیت کوین' AND is_active IS FALSE
   ) THEN
     RAISE EXCEPTION 'Phinix Toman quote/name must be preserved and unknown active status must remain inactive';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange = 'arzinja' AND market_symbol = 'BTCIRT'
+      AND base_symbol = 'BTC' AND quote_symbol = 'IRT'
+      AND asset_name = 'بیت کوین' AND is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Arzinja P2P market must preserve IRT and require all affirmative status fields';
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.demo_trading_pairs WHERE is_enabled IS TRUE) THEN
