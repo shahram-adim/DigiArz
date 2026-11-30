@@ -48,4 +48,13 @@ console.log(JSON.stringify({
   rows_with_asset_name: names.length,
   quote_assets: [...new Set(observations.map((row) => row.quote_symbol))].sort(),
   market_symbols: observations.map((row) => row.market_symbol).sort(),
+  schema_diagnostics: observations.slice(0, 5).map((row) => {
+    const source = row.source_payload && typeof row.source_payload === "object"
+      ? row.source_payload as Record<string, unknown>
+      : {};
+    const statusFields = Object.fromEntries(Object.entries(source)
+      .filter(([key]) => /active|status|enable|trad|delist|disable|available|listed|market/i.test(key))
+      .map(([key, value]) => [key, value === null ? null : typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? value : Array.isArray(value) ? "array" : "object"]));
+    return { symbol: row.market_symbol, keys: Object.keys(source).sort(), status_fields: statusFields };
+  }),
 }, null, 2));
