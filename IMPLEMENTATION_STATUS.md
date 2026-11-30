@@ -2100,3 +2100,24 @@
 ### ایمنی و گام بعد
 - [x] این نوبت فقط خواندن وضعیت GitHub، فایل‌ها و متادیتای CHECK در Production انجام شد؛ هیچ INSERT/UPDATE/DELETE، migration، db push، deploy، Edge Function invocation، تغییر cron/worker یا تغییر سفارش/کیف پول انجام نشد.
 - [ ] گام بعد: بازبینی نهایی و مستقل draft CHECK expansion و پوشش schema-contract/rollback در CI؛ سپس آماده‌سازی تصمیم انتشار جداگانه برای تأیید مالک. تا آن زمان PR در وضعیت Draft باقی بماند و Production بدون تغییر بماند.
+
+
+## ادامه PR #70 — اصلاح guard فهرست provider و CI مجدد — ۳۰ نوامبر ۲۰۲۶
+
+### وضعیت دقیق GitHub
+- [x] PR #70 باز، Draft، ادغام‌نشده و mergeable باقی مانده است.
+- [x] HEAD فعلی: `2cae01aeff2b758fca6844fe175325a11239a26f`؛ base: `124cc85e53e867056169c9697359939bdad4e2b6`.
+- [x] Matching Integration، Run #101 / `46367519910`، روی همین HEAD با نتیجه `success` بسته شد؛ job `observation-matching` موفق است.
+- [!] Exact Decimal، Run #2607 / `46367519889`، هنوز `in_progress` است؛ ۲۰ مرحله از مراحل اصلی موفق شده‌اند و مرحله ۲۱ با عنوان `Rehearse the combined atomic exact-decimal rollout candidate` در حال اجراست. تا این لحظه failure ثبت نشده؛ ۱۲ مرحلهٔ بعدی هنوز pending هستند.
+- [!] نتیجهٔ قبلی Matching #95 و Exact Decimal #2601 روی HEAD قدیمی `fee020b9` بود و نباید جایگزین نتایج HEAD فعلی تلقی شود.
+
+### اصلاح تست و preflight
+- [x] فایل Draft `supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql` و دو تست `supabase/tests/iran_exchange_observation_schema_contract.sql` و `supabase/tests/iran_exchange_candidate_pipeline_validation.sql` اصلاح شدند تا مجموعهٔ کامل providerها را مقایسه کنند، نه صرفاً وجود نام‌های شناخته‌شده را.
+- [x] Guard از `regexp_matches` با نام‌گذاری صریح capture column استفاده می‌کند؛ تست‌های DO با delimiter صحیح `$$;` بسته می‌شوند.
+- [x] تطبیق syntax extraction در PostgreSQL Production به‌صورت یک عبارت SELECT مستقل و فقط‌خواندنی انجام شد؛ هیچ DDL/DML اجرا نشد.
+- [!] CI اولیه روی تغییر guard شکست خورد؛ علت از لاگ مرحلهٔ مربوط مشخص شد: delimiter اشتباه DO block در دو فایل تست. این خطا اصلاح و CI مجدد اجرا شده است. نتیجهٔ نهایی Exact Decimal هنوز باز است.
+
+### ایمنی و گام بعد
+- [x] هیچ Production migration، db push، deploy، Edge Function invocation، تغییر Cron/order engine، DML، یا تغییر دادهٔ مالی انجام نشد.
+- [ ] منتظر نتیجهٔ نهایی Exact Decimal #2607 بمان؛ در صورت شکست، فقط لاگ مرحلهٔ شکست‌خورده را بررسی و اصلاح کن.
+- [ ] پس از CI سبز، گزارش ممیزی مستقل Draft و rollback را کامل کن؛ PR همچنان Draft بماند تا تأیید صریح مالک.
