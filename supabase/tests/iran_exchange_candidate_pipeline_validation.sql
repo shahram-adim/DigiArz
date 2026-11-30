@@ -1,5 +1,5 @@
 -- Runs only in the disposable candidate-schema database.
--- The harness inserts five observations: Bit24 plus Raastin, Sarrafex, Phinix and Arzinja.
+-- The harness inserts eight observations: the original five plus one future NOVA asset from Kifpool, Bit24 and Tabdeal.
 DO $$
 DECLARE
   v_count bigint;
@@ -8,8 +8,8 @@ DECLARE
   v_expected text[];
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
-  IF v_count <> 5 THEN
-    RAISE EXCEPTION 'Expected exactly Bit24 + Raastin + Sarrafex + Phinix + Arzinja observations, got %', v_count;
+  IF v_count <> 8 THEN
+    RAISE EXCEPTION 'Expected the five baseline observations plus three future NOVA provider observations, got %', v_count;
   END IF;
 
   SELECT pg_get_constraintdef(oid) INTO v_definition
@@ -69,7 +69,8 @@ VALUES
   ('litecoin', 'LTC', 'Litecoin', true, 70, now()),
   ('kifpool-catalog-asset', 'KCAT', 'Kifpool Catalog Asset', true, 1, now()),
   ('bit24-catalog-asset', 'B24', 'Bit24 Catalog Asset', true, 1, now()),
-  ('tabdeal-spot-asset', 'TSPOT', 'Tabdeal Spot Asset', true, 1, now());
+  ('tabdeal-spot-asset', 'TSPOT', 'Tabdeal Spot Asset', true, 1, now()),
+  ('nova-token', 'NOVA', 'Nova Token', true, 0.25, now());
 
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
@@ -245,6 +246,58 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='tabdeal' AND market_symbol='TSPOTIRT' AND is_active IS TRUE AND match_status='matched' AND coingecko_id='tabdeal-spot-asset') THEN
     RAISE EXCEPTION 'Tabdeal row must match only with explicit Spot trading flags';
+  END IF;
+
+  -- Simulate an asset first appearing in the next scheduled provider snapshots.
+  -- The same canonical identity is reported by all three providers; it must
+  -- create three source observations but exactly one curated DigiArz asset.
+  IF (
+    SELECT count(*) FROM public.exchange_asset_observations
+    WHERE (exchange='kifpool' AND market_symbol='NOVA')
+       OR (exchange='bit24' AND market_symbol='NOVAIRT')
+       OR (exchange='tabdeal' AND market_symbol='NOVAIRT')
+  ) <> 3 THEN
+    RAISE EXCEPTION 'Future NOVA asset was not ingested from all three provider snapshots';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE ((exchange='kifpool' AND market_symbol='NOVA')
+       OR (exchange='bit24' AND market_symbol='NOVAIRT')
+       OR (exchange='tabdeal' AND market_symbol='NOVAIRT'))
+      AND (match_status <> 'matched' OR coingecko_id <> 'nova-token')
+  ) THEN
+    RAISE EXCEPTION 'Future NOVA source observations did not resolve to the one canonical CoinGecko identity';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='NOVA'
+      AND quote_symbol IS NULL AND is_active IS FALSE
+      AND source_payload->>'nameId'='nova-token'
+  ) THEN
+    RAISE EXCEPTION 'Future Kifpool catalog asset must remain quote-free and inactive';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='bit24' AND market_symbol='NOVAIRT'
+      AND is_active IS FALSE
+      AND source_payload->'base_coin'->>'name'='Nova Token'
+  ) THEN
+    RAISE EXCEPTION 'Future Bit24 asset identity must be curated without claiming Spot permission';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='tabdeal' AND market_symbol='NOVAIRT'
+      AND is_active IS TRUE
+      AND source_payload->>'status'='TRADING'
+      AND source_payload->>'isSpotTradingAllowed'='true'
+  ) THEN
+    RAISE EXCEPTION 'Future Tabdeal asset requires both explicit Spot activation flags';
+  END IF;
+
+  IF (SELECT count(*) FROM public.admin_market_listings WHERE coingecko_id='nova-token') <> 1 THEN
+    RAISE EXCEPTION 'Three provider observations must produce one canonical NOVA curated listing';
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.admin_market_listings WHERE coingecko_id='gains') THEN
