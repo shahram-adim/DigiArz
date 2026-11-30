@@ -21,7 +21,7 @@ const EXCHANGES = [
   { id: "wallex", url: "https://api.wallex.ir/v1/markets", kind: "markets" },
   { id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/markets/", kind: "markets" },
   { id: "ramzinex", url: "https://api.ramzinex.ir/exchange/api/v1.0/exchange/pairs", kind: "markets" },
-  { id: "tabdeal", url: "https://api-web.tabdeal.org/r/plots/currencies/dynamic-info/", kind: "markets" },
+  { id: "tabdeal", url: "https://api1.tabdeal.org/r/api/v1/exchangeInfo", kind: "tabdeal" },
   { id: "ompfinex", url: "https://api.ompfinex.com/v2/market", kind: "markets" },
   { id: "exir", url: "https://api.exir.io/v2/ticker/all", kind: "markets" },
   { id: "abantether", url: "https://api.abantether.ir/api/v2/manager/coins", kind: "coins" },
