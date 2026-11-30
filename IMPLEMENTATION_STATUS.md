@@ -2149,3 +2149,27 @@
 - [ ] نتیجهٔ نهایی Exact Decimal #2609 را بررسی کن.
 - [ ] در صورت شکست، فقط لاگ مرحلهٔ شکست‌خورده را بررسی و در همان شاخه اصلاح کن.
 - [ ] پس از CI نهایی، Draft migration را از نظر stage-resume و rollback یک بار دیگر بازبینی کن؛ هرگز بدون تأیید صریح مالک روی Production اجرا نشود.
+
+
+## PR #70 — تکمیل تست staged provider allowlist و rollback — ۳۰ نوامبر ۲۰۲۶
+
+### تغییرات نهایی روی HEAD کد `5749fe50bed2f270c6c08153b5c2285da8c11ac4`
+- [x] Migration Draft سه تراکنش مستقل دارد: افزودن CHECK پانزده‌تایی با `NOT VALID`، اعتبارسنجی جداگانه، و swap کوتاه constraint پس از validation.
+- [x] هر سه مرحلهٔ forward، validated بودن قید baseline را بررسی می‌کنند؛ Stage 2 و Stage 3 مجموعهٔ دقیق providerها را نیز کنترل می‌کنند.
+- [x] مسیر rollback قبل از بررسی نبود observationهای Raastin/Sarrafex، قفل کوتاه `ACCESS EXCLUSIVE` می‌گیرد تا insert هم‌زمان نتواند بین preflight و نصب قید محدودکننده رخ دهد.
+- [x] پیش از swap در rollback، هر دو قید از نظر validated بودن و مجموعهٔ دقیق ۱۵ و ۱۳ provider بررسی می‌شوند.
+- [x] تست جدید `supabase/tests/iran_exchange_provider_allowlist_rollback.sql`، forward migration و rollback کامل را در PostgreSQL جداگانه اجرا و بازگشت به allowlist سیزده‌تایی و رد Raastin/Sarrafex را assert می‌کند.
+- [x] Workflow Matching مرحلهٔ «Rehearse provider allowlist rollback on disposable PostgreSQL» را اجرا می‌کند.
+
+### CI نهایی روی HEAD کد
+- [x] Iranian exchange matching integration Run #109 / `46368617442`: success، ۱۷ از ۱۷ مرحله؛ شامل forward candidate، offline provider pipeline و rollback rehearsal.
+- [x] Exact decimal Run #2615 / `46368617382`: success، ۳۸ از ۳۸ مرحله؛ شامل regressions مالی، lock timeout، atomic DDL، Stop-Limit/TP-SL raceها و Toman history writer.
+- [x] Matching #107 / `46368547635` نیز روی commit قبلی تست rollback را با success گذراند؛ نتیجهٔ نهایی مبنا همان #109 است.
+
+### Production و حاکمیت
+- [x] آخرین بررسی فقط‌خواندنی Production: constraint observations هنوز validated و ۱۳ provider؛ constraint صف sync همان هفت provider؛ observationهای Raastin و Sarrafex صفر؛ هیچ داده‌ای خارج از allowlist فعلی نبود.
+- [x] هیچ migration، DDL/DML، db push، deploy، Edge Function invocation، Cron یا تغییر موتور سفارش در Production انجام نشد.
+- [x] PR #70 در زمان این ثبت باز، Draft، ادغام‌نشده و mergeable بود.
+- [!] این وضعیت CI مربوط به HEAD کد `5749fe50...` است. ثبت همین گزارش، commit مستندات جدید می‌سازد و CI روی HEAD مستندات ممکن است دوباره اجرا شود؛ نتیجهٔ آن را جداگانه بررسی کن.
+- [ ] گام بعد: ادامهٔ ممیزی قرارداد رسمی providerها و جداسازی provider_enabled / orderbook_verified / DigiArz demo_tradable؛ parser را بدون پاسخ واقعی API یا fixture نسخه‌دار تغییر نده.
+- [ ] هیچ Merge یا اجرای Production migration بدون تأیید صریح مالک انجام نشود.
