@@ -212,3 +212,38 @@
 - commit بعدی `397587bacc11db38ade0baf67ac2fedf9cde1710` فقط الحاقیه مستنداتی است؛ برای آن workflow جدیدی ثبت نشده است. بنابراین نتایج CI بالا، کد و تست endpoint رمزینکس را در commit قبلی پوشش می‌دهند؛ خود تغییر مستندات دوباره CI نشده است.
 - PR #70 همچنان Draft و باز است؛ merge/deploy انجام نشده و mergeability گزارش‌شده true است.
 - هیچ fixture زنده از Ramzinex دریافت نشده؛ schema پاسخ `getAllPrice()` هنوز باید با payload واقعی یا مستند رسمی قابل بازیابی تأیید شود. parser فعلاً به شکل حدسی تغییر داده نشده است.
+
+
+## الحاقیه ششم — سرنخ‌های ثانویه برای Balinex، OK-EX و Tetherland — ۳۰ نوامبر ۲۰۲۶
+
+این بخش صرفاً یافته‌های یک پیاده‌سازی ثالثِ جامعه‌محور و read-only را ثبت می‌کند؛ این پیاده‌سازی وابسته یا مورد تأیید صرافی‌ها نیست و جایگزین مستند رسمی provider نمی‌شود.
+
+### Balinex
+- منبع ثالث iran-crypto-mcp، Balinex را دارای بازار order-book توصیف می‌کند، اما در پیاده‌سازی خود فقط فهرست قیمت و candle را خوانده و می‌گوید دفتر سفارش عمومی از WebSocket قابل دسترسی است؛ همچنین قیمت فهرست‌شده تقریباً هر یک دقیقه refresh می‌شود و نباید آن را last-trade یا bid/ask قابل اجرا فرض کرد.
+- این یافته با endpoint فعلی DigiArz یعنی https://datafeed.balinex.com/api/datafeed قرارداد رسمی یا schema را اثبات نمی‌کند. endpoint همچنان تأییدنشده است.
+- اقدام بعدی: مستند رسمی WebSocket/market feed، event schema، market identity و fixture نسخه‌دار باید از خود Balinex یا منبع رسمی دریافت شود.
+
+### OK-EX
+- همان منبع ثالث OK-EX را در دسته broker/instant-swap قرار می‌دهد و برای آن quote خرید/فروش گزارش می‌کند، نه دفتر سفارش عمومی.
+- بنابراین endpoint نامزد فعلی DigiArz با مسیر /api/v1/asset/otc نباید به‌عنوان order-book market یا شواهد عمق بازار تفسیر شود؛ تا زمان سند رسمی، حتی quote آن نیز برای admission بازار order-book کافی نیست.
+- اقدام بعدی: تأیید رسمی نوع محصول/بازار و قرارداد عمومی quote؛ در صورت OTC بودن، provider باید با نوع بازار مجزا مدل شود.
+
+### Tetherland
+- منبع ثالث، Tetherland را نیز در دسته broker با قیمت نمایشی معرفی می‌کند، نه order-book قابل مشاهده. این موضوع فقط سرنخ معماری است و قرارداد API رسمی Tetherland را اثبات نمی‌کند.
+- یک صفحهٔ اطلاعات بازار مستقل، لینک مستندات وب‌سرویس Tetherland را به https://docs.tetherland.com/docs/tetherland معرفی می‌کند؛ اما محتوای این مستندات در این مرحله هنوز استخراج و اعتبارسنجی نشده است.
+- endpoint فعلی DigiArz یعنی https://service.tetherland.com/api/v5 همچنان تأییدنشده است. پیش از هر تغییر، باید مستند رسمی، مسیر دقیق، روش احراز هویت، schema، واحد quote و market type بررسی شود.
+
+### تصمیم فنی محافظه‌کارانه
+- قیمت نمایشی یا quote بروکر معادل order book نیست؛ bid/ask نمایشی بروکر فقط در صورت اثبات قرارداد باید با نوع دادهٔ quote جداگانه نگهداری شود.
+- برای Balinex، snapshot قیمت نباید به‌تنهایی orderbook_verified یا digiarz_demo_tradable را فعال کند.
+- برای OK-EX و Tetherland، ابتدا باید broker/OTC در برابر exchange/order-book طبقه‌بندی شود؛ این تفکیک باید پیش از نگاشت provider یا هر شمارش «قابل معامله» انجام شود.
+- هیچ endpoint، adapter، parser، schema یا Production داده‌ای بر اساس این منابع ثالث تغییر نکرده است.
+
+### منابع این الحاقیه
+- منبع ثالث جامعه‌محور: https://github.com/sepehr071/iran-crypto-mcp (بازتاب مستندات نمایشی در https://glama.ai/mcp/servers/sepehr071/iran-crypto-mcp/schema).
+- صفحهٔ اطلاعات بازار Tetherland که به مستند وب‌سرویس پیوند می‌دهد: https://english.tgju.org/crypto/exchanges/local/95382/.
+- مستندات رسمی معرفی‌شده برای Tetherland، هنوز بررسی‌نشده: https://docs.tetherland.com/docs/tetherland.
+
+### مرز اطمینان و ایمنی
+- تمام نکات مربوط به ساختار Balinex/OK-EX/Tetherland در این الحاقیه با برچسب «سرنخ ثالث» ثبت شده‌اند، نه قرارداد تأییدشده provider.
+- هیچ API زنده‌ای از کد DigiArz اجرا نشد؛ هیچ endpoint یا adapter تغییر نکرد؛ هیچ Production write، migration، db push، deploy، Edge Function، Cron یا موتور سفارش دستکاری نشد.
