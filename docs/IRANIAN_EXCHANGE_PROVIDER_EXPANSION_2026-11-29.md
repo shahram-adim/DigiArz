@@ -101,3 +101,15 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 
 - جدول observations در Production مالک postgres، دارای RLS فعال و FORCE RLS خاموش است؛ ACL و role grants فقط postgres و service_role را شامل می‌شوند و دسترسی مستقیم anon/authenticated مشاهده نشد. Edge Function از service_role برای upsert استفاده می‌کند؛ بنابراین مانع فعلی providerهای جدید، CHECK constraint است نه نبود مجوز INSERT برای service_role.
 - هر دو CI workflow روی commit کد `7ccd6002` سبز شدند. commitهای بعدی صرفاً مستندات را تغییر داده‌اند و به‌علت path filters اجرای جدید نساخته‌اند؛ CI سبز، مانع CHECK در Production را رفع نمی‌کند.
+
+
+## تکمیل صفحه‌بندی کیف‌پول‌من — ۳۰ نوامبر ۲۰۲۶
+
+- [x] در شاخه PR #70، دریافت GraphQL کیف‌پول‌من از یک صفحه ثابت ۲۰۰۰تایی به پیمایش offset/limit تبدیل شد؛ صفحات بعدی تا رسیدن به صفحه کوتاه/خالی دریافت می‌شوند.
+- [x] اگر پاسخ GraphQL خطا داشته باشد، JSON/schema خراب باشد، HTTP ناموفق باشد، اندازه صفحه نامعتبر باشد یا یک صفحه کامل تکرار شود، کل دریافت fail-closed می‌شود و کاتالوگ ناقص برای upsert تحویل داده نمی‌شود.
+- [x] تست‌های آفلاین برای ۴۵۰۰ دارایی (سه صفحه)، مضرب دقیق ۴۰۰۰ و سناریوهای HTTP/GraphQL/JSON خراب و صفحه تکراری اضافه شد و به workflow CI متصل شد.
+- commitهای این مرحله: `6fd6aee1` (helper)، `8af59478` (تست‌ها)، `38badce9` (اتصال helper به Edge Function)، `629070cf` (اتصال تست به CI).
+- [!] CI برای HEAD `629070cf59ed7faf9f07db78ede39ecd55b600de` هنوز شروع نشده/گزارشی ندارد؛ تست‌ها را سبز اعلام نمی‌کنیم.
+- [ ] Bit24: پاسخ endpoint باید با fixture واقعی تأیید شود؛ قرارداد مشاهده‌شدهٔ غیررسمی از `results/current_page/per_page/total_data/has_paginate` و شناسه‌های base/quote و نام فارسی پشتیبانی می‌کند، اما پارامتر دقیق صفحه و schema رسمی هنوز باید تأیید شود.
+- [ ] Tabdeal: endpoint فعلی `dynamic-info` هنوز parser و fixture اختصاصی ندارد. SDK رسمی Tabdeal، endpoint عمومی `exchangeInfo` را معرفی می‌کند؛ پیش از تغییر منبع باید تفاوت فهرست بازار و دادهٔ قیمت و سازگاری host/response با fixture تأیید شود.
+- [ ] هیچ درخواست زنده‌ای از Edge Function DigiArz اجرا نشده و هیچ Production/Supabase write، migration، db push، deploy، merge یا تغییر مالی انجام نشده است.
