@@ -57,3 +57,40 @@ Deno.test("explicit listed provider status is recognized as active", () => {
   assert(rows.length === 1, "expected one observation");
   assert(rows[0].is_active === true, "explicit LISTED status should be active");
 });
+
+
+Deno.test("extracts Bit24 market with Persian name and numeric active flag", async () => {
+  const { extractExchangeObservations } = await import("./provider_extraction.ts");
+  const rows = extractExchangeObservations(
+    { id: "bit24", url: "https://pro.bit24.cash/api/v3/markets", kind: "bit24" },
+    [{
+      id: 21, base_coin_id: 7, base_coin_name: "Bitcoin", base_coin_fa_name: "بیت کوین",
+      base_coin_symbol: "BTC", quote_coin_id: 2, quote_coin_symbol: "IRT",
+      quote_coin_name: "Toman", quote_coin_fa_name: "تومان", is_active: 1,
+    }],
+  );
+  assert(rows.length === 1, "expected one Bit24 observation");
+  assert(rows[0].base_symbol === "BTC" && rows[0].quote_symbol === "IRT", "Bit24 pair identity mismatch");
+  assert(rows[0].asset_name === "بیت کوین", "Bit24 Persian asset name missing");
+  assert(rows[0].is_active === true, "Bit24 is_active=1 should be active");
+  assert((rows[0].source_payload as Record<string, unknown>).base_coin_id === 7, "provider payload lost");
+});
+
+Deno.test("extracts Tabdeal exchangeInfo with strict spot trading permission", async () => {
+  const { extractExchangeObservations } = await import("./provider_extraction.ts");
+  const rows = extractExchangeObservations(
+    { id: "tabdeal", url: "https://api1.tabdeal.org/r/api/v1/exchangeInfo", kind: "tabdeal" },
+    { symbols: [
+      { symbol: "BTCIRT", tabdealSymbol: "BTC_IRT", status: "TRADING", baseAsset: "BTC", quoteAsset: "IRT", isSpotTradingAllowed: true },
+      { symbol: "ETHIRT", status: "BREAK", baseAsset: "ETH", quoteAsset: "IRT", isSpotTradingAllowed: true },
+      { symbol: "SOLUSDT", status: "TRADING", baseAsset: "SOL", quoteAsset: "USDT", isSpotTradingAllowed: false },
+    ] },
+  );
+  assert(rows.length === 3, "expected all three market observations");
+  const btc = rows.find(row => row.market_symbol === "BTCIRT");
+  const eth = rows.find(row => row.market_symbol === "ETHIRT");
+  const sol = rows.find(row => row.market_symbol === "SOLUSDT");
+  assert(btc?.is_active === true, "TRADING spot market should be active");
+  assert(eth?.is_active === false, "BREAK market should be inactive");
+  assert(sol?.is_active === false, "non-spot market should be inactive");
+});
