@@ -120,7 +120,7 @@ VALUES ('ADAUSDT', 'cardano', true);
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
 VALUES
-  ('kifpool', 'BTC', 'BTC', 'IRT', 'Bitcoin', 'https://kifpool.me/api/graphql', '{"symbol":"BTC","nameId":"bitcoin"}'::jsonb, true),
+  ('kifpool', 'BTC', 'BTC', 'IRT', 'Bitcoin', 'https://kifpool.me/api/graphql', '{"symbol":"BTC","nameId":"bitcoin"}'::jsonb, false),
   ('kifpool', 'ADA', 'ADA', 'IRT', 'Cardano', 'https://kifpool.me/api/graphql', '{"symbol":"ADA","nameId":"cardano"}'::jsonb, true),
   ('kifpool', 'AVAX', 'AVAX', 'IRT', 'Avalanche', 'https://kifpool.me/api/graphql', '{"symbol":"AVAX","nameId":"avalanche-2"}'::jsonb, true),
   ('kifpool', 'BNB', 'BNB', 'IRT', 'BNB', 'https://kifpool.me/api/graphql', '{"symbol":"BNB","nameId":"binancecoin"}'::jsonb, true),
