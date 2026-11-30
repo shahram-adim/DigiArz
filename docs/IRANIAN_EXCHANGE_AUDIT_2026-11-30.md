@@ -385,3 +385,35 @@
 - Spot market API: https://docs.ok-ex.io/docs/api/market-api
 - Authentication: https://docs.ok-ex.io/docs/api/authentication
 - Postman collection لینک‌شده از مستندات رسمی: https://github.com/amatisdadepardaz/ok-ex-api-postman
+
+
+## الحاقیه دهم — بازبینی زندهٔ SDK رمزینکس و وضعیت فعلی Balinex/Tetherland — ۳۰ نوامبر ۲۰۲۶
+
+### Ramzinex — تأیید مستقیم host و endpoint از SDK رسمی
+- فایل `src/RamzinexApi.php` در مخزن سازمانی `ramzinex/php-sdk` مستقیماً بازبینی شد؛ این بررسی از README یا مخزن ثالث فراتر می‌رود.
+- متد `getAllPrice()` دقیقاً به `GET https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs` وصل می‌شود؛ بنابراین host و مسیر فعلی discovery در رجیستری DigiArz با کد SDK رسمی تطبیق دارد.
+- متد `getOrderBook($pairId)` مسیر `GET https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/orderbooks/{pairId}/buys_sells` را به‌کار می‌برد. در فراخوانی SDK، این متد با private flag پیش‌فرض false اجرا می‌شود؛ بااین‌حال SDK اجازه می‌دهد headerهای سفارشی constructor نیز به درخواست‌ها اضافه شوند، پس نباید از این مورد یک تضمین مطلق درباره تمام سیاست‌های دسترسی استنتاج کرد.
+- متد `getPrice($pairId)` نیز از همین host و مسیر `/exchange/api/v1.0/exchange/pairs/{pairId}` استفاده می‌کند. نمونهٔ README برای pair 272 فیلدهای `sell`, `buy`, `pair_id`, `base_currency_id`, `quote_currency_id`, precisionها و metadata را نشان می‌دهد؛ این نمونه، پاسخ زنده یا schema کامل فهرست همه بازارها نیست.
+- نتیجه: host/path فهرست بازار و endpoint مستند orderbook از منبع رسمی تأیید شدند. اما schema واقعی `getAllPrice()`، قالب نماد، وضعیت فعال، واحد quote، rate limit و سطوح bids/asks هنوز از fixture زنده یا schema رسمی قابل اتکا استخراج نشده‌اند.
+- کد DigiArz همچنان از extractor عمومی `kind: markets` استفاده می‌کند؛ بنابراین تأیید host/path به معنی تأیید parser یا end-to-end matching نیست. هیچ parser یا orderbook adapter در این مرحله تغییر نکرد.
+- منبع: https://github.com/ramzinex/php-sdk (فایل `src/RamzinexApi.php` و README؛ README به Postman رسمی پیوند می‌دهد).
+
+### Balinex — محصول بازار تأیید؛ قرارداد API هنوز نامعلوم
+- وب‌سایت رسمی Balinex وجود بیش از ۱۰۰ رمزارز و ۱۹۹ بازار معاملاتی را اعلام می‌کند و بازارهای تومان و تتر را جداگانه نمایش می‌دهد.
+- راهنمای رسمی خریدوفروش، بازار معاملاتی و سفارش Market و Limit را توضیح می‌دهد؛ پس Balinex را نباید صرفاً صفحه قیمت یا OTC فرض کرد.
+- با وجود این شواهد محصولی، در صفحات رسمی بررسی‌شده هیچ سند REST/WebSocket قابل استفاده، schema پاسخ، market ID، pagination، orderbook depth، quote unit در payload یا rate limit پیدا نشد.
+- endpoint فعلی DigiArz یعنی `https://datafeed.balinex.com/api/datafeed` همچنان تأییدنشده است؛ هیچ تغییری در endpoint یا parser انجام نشود تا سند رسمی یا fixture قابل انتساب دریافت شود.
+- منابع رسمی: https://www.balinex.com/ و https://www.balinex.com/buy-sell
+
+### Tetherland — درگاه API رسمی پیدا شد، اما مستندات فعلاً 404 است
+- وب‌سایت رسمی فعلی `https://tetherland.ir/` در بخش مستندات، پیوند «مستندات API» را به `https://docs.tetherland.ir/docs/tetherland` ارائه می‌کند.
+- بازکردن مستقیم همین URL در زمان بررسی پاسخ `404 Not Found` داد؛ بنابراین وجود درگاه مستندات از وب‌سایت رسمی تأیید است، اما متن قرارداد API قابل بازیابی نیست.
+- وب‌سایت رسمی، «معامله آسان» و «بازار تترلند» را جدا می‌کند؛ در بخش بازار، سفارش عادی با قیمت دلخواه و سفارش آنی را توضیح می‌دهد. بنابراین مسیر Spot/market را نباید با quote سادهٔ معامله آسان یکی دانست.
+- host/path فعلی DigiArz یعنی `https://service.tetherland.com/api/v5`، روش auth، schema، market ID، pagination، واحد quote و تفکیک endpointهای بازار/معامله آسان هنوز تأیید نشده‌اند. هیچ endpoint یا parser حدسی اضافه نشود.
+- منابع رسمی: https://tetherland.ir/ و پیوند مستندات API از همان صفحه به https://docs.tetherland.ir/docs/tetherland (در زمان بررسی 404).
+
+### جمع‌بندی و اقدام بعدی
+- Ramzinex: host/path فهرست بازار و endpoint orderbook در SDK رسمی تأیید شد؛ fixture واقعی و schema پاسخ بازار هنوز لازم است.
+- Balinex: وجود بازار معاملاتی و سفارش Market/Limit در سایت رسمی تأیید شد؛ قرارداد API هنوز نامعلوم است.
+- Tetherland: پیوند رسمی مستندات API شناسایی شد اما مقصد 404 است؛ تفکیک محصول Market از Easy Trade روشن است، ولی endpoint/schema هنوز نامعلوم است.
+- هیچ API زنده‌ای از کد DigiArz فراخوانی نشد؛ هیچ fixture ساختگی، تغییر parser/adapter، migration، deploy، db push، Production write، تغییر Cron یا موتور سفارش انجام نشد.
