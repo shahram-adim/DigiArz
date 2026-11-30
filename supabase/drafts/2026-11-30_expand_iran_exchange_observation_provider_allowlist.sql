@@ -281,9 +281,56 @@ COMMIT;
 --   VALIDATE CONSTRAINT exchange_asset_observations_exchange_check_v2;
 -- COMMIT;
 --
--- B3 — Brief swap back:
+-- B3 — Brief swap back. Preflight both exact sets and validation state
+-- before dropping either CHECK:
 -- BEGIN;
 -- SET LOCAL lock_timeout = '3s';
+-- SET LOCAL statement_timeout = '60s';
+-- DO $rollback_swap_preflight$
+-- DECLARE
+--   v_current text;
+--   v_candidate text;
+--   v_actual text[];
+--   v_expected text[];
+--   v_validated boolean;
+-- BEGIN
+--   SELECT pg_get_constraintdef(oid) INTO v_current
+--   FROM pg_constraint
+--   WHERE conrelid = 'public.exchange_asset_observations'::regclass
+--     AND conname = 'exchange_asset_observations_exchange_check'
+--     AND contype = 'c';
+--   SELECT pg_get_constraintdef(oid), convalidated
+--     INTO v_candidate, v_validated
+--   FROM pg_constraint
+--   WHERE conrelid = 'public.exchange_asset_observations'::regclass
+--     AND conname = 'exchange_asset_observations_exchange_check_v2'
+--     AND contype = 'c';
+--   IF v_current IS NULL OR v_candidate IS NULL OR v_validated IS DISTINCT FROM true THEN
+--     RAISE EXCEPTION 'Rollback swap requires current 15-provider and validated candidate 13-provider CHECKs';
+--   END IF;
+--   SELECT array_agg(captures[1] ORDER BY captures[1]) INTO v_actual
+--   FROM regexp_matches(v_current, '''([^'']+)''', 'g') AS matches(captures);
+--   SELECT array_agg(provider ORDER BY provider) INTO v_expected
+--   FROM unnest(ARRAY[
+--     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+--     'bit24','balinex','abantether','okex','tetherland','kifpool',
+--     'raastin','sarrafex'
+--   ]::text[]) AS provider;
+--   IF v_actual IS DISTINCT FROM v_expected THEN
+--     RAISE EXCEPTION 'Current CHECK is not the exact 15-provider set. Actual: %, expected: %', v_actual, v_expected;
+--   END IF;
+--   SELECT array_agg(captures[1] ORDER BY captures[1]) INTO v_actual
+--   FROM regexp_matches(v_candidate, '''([^'']+)''', 'g') AS matches(captures);
+--   SELECT array_agg(provider ORDER BY provider) INTO v_expected
+--   FROM unnest(ARRAY[
+--     'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+--     'bit24','balinex','abantether','okex','tetherland','kifpool'
+--   ]::text[]) AS provider;
+--   IF v_actual IS DISTINCT FROM v_expected THEN
+--     RAISE EXCEPTION 'Rollback candidate is not the exact 13-provider set. Actual: %, expected: %', v_actual, v_expected;
+--   END IF;
+-- END;
+-- $rollback_swap_preflight$;
 -- ALTER TABLE public.exchange_asset_observations
 --   DROP CONSTRAINT exchange_asset_observations_exchange_check;
 -- ALTER TABLE public.exchange_asset_observations
