@@ -64,5 +64,49 @@ assert(bit24Body.length === 1 && bit24Body[0].exchange === "bit24" && bit24Body[
 assert((bit24Body[0].source_payload as Record<string, unknown>).market_name === "BTC/IRT", "Bit24 source evidence was not preserved");
 rows.push(...bit24Rows);
 
+
+const futureKifpoolRows = extractExchangeObservations(
+  { id: "kifpool", url: "https://kifpool.me/api/graphql", kind: "kifpool" },
+  { data: { coinList: { coins: [
+    { symbol: "NOVA", nameId: "nova-token", name: "Nova Token", faName: "نووا" },
+  ] } } },
+);
+const futureBit24Rows = extractExchangeObservations(
+  { id: "bit24", url: "https://rest.bit24.cash/pro/capi/v2/markets", kind: "bit24" },
+  [{
+    id: 9001, market_name: "NOVA/IRT",
+    base_coin: { symbol: "NOVA", name: "Nova Token", fa_name: "نووا" },
+    quote_coin: { symbol: "IRT", name: "Toman", fa_name: "تومان" },
+  }],
+);
+const futureTabdealRows = extractExchangeObservations(
+  { id: "tabdeal", url: "https://api1.tabdeal.org/r/api/v1/exchangeInfo", kind: "tabdeal" },
+  [{
+    symbol: "NOVAIRT", status: "TRADING", baseAsset: "NOVA",
+    quoteAsset: "IRT", isSpotTradingAllowed: true,
+  }],
+);
+const futureRows = [...futureKifpoolRows, ...futureBit24Rows, ...futureTabdealRows];
+assert(futureRows.length === 3, "future NOVA listing should be discovered from all three provider fixtures");
+for (const futureRow of futureRows) {
+  let requestUrl = "";
+  let requestBody: Record<string, unknown>[] = [];
+  const persist = async () => upsertExchangeObservations({
+    supabaseUrl: "https://offline-fixture.supabase.co",
+    serviceKey: "offline-test-key",
+    rows: [futureRow],
+    fetcher: async (url, init) => {
+      requestUrl = String(url);
+      requestBody = JSON.parse(String(init?.body));
+      return new Response(null, { status: 201 });
+    },
+  });
+  assert(await persist() === 1, "future provider observation was not staged");
+  assert(await persist() === 1, "repeated scheduled snapshot was not accepted idempotently");
+  assert(requestUrl.endsWith("/exchange_asset_observations?on_conflict=exchange,market_symbol"), "future observation lost stable upsert conflict identity");
+  assert(requestBody.length === 1 && requestBody[0].exchange === futureRow.exchange, "future source evidence changed during upsert");
+}
+rows.push(...futureRows);
+
 const q=(v:string|null)=>v===null?"NULL":"\x27"+v.replaceAll("\x27","\x27\x27")+"\x27";
 for(const r of rows) console.log("INSERT INTO public.exchange_asset_observations(exchange,market_symbol,base_symbol,quote_symbol,asset_name,source_url,source_payload,is_active) VALUES ("+[r.exchange,r.market_symbol,r.base_symbol,r.quote_symbol,r.asset_name,r.source_url].map(q).join(",") + "," + q(JSON.stringify(r.source_payload)) + "::jsonb," + (r.is_active?"TRUE":"FALSE") + ");");
