@@ -36,8 +36,8 @@ function records(root: unknown): Record<string, unknown>[] {
   walk(root, 0);
   return out;
 }
-export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown) {
-  const out = new Map<string, Record<string, unknown>>();
+export function extractExchangeObservations(exchange: ExchangeConfig, payload: unknown): ExchangeObservation[] {
+  const out = new Map<string, ExchangeObservation>();
   const conflictedMarkets = new Set<string>();
   const sourceRecords = exchange.kind === "tabdeal" ? extractTabdealMarkets(payload) : Array.isArray(payload) && exchange.kind === "bit24" ? payload as Record<string, unknown>[] : records(payload);
   for (const source of sourceRecords) {
