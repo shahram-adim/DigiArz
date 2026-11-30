@@ -17,3 +17,10 @@
 - The matching path explicitly selects `coingecko_id=gains-network` rather than the unrelated `coingecko_id=gains` record with the same ticker.
 - No `crypto_assets` row is inserted; both canonical assets already exist. This change only resolves source observations to existing canonical identities.
 - No Production writes, migrations, function replacement, cron changes, syncs or deployments were performed. Draft application requires owner approval.
+
+
+## Arzinja slug identity resolution
+- Snapshot زندهٔ P2P شامل ۲۳ بازار فعال و ۲۳ base asset بود؛ تمام آن‌ها در کاتالوگ Production از قبل وجود داشتند.
+- هفده slug مستقیماً با CoinGecko ID برابرند؛ شش مورد نیازمند alias صریح هستند: avalanche→avalanche-2 (AVAX), binance-coin→binancecoin (BNB), near-protocol→near (NEAR), pe-pe→pepe (PEPE), pol→polygon-ecosystem-token (POL), shiba→shiba-inu (SHIB).
+- Draft matcher اکنون Arzinja را بر اساس source_payload[market_symbol].baseAssetSlug و نماد پایهٔ مورد انتظار به CoinGecko ID دقیق متصل می‌کند؛ ordinary ticker matching برای observationهای Arzinja که slug معتبر دارند کنار گذاشته می‌شود.
+- Draft auto-list exception فقط وقتی مجاز است که ID مستقیماً با slug یا alias مشخص منطبق باشد؛ قفل duplicate-ticker در curated listings و قفل demo-pair collision همچنان فعال می‌مانند.
