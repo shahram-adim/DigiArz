@@ -113,3 +113,28 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - [ ] Bit24: پاسخ endpoint باید با fixture واقعی تأیید شود؛ قرارداد مشاهده‌شدهٔ غیررسمی از `results/current_page/per_page/total_data/has_paginate` و شناسه‌های base/quote و نام فارسی پشتیبانی می‌کند، اما پارامتر دقیق صفحه و schema رسمی هنوز باید تأیید شود.
 - [ ] Tabdeal: endpoint فعلی `dynamic-info` هنوز parser و fixture اختصاصی ندارد. SDK رسمی Tabdeal، endpoint عمومی `exchangeInfo` را معرفی می‌کند؛ پیش از تغییر منبع باید تفاوت فهرست بازار و دادهٔ قیمت و سازگاری host/response با fixture تأیید شود.
 - [ ] هیچ درخواست زنده‌ای از Edge Function DigiArz اجرا نشده و هیچ Production/Supabase write، migration، db push، deploy، merge یا تغییر مالی انجام نشده است.
+
+
+## تکمیل adapterهای بیت۲۴ و تبدیل — ۳۰ نوامبر ۲۰۲۶
+
+### تبدیل (Tabdeal)
+- [x] endpoint کشف بازار از `dynamic-info` به مسیر read-only مستند SDK رسمی تبدیل تغییر کرد: `https://api1.tabdeal.org/r/api/v1/exchangeInfo`.
+- [x] adapter اختصاصی فیلدهای `symbol`, `baseAsset`, `quoteAsset`, `status` و `isSpotTradingAllowed` را می‌خواند.
+- [x] فقط `status=TRADING` به‌همراه `isSpotTradingAllowed=true` active می‌شود؛ بازارهای متوقف یا غیر Spot غیرفعال می‌مانند.
+- [x] تست‌های parser و integration extraction برای array و `symbols` envelope نوشته و به CI متصل شدند.
+- مرجع: SDK رسمی Tabdeal، متد `exchange_info` و مسیر `/r/api/v1/exchangeInfo`: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py
+- schema فیلدهای بازار: https://github.com/darhelm/go-tabdeal/blob/main/types/marketInformation.go (مرجع تکمیلی غیررسمی؛ برای قرارداد دقیق تولید، پاسخ زنده هنوز لازم است).
+
+### بیت۲۴ (Bit24)
+- [x] adapter اختصاصی بر اساس schema مدل `MarketInfo` و `MarketListResponse` اضافه شد: شناسه بازار، شناسه‌های base/quote، نمادها، نام فارسی `base_coin_fa_name` و `is_active`.
+- [x] صفحه‌بندی با پارامتر `page` و کنترل `current_page/per_page/total_data/has_paginate` پیاده شد؛ تغییر total/per_page، صفحه تکراری، پاسخ خراب یا تعداد ناقص، دریافت را fail-closed می‌کند.
+- [x] تست آفلاین برای ۲۰۵۰ بازار در سه صفحه، نگاشت نام فارسی و شناسه‌ها و پاسخ ناقص/تکراری اضافه شد.
+- [!] مرجع SDK ثالث Bit24 مستند می‌کند که متد `get_markets_information(page=...)` صفحه می‌پذیرد و ساختار پاسخ شامل `data`، `results`، `current_page`، `per_page` و `total_data` است: https://amiwrpremium.github.io/python-bit24/reference/clients/client/ و https://github.com/amiwrpremium/python-bit24/blob/master/src/bit24/types/responses/markets_info.py
+- [!] URL موجود DigiArz یعنی `https://pro.bit24.cash/api/v3/markets` با host/path نسخه SDK یعنی `https://rest.bit24.cash/pro/capi/v1/markets` یکی نیست. بنابراین پارامتر صفحه و schema در این پیاده‌سازی برای endpoint v3 هنوز با پاسخ واقعی همان endpoint تأیید نشده است؛ تا fixture واقعی دریافت نشود، نباید این provider را end-to-end verified یا tradable اعلام کرد. اگر endpoint v3 قرارداد متفاوتی داشته باشد، helper با خطا متوقف می‌شود و نباید فهرست ناقص را upsert کند.
+
+### ایمنی و CI
+- تغییرات فقط روی شاخه Draft مربوط به PR #70 ثبت شده‌اند.
+- تست‌های Deno جدید به workflow متصل شده‌اند؛ وضعیت سبز فقط پس از اجرای واقعی GitHub Actions قابل اعلام است.
+- هیچ Edge Function اجرا یا deploy نشده؛ هیچ API زنده‌ای از کد DigiArz فراخوانی نشده است.
+- هیچ Production/Supabase write، migration، db push، merge، cron/worker یا تغییر دارایی/جفت‌ارز انجام نشده است.
+- [ ] مرحله بعد: اجرای CI روی HEAD جدید؛ سپس دریافت fixture عمومی فقط‌خواندنی برای endpoint v3 بیت۲۴ و endpoint exchangeInfo تبدیل در محیط مستقل و تطبیق تعداد کل بازارها، نام‌های فارسی و وضعیت active.
