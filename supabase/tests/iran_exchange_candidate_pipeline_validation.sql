@@ -443,4 +443,17 @@ BEGIN
 END;
 $$;
 
+DO $
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool'
+      AND market_symbol IN ('BTC','ADA','AVAX','BNB','NEAR','PEPE','POL','SHIB')
+      AND quote_symbol IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'Kifpool headerCoins catalog observations must remain quote-free; synthetic quote was retained';
+  END IF;
+END;
+$;
+
 SELECT 'candidate allowlist + adapter upsert + global matching + curated listing: PASS' AS result;
