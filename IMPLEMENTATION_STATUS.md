@@ -2561,3 +2561,14 @@
 - [x] draft auto-list فقط برای slug→ID دقیق اجازهٔ عبور از شمارش ticker تکراری می‌دهد؛ unique curated ticker و demo-pair collision guards حذف نشده‌اند.
 - [!] تست candidate PostgreSQL برای BTC/AVAX با decoyهای هم‌نماد در حال اجراست؛ تا نتیجهٔ سبز، این aliasها Production-ready محسوب نمی‌شوند.
 - [x] هیچ Production write، sync، Edge Function invocation، migration، deploy، merge یا تغییر موتور سفارش انجام نشد.
+
+
+## CI تأیید matcher بر اساس slug زندهٔ Arzinja و aliasهای منبع — ۳۰ نوامبر ۲۰۲۶
+- [x] Iranian exchange matching integration run `46382827320` روی commit کد `b91955c85e74909a55ef582723c677be0b0a84d4` با نتیجهٔ success و ۱۹ مرحله موفق تکمیل شد؛ شامل candidate PostgreSQL با دو decoy هم‌نماد BTC و AVAX، تطبیق Arzinja از slug به CoinGecko ID canonical، ورود فقط Bitcoin/Avalanche canonical به curated listing، رد decoyها، GNS/ETNM aliasها، ۱۷-provider CHECK و rollback rehearsal.
+- [x] live snapshot workflow `46382827400` روی همان commit موفق شد؛ parser slugها و فهرست ۲۳ بازار P2P را تأیید کرد.
+- [!] Exact Decimal run `46382827370` روی همان commit هنوز در حال اجراست؛ تا این checkpoint ۱۶ مرحله موفق و PostgreSQL arithmetic/Toman upsert regressions در حال اجرا بودند.
+- [x] مسیر زنده Arzinja در adapter به `/api/v1/market/all-market` اصلاح شد؛ route `/api/v1/services/market/all-market` با GET زنده 404 و مسیر کوتاه با GET زنده 200 برگرداند.
+- [x] Arzinja slug resolver شامل ۱۷ direct ID و شش alias مشخص است؛ هیچ تطبیق صرفاً بر اساس ticker انجام نمی‌شود.
+- [x] auto-list exception فقط برای slug/ID معتبر Arzinja و aliasهای دقیق GNS فعال است؛ قفل duplicate curated ticker و demo pair collision همچنان برقرار است.
+- [x] تست candidate نشان داد در duplicate tickerها فقط canonical asset درست curated می‌شود؛ Bitcoin AI و Avalanche Fake به‌عنوان decoy وارد listing نمی‌شوند.
+- [x] هیچ Production write، sync، function replacement، migration، deploy، merge، cron/worker یا تغییر سفارش انجام نشد.
