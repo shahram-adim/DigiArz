@@ -57,7 +57,28 @@ begin
  update public.exchange_asset_sync_requests q set processed_at=now(),http_status=r.status_code,error_message=case when r.status_code=200 and private.try_parse_jsonb(r.content) is null then 'Invalid JSON response; skipped safely and will retry on next scheduled sync' else left(r.error_msg,500) end
  from net._http_response r where r.id=q.request_id and q.processed_at is null;
  get diagnostics v_processed=row_count;
- with kifpool_exact as (
+ with arzinja_exact as (
+  select o.id,ca.coingecko_id
+  from public.exchange_asset_observations o
+  join public.crypto_assets ca
+    on ca.is_active is true
+   and upper(ca.symbol)=upper(o.base_symbol)
+   and (
+     ca.coingecko_id=o.source_payload->o.market_symbol->>'baseAssetSlug'
+     or exists (
+       select 1 from (values ('avalanche','avalanche-2','AVAX'),
+      ('binance-coin','binancecoin','BNB'),
+      ('near-protocol','near','NEAR'),
+      ('pe-pe','pepe','PEPE'),
+      ('pol','polygon-ecosystem-token','POL'),
+      ('shiba','shiba-inu','SHIB')) as slug_alias(source_slug,coingecko_id,base_symbol)
+       where slug_alias.source_slug=o.source_payload->o.market_symbol->>'baseAssetSlug'
+         and slug_alias.coingecko_id=ca.coingecko_id
+         and slug_alias.base_symbol=upper(o.base_symbol)
+     )
+   )
+  where o.exchange='arzinja' and o.is_active is true
+ ), kifpool_exact as (
   select o.id,ca.coingecko_id
   from public.exchange_asset_observations o join public.crypto_assets ca
    on ca.is_active is true
@@ -144,6 +165,7 @@ begin
   from public.exchange_asset_observations o join public.crypto_assets ca on ca.is_active is true
    and (upper(ca.symbol)=upper(o.base_symbol) or (o.exchange='abantether' and o.base_symbol='GNS' and ca.coingecko_id='gains-network'))
   where o.is_active is true and o.asset_name is not null
+   and not (o.exchange='arzinja' and exists(select 1 from arzinja_exact ax where ax.id=o.id))
    and (o.exchange<>'kifpool' or not exists(select 1 from kifpool_exact k where k.id=o.id))
    and (
     (
@@ -173,7 +195,8 @@ begin
     )
    )
  ), all_candidates as (
-  select id,coingecko_id,1::bigint candidate_count from kifpool_exact
+  select id,coingecko_id,1::bigint candidate_count from arzinja_exact
+  union all select id,coingecko_id,1::bigint candidate_count from kifpool_exact
   union all select id,coingecko_id,candidate_count from ordinary_candidates
  ), chosen as (
   select id,min(coingecko_id) filter(where candidate_count=1) coingecko_id,max(candidate_count) candidate_count
@@ -198,6 +221,26 @@ begin
    where ca.coingecko_id=o.source_payload->>'nameId' and ca.is_active is true
     and regexp_replace(lower(o.asset_name),'[^a-z0-9]','','g')=regexp_replace(lower(ca.name),'[^a-z0-9]','','g')
   ))
+  and not (
+   o.exchange='arzinja' and exists (
+    select 1 from public.crypto_assets ca
+    where ca.is_active is true and upper(ca.symbol)=upper(o.base_symbol)
+     and (
+      ca.coingecko_id=o.source_payload->o.market_symbol->>'baseAssetSlug'
+      or exists (
+       select 1 from (values ('avalanche','avalanche-2','AVAX'),
+      ('binance-coin','binancecoin','BNB'),
+      ('near-protocol','near','NEAR'),
+      ('pe-pe','pepe','PEPE'),
+      ('pol','polygon-ecosystem-token','POL'),
+      ('shiba','shiba-inu','SHIB')) as slug_alias(source_slug,coingecko_id,base_symbol)
+       where slug_alias.source_slug=o.source_payload->o.market_symbol->>'baseAssetSlug'
+        and slug_alias.coingecko_id=ca.coingecko_id
+        and slug_alias.base_symbol=upper(o.base_symbol)
+      )
+     )
+   )
+  )
   and not (
    o.exchange in ('abantether','kifpool') and o.base_symbol='GNS'
    and exists (
@@ -243,6 +286,23 @@ begin
         and new.base_symbol='GNS'
         and new.coingecko_id='gains-network'
         and regexp_replace(lower(new.asset_name),'[^a-z0-9]','','g')='gainsnetwork'
+      )
+      or (
+        new.exchange='arzinja'
+        and (
+          new.coingecko_id=new.source_payload->new.market_symbol->>'baseAssetSlug'
+          or exists (
+            select 1 from (values ('avalanche','avalanche-2','AVAX'),
+      ('binance-coin','binancecoin','BNB'),
+      ('near-protocol','near','NEAR'),
+      ('pe-pe','pepe','PEPE'),
+      ('pol','polygon-ecosystem-token','POL'),
+      ('shiba','shiba-inu','SHIB')) as slug_alias(source_slug,coingecko_id,base_symbol)
+            where slug_alias.source_slug=new.source_payload->new.market_symbol->>'baseAssetSlug'
+              and slug_alias.coingecko_id=new.coingecko_id
+              and slug_alias.base_symbol=upper(new.base_symbol)
+          )
+        )
       )
     )
     and not exists(select 1 from public.admin_market_listings l join public.crypto_assets c2 using(coingecko_id) where upper(c2.symbol)=upper(ca.symbol) and l.coingecko_id<>ca.coingecko_id)
