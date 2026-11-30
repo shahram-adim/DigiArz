@@ -34,21 +34,16 @@ export function parseTabdealMarket(value: unknown): {
   };
 }
 
-/** Accept documented exchangeInfo array and Binance-compatible symbols envelope only. */
+/**
+ * Tabdeal's official SDK decodes exchangeInfo as a list of market records.
+ * Accept only that top-level array until an authoritative wrapper contract is available.
+ */
 export function extractTabdealMarkets(payload: unknown): Record<string, unknown>[] {
-  if (Array.isArray(payload)) return payload.filter((x): x is Record<string, unknown> =>
-    !!x && typeof x === "object" && !Array.isArray(x)
-  );
-  if (!payload || typeof payload !== "object") throw new Error("Tabdeal exchangeInfo response is not an object or array");
-  const root = payload as Record<string, unknown>;
-  if (Array.isArray(root.symbols)) return root.symbols.filter((x): x is Record<string, unknown> =>
-    !!x && typeof x === "object" && !Array.isArray(x)
-  );
-  if (root.data && typeof root.data === "object" && !Array.isArray(root.data)) {
-    const data = root.data as Record<string, unknown>;
-    if (Array.isArray(data.symbols)) return data.symbols.filter((x): x is Record<string, unknown> =>
-      !!x && typeof x === "object" && !Array.isArray(x)
-    );
+  if (!Array.isArray(payload)) {
+    throw new Error("Tabdeal exchangeInfo response is not the expected top-level market array");
   }
-  throw new Error("Tabdeal exchangeInfo symbols list is missing");
+  if (payload.some((x) => !x || typeof x !== "object" || Array.isArray(x))) {
+    throw new Error("Tabdeal exchangeInfo contains a malformed market record");
+  }
+  return payload as Record<string, unknown>[];
 }
