@@ -120,13 +120,16 @@ VALUES
   ('kifpool', 'POL', 'POL', 'IRT', 'POL', 'https://kifpool.me/api/graphql', '{"symbol":"POL","nameId":"polygon-ecosystem-token"}'::jsonb, true),
   ('kifpool', 'SHIB', 'SHIB', 'IRT', 'Shiba Inu', 'https://kifpool.me/api/graphql', '{"symbol":"SHIB","nameId":"shiba-inu"}'::jsonb, true);
 
--- A separately observed Kifpool market pair does not match the synthetic
--- catalog signature and must remain eligible for identity matching.
+-- Separately observed market-shaped rows must survive even when the quote
+-- is IRT or the payload carries a coin nameId. The quarantine signature is
+-- the synthetic catalog row where market_symbol equals base_symbol.
 INSERT INTO public.exchange_asset_observations
   (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_url, source_payload, is_active)
 VALUES
   ('kifpool', 'BTCUSDT', 'BTC', 'USDT', 'Bitcoin', 'https://kifpool.me/api/markets',
-   '{"market":"BTCUSDT","base":"BTC","quote":"USDT","marketId":101}'::jsonb, true);
+   '{"market":"BTCUSDT","base":"BTC","quote":"USDT","marketId":101}'::jsonb, true),
+  ('kifpool', 'BTCIRT', 'BTC', 'IRT', 'Bitcoin', 'https://kifpool.me/api/markets',
+   '{"market":"BTCIRT","base":"BTC","quote":"IRT","marketId":102,"nameId":"bitcoin"}'::jsonb, true);
 
 -- The captured processor performs the global matching pass over observations.
 SELECT public.process_iran_exchange_asset_sync();
@@ -308,8 +311,14 @@ BEGIN
     SELECT 1 FROM public.exchange_asset_observations
     WHERE exchange='kifpool' AND market_symbol='BTCUSDT'
       AND is_active IS TRUE AND match_status='matched' AND coingecko_id='bitcoin'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='BTCIRT'
+      AND quote_symbol='IRT' AND is_active IS TRUE
+      AND match_status='matched' AND coingecko_id='bitcoin'
+      AND source_payload->>'nameId'='bitcoin'
   ) THEN
-    RAISE EXCEPTION 'A non-catalog Kifpool market pair must remain active and match by exact asset identity';
+    RAISE EXCEPTION 'Market-shaped Kifpool pairs (including IRT and nameId-bearing payloads) must survive metadata quarantine';
   END IF;
 
   IF EXISTS (
