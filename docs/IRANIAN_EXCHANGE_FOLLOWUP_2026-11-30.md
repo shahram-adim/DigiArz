@@ -67,3 +67,28 @@
 - https://www.excoino.com/overview-market
 - https://www.excoino.com/terms-of-conditions (بند 6-13 درباره قیمت‌های Excoino Market)
 - https://www.excoino.com/faq (سؤالات Excoino Market و Demo Market)
+## بررسی تکمیلی رسمی Sarmayex و Nipoto و اصلاح طبقه‌بندی Excoino — ۳۰ نوامبر ۲۰۲۶
+
+### Sarmayex
+- وب‌سایت رسمی Sarmayex لینک مستقیم به بازار حرفه‌ای در https://market.sarmayex.com/trade/USDT_IRT می‌دهد و بازار حرفه‌ای را P2P معرفی می‌کند.
+- صفحهٔ عمومی بازار، جفت USDT/IRT، فیلدهای قیمت/بیشینه/کمینه/حجم، دفتر سفارش با ستون قیمت و مقدار، و انتخاب Market/Limit را در UI نشان می‌دهد.
+- صفحهٔ اصلی رسمی نیز وجود بازار حرفه‌ای و معاملهٔ جفت‌ارز با تومان و تتر را تصریح می‌کند.
+- این شواهد وجود محصول Spot/P2P و صفحهٔ بازار را تأیید می‌کند؛ اما endpoint عمومی مستند، قرارداد JSON، WebSocket، schema دفتر سفارش و اجازهٔ استفادهٔ ماشینی از داده‌ها هنوز از اسناد قابل‌دسترسی تأیید نشده‌اند. بنابراین هیچ endpoint استخراج‌شده از حدس، هیچ adapter و هیچ provider contract به کد اضافه نمی‌شود.
+- برای ادامه، باید از پشتیبانی Sarmayex مستندات read-only رسمی شامل REST/WebSocket، endpoint فهرست نمادها، ticker/orderbook، نرخ محدودیت، pagination و مجوز استفاده دریافت شود.
+
+### Nipoto
+- صفحهٔ رسمی مستندات فنی در https://docs.nipoto.com/apidocs/ در دسترس است و نسخهٔ نمایش‌داده‌شده 1.0.3 با تاریخ آخرین به‌روزرسانی 18 May 2025 است.
+- محتوای API reference در نمای قابل‌بازیابی این بررسی فقط shell جست‌وجو و گزینهٔ دانلود را نمایش می‌دهد؛ متن endpointها، schema و نمونهٔ پاسخ‌ها از این مسیر قابل استخراج/تأیید نبود.
+- در نتیجه، وجود مستندات رسمی تأیید می‌شود، اما وجود endpoint بازار عمومی read-only یا قرارداد فنی آن هنوز تأیید نشده است. هیچ route یا adapter حدسی اضافه نمی‌شود.
+- اقدام بعدی: دریافت فایل دانلودی کامل OpenAPI/Swagger یا نمونهٔ رسمی GET برای فهرست بازارها، ticker و orderbook؛ همراه با مجوز استفاده و جزئیات auth/rate-limit.
+
+### اصلاح دقیق طبقه‌بندی Excoino
+- صفحهٔ رسمی overview-market داده‌های Market Overview و قیمت/تغییر روزانه را نمایش می‌دهد و در منوی رسمی، Spot (Market) P2P Trading و Demo Spot P2P جداگانه فهرست شده‌اند.
+- شرایط رسمی محصول Excoino Market تصریح می‌کند قیمت‌های آن بازار توسط کاربران ثبت و مدیریت می‌شوند؛ این محصول را نباید به‌عنوان feed قیمت صرافی یا orderbook مرکزی در نظر گرفت.
+- بنابراین گزارهٔ قبلی دربارهٔ وجود Spot/Advanced feed اختصاصی از صفحهٔ اصلی به‌عنوان قرارداد فنی API قابل استناد نیست. آنچه فعلاً مستند است: وجود صفحات عمومی Market Overview و محصول Spot/Market P2P؛ نه API عمومی تأییدشده، نه orderbook feed قابل استفادهٔ ماشینی.
+- هیچ endpoint یا adapter جدیدی برای Excoino اضافه نمی‌شود تا قرارداد رسمی/نمونهٔ پاسخ و مجوز استفاده دریافت شود.
+
+منابع رسمی بررسی‌شده:
+- Sarmayex: https://sarmayex.com/ و https://market.sarmayex.com/trade/USDT_IRT
+- Nipoto: https://docs.nipoto.com/apidocs/
+- Excoino: https://www.excoino.com/overview-market ، https://www.excoino.com/market/exchange ، https://www.excoino.com/market/
