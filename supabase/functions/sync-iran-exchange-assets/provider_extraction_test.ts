@@ -80,11 +80,11 @@ Deno.test("extracts Tabdeal exchangeInfo with strict spot trading permission", a
   const { extractExchangeObservations } = await import("./provider_extraction.ts");
   const rows = extractExchangeObservations(
     { id: "tabdeal", url: "https://api1.tabdeal.org/r/api/v1/exchangeInfo", kind: "tabdeal" },
-    { symbols: [
+    [
       { symbol: "BTCIRT", tabdealSymbol: "BTC_IRT", status: "TRADING", baseAsset: "BTC", quoteAsset: "IRT", isSpotTradingAllowed: true },
       { symbol: "ETHIRT", status: "BREAK", baseAsset: "ETH", quoteAsset: "IRT", isSpotTradingAllowed: true },
       { symbol: "SOLUSDT", status: "TRADING", baseAsset: "SOL", quoteAsset: "USDT", isSpotTradingAllowed: false },
-    ] },
+    ],
   );
   assert(rows.length === 3, "expected all three market observations");
   const btc = rows.find(row => row.market_symbol === "BTCIRT");
