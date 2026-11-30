@@ -61,8 +61,7 @@ function parsePage(payload: unknown, requestedPage: number): Bit24Page {
   const hasPaginate = data.has_paginate as number;
   if (currentPage !== requestedPage || perPage < 1 || total < 0 ||
       lastPage !== Math.max(1, Math.ceil(total / perPage)) ||
-      ![0, 1].includes(hasPaginate) || data.results.length > perPage ||
-      (hasPaginate === 1) !== (currentPage < lastPage)) {
+      ![0, 1].includes(hasPaginate) || data.results.length > perPage) {
     throw new Error(`Bit24 v2 page ${requestedPage} has inconsistent pagination metadata`);
   }
   if (data.results.some((x) => !object(x))) {
