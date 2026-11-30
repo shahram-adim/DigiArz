@@ -2225,3 +2225,14 @@
 - [x] هیچ API زنده‌ای از کد DigiArz، fixture ساختگی، تغییر parser/adapter، Production write، migration، db push، deploy، Edge Function invocation، Cron یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: دریافت fixture واقعی read-only برای Ramzinex و پیگیری مستندات API رسمی Balinex/Tetherland؛ تا آن زمان از تغییر parser و اعلام `orderbook_verified` یا `DigiArz demo_tradable` خودداری شود.
 - [ ] PR #70 Draft باقی بماند؛ هیچ Merge یا تغییر Production بدون تأیید صریح مالک انجام نشود.
+
+
+## سرنخ‌های فنی غیررسمی Balinex/Tetherland و مجوز — ۳۰ نوامبر ۲۰۲۶
+- [x] بستهٔ غیررسمی `iran-crypto-mcp` نسخهٔ 0.5.2 و source repo آن برای شناسایی سرنخ‌های endpoint بررسی شد؛ PyPI مجوز فعلی `PolyForm-Noncommercial-1.0.0` را نشان می‌دهد.
+- [!] به علت غیرتجاری بودن مجوز فعلی و ماهیت محصولی DigiArz، هیچ کد/adapter از آن پروژه نباید کپی یا اقتباس شود مگر با مجوز تجاری صاحب اثر. فقط اطلاعات endpoint به‌عنوان سرنخ غیررسمی ثبت شد.
+- [!] Balinex: کد ثالث از `POST https://api.balinex.com/landing/v3/markets/{page}/500` و body/payload خاص و فیلدهای result.items/total استفاده می‌کند؛ همچنین UDF candles را از `https://datafeed.balinex.com/api/datafeed/history` می‌خواند. هیچ‌یک از این‌ها از مستندات رسمی یا fixture مستقل تأیید نشده‌اند؛ در registry یا parser اعمال نشوند.
+- [!] همان کد ثالث ادعا می‌کند دفتر سفارش Balinex فقط از WebSocket عمومی در دسترس است و REST نیازمند login است؛ subscription schema و eventها نامعلوم‌اند. `orderbook_verified` نکنید.
+- [!] Tetherland: کد ثالث از `GET https://service.tetherland.com/api/v5/currencies` و فیلدهای `symbol/toman_amount/price/changes_24h` استفاده می‌کند؛ WordPress plugin ثالث نیز `api.tetherland.com` را ذکر می‌کند. این اختلاف host و نبود تأیید رسمی مانع تثبیت endpoint است.
+- [x] جزئیات و منابع در `docs/IRANIAN_EXCHANGE_AUDIT_2026-11-30.md` ثبت شد.
+- [x] هیچ کدی از منبع ثالث منتقل نشد؛ هیچ API از کد DigiArz اجرا نشد؛ هیچ parser/adapter، Production، migration، deploy، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: دریافت قرارداد/fixture رسمی Balinex و Tetherland؛ سپس بررسی read-only در محیط مجاز و تست adapter اختصاصی در CI. تا آن زمان endpointهای جدید فقط lead هستند و end-to-end verified نیستند.
