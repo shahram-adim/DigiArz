@@ -121,6 +121,7 @@ BEGIN
       AND base_symbol='BTC' AND quote_symbol='IRT'
       AND asset_name='بیت کوین' AND is_active IS FALSE
       AND source_payload->>'market_name'='BTC/IRT'
+      AND source_payload->>'id'='77'
   ) THEN
     RAISE EXCEPTION 'Bit24 source identity, Persian name, raw payload or fail-closed Spot status was not preserved';
   END IF;
