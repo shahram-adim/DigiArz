@@ -3,14 +3,14 @@ import { extractExchangeObservations } from "./provider_extraction.ts";
 
 function assert(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
 
-Deno.test("parses official Arzinja P2P market with Persian name and explicit three-part status", () => {
+Deno.test("parses official Arzinja P2P market with matcher-safe English name and explicit three-part status", () => {
   const parsed = parseArzinjaMarket({ BTCIRT: {
-    pair:"BTCIRT", baseAsset:"BTC", quoteAsset:"IRT", faBaseAsset:"بیت کوین",
+    pair:"BTCIRT", baseAsset:"BTC", quoteAsset:"IRT", faBaseAsset:"بیت کوین", enBaseAsset:"Bitcoin",
     faQuoteAsset:"تومان", buyStatus:1, sellStatus:1, exchangeStatus:1,
   }});
   assert(parsed !== null, "official sample market should parse");
   assert(parsed.market_symbol === "BTCIRT" && parsed.base_symbol === "BTC" && parsed.quote_symbol === "IRT", "pair identity changed");
-  assert(parsed.asset_name === "بیت کوین", "Persian base name missing");
+  assert(parsed.asset_name === "Bitcoin", "English canonical matcher name missing");
   assert(parsed.is_active, "all three affirmative P2P status fields should activate");
 });
 
@@ -58,11 +58,14 @@ Deno.test("extracts Arzinja's result array into P2P observations", () => {
   const rows = extractExchangeObservations(
     {id:"arzinja",url:"https://api-v2.arzinja.app/api/v1/services/market/all-market",kind:"arzinja"},
     {success:true,result:[
-      {BTCIRT:{pair:"BTCIRT",baseAsset:"BTC",quoteAsset:"IRT",faBaseAsset:"بیت کوین",buyStatus:1,sellStatus:1,exchangeStatus:1}},
-      {ETHIRT:{pair:"ETHIRT",baseAsset:"ETH",quoteAsset:"IRT",faBaseAsset:"اتریوم",buyStatus:1,sellStatus:0,exchangeStatus:1}},
+      {BTCIRT:{pair:"BTCIRT",baseAsset:"BTC",quoteAsset:"IRT",faBaseAsset:"بیت کوین",enBaseAsset:"Bitcoin",buyStatus:1,sellStatus:1,exchangeStatus:1}},
+      {ETHIRT:{pair:"ETHIRT",baseAsset:"ETH",quoteAsset:"IRT",faBaseAsset:"اتریوم",enBaseAsset:"Ethereum",buyStatus:1,sellStatus:0,exchangeStatus:1}},
     ]},
   );
   assert(rows.length === 2, "both markets should be observed");
   assert(rows.find(x=>x.market_symbol==="BTCIRT")?.is_active === true, "active P2P market lost");
   assert(rows.find(x=>x.market_symbol==="ETHIRT")?.is_active === false, "one-sided market must remain inactive");
+  const btc = rows.find(x=>x.market_symbol==="BTCIRT");
+  assert(btc?.asset_name === "Bitcoin", "matcher-safe English name missing");
+  assert((btc?.source_payload as Record<string, unknown>).faBaseAsset === "بیت کوین", "Persian source name must remain auditable");
 });
