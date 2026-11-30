@@ -169,3 +169,29 @@
 - دامنه `docs.kifpool.io` از سایت رسمی Kifpool به‌عنوان مرجع API پیوند نشده است؛ مثال‌های آن نباید به‌عنوان قرارداد رسمی Kifpool وارد adapter شوند.
 - تا دریافت قرارداد واقعی از مرجع رسمی یا کد/fixture قابل انتساب، Kifpool `headerCoins` فقط catalog metadata محسوب می‌شود؛ market pairs و Spot tradability همچنان اثبات‌نشده‌اند.
 - هیچ Bit24 credential/account/wallet endpoint، هیچ Production write، migration، db push، deploy، merge، sync عملیاتی یا تغییر cron/worker/موتور سفارش انجام نشده است.
+
+
+## ممیزی اثر Kifpool metadata-only بر کاتالوگ و جفت‌های آزمایشی — ۳۰ نوامبر ۲۰۲۶
+این بررسی با SELECT فقط‌خواندنی روی Production انجام شد؛ هیچ رکوردی تغییر نکرد.
+
+### مشاهده‌های موجود
+- تعداد مشاهده‌های Kifpool در جدول exchange_asset_observations: ۱٬۲۷۲؛ هر ۱٬۲۷۲ مورد is_active=true هستند و market_symbol=base_symbol با quote برابر IRT دارند. payloadها شامل فیلدهای coin catalog مانند nameId و faName هستند. این شکل داده با pair مصنوعی ساخته‌شده از coin catalog سازگار است، نه شاهد مستقل market/Spot.
+- وضعیت تطبیق Kifpool: ۱٬۱۲۱ matched، ۱۹ ambiguous، ۹۰ pending و ۴۲ unmatched.
+- از ۱٬۱۲۰ شناسه canonical یکتای matched در query تفکیکی، ۶۱۲ شناسه در حداقل یک exchange دیگر نیز matched هستند؛ ۷۷۴ در curated listing و ۳۶۹ دارای enabled demo pair هستند.
+- در مجموعه matchedهایی که exchange دیگری برای همان canonical ID تطبیق موفق ندارد: ۳۶۷ شناسه curated هستند و ۴۸ شناسه enabled demo pair دارند. این دو مجموعه هم‌پوشانی دارند؛ شمارش آن‌ها نباید با هم جمع شود.
+- برای ۳۶۷ curated-only، هیچ observation غیر-Kifpool دیگری با همان canonical ID در جدول فعلی وجود نداشت؛ بنابراین این ۳۶۷ مورد نیازمند شواهد مستقل یا بازبینی منشأ هستند، نه حذف خودکار.
+
+### بررسی ۴۸ جفت آزمایشی بدون matched مستقل دیگر
+- هر ۴۸ جفت USDT quote دارند و enabled هستند.
+- ۲۴ مورد از ۴۸ مورد بر اساس نام canonical در گروه tokenized stock/ETF قرار می‌گیرند؛ ۲۴ مورد دیگر دارایی‌های رمزارزی هستند.
+- ۴۷ دارایی قیمت به‌روزشده در ۲۴ ساعت اخیر داشتند؛ یک مورد STONKBROKERUSDT با آخرین به‌روزرسانی قیمت ۲۸ نوامبر ۲۰۲۶ قدیمی‌تر از ۲۴ ساعت بود.
+- ۴۶ جفت بیش از ۷ روز قبل ایجاد شده‌اند؛ زمان ایجاد جفت‌ها از ۸ تا ۲۵ نوامبر ۲۰۲۶ است.
+- وجود قیمت تازه از منبع قیمت جهانی، به‌تنهایی وجود بازار Spot یا امکان معامله در صرافی ایرانی را اثبات نمی‌کند.
+- تاریخ ایجاد و فهرست matched sources نشان می‌دهد هر ۴۸ جفت در داده فعلی فقط به Kifpool به‌عنوان منبع matched متصل‌اند؛ هیچ matched source مستقل دیگری برای آن‌ها دیده نشد.
+
+### نتیجه و اقدام ایمن
+- در شاخه PR، Kifpool metadata-only از ingestion بازار حذف شده و تست رگرسیون مانع ساخت جفت مصنوعی می‌شود.
+- این اصلاح شاخه، رکوردهای تاریخی Production را پاک یا غیرفعال نکرده است.
+- برای ۳۶۷ curated-only و ۴۸ enabled demo pair، پیش از هر تصمیم باید منبع ایجاد listing/pair، منطق trigger یا job سازنده و feed قیمت هر دارایی جداگانه بررسی شود.
+- هیچ پیشنهاد حذف/غیرفعال‌سازی خودکار از این شمارش‌ها نتیجه نمی‌شود؛ جفت‌های آزمایشی ممکن است از مسیرهای مستقل قبلی یا تصمیم مدیریتی ایجاد شده باشند.
+- این بررسی فقط SELECT بود؛ هیچ Production write، تغییر curated listing، غیرفعال‌سازی demo pair، migration، deploy، db push، cron/worker یا تغییر موتور سفارش انجام نشد.
