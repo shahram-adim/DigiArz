@@ -67,5 +67,5 @@ Deno.test("extracts Arzinja's result array into P2P observations", () => {
   assert(rows.find(x=>x.market_symbol==="ETHIRT")?.is_active === false, "one-sided market must remain inactive");
   const btc = rows.find(x=>x.market_symbol==="BTCIRT");
   assert(btc?.asset_name === "Bitcoin", "matcher-safe English name missing");
-  assert((btc?.source_payload as Record<string, unknown>).faBaseAsset === "بیت کوین", "Persian source name must remain auditable");
+  assert(((btc?.source_payload as Record<string, unknown>).BTCIRT as Record<string, unknown>).faBaseAsset === "بیت کوین", "Persian source name must remain auditable");
 });
