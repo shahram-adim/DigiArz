@@ -50,3 +50,20 @@
 2. از Sarmayex و Excoino endpoint عمومی read-only، مجوز استفاده، schema، pagination و status واقعی Spot درخواست شود.
 3. از Nipoto نسخه کامل OpenAPI/Swagger یا نمونه پاسخ مستند دریافت شود.
 4. هیچ provider جدیدی صرفاً به‌دلیل نمایش قیمت یا صفحه بازار وارد ingestion نشود.
+
+## تفکیک تکمیلی محصولات بازار Excoino — بازبینی وب رسمی
+
+بازخوانی تازهٔ صفحات رسمی Excoino نشان می‌دهد باید بین «بازارهای Spot/Advanced» و محصول «Excoino Market» تفکیک دقیق‌تری انجام شود:
+
+- صفحهٔ رسمی اصلی Excoino، بخش Trading Markets را با دسته‌های Spot و Advanced و جفت‌های نمونهٔ IRR/USDT/BTC/ETH معرفی می‌کند و ستون‌های Last Price، Daily Change، High، Low و Trading Volume را نمایش می‌دهد. این شواهد وجود یک بخش بازار معاملاتی/دادهٔ بازار را تقویت می‌کند؛ اما endpoint، قرارداد REST/WebSocket، وضعیت هر جفت و مجوز دسترسی read-only را ثابت نمی‌کند.
+- صفحهٔ رسمی Overview Market نیز جدول جفت، آخرین قیمت و تغییر روزانه را منتشر می‌کند؛ این داده برای discovery و مقایسهٔ عمومی مفید است، نه به‌تنهایی اثبات order book یا قابلیت معاملهٔ مستقل هر جفت.
+- در مقابل، شرایط رسمی Excoino تصریح می‌کند قیمت‌های «Excoino Market» توسط کاربران ثبت و مدیریت می‌شوند و خود پلتفرم در تعیین آن‌ها نقشی ندارد. بنابراین این محصول P2P/user-posted را نباید با feed بازار Spot/Advanced یکی گرفت.
+- FAQ رسمی Excoino برای Excoino Market از سفارش Market، Limit، TP/SL، OCO و Demo Market نام می‌برد؛ این هم مشخصات همان محصول بازار کاربران است و قرارداد فنی feed عمومی را فراهم نمی‌کند.
+
+نتیجهٔ اصلاح‌شده: Excoino را نباید به‌طور کلی فقط یک P2P marketplace دانست؛ وب‌سایت رسمی آن Spot/Advanced markets را نیز معرفی می‌کند. بااین‌حال، تا دریافت قرارداد API/feed رسمی و نمونهٔ پاسخ قابل انتساب، adapter یا endpoint حدسی اضافه نمی‌شود. اگر دادهٔ صفحهٔ Overview در آینده استخراج شود، باید با برچسب منبع قیمت/نوع بازار و بدون ادعای order-book verification نگهداری شود.
+
+منابع رسمی:
+- https://www.excoino.com/ (بخش Trading Markets و Spot/Advanced)
+- https://www.excoino.com/overview-market
+- https://www.excoino.com/terms-of-conditions (بند 6-13 درباره قیمت‌های Excoino Market)
+- https://www.excoino.com/faq (سؤالات Excoino Market و Demo Market)
