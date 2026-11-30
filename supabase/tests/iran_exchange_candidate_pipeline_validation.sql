@@ -4,6 +4,8 @@ DO $$
 DECLARE
   v_count bigint;
   v_definition text;
+  v_actual text[];
+  v_expected text[];
 BEGIN
   SELECT count(*) INTO v_count FROM public.exchange_asset_observations;
   IF v_count <> 2 THEN
@@ -15,13 +17,27 @@ BEGIN
   WHERE conrelid = 'public.exchange_asset_observations'::regclass
     AND conname = 'exchange_asset_observations_exchange_check';
 
-  IF v_definition IS NULL
-     OR position('raastin' in v_definition) = 0
-     OR position('sarrafex' in v_definition) = 0 THEN
-    RAISE EXCEPTION 'Candidate allowlist does not include both new providers: %', v_definition;
+  IF v_definition IS NULL THEN
+    RAISE EXCEPTION 'Candidate exchange allowlist CHECK is missing';
+  END IF;
+
+  SELECT array_agg(m[1] ORDER BY m[1])
+    INTO v_actual
+  FROM regexp_matches(v_definition, '''([^'']+)''', 'g') AS m;
+
+  SELECT array_agg(provider ORDER BY provider)
+    INTO v_expected
+  FROM unnest(ARRAY[
+    'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
+    'bit24','balinex','abantether','okex','tetherland','kifpool',
+    'raastin','sarrafex'
+  ]::text[]) AS provider;
+
+  IF v_actual IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Candidate allowlist is not the exact expected 15-provider set. Actual: %, expected: %', v_actual, v_expected;
   END IF;
 END;
-$$;
+$;
 
 INSERT INTO public.crypto_assets
   (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
