@@ -506,7 +506,7 @@ test('Toman refresh distinguishes a successful write from a failed table reload'
 
 test('Stop-Limit active list reads child Limit execution state with same-user scope', () => {
   const start = html.indexOf('async function loadStopLimitOrders(){');
-  const end = html.indexOf('\\nasync function cancelStopLimitOrder', start);
+  const end = html.indexOf('async function cancelStopLimitOrder', start);
   assert.ok(start >= 0 && end > start, 'Stop-Limit loader boundaries found');
   const body = html.slice(start, end);
   assert.ok(body.includes("data.filter(o=>o.status==='triggered').map(o=>o.execution_order_id)"), 'only triggered child IDs are loaded');
