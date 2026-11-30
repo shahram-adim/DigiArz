@@ -473,3 +473,11 @@
 - Market: https://apidocs.sarrafex.com/Exchange/MarketConfig/
 - Orderbook: https://apidocs.sarrafex.com/Exchange/Orderbook/
 - Tradebook: https://apidocs.sarrafex.com/Exchange/Tradebook/
+
+
+## بازخوانی تکمیلی schema بازار صرافکس — ۳۰ نوامبر ۲۰۲۶
+در جست‌وجوی مجدد مستند رسمی MarketConfig، schema دقیق‌تری از نمونهٔ قبلی بازیابی شد:
+- مستند رسمی علاوه بر `enName` و `faName`، فیلد `name` را نیز در schema معرفی می‌کند؛ در نمونه ADA/USDT، `name` و `faName` هر دو «کاردانو» هستند و `enName=Cardano` است. Adapter فعلی `enName` را برای matcher لاتین انتخاب می‌کند و این رفتار با محدودیت matcher فعلی سازگار است؛ فیلدهای فارسی باید در payload اصلی حفظ شوند.
+- نمونهٔ بازار صریحاً `baseAssetId=USDT` و `counterAssetId=ADA` دارد. این نمونه نگاشت فعلی parser را برای جفت ADA/USDT تأیید می‌کند؛ اما معنای پارامتر `CounterAssetId` در endpoint دفتر سفارش همچنان به دلیل توضیح متنی مبهم و نبود fixture هم‌زمان، نیازمند تأیید provider است.
+- مستند MarketConfig اکنون در خروجی بازیابی‌شده فیلدهای `canBuy` و `canSell` را جداگانه توصیف می‌کند؛ parser فعلی هر دو را برای active شدن لازم می‌داند. این سیاست fail-closed باقی می‌ماند.
+- نمونه‌های Market و Orderbook همچنان timestampهای آگوست ۲۰۲۴ دارند؛ schema رسمی قابل استناد است اما دادهٔ تازهٔ زنده محسوب نمی‌شود.
