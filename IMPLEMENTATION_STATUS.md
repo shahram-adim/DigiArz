@@ -2542,3 +2542,12 @@
 - [x] PR #70 باز، Draft، ادغام‌نشده و mergeable گزارش شده است؛ ۲۹۲ commit و ۴۲ فایل تغییر یافته.
 - [ ] دریافت snapshot زندهٔ read-only از APIهای عمومی و مقایسهٔ نمادها/بازارهای جدید هنوز انجام نشده؛ تا آن زمان هیچ دارایی تازه‌ای را صرفاً از روی نمونهٔ مستندات یا homepage به کاتالوگ Production اضافه نمی‌کنیم.
 - [x] Production DB، CHECK واقعی، سفارش‌ها، wallet/balance، cron/worker و Edge Functionها بدون تغییر مانده‌اند؛ هیچ merge، migration، deploy یا sync انجام نشده است.
+
+
+## حل نام‌های نمادی قدیمی در مشاهدات صرافی‌ها — ۳۰ نوامبر ۲۰۲۶
+- [x] بررسی فقط‌خواندنی Production نشان داد Kifpool نماد `ETNM` را با نام Electroneum و `nameId=electroneum` می‌فرستد؛ دارایی canonical از قبل با `coingecko_id=electroneum`, `symbol=ETN` موجود است. این مورد ارز جدید نیست؛ alias نماد منبع است.
+- [x] دو دارایی متفاوت با ticker مشترک `GAINS` در `crypto_assets` وجود دارند: `gains` و `gains-network`. مشاهده‌های AbanTether و Kifpool با نماد قدیمی `GNS` و نام Gains Network به‌طور مشخص به `gains-network` مربوط‌اند؛ نباید با تطبیق ticker به `gains` اشتباه متصل شوند.
+- [x] draft مستقل `supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql` از تعریف read-only تابع فعلی Production ساخته شد؛ aliasهای Kifpool ETNM و AbanTether/Kifpool GNS فقط با شناسه/نام منبع و CoinGecko ID مشخص اعمال می‌شوند.
+- [x] تست candidate pipeline برای هر سه observation اضافه شد؛ دو رکورد GAINS هم‌نماد در fixture قرار دارند تا ثابت شود GNS فقط به `gains-network` متصل می‌شود؛ ETNM نیز به `electroneum` متصل می‌شود، بدون درج دارایی تکراری.
+- [!] مشاهدات GNS در OMPFinex نام دارایی ندارند؛ عمداً به هیچ CoinGecko ID متصل نمی‌شوند تا شواهد هویتی قوی‌تر برسد.
+- [!] این تغییر فقط draft است و منتظر CI تازه می‌ماند؛ هیچ Production function، observation، crypto_assets، migration history یا cron/worker تغییر نکرده است.
