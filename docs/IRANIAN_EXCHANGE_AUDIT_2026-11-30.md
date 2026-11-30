@@ -282,3 +282,34 @@
 - بررسی PR #70 در ۳۰ نوامبر ۲۰۲۶: باز، Draft، ادغام‌نشده؛ head همان commit `c899200be3881ebc79b2af5bf08801e23da70184` و base همان `124cc85e53e867056169c9697359939bdad4e2b6`.
 - هنگام ثبت این الحاقیه، workflow مربوط به Iranian exchange matching integration موفق بود و Exact decimal tests هنوز `in_progress` گزارش می‌شد؛ نتیجه نهایی آن نباید پیشاپیش موفق تلقی شود.
 - هیچ merge، deploy، db push، migration، Production write، اجرای Edge Function، تغییر Cron یا دستکاری موتور سفارش انجام نشد.
+
+
+## الحاقیه هشتم — اصلاح طبقه‌بندی Tetherland و شواهد رسمی بازارهای Balinex — ۳۰ نوامبر ۲۰۲۶
+
+این الحاقیه یافته‌های تازه را ثبت می‌کند و در موارد تعارض، برچسب‌گذاری قبلی را دقیق‌تر می‌سازد؛ به‌ویژه نباید تمام محصولات Tetherland را OTC فرض کرد.
+
+### Tetherland — تفکیک دو مسیر محصول
+- صفحه رسمی عمومی Tetherland در `/currencies/` دو مسیر جداگانه با عناوین «معامله آسان» و «بازار تترلند» را نشان می‌دهد؛ بنابراین خود وب‌سایت رسمی وجود دو مسیر محصول را تأیید می‌کند.
+- صفحه مستقل TGJU برای Tetherland نوع بازار/معامله را `spot, OTC` ثبت کرده و quote/base پولی را «ریال، تتر» ذکر می‌کند. این داده، منبع ثالث است و باید در همین سطح اعتبار نگهداری شود؛ اما با وجود صفحه رسمی «بازار تترلند»، فرض قبلی «Tetherland فقط broker/OTC است» بیش از حد کلی است.
+- اصلاح نتیجه ممیزی: Tetherland باید به‌عنوان provider با مسیرهای محصول مجزا بررسی شود: (الف) معامله آسان/OTC، (ب) بازار Spot. هیچ‌یک از این دو مسیر تا وقتی API contract رسمی آن بررسی نشود، به معنی تأیید order-book endpoint نیست.
+- صفحه رسمی قیمت‌ها شامل فهرست گسترده قیمت‌های دارایی‌هاست؛ نمایش قیمت به‌تنهایی دفتر سفارش یا bid/ask را ثابت نمی‌کند. صفحه TGJU نمونه قیمت‌ها را با واحد ریال نمایش می‌دهد؛ نباید این quoteها به تومان تبدیل/برچسب‌گذاری شوند مگر اینکه قرارداد رسمی واحد تأیید شود.
+- مستند رسمی `https://docs.tetherland.com/docs/tetherland` همچنان از طریق ابزار مرور پژوهشی قابل دریافت نبود. host/path فعلی DigiArz یعنی `https://service.tetherland.com/api/v5`، auth، schema، quote unit و مسیر مستقل Spot همچنان تأییدنشده‌اند.
+- منابع: https://tetherland.com/currencies/ ؛ https://english.tgju.org/crypto/exchanges/local/95382/ ؛ https://docs.tetherland.com/docs/tetherland
+
+### Balinex — وجود بازارهای معاملاتی رسمی، ولی نبود قرارداد API
+- صفحه اصلی رسمی Balinex اعلام می‌کند بیش از ۱۰۰ رمزارز و ۱۹۹ بازار معاملاتی دارد و بازارهای تومان و تتر را به‌صورت جداگانه نشان می‌دهد.
+- صفحه رسمی آموزش/اطلاعات SEI می‌گوید معامله SEI در بخش «بازار» انجام می‌شود و بازارهای تومانی و تتری در دسترس‌اند؛ صفحه قیمت SEI زمان refresh نمایشی ۳۰ ثانیه را نشان می‌دهد.
+- این شواهد رسمی وجود بازار spot/market product را تقویت می‌کنند، اما هیچ endpoint REST یا WebSocket، عمق order book، فیلدهای bid/ask، شناسه بازار، واحد quote در payload یا rate limit را مستند نمی‌کنند.
+- پیوند «بازارهای دیگر» به اپلیکیشن `app.balinex.com` هدایت شد، اما ابزار پژوهشی نتوانست صفحه برنامه را بازیابی کند. بنابراین از این مسیر نیز schema API استخراج نشد.
+- نتیجه: Balinex را نباید صرفاً feed قیمت نمایشی تلقی کرد؛ وجود بازار معاملاتی رسمی روشن است. اما endpoint فعلی DigiArz `https://datafeed.balinex.com/api/datafeed` هنوز قرارداد API تأییدشده ندارد و تا دریافت مستند رسمی/fixture معتبر، هیچ parser یا `orderbook_verified` فعال نمی‌شود.
+- منابع رسمی: https://www.balinex.com/ ؛ https://www.balinex.com/price/sei ؛ https://app.balinex.com/v2/dashboard/markets?filter=MOST_VOLUME
+
+### وضعیت CI و PR — اصلاح snapshot قبلی
+- PR #70 هنگام بررسی مجدد همچنان باز، Draft و ادغام‌نشده است؛ head در زمان ثبت این الحاقیه `1e763c14f44f0dcecf418ab4fcb8777d21188917` و base `124cc85e53e867056169c9697359939bdad4e2b6` بود؛ `mergeable=true`.
+- ابزار GitHub در آخرین snapshot، دو workflow با نام‌های Exact decimal tests و Iranian exchange matching integration را برای commit فعلی در وضعیت `in_progress` نشان داد؛ combined status نیز هیچ status check مستقلی برنگرداند. پس نتیجه نهایی این دو run هنوز قطعی نیست.
+- این وضعیت، snapshot قبلی الحاقیه هفتم که run matching را موفق ثبت کرده بود، برای head جدیدتر supersede می‌کند؛ نباید موفقیت run مربوط به commit قدیمی را به commit فعلی تعمیم داد.
+
+### مرز ایمنی
+- هیچ API زنده‌ای از کد DigiArz اجرا نشد و هیچ payload یا fixture ساختگی تولید نشد.
+- هیچ adapter، parser، schema یا Production data تغییر نکرد.
+- هیچ migration، db push، deploy، Edge Function، Cron، موتور سفارش یا wallet دستکاری نشد.
