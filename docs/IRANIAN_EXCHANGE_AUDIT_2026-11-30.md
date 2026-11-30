@@ -444,3 +444,15 @@
 - برای Tetherland: سند رسمی یا تأیید کتبی اینکه `/api/v5/currencies` فهرست قیمت معامله آسان است یا فهرست بازار، همراه با unit و auth، لازم است.
 - هیچ کدی از `iran-crypto-mcp` به DigiArz منتقل نشود؛ مجوز نسخهٔ فعلی non-commercial است.
 - هیچ API از کد DigiArz فراخوانی نشد؛ هیچ تغییر parser/adapter، fixture ساختگی، Production write، migration، db push، deploy، Cron یا موتور سفارش انجام نشد.
+
+
+## الحاقیه دوازدهم — رفع تعارض یادداشت‌های قدیمی با قراردادهای به‌روزشده — ۳۰ نوامبر ۲۰۲۶
+
+این الحاقیه، بخش‌های اولیهٔ همین گزارش را که پیش از اصلاحات بعدی نوشته شده‌اند، به‌روزرسانی می‌کند. برای وضعیت endpoint فعلی، این الحاقیه و الحاقیه‌های دهم/OK-EX بر یادداشت‌های قدیمی‌تر مقدم‌اند:
+
+- **Ramzinex:** یادداشت ابتدایی گزارش که endpoint قدیمی `https://api.ramzinex.ir/exchange/api/v1.0/exchange/pairs` را current معرفی می‌کرد، منسوخ است. بررسی مستقیم SDK رسمی سازمان Ramzinex در `src/RamzinexApi.php` نشان می‌دهد `getAllPrice()` از `GET https://publicapi.ramzinex.com/exchange/api/v1.0/exchange/pairs` استفاده می‌کند. registry فعلی DigiArz و source-contract test روی همین host/path قرار دارند. این تأیید endpoint از SDK رسمی است، نه fixture زنده؛ schema کامل پاسخ، active flag، quote unit، rate limit و parser end-to-end همچنان بازند. منبع: https://github.com/ramzinex/php-sdk
+- **OK-EX:** یادداشت ابتدایی که `https://azapi.ok-ex.io/api/v1/asset/otc` را candidate فعلی معرفی می‌کرد، منسوخ است. endpoint قدیمی از registry حذف شده و discovery فعلی از `GET https://sapi.ok-ex.io/api/v1/spot/public/pairs` با adapter اختصاصی `okex_adapter.ts` انجام می‌شود. source-contract test وجود endpoint جدید و نبود URL قدیمی را بررسی می‌کند. adapter فقط pair identity و `isTrade === true` را می‌خواند؛ orderbook/ticker/trades از کد DigiArz فراخوانی نشده‌اند. مستند رسمی: https://docs.ok-ex.io/docs/api/market-api
+- **Balinex:** هیچ قرارداد رسمی جدیدی برای `https://datafeed.balinex.com/api/datafeed` یا endpoint ثالث `api.balinex.com/landing/v3/markets` تأیید نشده است. هر دو تا زمان دریافت سند رسمی/fixture مستقل unresolved هستند؛ از سرنخ‌های غیررسمی یا کد دارای مجوز non-commercial برای پیاده‌سازی استفاده نشود.
+- **Tetherland:** host و schema هنوز unresolved هستند؛ endpoint ثالث `service.tetherland.com/api/v5/currencies` را به‌عنوان market feed یا orderbook تلقی نکنید.
+- **وضعیت PR/CI:** PR #70 روی HEAD `feea5e418b48f956da133f8598a9e481646f268f` باز، Draft، ادغام‌نشده و mergeable است. Matching Integration #124 / run `46372351959` با نتیجه success کامل شد. Exact Decimal #2630 / run `46372351970` در آخرین بررسی هنوز در حال اجرا بود؛ موفقیت آن تا ثبت conclusion نهایی ادعا نمی‌شود.
+- این اصلاح صرفاً مستنداتی است؛ هیچ API زنده از کد DigiArz فراخوانی نشد و هیچ parser/adapter، registry، migration، Production، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
