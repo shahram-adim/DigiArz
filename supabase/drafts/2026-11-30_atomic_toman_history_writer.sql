@@ -93,9 +93,9 @@ BEGIN
       r.volume_24h_toman,
       r.asset_name_fa,
       r.asset_name_en,
-      e.ordinality
-    FROM pg_catalog.jsonb_array_elements(p_rows) WITH ORDINALITY AS e(value, ordinality)
-    CROSS JOIN LATERAL pg_catalog.jsonb_to_record(e.value) AS r(
+      item.ordinality
+    FROM pg_catalog.jsonb_array_elements(p_rows) WITH ORDINALITY AS item(value, ordinality)
+    CROSS JOIN LATERAL pg_catalog.jsonb_to_record(item.value) AS r(
       exchange text,
       asset_symbol text,
       price_toman numeric,
