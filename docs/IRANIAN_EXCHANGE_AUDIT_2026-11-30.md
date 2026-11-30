@@ -203,3 +203,12 @@
 - این تغییر فقط در شاخه PR #70 است؛ هیچ deploy یا فراخوانی Edge Function انجام نشده.
 - صفحه endpoint مستقیم از طریق مرورگر پژوهشی قابل دریافت نبود؛ بنابراین response payload زنده، تعداد بازارها، quote-unitهای هر بازار و ساختار دقیق همه فیلدهای `getAllPrice()` هنوز تأیید نشده‌اند.
 - هیچ سفارش، wallet، balance، deposit یا withdrawal استفاده نشده؛ هیچ Production write/migration/db push، Cron یا موتور سفارش تغییر نکرده است.
+
+
+## الحاقیه پنجم — نتیجه نهایی CI پس از اصلاح host رمزینکس — ۳۰ نوامبر ۲۰۲۶
+
+- روی commit کد/تست `09068f6053131e99b8d8a92e431d678a20435040`، اجرای Iranian exchange matching integration با run ID `46365897071` با نتیجه نهایی `success` تکمیل شد؛ مرحله‌های بررسی قرارداد schema فعلی، CHECK candidate و pipeline آفلاین همگی موفق شدند.
+- روی همان commit، اجرای Exact decimal tests با run ID `46365897125` با نتیجه نهایی `success` تکمیل شد؛ تمام ۳۳ مرحله موفق شدند، از جمله تست‌های adapterهای Raastin/Sarrafex، آزمون‌های دقیق اعشاری، lifecycle سفارش‌های آزمایشی و raceهای دو نشست.
+- commit بعدی `397587bacc11db38ade0baf67ac2fedf9cde1710` فقط الحاقیه مستنداتی است؛ برای آن workflow جدیدی ثبت نشده است. بنابراین نتایج CI بالا، کد و تست endpoint رمزینکس را در commit قبلی پوشش می‌دهند؛ خود تغییر مستندات دوباره CI نشده است.
+- PR #70 همچنان Draft و باز است؛ merge/deploy انجام نشده و mergeability گزارش‌شده true است.
+- هیچ fixture زنده از Ramzinex دریافت نشده؛ schema پاسخ `getAllPrice()` هنوز باید با payload واقعی یا مستند رسمی قابل بازیابی تأیید شود. parser فعلاً به شکل حدسی تغییر داده نشده است.
