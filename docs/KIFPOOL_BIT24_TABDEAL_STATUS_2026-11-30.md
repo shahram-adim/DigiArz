@@ -126,3 +126,12 @@
 - Arzinja در همان run: 23 ردیف معتبر، 23 بازار فعال و 23 دارایی پایه یکتا؛ این تأیید مجدد snapshot عمومی P2P قبلی است.
 - Bit24 و Kifpool همچنان عمداً از live snapshot حذف‌اند: Bit24 به علت ابهام Spot و API key؛ Kifpool به دلیل نیاز به قرارداد POST/GraphQL و عدم راه‌اندازی امن snapshot مستقل در این مرحله.
 - هیچ داده حسابی، wallet، سفارش یا secret خوانده نشد؛ هیچ Production write، migration، deploy یا sync عملیاتی انجام نشد.
+## Kifpool public catalog snapshot workflow — ۳۰ نوامبر ۲۰۲۶
+- یک اسکریپت مستقل برای snapshot کاتالوگ عمومی Kifpool اضافه شد؛ از همان persisted GraphQL query و hash دقیق موجود در Edge Function استفاده می‌کند، نه endpoint یا operation حدسی.
+- درخواست به `https://kifpool.me/api/graphql` از نوع POST GraphQL query است (read-only query، نه GET)؛ pagination offset/limit موجود با timeout ۱۵ ثانیه، page size برابر ۲٬۰۰۰ و fail-closed اجرا می‌شود.
+- فقط metadata خلاصه شامل تعداد observationها، دارایی پایه یکتا، شمارش وضعیت فعال صریح، تعداد نام‌های موجود، quoteها و نماد بازارها چاپ می‌شود؛ payload خام provider و اطلاعات حسابی چاپ/ذخیره نمی‌شود.
+- Workflow به مجوز شبکه محدود `kifpool.me` مجهز شد و jobهای Arzinja و Tabdeal مستقل باقی ماندند.
+- اجرای زنده برای HEAD جدید هنوز در انتظار CI است؛ تا پایان job هیچ شمارش تازه‌ای برای Kifpool ادعا نمی‌شود.
+- Bit24 همچنان عمداً از snapshot حذف است: ابهام معنای Spot و نیاز به API key. هیچ wallet endpoint یا credential استفاده نمی‌شود.
+- CI کامل Exact Decimal روی HEAD قبلی `e48589ebb5d2211361eb7c9d562d60420a893698` با موفقیت تمام ۳۵ مرحله را گذراند؛ Matching run نیز موفق بود.
+- این تغییر صرفاً روی شاخه PR Draft است؛ هیچ Production write، migration، db push، deploy، sync عملیاتی، cron/worker، سفارش یا تغییر موتور معامله انجام نشده است.
