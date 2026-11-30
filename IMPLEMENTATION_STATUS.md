@@ -2187,3 +2187,28 @@
 - [x] CI روی آخرین HEAD کد قبل از مستندات `5749fe50bed2f270c6c08153b5c2285da8c11ac4` سبز بود: Matching #109 / `46368617442` (۱۷/۱۷) و Exact Decimal #2615 / `46368617382` (۳۸/۳۸).
 - [!] HEAD فعلی پس از دو commit مستندات `92d64675f87b88cf2cf90be1407a7063589b1b94` است؛ CI قبلی روی HEAD کد است، نه این HEAD مستندات. PR همچنان Draft و ادغام‌نشده است.
 - [ ] گام بعد: تکمیل قرارداد رسمی Ramzinex/Balinex/OK-EX/Tetherland و جمع‌آوری fixture زنده read-only فقط در محیط مجاز؛ تا آن زمان endpoint/parser حدسی تغییر نکند.
+
+
+## PR #70 — جایگزینی OK-EX OTC با Spot Public API رسمی — ۳۰ نوامبر ۲۰۲۶
+
+### تغییرات
+- [x] مستندات developer که از وب‌سایت OK-EX لینک شده‌اند، Spot REST host و endpoint رسمی `GET /api/v1/spot/public/pairs` را تأیید کردند.
+- [x] endpoint قبلی و تأییدنشدهٔ `https://azapi.ok-ex.io/api/v1/asset/otc` از provider registry حذف شد؛ endpoint جدید `https://sapi.ok-ex.io/api/v1/spot/public/pairs` جایگزین شد.
+- [x] parser مستقل `okex_adapter.ts` و تست آن اضافه شد؛ identity از `symbol/base/quote` خوانده می‌شود و نماد provider بدون بازنویسی حفظ می‌شود.
+- [x] فقط `isTrade === true` باعث active شدن observation می‌شود؛ false/missing/string status fail-closed و inactive است.
+- [x] payload اصلی provider در `source_payload` حفظ می‌شود؛ نام فارسی یا market symbol یا quote unit حدس زده نمی‌شود.
+- [x] تست provider extraction و source contract به‌روز شد؛ source contract وجود URL قدیمی OTC را رد می‌کند.
+- [x] Matching workflow اکنون تمام adapter tests و source-contract suite را اجرا می‌کند.
+- [!] API رسمی orderbook `/api/v1/spot/public/books` در docs آمده، اما schema کامل depth و نرخ درخواست روشن نیست؛ اختلاف نمونهٔ `BTCUSDT` و `BTC-USDT` حل نشده. هیچ books/ticker/trades endpointی از DigiArz فراخوانی نمی‌شود.
+
+### CI روی کد نهایی این مرحله
+- [x] Matching Integration Run #118 / `46369323977`: success، ۱۹ از ۱۹ مرحله؛ شامل تست تمام adapterها، source contract، candidate migration و rollback rehearsal.
+- [x] Exact Decimal Run #2624 / `46369323972`: success، ۳۸ از ۳۸ مرحله؛ شامل type-check Edge Function، provider extraction identity regressions، مالی و concurrency tests.
+- [x] اصلاح regex نامعتبر source-contract در commit `431d7e298970e04e0e0b265578fb7a7758f4b84e` انجام شد؛ هر دو CI فوق روی همان HEAD سبز شدند.
+
+### Production و وضعیت PR
+- [x] هیچ درخواست API از Production، هیچ deploy/Edge Function invocation، migration، db push، DDL/DML، Cron یا تغییر موتور سفارش انجام نشد.
+- [x] هیچ تغییر schema یا allowlist provider لازم نبود؛ OK-EX از قبل در allowlist موجود بوده است.
+- [x] PR #70 هنگام این ثبت باز، Draft، ادغام‌نشده و mergeable بود؛ HEAD کد `431d7e298970e04e0e0b265578fb7a7758f4b84e`.
+- [ ] ادامهٔ ممیزی قراردادهای رسمی Ramzinex، Balinex و Tetherland؛ هر تغییر parser فقط پس از سند/fixture معتبر.
+- [ ] Merge یا اجرای Production migration فقط با تأیید صریح مالک.
