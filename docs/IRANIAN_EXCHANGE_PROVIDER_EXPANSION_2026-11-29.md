@@ -218,3 +218,13 @@ Edge Function پس از استخراج، observationها را مستقیماً �
 - [!] نمونهٔ رسمی فیلد صریح active/tradable را نشان نمی‌دهد. فقط boolean true در `is_active` یا `isActive` پذیرفته می‌شود؛ در نبود آن observation ثبت‌شده غیرفعال می‌ماند و نباید به curated listing یا pair آزمایشی وارد شود.
 - [!] endpoint زنده از این مرحله فراخوانی نشده و تعداد فعلی بازارها ادعا نمی‌شود. adapter فقط بر اساس قرارداد مستند و fixture رسمی CI شده است.
 - [ ] دریافت پاسخ نمونهٔ تازه از provider یا مستند تکمیلی وضعیت فعال‌بودن برای فعال‌سازی امن بازارها.
+
+
+## ارزینجا (Arzinja) — منبع رسمی جدید بازار P2P
+- [x] مستندات رسمی `https://arzinja.info/api-docs` آدرس پایه `https://api-v2.arzinja.app/api` و endpoint عمومی فهرست بازار `/v1/services/market/all-market` را معرفی می‌کند؛ بخش Public نیازمند احراز هویت نیست.
+- [x] پارامتر `provider_type` مقادیر `otc`, `exchange`, `p2p` دارد؛ adapter صریحاً `provider_type=p2p` را می‌فرستد تا خرید آسان/OTC با بازار P2P مخلوط نشود.
+- [x] صفحه‌بندی با `page` و `per_page` (حداکثر ۱۰۰) و metadata شامل `total`, `count`, `current_page`, `total_pages` پیاده شد؛ metadata متغیر، صفحه ناقص/تکراری یا JSON نامعتبر کل دریافت را fail-closed می‌کند.
+- [x] پاسخ نمونهٔ رسمی `result[]` از wrapperهای تک‌کلیدی pair مانند `BTCIRT` تشکیل شده و فیلدهای `pair`, `baseAsset`, `quoteAsset`, `faBaseAsset`, `buyStatus`, `sellStatus`, `exchangeStatus` را نشان می‌دهد.
+- [x] adapter فقط وقتی هر سه فیلد `buyStatus=1`, `sellStatus=1`, `exchangeStatus=1` باشند بازار را active می‌داند؛ `IRT` بدون تبدیل حفظ می‌شود و نام فارسی base asset برای matcher ثبت می‌شود.
+- [!] نمونهٔ مستندات شامل داده‌های قدیمی است؛ endpoint زنده در این مرحله فراخوانی نشده و تعداد فعلی بازارها/نمادهای جدید ادعا نمی‌شود.
+- [ ] پس از CI موفق و دریافت fixture تازه، فهرست بازارهای P2P و ارزهای واقعاً جدید نسبت به کاتالوگ DigiArz استخراج و به تفکیک نام/نماد بررسی شود.
