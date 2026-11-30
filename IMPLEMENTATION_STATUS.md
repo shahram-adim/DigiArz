@@ -2271,3 +2271,14 @@
 - [x] هیچ کد/adapter، registry، fixture عملیاتی یا parser تغییر نکرد؛ هیچ API از کد DigiArz اجرا نشد.
 - [x] هیچ Migration، Production write، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
 - [ ] گام بعد: انتظار برای Exact Decimal #2629؛ سپس فقط با شواهد رسمی/fixture قابل انتساب، adapterهای باقی‌مانده را بررسی کن. PR #70 Draft باقی بماند.
+
+
+## بازبینی زنده PR #70 و رفع تعارض ممیزی — ۳۰ نوامبر ۲۰۲۶
+- [x] وضعیت زنده PR #70: باز، Draft، ادغام‌نشده و mergeable؛ branch `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`، HEAD `feea5e418b48f956da133f8598a9e481646f268f`، تعداد ۲۱۱ commit.
+- [x] Iranian exchange matching integration #124 / run `46372351959` روی همین HEAD completed/success شد؛ همهٔ ۱۵ مرحلهٔ اصلی، شامل adapter tests، source-contract، offline pipeline، baseline/candidate schema checks و rollback rehearsal موفق شدند.
+- [ ] Exact Decimal #2630 / run `46372351970` در آخرین بررسی هنوز در حال اجرا بود؛ مراحل type-check، تست adapterها، استخراج هویت، مرورگر، arithmetic، widening rehearsal و preflight موفق بودند؛ lock-timeout rehearsal در حال اجرا بود. نتیجهٔ نهایی هنوز ثبت نشده است.
+- [x] تعارض مستندات ممیزی شناسایی شد: بخش‌های ابتدایی audit file هنوز endpoint قدیمی Ramzinex و OK-EX را ذکر می‌کردند. الحاقیه دوازدهم روشن می‌کند که endpoint فعلی Ramzinex از SDK رسمی `publicapi.ramzinex.com` و endpoint فعلی OK-EX از مستند رسمی Spot Public API روی `sapi.ok-ex.io` است؛ یادداشت‌های قدیمی صرفاً سابقه‌اند و current contract محسوب نمی‌شوند.
+- [x] برای Balinex و Tetherland همچنان سند رسمی/fixture کافی وجود ندارد؛ هیچ endpoint ثالثی به registry اضافه نشد.
+- [x] هیچ API زنده از کد DigiArz فراخوانی نشد؛ هیچ parser/adapter، Production write، migration، db push، deploy، Edge Function، Cron یا موتور سفارش تغییر نکرد.
+- [ ] گام بعد: ثبت نتیجهٔ نهایی Exact Decimal #2630؛ سپس ادامهٔ دریافت fixture رسمی Ramzinex و قرارداد رسمی Balinex/Tetherland، بدون حدس endpoint.
+- [ ] PR #70 Draft باقی بماند؛ Merge و هر تغییر Production فقط با تأیید صریح مالک.
