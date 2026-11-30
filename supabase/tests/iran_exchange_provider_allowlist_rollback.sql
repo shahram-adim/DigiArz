@@ -13,9 +13,9 @@ BEGIN
  FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
  AND conname='exchange_asset_observations_exchange_check' AND contype='c';
  IF d IS NULL OR v IS DISTINCT FROM true THEN
-   RAISE EXCEPTION 'Expected validated 16-provider CHECK';
+   RAISE EXCEPTION 'Expected validated 17-provider CHECK';
  END IF;
- IF EXISTS(SELECT 1 FROM public.exchange_asset_observations WHERE exchange IN ('raastin','sarrafex','phinix')) THEN
+ IF EXISTS(SELECT 1 FROM public.exchange_asset_observations WHERE exchange IN ('raastin','sarrafex','phinix','arzinja')) THEN
    RAISE EXCEPTION 'Rollback blocked: new-provider observations exist';
  END IF;
  IF EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
@@ -26,9 +26,9 @@ BEGIN
  FROM regexp_matches(d,'''([^'']+)''','g') AS matches(captures);
  SELECT array_agg(provider ORDER BY provider) INTO e FROM unnest(ARRAY[
   'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
-  'bit24','balinex','abantether','okex','tetherland','kifpool','raastin','sarrafex','phinix'
+  'bit24','balinex','abantether','okex','tetherland','kifpool','raastin','sarrafex','phinix','arzinja'
  ]::text[]) AS provider;
- IF a IS DISTINCT FROM e THEN RAISE EXCEPTION 'Expected exact 16-provider CHECK; got %',a; END IF;
+ IF a IS DISTINCT FROM e THEN RAISE EXCEPTION 'Expected exact 17-provider CHECK; got %',a; END IF;
 END;
 $b1$;
 
@@ -60,15 +60,15 @@ BEGIN
  FROM pg_constraint WHERE conrelid='public.exchange_asset_observations'::regclass
  AND conname='exchange_asset_observations_exchange_check' AND contype='c';
  IF d IS NULL OR current_d IS NULL OR v IS DISTINCT FROM true OR current_v IS DISTINCT FROM true THEN
-   RAISE EXCEPTION 'Expected both current 16-provider and rollback 13-provider CHECKs validated';
+   RAISE EXCEPTION 'Expected both current 17-provider and rollback 13-provider CHECKs validated';
  END IF;
  SELECT array_agg(captures[1] ORDER BY captures[1]) INTO a
  FROM regexp_matches(current_d,'''([^'']+)''','g') AS matches(captures);
  SELECT array_agg(provider ORDER BY provider) INTO e FROM unnest(ARRAY[
   'nobitex','wallex','bitpin','ramzinex','tabdeal','ompfinex','exir',
-  'bit24','balinex','abantether','okex','tetherland','kifpool','raastin','sarrafex','phinix'
+  'bit24','balinex','abantether','okex','tetherland','kifpool','raastin','sarrafex','phinix','arzinja'
  ]::text[]) AS provider;
- IF a IS DISTINCT FROM e THEN RAISE EXCEPTION 'Current CHECK is not exact 16-provider set: %',a; END IF;
+ IF a IS DISTINCT FROM e THEN RAISE EXCEPTION 'Current CHECK is not exact 17-provider set: %',a; END IF;
  SELECT array_agg(captures[1] ORDER BY captures[1]) INTO a
  FROM regexp_matches(d,'''([^'']+)''','g') AS matches(captures);
  SELECT array_agg(provider ORDER BY provider) INTO e FROM unnest(ARRAY[
@@ -122,6 +122,15 @@ BEGIN
    (exchange,market_symbol,base_symbol,quote_symbol,source_url,source_payload,is_active)
   VALUES('phinix','ROLLBACK-PHINIX','ROLLBACK','TMN','https://api.phinix.ir/v1/markets','{}'::jsonb,false);
   RAISE EXCEPTION 'Phinix unexpectedly passed restored CHECK';
+ EXCEPTION WHEN check_violation THEN
+  GET STACKED DIAGNOSTICS c=CONSTRAINT_NAME;
+  IF c<>'exchange_asset_observations_exchange_check' THEN RAISE; END IF;
+ END;
+ BEGIN
+  INSERT INTO public.exchange_asset_observations
+   (exchange,market_symbol,base_symbol,quote_symbol,source_url,source_payload,is_active)
+  VALUES('arzinja','ROLLBACK-ARZINJA','ROLLBACK','IRT','https://api-v2.arzinja.app/api/v1/services/market/all-market','{}'::jsonb,false);
+  RAISE EXCEPTION 'Arzinja unexpectedly passed restored CHECK';
  EXCEPTION WHEN check_violation THEN
   GET STACKED DIAGNOSTICS c=CONSTRAINT_NAME;
   IF c<>'exchange_asset_observations_exchange_check' THEN RAISE; END IF;
