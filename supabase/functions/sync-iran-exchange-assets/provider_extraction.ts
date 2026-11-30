@@ -2,8 +2,9 @@ import { parseRaastinMarket } from "./raastin_adapter.ts";
 import { parseSarrafexMarket } from "./sarrafex_adapter.ts";
 import { parseTabdealMarket, extractTabdealMarkets } from "./tabdeal_adapter.ts";
 import { parseBit24Market } from "./bit24_adapter.ts";
+import type { ExchangeObservation } from "./postgrest_upsert.ts";
 
-export type ExchangeConfig = { id: string; url: string; kind: string };
+export type ExchangeConfig = { id: string; url: string; kind: "nobitex" | "markets" | "coins" | "tabdeal" | "bit24" | "kifpool" | "raastin" | "sarrafex" };
 
 const norm = (v: unknown): string | null => {
   if (typeof v !== "string" && typeof v !== "number") return null;
