@@ -102,3 +102,12 @@ test('workflow runs the two-session Toman history race against disposable Postgr
   assert.match(workflow, /Run atomic Toman history writer concurrency regression/);
   assert.match(workflow, /toman_market_history_atomicity\.sh/);
 });
+
+
+test('history writer expands JSON arrays with PostgreSQL-compatible ordinality syntax', () => {
+  const candidate = fs.readFileSync(path.join(__dirname, '../supabase/drafts/2026-11-30_atomic_toman_history_writer.sql'), 'utf8');
+  assert.ok(candidate.includes('FROM pg_catalog.jsonb_array_elements(p_rows) WITH ORDINALITY AS item(value, ordinality)'));
+  assert.ok(candidate.includes('CROSS JOIN LATERAL pg_catalog.jsonb_to_record(item.value) AS r('));
+  assert.ok(candidate.includes('item.ordinality'));
+  assert.equal(candidate.includes('jsonb_to_recordset(p_rows) WITH ORDINALITY'), false);
+});
