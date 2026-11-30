@@ -68,3 +68,34 @@ The ticker uniqueness conditions are conservative but block many correctly ident
 - PR #70 HEAD `85361fcd786a0a0567f6f5479920c9d041dc4945`: Exact Decimal run `46472084715` success; Iranian exchange matching integration `46472084841` success; live read-only snapshot `46472084865` success.
 - PR #70 remains Draft and unmerged.
 - No Production writes, migrations, function replacements, deploys, live syncs, cron/worker changes, wallet/balance/order changes, or demo-pair changes were made.
+
+## پیاده‌سازی مرحله‌ای سه صرافی — به‌روزرسانی ۳۰ نوامبر ۲۰۲۶
+
+### Kifpool: کاتالوگ مستقل از بازار
+- مسیر headerCoins که قبلاً فقط در snapshot مستقل وجود داشت، به Edge Function discovery اضافه شد؛ از همان persisted query hash تأییدشده و helper صفحه‌بندی offset/limit استفاده می‌کند.
+- ردیف کاتالوگ با market_symbol=base_symbol، quote_symbol=null و is_active=false در observation stage ذخیره می‌شود. این ساختار صرفاً شناسه دارایی است و به‌هیچ‌وجه جفت IRT یا Spot بازار را جعل نمی‌کند.
+- نام انگلیسی و nameId برای تطبیق canonical حفظ می‌شوند؛ faName نیز در payload خام باقی می‌ماند.
+- تست extraction ثابت می‌کند BTC/ETH به‌عنوان دارایی‌های کاتالوگ ذخیره می‌شوند، quote ندارند، فعال/قابل معامله نمی‌شوند و نماد تکراری fail-closed می‌کند.
+
+### Bit24: شناسه دارایی، بدون ادعای Spot
+- Draft matcher هویت را با تطبیق نماد base و نام انگلیسی nested در source_payload.base_coin و نیز تطبیق نماد quote با quote_coin بررسی می‌کند.
+- نام فارسی خروجی Adapter مانع تطبیق نمی‌شود؛ matcher نام انگلیسی canonical را از payload می‌خواند.
+- Bit24 همچنان is_active=false می‌ماند تا قرارداد رسمی سیگنال Spot مستقل ارائه کند. ورود به curated listing فقط به معنای نمایش دارایی است، نه اثبات بازار فعال یا اجازه معامله.
+- هیچ wallet endpoint، balance یا اطلاعات حسابی فراخوانی نمی‌شود.
+
+### Tabdeal: فقط Spot رسمی
+- Draft matcher فقط observationهایی را می‌پذیرد که payload خودشان صریحاً status=TRADING و isSpotTradingAllowed=true داشته باشد و نماد base دقیقاً به یک دارایی canonical فعال نگاشت شود.
+- ردیف‌های قدیمی Production که فاقد این فیلدها هستند با ticker-only ارتقا نمی‌یابند؛ باید از exchangeInfo رسمی تازه ingest شوند.
+- Edge Function فعلی endpoint رسمی exchangeInfo را با parser آرایه top-level و fail-closed می‌خواند؛ فعال‌بودن بازار تنها از دو پرچم صریح فوق حاصل می‌شود.
+
+### آزمون یکپارچه جدید
+- Fixture PostgreSQL دورریختنی برای سه حالت اضافه شد:
+  1. Kifpool catalog: تطبیق با nameId، quote تهی، inactive و curated برای نمایش.
+  2. Bit24: تطبیق نام انگلیسی nested، inactive و curated برای نمایش بدون ادعای Spot.
+  3. Tabdeal: فقط بازار TRADING + Spot با هویت یکتای canonical به curated می‌رسد.
+- هیچ demo pair خودکار فعال نمی‌شود.
+- Draft SQL فقط در PR نگهداری می‌شود؛ این migration/function replacement در Production اجرا نشده است.
+- آخرین HEAD ثبت‌شده هنگام نگارش: fb7e3bb9b251fe126bfe941bb89ff8b9d037f71f؛ CI سه workflow مربوط به matching، exact-decimal و live read-only snapshot در حال اجراست.
+
+### مرز انتشار
+PR #70 باید Draft و unmerged باقی بماند. اجرای sync جدید، deploy Edge Function، اعمال SQL، migration یا هرگونه write در Production تا تأیید صریح مالک انجام نمی‌شود.
