@@ -2725,3 +2725,14 @@
 - [x] آن یک مورد، BounceBit با ticker=BB و CoinGecko ID=`bouncebit` است؛ ۶ دارایی active با ticker=BB وجود دارد و دو observation فعال/matched از AbanTether و Kifpool دارد، اما market_prices متناظر تازه ندارد. بنابراین حتی این مورد نیز نباید از مسیر ticker-keyed فعال شود.
 - [!] این بررسی توضیح می‌دهد چرا Cron job 18 با وجود active بودن در snapshot اخیر pair تازه‌ای نساخته است؛ این نتیجه به معنی ایمن بودن سیاست auto-activation نیست.
 - [x] هیچ تابع، Cron، pair، asset، قیمت یا داده مالی تغییر نکرد؛ فقط SELECT و خواندن function definition انجام شد.
+
+
+## Fixture منبع‌وفادار trigger یکتایی ticker در curated listing — ۱ دسامبر ۲۰۲۶
+
+- [x] تعریف واقعی Production از `private.enforce_unique_admin_market_listing_symbol()` و trigger `admin_market_listing_unique_ticker` با SELECT از Supabase بازیابی شد؛ trigger از نوع `BEFORE INSERT OR UPDATE OF coingecko_id` روی `public.admin_market_listings` است.
+- [x] بدنهٔ تابع واقعی Production در fixture دورریختنی `supabase/tests/iran_exchange_observation_matching_setup.sql` اضافه شد؛ شامل سه guard واقعی: canonical asset باید وجود داشته باشد، ticker تکراری در curated listing رد شود، و ticker متعارض با demo pair رد شود. owner/SECURITY DEFINER/search_path در fixture نیز ثبت شده‌اند.
+- [x] تست رگرسیون `supabase/tests/iran_exchange_candidate_pipeline_validation.sql` اضافه شد: دو CoinGecko ID با ticker یکسان ساخته می‌شوند؛ listing اول پذیرفته و listing دوم باید دقیقاً با خطای `Another curated asset already uses this ticker` رد شود؛ fixture بعد از تست پاک‌سازی می‌شود.
+- [x] دو commit در شاخهٔ PR #70 ثبت شد: setup trigger در `7ac4258ff292bc2a35a10f15eb18d5b4e6a95b0b` و assertion در `1a81a9235aca777db8b37771ca32ae8d4c7f7433`.
+- [ ] CI این HEAD هنوز قابل تأیید نیست: برای commit نهایی هیچ PR workflow run و هیچ combined status برنگشت. بنابراین تست جدید PASS اعلام نمی‌شود.
+- [!] این fixture به‌تنهایی اثبات نمی‌کند که همهٔ ۲۸۱ کاندید از مسیر auto-list عبور می‌کنند؛ مرحلهٔ بعد باید integration test روی مسیر واقعی observation matcher و AFTER trigger را با دو canonical ID هم‌نماد اجرا کند و ثابت کند exception دوم کل upsert observation را rollback نمی‌کند.
+- [x] فقط فایل‌های تست و status در شاخهٔ Draft تغییر کردند؛ هیچ Migration، Merge، Deploy، Production write، Cron یا pair فعال نشده است.
