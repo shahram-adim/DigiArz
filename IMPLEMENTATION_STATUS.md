@@ -2175,3 +2175,18 @@
 - آخرین CI روی commit مستندات قبلی SUCCESS است؛ یادداشت این نتیجه در commit جدید ثبت می‌شود و اجرای CI بعدی را فعال می‌کند.
 - PR #72 همچنان Draft و ادغام‌نشده بماند. Production columns روی `numeric(30,10)` باقی بمانند تا matched-only audit انجام شود.
 - گام بعد: مالک در صورت تمایل، GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را مستقیم در تنظیمات مخزن قرار دهد؛ مقادیر هرگز در گفتگو ارسال نشوند. سپس matched-only audit بررسی شود.
+
+
+## نتیجهٔ CI #2902 — تکمیل آزمون‌های exact-decimal و رقابت سفارش — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2902 با شناسهٔ `46653739733` روی commit `2147476b3352fe86b0a174ea750506f5477e329e` با SUCCESS تکمیل شد؛ تمام مراحل job از جمله cleanup موفق بودند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار >۱۰ رقم=۱۷۵، significant اعشار >۱۰ پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۲، raw اعشار >۱۰ رقم=۳۱۲ و non-trailing اعشار >۱۰ رقم=۳۱۲. نمونه‌هایی مانند `86576.63320000001` و `144631.45560000002` همچنان با floating-point artifacts سازگارند؛ این snapshot کل feed است، نه فقط دارایی‌های matched.
+- [!] matched-catalog precision audit همچنان SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions در دسترس نبود. اثر واقعی rounding روی subset فعال/matched هنوز اندازه‌گیری نشده است.
+- [x] PostgreSQL exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار، preflight رد داده نامعتبر، lock-timeout و rollback اتمیک، Market/Limit، Limit worker/cancel، Stop-Limit و TP/SL lifecycle و دو-session race tests، invalid-reservation retry و atomic Toman history writer همگی PASS شدند. خطاهای عمدی preflight، lock-timeout، جدول مفقود و تلاش‌های نامعتبر لغو سفارش، سناریوهای منفی/رقابتی مورد انتظار بودند.
+- [x] هیچ Production DB، schema، policy، RLS، Cron، Edge Function، داده مالی، Migration یا Deploy تغییر نکرد.
+
+### وضعیت پس از CI #2902
+- آخرین CI تکمیل‌شده: #2902 SUCCESS؛ commit شاخه قبل از ثبت این یادداشت `2147476b3352fe86b0a174ea750506f5477e329e`.
+- PR #72 باید Draft و ادغام‌نشده بماند؛ ستون‌های Production همچنان `numeric(30,10)` حفظ شوند.
+- گام بعدی: در صورت تمایل مالک، GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن قرار گیرند؛ مقدارها هرگز در گفتگو ارسال نشوند. سپس matched-only audit اجرا شود.
