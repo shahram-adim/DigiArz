@@ -24,16 +24,20 @@ test('rial to toman scaling shifts the decimal point exactly without floating po
 
 test('Bit24 adapter accepts active IRT markets only and preserves exact each_price strings', async () => {
   const { parseBit24Markets } = await providers();
-  const rows = parseBit24Markets({ results: [
-    { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', each_price: '987654321.123456789', is_active: 1, base_coin_fa_name: 'بیت‌کوین', change_24hr: '-1.25' },
-    { base_coin_symbol: 'ETH', quote_coin_symbol: 'USDT', each_price: '3000', is_active: 1 },
-    { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', each_price: '20', is_active: 0 },
-  ] }, '2026-12-01T00:00:00.000Z');
+  const rows = parseBit24Markets({ success: true, data: { results: [
+    { base_coin: { symbol: 'BTC', fa_name: 'بیت‌کوین', name: 'Bitcoin' }, quote_coin: { symbol: 'IRT' }, each_price: '987654321.123456789', margin_order_status: { index: 1 }, bot_order_status: { index: 1 }, market_24h_information: { change_percent: '-1.25', quote_volume: '123456', max_price: '1000000000', min_price: '900000000' } },
+    { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, each_price: '3000', margin_order_status: { index: 1 }, bot_order_status: { index: 1 } },
+    { base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, each_price: '20', margin_order_status: { index: 0 }, bot_order_status: { index: 0 } },
+  ] } }, '2026-12-01T00:00:00.000Z');
   assert.equal(rows.length, 1);
   assert.equal(rows[0].exchange, 'bit24');
   assert.equal(rows[0].asset_symbol, 'BTC');
   assert.equal(rows[0].price_toman, '987654321.123456789');
   assert.equal(rows[0].change_24h_pct, '-1.25');
+  assert.equal(rows[0].volume_24h_toman, '123456');
+  assert.equal(rows[0].high_24h_toman, '1000000000');
+  assert.equal(rows[0].low_24h_toman, '900000000');
+  assert.equal(rows[0].asset_name_fa, 'بیت‌کوین');
   assert.equal(rows[0].bid_toman, null);
   assert.equal(rows[0].ask_toman, null);
 });
@@ -73,6 +77,8 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.match(source, /coingecko_id", "not\.is\.null"/);
   assert.match(source, /Range: `\$\{offset\}-\$\{offset \+ 999\}`/);
   assert.match(source, /fetchBit24\(fetchedAt\)/);
+  assert.match(source, /endpoint \+ "\?page=1"/);
+  assert.match(source, /remainingPages\.flat\(\)/);
   assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
   assert.match(source, /\["nobitex", "wallex", "bit24", "kifpool"\]/);
   assert.doesNotMatch(source, /fetchBitpin|bitpin/);
