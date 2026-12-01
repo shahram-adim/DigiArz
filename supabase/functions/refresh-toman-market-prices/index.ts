@@ -136,31 +136,33 @@ async function fetchBit24(fetchedAt: string, apiKey: string | undefined) {
     throw new Error("Bit24 authenticated wallet-assets response is invalid");
   }
   const activeMarkets = parseBit24ActiveMarkets(assetPayload);
-  const endpoint = "https://pro.bit24.cash/api/v3/markets";
-  const first = await getJson(endpoint + "?page=1", "Bit24");
+  // Official Bit24 API documents this authenticated IRT-market endpoint.
+  const endpoint = "https://rest.bit24.cash/pro/capi/v2/markets?quote_coin_symbol=IRT&per_page=40";
+  const authHeaders = { "X-BIT24-APIKEY": apiKey.trim() };
+  const first = await getJson(endpoint + "&page=1", "Bit24 authenticated IRT markets", authHeaders);
   if (first?.success !== true || !Array.isArray(first?.data?.results)) {
-    throw new Error("Bit24 returned an invalid paginated markets response");
+    throw new Error("Bit24 returned an invalid authenticated IRT markets response");
   }
   const lastPage = Number.parseInt(String(first.data.last_page ?? ""), 10);
   const totalRows = Number.parseInt(String(first.data.total_data ?? ""), 10);
   if (!Number.isInteger(lastPage) || lastPage < 1 || lastPage > 20
       || !Number.isInteger(totalRows) || totalRows < first.data.results.length) {
-    throw new Error("Bit24 returned invalid pagination metadata");
+    throw new Error("Bit24 returned invalid authenticated market pagination metadata");
   }
   const remainingPages = await Promise.all(
     Array.from({ length: lastPage - 1 }, async (_, index) => {
       const pageNumber = index + 2;
-      const page = await getJson(endpoint + "?page=" + pageNumber, "Bit24");
+      const page = await getJson(endpoint + "&page=" + pageNumber, "Bit24 authenticated IRT markets", authHeaders);
       if (page?.success !== true || !Array.isArray(page?.data?.results)
           || Number.parseInt(String(page?.data?.current_page ?? ""), 10) !== pageNumber) {
-        throw new Error("Bit24 returned an invalid markets page " + pageNumber);
+        throw new Error("Bit24 returned an invalid authenticated markets page " + pageNumber);
       }
       return page.data.results;
     }),
   );
   const allMarkets = [...first.data.results, ...remainingPages.flat()];
   if (allMarkets.length !== totalRows) {
-    throw new Error("Bit24 pagination returned " + allMarkets.length + " of " + totalRows + " markets");
+    throw new Error("Bit24 authenticated pagination returned " + allMarkets.length + " of " + totalRows + " markets");
   }
   return parseBit24Markets({ data: { results: allMarkets } }, fetchedAt, activeMarkets);
 }
