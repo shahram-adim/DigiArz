@@ -2145,3 +2145,18 @@
 - آخرین CI: #2899 SUCCESS.
 - مانع باقی‌مانده برای اندازه‌گیری rounding روی subset matched: نبود secrets لازم در GitHub Actions. پس از افزودن امن آن‌ها توسط مالک، یک اجرای CI دیگر برای matched-only audit لازم است.
 - تا زمان مشاهدهٔ نتایج matched-only، نگه‌داشتن Production columns روی `numeric(30,10)` تصمیم ایمن فعلی است.
+
+
+## نتیجهٔ CI #2900 — بازبینی مجدد قراردادهای زنده و آزمون‌های exact-decimal — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2900 با شناسهٔ `46652924178` روی HEAD `6bfe4f09d299796e37af6b2f1514becfb4824fc7` با SUCCESS تکمیل شد؛ job واحد `exact-decimal` و تمام ۵۳ مرحله/گام گزارش‌شده موفق بودند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip؛ تست‌های parser عمومی Bit24، حفظ رشتهٔ دقیق قیمت‌ها، Kifpool unique matched mapping و pagination کاتالوگ همگی PASS.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار بیش از ۱۰ رقم=۱۷۵، اما significant اعشار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۱، تعداد raw بیش از ۱۰ رقم=۲۹۸ و تعداد بیش از ۱۰ رقم غیرصفر پس از حذف صفرهای انتهایی=۲۹۸. نمونه‌هایی مانند `298121.04349999997`, `45094.490000000005`, `1.1139590000000001` با artifactهای floating-point سازگارند؛ این آمار کل feed عمومی است، نه subset matched.
+- [!] matched-catalog precision audit همچنان SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions تنظیم/در دسترس نیست. بنابراین اثر واقعی rounding روی ۱۱۲۱ دارایی active/matched هنوز اندازه‌گیری نشده است.
+- [x] exact-decimal arithmetic و rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار PASS؛ Market/Limit، Stop-Limit، TP/SL، worker/cancel و دو-session race tests و atomic Toman history writer همگی PASS شدند. خطاهای preflight نامعتبر، lock timeout و جدول عمداً مفقود، سناریوهای منفی مورد انتظار تست بودند و اجرای کلی موفق ماند.
+- [x] هیچ Production DB، schema، policy، RLS، Cron، Edge Function، دادهٔ مالی، Deploy یا Migration تغییر نکرد.
+
+### وضعیت پس از CI #2900
+- CI #2900 آخرین اجرا روی HEAD پیش از ثبت این یادداشت است؛ commit مستندات جدید اجرای CI بعدی را فعال می‌کند.
+- PR #72 باید Draft و ادغام‌نشده بماند. ستون‌های Production همچنان `numeric(30,10)` حفظ شوند تا matched-only audit با دسترسی امن انجام شود.
+- گام بعدی: در صورت موافقت مالک، تنظیم دو GitHub Actions secret با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن؛ مقدار Secretها هرگز در گفتگو ارسال نشود. سپس اجرای CI بعدی و بررسی matched-only audit.
