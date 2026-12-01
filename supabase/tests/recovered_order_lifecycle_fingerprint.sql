@@ -39,7 +39,8 @@ BEGIN
       ('current_account_is_active()', 'd932cd1d0da21bb96bdc0a381f7dcbc3'),
       ('execute_demo_trade(text,text,numeric,numeric)', '4289e358b0c7293fc33f86c2511486d7'),
       ('get_demo_trading_fee_rate(text,text)', '546d80d7105228ed97da26c5ed0c7b7f'),
-      ('private.guard_active_account_writes()', '29b8e23c1de8eb4762a8cf1a9c9343ce')
+      ('private.guard_active_account_writes()', '29b8e23c1de8eb4762a8cf1a9c9343ce'),
+      ('auth.uid()', 'ea3b41bf29e2ad573067939329aa088e')
     ) AS expected(signature, fingerprint)
   LOOP
     EXECUTE format(
@@ -51,6 +52,6 @@ BEGIN
         item.signature, item.fingerprint, actual;
     END IF;
   END LOOP;
-  RAISE NOTICE 'PASS: all thirteen recovered function fingerprints match against recovered schema fixture';
+  RAISE NOTICE 'PASS: all fourteen recovered function fingerprints match against recovered schema fixture';
 END;
 $$;
