@@ -1,5 +1,20 @@
 -- Recovered helper dependencies for the order lifecycle source fixture.
 -- Read-only recovery from isolated DigiArz-Recovery-Test on 2026-12-01.
+
+-- auth.uid()
+-- fingerprint: ea3b41bf29e2ad573067939329aa088e
+CREATE OR REPLACE FUNCTION auth.uid()
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE
+AS $function$
+  select
+  coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+  )::uuid
+$function$;
+
 -- Provenance only. Definitions are installed by disposable tests; never run in Production.
 
 -- current_account_is_active()
@@ -273,17 +288,3 @@ begin
   return new;
 end;
 $function$;
--- auth.uid()
--- fingerprint: ea3b41bf29e2ad573067939329aa088e
-CREATE OR REPLACE FUNCTION auth.uid()
- RETURNS uuid
- LANGUAGE sql
- STABLE
-AS $function$
-  select
-  coalesce(
-    nullif(current_setting('request.jwt.claim.sub', true), ''),
-    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
-  )::uuid
-$function$;
-
