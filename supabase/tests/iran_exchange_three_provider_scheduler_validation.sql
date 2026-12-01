@@ -8,6 +8,22 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_sync_requests WHERE request_id=9002 AND processed_at IS NOT NULL AND error_message LIKE 'Retired:%') THEN
     RAISE EXCEPTION 'Queued legacy Kifpool request was not retired';
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.bit24_exchange_sync_requests WHERE request_id=9101 AND processed_at IS NOT NULL AND error_message LIKE 'Retired:%') THEN
+    RAISE EXCEPTION 'Queued legacy Bit24 request was not retired';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.exchange_asset_observations WHERE exchange='bit24' AND source_url='https://pro.bit24.cash/api/v3/markets' AND is_active IS DISTINCT FROM false) THEN
+    RAISE EXCEPTION 'Legacy Bit24 observations were not deactivated';
+  END IF;
+  IF EXISTS (SELECT 1 FROM cron.job WHERE jobid IN (15,16) AND active IS TRUE) THEN
+    RAISE EXCEPTION 'Legacy Bit24 cron jobs were not paused';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobid=15 AND jobname='digiarz-bit24-request' AND active IS FALSE)
+     OR NOT EXISTS (SELECT 1 FROM cron.job WHERE jobid=16 AND jobname='digiarz-bit24-process' AND active IS FALSE) THEN
+    RAISE EXCEPTION 'Expected exact legacy Bit24 jobs to remain present but inactive';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobid IN (13,14,17) AND active IS TRUE GROUP BY true HAVING count(*)=3) THEN
+    RAISE EXCEPTION 'Unrelated request/process/price cron jobs were changed';
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_sync_requests WHERE request_id=9003 AND processed_at IS NULL) THEN
     RAISE EXCEPTION 'Unrelated provider request was modified';
   END IF;
@@ -26,6 +42,8 @@ BEGIN
   END IF;
   IF (SELECT schedule FROM cron.job WHERE jobid=13) <> '*/10 * * * *'
      OR (SELECT schedule FROM cron.job WHERE jobid=14) <> '1,31 * * * *'
+     OR (SELECT schedule FROM cron.job WHERE jobid=15) <> '*/30 * * * *'
+     OR (SELECT schedule FROM cron.job WHERE jobid=16) <> '16,46 * * * *'
      OR (SELECT schedule FROM cron.job WHERE jobid=17) <> '5,15,25,35,45,55 * * * *' THEN
     RAISE EXCEPTION 'Existing cron cadence changed';
   END IF;
