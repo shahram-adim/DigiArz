@@ -2178,3 +2178,12 @@
 - [x] CI #2965 روی commit `6c971f96b6a2fb44b7e0b3fa425e6b94344b147c` سبز شد؛ ۳۷ مرحله موفق. PASS صریح برای ۱۴ fingerprint، چهار تست lifecycle/hazard و آزمون patch پیشنهادی ثبت شد.
 - [!] این یک candidate/test fixture است؛ تابع Production یا migration فعال نشده، هیچ merge/deploy/db push انجام نشده است. پیش از هر استفادهٔ واقعی باید review مستقل، مقایسهٔ تعریف کامل تابع/ACL/ownership و تست concurrency در برابر cron واقعی انجام شود.
 - [ ] مرحله بعد: بررسی وضعیت دقیق PR و آماده‌سازی patch جداگانهٔ Draft با تست‌های منفی/مثبت؛ سپس بازگشت به canonical asset identity و Migration ledger reconciliation.
+
+
+## Draft patch candidate و آزمون مستقیم فایل پیشنهادی — ۱ دسامبر ۲۰۲۶
+
+- [x] فایل Draft غیرقابل‌اجرا به‌صورت خودکار ساخته شد: `supabase/drafts/2026-12-01_conditional_worker_stop_limit_admission_guard.sql`. فقط `CREATE OR REPLACE FUNCTION process_conditional_orders()` با فیلتر `order_kind IN ('take_profit','stop_loss')` را دارد؛ فایل صریحاً DRAFT ONLY / NOT APPLIED است.
+- [x] آزمون isolation اکنون همین فایل Draft را مستقیماً در دیتابیس دورریختنی نصب می‌کند؛ دیگر فقط fixture موازی را آزمایش نمی‌کند.
+- [x] CI #2968 روی commit `50c24291f8cd6de01630b54582d0bead517b489d` سبز شد؛ ۳۷ مرحله موفق. log صریح PASS نشان می‌دهد TP همچنان اجرا می‌شود، Stop-Limit از generic worker جدا می‌ماند و worker اختصاصی فقط در آستانهٔ stop آن را trigger می‌کند.
+- [!] Draft هنوز به `supabase/migrations` منتقل نشده و در هیچ دیتابیسی اجرا نشده است. به دلیل hard stop Migration ledger، Production اعمال آن ممنوع تا reconciliation و تأیید صریح.
+- [ ] مرحله بعد: بازبینی مستقل diff کامل تابع، ownership/ACL و scheduling؛ سپس ادامهٔ بررسی canonical identity در orders/reservations و migration ledger.
