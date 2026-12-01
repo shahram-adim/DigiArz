@@ -44,6 +44,7 @@ INSERT INTO cron.job(jobid,jobname,schedule,command,active) VALUES
  (15,'digiarz-bit24-request','*/30 * * * *','select public.request_bit24_exchange_sync();',true),
  (16,'digiarz-bit24-process','16,46 * * * *','select public.process_bit24_exchange_sync();',true),
  (17,'digiarz-market-price-overflow','5,15,25,35,45,55 * * * *','select 1',true);
+SELECT setval(pg_get_serial_sequence('cron.job','jobid'),17,true);
 INSERT INTO public.exchange_asset_sync_requests(request_id,exchange,processed_at)
 VALUES (9001,'tabdeal',NULL),(9002,'kifpool',NULL),(9003,'nobitex',NULL);
 INSERT INTO public.bit24_exchange_sync_requests(request_id,processed_at)
