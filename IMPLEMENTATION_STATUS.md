@@ -2111,3 +2111,15 @@
 - [!] این snapshot فقط منبع را حفظ می‌کند؛ هنوز harness کامل اجراکنندهٔ توابع ساخته نشده است. از روی این فایل نباید ادعا کرد چرخهٔ کامل سفارش آزمایش شده.
 - [!] Migration ledger همچنان hard stop است: ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. Merge/deploy/db push ممنوع.
 - [x] هیچ تابع سفارش در Recovery-Test اجرا نشد؛ هیچ Production write، migration، cron، wallet، balance، order، trade یا reservation تغییر نکرد.
+
+
+## تکمیل snapshot وابستگی‌های چرخه سفارش — ۱ دسامبر ۲۰۲۶
+
+- [x] سه helper واقعی از Recovery-Test بازیابی شدند: `current_account_is_active()`، `execute_demo_trade(text,text,numeric,numeric)` و `get_demo_trading_fee_rate(text,text)`.
+- [x] trigger guard واقعی `private.guard_active_account_writes()` نیز بازیابی شد؛ سه trigger از نوع BEFORE INSERT روی `orders`، `trades` و `transactions` به آن متصل‌اند.
+- [x] تعریف‌ها در `supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql` ثبت شدند.
+- [x] fingerprint test اکنون ۱۳ تابع (۹ تابع lifecycle + ۳ helper + ۱ trigger guard) را در PostgreSQL دورریختنی نصب و تطبیق می‌دهد؛ هیچ‌کدام اجرا نمی‌شوند.
+- [x] dependency inventory اولیه: جدول‌های orders, order_reservations, conditional_orders, wallets, asset_balances, profiles, trades, transactions, demo_trading_pairs, market_prices و demo_trading_fees؛ policyهای موجود عمدتاً SELECT-only هستند و trigger guard حساب فعال برای درج سفارش/معامله/تراکنش اعمال می‌شود.
+- [!] هنوز fixture کامل schema-faithful برای همه جدول‌ها و triggerها ساخته نشده؛ تست اجرایی end-to-end ticker drift و reservation/worker/cancel هنوز انجام نشده است.
+- [ ] CI run #2929 روی commit `bfdd6f87f351a39a94fe8f3231eab3480c557c99` در حال اجراست. Runهای #2927 و #2928 نیز مربوط به commitهای قبلی همین زنجیره‌اند؛ فقط #2929 نتیجهٔ commit نهایی این تغییر را تعیین می‌کند.
+- [!] هیچ تغییر Production انجام نشده و Migration ledger hard stop پابرجاست.
