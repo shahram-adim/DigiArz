@@ -2123,3 +2123,11 @@
 - [!] هنوز fixture کامل schema-faithful برای همه جدول‌ها و triggerها ساخته نشده؛ تست اجرایی end-to-end ticker drift و reservation/worker/cancel هنوز انجام نشده است.
 - [ ] CI run #2929 روی commit `bfdd6f87f351a39a94fe8f3231eab3480c557c99` در حال اجراست. Runهای #2927 و #2928 نیز مربوط به commitهای قبلی همین زنجیره‌اند؛ فقط #2929 نتیجهٔ commit نهایی این تغییر را تعیین می‌کند.
 - [!] هیچ تغییر Production انجام نشده و Migration ledger hard stop پابرجاست.
+
+
+## اصلاح خطای اولیهٔ harness fingerprint — ۱ دسامبر ۲۰۲۶
+
+- CI #2929 و #2930 شکست خوردند؛ علت دقیق: در فایل helper fixture، terminatorهای dollar-quote برای چند تابع به‌درستی از هم جدا نشده بودند (syntax error near CREATE). این خطا مربوط به harness آزمایشی بود، نه تغییر تابع یا دیتابیس.
+- [x] delimiterهای چهار تعریف helper/trigger اصلاح شدند؛ openerها و terminatorها اکنون جدا و متوازن‌اند.
+- [ ] CI جدید پس از commit اصلاحی باید سبز شود؛ تا پیش از نتیجهٔ آن، تست ۱۳ fingerprint موفق اعلام نمی‌شود.
+- هیچ Production object یا داده‌ای تغییر نکرده است.
