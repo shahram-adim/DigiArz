@@ -14,7 +14,7 @@ on:
       - 'supabase/tests/iran_exchange_*'
       - '.github/workflows/iran-exchange-matching-integration.yml'
   push:
-    branches: [main]
+    branches: [main, 'feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29']
     paths:
       - 'supabase/functions/sync-iran-exchange-assets/**'
       - 'supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql'
