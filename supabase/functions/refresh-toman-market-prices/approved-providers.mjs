@@ -5,7 +5,7 @@ export function decimalStringOrNull(value, { positive = false, nonNegative = fal
   const raw = String(value).trim().replace(/,/g, "");
   if (!DECIMAL.test(raw)) return null;
   const normalized = raw.replace(/^(-?)0+(?=\d)/, "$1");
-  if (positive && !/[1-9]/.test(normalized)) return null;
+  if (positive && (normalized.startsWith("-") || !/[1-9]/.test(normalized))) return null;
   if (nonNegative && normalized.startsWith("-") && !/^(-0(?:\.0*)?)$/.test(normalized)) return null;
   return normalized;
 }
