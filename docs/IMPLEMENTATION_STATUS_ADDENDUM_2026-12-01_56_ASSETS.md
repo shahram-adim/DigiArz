@@ -76,3 +76,10 @@
 - Draft RPC `get_canonical_market_catalog()` اکنون `name_fa` را با اولویت Bit24 سپس Kifpool و فقط از observationهای active+matched می‌خواند؛ تست fixture برای هر دو شکل payload اضافه شد. UI نام فارسی را در صورت وجود نمایش می‌دهد و در غیر این صورت نام انگلیسی canonical را نگه می‌دارد.
 - CI #2999 / `46731711393` روی HEAD `b8b92238b4e96e17b83a42d4da8d0361ffecc508` در حال اجراست؛ نتیجه نهایی هنوز دریافت نشده است.
 - این شمارش‌ها SELECT-only هستند؛ هیچ Production write یا Migration اجرا نشده است.
+
+
+## حجم کامل کاتالوگ سه صرافی در Production — SELECT-only
+- شمارش کامل active+matched از سه صرافی نشان داد ۱٬۱۸۵ شناسهٔ یکتای CoinGecko با ۱٬۱۶۲ ticker در observationها وجود دارد.
+- از این تعداد ۱٬۱۲۹ شناسه از قبل در `admin_market_listings` هستند و ۵۶ شناسه هنوز نیستند؛ این ۵۶ مورد همان gap فعلی است.
+- Draft seed فعلی همهٔ ۱٬۱۸۵ شناسهٔ active+matched سه صرافی را در جدول canonical جدید وارد می‌کند؛ در نتیجه کاتالوگ canonical کامل سه صرافی را می‌سازد، نه فقط ۵۶ مورد جدید را. ۵۶ مورد، افزایش نسبت به فهرست فعلی است.
+- هیچ‌کدام از این اعداد به معنی fresh quote یا demo-tradable بودن نیست؛ canonical catalog فقط هویت و نمایش را پوشش می‌دهد.
