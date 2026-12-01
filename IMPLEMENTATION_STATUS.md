@@ -1965,3 +1965,10 @@
 1. قرارداد پاسخ عمومی Bit24/Kifpool را با نمونه واقعی و fixtureهای پاک‌سازی‌شده بررسی کن؛ واحد قیمت و فیلتر دارایی رمزارزی باید اثبات شود.
 2. adapterهای مستقل و آزمون‌های provider failure/partial success/timeout/unit normalization را در main اضافه و در CI دورریختنی اجرا کن.
 3. هیچ deploy یا refresh در Production بدون تأیید صریح مالک انجام نشود.
+
+
+### اصلاح رگرسیون تست UI منبع بازار — ۱ دسامبر ۲۰۲۶
+- [x] اجرای اول push برای commit 9cb20a32798e932ec07aeeb0bf26dfe54670835e در Run #2879 شکست خورد: ۹۵ تست موفق و یک تست قدیمی loader ناموفق بود.
+- [x] علت دقیق: تست vm برای loadTomanMarket تابع تازه‌افزوده renderTomanSourceHealth را در context شبیه‌سازی نکرده بود؛ خود چهار تست جدید source-health همگی PASS شدند.
+- [x] تست قدیمی اصلاح شد تا callback جدید را stub کند و فراخوانی خطای خواندن با آرگومان‌های ([], true) را صریحاً assert کند.
+- [ ] اجرای CI روی commit اصلاحی در انتظار نتیجه است؛ تا پایان سبز، CI موفق اعلام نمی‌شود.

@@ -468,6 +468,8 @@ test('Toman market loader renders a safe error state when the Supabase read fail
   const context = {
     $: id => id === 'tomanMarketBody' ? body : id === 'tomanSearch' ? { value: '' } : null,
     fetchAllSupabaseRows: async () => { throw new Error('private database detail'); },
+    renderTomanSourceHealth: (rows, readFailed) => { context.sourceHealthCalls.push({ rows, readFailed }); },
+    sourceHealthCalls: [],
     showTomanStatus: (message, type) => { status.message = message; status.type = type; }
   };
   vm.runInNewContext(html.slice(start, end) + '\nthis.loadTomanMarket=loadTomanMarket;', context);
@@ -478,6 +480,8 @@ test('Toman market loader renders a safe error state when the Supabase read fail
   assert.match(body.innerHTML, /دریافت داده‌های بازار تومانی ناموفق بود/);
   assert.doesNotMatch(body.innerHTML, /private database detail/);
   assert.equal(context.tomanMarketHasFreshRows, false);
+  assert.equal(context.sourceHealthCalls.length, 1);
+  assert.deepEqual(context.sourceHealthCalls[0], { rows: [], readFailed: true });
 });
 
 test('Toman refresh distinguishes a successful write from a failed table reload', async () => {
