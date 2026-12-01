@@ -310,6 +310,7 @@ begin
       or old.match_status is distinct from new.match_status
       or old.coingecko_id is distinct from new.coingecko_id
       or old.is_active is distinct from new.is_active
+      or old.last_seen_at is distinct from new.last_seen_at
     )
  then
   -- Serialize automatic curation attempts for the same ticker. The existing
