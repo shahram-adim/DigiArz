@@ -2023,3 +2023,16 @@
 - [x] گزارش `docs/CANONICAL_PAIR_ADMISSION_AUDIT_2026-12-01.md` با تصحیح constraint و شواهد تست به‌روزرسانی شد.
 - [ ] گام بعد: ساخت harness PostgreSQL 17 دورریختنی با schema/functionهای بازیابی‌شده و تست regression متمرکز symbol drift/duplicate price target؛ سپس پوشش کامل order/reservation/worker/cancel/conditional. Migration ledger همچنان hard stop است.
 - [x] هیچ Merge، Migration، db push، Production SQL/write، cron، RPC، grant، RLS، Edge Function، order، trade، reservation، wallet یا balance تغییر نکرد.
+
+
+## CI موفق PR #73 و بررسی اثر هویت نماد در چرخه مالی — ۱ دسامبر ۲۰۲۶
+- [x] CI شماره 2911 / Run ID `46661637395` روی commit `9e69ca827af4132f048aabf45ed31d2c1b74c170` با نتیجه SUCCESS تمام شد؛ هر ۵۱ مرحله موفق بودند.
+- [x] مرحلهٔ جدید regression مربوط به تغییر نماد و هدف قیمت تکراری موفق شد.
+- [x] آزمون‌های موجود Market/Limit، race دو نشست worker/cancel، TP-SL، Stop-Limit و Toman history writer نیز در همان اجرا موفق شدند.
+- [x] بازبینی read-only تابع بازیابی‌شده `refresh_crypto_assets()` تأیید کرد upsert فعلی برای هر CoinGecko ID مقدار `symbol = EXCLUDED.symbol` را بدون استثنای curated/pair اعمال می‌کند.
+- [x] بازبینی `refresh_market_prices()` تأیید کرد قیمت‌ها با کلید `market_prices.symbol` upsert می‌شوند؛ ورودی‌ها union جفت‌ارزهای فعال و نماد فعلی دارایی‌های curated هستند.
+- [x] بازبینی مسیر مالی snapshot تأیید کرد RPCهای سفارش، conditional worker، child order، trades و cancellation عمدتاً symbol-based هستند؛ reservation نیز دارایی را به شکل ticker متنی ذخیره می‌کند.
+- [!] آزمون‌های lifecycle موفق CI هنوز continuity شناسه canonical در سناریوی rename را اثبات نمی‌کنند؛ این پوشش جداگانه لازم است.
+- [x] جهت اصلاح فقط در گزارش ثبت شد: جلوگیری از rename خودکار دارایی‌های curated/pair، جلوگیری از duplicate price targets، و طراحی pair ID پایدار برای کل چرخه مالی. هیچ اصلاح Production اعمال نشد.
+- [ ] گام بعد: harness منبع‌وفادار برای توابع بازیابی‌شده و آزمون continuity کلید canonical در order/reservation/worker/cancel/conditional؛ سپس طرح Migration مستقل با reconciliation سفارش‌های باز. هیچ Merge یا db push.
+- [x] PR #73 همچنان Draft و ادغام‌نشده؛ هیچ ارز یا جفت‌ارز جدیدی فعال نشده است.
