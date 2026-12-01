@@ -2039,3 +2039,18 @@
 - [!] بنابراین قیمت اصلی محاسبه‌شده از USD_IRT و فید مقایسه صرافی‌های ایرانی دو مسیر مستقل‌اند؛ داده فید صرافی‌ها در Production قدیمی است و نباید تازه نمایش داده شود.
 - [x] هیچ refresh دستی، deploy، migration، تغییر Cron، SQL تغییردهنده یا عملیات مالی در Production انجام نشد.
 - [!] PR #71 همچنان باید Draft و ادغام‌نشده بماند تا آزمون احرازشده Bit24 و بررسی نهایی مقیاس ستون‌ها تکمیل و مالک صریحاً مجوز انتشار بدهد.
+
+
+## نتیجه CI مستندات و ممیزی دقت عددی — ۱ دسامبر ۲۰۲۶
+- [x] CI مربوط به commit مستندات `3e7cd2de7906cbac53c4d75588d00785975a3a62`، Run `46605575304` با نتیجه SUCCESS کامل شد.
+- [x] PR #71 باز، Draft و ادغام‌نشده است؛ main همچنان `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` و دست‌نخورده است.
+- [x] ممیزی فقط‌خواندنی numeric schema:
+  - `market_toman_prices.price_toman/bid_toman/ask_toman/high_24h_toman/low_24h_toman`: `numeric(30,10)`.
+  - `market_toman_prices.volume_24h_toman`: `numeric(38,8)`; `change_24h_pct`: `numeric(18,8)`.
+  - `market_prices.price`: `numeric(38,18)`.
+  - `orders.amount/price`: `numeric(24,8)`; `trades.amount/price`: `numeric(24,8)`.
+  - `asset_balances.balance`: `numeric(28,8)`; `wallets.balance_usdt`: `numeric(24,8)`; `wallets.balance_irr`: `numeric(24,0)`.
+  - `orders.filled_amount/remaining_amount` و ستون‌های reserved/released/consumed در `order_reservations` unconstrained `numeric` هستند.
+- [!] تفاوت scale: ستون‌های قیمت تومانی ده رقم اعشار می‌پذیرند، در حالی که قیمت مرجع `market_prices.price` تا ۱۸ رقم اعشار دارد. این تفاوت باید با دامنه قیمت دارایی‌ها و سیاست دقت نمایش/محاسبه بررسی شود؛ هیچ تغییر schema در این PR انجام نشده است.
+- [!] PR #71 شامل migration تغییر دقت/نوع ستون‌ها نیست؛ تست‌های rehearsal مربوط به widening در CI، schema واقعی Production را تغییر نمی‌دهند و جایگزین migration کنترل‌شده نیستند.
+- [x] هیچ DDL، migration، update داده یا تغییر Production انجام نشد.
