@@ -27,7 +27,10 @@ BEGIN
       ('place_stop_limit_order(text,text,numeric,numeric,numeric)', 'd6f4ff7478b83fbabbab519c7c711bcd'),
       ('process_conditional_orders()', '5cfbf0e2e73474ae64e42643b3feb28a'),
       ('process_limit_orders()', '00ab429596fb99392666632967cde9c0'),
-      ('process_stop_limit_orders()', '66357ab4a2247019f22a8b6ab6eac6fe')
+      ('process_stop_limit_orders()', '66357ab4a2247019f22a8b6ab6eac6fe'),
+      ('current_account_is_active()', 'd932cd1d0da21bb96bdc0a381f7dcbc3'),
+      ('execute_demo_trade(text,text,numeric,numeric)', '4289e358b0c7293fc33f86c2511486d7'),
+      ('get_demo_trading_fee_rate(text,text)', '546d80d7105228ed97da26c5ed0c7b7f')
     ) AS expected(signature, fingerprint)
   LOOP
     EXECUTE format(
@@ -39,6 +42,6 @@ BEGIN
         item.signature, item.fingerprint, actual;
     END IF;
   END LOOP;
-  RAISE NOTICE 'PASS: all nine recovered order lifecycle function fingerprints match';
+  RAISE NOTICE 'PASS: all twelve recovered order lifecycle and helper fingerprints match';
 END;
 $$;
