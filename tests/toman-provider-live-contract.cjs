@@ -31,11 +31,12 @@ async function request(url, init, label) {
   assert.ok(bit24Irt.length > 0, "Bit24 has no positive IRT market with decimal-string price");
   let authenticatedActiveCount = null;
   if (process.env.BIT24_API_KEY) {
-    const assets = await request("https://rest.bit24.cash/pro/capi/v1/wallet/assets", {
+    const assets = await request("https://rest.bit24.cash/asset/capi/v1/wallet/assets", {
       headers: { "X-BIT24-APIKEY": process.env.BIT24_API_KEY, "Content-Type": "application/x-www-form-urlencoded" }
     }, "Bit24 authenticated wallet assets");
-    assert.ok(Array.isArray(assets?.asset), "Bit24 authenticated asset[] response missing");
-    authenticatedActiveCount = assets.asset.flatMap(a => Array.isArray(a?.markets) ? a.markets : [])
+    assert.equal(assets?.success, true, "Bit24 authenticated wallet-assets success flag is false");
+    assert.ok(Array.isArray(assets?.data?.asset), "Bit24 authenticated data.asset[] response missing");
+    authenticatedActiveCount = assets.data.asset.flatMap(a => Array.isArray(a?.markets) ? a.markets : [])
       .filter(m => String(m?.quote_coin_symbol ?? "").toUpperCase() === "IRT" && (m?.is_active === 1 || m?.is_active === "1" || m?.is_active === true)).length;
     assert.ok(authenticatedActiveCount > 0, "Bit24 authenticated endpoint returned no active IRT markets");
     console.log("Bit24 authoritative active IRT market metadata PASS:", authenticatedActiveCount);
