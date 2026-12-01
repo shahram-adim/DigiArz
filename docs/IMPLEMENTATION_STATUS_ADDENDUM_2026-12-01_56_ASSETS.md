@@ -28,3 +28,12 @@
 - [!] این تست در commitهای تازه اضافه شده و نتیجه CI آن هنوز باید از GitHub Actions خوانده شود؛ نتیجهٔ run قبلی را به این تغییرات تعمیم نمی‌دهیم.
 - [!] این تست contract/schema seed را پوشش می‌دهد؛ RLS/grants، UI read path، canonical quote refresh و lifecycle سفارش هنوز تکمیل نشده‌اند. Draft همچنان deployable نیست.
 - [x] هیچ Production write، Migration، merge، deploy، pair activation یا تغییر سفارش/رزرو/کیف پول انجام نشد.
+
+
+## تأیید نهایی CI تست کاتالوگ و RLS — ۱ دسامبر ۲۰۲۶
+- [x] CI run #2986 با شناسه `46728355029` روی HEAD برابر `15f34112d9637f2dd757342c1259dd26b4cb716d` با نتیجه `success` تکمیل شد.
+- [x] تنها job این اجرا، `exact-decimal`، با نتیجه موفق پایان یافت؛ تست کاتالوگ canonical و RLS/grants در PostgreSQL 17 دورریختنی اجرا شد.
+- [x] لاگ job با exit موفق پایان یافت؛ پیام‌های ERROR داخل لاگ مربوط به تست‌های منفی/آزمون‌های عمداً ناموفق برای بررسی rollback هستند و نتیجه نهایی job شکست نیست.
+- [!] این موفقیت فقط صحت تست‌های ایزوله روی فایل‌های Draft را نشان می‌دهد؛ جداول Draft در Production ایجاد نشده‌اند و ۵۶ دارایی هنوز در UI زنده قابل مشاهده نیستند.
+- [ ] گام بعدی: پیاده‌سازی read path کاتالوگ مستقل از ticker و طراحی writer/refresh قیمت canonical، سپس تست مستقل نمایش چند دارایی هم‌نماد؛ پس از آن بررسی پیوستگی شناسه در کل چرخه سفارش/رزرو/worker. Migration ledger hard stop پابرجاست.
+- [x] PR #73 همچنان Open/Draft/Unmerged است؛ هیچ Production write، migration، db push، merge، deploy، pair activation یا تغییر موتور سفارش انجام نشد.
