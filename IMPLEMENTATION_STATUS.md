@@ -1990,3 +1990,12 @@
 - [!] endpoint و header از مستندات SDK عمومی Python Bit24 استخراج شده‌اند و هنوز با حساب/کلید واقعی صاحب حساب و پاسخ زندهٔ endpoint تأیید نشده‌اند؛ این SDK منبع رسمی Bit24 محسوب نمی‌شود. بنابراین هنوز مانع تأیید نهایی و Deploy است.
 - [!] در این مرحله هیچ Secret در GitHub Actions یا Supabase تنظیم/تغییر داده نشد؛ وجود یا عدم وجود Secret از این بررسی قابل مشاهده نیست. آزمون CI فقط در صورت تزریق امن Secret با نام `BIT24_API_KEY` اجرا خواهد شد.
 - [x] بدون Merge، Deploy، Migration، SQL تغییردهنده، Cron، refresh دستی یا عملیات مالی.
+
+
+## اصلاح اتصال احرازشده Bit24 بر اساس مستند رسمی — ۱ دسامبر ۲۰۲۶
+- [x] بازبینی مستقیم مستند رسمی `https://docs.bit24.cash/` نشان داد مسیر درست اطلاعات دارایی `GET /asset/capi/v1/wallet/assets` است، نه `/pro/capi/v1/wallet/assets`.
+- [x] مستند رسمی تأیید می‌کند پاسخ در `data.asset[]` قرار دارد و هر دارایی `markets[].is_active` را با `base_coin_symbol` و `quote_coin_symbol` برمی‌گرداند.
+- [x] Candidate اصلاح شد تا endpoint رسمی، `success=true` و envelope دقیق `data.asset[]` را الزام کند؛ fixture و live contract test نیز با همین قرارداد اصلاح شدند.
+- [x] طبق مستند رسمی، این درخواست GET فقط به توکن `X-BIT24-APIKEY` نیاز دارد و کلید اختصاصی امضای درخواست‌های POST لازم نیست. Secret موردنیاز GitHub همان توکن API است، نه کد دعوت یا کلید امضای خصوصی.
+- [!] endpoint احرازشده هنوز با توکن واقعی حساب مالک live-test نشده است؛ CI پس از اصلاح باید بدون Secret بخش عمومی و سایر providerها را اجرا کند و بخش احرازشده را صریحاً SKIP کند.
+- [x] فقط شاخه Candidate در PR #71 تغییر کرد؛ هیچ Merge، Deploy، Migration، تغییر Production، Cron یا عملیات مالی انجام نشد.
