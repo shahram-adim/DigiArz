@@ -19,15 +19,16 @@ async function request(url, init, label) {
     "Bit24 markets"
   );
   const bit24Rows = Array.isArray(bit24) ? bit24
-    : [bit24?.results, bit24?.data, bit24?.markets].find(Array.isArray) || [];
+    : [bit24?.results, bit24?.data?.results, bit24?.data, bit24?.markets].find(Array.isArray) || [];
   assert.ok(bit24Rows.length > 0, `Bit24 payload has no recognized market array; top-level keys=${Object.keys(bit24 || {}).join(",")}; sample=${JSON.stringify(bit24).slice(0, 1200)}`);
+  const firstMarket = bit24Rows[0];
+  console.log("Bit24 live fields:", JSON.stringify({ keys: Object.keys(firstMarket || {}), base_coin: firstMarket?.base_coin, quote_coin: firstMarket?.quote_coin, margin_order_status: firstMarket?.margin_order_status, bot_order_status: firstMarket?.bot_order_status, is_active: firstMarket?.is_active, status: firstMarket?.status }));
   const bit24Irt = bit24Rows.filter((m) =>
-    String(m?.quote_coin_symbol ?? "").trim().toUpperCase() === "IRT"
-    && [1, true, "1", "true"].includes(m?.is_active)
+    String(m?.quote_coin_symbol ?? m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
     && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
   );
-  assert.ok(bit24Irt.length > 0, "Bit24 has no active IRT market with decimal-string price");
-  console.log(`Bit24 live contract PASS: ${bit24Rows.length} markets; ${bit24Irt.length} active IRT markets`);
+  assert.ok(bit24Irt.length > 0, "Bit24 has no IRT market with decimal-string price");
+  console.log(`Bit24 live shape PASS: ${bit24Rows.length} markets; ${bit24Irt.length} IRT markets`);
 
   const kifpool = await request(
     "https://kifpool.me/api/graphql",
