@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { parseBit24Markets, parseKifpoolCoins } from "./approved-providers.mjs";
+import { decimalStringOrNull, parseBit24Markets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -20,11 +20,10 @@ const faNames: Record<string, string> = {
   ETC: "اتریوم کلاسیک", UNI: "یونی‌سواپ", AAVE: "آوه", XLM: "استلار",
 };
 
-const numberOrNull = (...values: unknown[]): number | null => {
+const decimalOrNull = (...values: unknown[]): string | null => {
   for (const value of values) {
-    if (value === null || value === undefined || value === "") continue;
-    const parsed = Number(String(value).replace(/,/g, ""));
-    if (Number.isFinite(parsed)) return parsed;
+    const parsed = decimalStringOrNull(value);
+    if (parsed !== null) return parsed;
   }
   return null;
 };
@@ -44,26 +43,25 @@ function makeRow(
   exchange: string,
   asset: string,
   values: {
-    price: number | null; bid?: number | null; ask?: number | null;
-    high?: number | null; low?: number | null; change?: number | null;
-    volume?: number | null; nameFa?: string | null; nameEn?: string | null;
+    price: string | null; bid?: string | null; ask?: string | null;
+    high?: string | null; low?: string | null; change?: string | null;
+    volume?: string | null; nameFa?: string | null; nameEn?: string | null;
   },
   fetchedAt: string,
 ) {
-  if (!validAsset(asset) || !Number.isFinite(values.price) || Number(values.price) <= 0) return null;
-  const positive = (v: number | null | undefined) => v !== null && v !== undefined && Number.isFinite(v) && v > 0 ? v : null;
-  const nonNegative = (v: number | null | undefined) => v !== null && v !== undefined && Number.isFinite(v) && v >= 0 ? v : null;
+  const positive = (v: string | null | undefined) => decimalStringOrNull(v, { positive: true });
+  if (!validAsset(asset) || positive(values.price) === null) return null;
   return {
     exchange,
     asset_symbol: asset,
     quote_currency: "TOMAN",
-    price_toman: values.price,
+    price_toman: positive(values.price),
     bid_toman: positive(values.bid),
     ask_toman: positive(values.ask),
     high_24h_toman: positive(values.high),
     low_24h_toman: positive(values.low),
-    change_24h_pct: values.change !== null && values.change !== undefined && Number.isFinite(values.change) ? values.change : null,
-    volume_24h_toman: nonNegative(values.volume),
+    change_24h_pct: decimalStringOrNull(values.change),
+    volume_24h_toman: decimalStringOrNull(values.volume, { nonNegative: true }),
     asset_name_fa: values.nameFa || faNames[asset] || asset,
     asset_name_en: values.nameEn || asset,
     fetched_at: fetchedAt,
@@ -80,17 +78,14 @@ async function fetchNobitex(fetchedAt: string) {
     const match = /^([A-Z0-9]{2,20})-RLS$/i.exec(market);
     if (!match) continue;
     const asset = match[1].toUpperCase();
-    const rialToToman = (value: unknown) => {
-      const n = numberOrNull(value);
-      return n !== null && n > 0 ? n / 10 : null;
-    };
+    const rialToToman = (value: unknown) => rialToTomanString(value);
     const row = makeRow("nobitex", asset, {
       price: rialToToman(stats.latest),
       bid: rialToToman(stats.bestBuy),
       ask: rialToToman(stats.bestSell),
       high: rialToToman(stats.dayHigh),
       low: rialToToman(stats.dayLow),
-      change: numberOrNull(stats.dayChange),
+      change: decimalOrNull(stats.dayChange),
       volume: rialToToman(stats.volumeDst),
     }, fetchedAt);
     if (row) rows.push(row);
@@ -113,13 +108,13 @@ async function fetchWallex(fetchedAt: string) {
     if (!match || !["TMN", "IRT"].includes(quote)) continue;
     const stats = item?.stats || {};
     const row = makeRow("wallex", match[1], {
-      price: numberOrNull(stats.lastPrice),
-      bid: numberOrNull(stats.bidPrice),
-      ask: numberOrNull(stats.askPrice),
-      high: numberOrNull(stats["24h_highPrice"]),
-      low: numberOrNull(stats["24h_lowPrice"]),
-      change: numberOrNull(stats["24h_ch"]),
-      volume: numberOrNull(stats["24h_quoteVolume"]),
+      price: decimalOrNull(stats.lastPrice),
+      bid: decimalOrNull(stats.bidPrice),
+      ask: decimalOrNull(stats.askPrice),
+      high: decimalOrNull(stats["24h_highPrice"]),
+      low: decimalOrNull(stats["24h_lowPrice"]),
+      change: decimalOrNull(stats["24h_ch"]),
+      volume: decimalOrNull(stats["24h_quoteVolume"]),
       nameFa: item.faBaseAsset || item.faName || null,
       nameEn: item.baseAsset || null,
     }, fetchedAt);
