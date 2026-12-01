@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { isSuperAdminRpcAuthorized } from "./authorization.ts";
-import { isCronSecretAuthorized } from "./cron_authorization.ts";
+import { authorizeSyncRequest } from "./request_authorization.ts";
 import { selectScheduledExchanges } from "./scheduled_providers.ts";
 import { mapWithConcurrency } from "./bounded_concurrency.ts";
 import { upsertExchangeObservations } from "./postgrest_upsert.ts";
@@ -36,35 +35,14 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-  // Scheduler requests use a dedicated secret and are restricted to the three
-  // providers whose legacy SQL ingestion must be retired in the paired draft.
-  // All other invocations retain the existing super-admin RPC authorization.
-  const cronAuthorized = isCronSecretAuthorized(
-    req.headers.get("x-digiarz-cron-secret"),
-    Deno.env.get("DIGIARZ_EXCHANGE_SYNC_CRON_SECRET") ?? "",
-  );
-
-  if (!cronAuthorized) {
-    const auth = req.headers.get("Authorization") ?? "";
-    if (!auth.startsWith("Bearer ")) {
-      return Response.json({ error: "Authentication required" }, { status: 401 });
-    }
-
-    const adminCheck = await fetch(`${supabaseUrl}/rest/v1/rpc/is_current_user_super_admin`, {
-      method: "POST",
-      headers: { apikey: anonKey, Authorization: auth, "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    let adminCheckBody: unknown = null;
-    try {
-      adminCheckBody = await adminCheck.json();
-    } catch {
-      // Invalid/empty RPC responses fail closed.
-    }
-    if (!isSuperAdminRpcAuthorized(adminCheck.ok, adminCheckBody)) {
-      return Response.json({ error: "Super administrator access required" }, { status: 403 });
-    }
-  }
+  // Authorization is isolated and HTTP-tested before any provider fetch or database upsert.
+  const authorization = await authorizeSyncRequest(req, {
+    supabaseUrl,
+    anonKey,
+    cronSecret: Deno.env.get("DIGIARZ_EXCHANGE_SYNC_CRON_SECRET") ?? "",
+  });
+  if (!authorization.authorized) return authorization.response;
+  const cronAuthorized = authorization.mode === "scheduled_three_provider";
 
   const selectedExchanges = cronAuthorized
     ? selectScheduledExchanges(EXCHANGES)
