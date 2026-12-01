@@ -9,6 +9,7 @@ on:
       - 'supabase/drafts/2026-11-30_expand_iran_exchange_observation_provider_allowlist.sql'
       - 'supabase/drafts/2026-11-30_verified_exchange_ticker_aliases_gns_etnm.sql'
       - 'supabase/drafts/2026-11-30_schedule_bit24_kifpool_tabdeal_discovery.sql'
+      - 'supabase/drafts/2026-12-01_pause_automatic_demo_pair_activation.sql'
       - 'supabase/tests/iran_exchange_three_provider_scheduler_*'
       - 'supabase/tests/iran_exchange_*'
       - '.github/workflows/iran-exchange-matching-integration.yml'
@@ -120,7 +121,8 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_auto_pair_pause_test;"
+          psql -h localhost -U postgres -d digiarz_auto_pair_pause_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/iran_exchange_auto_pair_pause_setup.sql \
             -f supabase/drafts/2026-12-01_pause_automatic_demo_pair_activation.sql \
             -f supabase/tests/iran_exchange_auto_pair_pause_validation.sql
