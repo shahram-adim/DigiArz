@@ -1924,3 +1924,149 @@
 2. منبع‌وفاداری بازار تومانی را برای Nobitex، Wallex، Bit24 و Kifpool با قراردادهای API و fixtureهای مستقل تکمیل کن؛ Bitpin را بدون تأیید مالک جایگزین نکن.
 3. Candidate اتمیک تاریخچه را فقط پس از parity/ACL ایزوله و تأیید مالک به rollout نزدیک کن؛ ترتیب صحیح در صورت مجوز: Migration RPC، بررسی ACL، سپس deploy Edge Function.
 4. هشدارهای SECURITY DEFINER و Leaked Password Protection فقط با ممیزی موردی و تأیید مالک تغییر کنند.
+
+
+## Candidate اصلاح منابع قیمت تومانی — ۱ دسامبر ۲۰۲۶
+
+- [x] شاخه مستقل `feature/toman-approved-providers-2026-12-01` از main در commit `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` ساخته شد؛ main و Production دست‌نخورده‌اند.
+- [x] adapter مستقل Bit24 به مسیر قیمت اضافه شد: فقط بازارهای فعال با quote دقیق `IRT` و قیمت `each_price` (با fallback مستندشده `last_price`) پذیرفته می‌شوند.
+- [x] adapter مستقل Kifpool اضافه شد: فقط `priceSellIRT` مثبت برای نمادهایی پذیرفته می‌شود که در `exchange_asset_observations` دارای `match_status='matched'` و `coingecko_id` یکتا باشند؛ نمادهای ambiguous، pending، unmatched و نمادهای بدون نگاشت حذف می‌شوند.
+- [x] Bitpin از فهرست providerهای فعال این تابع حذف شد؛ چهار منبع فعال اکنون Nobitex، Wallex، Bit24 و Kifpool هستند.
+- [x] مسیر عددی قیمت‌های چهار provider به رشته اعشاری دقیق تغییر یافت؛ تبدیل ریال به تومان در Nobitex با جابه‌جایی رشته‌ای ممیز انجام می‌شود و هیچ تبدیل `Number()` در مسیر قیمت باقی نمانده است.
+- [x] برای Bit24/Kifpool تست fixture افزوده شد: quote و active filter، دقت اعشاری، حذف دارایی فاقد تطبیق قطعی، جلوگیری از bid/ask ساختگی و پاسخ GraphQL نامعتبر.
+- [x] اجرای CI روی Draft PR تکمیل شد: GitHub Actions Run 46593139390 با نتیجه success پایان یافت؛ ۲۴ مرحله اصلی workflow موفق و تست Node/browser برابر ۹۸ موفق، صفر ناموفق بود.
+- [x] قرارداد live هر دو endpoint با درخواست فقط‌خواندنی از GitHub Actions تأیید شد؛ جزئیات و محدودیت statusهای Bit24 در بخش نهایی همین گزارش ثبت شده است.
+- [ ] بعد از CI، بررسی UI متن منابع بازار تومانی و تازه‌سازی stale data در محیط Production فقط‌خواندنی ادامه می‌یابد.
+- [!] هیچ Edge Function deploy، Migration، SQL تغییردهنده، refresh دستی، Cron، سفارش، معامله، رزرو، کیف پول یا موجودی Production اجرا یا تغییر داده نشده است.
+
+
+
+### شواهد تازه Supabase Production — ۱ دسامبر ۲۰۲۶، فقط‌خواندنی
+- [x] تابع مستقر `refresh-toman-market-prices` هنوز نسخه ۳ با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است؛ Candidate این PR مستقر نشده است.
+- [x] `market_toman_prices`: تعداد ۳۷۳ ردیف؛ آخرین `fetched_at` برابر `2026-11-17 22:04:26.622+00`.
+- [x] `market_toman_price_history`: تعداد ۳۷۳ ردیف؛ آخرین `recorded_at` همان زمان است؛ داده همچنان stale است.
+- [x] وضعیت تطبیق کاتالوگ Production: Bit24 دارای ۲۹۱ matched با CoinGecko ID، ۲۶ ambiguous و ۳۴ pending؛ Kifpool دارای ۱٬۱۲۱ matched با CoinGecko ID، ۱۹ ambiguous، ۹۰ pending و ۴۲ unmatched است.
+- [x] نوع ستون‌های قیمت جاری: قیمت/bid/ask/high/low برابر `numeric(30,10)`؛ تغییر ۲۴ساعته `numeric(18,8)`؛ حجم `numeric(38,8)`. Adapter رشته اعشاری را بدون floating-point conversion نگه می‌دارد؛ مقیاس نهایی ذخیره‌سازی همچنان تابع precision/scale همین ستون‌های Production است.
+- [x] endpointهای live با GET عمومی Bit24 و POST فقط‌خواندنی GraphQL کیفی‌پول بررسی شدند؛ نتایج دقیق در بخش نهایی ثبت شده‌اند.
+- [x] همه queryها فقط aggregate، metadata و ردیف‌های نگاشت دارایی را خواندند؛ هیچ قیمت، سفارش، معامله، کیف پول، موجودی یا اطلاعات شخصی کاربر خوانده یا تغییر داده نشد.
+
+
+### نتیجه نهایی CI برای Candidate چهار منبع قیمت تومانی — ۱ دسامبر ۲۰۲۶
+- [x] Run 46593139390 / Job 142455644259 با نتیجه نهایی success تأیید شد.
+- [x] تست Node/browser: ۹۸ موفق، صفر ناموفق.
+- [x] هر ۲۴ مرحله اصلی workflow موفق شدند؛ شامل تست محاسبات اعشاری، PostgreSQL 17، preflight و rollback اتمیک، Market/Limit، TP/SL، Stop-Limit، raceهای دو نشست و writer هم‌زمان تاریخچه قیمت تومان.
+- [x] خطاهای SQL ثبت‌شده در log مربوط به سناریوهای منفی عمدی تست (رد داده نامعتبر، lock timeout، شکست DDL تزریقی و لغو غیرمجاز) بودند؛ job در نهایت موفق است.
+- [x] PR شماره ۷۱ همچنان Draft و باز است؛ merge نشده. main روی 7cef32e80fa9d5ee1479f3e458717f028f35e3cf باقی مانده است.
+- [!] موفقیت CI قرارداد واقعی API را اثبات نمی‌کند. Bit24 endpoint و Kifpool POST GraphQL هنوز باید با پاسخ واقعی فقط‌خواندنی تأیید شوند؛ این مانع deploy باقی می‌ماند.
+- [x] هیچ Production deploy، migration، refresh دستی، Cron یا تغییر داده مالی در این مرحله انجام نشد.
+
+
+## تکمیل تطبیق قرارداد زندهٔ Bit24/Kifpool و CI نهایی — ۱ دسامبر ۲۰۲۶
+- [x] پاسخ واقعی Bit24 در `https://pro.bit24.cash/api/v3/markets?page=N` تأیید شد: `success=true`، آرایه `data.results`، ۳۵۱ بازار، ۴۰ ردیف در صفحه و ۹ صفحه؛ آزمون زنده همه ۹ صفحه را خواند و مجموع ۳۵۱ ردیف را تأیید کرد.
+- [x] ساختار زنده Bit24 به صورت تو‌در‌تو است: `base_coin.symbol/name/fa_name`، `quote_coin.symbol`، `each_price` رشته‌ای و `market_24h_information` شامل `change_percent`، `quote_volume`، `min_price`، `max_price` و `last_price`. Adapter با این ساختار و صفحه‌بندی کامل تطبیق داده شد.
+- [x] در پاسخ زنده v3 فیلد مستقیم `is_active` مشاهده نشد؛ وقتی این فیلد موجود نیست، Candidate به‌صورت محافظه‌کارانه هر دو `margin_order_status.index=1` و `bot_order_status.index=1` را لازم می‌داند. آزمون زنده ۳۱ بازار IRT دارای قیمت مثبت و هر دو وضعیت فعال را در ۹ صفحه یافت. [!] معنای رسمی این دو status برای قابلیت معامله Spot باید با مستند رسمی/تأیید Bit24 روشن شود؛ تا آن زمان این بخش یک محدودیت باقی‌مانده و مانع انتشار Production است.
+- [x] Kifpool با POST فقط‌خواندنی به `https://kifpool.me/api/graphql` و persisted query `headerCoins` پاسخ معتبر داد: `data.coinList.coins` شامل ۱٬۲۴۶ سکه بود و ۱٬۲۴۵ مورد `priceSellIRT` عددیِ رشته‌ای داشتند؛ پاسخ خطای GraphQL نداشت.
+- [x] Candidate فقط دارایی‌های Kifpool با تطبیق یکتا `match_status='matched'` و `coingecko_id` را نگه می‌دارد؛ Bitpin از providerهای فعال حذف شده و فهرست نهایی Nobitex، Wallex، Bit24 و Kifpool است.
+- [x] Bit24 nested parser، pagination کامل، metrics/name mapping، active-status guard و fixture regression در شاخه Candidate پیاده‌سازی شدند؛ قیمت‌ها رشته اعشاری باقی می‌مانند و bid/ask ساختگی تولید نمی‌شود.
+- [x] CI نهایی GitHub Actions Run `46595972917` / Job `142465059674` روی commit `54ffbec009c165ce0e7b91acb905352b185b46e1` با نتیجه `success` تمام شد: ۲۹/۲۹ مراحل job موفق، ۹۸/۹۸ تست Node/browser موفق، صفر شکست؛ ۲۵ مرحله اصلی workflow نیز موفق شدند.
+- [x] در همین CI، Bit24 همه ۹ صفحه/۳۵۱ ردیف و Kifpool تعداد ۱٬۲۴۶ سکه/۱٬۲۴۵ قیمت Sell را تأیید کرد؛ PostgreSQL 17، آزمون‌های اعشاری، Market/Limit، Stop-Limit، TP/SL، raceهای دو نشست و writer هم‌زمان تاریخچه تومان نیز PASS شدند.
+- [x] PR `#71` همچنان باز، Draft، mergeable و ادغام‌نشده است؛ HEAD برابر `54ffbec009c165ce0e7b91acb905352b185b46e1` و base/main برابر `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` است.
+- [!] Production هنوز Edge Function نسخه ۳ را اجرا می‌کند و داده بازار تومان از ۱۷ نوامبر stale است؛ Candidate deploy نشده و هیچ refresh دستی اجرا نشده است.
+- [x] هیچ Merge، Edge Function deploy، Migration، SQL تغییردهنده، Cron، سفارش، معامله، رزرو، کیف پول، موجودی یا داده شخصی Production خوانده/ایجاد/تغییر داده نشد.
+
+### گام بعد
+1. تأیید رسمی Bit24 برای معنای `margin_order_status` و `bot_order_status` نسبت به معامله Spot، یا یافتن فیلد رسمی spot-trading-enabled.
+2. بازبینی نهایی Candidate و سازگاری scale ستون‌های Production؛ `numeric(30,10)` همچنان سقف دقت ذخیره‌سازی قیمت را تعیین می‌کند.
+3. پس از رفع محدودیت status و تأیید صریح مالک، برنامه rollout جداگانه؛ تا آن زمان PR Draft بماند و Production دست‌نخورده بماند.
+
+
+## اصلاح تشخیص رسمی بازار فعال Bit24 — ۱ دسامبر ۲۰۲۶
+- [x] تشخیص فعال‌بودن بر پایهٔ `margin_order_status` و `bot_order_status` حذف شد؛ این فیلدها دیگر در تصمیم پذیرش بازار دخالت ندارند.
+- [x] Candidate اکنون فهرست بازارهای فعال IRT را از endpoint احرازشدهٔ `https://rest.bit24.cash/pro/capi/v1/wallet/assets` و فیلد صریح `markets[].is_active` استخراج می‌کند؛ سپس آن را با قیمت‌های عمومی v3 تطبیق می‌دهد.
+- [x] احراز هویت فقط با Secret محیطی `BIT24_API_KEY` و header `X-BIT24-APIKEY` انجام می‌شود؛ کلید در کد، log، تست fixture یا مخزن قرار نمی‌گیرد.
+- [x] نبودن Secret یا پاسخ ناقص endpoint احرازشده باعث شکست مستقل provider Bit24 می‌شود؛ سایر providerها طبق منطق partial-provider فعلی ادامه می‌یابند و هیچ بازار Bit24 با حدس status فعال تلقی نمی‌شود.
+- [x] تست‌های fixture برای `is_active=1`، `is_active=0` و بی‌اثر بودن statusهای margin/bot به‌روزرسانی شدند.
+- [x] آزمون live فقط در صورت موجود بودن `BIT24_API_KEY` endpoint احرازشده را می‌سنجد؛ بدون Secret، این بخش صریحاً SKIP می‌شود و آزمون قیمت عمومی به‌تنهایی ادعای فعال‌بودن بازار نمی‌کند.
+- [!] endpoint و header از مستندات SDK عمومی Python Bit24 استخراج شده‌اند و هنوز با حساب/کلید واقعی صاحب حساب و پاسخ زندهٔ endpoint تأیید نشده‌اند؛ این SDK منبع رسمی Bit24 محسوب نمی‌شود. بنابراین هنوز مانع تأیید نهایی و Deploy است.
+- [!] در این مرحله هیچ Secret در GitHub Actions یا Supabase تنظیم/تغییر داده نشد؛ وجود یا عدم وجود Secret از این بررسی قابل مشاهده نیست. آزمون CI فقط در صورت تزریق امن Secret با نام `BIT24_API_KEY` اجرا خواهد شد.
+- [x] بدون Merge، Deploy، Migration، SQL تغییردهنده، Cron، refresh دستی یا عملیات مالی.
+
+
+## اصلاح اتصال احرازشده Bit24 بر اساس مستند رسمی — ۱ دسامبر ۲۰۲۶
+- [x] بازبینی مستقیم مستند رسمی `https://docs.bit24.cash/` نشان داد مسیر درست اطلاعات دارایی `GET /asset/capi/v1/wallet/assets` است، نه `/pro/capi/v1/wallet/assets`.
+- [x] مستند رسمی تأیید می‌کند پاسخ در `data.asset[]` قرار دارد و هر دارایی `markets[].is_active` را با `base_coin_symbol` و `quote_coin_symbol` برمی‌گرداند.
+- [x] Candidate اصلاح شد تا endpoint رسمی، `success=true` و envelope دقیق `data.asset[]` را الزام کند؛ fixture و live contract test نیز با همین قرارداد اصلاح شدند.
+- [x] طبق مستند رسمی، این درخواست GET فقط به توکن `X-BIT24-APIKEY` نیاز دارد و کلید اختصاصی امضای درخواست‌های POST لازم نیست. Secret موردنیاز GitHub همان توکن API است، نه کد دعوت یا کلید امضای خصوصی.
+- [!] endpoint احرازشده هنوز با توکن واقعی حساب مالک live-test نشده است؛ CI پس از اصلاح باید بدون Secret بخش عمومی و سایر providerها را اجرا کند و بخش احرازشده را صریحاً SKIP کند.
+- [x] فقط شاخه Candidate در PR #71 تغییر کرد؛ هیچ Merge، Deploy، Migration، تغییر Production، Cron یا عملیات مالی انجام نشد.
+
+
+### تکمیل اصلاح Bit24 با مستندات رسمی — ادامهٔ ۱ دسامبر ۲۰۲۶
+- [x] مستند رسمی API تأیید کرد endpoint لیست بازارها `GET /pro/capi/v2/markets?quote_coin_symbol=IRT&page=1&per_page=40` است و پاسخ `data.results[]`، `data.last_page`، `data.total_data` و قیمت رشته‌ای `each_price` دارد.
+- [x] Candidate دیگر برای قیمت Bit24 به endpoint عمومی غیرمستند v3 متکی نیست؛ واکشی بازارهای IRT اکنون از API رسمی v2 و با همان توکن API انجام می‌شود.
+- [x] مسیر احراز هویت اطلاعات دارایی نیز مطابق مستند رسمی به `GET /asset/capi/v1/wallet/assets` اصلاح شد؛ parser پاسخ `success=true` و `data.asset[]` را الزام می‌کند.
+- [x] آزمون زنده Bit24 اکنون هر دو endpoint رسمی را فقط در صورت وجود `BIT24_API_KEY` اجرا می‌کند و بازار قیمت‌دار را فقط در صورت تطبیق با `markets[].is_active=1` می‌پذیرد.
+- [!] چون توکن واقعی هنوز در GitHub Actions Secret موجود نیست/قابل مشاهده نیست، آزمون احرازشده هنوز اجرا نشده و پس از اصلاح در CI باید صریحاً SKIP بماند تا مالک توکن را امن ثبت کند.
+- [x] تست fixture برای envelope رسمی `data.asset` و تست ایستای endpointهای رسمی به‌روزرسانی شدند.
+- [x] این اصلاحات فقط در شاخه PR #71 انجام شد؛ main و Supabase Production دست‌نخورده‌اند.
+
+
+### نتیجهٔ نهایی CI پس از اصلاح تست صفحه‌بندی — ۱ دسامبر ۲۰۲۶
+- [x] Run `46604299314` روی HEAD `bdd84af900226f5eb7bfd8c8d2a4611125b31686` با نتیجهٔ SUCCESS پایان یافت.
+- [x] تست‌های Node/Browser: 98 passed, 0 failed.
+- [x] قرارداد زندهٔ عمومی Bit24: PASS؛ قرارداد احرازشده به‌دلیل نبودن `BIT24_API_KEY` صریحاً SKIPPED.
+- [x] قرارداد زندهٔ Kifpool: PASS؛ 1246 coin دریافت شد و 1245 مورد دارای `priceSellIRT` بودند.
+- [x] آزمون‌های PostgreSQL arithmetic/upsert، preflight، lock-timeout atomicity، rollback، Market/Limit/Stop-Limit/TP-SL integration و race/concurrency همگی PASS شدند.
+- [x] بازبینی جریان اجرا: `Promise.allSettled` شکست providerها را مستقل می‌کند؛ فقط ردیف‌های معتبر منابع موفق ذخیره می‌شوند؛ در صورت خالی بودن کل خروجی، عملیات با 502 متوقف می‌شود.
+- [x] در صورت پاسخ ناقص providerها، ردیف‌های قبلی حذف نمی‌شوند؛ کد صراحتاً pruning خودکار را غیرفعال کرده تا پاسخ ناقص upstream موجب حذف دادهٔ معتبر نشود.
+- [!] باقی‌ماندهٔ اصلی: توکن واقعی Bit24 برای اجرای قرارداد احرازشده و اثبات زندهٔ تطبیق active IRT markets.
+- [x] PR #71 همچنان Draft و ادغام‌نشده است؛ Main و Supabase Production دست‌نخورده‌اند.
+
+
+## تکمیل UI بازار تومانی و ممیزی تازه Production — ۱ دسامبر ۲۰۲۶
+- [x] متن ثابت تب بازار تومانی و پیام حین refresh از فهرست قدیمی «نوبیتکس، والکس و بیت‌پین» به منابع مصوب «نوبیتکس، والکس، بیت۲۴ و کیف‌پول» تغییر کرد.
+- [x] اولویت انتخاب نام فارسی دارایی در رابط به Bit24، Kifpool، Wallex و Nobitex تغییر کرد؛ نگاشت Bitpin فقط برای نمایش احتمالی داده‌های قدیمی نگه داشته شد، نه به‌عنوان provider فعال.
+- [x] تست رگرسیون UI افزوده شد تا متن منابع و اولویت نام فارسی به فهرست مصوب محدود بماند.
+- [x] CI Run `46605227435` روی HEAD `c56e9614892644f608b31aa910f44adcde18901d` با نتیجه SUCCESS پایان یافت؛ Job شامل ۲۹ مرحله و همه موفق بود.
+- [x] تست Node/Browser: 99 passed, 0 failed؛ تست جدید «Toman market UI displays the four owner-approved providers» نیز PASS شد.
+- [x] قرارداد عمومی Kifpool: 1246 coins و 1245 مورد دارای `priceSellIRT` معتبر؛ PASS.
+- [!] قرارداد احرازشده Bit24 به علت نبودن `BIT24_API_KEY` در محیط CI صریحاً SKIPPED ماند؛ هیچ کلیدی در کد یا مخزن قرار نگرفت.
+- [x] ممیزی فقط‌خواندنی Production: Edge Function مستقر `refresh-toman-market-prices` همچنان version 3 با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است؛ Candidate جدید مستقر نشده است.
+- [x] snapshot جدول `market_toman_prices`: 373 ردیف شامل Nobitex=221 و Wallex=152؛ هر 373 ردیف stale و آخرین `fetched_at` برابر `2026-11-17 22:04:26.622 UTC` بود.
+- [x] View `market_toman_performance`: 373 ردیف، 0 تازه، 373 قدیمی، 2 منبع؛ آستانه تازگی منابع عادی در View پنج دقیقه است.
+- [x] بررسی `cron.job` نشان داد job زمان‌بندی‌شده‌ای برای Edge Function `refresh-toman-market-prices` وجود ندارد. Job شماره 5 با نام `refresh-crypto-assets-toman` فقط `crypto_assets.price_toman` را از نرخ USD_IRT محاسبه می‌کند و جایگزین فید مقایسه صرافی‌ها نیست.
+- [x] مسیر نرخ تبدیل مستقل: `market_fx_rates.USD_IRT` از NerkhAra در زمان بررسی 296155 تومان، `is_stale=false` و `updated_at=2026-12-01 08:10:00 UTC` بود؛ 19045 دارایی قیمت تومانی محاسبه‌شده داشتند.
+- [!] بنابراین قیمت اصلی محاسبه‌شده از USD_IRT و فید مقایسه صرافی‌های ایرانی دو مسیر مستقل‌اند؛ داده فید صرافی‌ها در Production قدیمی است و نباید تازه نمایش داده شود.
+- [x] هیچ refresh دستی، deploy، migration، تغییر Cron، SQL تغییردهنده یا عملیات مالی در Production انجام نشد.
+- [!] PR #71 همچنان باید Draft و ادغام‌نشده بماند تا آزمون احرازشده Bit24 و بررسی نهایی مقیاس ستون‌ها تکمیل و مالک صریحاً مجوز انتشار بدهد.
+
+
+## نتیجه CI مستندات و ممیزی دقت عددی — ۱ دسامبر ۲۰۲۶
+- [x] CI مربوط به commit مستندات `3e7cd2de7906cbac53c4d75588d00785975a3a62`، Run `46605575304` با نتیجه SUCCESS کامل شد.
+- [x] PR #71 باز، Draft و ادغام‌نشده است؛ main همچنان `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` و دست‌نخورده است.
+- [x] ممیزی فقط‌خواندنی numeric schema:
+  - `market_toman_prices.price_toman/bid_toman/ask_toman/high_24h_toman/low_24h_toman`: `numeric(30,10)`.
+  - `market_toman_prices.volume_24h_toman`: `numeric(38,8)`; `change_24h_pct`: `numeric(18,8)`.
+  - `market_prices.price`: `numeric(38,18)`.
+  - `orders.amount/price`: `numeric(24,8)`; `trades.amount/price`: `numeric(24,8)`.
+  - `asset_balances.balance`: `numeric(28,8)`; `wallets.balance_usdt`: `numeric(24,8)`; `wallets.balance_irr`: `numeric(24,0)`.
+  - `orders.filled_amount/remaining_amount` و ستون‌های reserved/released/consumed در `order_reservations` unconstrained `numeric` هستند.
+- [!] تفاوت scale: ستون‌های قیمت تومانی ده رقم اعشار می‌پذیرند، در حالی که قیمت مرجع `market_prices.price` تا ۱۸ رقم اعشار دارد. این تفاوت باید با دامنه قیمت دارایی‌ها و سیاست دقت نمایش/محاسبه بررسی شود؛ هیچ تغییر schema در این PR انجام نشده است.
+- [!] PR #71 شامل migration تغییر دقت/نوع ستون‌ها نیست؛ تست‌های rehearsal مربوط به widening در CI، schema واقعی Production را تغییر نمی‌دهند و جایگزین migration کنترل‌شده نیستند.
+- [x] هیچ DDL، migration، update داده یا تغییر Production انجام نشد.
+
+
+
+## تکمیل ممیزی دقت مؤثر داده‌ها و CI کامل — ۱ دسامبر ۲۰۲۶
+- [x] CI Run `46606900056` روی commit `fb1d47681abd6ba8c2dda00de4d3e046e69a263b` با نتیجهٔ SUCCESS کامل شد؛ هر ۲۹ مرحله موفق شدند.
+- [x] آزمون‌های exact-decimal/browser، قرارداد زندهٔ عمومی Bit24 و Kifpool، PostgreSQL arithmetic/upsert، widening rehearsal، preflight و rollback اتمیک، lock timeout، Market/Limit، Stop-Limit، TP/SL، lifecycle لغو، رقابت‌های دو نشست و writer هم‌زمان تاریخچه تومان موفق شدند.
+- [!] قرارداد احرازشده Bit24 همچنان به‌دلیل نبودن Secret قابل استفاده در CI اجرا نشده است؛ هیچ Secretی خوانده یا تغییر داده نشد.
+- [x] ممیزی فقط‌خواندنی دادهٔ `market_prices`: 899 ردیف مثبت؛ کمترین قیمت `0.000000000119285000` و بیشترین `60674.300000000000000000` است.
+- [x] برای تشخیص دقت واقعی، صفرهای انتهایی نمایش عددی حذف شدند؛ 11 از 899 قیمت بیش از 10 رقم اعشار معنادار دارند و بیشترین scale معنادار 15 رقم است. نمونه‌ها: `PITUSDT`، `VINUUSDT`، `BABYDOGEUSDT`، `MILOUSDT` و `VVSUSDT`.
+- [!] مقدار خام `scale(price)=18` برای تمام ردیف‌ها ناشی از typmod ستون `numeric(38,18)` است و به‌تنهایی اثبات 18 رقم اعشار معنادار نیست؛ ممیزی بالا پس از حذف صفرهای انتهایی محاسبه شد.
+- [x] ممیزی فقط‌خواندنی `market_toman_prices`: 373 ردیف مثبت؛ کمترین `price_toman=0.0052900000`، بیشترین `17345307795.0000000000`؛ هیچ ردیفی بیش از 10 رقم اعشار ذخیره‌شده ندارد.
+- [!] نتیجهٔ دقت: اختلاف نوع ستون‌ها واقعی است، اما دادهٔ فعلی نشان می‌دهد 11 قیمت از 899 قیمت مرجع به بیش از 10 رقم اعشار معنادار نیاز دارند؛ این به‌تنهایی مجوز تغییر `market_toman_prices` یا ستون‌های سفارش نیست. مسیر قیمت تومانی، قیمت مرجع USDT و دقت ورودی/اجرای سفارش باید جداگانه با قرارداد تبدیل و قواعد tick-size هر بازار تطبیق داده شوند.
+- [!] ستون‌های سفارش و معامله فعلاً `numeric(24,8)` هستند و ورودی UI نیز حداکثر 8 رقم اعشار را می‌پذیرد؛ افزایش دقت قیمت مرجع به معنی افزایش خودکار دقت اجرای سفارش نیست. تغییر باید با tick-size، حداقل مقدار سفارش، رزرو، fill، fee و P&L هماهنگ شود.
+- [x] در این ممیزی فقط SELECT و خواندن metadata اجرا شد؛ هیچ DDL، Migration، UPDATE، Deploy، refresh دستی، Cron، سفارش، معامله یا تغییر دادهٔ Production انجام نشد.
+- [x] PR #71 همچنان باز و Draft و ادغام‌نشده است؛ main برابر `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` و دست‌نخورده باقی ماند.
+- [ ] گام بعد: بررسی read-only قواعد tick-size/min-order و تبدیل قیمت برای 11 نماد با scale معنادار بالاتر از 10؛ سپس تصمیم جداگانه دربارهٔ دقت فید تومانی در برابر دقت قیمت مرجع. هیچ تغییر schema تا تکمیل این بررسی و تأیید مالک انجام نمی‌شود.

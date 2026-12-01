@@ -2144,7 +2144,7 @@ body.light-theme #tab-markets .market-board-v34 .coin .price-toman{color:#805a0a
 
  <section id="tab-toman" class="card hidden">
   <div class="section-title"><h2>بازارهای تومانی صرافی‌های ایرانی</h2><span class="live">قیمت‌های عمومی و فقط‌خواندنی</span></div>
-  <div class="notice">قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند. این صفحه فعلاً برای مقایسه قیمت است؛ خریدوفروش تومانی تا زمان پیاده‌سازی و تأیید موتور امن سمت سرور غیرفعال می‌ماند. فهرست‌شدن ارز به معنی مجازبودن معامله نیست.</div>
+  <div class="notice">قیمت‌ها از فیدهای عمومی نوبیتکس، والکس، بیت۲۴ و کیف‌پول دریافت می‌شوند. این صفحه فعلاً برای مقایسه قیمت است؛ خریدوفروش تومانی تا زمان پیاده‌سازی و تأیید موتور امن سمت سرور غیرفعال می‌ماند. فهرست‌شدن ارز به معنی مجازبودن معامله نیست.</div>
   <div class="toman-toolbar"><input id="tomanSearch" type="search" aria-label="جست‌وجوی ارز در بازار تومانی" placeholder="جست‌وجوی نماد؛ مثل BTC، ETH یا USDT" dir="auto"><button id="tomanRefreshBtn"><span class="icon-tab"><i data-lucide="refresh-cw"></i>دریافت قیمت‌های تازه</span></button></div>
   <div id="tomanMarketStatus" class="market-note" aria-live="polite">برای دریافت داده، دکمه به‌روزرسانی را بزنید. ابتدا migration و تابع سرور باید نصب شده باشند.</div>
   <div class="toman-table-wrap"><table class="toman-table"><thead><tr><th>قیمت (تومان)</th><th>نماد و لوگو</th><th>نام فارسی</th><th>منبع</th><th>بهترین خرید</th><th>بهترین فروش</th><th>۲۴ ساعت</th><th>۷ روز</th><th>۳۰ روز</th><th>۹۰ روز</th><th>۱ سال</th><th>حجم ۲۴ساعته</th><th>تازگی</th></tr></thead><tbody id="tomanMarketBody"><tr><td colspan="13" class="muted">هنوز داده‌ای بارگذاری نشده است.</td></tr></tbody></table></div>
@@ -3295,7 +3295,8 @@ async function loadTomanMarket(){
  for(const r of rows){
    const symbol=String(r.asset_symbol||'').toUpperCase(),name=String(r.asset_name_fa||'').trim();
    if(!symbol||!name)continue;
-   const priority=r.exchange==='bitpin'?3:r.exchange==='wallex'?2:1;
+   const priorityByExchange={bit24:4,kifpool:3,wallex:2,nobitex:1};
+   const priority=priorityByExchange[r.exchange]||0;
    const previous=nameCandidates.get(symbol);
    if(!previous||priority>previous.priority)nameCandidates.set(symbol,{name,priority});
  }
@@ -3315,7 +3316,7 @@ async function loadTomanMarket(){
  return true;
 }
 async function refreshTomanMarket(){
- const btn=$('tomanRefreshBtn');btn.disabled=true;showTomanStatus('در حال دریافت قیمت از نوبیتکس، والکس و بیت‌پین…');
+ const btn=$('tomanRefreshBtn');btn.disabled=true;showTomanStatus('در حال دریافت قیمت از نوبیتکس، والکس، بیت۲۴ و کیف‌پول…');
  try{
    const {data:s,error:se}=await supabaseClient.auth.getSession();if(se)throw se;
    if(!s.session?.access_token)throw new Error('برای به‌روزرسانی باید وارد حساب شوید.');
