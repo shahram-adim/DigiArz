@@ -2085,3 +2085,16 @@
 - [ ] مرحلهٔ بعد: بازیابی کامل و fixture کردن همین ۹ تعریف تابع (نه اجرای دوبارهٔ تست‌های قبلی)، تعیین وابستگی‌های schema و auth، سپس harness دورریختنی با ticker drift در مسیر placement → reservation → worker → cancellation/conditional/Stop-Limit.
 - [!] Migration ledger hard stop بدون تغییر باقی است: ۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. هیچ db push/merge/deploy مجاز نیست.
 - [x] هیچ Production write، migration، db push، cron، wallet، balance، order، trade یا reservation تغییر نکرد.
+
+
+## ممیزی منبع‌محور توابع سفارش پس از موفقیت refresh lifecycle — ۱ دسامبر ۲۰۲۶، ۱۴:۲۲ UTC
+
+- [x] تعریف کامل ۹ تابع واقعی از پروژهٔ ایزوله Recovery-Test مجدداً بازیابی و با fingerprintهای ثبت‌شده تطبیق داده شد؛ توابع در این مرحله اجرا نشدند.
+- [x] یافتهٔ placement در Limit: `place_limit_order(text,...)` ورودی `p_symbol` را مبنای پذیرش قرار می‌دهد، `base_asset` را با حذف پسوند `USDT` می‌سازد، `demo_trading_pairs.pair_symbol` را بررسی می‌کند، سپس `orders.symbol` و `order_reservations.asset` را با همین ticker مشتق‌شده ذخیره می‌کند؛ شناسهٔ canonical در سفارش/رزرو ذخیره نمی‌شود.
+- [x] یافتهٔ Limit worker: `process_limit_orders()` سفارش را با `orders.symbol` می‌خواند، قیمت را از `market_prices.symbol` می‌گیرد، pair را با `pair_symbol` اعتبارسنجی می‌کند و asset رزرو را با base مشتق‌شده از ticker تطبیق می‌دهد. مسیر قیمت و هویت همچنان symbol-based است.
+- [x] یافتهٔ Conditional: `place_conditional_exit_order` و `process_conditional_orders` نیز `symbol` را در conditional/order نگه می‌دارند، قیمت را با `market_prices.symbol` می‌خوانند و دارایی رزرو را از ticker می‌سازند؛ worker اجرای بازار را با `execute_demo_trade(symbol,...)` فراخوانی می‌کند.
+- [x] یافتهٔ Stop-Limit: placement نماد را در parent order و conditional row ذخیره می‌کند؛ worker trigger price را از `market_prices.symbol` می‌گیرد و child Limit را با همان symbol ایجاد می‌کند. بنابراین Stop-Limit نیز همان وابستگی به ticker را به child lifecycle منتقل می‌کند.
+- [x] لغو Limit/Conditional/Stop-Limit بر اساس order_id/user_id رزرو متعلق به سفارش را آزاد می‌کند؛ این موضوع هویت canonical گم‌شده در زمان placement را بازیابی نمی‌کند، چون asset رزرو از ticker ساخته شده است.
+- [ ] هنوز هیچ fixture کامل source-faithful از این ۹ تابع و schema وابسته در repo ساخته نشده و تست ticker-drift برای کل placement/worker/cancel/conditional/Stop-Limit اجرا نشده است؛ مرحلهٔ بعد همین است.
+- [!] این بررسی صرفاً بازیابی و تحلیل read-only تعریف توابع در Recovery-Test بود؛ هیچ تابعی در محیط بازیابی اجرا نشد و هیچ تغییری در Production رخ نداد.
+- [!] Migration ledger همچنان hard stop است: ۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی؛ merge/deploy/db push ممنوع باقی می‌ماند.
