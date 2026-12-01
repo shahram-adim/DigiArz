@@ -11,7 +11,7 @@ CREATE SCHEMA private;
 
 -- Model the Production privilege boundary before CREATE OR REPLACE.
 -- These roles are isolated test principals; no Production role is touched.
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='digiarz_test_anon') THEN
     EXECUTE 'CREATE ROLE digiarz_test_anon NOLOGIN';
@@ -23,7 +23,7 @@ BEGIN
     EXECUTE 'CREATE ROLE digiarz_test_service_role NOLOGIN';
   END IF;
 END;
-$;
+$$;
 
 ALTER FUNCTION public.process_conditional_orders() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.process_conditional_orders() FROM PUBLIC;
@@ -35,7 +35,7 @@ GRANT EXECUTE ON FUNCTION public.process_conditional_orders()
 \i supabase/drafts/2026-12-01_conditional_worker_stop_limit_admission_guard.sql
 
 -- CREATE OR REPLACE must preserve owner, SECURITY DEFINER, search_path and ACL.
-DO $
+DO $$
 DECLARE
   v_owner text;
   v_security_definer boolean;
@@ -60,7 +60,7 @@ BEGIN
 
   RAISE NOTICE 'PASS: CREATE OR REPLACE preserved postgres ownership, SECURITY DEFINER, empty search_path, and service_role-only EXECUTE';
 END;
-$;
+$$;
 
 CREATE TRIGGER guard_active_account_orders
 BEFORE INSERT ON public.orders
