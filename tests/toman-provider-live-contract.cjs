@@ -22,7 +22,7 @@ async function request(url, init, label) {
     : [bit24?.results, bit24?.data?.results, bit24?.data, bit24?.markets].find(Array.isArray) || [];
   assert.ok(bit24Rows.length > 0, `Bit24 payload has no recognized market array; top-level keys=${Object.keys(bit24 || {}).join(",")}; sample=${JSON.stringify(bit24).slice(0, 1200)}`);
   const firstMarket = bit24Rows[0];
-  console.log("Bit24 live fields:", JSON.stringify({ keys: Object.keys(firstMarket || {}), base_coin: firstMarket?.base_coin, quote_coin: firstMarket?.quote_coin, market_24h_information: firstMarket?.market_24h_information, margin_order_status: firstMarket?.margin_order_status, bot_order_status: firstMarket?.bot_order_status, is_active: firstMarket?.is_active, status: firstMarket?.status, irt_statuses: bit24Rows.filter(m => String(m?.quote_coin?.symbol ?? "").toUpperCase() === "IRT").slice(0, 8).map(m => ({market_name:m.market_name, each_price:m.each_price, margin_order_status:m.margin_order_status, bot_order_status:m.bot_order_status, is_active:m.is_active, market_status:m.market_status})) }));
+  console.log("Bit24 live fields:", JSON.stringify({ keys: Object.keys(firstMarket || {}), base_coin: firstMarket?.base_coin, quote_coin: firstMarket?.quote_coin, market_24h_information: firstMarket?.market_24h_information, is_active: firstMarket?.is_active, status: firstMarket?.status, irt_statuses: bit24Rows.filter(m => String(m?.quote_coin?.symbol ?? "").toUpperCase() === "IRT").slice(0, 8).map(m => ({market_name:m.market_name, each_price:m.each_price, is_active:m.is_active, market_status:m.market_status})) }));
   const bit24Irt = bit24Rows.filter((m) =>
     String(m?.quote_coin_symbol ?? m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
     && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
@@ -59,7 +59,7 @@ async function request(url, init, label) {
     && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? ""))
     && /[1-9]/.test(String(m?.each_price ?? ""))
   );
-  assert.ok(allActiveIrt.length > 0, "Bit24 has no active positive IRT markets across all pages");
+  assert.ok(allActiveIrt.length > 0, "Bit24 has no positive IRT prices across all pages");
   console.log(`Bit24 public price contract PASS: pages=${lastPage}; total=${allMarkets.length}; positive IRT prices=${allActiveIrt.length}; authenticated active IRT metadata=${authenticatedActiveCount ?? "not checked"}`);
 
   const kifpool = await request(
