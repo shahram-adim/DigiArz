@@ -37,10 +37,11 @@ VALUES ('BTCUSDT',110,'local-fixture',now());
 SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
 SELECT set_config('request.jwt.claims','{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated"}',false);
 
-DO $$
+CREATE TEMP TABLE tp_placed AS
+SELECT public.place_conditional_exit_order('BTCUSDT','take_profit',2,100) AS result;
+
+DO $
 DECLARE
-  v_tp jsonb;
-  v_sl jsonb;
   v_order_id uuid;
   v_cond public.conditional_orders%ROWTYPE;
   v_parent public.orders%ROWTYPE;
@@ -49,8 +50,7 @@ DECLARE
   v_balance numeric;
   v_wallet numeric;
 BEGIN
-  v_tp := public.place_conditional_exit_order('BTCUSDT','take_profit',2,100);
-  v_order_id := (v_tp->>'order_id')::uuid;
+  v_order_id := (SELECT (result->>'order_id')::uuid FROM tp_placed);
 
   v_result := public.process_conditional_orders();
   IF COALESCE((v_result->>'processed')::integer,0)<>1 THEN
@@ -72,8 +72,9 @@ BEGIN
       row_to_json(v_cond),row_to_json(v_parent),row_to_json(v_res),v_balance,v_wallet;
   END IF;
 
-  v_sl := public.place_conditional_exit_order('BTCUSDT','stop_loss',1,80);
-  v_order_id := (v_sl->>'order_id')::uuid;
+  CREATE TEMP TABLE sl_placed AS
+  SELECT public.place_conditional_exit_order('BTCUSDT','stop_loss',1,80) AS result;
+  v_order_id := (SELECT (result->>'order_id')::uuid FROM sl_placed);
   PERFORM public.cancel_conditional_exit_order(v_order_id);
 
   SELECT * INTO v_cond FROM public.conditional_orders WHERE order_id=v_order_id;
