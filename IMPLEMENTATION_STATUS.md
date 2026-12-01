@@ -2694,3 +2694,12 @@
 - [x] Current PR head after docs: `e7ea29eb1c42ad14d278bef98ddddd66f92067ca`; PR #70 remains open and Draft. GitHub reports `mergeable=false`; comparison reports 472 commits ahead / 4 behind main at this checkpoint. Do not merge; rebase/conflict resolution requires a separate deliberate step.
 - [!] GitHub Actions wrapper returned no workflow runs for the newest HEAD. The new integrated HTTP authorization and SQL scheduler/pair-pause rehearsals therefore remain unverified by CI.
 - [x] No Production secret, Edge Function, cron, schema, observation, listing, demo pair, user data, order, or balance was changed.
+
+
+## CI workflow shell-command correction — ۱ دسامبر ۲۰۲۶
+- [x] در بازبینی نهایی workflow matching مشخص شد مرحلهٔ candidate PostgreSQL یک دستور ناقص `psql ... \\` پس از اجرای validation داشت؛ این دستور هیچ فایل/آرگومانی نداشت و پیش از شروع step بعدی YAML قطع می‌شد.
+- [x] دستور ناقص از `.github/workflows/iran-exchange-matching-integration.yml` حذف شد؛ هیچ فرمان تست یا مرحلهٔ معتبر دیگری تغییر نکرد.
+- [x] اصلاح فقط روی شاخهٔ Draft انجام شد؛ commit اصلاح workflow: `84834452f798538c8168183837d28b65234543e1`.
+- [!] اجرای GitHub Actions روی commit جدید باید بررسی شود؛ تا دریافت نتیجه، CI این HEAD موفق اعلام نمی‌شود.
+- [x] هیچ merge، Production DB write، migration، db push، deploy، secret/cron change یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: تأیید اجرای workflow پس از اصلاح؛ سپس ادامهٔ ممیزی candidate SQL/rollback و end-to-end pipeline. تصمیم مالک دربارهٔ توقف job 18 همچنان باز است.
