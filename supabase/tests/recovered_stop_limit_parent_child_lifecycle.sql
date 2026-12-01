@@ -34,9 +34,11 @@ VALUES ('BTCUSDT',97,'local-fixture',now());
 SELECT set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',false);
 SELECT set_config('request.jwt.claims','{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated"}',false);
 
-DO $$
+CREATE TEMP TABLE placed AS
+SELECT public.place_stop_limit_order('BTCUSDT','sell',2,100,95) AS result;
+
+DO $
 DECLARE
-  v_placed jsonb;
   v_result jsonb;
   v_parent_id uuid;
   v_child_id uuid;
@@ -46,8 +48,7 @@ DECLARE
   v_parent_res public.order_reservations%ROWTYPE;
   v_child_res public.order_reservations%ROWTYPE;
 BEGIN
-  v_placed := public.place_stop_limit_order('BTCUSDT','sell',2,100,95);
-  v_parent_id := (v_placed->>'order_id')::uuid;
+  v_parent_id := (SELECT (result->>'order_id')::uuid FROM placed);
 
   v_result := public.process_stop_limit_orders();
   IF COALESCE((v_result->>'triggered')::integer,0)<>1 THEN
