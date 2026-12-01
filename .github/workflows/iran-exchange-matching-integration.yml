@@ -138,7 +138,7 @@ jobs:
           psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
             -f /tmp/iran-exchange-observations.sql \
             -f supabase/tests/iran_exchange_candidate_pipeline_validation.sql
-      - name: Verify concurrent same-ticker curated admission across two PostgreSQL sessions
+      - name: Verify concurrent same-ticker curated admission with two independent PostgreSQL sessions
         env:
           PGPASSWORD: postgres
         run: bash supabase/tests/iran_exchange_concurrent_ticker_admission.sh
