@@ -1978,3 +1978,15 @@
 1. تأیید رسمی Bit24 برای معنای `margin_order_status` و `bot_order_status` نسبت به معامله Spot، یا یافتن فیلد رسمی spot-trading-enabled.
 2. بازبینی نهایی Candidate و سازگاری scale ستون‌های Production؛ `numeric(30,10)` همچنان سقف دقت ذخیره‌سازی قیمت را تعیین می‌کند.
 3. پس از رفع محدودیت status و تأیید صریح مالک، برنامه rollout جداگانه؛ تا آن زمان PR Draft بماند و Production دست‌نخورده بماند.
+
+
+## اصلاح تشخیص رسمی بازار فعال Bit24 — ۱ دسامبر ۲۰۲۶
+- [x] تشخیص فعال‌بودن بر پایهٔ `margin_order_status` و `bot_order_status` حذف شد؛ این فیلدها دیگر در تصمیم پذیرش بازار دخالت ندارند.
+- [x] Candidate اکنون فهرست بازارهای فعال IRT را از endpoint احرازشدهٔ `https://rest.bit24.cash/pro/capi/v1/wallet/assets` و فیلد صریح `markets[].is_active` استخراج می‌کند؛ سپس آن را با قیمت‌های عمومی v3 تطبیق می‌دهد.
+- [x] احراز هویت فقط با Secret محیطی `BIT24_API_KEY` و header `X-BIT24-APIKEY` انجام می‌شود؛ کلید در کد، log، تست fixture یا مخزن قرار نمی‌گیرد.
+- [x] نبودن Secret یا پاسخ ناقص endpoint احرازشده باعث شکست مستقل provider Bit24 می‌شود؛ سایر providerها طبق منطق partial-provider فعلی ادامه می‌یابند و هیچ بازار Bit24 با حدس status فعال تلقی نمی‌شود.
+- [x] تست‌های fixture برای `is_active=1`، `is_active=0` و بی‌اثر بودن statusهای margin/bot به‌روزرسانی شدند.
+- [x] آزمون live فقط در صورت موجود بودن `BIT24_API_KEY` endpoint احرازشده را می‌سنجد؛ بدون Secret، این بخش صریحاً SKIP می‌شود و آزمون قیمت عمومی به‌تنهایی ادعای فعال‌بودن بازار نمی‌کند.
+- [!] endpoint و header از مستندات SDK عمومی Python Bit24 استخراج شده‌اند و هنوز با حساب/کلید واقعی صاحب حساب و پاسخ زندهٔ endpoint تأیید نشده‌اند؛ این SDK منبع رسمی Bit24 محسوب نمی‌شود. بنابراین هنوز مانع تأیید نهایی و Deploy است.
+- [!] Secret `BIT24_API_KEY` در GitHub Actions و Supabase Production تنظیم نشده و هیچ Secret/تنظیم Production تغییر نکرده است.
+- [x] بدون Merge، Deploy، Migration، SQL تغییردهنده، Cron، refresh دستی یا عملیات مالی.
