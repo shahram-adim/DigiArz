@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, parseBit24Markets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, parseBit24PublicMarkets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -124,47 +124,36 @@ async function fetchWallex(fetchedAt: string) {
   return rows;
 }
 
-async function fetchBit24(fetchedAt: string, apiKey: string | undefined) {
-  if (!apiKey?.trim()) throw new Error("Bit24 API key is not configured; authenticated spot-market status is required");
-  // Official Bit24 API docs specify /asset/capi/v1/wallet/assets and wrap the
-  // asset list at data.asset. This is a read-only GET: it needs the API token,
-  // but not the separate signing key used by signed POST requests.
-  const assetPayload = await getJson("https://rest.bit24.cash/asset/capi/v1/wallet/assets", "Bit24 authenticated asset markets", {
-    "X-BIT24-APIKEY": apiKey.trim(), "Content-Type": "application/x-www-form-urlencoded",
-  });
-  if (assetPayload?.success !== true || !Array.isArray(assetPayload?.data?.asset)) {
-    throw new Error("Bit24 authenticated wallet-assets response is invalid");
-  }
-  const activeMarkets = parseBit24ActiveMarkets(assetPayload);
-  // Official Bit24 API documents this authenticated IRT-market endpoint.
-  const endpoint = "https://rest.bit24.cash/pro/capi/v2/markets?quote_coin_symbol=IRT&per_page=40";
-  const authHeaders = { "X-BIT24-APIKEY": apiKey.trim() };
-  const first = await getJson(endpoint + "&page=1", "Bit24 authenticated IRT markets", authHeaders);
-  if (first?.success !== true || !Array.isArray(first?.data?.results)) {
-    throw new Error("Bit24 returned an invalid authenticated IRT markets response");
+async function fetchBit24(fetchedAt: string) {
+  // Public, read-only Bit24 market feed; does not require an account API key.
+  // The endpoint is also used by Bit24's public market-list integration.
+  const endpoint = "https://pro.bit24.cash/api/v3/markets";
+  const first = await getJson(endpoint + "?per_page=100&page=1", "Bit24 public markets");
+  if (!Array.isArray(first?.data?.results)) {
+    throw new Error("Bit24 public markets response is missing data.results");
   }
   const lastPage = Number.parseInt(String(first.data.last_page ?? ""), 10);
   const totalRows = Number.parseInt(String(first.data.total_data ?? ""), 10);
   if (!Number.isInteger(lastPage) || lastPage < 1 || lastPage > 20
       || !Number.isInteger(totalRows) || totalRows < first.data.results.length) {
-    throw new Error("Bit24 returned invalid authenticated market pagination metadata");
+    throw new Error("Bit24 public market pagination metadata is invalid");
   }
   const remainingPages = await Promise.all(
     Array.from({ length: lastPage - 1 }, async (_, index) => {
       const pageNumber = index + 2;
-      const page = await getJson(endpoint + "&page=" + pageNumber, "Bit24 authenticated IRT markets", authHeaders);
-      if (page?.success !== true || !Array.isArray(page?.data?.results)
+      const page = await getJson(endpoint + "?per_page=100&page=" + pageNumber, "Bit24 public markets");
+      if (!Array.isArray(page?.data?.results)
           || Number.parseInt(String(page?.data?.current_page ?? ""), 10) !== pageNumber) {
-        throw new Error("Bit24 returned an invalid authenticated markets page " + pageNumber);
+        throw new Error("Bit24 public market page " + pageNumber + " is invalid");
       }
       return page.data.results;
     }),
   );
   const allMarkets = [...first.data.results, ...remainingPages.flat()];
   if (allMarkets.length !== totalRows) {
-    throw new Error("Bit24 authenticated pagination returned " + allMarkets.length + " of " + totalRows + " markets");
+    throw new Error("Bit24 public pagination returned " + allMarkets.length + " of " + totalRows + " markets");
   }
-  return parseBit24Markets({ data: { results: allMarkets } }, fetchedAt, activeMarkets);
+  return parseBit24PublicMarkets({ data: { results: allMarkets } }, fetchedAt);
 }
 
 async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
@@ -259,7 +248,7 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt),
       fetchWallex(fetchedAt),
-      fetchBit24(fetchedAt, Deno.env.get("BIT24_API_KEY") || undefined),
+      fetchBit24(fetchedAt),
       fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
     const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
