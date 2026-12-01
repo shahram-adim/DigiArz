@@ -55,7 +55,8 @@ async function request(url, init, label) {
     "Kifpool headerCoins GraphQL"
   );
   assert.ok(!Array.isArray(kifpool?.errors) || kifpool.errors.length === 0,
-    `Kifpool GraphQL errors: ${JSON.stringify(kifpool.errors).slice(0, 500)}`);
+    `Kifpool GraphQL errors: ${JSON.stringify(kifpool?.errors ?? []).slice(0, 500)}`);
+  console.log("Kifpool live fields:", JSON.stringify({ topLevelKeys: Object.keys(kifpool || {}), dataKeys: Object.keys(kifpool?.data || {}), coinListKeys: Object.keys(kifpool?.data?.coinList || {}), errors: kifpool?.errors }));
   const coins = kifpool?.data?.coinList?.coins;
   assert.ok(Array.isArray(coins) && coins.length > 0, "Kifpool data.coinList.coins is missing or empty");
   const priced = coins.filter((coin) => /^\d+(?:\.\d+)?$/.test(String(coin?.priceSellIRT ?? "")));
