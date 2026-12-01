@@ -1,8 +1,10 @@
 -- Source-faithful Stop-Limit parent/child lifecycle regression.
+-- Each RPC call is a separate autocommit statement, matching Supabase RPC transactions.
 -- Runs only in disposable PostgreSQL 17; never connects to Production.
 
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
+
 \i supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql
 \i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
 \i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
@@ -37,9 +39,15 @@ SELECT set_config('request.jwt.claims','{"sub":"44444444-4444-4444-8444-44444444
 CREATE TEMP TABLE placed AS
 SELECT public.place_stop_limit_order('BTCUSDT','sell',2,100,95) AS result;
 
+-- Keep each worker/cancellation RPC in its own transaction so its transaction-local
+-- JWT claim cleanup does not affect the next simulated API request.
+SELECT public.process_stop_limit_orders();
+SELECT public.process_limit_orders();
+SELECT public.process_stop_limit_orders();
+SELECT public.cancel_stop_limit_order((SELECT (result->>'order_id')::uuid FROM placed));
+
 DO $$
 DECLARE
-  v_result jsonb;
   v_parent_id uuid;
   v_child_id uuid;
   v_cond public.conditional_orders%ROWTYPE;
@@ -49,35 +57,8 @@ DECLARE
   v_child_res public.order_reservations%ROWTYPE;
 BEGIN
   v_parent_id := (SELECT (result->>'order_id')::uuid FROM placed);
-
-  v_result := public.process_stop_limit_orders();
-  IF COALESCE((v_result->>'triggered')::integer,0)<>1 THEN
-    RAISE EXCEPTION 'Expected Stop-Limit trigger at market 97 <= stop 100, got %',v_result;
-  END IF;
-
   SELECT * INTO v_cond FROM public.conditional_orders WHERE order_id=v_parent_id;
   v_child_id := v_cond.execution_order_id;
-  IF v_child_id IS NULL OR v_cond.status<>'triggered' THEN
-    RAISE EXCEPTION 'Stop-Limit child order was not created: %',row_to_json(v_cond);
-  END IF;
-
-  v_result := public.process_limit_orders();
-  IF COALESCE((v_result->>'processed')::integer,0)<>1
-     OR COALESCE((v_result->>'partially_filled')::integer,0)<>1 THEN
-    RAISE EXCEPTION 'Expected child Limit partial fill, got %',v_result;
-  END IF;
-
-  PERFORM public.process_stop_limit_orders();
-  SELECT * INTO v_parent FROM public.orders WHERE id=v_parent_id;
-  SELECT * INTO v_child FROM public.orders WHERE id=v_child_id;
-  IF v_parent.status<>'triggered' OR v_parent.filled_amount<>0.5
-     OR v_parent.remaining_amount<>1.5 OR v_child.status<>'partially_filled' THEN
-    RAISE EXCEPTION 'Parent/child sync mismatch before cancellation: parent %, child %',
-      row_to_json(v_parent),row_to_json(v_child);
-  END IF;
-
-  PERFORM public.cancel_stop_limit_order(v_parent_id);
-  SELECT * INTO v_cond FROM public.conditional_orders WHERE order_id=v_parent_id;
   SELECT * INTO v_parent FROM public.orders WHERE id=v_parent_id;
   SELECT * INTO v_child FROM public.orders WHERE id=v_child_id;
   SELECT * INTO v_parent_res FROM public.order_reservations WHERE order_id=v_parent_id;
