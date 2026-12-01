@@ -41,3 +41,47 @@ BEGIN
  RAISE NOTICE 'PASS: duplicate tickers admitted by canonical ID; inactive, ambiguous and unrelated observations excluded; no aliases, quotes or demo pairs created';
 END
 $test$;
+-- Prove the read adapter preserves same-ticker assets and never surfaces stale quotes.
+INSERT INTO public.canonical_market_quotes
+  (coingecko_id,quote_asset,source,source_market_symbol,price,observed_at)
+VALUES
+  ('asset-a','USDT','test-provider-a','AAAUSDT',1.25,now()),
+  ('asset-b','USDT','test-provider-b','AAAUSDT',2.50,now()-interval '5 minutes');
+
+DO $read_path$
+DECLARE
+  v_count integer;
+  v_price numeric;
+  v_stale_price numeric;
+BEGIN
+  IF NOT has_function_privilege('anon','public.get_canonical_market_catalog()','EXECUTE') THEN
+    RAISE EXCEPTION 'Public market read RPC must be executable by anon';
+  END IF;
+  IF has_table_privilege('authenticated','public.canonical_asset_catalog','INSERT')
+     OR has_table_privilege('authenticated','public.canonical_market_quotes','UPDATE') THEN
+    RAISE EXCEPTION 'Browser roles must not receive catalog/quote write access';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM public.get_canonical_market_catalog()
+  WHERE symbol='AAA';
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Expected two separate AAA canonical assets from read RPC, got %',v_count;
+  END IF;
+
+  SELECT price_usd INTO v_price
+  FROM public.get_canonical_market_catalog()
+  WHERE coingecko_id='asset-a';
+  IF v_price <> 1.25 THEN
+    RAISE EXCEPTION 'Fresh quote not returned for asset-a: %',v_price;
+  END IF;
+
+  SELECT price_usd INTO v_stale_price
+  FROM public.get_canonical_market_catalog()
+  WHERE coingecko_id='asset-b';
+  IF v_stale_price IS NOT NULL THEN
+    RAISE EXCEPTION 'Stale quote must be NULL, got %',v_stale_price;
+  END IF;
+  RAISE NOTICE 'PASS: canonical read RPC returns both colliding assets and suppresses stale quotes';
+END
+$read_path$;
