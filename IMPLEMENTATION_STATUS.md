@@ -2010,3 +2010,16 @@
 - [x] فقط مستندات اضافه شد؛ هیچ SQL تستی روی Production اجرا نشد و هیچ کد مالی، Migration، Cron، RPC، grant، RLS، wallet، order، trade یا reservation تغییر نکرد.
 - [ ] گام بعدی: از روی migrationهای معتبر و کامل، harness منبع‌وفادار برای collision race، direct-write bypass، symbol rename، price aliasing و lifecycle سفارش‌ها بساز؛ تا آن زمان ارزهای دارای ticker collision فعال نشوند.
 - [!] hard stop بازیابی ۱۷ Migration فاقد منبع محلی و تطبیق timestampها همچنان برقرار است؛ `supabase db push` ممنوع.
+
+
+## تکمیل ممیزی هویت جفت‌ارز — بازیابی schema و بازتولید drift نماد — ۱ دسامبر ۲۰۲۶
+- [x] وضعیت زنده PR #73 پیش از تغییر بررسی شد: Open/Draft و HEAD برابر `a755cf6fb6fd658377be7ab7131e98337044bbda`.
+- [x] پروژهٔ ایزوله `DigiArz-Recovery-Test` با ref `zrriqwyolcjhbappocuw` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL 17.11.0.019 تأیید شد؛ این پروژه Production نیست و snapshot تاریخی backup مورخ ۱۶ نوامبر است.
+- [x] schema بازیابی‌شده نشان داد `demo_trading_pairs` هم PK روی `pair_symbol` و هم UNIQUE روی `base_coingecko_id` دارد. ادعای قبلیِ اثبات‌نشدن یکتایی base ID برای این snapshot اصلاح شد.
+- [x] در همان snapshot، `crypto_assets` فقط PK روی `coingecko_id` دارد، `symbol` unique نیست و trigger روی `crypto_assets` نصب نشده است؛ `refresh_crypto_assets()` نیز در upsert مقدار `symbol = EXCLUDED.symbol` را تغییر می‌دهد.
+- [x] تست تراکنشی PostgreSQL 17 با دو دارایی ساختگی AAA/BBB اجرا شد: پس از curate و ساخت pairهای AAAUSDT/BBBUSDT، تغییر نماد دارایی دوم به AAA پذیرفته شد؛ pair قدیمی B همچنان BBBUSDT ماند و mapping قیمت دو CoinGecko ID را به AAAUSDT برگرداند.
+- [x] تست با `ROLLBACK` پایان یافت؛ SELECT بعدی تعداد ردیف‌های synthetic باقی‌مانده را صفر تأیید کرد. هیچ دادهٔ واقعی یا Production تغییر نکرد.
+- [!] این بازتولید، failure mode ساختاری در snapshot تاریخی را ثابت می‌کند، نه وجود آن در دادهٔ فعلی Production. اجرای network-facing worker و چرخهٔ کامل سفارش هنوز تست نشده است.
+- [x] گزارش `docs/CANONICAL_PAIR_ADMISSION_AUDIT_2026-12-01.md` با تصحیح constraint و شواهد تست به‌روزرسانی شد.
+- [ ] گام بعد: ساخت harness PostgreSQL 17 دورریختنی با schema/functionهای بازیابی‌شده و تست regression متمرکز symbol drift/duplicate price target؛ سپس پوشش کامل order/reservation/worker/cancel/conditional. Migration ledger همچنان hard stop است.
+- [x] هیچ Merge، Migration، db push، Production SQL/write، cron، RPC، grant، RLS، Edge Function، order، trade، reservation، wallet یا balance تغییر نکرد.
