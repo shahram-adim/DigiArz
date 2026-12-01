@@ -39,6 +39,13 @@ jobs:
           psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/exact_decimal_arithmetic.sql \
             -f supabase/tests/toman_market_upsert_idempotency.sql
+      - name: Test canonical asset catalog draft in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_catalog_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_catalog_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_asset_catalog_draft.sql
       - name: Reproduce canonical pair symbol drift in disposable PostgreSQL 17
         env:
           PGPASSWORD: postgres
