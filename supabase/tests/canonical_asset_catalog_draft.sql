@@ -16,10 +16,10 @@ $roles$;
 CREATE TABLE public.crypto_assets (coingecko_id text PRIMARY KEY, symbol text NOT NULL, name text NOT NULL, image_url text, market_cap_rank integer, is_active boolean NOT NULL DEFAULT true);
 CREATE TABLE public.exchange_asset_observations (exchange text NOT NULL, coingecko_id text, is_active boolean NOT NULL, match_status text NOT NULL);
 CREATE TABLE public.demo_trading_pairs (pair_symbol text PRIMARY KEY, base_coingecko_id text NOT NULL);
-INSERT INTO public.crypto_assets(coingecko_id,symbol,name,market_cap_rank) VALUES ('asset-a','AAA','Asset A',2),('asset-b','AAA','Asset B',1),('asset-c','CCC','Asset C',3);
+INSERT INTO public.crypto_assets(coingecko_id,symbol,name,market_cap_rank) VALUES ('asset-a','AAA','Asset A',2),('asset-b','AAA','Asset B',1),('asset-c','CCC','Asset C',3),('asset-d','DDD','Asset D',4),('asset-e','EEE','Asset E',5);
 INSERT INTO public.exchange_asset_observations(exchange,coingecko_id,is_active,match_status) VALUES
  ('bit24','asset-a',true,'matched'),('kifpool','asset-b',true,'matched'),('tabdeal','asset-c',true,'matched'),
- ('tabdeal','asset-c',false,'matched'),('bit24','asset-c',true,'ambiguous'),('other','asset-c',true,'matched');
+ ('tabdeal','asset-c',false,'matched'),('bit24','asset-c',true,'ambiguous'),('other','asset-c',true,'matched'),('bit24','asset-d',true,'ambiguous'),('kifpool','asset-e',false,'matched');
 \ir ../drafts/2026-12-01_canonical_asset_catalog_identity_v1.sql
 DO $test$
 DECLARE n integer;
@@ -27,6 +27,7 @@ BEGIN
  SELECT count(*) INTO n FROM public.canonical_asset_catalog;
  IF n <> 3 THEN RAISE EXCEPTION 'Expected 3 distinct active+matched canonical assets, got %',n; END IF;
  IF (SELECT count(*) FROM public.canonical_asset_catalog WHERE coingecko_id IN ('asset-a','asset-b')) <> 2 THEN RAISE EXCEPTION 'Duplicate ticker assets were not independently admitted'; END IF;
+ IF EXISTS (SELECT 1 FROM public.canonical_asset_catalog WHERE coingecko_id IN ('asset-d','asset-e')) THEN RAISE EXCEPTION 'Ambiguous or inactive observations must not be admitted'; END IF;
  IF (SELECT count(*) FROM public.exchange_asset_aliases) <> 0 THEN RAISE EXCEPTION 'Unverified aliases must not be seeded'; END IF;
  IF (SELECT count(*) FROM public.canonical_market_quotes) <> 0 THEN RAISE EXCEPTION 'Catalog admission must not synthesize quotes'; END IF;
  IF (SELECT count(*) FROM public.demo_trading_pairs) <> 0 THEN RAISE EXCEPTION 'Catalog admission must not create demo pairs'; END IF;
