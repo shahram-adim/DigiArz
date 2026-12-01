@@ -2215,3 +2215,11 @@
 - [!] تست setup فعلی PR #70 صریحاً فقط behavior-level model است و به‌علت نبود منبع migration اصلی، trigger واقعی یکتایی listing را نصب نمی‌کند؛ پس PASS فعلی آن، auto-curation برای tickerهای تکراری را ثابت نمی‌کند.
 - [ ] گام بعد: fixture منبع‌وفادار trigger یکتایی listing و مسیر AFTER trigger را اضافه کن؛ سپس طراحی جداگانهٔ «نمایش دارایی canonical با ticker مشترک» را از «فعال‌سازی pair» جدا کن. هیچ pair یا قیمت symbol-keyed برای ticker مشترک نباید فعال شود.
 - [x] هیچ Production row، trigger، function، pair، cron، سفارش، رزرو، کیف پول یا موجودی تغییر نکرد.
+
+
+## اصلاح delimiter تست جداسازی Worker — ۱ دسامبر ۲۰۲۶
+- [x] CI run `46708240203` روی merge ref PR #73 شکست خورد؛ تمام مراحل پیشین تا آزمون جداسازی Worker موفق بودند، اما PostgreSQL در `supabase/tests/proposed_stop_limit_worker_isolation.sql` به‌علت delimiter ناقص `DO $` در خط ۱۷ خطای syntax داد.
+- [x] delimiterهای دو بلوک DO به dollar quote معتبر `DO $$ ... $$;` اصلاح شدند؛ commit اصلاح `c994102`.
+- [!] اجرای مجدد CI روی HEAD اصلاح‌شده در حال اجراست؛ نتیجه هنوز تأیید نشده است.
+- [x] هیچ Worker، Cron، Production function، ACL، Migration یا داده مالی تغییر نکرد؛ فقط تست Draft اصلاح شد.
+- [ ] گام بعد: بررسی نتیجه run جدید و در صورت شکست، تحلیل دقیق لاگ پیش از هر تغییر دیگر.
