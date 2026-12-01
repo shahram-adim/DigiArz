@@ -126,9 +126,15 @@ async function fetchWallex(fetchedAt: string) {
 
 async function fetchBit24(fetchedAt: string, apiKey: string | undefined) {
   if (!apiKey?.trim()) throw new Error("Bit24 API key is not configured; authenticated spot-market status is required");
-  const assetPayload = await getJson("https://rest.bit24.cash/pro/capi/v1/wallet/assets", "Bit24 authenticated asset markets", {
+  // Official Bit24 API docs specify /asset/capi/v1/wallet/assets and wrap the
+  // asset list at data.asset. This is a read-only GET: it needs the API token,
+  // but not the separate signing key used by signed POST requests.
+  const assetPayload = await getJson("https://rest.bit24.cash/asset/capi/v1/wallet/assets", "Bit24 authenticated asset markets", {
     "X-BIT24-APIKEY": apiKey.trim(), "Content-Type": "application/x-www-form-urlencoded",
   });
+  if (assetPayload?.success !== true || !Array.isArray(assetPayload?.data?.asset)) {
+    throw new Error("Bit24 authenticated wallet-assets response is invalid");
+  }
   const activeMarkets = parseBit24ActiveMarkets(assetPayload);
   const endpoint = "https://pro.bit24.cash/api/v3/markets";
   const first = await getJson(endpoint + "?page=1", "Bit24");
