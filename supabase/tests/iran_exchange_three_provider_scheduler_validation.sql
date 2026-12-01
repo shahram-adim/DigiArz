@@ -21,7 +21,7 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM cron.job WHERE jobid=16 AND jobname='digiarz-bit24-process' AND active IS FALSE) THEN
     RAISE EXCEPTION 'Expected exact legacy Bit24 jobs to remain present but inactive';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobid IN (13,14,17) AND active IS TRUE GROUP BY true HAVING count(*)=3) THEN
+  IF (SELECT count(*) FROM cron.job WHERE jobid IN (13,14,17) AND active IS TRUE) <> 3 THEN
     RAISE EXCEPTION 'Unrelated request/process/price cron jobs were changed';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.exchange_asset_sync_requests WHERE request_id=9003 AND processed_at IS NULL) THEN
