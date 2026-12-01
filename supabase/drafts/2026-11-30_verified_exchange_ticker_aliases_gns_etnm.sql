@@ -312,7 +312,21 @@ begin
       or old.is_active is distinct from new.is_active
     )
  then
-  insert into public.admin_market_listings(coingecko_id,added_by)
+  -- Serialize automatic curation attempts for the same ticker. The existing
+  -- Production BEFORE trigger remains authoritative for all admission guards.
+  BEGIN
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(
+        'admin-market-listing:' || (
+          SELECT pg_catalog.upper(ca.symbol)
+          FROM public.crypto_assets ca
+          WHERE ca.coingecko_id=new.coingecko_id
+        ),
+        0
+      )
+    );
+
+    INSERT INTO public.admin_market_listings(coingecko_id,added_by)
   select ca.coingecko_id,null::uuid from public.crypto_assets ca
   where ca.coingecko_id=new.coingecko_id and ca.is_active is true
     and ca.current_price_usd>0 and ca.last_updated>=now()-interval '24 hours'
@@ -354,7 +368,16 @@ begin
       or not exists(select 1 from public.admin_market_listings l join public.crypto_assets c2 using(coingecko_id) where upper(c2.symbol)=upper(ca.symbol) and l.coingecko_id<>ca.coingecko_id)
     )
     and not exists(select 1 from public.demo_trading_pairs dp where dp.pair_symbol=upper(ca.symbol)||'USDT' and dp.base_coingecko_id<>ca.coingecko_id)
-  on conflict(coingecko_id) do nothing;
+    ON CONFLICT(coingecko_id) DO NOTHING;
+  EXCEPTION WHEN SQLSTATE 'P0001' THEN
+    -- Swallow only the known duplicate-curated-ticker conflict. Other trigger
+    -- errors, including demo-pair conflicts, must still abort the transaction.
+    IF SQLERRM = 'Another curated asset already uses this ticker' THEN
+      NULL;
+    ELSE
+      RAISE;
+    END IF;
+  END;
  end if;
  return new;
 end;
