@@ -2131,3 +2131,15 @@
 - [x] delimiterهای چهار تعریف helper/trigger اصلاح شدند؛ openerها و terminatorها اکنون جدا و متوازن‌اند.
 - [ ] CI جدید پس از commit اصلاحی باید سبز شود؛ تا پیش از نتیجهٔ آن، تست ۱۳ fingerprint موفق اعلام نمی‌شود.
 - هیچ Production object یا داده‌ای تغییر نکرده است.
+
+
+## Schema-faithful Limit lifecycle regression — ۱ دسامبر ۲۰۲۶
+
+- [x] schema subset منبع‌محور برای ۱۱ جدول وابسته از Recovery-Test با ستون‌ها، precision، defaults، constraints، FKها و indexهای غیرداخلی بازیابی شد: `supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql`.
+- [x] fingerprint harness اکنون schema واقعی را نصب می‌کند؛ هر ۱۳ تابع lifecycle/helper/trigger-guard در PostgreSQL 17 دورریختنی با fingerprint اصلی تطبیق یافتند.
+- [x] تست end-to-end واقعی از تعریف‌های بازیابی‌شده اجرا شد: ثبت Limit buy → تغییر canonical `base_coingecko_id` برای همان `BTCUSDT` → اجرای worker → fill جزئی ۲۵٪ → تطبیق accounting رزرو → لغو سفارش.
+- [x] نتیجهٔ تست: worker پس از تغییر canonical mapping، صرفاً به ticker `BTCUSDT` و `market_prices.symbol` متکی ماند و دارایی مشتق‌شده از ticker یعنی `BTC` را credit کرد؛ order/reservation canonical ID ندارند. این یک بازتولید ساختاری در محیط دورریختنی است، نه ادعای رخداد Production.
+- [x] مقدارهای آزمون: reservation اولیه 400.4 USDT؛ fill مقدار 1 BTC با قیمت 90 و fee برابر 0.09؛ consumed=90.09؛ پس از fill جزئی و لغو، released=310.31؛ قید accounting برقرار ماند.
+- [x] CI #2940 روی commit `7fe09edae61902b18bd2bab96c9bfc5eaf08c697` سبز شد؛ ۳۳ مرحله موفق. log صریحاً PASS برای ۱۳ fingerprint و Limit ticker-drift lifecycle دارد.
+- [ ] مرحله بعد: source-faithful تست TP/SL و Stop-Limit parent→child، worker sync و cancellation.
+- [!] همچنان هیچ Production write/merge/deploy/db push انجام نشده و Migration ledger hard stop پابرجاست.
