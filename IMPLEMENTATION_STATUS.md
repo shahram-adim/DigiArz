@@ -2673,3 +2673,17 @@
 - [!] پیش‌نویس `2026-12-01_auto_enable_verified_exchange_demo_pairs.sql` در شاخه وجود دارد و فعال‌سازی خودکار demo pair را پیشنهاد می‌کند؛ این با قاعدهٔ مالک مبنی بر جدایی کشف/ثبت دارایی از فعال‌سازی جفت معاملاتی تعارض دارد و بدون تأیید صریح نباید اعمال یا وارد Production شود.
 - [x] هیچ Production write، migration، db push، Edge Function deploy، secret update، cron/worker change، merge یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: دریافت نتیجهٔ CI روی HEAD جدید؛ سپس بررسی/اصلاح مرز demo-pair activation در پیش‌نویس‌ها و بازبینی دقیق SQL scheduler draft در برابر وضعیت Production، بدون اعمال آن.
+
+
+## Production scheduler parity and automatic pair-admission boundary — ۱ دسامبر ۲۰۲۶
+- [x] Read-only Production cron audit: job 13 `digiarz-iran-exchange-request` فعال، هر ۱۰ دقیقه؛ job 14 `digiarz-iran-exchange-process` فعال، در دقیقه‌های 1 و 31؛ job 15 `digiarz-bit24-request` فعال، هر ۳۰ دقیقه؛ job 16 `digiarz-bit24-process` فعال، در دقیقه‌های 16 و 46؛ job 18 `digiarz-auto-activate-verified-exchange-pairs` فعال، هر ۱۰ دقیقه. آخرین اجراهای مشاهده‌شدهٔ هر پنج job موفق بودند. هیچ job در Production تغییر نکرد.
+- [x] مغایرت draft زمان‌بندی سه provider پیدا شد: draft قبلی jobهای 15/16 را متوقف نمی‌کرد؛ بنابراین Bit24 هم از SQL قدیمی و هم Edge Function جدید ingest می‌شد و SQL parser قدیمی می‌توانست observationهای Bit24 را `is_active=true` ثبت کند. Draft اصلاح شد تا فقط دو job دقیق Bit24 پس از تطبیق نام، schedule و command غیرفعال شوند، درخواست‌های صف‌شده retire و observationهای منبع v3 قدیمی inactive شوند. jobهای 13/14/17 و workerهای معاملاتی/قیمت دست‌نخورده می‌مانند.
+- [x] آزمون PostgreSQL جداگانه برای cutover Bit24 اضافه شد: انتظار می‌رود jobهای 15/16 باقی بمانند اما inactive شوند؛ صف Bit24 و observationهای legacy retire شوند؛ jobهای 13/14/17 و cadence آن‌ها حفظ شود.
+- [x] بررسی adapterهای Edge Function: Kifpool `headerCoins` فقط catalog است و observationهای آن `is_active=false` و بدون quote ثبت می‌شوند؛ Bit24 v2 در نبود Spot signal تأییدشده inactive است؛ Tabdeal فقط با `status=TRADING` و `isSpotTradingAllowed=true` active می‌شود.
+- [x] Production job 18 و تابع `private.auto_activate_verified_exchange_pairs()` بررسی شدند. این تابع در حال حاضر با شروط موجود (curated listing، observation فعال و matched طی 48 ساعت، قیمت مثبت CoinGecko حداکثر 2 دقیقه، حجم حداقل 1M USD، رتبه حداکثر 2000 یا NULL، نماد یکتا) جفت مجازی جدید را خودکار insert می‌کند. job 18 در Production فعال است؛ اجرای موفق آن در snapshot به معنی تأیید سیاست تجاری نیست.
+- [x] Draft جدید `2026-12-01_pause_automatic_demo_pair_activation.sql` فقط job 18 را با تطبیق دقیق هویت/schedule/command غیرفعال می‌کند؛ هیچ جفت موجودی را تغییر یا حذف نمی‌کند. آزمون disposable بررسی می‌کند دو جفت fixture فعال باقی بمانند و jobهای 13 تا 17 فعال بمانند.
+- [x] Draft قبلی `auto_enable_verified_exchange_demo_pairs` و تست آن از شاخه حذف شدند؛ چون Kifpool catalog identity و Bit24 market identity را برای فعال‌سازی جفت کافی می‌دانست و آستانه‌های حجم/رتبهٔ موجود را دور می‌زد. هیچ‌کدام در Production اعمال نشده‌اند.
+- [!] این تغییرات فقط در شاخهٔ PR هستند. توقف job 18 یک تصمیم رفتاری/محصولی است و تا تأیید صریح مالک نباید روی Production اعمال شود. 420 جفت فعال موجود باید بدون تغییر بمانند.
+- [!] GitHub Actions برای HEAD جدید هنوز نتیجه‌ای برنگردانده؛ هیچ تست تازه‌ای CI-verified اعلام نمی‌شود.
+- [!] شاخه در آخرین مقایسه 470 commit جلو و 4 commit عقب main بود؛ قبل از هر merge/release باید divergence و احتمال conflict بررسی شود.
+- [x] هیچ Production write، cron edit، migration، db push، deploy، secret update، sync عملیاتی، merge یا تغییر موتور سفارش انجام نشد.
