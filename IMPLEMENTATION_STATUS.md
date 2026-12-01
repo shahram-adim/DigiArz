@@ -2202,3 +2202,16 @@
 - [!] این ممیزی مجوز اعمال Draft نیست؛ migration ledger همچنان hard stop است (۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی). هیچ merge، deploy، db push یا Production write مجاز نشده است.
 - [x] هیچ تابع، ACL، Cron، order engine، سفارش، رزرو، کیف پول یا موجودی Production تغییر نکرد.
 - [ ] گام بعد: بررسی CI تست ACL؛ سپس ادامهٔ طراحی و آزمون pair identity پایدار در کل مسیر قیمت، سفارش، رزرو، worker، TP/SL و Stop-Limit، پیش از هر تصمیم دربارهٔ شش pair فاقد قیمت تازه.
+
+
+## شمارش فقط‌خواندنی کاندیدهای سه منبع و کشف مانع curated ticker — ۱ دسامبر ۲۰۲۶
+
+- [x] روی Production فقط SELECT اجرا شد؛ مبنا: observationهای `matched` دیده‌شده در ۴۸ ساعت اخیر، canonical asset فعال با قیمت USD مثبت و metadata حداکثر ۲۴ ساعت، و نبودن CoinGecko ID در `admin_market_listings`.
+- [x] تعداد کاندیدهای canonical یکتا در اجتماع سه منبع: **۲۸۱**؛ سهم مشاهده‌شده به تفکیک منبع Kifpool=۲۷۳، Bit24=۴۹، Tabdeal=۲۹ است و این اعداد هم‌پوشانی دارند، پس قابل جمع‌زدن نیستند.
+- [x] هم‌پوشانی اجتماع: ۲۱۸ دارایی در یک منبع، ۵۶ دارایی در دو منبع و ۷ دارایی در هر سه منبع مشاهده شده‌اند.
+- [x] از ۲۸۱ کاندید، فقط **۱ مورد** ticker یکتا در میان canonical assetهای فعال دارد: SAGA / Saga با CoinGecko ID=`saga-2` که در Kifpool و Tabdeal دیده شده است؛ **۲۸۰ مورد** با ticker تکراری مواجه‌اند.
+- [x] trigger واقعی Production روی `admin_market_listings` با نام `admin_market_listing_unique_ticker` تابع `private.enforce_unique_admin_market_listing_symbol()` را اجرا می‌کند و هر listing دوم با ticker مشترک را رد می‌کند؛ guard تعارض `demo_trading_pairs` نیز مستقل باقی است.
+- [!] Draft PR #70 تابع observation matcher و `private.auto_list_verified_exchange_asset()` را گسترش می‌دهد، اما این trigger یکتایی listing را تغییر نمی‌دهد. بنابراین exceptionهای دقیق Kifpool/Bit24 برای ۲۸۰ ticker مشترک در برابر trigger واقعی پذیرفته نمی‌شوند و می‌توانند transaction upsert observation را نیز rollback کنند.
+- [!] تست setup فعلی PR #70 صریحاً فقط behavior-level model است و به‌علت نبود منبع migration اصلی، trigger واقعی یکتایی listing را نصب نمی‌کند؛ پس PASS فعلی آن، auto-curation برای tickerهای تکراری را ثابت نمی‌کند.
+- [ ] گام بعد: fixture منبع‌وفادار trigger یکتایی listing و مسیر AFTER trigger را اضافه کن؛ سپس طراحی جداگانهٔ «نمایش دارایی canonical با ticker مشترک» را از «فعال‌سازی pair» جدا کن. هیچ pair یا قیمت symbol-keyed برای ticker مشترک نباید فعال شود.
+- [x] هیچ Production row، trigger، function، pair، cron، سفارش، رزرو، کیف پول یا موجودی تغییر نکرد.
