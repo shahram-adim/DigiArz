@@ -30,9 +30,9 @@ const decimalOrNull = (...values: unknown[]): string | null => {
 
 const validAsset = (value: string) => /^[A-Z0-9]{2,20}$/.test(value);
 
-async function getJson(url: string, provider: string) {
+async function getJson(url: string, provider: string, extraHeaders: Record<string, string> = {}) {
   const response = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0" },
+    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0", ...extraHeaders },
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error(provider + " HTTP " + response.status);
@@ -124,7 +124,12 @@ async function fetchWallex(fetchedAt: string) {
   return rows;
 }
 
-async function fetchBit24(fetchedAt: string) {
+async function fetchBit24(fetchedAt: string, apiKey: string | undefined) {
+  if (!apiKey?.trim()) throw new Error("Bit24 API key is not configured; authenticated spot-market status is required");
+  const assetPayload = await getJson("https://rest.bit24.cash/pro/capi/v1/wallet/assets", "Bit24 authenticated asset markets", {
+    "X-BIT24-APIKEY": apiKey.trim(), "Content-Type": "application/x-www-form-urlencoded",
+  });
+  const activeMarkets = parseBit24ActiveMarkets(assetPayload);
   const endpoint = "https://pro.bit24.cash/api/v3/markets";
   const first = await getJson(endpoint + "?page=1", "Bit24");
   if (first?.success !== true || !Array.isArray(first?.data?.results)) {
@@ -151,7 +156,7 @@ async function fetchBit24(fetchedAt: string) {
   if (allMarkets.length !== totalRows) {
     throw new Error("Bit24 pagination returned " + allMarkets.length + " of " + totalRows + " markets");
   }
-  return parseBit24Markets({ data: { results: allMarkets } }, fetchedAt);
+  return parseBit24Markets({ data: { results: allMarkets } }, fetchedAt, activeMarkets);
 }
 
 async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
@@ -246,7 +251,7 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt),
       fetchWallex(fetchedAt),
-      fetchBit24(fetchedAt),
+      fetchBit24(fetchedAt, Deno.env.get("BIT24_API_KEY") || undefined),
       fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
     const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
