@@ -1998,3 +1998,280 @@
 1. PR #71 را فقط read/review کن؛ ابتدا وضعیت secret Bit24 را با مالکیت و دسترسی امن بررسی کن یا قرارداد عمومی جایگزین را ثابت کن؛ سپس branch را با main جدید rebase و تست کامل را تکرار کن.
 2. هیچ Merge، deploy، migration، cron refresh یا Production write بدون تأیید صریح انجام نشود.
 3. پس از تثبیت providerها، UI تم مشکی/زرد و صفحه جزئیات/سفارش‌ها را مرحله‌ای تکمیل کن.
+
+
+### ممیزی هویت جفت‌ارز و پذیرش نماد — ۱ دسامبر ۲۰۲۶
+- [x] شاخهٔ مستقل `audit/canonical-pair-admission-guards-2026-12-01` از `main` ساخته شد؛ PRهای قدیمی و واگرا مبنای تغییر قرار نگرفتند.
+- [x] منبع `admin_market_listing_unique_ticker`، `admin_enable_market_pair`، `admin_review_market_listings` و مسیر auto-list بررسی شد.
+- [x] تصحیح مهم: مسیرهای عادی پذیرش ارز از قبل کنترل برخورد ticker دارند؛ پس مسئله «نبود هرگونه guard» نیست.
+- [!] این guardها invariant سراسری دیتابیس نیستند: trigger روی `admin_market_listings` است نه همهٔ تغییرات `crypto_assets.symbol`؛ منبع بررسی‌شده unique بودن `base_coingecko_id` و ثبات همیشگی نگاشت pair_symbol به شناسهٔ canonical را ثابت نمی‌کند.
+- [!] `market_prices` و مسیرهای مالی بررسی‌شده همچنان از نماد متنی برای lookup استفاده می‌کنند؛ زنجیرهٔ کامل pair_id از RPC تا worker/cancel/conditional/Stop-Limit در منبع فعلی اثبات نشده است.
+- [x] گزارش تفصیلی و ماتریس آزمون PostgreSQL 17 دورریختنی در `docs/CANONICAL_PAIR_ADMISSION_AUDIT_2026-12-01.md` ثبت شد.
+- [x] فقط مستندات اضافه شد؛ هیچ SQL تستی روی Production اجرا نشد و هیچ کد مالی، Migration، Cron، RPC، grant، RLS، wallet، order، trade یا reservation تغییر نکرد.
+- [ ] گام بعدی: از روی migrationهای معتبر و کامل، harness منبع‌وفادار برای collision race، direct-write bypass، symbol rename، price aliasing و lifecycle سفارش‌ها بساز؛ تا آن زمان ارزهای دارای ticker collision فعال نشوند.
+- [!] hard stop بازیابی ۱۷ Migration فاقد منبع محلی و تطبیق timestampها همچنان برقرار است؛ `supabase db push` ممنوع.
+
+
+## تکمیل ممیزی هویت جفت‌ارز — بازیابی schema و بازتولید drift نماد — ۱ دسامبر ۲۰۲۶
+- [x] وضعیت زنده PR #73 پیش از تغییر بررسی شد: Open/Draft و HEAD برابر `a755cf6fb6fd658377be7ab7131e98337044bbda`.
+- [x] پروژهٔ ایزوله `DigiArz-Recovery-Test` با ref `zrriqwyolcjhbappocuw` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL 17.11.0.019 تأیید شد؛ این پروژه Production نیست و snapshot تاریخی backup مورخ ۱۶ نوامبر است.
+- [x] schema بازیابی‌شده نشان داد `demo_trading_pairs` هم PK روی `pair_symbol` و هم UNIQUE روی `base_coingecko_id` دارد. ادعای قبلیِ اثبات‌نشدن یکتایی base ID برای این snapshot اصلاح شد.
+- [x] در همان snapshot، `crypto_assets` فقط PK روی `coingecko_id` دارد، `symbol` unique نیست و trigger روی `crypto_assets` نصب نشده است؛ `refresh_crypto_assets()` نیز در upsert مقدار `symbol = EXCLUDED.symbol` را تغییر می‌دهد.
+- [x] تست تراکنشی PostgreSQL 17 با دو دارایی ساختگی AAA/BBB اجرا شد: پس از curate و ساخت pairهای AAAUSDT/BBBUSDT، تغییر نماد دارایی دوم به AAA پذیرفته شد؛ pair قدیمی B همچنان BBBUSDT ماند و mapping قیمت دو CoinGecko ID را به AAAUSDT برگرداند.
+- [x] تست با `ROLLBACK` پایان یافت؛ SELECT بعدی تعداد ردیف‌های synthetic باقی‌مانده را صفر تأیید کرد. هیچ دادهٔ واقعی یا Production تغییر نکرد.
+- [!] این بازتولید، failure mode ساختاری در snapshot تاریخی را ثابت می‌کند، نه وجود آن در دادهٔ فعلی Production. اجرای network-facing worker و چرخهٔ کامل سفارش هنوز تست نشده است.
+- [x] گزارش `docs/CANONICAL_PAIR_ADMISSION_AUDIT_2026-12-01.md` با تصحیح constraint و شواهد تست به‌روزرسانی شد.
+- [ ] گام بعد: ساخت harness PostgreSQL 17 دورریختنی با schema/functionهای بازیابی‌شده و تست regression متمرکز symbol drift/duplicate price target؛ سپس پوشش کامل order/reservation/worker/cancel/conditional. Migration ledger همچنان hard stop است.
+- [x] هیچ Merge، Migration، db push، Production SQL/write، cron، RPC، grant، RLS، Edge Function، order، trade، reservation، wallet یا balance تغییر نکرد.
+
+
+## CI موفق PR #73 و بررسی اثر هویت نماد در چرخه مالی — ۱ دسامبر ۲۰۲۶
+- [x] CI شماره 2911 / Run ID `46661637395` روی commit `9e69ca827af4132f048aabf45ed31d2c1b74c170` با نتیجه SUCCESS تمام شد؛ هر ۵۱ مرحله موفق بودند.
+- [x] مرحلهٔ جدید regression مربوط به تغییر نماد و هدف قیمت تکراری موفق شد.
+- [x] آزمون‌های موجود Market/Limit، race دو نشست worker/cancel، TP-SL، Stop-Limit و Toman history writer نیز در همان اجرا موفق شدند.
+- [x] بازبینی read-only تابع بازیابی‌شده `refresh_crypto_assets()` تأیید کرد upsert فعلی برای هر CoinGecko ID مقدار `symbol = EXCLUDED.symbol` را بدون استثنای curated/pair اعمال می‌کند.
+- [x] بازبینی `refresh_market_prices()` تأیید کرد قیمت‌ها با کلید `market_prices.symbol` upsert می‌شوند؛ ورودی‌ها union جفت‌ارزهای فعال و نماد فعلی دارایی‌های curated هستند.
+- [x] بازبینی مسیر مالی snapshot تأیید کرد RPCهای سفارش، conditional worker، child order، trades و cancellation عمدتاً symbol-based هستند؛ reservation نیز دارایی را به شکل ticker متنی ذخیره می‌کند.
+- [!] آزمون‌های lifecycle موفق CI هنوز continuity شناسه canonical در سناریوی rename را اثبات نمی‌کنند؛ این پوشش جداگانه لازم است.
+- [x] جهت اصلاح فقط در گزارش ثبت شد: جلوگیری از rename خودکار دارایی‌های curated/pair، جلوگیری از duplicate price targets، و طراحی pair ID پایدار برای کل چرخه مالی. هیچ اصلاح Production اعمال نشد.
+- [ ] گام بعد: harness منبع‌وفادار برای توابع بازیابی‌شده و آزمون continuity کلید canonical در order/reservation/worker/cancel/conditional؛ سپس طرح Migration مستقل با reconciliation سفارش‌های باز. هیچ Merge یا db push.
+- [x] PR #73 همچنان Draft و ادغام‌نشده؛ هیچ ارز یا جفت‌ارز جدیدی فعال نشده است.
+
+
+## بازیابی fixture توابع catalog refresh — ۱ دسامبر ۲۰۲۶، ۱۴:۱۵ UTC
+
+- [x] وضعیت پروژهٔ ایزوله `DigiArz-Recovery-Test` پیش از خواندن مجدد بررسی شد: `ACTIVE_HEALTHY`، PostgreSQL 17.11.0.019؛ Production استفاده نشد.
+- [x] متن کامل `refresh_crypto_assets()` با fingerprint `f14765ffd1166380f58e391b34163259` و `refresh_market_prices()` با fingerprint `4c45f1aab59eb15194638bd930015e51` با `pg_get_functiondef()` دوباره بازیابی شد؛ fingerprintها با checkpoint قبلی تطابق دارند.
+- [x] fixture منبع‌دار در `supabase/tests/fixtures/recovered_catalog_refresh_functions_2026-12-01.sql` ثبت شد؛ این فایل صرفاً snapshot است و برای اجرا روی Production نیست.
+- [x] آزمون provenance در `supabase/tests/recovered_catalog_refresh_fingerprint.sql` اضافه شد؛ فقط function definitions را در PostgreSQL دورریختنی ایجاد و MD5 را بررسی می‌کند؛ هیچ‌یک از دو تابع را فراخوانی نمی‌کند و درخواست شبکه‌ای ایجاد نمی‌شود.
+- [x] workflow `.github/workflows/exact-decimal-tests.yml` برای اجرای آزمون provenance در دیتابیس جداگانهٔ PostgreSQL 17 به‌روزرسانی شد.
+- [ ] CI run `46665107110` / #2916 روی HEAD `2af64a3792ef718366ff5b319eceb633dd6d2b14` در حال اجراست؛ مرحلهٔ جدید provenance هنوز pending است.
+- [ ] پس از سبز شدن fingerprint test، harness دورریختنی باید از schema و functionهای واقعی بازیابی‌شده برای اجرای خودِ `refresh_crypto_assets()` و `refresh_market_prices()` با HTTP stub کاملاً محلی استفاده کند؛ سپس continuity هویت canonical را در Limit worker، conditional worker، TP-SL و Stop-Limit تحت ticker drift بررسی کند.
+- [!] توابع worker/conditional و placement fingerprints ثبت‌شده در probe هنوز fixture مستقل و source-verified ندارند؛ آن‌ها را به‌عنوان منبع معتبر CI فرض نکنید.
+- [!] Migration ledger همچنان hard stop است: ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی؛ هیچ `db push` مجاز نیست.
+- [x] هیچ Production write، migration، db push، cron/worker، RPC، grant، RLS، Edge Function، جفت‌ارز، wallet، balance، order، trade یا reservation تغییر نکرد.
+
+
+## اجرای واقعی catalog refresh با HTTP stub محلی — ۱ دسامبر ۲۰۲۶، ۱۴:۲۰ UTC
+
+- [x] CI run #2917 / `46665195392` روی HEAD `535833b7041e464ea3cc13e0ef407e55f2fc8438` با نتیجه SUCCESS و تمام ۵۱ مرحله موفق شد؛ آزمون جدید fingerprint هر دو تابع بازیابی‌شده نیز PASS شد.
+- [x] تست source-faithful جدید `supabase/tests/canonical_pair_refresh_lifecycle.sql` اضافه شد: schema/constraints اصلی مرتبط، trigger واقعی پذیرش listing، دو تابع بازیابی‌شده و fixture پاسخ HTTP مصنوعی را در PostgreSQL 17 دورریختنی به هم متصل می‌کند.
+- [x] سناریو: دو دارایی A/B ابتدا با tickerهای AAA/BBB curate و pair می‌شوند؛ پاسخ مصنوعی تابع واقعی `refresh_crypto_assets()` نماد B را به AAA تغییر می‌دهد؛ سپس تابع واقعی `refresh_market_prices()` روی دو شناسه canonical که به یک symbol قیمت map می‌شوند اجرا می‌شود.
+- [x] تمام درخواست‌های خروجی از طریق `net.http_get` stub محلی با شناسه ثابت پاسخ داده می‌شوند؛ هیچ endpoint خارجی یا provider واقعی فراخوانی نمی‌شود.
+- [x] آزمون تأیید می‌کند pair قدیمی BBBUSDT باقی می‌ماند، دو CoinGecko ID به AAAUSDT هدف می‌گیرند و جدول symbol-keyed قیمت فقط یک ردیف AAAUSDT نگه می‌دارد.
+- [x] workflow برای اجرای این lifecycle harness در دیتابیس مستقل PostgreSQL 17 گسترش یافت.
+- [ ] نتیجه CI جدید پس از افزودن harness هنوز در انتظار است؛ تا سبز شدن آن، harness تأییدشده تلقی نمی‌شود.
+- [ ] بعد از تأیید این تست، گام بعدی اضافه‌کردن worker/conditional/TP-SL/Stop-Limit واقعی با fixtureهای source-verified و آزمون continuity هویت canonical زیر ticker drift است.
+- [!] Migration ledger همچنان hard stop باقی است؛ ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. هیچ db push/merge/deploy/Production write انجام نشود.
+
+
+## نتیجهٔ نهایی CI برای بازیابی و اجرای توابع catalog refresh — ۱ دسامبر ۲۰۲۶، ۱۴:۲۰ UTC
+
+- [x] CI run #2919 `46665739625` موفق شد؛ تست `canonical_pair_refresh_lifecycle.sql` و fingerprintها سبز شدند.
+- [x] CI run #2920 `46665799410` روی HEAD فعلی `1c1815555cbc4b867628162f3a08e96e47024e37` نیز با ۳۱/۳۱ مرحله موفق پایان یافت.
+- [x] تست lifecycle توابع بازیابی‌شده با PostgreSQL 17 و HTTP stub کاملاً محلی اجرا شد؛ هیچ تماس خارجی انجام نشد.
+- [x] نتیجهٔ بازتولید: پس از تغییر نماد B به AAA، دو canonical ID می‌توانند به target متنی `AAAUSDT` برسند و `market_prices(symbol)` فقط یک ردیف برای این symbol نگه می‌دارد؛ upsertها روی یکدیگر overwrite می‌شوند. این رفتار در fixture آزمایشی ثابت شد و به‌تنهایی اثبات رخداد Production نیست.
+- [x] آخرین وضعیت PR: باز و Draft؛ شاخه ۱۷ commit جلوتر و صفر commit عقب‌تر از main؛ merge انجام نشده.
+- [x] فهرست fingerprint توابع lifecycle از Recovery-Test بازیابی شد:
+  - `place_limit_order(text,text,numeric,numeric)`: `3eab167c47bf8ff2e1705b9f243380ec`
+  - `cancel_limit_order(uuid)`: `69360684173b6aabebc5ff4e4de2eed9`
+  - `process_limit_orders()`: `00ab429596fb99392666632967cde9c0`
+  - `place_conditional_exit_order(text,text,numeric,numeric)`: `e4de4667d89e6663f04d92d47ac4d5cf`
+  - `cancel_conditional_exit_order(uuid)`: `efa4c8a200d299f76b0d2cbe2d0b49e9`
+  - `process_conditional_orders()`: `5cfbf0e2e73474ae64e42643b3feb28a`
+  - `place_stop_limit_order(text,text,numeric,numeric,numeric)`: `d6f4ff7478b83fbabbab519c7c711bcd`
+  - `cancel_stop_limit_order(uuid)`: `82cedc2c442b0c826a8684044aed5f8d`
+  - `process_stop_limit_orders()`: `66357ab4a2247019f22a8b6ab6eac6fe`
+- [ ] مرحلهٔ بعد: بازیابی کامل و fixture کردن همین ۹ تعریف تابع (نه اجرای دوبارهٔ تست‌های قبلی)، تعیین وابستگی‌های schema و auth، سپس harness دورریختنی با ticker drift در مسیر placement → reservation → worker → cancellation/conditional/Stop-Limit.
+- [!] Migration ledger hard stop بدون تغییر باقی است: ۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. هیچ db push/merge/deploy مجاز نیست.
+- [x] هیچ Production write، migration، db push، cron، wallet، balance، order، trade یا reservation تغییر نکرد.
+
+
+## ممیزی منبع‌محور توابع سفارش پس از موفقیت refresh lifecycle — ۱ دسامبر ۲۰۲۶، ۱۴:۲۲ UTC
+
+- [x] تعریف کامل ۹ تابع واقعی از پروژهٔ ایزوله Recovery-Test مجدداً بازیابی و با fingerprintهای ثبت‌شده تطبیق داده شد؛ توابع در این مرحله اجرا نشدند.
+- [x] یافتهٔ placement در Limit: `place_limit_order(text,...)` ورودی `p_symbol` را مبنای پذیرش قرار می‌دهد، `base_asset` را با حذف پسوند `USDT` می‌سازد، `demo_trading_pairs.pair_symbol` را بررسی می‌کند، سپس `orders.symbol` و `order_reservations.asset` را با همین ticker مشتق‌شده ذخیره می‌کند؛ شناسهٔ canonical در سفارش/رزرو ذخیره نمی‌شود.
+- [x] یافتهٔ Limit worker: `process_limit_orders()` سفارش را با `orders.symbol` می‌خواند، قیمت را از `market_prices.symbol` می‌گیرد، pair را با `pair_symbol` اعتبارسنجی می‌کند و asset رزرو را با base مشتق‌شده از ticker تطبیق می‌دهد. مسیر قیمت و هویت همچنان symbol-based است.
+- [x] یافتهٔ Conditional: `place_conditional_exit_order` و `process_conditional_orders` نیز `symbol` را در conditional/order نگه می‌دارند، قیمت را با `market_prices.symbol` می‌خوانند و دارایی رزرو را از ticker می‌سازند؛ worker اجرای بازار را با `execute_demo_trade(symbol,...)` فراخوانی می‌کند.
+- [x] یافتهٔ Stop-Limit: placement نماد را در parent order و conditional row ذخیره می‌کند؛ worker trigger price را از `market_prices.symbol` می‌گیرد و child Limit را با همان symbol ایجاد می‌کند. بنابراین Stop-Limit نیز همان وابستگی به ticker را به child lifecycle منتقل می‌کند.
+- [x] لغو Limit/Conditional/Stop-Limit بر اساس order_id/user_id رزرو متعلق به سفارش را آزاد می‌کند؛ این موضوع هویت canonical گم‌شده در زمان placement را بازیابی نمی‌کند، چون asset رزرو از ticker ساخته شده است.
+- [ ] هنوز هیچ fixture کامل source-faithful از این ۹ تابع و schema وابسته در repo ساخته نشده و تست ticker-drift برای کل placement/worker/cancel/conditional/Stop-Limit اجرا نشده است؛ مرحلهٔ بعد همین است.
+- [!] این بررسی صرفاً بازیابی و تحلیل read-only تعریف توابع در Recovery-Test بود؛ هیچ تابعی در محیط بازیابی اجرا نشد و هیچ تغییری در Production رخ نداد.
+- [!] Migration ledger همچنان hard stop است: ۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی؛ merge/deploy/db push ممنوع باقی می‌ماند.
+
+
+## ثبت snapshot توابع واقعی چرخه سفارش — ۱ دسامبر ۲۰۲۶، ۱۴:۲۶ UTC
+
+- [x] ۹ تعریف کامل تابع از Recovery-Test مجدداً به‌صورت read-only بازیابی شد؛ fingerprintهای هر ۹ تابع با manifest قبلی تطبیق دارند.
+- [x] snapshot منبع‌دار در `supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql` ثبت شد (حدود ۴۵.۸ کیلوبایت).
+- [x] تست provenance در `supabase/tests/recovered_order_lifecycle_fingerprint.sql` اضافه شد؛ فقط تعریف‌ها را در دیتابیس جداگانه PostgreSQL 17 نصب می‌کند و fingerprintها را می‌سنجد؛ هیچ placement/worker/cancel اجرا نمی‌شود.
+- [x] workflow `.github/workflows/exact-decimal-tests.yml` برای اجرای fingerprint test در دیتابیس دورریختنی جداگانه به‌روزرسانی شد.
+- [ ] CI مربوط به HEAD جدید پس از commit تست باید بررسی شود؛ اجرای قبلی #2921 سبز است و #2922 مربوط به HEAD قبلی هنوز در حال اجرا بود.
+- [ ] مرحلهٔ بعد پس از سبز شدن fingerprint: بازیابی کامل DDL/constraints و helper functions واقعی، سپس fixture end-to-end برای Limit/TP-SL/Stop-Limit با auth و balances ساختگی و بدون اتصال شبکه.
+- [!] این snapshot فقط منبع را حفظ می‌کند؛ هنوز harness کامل اجراکنندهٔ توابع ساخته نشده است. از روی این فایل نباید ادعا کرد چرخهٔ کامل سفارش آزمایش شده.
+- [!] Migration ledger همچنان hard stop است: ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. Merge/deploy/db push ممنوع.
+- [x] هیچ تابع سفارش در Recovery-Test اجرا نشد؛ هیچ Production write، migration، cron، wallet، balance، order، trade یا reservation تغییر نکرد.
+
+
+## تکمیل snapshot وابستگی‌های چرخه سفارش — ۱ دسامبر ۲۰۲۶
+
+- [x] سه helper واقعی از Recovery-Test بازیابی شدند: `current_account_is_active()`، `execute_demo_trade(text,text,numeric,numeric)` و `get_demo_trading_fee_rate(text,text)`.
+- [x] trigger guard واقعی `private.guard_active_account_writes()` نیز بازیابی شد؛ سه trigger از نوع BEFORE INSERT روی `orders`، `trades` و `transactions` به آن متصل‌اند.
+- [x] تعریف‌ها در `supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql` ثبت شدند.
+- [x] fingerprint test اکنون ۱۳ تابع (۹ تابع lifecycle + ۳ helper + ۱ trigger guard) را در PostgreSQL دورریختنی نصب و تطبیق می‌دهد؛ هیچ‌کدام اجرا نمی‌شوند.
+- [x] dependency inventory اولیه: جدول‌های orders, order_reservations, conditional_orders, wallets, asset_balances, profiles, trades, transactions, demo_trading_pairs, market_prices و demo_trading_fees؛ policyهای موجود عمدتاً SELECT-only هستند و trigger guard حساب فعال برای درج سفارش/معامله/تراکنش اعمال می‌شود.
+- [!] هنوز fixture کامل schema-faithful برای همه جدول‌ها و triggerها ساخته نشده؛ تست اجرایی end-to-end ticker drift و reservation/worker/cancel هنوز انجام نشده است.
+- [ ] CI run #2929 روی commit `bfdd6f87f351a39a94fe8f3231eab3480c557c99` در حال اجراست. Runهای #2927 و #2928 نیز مربوط به commitهای قبلی همین زنجیره‌اند؛ فقط #2929 نتیجهٔ commit نهایی این تغییر را تعیین می‌کند.
+- [!] هیچ تغییر Production انجام نشده و Migration ledger hard stop پابرجاست.
+
+
+## اصلاح خطای اولیهٔ harness fingerprint — ۱ دسامبر ۲۰۲۶
+
+- CI #2929 و #2930 شکست خوردند؛ علت دقیق: در فایل helper fixture، terminatorهای dollar-quote برای چند تابع به‌درستی از هم جدا نشده بودند (syntax error near CREATE). این خطا مربوط به harness آزمایشی بود، نه تغییر تابع یا دیتابیس.
+- [x] delimiterهای چهار تعریف helper/trigger اصلاح شدند؛ openerها و terminatorها اکنون جدا و متوازن‌اند.
+- [ ] CI جدید پس از commit اصلاحی باید سبز شود؛ تا پیش از نتیجهٔ آن، تست ۱۳ fingerprint موفق اعلام نمی‌شود.
+- هیچ Production object یا داده‌ای تغییر نکرده است.
+
+
+## Schema-faithful Limit lifecycle regression — ۱ دسامبر ۲۰۲۶
+
+- [x] schema subset منبع‌محور برای ۱۱ جدول وابسته از Recovery-Test با ستون‌ها، precision، defaults، constraints، FKها و indexهای غیرداخلی بازیابی شد: `supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql`.
+- [x] fingerprint harness اکنون schema واقعی را نصب می‌کند؛ هر ۱۳ تابع lifecycle/helper/trigger-guard در PostgreSQL 17 دورریختنی با fingerprint اصلی تطبیق یافتند.
+- [x] تست end-to-end واقعی از تعریف‌های بازیابی‌شده اجرا شد: ثبت Limit buy → تغییر canonical `base_coingecko_id` برای همان `BTCUSDT` → اجرای worker → fill جزئی ۲۵٪ → تطبیق accounting رزرو → لغو سفارش.
+- [x] نتیجهٔ تست: worker پس از تغییر canonical mapping، صرفاً به ticker `BTCUSDT` و `market_prices.symbol` متکی ماند و دارایی مشتق‌شده از ticker یعنی `BTC` را credit کرد؛ order/reservation canonical ID ندارند. این یک بازتولید ساختاری در محیط دورریختنی است، نه ادعای رخداد Production.
+- [x] مقدارهای آزمون: reservation اولیه 400.4 USDT؛ fill مقدار 1 BTC با قیمت 90 و fee برابر 0.09؛ consumed=90.09؛ پس از fill جزئی و لغو، released=310.31؛ قید accounting برقرار ماند.
+- [x] CI #2940 روی commit `7fe09edae61902b18bd2bab96c9bfc5eaf08c697` سبز شد؛ ۳۳ مرحله موفق. log صریحاً PASS برای ۱۳ fingerprint و Limit ticker-drift lifecycle دارد.
+- [ ] مرحله بعد: source-faithful تست TP/SL و Stop-Limit parent→child، worker sync و cancellation.
+- [!] همچنان هیچ Production write/merge/deploy/db push انجام نشده و Migration ledger hard stop پابرجاست.
+
+
+## کشف تداخل TP/SL و Stop-Limit — ۱ دسامبر ۲۰۲۶
+
+- [x] تابع واقعی `auth.uid()` نیز از Recovery-Test بازیابی شد و به helper fixture افزوده شد؛ fingerprint اصلی `ea3b41bf29e2ad573067939329aa088e`. این جایگزین stub ناقص قبلی است و ۱۴ تابع/کمک‌تابع اکنون در fingerprint harness پوشش داده می‌شوند.
+- [x] سناریوی تداخل بین `process_conditional_orders()` و `process_stop_limit_orders()` در PostgreSQL 17 دورریختنی بازتولید شد.
+- [!] `process_conditional_orders()` همهٔ conditionalهای pending را انتخاب می‌کند و در query/branch آن فیلتر صریح `order_kind IN ('take_profit','stop_loss')` وجود ندارد. برای Stop-Limit، شرط‌های TP و SL هر دو false می‌شوند؛ بنابراین تابع می‌تواند آن را به `execute_demo_trade()` بفرستد.
+- [x] بازتولید: Stop-Limit فروش stop=100 و limit=95 با market=110؛ worker اختصاصی Stop-Limit آن را skip کرد، اما worker عمومی TP/SL آن را به قیمت 110 به‌صورت market sell اجرا کرد. CI #2943 PASS کرد.
+- [ ] تست‌های مستقل TP/SL و Stop-Limit parent-child در حال تثبیت هستند. چند اجرای میانی به علت auth.uid stub ناقص و سپس delimiter تست شکست خوردند؛ تابع دقیق auth.uid بازیابی و تست‌ها اصلاح شدند. نتیجهٔ نهایی CI هنوز باید بررسی شود.
+- [!] هیچ اصلاحی روی توابع Production اعمال نشده است. یافته یک ریسک ساختاری تأییدشده در snapshot بازیابی‌شده است؛ برای رفع آن باید patch مستقل، تست race/rollback و بازبینی امنیتی تهیه شود، بدون merge/deploy تا مجوز صریح.
+
+
+## تکمیل تست‌های منبع‌محور چرخه سفارش — ۱ دسامبر ۲۰۲۶
+
+- [x] auth.uid() واقعی از Recovery-Test، پیش از helperهای وابسته بارگذاری می‌شود؛ fingerprint اصلی حفظ شده است.
+- [x] تست Limit ticker drift: ثبت → canonical mapping reassignment → fill جزئی → reservation accounting → cancel.
+- [x] تست TP/SL: Take-Profit execution، مصرف رزرو و Stop-Loss pending cancellation.
+- [x] تست Stop-Limit cross-worker: بازتولید اجرای Market اشتباه توسط generic TP/SL worker در حالی که Stop-Limit worker آن را skip می‌کند.
+- [x] تست Stop-Limit parent/child: trigger → child Limit → partial fill → parent synchronization → cancel؛ accounting هر دو reservation دقیقاً بررسی شد.
+- [x] CI #2962 روی commit `27b34fc7f651a41e8b9d30f71d1dc5823b2dcbf7` سبز شد؛ ۳۶ مرحله موفق، بدون شکست. log شامل PASS برای ۱۴ fingerprint و هر چهار lifecycle/regression test است.
+- [!] تداخل worker همچنان در snapshot واقعی تأیید شده؛ هیچ patch Production اعمال نشده است. گام بعد: تهیه patch پیشنهادی محدودکنندهٔ `process_conditional_orders()` به order_kindهای TP/SL و اجرای آزمون اثباتی در محیط دورریختنی، بدون merge/deploy.
+- [!] canonical identity هنوز در orders/reservations ذخیره نمی‌شود و ticker-derived routing remains a structural risk. Migration ledger hard stop پابرجاست.
+
+
+## آزمون patch پیشنهادی جداسازی workerها — ۱ دسامبر ۲۰۲۶
+
+- [x] نسخهٔ پیشنهادی `process_conditional_orders()` در `supabase/tests/fixtures/proposed_process_conditional_orders_tp_sl_only.sql` ثبت شد؛ تنها تغییر در query admission، محدودکردن worker عمومی به `order_kind IN ('take_profit','stop_loss')` است.
+- [x] تست `supabase/tests/proposed_stop_limit_worker_isolation.sql` ثابت کرد که با این guard:
+  - worker عمومی TP را همچنان اجرا می‌کند؛
+  - سفارش Stop-Limit را در market=110 با stop=100/limit=95 دست‌نخورده می‌گذارد؛
+  - worker اختصاصی Stop-Limit در 110 آن را skip می‌کند؛
+  - پس از تغییر قیمت به 97، worker اختصاصی آن را trigger می‌کند و child Limit با reservation تازه می‌سازد.
+- [x] CI #2965 روی commit `6c971f96b6a2fb44b7e0b3fa425e6b94344b147c` سبز شد؛ ۳۷ مرحله موفق. PASS صریح برای ۱۴ fingerprint، چهار تست lifecycle/hazard و آزمون patch پیشنهادی ثبت شد.
+- [!] این یک candidate/test fixture است؛ تابع Production یا migration فعال نشده، هیچ merge/deploy/db push انجام نشده است. پیش از هر استفادهٔ واقعی باید review مستقل، مقایسهٔ تعریف کامل تابع/ACL/ownership و تست concurrency در برابر cron واقعی انجام شود.
+- [ ] مرحله بعد: بررسی وضعیت دقیق PR و آماده‌سازی patch جداگانهٔ Draft با تست‌های منفی/مثبت؛ سپس بازگشت به canonical asset identity و Migration ledger reconciliation.
+
+
+## Draft patch candidate و آزمون مستقیم فایل پیشنهادی — ۱ دسامبر ۲۰۲۶
+
+- [x] فایل Draft غیرقابل‌اجرا به‌صورت خودکار ساخته شد: `supabase/drafts/2026-12-01_conditional_worker_stop_limit_admission_guard.sql`. فقط `CREATE OR REPLACE FUNCTION process_conditional_orders()` با فیلتر `order_kind IN ('take_profit','stop_loss')` را دارد؛ فایل صریحاً DRAFT ONLY / NOT APPLIED است.
+- [x] آزمون isolation اکنون همین فایل Draft را مستقیماً در دیتابیس دورریختنی نصب می‌کند؛ دیگر فقط fixture موازی را آزمایش نمی‌کند.
+- [x] CI #2968 روی commit `50c24291f8cd6de01630b54582d0bead517b489d` سبز شد؛ ۳۷ مرحله موفق. log صریح PASS نشان می‌دهد TP همچنان اجرا می‌شود، Stop-Limit از generic worker جدا می‌ماند و worker اختصاصی فقط در آستانهٔ stop آن را trigger می‌کند.
+- [!] Draft هنوز به `supabase/migrations` منتقل نشده و در هیچ دیتابیسی اجرا نشده است. به دلیل hard stop Migration ledger، Production اعمال آن ممنوع تا reconciliation و تأیید صریح.
+- [ ] مرحله بعد: بازبینی مستقل diff کامل تابع، ownership/ACL و scheduling؛ سپس ادامهٔ بررسی canonical identity در orders/reservations و migration ledger.
+
+
+## ممیزی مستقل ACL و زمان‌بندی Worker شرطی — ۱ دسامبر ۲۰۲۶
+
+- [x] وضعیت Supabase Production پیش از بررسی تأیید شد: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`. فقط SELECT و خواندن metadata انجام شد.
+- [x] fingerprint تابع Production `public.process_conditional_orders()` برابر `5cfbf0e2e73474ae64e42643b3feb28a` است و دقیقاً با تابع بازیابی‌شده از Recovery-Test و fixture شاخه تطبیق دارد.
+- [x] ACL واقعی Production: owner=`postgres`، `SECURITY DEFINER`، `search_path=''`؛ فقط `postgres` و `service_role` مجوز EXECUTE دارند. `anon` و `authenticated` مجاز نیستند.
+- [x] Cronهای مالی بدون تغییر و فعال‌اند: job 8 Limit، job 9 Conditional و job 12 Stop-Limit؛ هر سه هر دقیقه اجرا می‌شوند. هیچ زمان‌بندی یا worker متوقف/کند نشده است.
+- [x] diff کامل تابع پیشنهادی با تابع Production بررسی شد؛ پس از نرمال‌سازی، تنها تغییر، افزودن `c.order_kind IN ('take_profit','stop_loss')` به شرط انتخاب است.
+- [x] تست ایزوله `supabase/tests/proposed_stop_limit_worker_isolation.sql` توسعه یافت تا قبل و بعد از `CREATE OR REPLACE` حفظ owner، SECURITY DEFINER، search_path خالی و ACL محدود به service_role را اثبات کند.
+- [x] commit تست: `8704de72c9032da484dd6d9c98bf30de68ed6c04`.
+- [ ] اجرای CI روی HEAD نهایی پس از ثبت این گزارش باید بررسی شود؛ تا پیش از نتیجه، تست ACL جدید PASS اعلام نمی‌شود.
+- [!] این ممیزی مجوز اعمال Draft نیست؛ migration ledger همچنان hard stop است (۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی). هیچ merge، deploy، db push یا Production write مجاز نشده است.
+- [x] هیچ تابع، ACL، Cron، order engine، سفارش، رزرو، کیف پول یا موجودی Production تغییر نکرد.
+- [ ] گام بعد: بررسی CI تست ACL؛ سپس ادامهٔ طراحی و آزمون pair identity پایدار در کل مسیر قیمت، سفارش، رزرو، worker، TP/SL و Stop-Limit، پیش از هر تصمیم دربارهٔ شش pair فاقد قیمت تازه.
+
+
+## شمارش فقط‌خواندنی کاندیدهای سه منبع و کشف مانع curated ticker — ۱ دسامبر ۲۰۲۶
+
+- [x] روی Production فقط SELECT اجرا شد؛ مبنا: observationهای `matched` دیده‌شده در ۴۸ ساعت اخیر، canonical asset فعال با قیمت USD مثبت و metadata حداکثر ۲۴ ساعت، و نبودن CoinGecko ID در `admin_market_listings`.
+- [x] تعداد کاندیدهای canonical یکتا در اجتماع سه منبع: **۲۸۱**؛ سهم مشاهده‌شده به تفکیک منبع Kifpool=۲۷۳، Bit24=۴۹، Tabdeal=۲۹ است و این اعداد هم‌پوشانی دارند، پس قابل جمع‌زدن نیستند.
+- [x] هم‌پوشانی اجتماع: ۲۱۸ دارایی در یک منبع، ۵۶ دارایی در دو منبع و ۷ دارایی در هر سه منبع مشاهده شده‌اند.
+- [x] از ۲۸۱ کاندید، فقط **۱ مورد** ticker یکتا در میان canonical assetهای فعال دارد: SAGA / Saga با CoinGecko ID=`saga-2` که در Kifpool و Tabdeal دیده شده است؛ **۲۸۰ مورد** با ticker تکراری مواجه‌اند.
+- [x] trigger واقعی Production روی `admin_market_listings` با نام `admin_market_listing_unique_ticker` تابع `private.enforce_unique_admin_market_listing_symbol()` را اجرا می‌کند و هر listing دوم با ticker مشترک را رد می‌کند؛ guard تعارض `demo_trading_pairs` نیز مستقل باقی است.
+- [!] Draft PR #70 تابع observation matcher و `private.auto_list_verified_exchange_asset()` را گسترش می‌دهد، اما این trigger یکتایی listing را تغییر نمی‌دهد. بنابراین exceptionهای دقیق Kifpool/Bit24 برای ۲۸۰ ticker مشترک در برابر trigger واقعی پذیرفته نمی‌شوند و می‌توانند transaction upsert observation را نیز rollback کنند.
+- [!] تست setup فعلی PR #70 صریحاً فقط behavior-level model است و به‌علت نبود منبع migration اصلی، trigger واقعی یکتایی listing را نصب نمی‌کند؛ پس PASS فعلی آن، auto-curation برای tickerهای تکراری را ثابت نمی‌کند.
+- [ ] گام بعد: fixture منبع‌وفادار trigger یکتایی listing و مسیر AFTER trigger را اضافه کن؛ سپس طراحی جداگانهٔ «نمایش دارایی canonical با ticker مشترک» را از «فعال‌سازی pair» جدا کن. هیچ pair یا قیمت symbol-keyed برای ticker مشترک نباید فعال شود.
+- [x] هیچ Production row، trigger، function، pair، cron، سفارش، رزرو، کیف پول یا موجودی تغییر نکرد.
+
+
+## اصلاح delimiter تست جداسازی Worker — ۱ دسامبر ۲۰۲۶
+- [x] CI run `46708240203` روی merge ref PR #73 شکست خورد؛ تمام مراحل پیشین تا آزمون جداسازی Worker موفق بودند، اما PostgreSQL در `supabase/tests/proposed_stop_limit_worker_isolation.sql` به‌علت delimiter ناقص `DO $` در خط ۱۷ خطای syntax داد.
+- [x] delimiterهای دو بلوک DO به dollar quote معتبر `DO $$ ... $$;` اصلاح شدند؛ commit اصلاح `c994102`.
+- [!] اجرای مجدد CI روی HEAD اصلاح‌شده در حال اجراست؛ نتیجه هنوز تأیید نشده است.
+- [x] هیچ Worker، Cron، Production function، ACL، Migration یا داده مالی تغییر نکرد؛ فقط تست Draft اصلاح شد.
+- [ ] گام بعد: بررسی نتیجه run جدید و در صورت شکست، تحلیل دقیق لاگ پیش از هر تغییر دیگر.
+
+
+## ممیزی موجودی دارایی‌های فهرست‌نشده سه صرافی — ۱ دسامبر ۲۰۲۶
+
+### مبنای زنده
+- [x] main در زمان شروع بررسی روی `e5da5a008057a34b77ee97e9c6c35dff8a7c1fbe` بود؛ PR #73 باز، Draft و ادغام‌نشده است.
+- [x] شمارش فقط‌خواندنی Production: `admin_market_listings=904`، جفت‌های آزمایشی فعال در کل سامانه `422`، دارایی‌های فهرست‌نشده با مشاهده فعال و تطبیق‌یافته از Bit24/Kifpool/Tabdeal برابر `371`.
+- [x] بررسی یکتایی نماد در کل `crypto_assets` نشان داد هر ۳۷۱ مورد دارای نماد مشترک با حداقل یک CoinGecko ID دیگر هستند؛ تعداد دارایی فهرست‌نشده با ticker واقعاً یکتا: `0`.
+- [x] بنابراین هیچ‌یک از این ۳۷۱ مورد را نمی‌توان با مسیر فعلیِ نمادمحور و بدون خطر برخورد قیمت/جفت‌ارز به فهرست curated افزود. trigger موجود عمداً جلوی برخورد ticker را می‌گیرد؛ bypass آن انجام نشد.
+- [x] عدد ۴۲۲ مربوط به جفت‌های فعال موجود در کل سامانه است و به معنای فعال‌شدن دارایی‌های جدید این درخواست نیست.
+
+### اقدام انجام‌شده در شاخه بررسی
+- [x] شاخه `audit/unlisted-asset-collision-inventory-2026-12-01` از HEAD ممیزی PR #73 ساخته شد.
+- [x] فایل فقط‌خواندنی `supabase/audits/2026-12-01_unlisted_exchange_asset_collision_inventory.sql` اضافه شد تا برای هر دارایی فهرست‌نشده، CoinGecko IDها و نام‌های هم‌نماد، منابع مشاهده، market symbolها، دارایی‌های curated هم‌نماد و pairهای موجود را گزارش کند.
+- [x] این فایل فقط SELECT دارد؛ هیچ داده‌ای تغییر نکرده است.
+
+### نتیجه و مانع باقیمانده
+- [!] در این نوبت هیچ دارایی جدیدی به Production اضافه و هیچ جفتی فعال نشد؛ چون ۳۷۱/۳۷۱ مورد collision دارند و قیمت/سفارش هنوز در مسیرهای بررسی‌شده ticker-based است.
+- [!] برای نمایش مستقل تمام دارایی‌ها، باید مسیر catalog و قیمت‌گذاری بر اساس canonical `coingecko_id` تکمیل شود؛ برای معامله‌پذیری نیز چرخه کامل pair/order/reservation/worker/cancel باید canonical ID را حفظ کند.
+- [x] هیچ Migration، db push، Merge، deploy، تغییر worker، سفارش، رزرو، موجودی یا کیف پول انجام نشد.
+
+### گام بعد
+1. اجرای inventory در CI/PostgreSQL دورریختنی و افزودن assertion برای پوشش هر سه صرافی.
+2. طراحی و پیاده‌سازی مرحله‌ای catalog/price identity بر مبنای `coingecko_id` در شاخه مستقل، با تست regression برای ticker collision.
+3. تا زمان تکمیل parity و بازیابی Migration ledger، Production بدون تغییر می‌ماند.
+
+
+### افزودن دستهٔ امن دارایی‌های سه صرافی — ۱ دسامبر ۲۰۲۶، پس از ممیزی
+
+- [x] تحلیل دقیق‌تر نشان داد ۳۷۱ دارایی فهرست‌نشده شامل ۳۱۵ دارایی با ticker یکتا در مجموعهٔ candidateها و ۲۸ ticker دارای دو candidate (۵۶ دارایی) است.
+- [x] از ۳۱۵ مورد تک‌candidate، تعداد ۳۱۰ مورد نه با دارایی curated موجود برخورد داشتند و نه با pair فعال موجود؛ فقط همین ۳۱۰ مورد با `INSERT` مبتنی بر CoinGecko ID به `admin_market_listings` اضافه شدند.
+- [x] ۵ مورد دیگر به‌دلیل برخورد با جفت معاملاتی فعال موجود کنار گذاشته شدند؛ ۵۶ مورد دارای ۲۸ ticker مشترک نیز تا حل هویت canonical کنار گذاشته شدند.
+- [x] تأیید پس از نوشتن با SELECT زنده: `admin_market_listings=1219`، دارایی‌های باقی‌مانده با مشاهده فعال/تطبیق‌یافته از سه صرافی `56`، جفت‌های فعال `422` (بدون تغییر).
+- [x] trigger یکتایی نماد دور زده نشد؛ هیچ جفت جدیدی در `demo_trading_pairs` ساخته یا فعال نشد و هیچ سفارش/رزرو/موجودی/کیف پولی تغییر نکرد.
+- [!] این ۳۱۰ مورد فقط به فهرست catalog اضافه شدند؛ این اقدام به معنی تازگی قیمت یا معامله‌پذیری Spot/demo نیست.
+- [x] تغییرات و گزارش موجودی در PR #73 ثبت شد؛ PR همچنان Draft است و Merge/Deploy انجام نشد.
+
+
+## تکمیل کنترل دسترسی Draft کاتالوگ canonical — ۱ دسامبر ۲۰۲۶
+- [x] سه جدول کاتالوگ، alias و quote دارای RLS شدند.
+- [x] نقش‌های anon و authenticated فقط SELECT دارند؛ هیچ مجوز client-side برای INSERT/UPDATE/DELETE داده نشده است.
+- [x] تست PostgreSQL 17 اکنون RLS و امتیازهای خواندن/نوشتن را نیز assert می‌کند.
+- [!] این تغییر فقط Draft است؛ مجوز writer سمت سرور، مسیر refresh quote و مصرف UI هنوز طراحی/تست کامل می‌خواهند.
+- [!] CI قبلی برای commit پیشین در حال اجرا بود؛ این commit جدید باید در اجرای مستقل CI تأیید شود.
+- [x] هیچ Production schema/data، migration، pair، worker، cron یا داده مالی تغییر نکرد.
+
+
+## تکمیل fixture نقش‌های مرورگر برای تست RLS — ۱ دسامبر ۲۰۲۶
+- [x] تست ایزوله PostgreSQL 17 اکنون نقش‌های anon و authenticated را در صورت نبودن به‌صورت NOLOGIN ایجاد می‌کند؛ بررسی مجوزها مستقل از نقش‌های پیش‌فرض محیط CI است.
+- [x] اجرای CI #2982 روی commit قبلی `887ca014` موفق شد؛ تست اولیهٔ کاتالوگ در آن اجرا PASS بود.
+- [!] اصلاح fixture و افزودن تست RLS در commit `37ff07a` ثبت شد و منتظر اجرای CI مختص همین HEAD است.
+- [x] PR #73 همچنان Draft است؛ هیچ Production write، migration، merge، deploy یا pair activation انجام نشده است.
