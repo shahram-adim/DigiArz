@@ -25,9 +25,12 @@ async function request(url, init, label) {
   console.log("Bit24 live fields:", JSON.stringify({ keys: Object.keys(firstMarket || {}), base_coin: firstMarket?.base_coin, quote_coin: firstMarket?.quote_coin, market_24h_information: firstMarket?.market_24h_information, margin_order_status: firstMarket?.margin_order_status, bot_order_status: firstMarket?.bot_order_status, is_active: firstMarket?.is_active, status: firstMarket?.status, irt_statuses: bit24Rows.filter(m => String(m?.quote_coin?.symbol ?? "").toUpperCase() === "IRT").slice(0, 8).map(m => ({market_name:m.market_name, each_price:m.each_price, margin_order_status:m.margin_order_status, bot_order_status:m.bot_order_status, is_active:m.is_active, market_status:m.market_status})) }));
   const bit24Irt = bit24Rows.filter((m) =>
     String(m?.quote_coin_symbol ?? m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
+    && m?.margin_order_status?.index === 1
+    && m?.bot_order_status?.index === 1
     && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
+    && /[1-9]/.test(String(m?.each_price ?? m?.last_price ?? ""))
   );
-  assert.ok(bit24Irt.length > 0, "Bit24 has no IRT market with decimal-string price");
+  assert.ok(bit24Irt.length > 0, "Bit24 has no active IRT market with positive decimal-string price");
   const page2 = await request("https://pro.bit24.cash/api/v3/markets?page=2", { headers: { accept: "application/json", "user-agent": "DigiArz-readonly-contract-check/1.0" } }, "Bit24 markets page 2");
   assert.ok(Array.isArray(page2?.data?.results) && page2.data.current_page === 2, "Bit24 page=2 pagination contract mismatch");
   console.log(`Bit24 live shape PASS: page1=${bit24Rows.length}; IRT=${bit24Irt.length}; total=${bit24?.data?.total_data}; last_page=${bit24?.data?.last_page}; page2=${page2.data.results.length}`);
