@@ -14,12 +14,16 @@ END
 $roles$;
 -- Run only in a fresh CI database. Never point this at Supabase Production.
 CREATE TABLE public.crypto_assets (coingecko_id text PRIMARY KEY, symbol text NOT NULL, name text NOT NULL, image_url text, market_cap_rank integer, is_active boolean NOT NULL DEFAULT true);
-CREATE TABLE public.exchange_asset_observations (exchange text NOT NULL, coingecko_id text, is_active boolean NOT NULL, match_status text NOT NULL);
+CREATE TABLE public.exchange_asset_observations (exchange text NOT NULL, market_symbol text NOT NULL DEFAULT '', asset_name text, source_payload jsonb NOT NULL DEFAULT '{}'::jsonb, last_seen_at timestamptz, coingecko_id text, is_active boolean NOT NULL, match_status text NOT NULL);
 CREATE TABLE public.demo_trading_pairs (pair_symbol text PRIMARY KEY, base_coingecko_id text NOT NULL);
 INSERT INTO public.crypto_assets(coingecko_id,symbol,name,market_cap_rank) VALUES ('asset-a','AAA','Asset A',2),('asset-b','AAA','Asset B',1),('asset-c','CCC','Asset C',3),('asset-d','DDD','Asset D',4),('asset-e','EEE','Asset E',5);
 INSERT INTO public.exchange_asset_observations(exchange,coingecko_id,is_active,match_status) VALUES
  ('bit24','asset-a',true,'matched'),('kifpool','asset-b',true,'matched'),('tabdeal','asset-c',true,'matched'),
  ('tabdeal','asset-c',false,'matched'),('bit24','asset-c',true,'ambiguous'),('other','asset-c',true,'matched'),('bit24','asset-d',true,'ambiguous'),('kifpool','asset-e',false,'matched');
+INSERT INTO public.exchange_asset_observations(exchange,market_symbol,coingecko_id,asset_name,source_payload,last_seen_at,is_active,match_status) VALUES
+ ('bit24','AAA_IRT','asset-a','Asset A','{"base_coin":{"fa_name":"دارایی الف"}}'::jsonb,now(),true,'matched'),
+ ('kifpool','AAA','asset-b','Asset B','{"faName":"دارایی ب"}'::jsonb,now(),true,'matched'),
+ ('tabdeal','CCC_USDT','asset-c','Asset C','{}'::jsonb,now(),true,'matched');
 \ir ../drafts/2026-12-01_canonical_asset_catalog_identity_v1.sql
 DO $test$
 DECLARE n integer;
@@ -55,6 +59,7 @@ DECLARE
   v_count integer;
   v_price numeric;
   v_stale_price numeric;
+  v_name_fa text;
 BEGIN
   IF NOT has_function_privilege('anon','public.get_canonical_market_catalog()','EXECUTE') THEN
     RAISE EXCEPTION 'Public market read RPC must be executable by anon';
@@ -77,6 +82,11 @@ BEGIN
   IF v_price <> 1.25 THEN
     RAISE EXCEPTION 'Fresh quote not returned for asset-a: %',v_price;
   END IF;
+
+  SELECT name_fa INTO v_name_fa FROM public.get_canonical_market_catalog() WHERE coingecko_id='asset-a';
+  IF v_name_fa <> 'دارایی الف' THEN RAISE EXCEPTION 'Bit24 Persian name not returned: %',v_name_fa; END IF;
+  SELECT name_fa INTO v_name_fa FROM public.get_canonical_market_catalog() WHERE coingecko_id='asset-b';
+  IF v_name_fa <> 'دارایی ب' THEN RAISE EXCEPTION 'Kifpool Persian name not returned: %',v_name_fa; END IF;
 
   SELECT price_usd INTO v_stale_price
   FROM public.get_canonical_market_catalog()
