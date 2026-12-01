@@ -38,6 +38,7 @@ BEGIN
  IF NOT has_table_privilege('authenticated','public.exchange_asset_aliases','SELECT') OR has_table_privilege('authenticated','public.exchange_asset_aliases','UPDATE') THEN RAISE EXCEPTION 'authenticated must have SELECT only on exchange_asset_aliases'; END IF;
  IF NOT has_table_privilege('anon','public.canonical_market_quotes','SELECT') OR has_table_privilege('anon','public.canonical_market_quotes','DELETE') THEN RAISE EXCEPTION 'anon must have SELECT only on canonical_market_quotes'; END IF;
  IF NOT has_table_privilege('service_role','public.canonical_market_quotes','INSERT') OR has_table_privilege('authenticated','public.canonical_market_quotes','INSERT') THEN RAISE EXCEPTION 'Only service_role may write canonical quotes'; END IF;
+ IF NOT has_sequence_privilege('service_role','public.exchange_asset_aliases_id_seq','USAGE') THEN RAISE EXCEPTION 'service_role must be able to allocate alias identity keys'; END IF;
  RAISE NOTICE 'PASS: duplicate tickers admitted by canonical ID; inactive, ambiguous and unrelated observations excluded; no aliases, quotes or demo pairs created';
 END
 $test$;
