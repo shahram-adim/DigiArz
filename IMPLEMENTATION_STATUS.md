@@ -2129,3 +2129,19 @@
 1. در صورت تمایل مالک، دو GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن تعریف شوند؛ مقدارها نباید در گفتگو ارسال شوند.
 2. پس از تنظیم، workflow جدید باید matched-catalog audit را اجرا کند تا اثر واقعی گردکردن روی ۱۱۲۱ دارایی فعال/تطبیق‌یافته مشخص شود.
 3. تا آن زمان، هیچ تغییر در scale ستون‌های Production یا Merge/Deploy/Migration/Production write انجام نشود.
+
+
+## نتیجهٔ CI #2899 — اجرای مجدد روی commit مستندات — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2899 با شناسهٔ `46651982560` روی commit `4efc1084fcc4cf74e939703d76cd7705ba6f38fb` با SUCCESS تکمیل شد.
+- [x] ۱۰۴ تست Node/browser در گزارش تست: ۱۰۴ موفق، صفر ناموفق، صفر skip؛ تست‌های Bit24 و Kifpool adapter و محدودیت تطبیق یکتا موفق بودند.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار >۱۰ رقم=۱۷۵، اعشار معنادار >۱۰ پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ در این snapshot raw اعشار >۱۰ رقم=۲۹۲ و max non-trailing fractional digits=۱۹. نمونه‌ها همچنان با floating-point artifacts سازگارند.
+- [!] matched-catalog audit مجدداً SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در workflow در دسترس نبود. این آمار، کل feed است و نباید به ۱۱۲۱ دارایی matched تعمیم داده شود.
+- [x] PostgreSQL exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار، preflight/lock-timeout/atomic rollback، Market/Limit، Stop-Limit، TP/SL، worker/cancellation races و atomic Toman history writer همگی موفق شدند. خطاهای عمدی preflight، lock timeout و mid-transaction rollback در سناریوهای منفیِ مورد انتظار رخ داده و خود آزمون‌ها موفق بودند.
+- [x] هیچ Production DB، policy، RLS، Cron یا دادهٔ مالی تغییر نکرد؛ PR #72 همچنان Draft و ادغام‌نشده است.
+
+### وضعیت پس از CI #2899
+- آخرین commit شاخه: `4efc1084fcc4cf74e939703d76cd7705ba6f38fb`
+- آخرین CI: #2899 SUCCESS.
+- مانع باقی‌مانده برای اندازه‌گیری rounding روی subset matched: نبود secrets لازم در GitHub Actions. پس از افزودن امن آن‌ها توسط مالک، یک اجرای CI دیگر برای matched-only audit لازم است.
+- تا زمان مشاهدهٔ نتایج matched-only، نگه‌داشتن Production columns روی `numeric(30,10)` تصمیم ایمن فعلی است.
