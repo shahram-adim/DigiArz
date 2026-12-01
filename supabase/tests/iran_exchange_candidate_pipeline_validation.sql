@@ -189,6 +189,22 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'First canonical listing should remain admitted';
   END IF;
+
+  -- A later provider refresh retries curation. Once the first listing is
+  -- removed, the second verified identity should be admitted on last_seen_at.
+  DELETE FROM public.admin_market_listings
+  WHERE coingecko_id='dupk-canonical-a';
+
+  UPDATE public.exchange_asset_observations
+  SET last_seen_at=now()+interval '1 second'
+  WHERE exchange='bit24' AND market_symbol='DUPKIRT';
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.admin_market_listings
+    WHERE coingecko_id='dupk-canonical-b'
+  ) THEN
+    RAISE EXCEPTION 'A later observation refresh must retry curated admission after the ticker collision clears';
+  END IF;
 END;
 $$;
 
