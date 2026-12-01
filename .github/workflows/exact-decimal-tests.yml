@@ -67,6 +67,13 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_order_lifecycle_fingerprint_test;"
           psql -h localhost -U postgres -d digiarz_order_lifecycle_fingerprint_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/recovered_order_lifecycle_fingerprint.sql
+      - name: Run source-faithful order ticker drift lifecycle regression in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_order_ticker_drift_test;"
+          psql -h localhost -U postgres -d digiarz_order_ticker_drift_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/recovered_order_lifecycle_ticker_drift.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
