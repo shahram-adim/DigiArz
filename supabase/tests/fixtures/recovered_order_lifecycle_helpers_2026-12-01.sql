@@ -273,3 +273,17 @@ begin
   return new;
 end;
 $function$;
+-- auth.uid()
+-- fingerprint: ea3b41bf29e2ad573067939329aa088e
+CREATE OR REPLACE FUNCTION auth.uid()
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE
+AS $function$
+  select
+  coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+  )::uuid
+$function$;
+
