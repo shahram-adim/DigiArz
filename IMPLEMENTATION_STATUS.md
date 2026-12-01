@@ -2114,3 +2114,18 @@
 1. فعال‌کردن matched-catalog read-only audit با تنظیم GitHub Actions secrets `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن؛ هرگز مقادیر را در گفتگو ارسال نکن.
 2. پس از آن، اجرای مجدد CI و تحلیل تعداد/نمونه‌های واقعی matched که با `numeric(30,10)` تغییر می‌کنند.
 3. تا آن زمان ستون‌های Production `numeric(30,10)` حفظ شوند و هیچ Merge/Deploy/Migration/Production write بدون تأیید صریح انجام نشود.
+
+
+## نتیجهٔ CI #2898 — تأیید مجدد قراردادهای زنده و دقت قیمت — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2898 با شناسهٔ `46649916067` روی HEAD `d454c4030f0e27415764958cf5a5c7635106ec17` با SUCCESS تکمیل شد؛ ۳۰ مرحلهٔ workflow موفق هستند.
+- [x] Bit24 public market contract: بدون API key، چهار صفحه و ۳۵۱ بازار؛ ۱۷۵ بازار فعال IRT دارای قیمت. بیشترین اعشار خام ۱۶ رقم و ۱۷۵ مقدار raw بیش از ۱۰ رقم داشتند، اما تعداد اعشار معنادار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی صفر بود.
+- [x] Kifpool public contract: ۱۲۴۶ coin و ۱۲۴۵ قیمت. در این snapshot بیشترین اعشار ۱۸ رقم و ۲۷۱ مقدار دارای بیش از ۱۰ رقم غیرصفر پس از حذف صفرهای انتهایی بود. نمونه‌هایی مانند `298456.45200000005`, `86955.12000000001`, `45177.299999999996` با artifactهای ممیز شناور سازگارند؛ این اعداد از کل feed عمومی‌اند و نه فقط ۱۱۲۱ دارایی matched.
+- [!] matched-catalog precision audit صریحاً SKIPPED شد، چون `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در محیط workflow موجود نبود. اثر rounding روی subset فعال/تطبیق‌یافته همچنان اندازه‌گیری نشده است.
+- [x] تست‌های adapter Bit24/Kifpool، exact-decimal arithmetic، PostgreSQL rehearsal، schema widening، Market/Limit، Stop-Limit، TP/SL و race tests در این اجرا موفق شدند.
+- [x] بررسی read-only مجدد ساختار دسترسی Production: جدول `public.exchange_asset_observations` دارای RLS است و نقش‌های `anon` و `authenticated` مجوز SELECT مستقیم ندارند؛ `service_role` مجوز SELECT دارد. تابع `get_exchange_discovered_market_assets()` برای anon قابل اجراست اما فقط نمادهای pending/ambiguous/unmatched را برمی‌گرداند و برای ممیزی matchedها مناسب نیست. تابع `admin_exchange_asset_sync_report()` فقط پس از احراز super-admin اجرا می‌شود؛ هیچ‌یک جایگزین امن و بی‌نیاز از دسترسی ممتاز برای CI فراهم نمی‌کنند.
+- [x] هیچ دسترسی عمومی، policy، تابع، schema، داده، Cron یا تنظیم Production تغییر نکرد. ستون‌های قیمت همچنان `numeric(30,10)` باقی ماندند؛ PR #72 همچنان Draft و ادغام‌نشده است.
+
+### گام بعد
+1. در صورت تمایل مالک، دو GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن تعریف شوند؛ مقدارها نباید در گفتگو ارسال شوند.
+2. پس از تنظیم، workflow جدید باید matched-catalog audit را اجرا کند تا اثر واقعی گردکردن روی ۱۱۲۱ دارایی فعال/تطبیق‌یافته مشخص شود.
+3. تا آن زمان، هیچ تغییر در scale ستون‌های Production یا Merge/Deploy/Migration/Production write انجام نشود.
