@@ -112,7 +112,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_symbol text;
 BEGIN
@@ -145,7 +145,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER fixture_admin_market_listing_unique_ticker
 BEFORE INSERT OR UPDATE OF coingecko_id ON public.admin_market_listings
