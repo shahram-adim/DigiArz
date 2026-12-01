@@ -481,7 +481,8 @@ test('Toman market loader renders a safe error state when the Supabase read fail
   assert.doesNotMatch(body.innerHTML, /private database detail/);
   assert.equal(context.tomanMarketHasFreshRows, false);
   assert.equal(context.sourceHealthCalls.length, 1);
-  assert.deepEqual(context.sourceHealthCalls[0], { rows: [], readFailed: true });
+  assert.equal(context.sourceHealthCalls[0].readFailed, true);
+  assert.equal(context.sourceHealthCalls[0].rows.length, 0);
 });
 
 test('Toman refresh distinguishes a successful write from a failed table reload', async () => {

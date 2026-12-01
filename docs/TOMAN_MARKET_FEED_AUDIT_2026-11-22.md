@@ -156,3 +156,9 @@
 - [x] تنها شکست مربوط به test harness قدیمی loadTomanMarket بود که renderTomanSourceHealth را در VM context تعریف نکرده بود؛ چهار تست جدید کارت‌های منبع موفق بودند.
 - [x] harness اصلاح شد تا callback را stub کند و حالت read-failure را بررسی کند؛ این تغییر فقط تست است و هیچ رفتار Production یا داده‌ای را تغییر نمی‌دهد.
 - [ ] نتیجه اجرای بعدی CI هنوز باید ثبت شود.
+
+
+### اصلاح دوم harness VM — ۱ دسامبر ۲۰۲۶
+- [x] Run #2880 به‌علت مقایسه deepStrictEqual بین آرایه VM و Node host شکست خورد؛ مقادیر واقعی درست بودند.
+- [x] assertion اکنون readFailed و rows.length را جداگانه بررسی می‌کند تا تفاوت prototype بین realmها نتیجه را مخدوش نکند.
+- [ ] نتیجه CI بعدی هنوز لازم است.
