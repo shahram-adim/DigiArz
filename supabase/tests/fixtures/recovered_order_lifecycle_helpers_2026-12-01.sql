@@ -249,3 +249,27 @@ BEGIN
     RETURN v_rate;
 END;
 $function$
+
+-- private.guard_active_account_writes()
+-- fingerprint: 29b8e23c1de8eb4762a8cf1a9c9343ce
+CREATE OR REPLACE FUNCTION private.guard_active_account_writes()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_active boolean;
+begin
+  select p.is_active into v_active
+  from public.profiles p
+  where p.id = new.user_id
+  for share;
+
+  if coalesce(v_active, false) is not true then
+    raise exception 'Account is inactive; reactivate the account before trading';
+  end if;
+
+  return new;
+end;
+$function$
