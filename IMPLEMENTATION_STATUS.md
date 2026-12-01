@@ -2748,3 +2748,14 @@
 - [ ] اصلاح باید خطای curated listing را در سطح trigger/adapter به‌صورت کنترل‌شده مدیریت کند یا admission را پیش از INSERT طوری محدود کند که observation matching مستقل از curated listing commit شود؛ راه‌حل باید برای چند provider، retries و concurrent inserts آزمون شود.
 - [ ] CI برای HEAD فعلی هنوز از GitHub قابل مشاهده/تأیید نیست؛ تا اجرای موفق، این regression test PASS اعلام نمی‌شود.
 - [x] هیچ Production data، trigger، function، listing، pair، cron، سفارش، رزرو، کیف پول یا موجودی تغییر نکرد.
+
+
+## اصلاح برخورد ticker تکراری در auto-curation — ۱ دسامبر ۲۰۲۶
+- [x] workflow واقعی `.github/workflows/iran-exchange-matching-integration.yml` بررسی شد؛ در CI، fixture setup، migration matcher و draft alias به‌ترتیب نصب می‌شوند و سپس `iran_exchange_candidate_pipeline_validation.sql` روی دیتابیس candidate اجرا می‌شود. بنابراین regression جدید به تابع `private.auto_list_verified_exchange_asset()` جایگزین‌شده توسط draft متصل است، نه فقط fixture اولیه.
+- [x] نقص قبلی بازتولیدشده بود: خطای trigger یکتایی ticker، UPDATE مربوط به observation دوم را نیز rollback می‌کرد.
+- [x] تابع Draft اصلاح شد: تلاش‌های auto-curation برای ticker یکسان با advisory transaction lock سریالی می‌شوند؛ خطای SQLSTATE `P0001` فقط وقتی پیام دقیق `Another curated asset already uses this ticker` دارد مهار می‌شود. خطاهای دیگر از جمله تعارض demo-pair همچنان propagate می‌شوند.
+- [x] regression از Kifpool→Kifpool به Kifpool→Bit24 گسترش یافت: observation دوم باید با CoinGecko ID صحیح `matched` بماند، اما curated listing دوم ایجاد نشود.
+- [x] commitهای اصلاح: `922bd09` (تابع)، `8d4233a` (تست اولیه)، `e486aa6` (توضیح تست).
+- [!] CI برای HEAD نهایی هنوز از GitHub برنگشته؛ PASS اعلام نمی‌شود. آزمون هم‌زمانی اختصاصی این مسیر نیز هنوز باید در CI اضافه/اجرا شود.
+- [x] هیچ Production write، migration، db push، deploy، merge، cron/worker یا demo pair تغییر نکرد.
+- [ ] گام بعد: دریافت CI؛ در صورت موفقیت، افزودن تست دو نشست برای دو canonical ID هم‌نماد و سپس بررسی مسیر retry چندمنبعی.
