@@ -2100,3 +2100,17 @@
 1. برای سنجش واقعی rounding روی نمادهای matched، مالک می‌تواند دو GitHub Actions secret با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را مستقیماً در تنظیمات مخزن تنظیم کند؛ هرگز مقدار آن‌ها را در گفتگو نفرستد.
 2. پس از در دسترس قرارگرفتن Secretها، workflow روی HEAD جدید اجرا و گزارش matched-catalog بررسی شود؛ اگر نتیجه معنادار بود، ابتدا راه‌حل در محیط آزمایشی بررسی شود.
 3. PR #72 تا بررسی و تأیید صریح مالک Draft بماند؛ هیچ Merge، Deploy، Migration یا Production write انجام نشود.
+
+
+## نتیجهٔ CI #2897 و precision تازهٔ Kifpool — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2897 با شناسهٔ `46649296730` روی HEAD `43faea6c8e2f54df321adc697be302818a1ee9e6` با SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد؛ تمام مراحل setup، live contract، PostgreSQL rehearsal و race tests سبز هستند.
+- [x] Bit24 public precision در این snapshot: ۳۵۱ بازار عمومی، ۱۷۵ بازار فعال IRT دارای قیمت؛ بیشترین fraction خام ۱۶، ۱۷۵ مقدار raw بیش از ۱۰ رقم، اما صفر مقدار با fraction بیش از ۱۰ رقم پس از حذف صفرهای انتهایی.
+- [x] Kifpool public precision در این snapshot: ۱۲۴۶ coin و ۱۲۴۵ مقدار قیمت؛ بیشترین fraction خام/غیرصفر ۲۲ رقم، ۲۷۱ مقدار با بیش از ۱۰ رقم اعشار پس از حذف صفرهای انتهایی. نمونه‌هایی نظیر `18701.087649999998`, `1.1163937400000001`, `32799.289880000004` با artifactهای ممیز شناور سازگارند؛ این‌ها کل feed عمومی‌اند و هنوز subset یکتای matched/active نیستند.
+- [!] matched-catalog audit باز هم صریحاً SKIPPED شد، چون `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions تنظیم/در دسترس نبود. بنابراین اثر گردکردن روی ۱۱۲۱ نماد active/matched همچنان اندازه‌گیری نشده است.
+- [x] تست‌های exact-decimal/browser، Bit24/Kifpool adapter، Gate.io/KuCoin order rules، PostgreSQL exact-decimal/upsert، schema widening rehearsal، lock timeout/rollback، Market/Limit، Stop-Limit/TP-SL، two-session race tests و atomic Toman history writer همگی موفق شدند.
+- [x] هیچ تغییر Production، Migration، Deploy، Cron، refresh یا عملیات مالی انجام نشد. PR #72 Draft و ادغام‌نشده باقی است.
+
+### گام بعد
+1. فعال‌کردن matched-catalog read-only audit با تنظیم GitHub Actions secrets `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن؛ هرگز مقادیر را در گفتگو ارسال نکن.
+2. پس از آن، اجرای مجدد CI و تحلیل تعداد/نمونه‌های واقعی matched که با `numeric(30,10)` تغییر می‌کنند.
+3. تا آن زمان ستون‌های Production `numeric(30,10)` حفظ شوند و هیچ Merge/Deploy/Migration/Production write بدون تأیید صریح انجام نشود.
