@@ -33,8 +33,10 @@ function marketRows(payload) {
 }
 
 export function parseBit24ActiveMarkets(payload) {
-  const assets = payload?.asset;
-  if (!Array.isArray(assets) || !assets.length) throw new Error("Bit24 authenticated assets response is missing asset[]");
+  const assets = payload?.data?.asset;
+  if (payload?.success !== true || !Array.isArray(assets) || !assets.length) {
+    throw new Error("Bit24 authenticated assets response is missing data.asset[]");
+  }
   const active = new Set();
   for (const asset of assets) {
     if (!Array.isArray(asset?.markets)) continue;
