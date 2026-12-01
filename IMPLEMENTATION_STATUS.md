@@ -1998,3 +1998,18 @@
 1. PR #71 را فقط read/review کن؛ ابتدا وضعیت secret Bit24 را با مالکیت و دسترسی امن بررسی کن یا قرارداد عمومی جایگزین را ثابت کن؛ سپس branch را با main جدید rebase و تست کامل را تکرار کن.
 2. هیچ Merge، deploy، migration، cron refresh یا Production write بدون تأیید صریح انجام نشود.
 3. پس از تثبیت providerها، UI تم مشکی/زرد و صفحه جزئیات/سفارش‌ها را مرحله‌ای تکمیل کن.
+
+
+## بازسازی Candidate منابع قیمت تومانی روی main جدید — ۱ دسامبر ۲۰۲۶
+- [x] شاخهٔ مستقل `integration/toman-approved-providers-main-2026-12-01` از main با commit پایهٔ `e5da5a008057a34b77ee97e9c6c35dff8a7c1fbe` ساخته شد؛ PR #71 و شاخهٔ قبلی دست‌نخورده ماندند.
+- [x] تغییرات Bit24/Kifpool منتقل شد؛ Edge Function در main با نسخهٔ پایهٔ Candidate قبلی یکسان بود، بنابراین منطق جدید provider بدون جایگزینی تغییرات جدید main منتقل شد.
+- [x] UI جدید پوشش/تازگی چهار منبع در main حفظ شد؛ اولویت نام فارسی فعلی main حفظ شد و تست provider با ساختار واقعی main تطبیق داده شد.
+- [x] workflow تست‌های read-only زندهٔ Bit24/Kifpool و قواعد Gate.io/KuCoin اضافه شد.
+- [ ] CI روی این شاخه هنوز باید اجرا و نتیجه‌اش بررسی شود؛ وجود Secret `BIT24_API_KEY` از API مخفی قابل تشخیص نیست و در صورت نبودن، آزمون احرازشده صریحاً SKIPPED خواهد شد.
+- [!] تأیید زنده Bit24 با Secret واقعی و سازگاری دقت ذخیره‌سازی Production موانع جداگانه‌اند؛ این شاخه صرفاً Candidate کد است.
+- [x] هیچ Merge، Deploy، Migration، SQL تغییردهنده، Cron، refresh دستی یا عملیات مالی/Production انجام نشد.
+
+### گام بعد
+1. اجرای CI کامل روی شاخهٔ بازسازی‌شده و بررسی logهای live contract و تست‌های exact-decimal.
+2. رفع هر شکست تست بدون حذف تغییرات جدید main؛ سپس بررسی جداگانهٔ Bit24 authenticated contract و مقیاس ستون‌ها.
+3. PR #71 همچنان Draft می‌ماند؛ هیچ ادغامی بدون تأیید صریح مالک انجام نمی‌شود.
