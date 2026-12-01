@@ -2,7 +2,7 @@
 
 Date: 2026-12-01  
 Base: `main` at the time this branch was created  
-Scope: source-only review; no database connection, migration, cron, worker, or financial-data operation was performed.
+Scope: repository source review plus read-only inspection of the historical `DigiArz-Recovery-Test` PostgreSQL 17.11 snapshot and one synthetic transaction that was explicitly rolled back. No Production database was queried or changed.
 
 ## Executive result
 
@@ -27,9 +27,9 @@ This is a release blocker for admitting additional assets whose tickers collide 
 
 ### Remaining structural gaps
 
-1. The collision trigger is attached to `admin_market_listings`, not to all writes of `crypto_assets.symbol`. A later catalog symbol update is not shown to be covered by that trigger.
-2. `demo_trading_pairs.pair_symbol` uniqueness protects the pair symbol, but the reviewed source does not establish a unique constraint on `base_coingecko_id` or a permanent invariant that the stored `pair_symbol` always equals the current catalog symbol plus quote asset.
-3. The price table is keyed by `market_prices.symbol`; the reviewed activation and refresh code maps CoinGecko IDs to symbol strings before writing prices.
+1. The collision trigger is attached to `admin_market_listings`, not to all writes of `crypto_assets.symbol`. The recovered `refresh_crypto_assets()` function updates `symbol = EXCLUDED.symbol` on conflict, and the historical snapshot has no trigger on `crypto_assets`; later catalog symbol updates therefore bypass the listing trigger.
+2. Correction from the recovered schema: `demo_trading_pairs` DOES have both a primary key on `pair_symbol` and a UNIQUE constraint on `base_coingecko_id`. The gap is different: no constraint enforces that `pair_symbol` remains equal to the current `crypto_assets.symbol || quote_asset` after a catalog symbol change.
+3. The price table is keyed by `market_prices.symbol`; the refresh mapping combines enabled pairs `(pair_symbol, base_coingecko_id)` with curated listings `(upper(current_symbol)||'USDT', coingecko_id)`. If a listed asset's symbol changes to another listed asset's ticker, distinct CoinGecko IDs can map to the same price symbol. The upsert then targets the same `market_prices.symbol` row.
 4. Market and Limit RPC entrypoints accept `p_symbol`, resolve an enabled pair by `pair_symbol`, and obtain prices by the same symbol. Orders and downstream workers also carry symbol text. This makes the correctness of ticker uniqueness and symbol stability part of the financial identity boundary.
 5. The existing source does not demonstrate a completed canonical `pair_id` propagation from user RPC through price lookup, order/trade, reservation, worker, cancellation, conditional exits, and administrative disable.
 
@@ -77,3 +77,34 @@ The repository's `supabase/MIGRATION_RECONCILIATION.md` records applied versions
 - No schema, data, grants, RLS, RPC, Edge Function, cron or worker was changed.
 - No pair or currency was inserted or activated.
 - This report is documentation/test planning only; it does not authorize deployment.
+
+
+## 2026-12-01 — Historical recovery snapshot and rolled-back regression reproduction
+
+### Evidence source and scope
+
+- The isolated project `DigiArz-Recovery-Test` (`zrriqwyolcjhbappocuw`) was confirmed `ACTIVE_HEALTHY`, PostgreSQL 17.11.0.019. It is not Production.
+- The handoff identifies its encrypted source artifact as backup workflow run `43848835281` (created 2026-11-16) and isolated restore drill `44298621534` (2026-11-18). This is a historical application-schema snapshot, not proof of the exact current Production schema.
+- Catalog inspection of that snapshot confirms:
+  - `crypto_assets` has a primary key on `coingecko_id`, a non-unique index on `lower(symbol)`, and no trigger attached to the table.
+  - `demo_trading_pairs` has a primary key on `pair_symbol`, a UNIQUE constraint on `base_coingecko_id`, and a foreign key to `crypto_assets`.
+  - `market_prices` has a primary key on `symbol`.
+  - `refresh_crypto_assets()` updates `symbol = EXCLUDED.symbol` during `ON CONFLICT (coingecko_id) DO UPDATE`; the recovered INSERT SELECT does not deduplicate by symbol.
+- This corrects the earlier uncertainty about uniqueness of `base_coingecko_id`: that constraint exists in the recovered snapshot. It does not prevent symbol drift or two catalog IDs from sharing one ticker.
+
+### Synthetic PostgreSQL 17 transaction test
+
+- A transaction inserted two synthetic assets with distinct IDs and symbols AAA / BBB, curated both while their symbols were unique, and created enabled pairs AAAUSDT / BBBUSDT.
+- The test then changed the second asset's catalog symbol from BBB to AAA, matching the recovered `refresh_crypto_assets()` update behavior.
+- The update succeeded; the existing pair for the second asset remained `BBBUSDT`, while the refresh mapping query produced **two distinct CoinGecko IDs for the same target `AAAUSDT`** (one from the enabled pair, one from the current curated listing).
+- The test asserted that duplicate mapping and stale pair-symbol condition, then issued `ROLLBACK`. A follow-up query confirmed **zero synthetic rows remained**.
+- This reproduces a structural failure mode in the historical snapshot. The test did not call the network-facing refresh worker and does not prove that Production currently contains such a row. Since the refresh loop has no deterministic ordering and upserts on `market_prices.symbol`, the duplicate mapping can make the final price for that symbol depend on loop order.
+
+### Updated result and next action
+
+- [x] Existing normal-path admission guards remain acknowledged.
+- [x] Historical schema now confirms unique `base_coingecko_id`; earlier uncertainty is corrected.
+- [x] Symbol-mutation / duplicate-price-target failure mode reproduced using synthetic rows in a rolled-back PostgreSQL 17 transaction.
+- [ ] Still required: source-faithful regression coverage of provider response processing and the complete order / reservation / worker / cancel / conditional lifecycle. The current recovery snapshot can supply schema and historical function definitions, but it cannot reconstruct missing migration-ledger history.
+- [ ] Next safe step: build a disposable PostgreSQL 17 test database from the recovered schema/function snapshot and add a focused regression test for symbol drift and duplicate price targets. Do not make a Production fix or pair activation from this evidence alone.
+- [x] No Production SQL, migration, cron, function, grant, RLS, Edge Function, order, trade, reservation, wallet, balance, or market-data change was made.
