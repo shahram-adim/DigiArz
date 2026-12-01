@@ -1,4 +1,14 @@
 -- Disposable PostgreSQL 17 contract test for the canonical catalog draft.
+DO $roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    CREATE ROLE anon NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    CREATE ROLE authenticated NOLOGIN;
+  END IF;
+END
+$roles$;
 -- Run only in a fresh CI database. Never point this at Supabase Production.
 CREATE TABLE public.crypto_assets (coingecko_id text PRIMARY KEY, symbol text NOT NULL);
 CREATE TABLE public.exchange_asset_observations (exchange text NOT NULL, coingecko_id text, is_active boolean NOT NULL, match_status text NOT NULL);
