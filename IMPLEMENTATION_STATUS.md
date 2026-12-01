@@ -2661,3 +2661,15 @@
 - [!] Latest code/test HEAD above is before the two documentation-only updates; fetch the current PR HEAD for release review. PR #70 remains open and Draft.
 - [ ] Remaining before release: review production schema/function/cron parity and rollback, verify Bit24 API credential/Spot contract separately, inspect current real market-price coverage, then request owner approval for Production migration + scheduler + deployment. No Production change is authorized by this work.
 - [x] No merge, Production DB write, migration/db push, Edge Function deployment, live sync, secret change, cron/worker modification, or user balance/order mutation was performed.
+
+
+## HTTP authorization integration test — ۱ دسامبر ۲۰۲۶
+- [x] Production RPC audit به‌صورت read-only تکمیل شد: `public.is_current_user_super_admin()` فقط برای `authenticated` قابل اجراست؛ نقش `anon` مجوز ندارد. wrapper عمومی `SECURITY INVOKER` است و `search_path` خالی دارد. helper داخلی `private.is_current_user_super_admin()` با `SECURITY DEFINER`، فقط برای `authenticated` مجاز است، `auth.uid()` را الزام می‌کند و helper نهایی `private.is_super_admin()` فقط برای مالک DB قابل اجراست؛ هر دو `search_path` خالی دارند.
+- [x] منطق HTTP authorization از entrypoint به `request_authorization.ts` جدا شد؛ اکنون قبل از هر provider fetch یا PostgREST upsert اجرا می‌شود.
+- [x] تست HTTP یکپارچه برای 401 بدون credential، رد bearer خالی، فقط literal boolean true، رد پاسخ non-2xx، تأیید URL/header/body دقیق RPC، خطای شبکه با fail-closed 503، مسیر scheduler secret و رد secret کوتاه اضافه شد.
+- [x] مرحلهٔ اجرای این تست به `iran-exchange-matching-integration.yml` افزوده شد.
+- [!] Commit فعلی این گام: `6b2e7b4c6d7c43a50f0bf9073b7f2be6350a2725`. اجرای GitHub Actions برای این HEAD هنوز در دسترس/ثبت نشده؛ بنابراین تست جدید هنوز CI-verified اعلام نمی‌شود.
+- [!] PR #70 همچنان Draft است. مقایسهٔ قبلی نشان می‌داد شاخه نسبت به main چهار commit عقب است؛ قبل از هر تصمیم release باید وضعیت divergence دوباره بررسی شود.
+- [!] پیش‌نویس `2026-12-01_auto_enable_verified_exchange_demo_pairs.sql` در شاخه وجود دارد و فعال‌سازی خودکار demo pair را پیشنهاد می‌کند؛ این با قاعدهٔ مالک مبنی بر جدایی کشف/ثبت دارایی از فعال‌سازی جفت معاملاتی تعارض دارد و بدون تأیید صریح نباید اعمال یا وارد Production شود.
+- [x] هیچ Production write، migration، db push، Edge Function deploy، secret update، cron/worker change، merge یا تغییر موتور سفارش انجام نشد.
+- [ ] گام بعد: دریافت نتیجهٔ CI روی HEAD جدید؛ سپس بررسی/اصلاح مرز demo-pair activation در پیش‌نویس‌ها و بازبینی دقیق SQL scheduler draft در برابر وضعیت Production، بدون اعمال آن.
