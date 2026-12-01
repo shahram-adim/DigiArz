@@ -81,6 +81,13 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_stop_limit_cross_worker_test;"
           psql -h localhost -U postgres -d digiarz_stop_limit_cross_worker_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/recovered_stop_limit_cross_worker_regression.sql
+      - name: Run source-faithful TP-SL conditional lifecycle regression in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_conditional_exit_lifecycle_test;"
+          psql -h localhost -U postgres -d digiarz_conditional_exit_lifecycle_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/recovered_conditional_exit_lifecycle.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
