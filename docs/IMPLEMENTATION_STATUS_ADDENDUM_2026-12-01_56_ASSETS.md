@@ -1,0 +1,10 @@
+# Implementation status addendum — 2026-12-01 — 56 exchange assets
+
+- Live Production SELECT reconfirmed exactly 56 unlisted canonical IDs in 28 ticker-collision groups across Bit24, Kifpool and Tabdeal.
+- Source evidence review is recorded in `docs/EXCHANGE_ASSET_COLLISION_REVIEW_2026-12-01.md`.
+- Exchange payload identity quality differs: Kifpool provides asset names/nameId; Bit24 provides base_coin name/fa_name; Tabdeal observations currently provide ticker/pair/price only. A ticker-only Tabdeal match is not enough to select a canonical CoinGecko ID.
+- AERO requires special alias/migration treatment: current CoinGecko pages describe the Aero rebrand/migration from Aerodrome Finance; the two IDs should not be treated as two simultaneously tradable assets without contract provenance.
+- **No catalog insert for these 56 was made.** The Production trigger prevents duplicate tickers, and the price/order path is still ticker-keyed. Bypassing it or making up alternate tickers could misroute prices.
+- No Production writes, migrations, pair activation, price writes, order-engine changes, wallet/balance changes, merge, deployment or db push were performed.
+- PR #73 remains Draft. CI run #2976 (`46723155824`) on the pre-documentation HEAD was green.
+- Next implementation gate: add canonical asset/pair identity for catalog and price refresh, then propagate stable pair identity through the entire order/reservation/worker/cancel/conditional/Stop-Limit lifecycle; add source-faithful tests. Reconcile missing applied migration sources and timestamp mismatches before any deployable migration.
