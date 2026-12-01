@@ -94,3 +94,14 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.doesNotMatch(source, /fetchBitpin|bitpin/);
   assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
 });
+
+test('Toman market UI displays the four owner-approved providers and prioritizes their Persian asset names', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.ok(html.includes('قیمت‌ها از فیدهای عمومی نوبیتکس، والکس، بیت۲۴ و کیف‌پول دریافت می‌شوند.'));
+  assert.ok(html.includes("showTomanStatus('در حال دریافت قیمت از نوبیتکس، والکس، بیت۲۴ و کیف‌پول…');"));
+  assert.ok(html.includes('const priorityByExchange={bit24:4,kifpool:3,wallex:2,nobitex:1};'));
+  assert.doesNotMatch(html, /قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند/);
+  assert.doesNotMatch(html, /const priority=r\.exchange==='bitpin'/);
+});
