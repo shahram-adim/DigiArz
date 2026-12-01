@@ -2085,3 +2085,18 @@
 1. مالک در صورت تمایل می‌تواند GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را از Settings مخزن تنظیم کند؛ مقدار Secret نباید در گفتگو ارسال شود. پس از آن اجرای مجدد workflow ممیزی read-only matched-catalog را فعال می‌کند.
 2. تا آن زمان فقط نتیجهٔ public feed معتبر است؛ هیچ تغییر schema یا تصمیم Production مبتنی بر matched audit انجام نمی‌شود.
 3. Merge/Deploy/Migration/Production write همچنان منوط به تأیید صریح مالک است.
+
+
+## ممیزی تکمیلی read-only کاتالوگ Kifpool و snapshot قیمت Production — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2896 با شناسهٔ `46648218757` روی HEAD `1c0c81f91de967dcbf535a4fff4e3ad3a1aa7ee6` با SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد. لاگ job به‌صورت مستقیم بررسی شد.
+- [x] زیرممیزی matched-catalog در Run #2896 صریحاً SKIPPED بود؛ هر دو متغیر `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` در step خالی بودند. هیچ Secretی چاپ یا افشا نشد.
+- [x] بررسی مستقل read-only از طریق اتصال Supabase در ۱ دسامبر: ۱۱۲۱ ردیف active/matched در Kifpool، ۱۱۲۱ `base_symbol` متمایز، ۱۱۲۰ `coingecko_id` متمایز و صفر شناسهٔ null. اختلاف یک‌تایی ناشی از دو نماد مجزای `CATE` و `CATECOIN` است که هر دو به `catecoin` نگاشت شده‌اند؛ این alias در سطح شناسهٔ دارایی است، نه نماد مبهم. هیچ ردیف active/ambiguous در Kifpool مشاهده نشد.
+- [x] snapshot همان لحظه از `market_toman_prices`: برای Kifpool و Bit24 هیچ ردیفی وجود نداشت؛ Nobitex دارای ۲۲۱ و Wallex دارای ۱۵۲ ردیف بود. آخرین `fetched_at` این دو منبع `2026-11-17 22:04:26 UTC` بود. چون PR #72 Draft و deploy نشده است، این snapshot نشان‌دهندهٔ اجرای providerهای این شاخه در Production نیست.
+- [x] نوع عددی ستون‌های قیمت، bid، ask، high و low همچنان `numeric(30,10)` است؛ هیچ schema change انجام نشد.
+- [x] PR #72 body با یافته‌های بالا به‌روز شد؛ HEAD کد تغییر نکرد و CI سبز #2896 همچنان مربوط به HEAD فعلی PR است.
+- [x] فقط SELECT در Production اجرا شد؛ هیچ DDL/DML، Migration، Deploy، Cron، refresh یا عملیات مالی انجام نشد.
+
+### گام بعد
+1. برای سنجش واقعی rounding روی نمادهای matched، مالک می‌تواند دو GitHub Actions secret با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را مستقیماً در تنظیمات مخزن تنظیم کند؛ هرگز مقدار آن‌ها را در گفتگو نفرستد.
+2. پس از در دسترس قرارگرفتن Secretها، workflow روی HEAD جدید اجرا و گزارش matched-catalog بررسی شود؛ اگر نتیجه معنادار بود، ابتدا راه‌حل در محیط آزمایشی بررسی شود.
+3. PR #72 تا بررسی و تأیید صریح مالک Draft بماند؛ هیچ Merge، Deploy، Migration یا Production write انجام نشود.
