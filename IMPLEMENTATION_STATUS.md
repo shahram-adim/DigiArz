@@ -2190,3 +2190,20 @@
 - آخرین CI تکمیل‌شده: #2902 SUCCESS؛ commit شاخه قبل از ثبت این یادداشت `2147476b3352fe86b0a174ea750506f5477e329e`.
 - PR #72 باید Draft و ادغام‌نشده بماند؛ ستون‌های Production همچنان `numeric(30,10)` حفظ شوند.
 - گام بعدی: در صورت تمایل مالک، GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن قرار گیرند؛ مقدارها هرگز در گفتگو ارسال نشوند. سپس matched-only audit اجرا شود.
+
+
+## ممیزی read-only مستقیم Production برای دقت قیمت Kifpool — ۱ دسامبر ۲۰۲۶
+- [x] وضعیت پروژه Supabase `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL 17.11.0.018.
+- [x] بدون GitHub Actions secrets، مستقیماً با دسترسی read-only Supabase جدول `public.exchange_asset_observations` بررسی شد؛ هیچ grant، RLS، RPC، migration یا داده‌ای تغییر نکرد.
+- [x] Kifpool active/matched با `coingecko_id` غیرتهی: ۱۱۲۱ ردیف؛ ۱۱۲۰ مقدار عددی `priceSellIRT` و یک مقدار فاقد قیمت. دو مقدار صفر نیز در میان ردیف‌های دارای قیمت وجود داشت.
+- [x] در ۱۱۲۰ مقدار عددی، ۲۸۳ مقدار دارای بیش از ۱۰ رقم اعشار غیرصفر پس از حذف صفرهای انتهایی بودند؛ بیشینه ۲۱ رقم. نمونه‌ها: `SHIB2=0.000006148172999999999`, `BABYDOGE=0.00007607617950000001`, `KITEAI=0.018199785899999998`. این مقادیر با floating-point artifacts سازگارند و به‌تنهایی اثبات‌کنندهٔ دقت واقعی بازار نیستند.
+- [x] بازهٔ `last_seen_at` در این مجموعه: از `2026-11-17 21:51:00 UTC` تا `2026-12-01 13:01:00 UTC`. این یک snapshot از داده‌های ثبت‌شده است، نه دریافت زندهٔ فید در لحظه.
+- [!] CI #2903 matched-catalog audit همچنان SKIPPED باقی می‌ماند؛ ممیزی مستقیم read-only بالا یک بررسی مستقل روی دادهٔ موجود Production است و جایگزین اجرای CI روی فید تازه نیست.
+- [x] تصمیم: Production columns روی `numeric(30,10)` باقی بمانند؛ هیچ تغییر schema، policy، RLS، RPC، Cron، Edge Function، Migration، Deploy یا دادهٔ مالی مجاز/انجام نشد.
+
+### وضعیت پس از CI #2903 و ممیزی مستقیم
+- CI Run #2903 با شناسهٔ `46654113802` روی HEAD `27cd006a1bfc08f6177f491b70b90bd3faf9787f` با SUCCESS تکمیل شد؛ ۵۳ گام job و ۱۰۴ تست Node/browser موفق، صفر ناموفق و صفر skip.
+- Bit24: ۳۵۱ بازار عمومی، ۱۷۵ بازار فعال قیمت‌دار IRT؛ اعشار معنادار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی=۰.
+- Kifpool کل فید عمومی: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۹۵ مقدار با بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲ رقم. این آمار کل فید است، نه فقط matched؛ اختلاف با snapshot ثبت‌شدهٔ Production طبیعی است و دو مجموعه/زمان یکسان نیستند.
+- آزمون‌های exact-decimal، rehearsal گسترش ۱۴ ستون در PostgreSQL آزمایشی، rollback/lock-timeout، lifecycle و raceهای Market/Limit/Stop-Limit/TP-SL، invalid-reservation retry و atomic Toman history writer موفق شدند.
+- PR #72 باید Draft و ادغام‌نشده بماند؛ هیچ Production write، merge یا deploy انجام نشود.
