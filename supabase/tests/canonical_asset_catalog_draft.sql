@@ -18,6 +18,12 @@ BEGIN
  IF (SELECT count(*) FROM public.canonical_market_quotes) <> 0 THEN RAISE EXCEPTION 'Catalog admission must not synthesize quotes'; END IF;
  IF (SELECT count(*) FROM public.demo_trading_pairs) <> 0 THEN RAISE EXCEPTION 'Catalog admission must not create demo pairs'; END IF;
  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.canonical_asset_catalog'::regclass AND contype='p' AND pg_get_constraintdef(oid)='PRIMARY KEY (coingecko_id)') THEN RAISE EXCEPTION 'Canonical catalog must use coingecko_id as primary key'; END IF;
+ IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.canonical_asset_catalog'::regclass) THEN RAISE EXCEPTION 'RLS missing on canonical_asset_catalog'; END IF;
+ IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.exchange_asset_aliases'::regclass) THEN RAISE EXCEPTION 'RLS missing on exchange_asset_aliases'; END IF;
+ IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.canonical_market_quotes'::regclass) THEN RAISE EXCEPTION 'RLS missing on canonical_market_quotes'; END IF;
+ IF NOT has_table_privilege('anon','public.canonical_asset_catalog','SELECT') OR has_table_privilege('anon','public.canonical_asset_catalog','INSERT') THEN RAISE EXCEPTION 'anon must have SELECT only on canonical_asset_catalog'; END IF;
+ IF NOT has_table_privilege('authenticated','public.exchange_asset_aliases','SELECT') OR has_table_privilege('authenticated','public.exchange_asset_aliases','UPDATE') THEN RAISE EXCEPTION 'authenticated must have SELECT only on exchange_asset_aliases'; END IF;
+ IF NOT has_table_privilege('anon','public.canonical_market_quotes','SELECT') OR has_table_privilege('anon','public.canonical_market_quotes','DELETE') THEN RAISE EXCEPTION 'anon must have SELECT only on canonical_market_quotes'; END IF;
  RAISE NOTICE 'PASS: duplicate tickers admitted by canonical ID; inactive, ambiguous and unrelated observations excluded; no aliases, quotes or demo pairs created';
 END
 $test$;
