@@ -2160,3 +2160,18 @@
 - CI #2900 آخرین اجرا روی HEAD پیش از ثبت این یادداشت است؛ commit مستندات جدید اجرای CI بعدی را فعال می‌کند.
 - PR #72 باید Draft و ادغام‌نشده بماند. ستون‌های Production همچنان `numeric(30,10)` حفظ شوند تا matched-only audit با دسترسی امن انجام شود.
 - گام بعدی: در صورت موافقت مالک، تنظیم دو GitHub Actions secret با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن؛ مقدار Secretها هرگز در گفتگو ارسال نشود. سپس اجرای CI بعدی و بررسی matched-only audit.
+
+
+## نتیجهٔ CI #2901 — تکمیل آزمون‌های رقابت سفارش و قراردادهای قیمت — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2901 با شناسهٔ `46653343237` روی commit `a790f94ae93f55f4bcd0967c4a9001444c81ee65` با SUCCESS تکمیل شد؛ تمام ۵۳ گام job موفق بودند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار بیش از ۱۰ رقم=۱۷۵، significant اعشار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۱، raw بیش از ۱۰ رقم=۲۵۹ و significant بیش از ۱۰ رقم=۲۵۹. این ارقام کل feed عمومی‌اند، نه فقط subset matched.
+- [!] Kifpool matched-catalog precision audit باز هم SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions در دسترس نیست. بنابراین اثر واقعی rounding روی دارایی‌های active/matched هنوز نامشخص است.
+- [x] exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار، preflight رد دادهٔ نامعتبر، lock-timeout و rollback اتمیک، Market/Limit، Limit worker/cancel، Stop-Limit parent/child و trigger/cancel، TP/SL، invalid-reservation retry و atomic Toman history writer همگی PASS شدند. خطاهای preflight/lock-timeout/جدول عمداً مفقود و تلاش‌های لغو سفارش شرطی، خروجی‌های مورد انتظار سناریوهای منفی/رقابتی بودند؛ job کلی موفق است.
+- [x] هیچ تغییر Production، Migration، Deploy، Cron، RLS/policy یا دادهٔ مالی انجام نشد.
+
+### وضعیت پس از CI #2901
+- آخرین CI روی commit مستندات قبلی SUCCESS است؛ یادداشت این نتیجه در commit جدید ثبت می‌شود و اجرای CI بعدی را فعال می‌کند.
+- PR #72 همچنان Draft و ادغام‌نشده بماند. Production columns روی `numeric(30,10)` باقی بمانند تا matched-only audit انجام شود.
+- گام بعد: مالک در صورت تمایل، GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را مستقیم در تنظیمات مخزن قرار دهد؛ مقادیر هرگز در گفتگو ارسال نشوند. سپس matched-only audit بررسی شود.
