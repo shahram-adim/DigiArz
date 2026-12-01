@@ -25,10 +25,20 @@ export function rialToTomanString(value) {
 
 function marketRows(payload) {
   if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data?.results)) return payload.data.results;
   for (const key of ["results", "data", "markets"]) {
     if (Array.isArray(payload?.[key])) return payload[key];
   }
   return [];
+}
+
+function bit24MarketIsActive(market) {
+  if (market?.is_active !== undefined) {
+    return [1, true, "1", "true"].includes(market.is_active);
+  }
+  const marginEnabled = market?.margin_order_status?.index;
+  const botEnabled = market?.bot_order_status?.index;
+  return marginEnabled === 1 && botEnabled === 1;
 }
 
 function row(exchange, symbol, price, fetchedAt, fields = {}) {
@@ -57,15 +67,17 @@ export function parseBit24Markets(payload, fetchedAt) {
   if (!markets.length) throw new Error("Bit24 returned no market rows");
   const rows = [];
   for (const market of markets) {
-    const quote = String(market?.quote_coin_symbol ?? "").trim().toUpperCase();
-    if (quote !== "IRT") continue;
-    if (market?.is_active !== undefined && ![1, true, "1", "true"].includes(market.is_active)) continue;
-    const price = market?.each_price ?? market?.last_price;
-    const parsed = row("bit24", market?.base_coin_symbol, price, fetchedAt, {
-      change: market?.change_24hr ?? market?._24h_change,
-      volume: market?.quote_coin_volume,
-      nameFa: market?.base_coin_fa_name,
-      nameEn: market?.base_coin_name,
+    const quote = String(market?.quote_coin_symbol ?? market?.quote_coin?.symbol ?? "").trim().toUpperCase();
+    if (quote !== "IRT" || !bit24MarketIsActive(market)) continue;
+    const stats = market?.market_24h_information ?? {};
+    const parsed = row("bit24", market?.base_coin_symbol ?? market?.base_coin?.symbol,
+      market?.each_price ?? market?.last_price ?? stats?.last_price, fetchedAt, {
+      change: market?.change_24hr ?? market?._24h_change ?? stats?.change_percent,
+      volume: market?.quote_coin_volume ?? stats?.quote_volume,
+      high: market?.max_price ?? stats?.max_price,
+      low: market?.min_price ?? stats?.min_price,
+      nameFa: market?.base_coin_fa_name ?? market?.base_coin?.fa_name,
+      nameEn: market?.base_coin_name ?? market?.base_coin?.name,
     });
     if (parsed) rows.push(parsed);
   }
