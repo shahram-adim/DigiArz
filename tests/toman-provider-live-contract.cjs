@@ -52,7 +52,7 @@ async function request(url, init, label) {
     const activePriced = allMarkets.filter(market =>
       String(market?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
       && activeIrt.has(String(market?.base_coin?.symbol ?? "").trim().toUpperCase())
-      && /^\\d+(?:\\.\\d+)?$/.test(String(market?.each_price ?? ""))
+      && /^[0-9]+(?:[.][0-9]+)?$/.test(String(market?.each_price ?? ""))
       && /[1-9]/.test(String(market?.each_price ?? ""))
     );
     assert.ok(activePriced.length > 0, "Bit24 has no priced markets confirmed active by wallet-assets metadata");
