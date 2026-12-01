@@ -39,3 +39,18 @@ If the Vault cron secret is absent, the SQL job sends no HTTP request. If Bit24'
 - Tabdeal only marks explicitly Spot-enabled TRADING markets active.
 - No existing cron job, order engine, market-price worker, production secret, or production schema is changed by this PR.
 - Applying the SQL draft, setting secrets, deploying the function, or scheduling the job requires explicit owner approval.
+
+## Bit24 official API contract verification — 2026-12-01
+
+Official documentation: https://docs.bit24.cash/
+
+The documented market-list endpoint is `GET https://rest.bit24.cash/pro/capi/v2/markets` and requires the `X-BIT24-APIKEY` header. The documentation's example response confirms the adapter's required envelope and pagination fields: `success`, `data.current_page`, `data.total_data`, `data.last_page`, `data.per_page`, `data.has_paginate`, and `data.results`. The documented row shape includes `id`, `market_name`, nested `base_coin` and `quote_coin`, plus margin/bot status objects. It does not document a Spot-permission boolean on this market-list response.
+
+Consequences:
+- The v2 endpoint and header are now supported by the exchange's official docs, not just an inferred endpoint.
+- The adapter's strict pagination contract and nested base/quote parsing match the documented schema.
+- `margin_order_status` and `bot_order_status` must never be interpreted as Spot permission. Until a separately documented Spot signal is found, Bit24 observations stay `is_active=false`.
+- The API token is sensitive and the official docs warn that it grants access to the account; never expose it in chat, source control, logs, or observation payloads. The docs support IP allowlisting. No token was read, created, configured, or tested in this work.
+- The Edge Function skips Bit24 if `BIT24_API_KEY` is absent; this is the intended fail-closed behavior.
+
+The existing adapter fixture already covers the documented response structure, API-key header, multi-page completeness, Persian base-coin name preservation, and the rule that undocumented Spot fields cannot activate a market.
