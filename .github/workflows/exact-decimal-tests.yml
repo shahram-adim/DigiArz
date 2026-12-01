@@ -95,6 +95,13 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_stop_limit_parent_child_test;"
           psql -h localhost -U postgres -d digiarz_stop_limit_parent_child_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/recovered_stop_limit_parent_child_lifecycle.sql
+      - name: Verify proposed TP-SL worker guard preserves dedicated Stop-Limit flow
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_proposed_stop_limit_guard_test;"
+          psql -h localhost -U postgres -d digiarz_proposed_stop_limit_guard_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/proposed_stop_limit_worker_isolation.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
