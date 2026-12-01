@@ -2246,3 +2246,12 @@
 - [x] Bit24: ۳۵۱ بازار، ۱۷۵ بازار فعال قیمت‌دار IRT؛ significant اعشار بیش از ۱۰ رقم=۰.
 - [x] Kifpool کل فید: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۹۳ مقدار بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲. matched-only CI audit به علت نبود secrets همچنان SKIPPED است.
 - [x] ممیزی زندهٔ Gate.io/KuCoin برای BABYDOGEUSDT و BTTUSDT و تمام rehearsalها و آزمون‌های Market/Limit/Stop-Limit/TP-SL/race موفق شدند.
+
+
+## نتیجهٔ CI #2906 — تأیید مجدد providerها و regressionهای مالی — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2906 با شناسهٔ `46656258316` روی commit `358eece9537218581b30629f52d17f086c1560a2` با SUCCESS تکمیل شد؛ تمام ۵۳ مرحله موفق.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق، صفر skip.
+- [x] Bit24: ۳۵۱ بازار / ۱۷۵ بازار فعال قیمت‌دار IRT؛ significant اعشار بیش از ۱۰ رقم=۰.
+- [x] Kifpool کل فید: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۷۰ مقدار بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲ رقم. matched-only audit به علت نبود `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` همچنان SKIPPED است.
+- [x] Gate.io/KuCoin live metadata audit، PostgreSQL 14-column widening rehearsal، exact-decimal arithmetic، Market/Limit/Stop-Limit/TP-SL، partial-fill reserve، دو-session races، retry و atomic Toman history writer همگی PASS شدند.
+- [x] نتیجهٔ CI صرفاً تست و read-only public contract است؛ هیچ Production migration، schema/data write، Cron/worker change، deploy یا merge انجام نشد.
