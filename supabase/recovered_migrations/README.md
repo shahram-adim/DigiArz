@@ -16,8 +16,9 @@ Safety:
 - Do not move these files into the live migration directory until every source,
   timestamp, dependency, and replay result has been reviewed.
 - Do not run `supabase db push` as part of this archive recovery.
-- The two local-only market-price refresh migrations remain unapplied and must not
-  be replayed as-is because they can replace the newer live `refresh_market_prices()`
+- The two local-only market-price refresh migrations are preserved under
+  `local_only_not_applied/` and are intentionally excluded from the applied ledger.
+  Do not replay them as-is: they can replace the newer live `refresh_market_prices()`
   definition and remove the 515-ID CoinGecko cap.
 - Production migration history, schema, functions, cron jobs, orders, balances,
   and financial records were not changed during recovery.
