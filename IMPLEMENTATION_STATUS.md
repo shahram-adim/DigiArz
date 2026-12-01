@@ -3033,3 +3033,17 @@
 ### ایمنی
 - [x] فقط یک سند جدید و این status log روی شاخه Draft ثبت شدند.
 - [x] هیچ SQL/Production metadata query، داده کاربر/مالی، Migration/DDL/backfill، RPC/Worker/Cron/Edge Function، RLS/ACL/Auth، merge/rebase، db push، deploy، APK/Pages publication یا هزینه‌ای انجام نشد.
+
+
+## شهرام — ممیزی تازه پیش از افزودن جفت‌های هم‌نماد — ۱ دسامبر ۲۰۲۶
+- [x] Supabase Production فقط‌خواندنی بررسی شد؛ پروژه ACTIVE_HEALTHY است.
+- [x] ۱۱ دارایی Arzinja موردنظر از قبل در `crypto_assets` موجود و active هستند؛ هیچ ردیف canonical جدیدی لازم نیست.
+- [x] پنج جفت BTCUSDT، ADAUSDT، DOGEUSDT، ETHUSDT و XRPUSDT از قبل enabled هستند؛ duplicate pair نباید ساخته شود.
+- [!] شش جفت DOTUSDT، NOTUSDT، PEPEUSDT، POLUSDT، SHIBUSDT و UNIUSDT هنوز enabled نیستند و در snapshot فعلی قیمت متناظر USDT تازه در `market_prices` ندارند.
+- [!] active ticker collision count: ADA=2، BTC=10، DOGE=6، DOT=3، ETH=3، NOT=2، PEPE=21، POL=2، SHIB=6، UNI=3، XRP=3. بنابراین display ticker به‌تنهایی identity مالی امن نیست.
+- [x] Production Cron job 18 `digiarz-auto-activate-verified-exchange-pairs` همچنان active است، schedule=`9-59/10 * * * *`؛ آخرین اجرای مشاهده‌شده 13:19 UTC موفق بود. در ۲۴ ساعت اخیر pair جدیدی در `demo_trading_pairs` ایجاد نشده است. هیچ Cron تغییر نکرد.
+- [!] canonical pair identity هنوز باید از ورودی RPC تا price lookup، order, trade, reservation, worker, cancel و admin-disable کامل شود؛ صرفاً افزودن mapping یا curated listing کافی نیست.
+- [!] migration-ledger reconciliation همچنان hard stop است: ۱۷ migration اعمال‌شده بدون SQL متناظر در repo، ۲۰ فایل با timestamp متفاوت از ledger و ۲ فایل local-only قدیمی که ممکن است `refresh_market_prices()` را به عقب برگردانند. `db push` ممنوع؛ migration history نباید دستی اصلاح شود.
+- [!] PR #67 در HEAD فعلی `562447441e349d463609b99753d900a39b84f208`، ۳۵۳ commit جلو و ۳۳ commit عقب main و mergeable=false است؛ rebase/merge انجام نشد. برای HEAD فعلی workflow run در دسترس نبود.
+- [x] هیچ Production write، migration، db push، cron/function/worker، RLS/ACL، wallet, balance, order, trade یا reservation تغییر نکرد.
+- [ ] ادامهٔ لازم: ابتدا source parity مالی canonical pair در disposable PostgreSQL و reconciliation source/migrationها؛ سپس برای شش pair جدید، fresh price/provider coverage و duplicate ticker end-to-end را اثبات کن. تا آن زمان هیچ pair جدیدی فعال نشود.
