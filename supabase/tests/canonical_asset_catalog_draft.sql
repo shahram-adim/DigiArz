@@ -1,0 +1,23 @@
+-- Disposable PostgreSQL 17 contract test for the canonical catalog draft.
+-- Run only in a fresh CI database. Never point this at Supabase Production.
+CREATE TABLE public.crypto_assets (coingecko_id text PRIMARY KEY, symbol text NOT NULL);
+CREATE TABLE public.exchange_asset_observations (exchange text NOT NULL, coingecko_id text, is_active boolean NOT NULL, match_status text NOT NULL);
+CREATE TABLE public.demo_trading_pairs (pair_symbol text PRIMARY KEY, base_coingecko_id text NOT NULL);
+INSERT INTO public.crypto_assets(coingecko_id,symbol) VALUES ('asset-a','AAA'),('asset-b','AAA'),('asset-c','CCC');
+INSERT INTO public.exchange_asset_observations(exchange,coingecko_id,is_active,match_status) VALUES
+ ('bit24','asset-a',true,'matched'),('kifpool','asset-b',true,'matched'),('tabdeal','asset-c',true,'matched'),
+ ('tabdeal','asset-c',false,'matched'),('bit24','asset-c',true,'ambiguous'),('other','asset-c',true,'matched');
+\ir ../drafts/2026-12-01_canonical_asset_catalog_identity_v1.sql
+DO $test$
+DECLARE n integer;
+BEGIN
+ SELECT count(*) INTO n FROM public.canonical_asset_catalog;
+ IF n <> 3 THEN RAISE EXCEPTION 'Expected 3 distinct active+matched canonical assets, got %',n; END IF;
+ IF (SELECT count(*) FROM public.canonical_asset_catalog WHERE coingecko_id IN ('asset-a','asset-b')) <> 2 THEN RAISE EXCEPTION 'Duplicate ticker assets were not independently admitted'; END IF;
+ IF (SELECT count(*) FROM public.exchange_asset_aliases) <> 0 THEN RAISE EXCEPTION 'Unverified aliases must not be seeded'; END IF;
+ IF (SELECT count(*) FROM public.canonical_market_quotes) <> 0 THEN RAISE EXCEPTION 'Catalog admission must not synthesize quotes'; END IF;
+ IF (SELECT count(*) FROM public.demo_trading_pairs) <> 0 THEN RAISE EXCEPTION 'Catalog admission must not create demo pairs'; END IF;
+ IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.canonical_asset_catalog'::regclass AND contype='p' AND pg_get_constraintdef(oid)='PRIMARY KEY (coingecko_id)') THEN RAISE EXCEPTION 'Canonical catalog must use coingecko_id as primary key'; END IF;
+ RAISE NOTICE 'PASS: duplicate tickers admitted by canonical ID; inactive, ambiguous and unrelated observations excluded; no aliases, quotes or demo pairs created';
+END
+$test$;
