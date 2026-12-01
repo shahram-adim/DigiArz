@@ -37,3 +37,13 @@
 - [!] این موفقیت فقط صحت تست‌های ایزوله روی فایل‌های Draft را نشان می‌دهد؛ جداول Draft در Production ایجاد نشده‌اند و ۵۶ دارایی هنوز در UI زنده قابل مشاهده نیستند.
 - [ ] گام بعدی: پیاده‌سازی read path کاتالوگ مستقل از ticker و طراحی writer/refresh قیمت canonical، سپس تست مستقل نمایش چند دارایی هم‌نماد؛ پس از آن بررسی پیوستگی شناسه در کل چرخه سفارش/رزرو/worker. Migration ledger hard stop پابرجاست.
 - [x] PR #73 همچنان Open/Draft/Unmerged است؛ هیچ Production write، migration، db push، merge، deploy، pair activation یا تغییر موتور سفارش انجام نشد.
+
+
+## پیاده‌سازی read adapter کاتالوگ canonical و مجوز writer — ۱ دسامبر ۲۰۲۶
+- [x] در Draft SQL تابع `get_canonical_market_catalog()` اضافه شد؛ خروجی یک ردیف برای هر `coingecko_id` است، حتی در صورت ticker مشترک.
+- [x] تابع فقط quoteهای حداکثر ۲ دقیقه‌ای را برمی‌گرداند؛ برای quote قدیمی یا غایب مقدار قیمت NULL است و قیمت از ticker یا منبع دیگر حدس زده نمی‌شود.
+- [x] مجوز خواندن RPC برای anon/authenticated و مجوز نوشتن محدود به service_role برای catalog/alias/quote اضافه شد؛ sequence شناسه alias نیز برای service_role مجاز شد. نقش‌های مرورگر همچنان read-only هستند.
+- [x] تست PostgreSQL 17 گسترش یافت: دو دارایی با نماد AAA باید دو ردیف مستقل بدهند؛ quote تازه نمایش داده شود و quote پنج‌دقیقه‌ای NULL بماند؛ دسترسی نوشتن client رد و دسترسی writer server بررسی شود.
+- [!] این‌ها فقط در فایل Draft و تست CI هستند؛ نه Migration و نه Production. UI هنوز به این RPC متصل نشده، چون تابع در دیتابیس زنده وجود ندارد.
+- [ ] گام بعدی: اجرای CI روی HEAD جدید؛ سپس افزودن client read adapter/UI با feature flag خاموش تا زمان وجود backend، و طراحی canonical quote ingestion از observationهای منبع‌دار. هیچ pair یا worker مالی نباید تا تکمیل stable pair identity فعال شود.
+- [x] هیچ Production write، migration، db push، merge، deploy، pair activation یا تغییر موتور سفارش انجام نشد.
