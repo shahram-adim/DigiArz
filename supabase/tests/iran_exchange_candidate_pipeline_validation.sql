@@ -143,6 +143,65 @@ $;
 DELETE FROM public.admin_market_listings WHERE coingecko_id='fixture-dup-ticker-a';
 DELETE FROM public.crypto_assets WHERE coingecko_id IN ('fixture-dup-ticker-a','fixture-dup-ticker-b');
 
+-- Regression: the Kifpool exact-nameId exception in the AFTER observation
+-- trigger may attempt a second same-ticker listing. The real BEFORE trigger
+-- rejects it; this currently aborts the second observation update itself.
+INSERT INTO public.crypto_assets
+  (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
+VALUES
+  ('dupk-canonical-a', 'DUPK', 'Duplicate Kifpool A', true, 1, now()),
+  ('dupk-canonical-b', 'DUPK', 'Duplicate Kifpool B', true, 1, now());
+
+INSERT INTO public.exchange_asset_observations
+  (exchange, market_symbol, base_symbol, quote_symbol, asset_name, source_payload, is_active)
+VALUES
+  ('kifpool', 'DUPK', 'DUPK', NULL, 'Duplicate Kifpool A', '{"nameId":"dupk-canonical-a"}'::jsonb, false),
+  ('kifpool', 'DUPK2', 'DUPK2', NULL, 'Duplicate Kifpool B', '{"nameId":"dupk-canonical-b"}'::jsonb, false);
+
+UPDATE public.exchange_asset_observations
+SET match_status='matched', coingecko_id='dupk-canonical-a'
+WHERE exchange='kifpool' AND market_symbol='DUPK';
+
+DO $
+BEGIN
+  BEGIN
+    UPDATE public.exchange_asset_observations
+    SET match_status='matched', coingecko_id='dupk-canonical-b'
+    WHERE exchange='kifpool' AND market_symbol='DUPK2';
+    RAISE EXCEPTION 'Expected the Production curated ticker trigger to reject the second same-ticker auto-list attempt';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Another curated asset already uses this ticker' THEN
+      RAISE;
+    END IF;
+  END;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.exchange_asset_observations
+    WHERE exchange='kifpool' AND market_symbol='DUPK2'
+      AND match_status='pending' AND coingecko_id IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Rejected auto-list must roll back the second observation update; expected pending/unmatched identity';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.admin_market_listings
+    WHERE coingecko_id='dupk-canonical-a'
+  ) OR EXISTS (
+    SELECT 1 FROM public.admin_market_listings
+    WHERE coingecko_id='dupk-canonical-b'
+  ) THEN
+    RAISE EXCEPTION 'Expected exactly the first same-ticker canonical ID to remain curated';
+  END IF;
+END;
+$;
+
+DELETE FROM public.exchange_asset_observations
+WHERE exchange='kifpool' AND market_symbol IN ('DUPK','DUPK2');
+DELETE FROM public.admin_market_listings
+WHERE coingecko_id IN ('dupk-canonical-a','dupk-canonical-b');
+DELETE FROM public.crypto_assets
+WHERE coingecko_id IN ('dupk-canonical-a','dupk-canonical-b');
+
 -- Broad metadata-only catalog fixtures: arbitrary symbols, but the same
 -- headerCoins shape (market_symbol=base_symbol, quote=IRT, nameId present).
 INSERT INTO public.exchange_asset_observations
