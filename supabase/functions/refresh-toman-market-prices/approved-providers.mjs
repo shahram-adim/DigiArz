@@ -16,10 +16,10 @@ export function rialToTomanString(value) {
   const negative = decimal.startsWith("-");
   const unsigned = negative ? decimal.slice(1) : decimal;
   const [whole, fraction = ""] = unsigned.split(".");
-  const digits = (whole + fraction).replace(/^0+(?=\d)/, "");
-  const shifted = digits.length <= 1 ? "0." + "0".repeat(1 - digits.length) + digits : digits.slice(0, -1) + "." + digits.slice(-1);
-  const [outWhole, outFraction = ""] = shifted.split(".");
-  const result = outWhole + (outFraction ? "." + outFraction : "");
+  const shifted = whole.length > 1
+    ? whole.slice(0, -1) + "." + whole.slice(-1) + fraction
+    : "0." + whole + fraction;
+  const result = shifted.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   return (negative ? "-" : "") + result;
 }
 
