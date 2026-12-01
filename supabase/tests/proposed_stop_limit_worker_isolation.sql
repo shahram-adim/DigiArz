@@ -8,7 +8,59 @@ CREATE SCHEMA private;
 \i supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql
 \i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
 \i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
+
+-- Model the Production privilege boundary before CREATE OR REPLACE.
+-- These roles are isolated test principals; no Production role is touched.
+DO $
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='digiarz_test_anon') THEN
+    EXECUTE 'CREATE ROLE digiarz_test_anon NOLOGIN';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='digiarz_test_authenticated') THEN
+    EXECUTE 'CREATE ROLE digiarz_test_authenticated NOLOGIN';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='digiarz_test_service_role') THEN
+    EXECUTE 'CREATE ROLE digiarz_test_service_role NOLOGIN';
+  END IF;
+END;
+$;
+
+ALTER FUNCTION public.process_conditional_orders() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.process_conditional_orders() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.process_conditional_orders()
+  FROM digiarz_test_anon, digiarz_test_authenticated;
+GRANT EXECUTE ON FUNCTION public.process_conditional_orders()
+  TO digiarz_test_service_role;
+
 \i supabase/drafts/2026-12-01_conditional_worker_stop_limit_admission_guard.sql
+
+-- CREATE OR REPLACE must preserve owner, SECURITY DEFINER, search_path and ACL.
+DO $
+DECLARE
+  v_owner text;
+  v_security_definer boolean;
+  v_config text[];
+BEGIN
+  SELECT pg_get_userbyid(p.proowner),p.prosecdef,p.proconfig
+    INTO v_owner,v_security_definer,v_config
+  FROM pg_proc p
+  WHERE p.oid='public.process_conditional_orders()'::regprocedure;
+
+  IF v_owner<>'postgres' OR v_security_definer IS NOT TRUE
+     OR NOT (v_config @> ARRAY['search_path=""']) THEN
+    RAISE EXCEPTION 'Conditional worker execution attributes changed: owner %, SECURITY DEFINER %, config %',
+      v_owner,v_security_definer,v_config;
+  END IF;
+
+  IF has_function_privilege('digiarz_test_anon','public.process_conditional_orders()','EXECUTE')
+     OR has_function_privilege('digiarz_test_authenticated','public.process_conditional_orders()','EXECUTE')
+     OR NOT has_function_privilege('digiarz_test_service_role','public.process_conditional_orders()','EXECUTE') THEN
+    RAISE EXCEPTION 'Conditional worker EXECUTE ACL changed during CREATE OR REPLACE';
+  END IF;
+
+  RAISE NOTICE 'PASS: CREATE OR REPLACE preserved postgres ownership, SECURITY DEFINER, empty search_path, and service_role-only EXECUTE';
+END;
+$;
 
 CREATE TRIGGER guard_active_account_orders
 BEFORE INSERT ON public.orders
