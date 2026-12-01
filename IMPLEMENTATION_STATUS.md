@@ -1988,5 +1988,5 @@
 - [x] تست‌های fixture برای `is_active=1`، `is_active=0` و بی‌اثر بودن statusهای margin/bot به‌روزرسانی شدند.
 - [x] آزمون live فقط در صورت موجود بودن `BIT24_API_KEY` endpoint احرازشده را می‌سنجد؛ بدون Secret، این بخش صریحاً SKIP می‌شود و آزمون قیمت عمومی به‌تنهایی ادعای فعال‌بودن بازار نمی‌کند.
 - [!] endpoint و header از مستندات SDK عمومی Python Bit24 استخراج شده‌اند و هنوز با حساب/کلید واقعی صاحب حساب و پاسخ زندهٔ endpoint تأیید نشده‌اند؛ این SDK منبع رسمی Bit24 محسوب نمی‌شود. بنابراین هنوز مانع تأیید نهایی و Deploy است.
-- [!] Secret `BIT24_API_KEY` در GitHub Actions و Supabase Production تنظیم نشده و هیچ Secret/تنظیم Production تغییر نکرده است.
+- [!] در این مرحله هیچ Secret در GitHub Actions یا Supabase تنظیم/تغییر داده نشد؛ وجود یا عدم وجود Secret از این بررسی قابل مشاهده نیست. آزمون CI فقط در صورت تزریق امن Secret با نام `BIT24_API_KEY` اجرا خواهد شد.
 - [x] بدون Merge، Deploy، Migration، SQL تغییردهنده، Cron، refresh دستی یا عملیات مالی.
