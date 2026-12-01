@@ -8,7 +8,7 @@ CREATE SCHEMA private;
 \i supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql
 \i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
 \i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
-\i supabase/tests/fixtures/proposed_process_conditional_orders_tp_sl_only.sql
+\i supabase/drafts/2026-12-01_conditional_worker_stop_limit_admission_guard.sql
 
 CREATE TRIGGER guard_active_account_orders
 BEFORE INSERT ON public.orders
