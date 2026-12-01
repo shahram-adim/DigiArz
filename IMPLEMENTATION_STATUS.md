@@ -2013,3 +2013,16 @@
 1. اجرای CI کامل روی شاخهٔ بازسازی‌شده و بررسی logهای live contract و تست‌های exact-decimal.
 2. رفع هر شکست تست بدون حذف تغییرات جدید main؛ سپس بررسی جداگانهٔ Bit24 authenticated contract و مقیاس ستون‌ها.
 3. PR #71 همچنان Draft می‌ماند؛ هیچ ادغامی بدون تأیید صریح مالک انجام نمی‌شود.
+
+
+## نتیجهٔ نهایی CI بازسازی منابع قیمت تومان — ۱ دسامبر ۲۰۲۶
+- [x] GitHub Actions Run #2883 روی HEAD `24b4fa3456a389afbb3166ac710f7587f61651d9` با نتیجهٔ `success` تکمیل شد؛ تمام ۲۶ مرحلهٔ اصلی job موفق بودند.
+- [x] تست‌های Node/browser، گام live contract مربوط به Bit24/Kifpool، ممیزی read-only قواعد Gate.io/KuCoin، آزمون‌های PostgreSQL دقت اعشاری، rehearsal تغییر نوع ستون‌ها در PostgreSQL موقت، و تست‌های هم‌زمانی سفارش Limit/Stop-Limit/TP-SL همگی موفق شدند.
+- [!] موفق بودن step مربوط به Bit24/Kifpool به‌تنهایی ثابت نمی‌کند Secret `BIT24_API_KEY` تنظیم بوده؛ اسکریپت در نبود Secret عمداً بخش احرازشده Bit24 را SKIP می‌کند. جزئیات log قابل بازیابی از رابط API این اجرا نبود، پس تأیید احرازشده Bit24 را باز می‌گذاریم.
+- [!] تست‌های PostgreSQL روی محیط disposable CI اجرا شدند؛ این نتیجه معادل بررسی نوع ستون‌های Production نیست. سازگاری numeric precision در Production هنوز نیازمند ممیزی read-only مجزا است.
+- [x] PR #72 باز، Draft، ادغام‌نشده و mergeable باقی است؛ PR #71 نیز دست‌نخورده است. هیچ Deploy، Migration، Production DB write یا Cron change انجام نشد.
+
+### گام بعد
+1. ممیزی read-only نوع ستون‌ها و داده‌های مرتبط با `market_toman_prices` در Production، بدون اجرای DDL/DML.
+2. تأیید امن وجود `BIT24_API_KEY` در GitHub Actions Secrets توسط مالک، بدون افشای مقدار آن؛ سپس اجرای مجدد CI در صورت نیاز.
+3. بررسی نهایی PR #72 و گرفتن تأیید صریح مالک پیش از هر Merge یا Deploy.
