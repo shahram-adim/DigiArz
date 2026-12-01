@@ -2055,3 +2055,19 @@
 - [x] commit `722abe20266e3524f33876173abaccb2a65acba7` گزارش را دقیق‌تر کرد: تفکیک طول خام از طول اعشار پس از حذف صفرهای انتهایی، تعداد مقادیر با دقت مؤثر بیش از ۱۰ رقم و نمونهٔ چند مقدار خام.
 - [ ] CI بعدی باید این تفکیک را اجرا کند؛ سپس باید مقادیر را فقط روی نمادهای matched/active بررسی کنیم. Bit24 همچنان به علت نبود `BIT24_API_KEY` در CI، SKIPPED است.
 - [x] هیچ Migration، تغییر schema، Production write، Cron یا deploy انجام نشد.
+
+
+## نتیجهٔ CI نهایی و ممیزی precision منابع قیمت تومانی — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2892 روی commit `622383b5ad7034ae6c4c04d6b862854c9d129a97` با نتیجهٔ SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد؛ شامل ۱۰۴ تست Node/browser، قرارداد زندهٔ providerها، آزمون‌های PostgreSQL، rehearsal اتمیک schema widening و رقابت‌های دو نشست Limit/Stop-Limit/TP-SL.
+- [x] Bit24 public read-only contract بدون API key تأیید شد: ۴ صفحه و ۳۵۱ بازار عمومی؛ ۱۷۵ بازار فعال IRT دارای قیمت؛ بیشترین اعشار خام ۱۶، تعداد raw fraction بیش از ۱۰ رقم ۱۷۵، و تعداد fraction پس از حذف صفرهای انتهایی بیش از ۱۰ رقم صفر.
+- [x] Kifpool public contract تأیید شد: ۱۲۴۶ coin و ۱۲۴۵ مقدار priceSellIRT؛ بیشترین fraction خام ۲۰ رقم و ۲۷۴ مقدار دارای بیش از ۱۰ رقم fraction پس از حذف صفرهای انتهایی. این شمارش، دقت واقعی/معنادار منبع را اثبات نمی‌کند؛ نمونه‌هایی مانند `45088.240000000005` و `298659.60799999995` با artifactهای رایج ممیز شناور سازگارند.
+- [x] ممیزی read-only Production: ۱۱۲۱ نماد فعال و uniquely matched در catalog مربوط به Kifpool، صفر نماد مبهم، اما هنوز صفر ردیف Kifpool در `market_toman_prices` وجود دارد؛ بنابراین مقایسهٔ ردیف ذخیره‌شده با feed واقعی هنوز ممکن نیست.
+- [!] CI #2892 کل feed عمومی Kifpool را سنجید، نه فقط ۱۱۲۱ نماد matched. در commit بعدی، ممیزی اختیاری read-only به تست اضافه شد تا با GitHub Secrets `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` کاتالوگ Production را بخواند، فقط نمادهای matched/active را فیلتر کند و اثر گردکردن `numeric(30,10)` را گزارش کند. اگر این Secrets تنظیم نباشند، این زیرآزمون صریحاً SKIPPED می‌شود و هیچ مقدار Secret چاپ نمی‌شود.
+- [x] از شواهد فعلی هیچ توجیهی برای افزایش کورکورانهٔ scale ستون `market_toman_prices` به دست نیامده؛ `numeric(30,10)` فعلاً حفظ می‌شود. اثر دقیق گردکردن روی مجموعهٔ matched باید از اجرای ممیزی جدید خوانده شود.
+- [x] Supabase Production فقط با SELECT بررسی شد؛ هیچ DDL/DML، Migration، Deploy، Cron، refresh یا عملیات مالی انجام نشد.
+- [x] PR #72 باز، Draft، ادغام‌نشده و mergeable باقی ماند؛ PR #71 دست‌نخورده است.
+
+### گام بعد
+1. بررسی CI جدید روی commit تکمیلی و خواندن خروجی matched-catalog precision؛ در صورت نبود Secrets، آن را به‌عنوان محدودیت صریح ثبت کن.
+2. پس از نتیجهٔ matched audit، فقط اگر اختلاف گردکردن برای قیمت‌های قابل‌معامله معنادار بود، گزینهٔ اصلاح نرمال‌سازی provider یا تغییر schema را در محیط آزمایشی بررسی کن.
+3. هیچ Merge، deploy، migration یا Production write بدون تأیید صریح مالک انجام نشود.
