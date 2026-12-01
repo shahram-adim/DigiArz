@@ -1,0 +1,44 @@
+-- Verifies all nine recovered order lifecycle definitions against
+-- pg_get_functiondef fingerprints in a disposable PostgreSQL 17 database.
+-- This test installs definitions only; it does not invoke any order function.
+
+CREATE SCHEMA auth;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
+CREATE TABLE public.orders (id uuid);
+CREATE TABLE public.order_reservations (id uuid);
+CREATE TABLE public.conditional_orders (id uuid);
+CREATE FUNCTION public.current_account_is_active() RETURNS boolean
+LANGUAGE sql AS $$ SELECT true $$;
+
+\i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
+
+DO $$
+DECLARE
+  item record;
+  actual text;
+BEGIN
+  FOR item IN
+    SELECT * FROM (VALUES
+      ('cancel_conditional_exit_order(uuid)', 'efa4c8a200d299f76b0d2cbe2d0b49e9'),
+      ('cancel_limit_order(uuid)', '69360684173b6aabebc5ff4e4de2eed9'),
+      ('cancel_stop_limit_order(uuid)', '82cedc2c442b0c826a8684044aed5f8d'),
+      ('place_conditional_exit_order(text,text,numeric,numeric)', 'e4de4667d89e6663f04d92d47ac4d5cf'),
+      ('place_limit_order(text,text,numeric,numeric)', '3eab167c47bf8ff2e1705b9f243380ec'),
+      ('place_stop_limit_order(text,text,numeric,numeric,numeric)', 'd6f4ff7478b83fbabbab519c7c711bcd'),
+      ('process_conditional_orders()', '5cfbf0e2e73474ae64e42643b3feb28a'),
+      ('process_limit_orders()', '00ab429596fb99392666632967cde9c0'),
+      ('process_stop_limit_orders()', '66357ab4a2247019f22a8b6ab6eac6fe')
+    ) AS expected(signature, fingerprint)
+  LOOP
+    EXECUTE format(
+      'SELECT md5(pg_get_functiondef(%L::regprocedure))',
+      item.signature
+    ) INTO actual;
+    IF actual <> item.fingerprint THEN
+      RAISE EXCEPTION 'Fingerprint mismatch for %: expected %, got %',
+        item.signature, item.fingerprint, actual;
+    END IF;
+  END LOOP;
+  RAISE NOTICE 'PASS: all nine recovered order lifecycle function fingerprints match';
+END;
+$$;
