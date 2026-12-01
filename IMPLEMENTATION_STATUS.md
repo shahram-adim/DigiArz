@@ -2703,3 +2703,17 @@
 - [!] اجرای GitHub Actions روی commit جدید باید بررسی شود؛ تا دریافت نتیجه، CI این HEAD موفق اعلام نمی‌شود.
 - [x] هیچ merge، Production DB write، migration، db push، deploy، secret/cron change یا تغییر موتور سفارش انجام نشد.
 - [ ] گام بعد: تأیید اجرای workflow پس از اصلاح؛ سپس ادامهٔ ممیزی candidate SQL/rollback و end-to-end pipeline. تصمیم مالک دربارهٔ توقف job 18 همچنان باز است.
+
+
+## ممیزی مجدد وضعیت پذیرش ۱۱ دارایی Arzinja و محافظ خودکارسازی — ۱ دسامبر ۲۰۲۶
+- [x] Supabase Production فقط‌خواندنی بررسی شد؛ پروژه ACTIVE_HEALTHY است. هیچ داده‌ای تغییر نکرد.
+- [x] هر ۱۱ CoinGecko ID قبلاً در `crypto_assets` وجود دارند و active هستند؛ افزودن مجدد ردیف canonical لازم نیست.
+- [x] پنج جفت BTCUSDT، ADAUSDT، DOGEUSDT، ETHUSDT و XRPUSDT از قبل enabled هستند؛ ایجاد جفت تکراری ممنوع.
+- [!] شش جفت DOTUSDT، NOTUSDT، PEPEUSDT، POLUSDT، SHIBUSDT و UNIUSDT در snapshot فعلی enabled نیستند و قیمت متناظر تازه در `market_prices` ندارند.
+- [!] تعداد دارایی‌های active هم‌نماد برای ۱۱ ticker: ADA=2, BTC=10, DOGE=6, DOT=3, ETH=3, NOT=2, PEPE=21, POL=2, SHIB=6, UNI=3, XRP=3. Legacy ticker-keyed price/order/ledger path برای افزودن این pairها امن نیست.
+- [x] Production Cron job 18 `digiarz-auto-activate-verified-exchange-pairs` همچنان فعال است؛ schedule=`9-59/10 * * * *`; command=`SELECT private.auto_activate_verified_exchange_pairs();`. آخرین اجرای مشاهده‌شده 13:19 UTC با status=succeeded بود.
+- [x] در ۲۴ ساعت اخیر هیچ ردیفی در `demo_trading_pairs` با created_at جدید مشاهده نشد؛ این یعنی در snapshot این بازه جفت جدیدی اضافه نشده است، نه اینکه job غیرفعال باشد.
+- [!] بدنهٔ فعلی تابع auto-activation فقط برای ticker یکتا و شرایط حجم/رتبه/قیمت CoinGecko تازه pair insert می‌کند؛ job فعال باقی مانده و توقف آن تصمیم محصولی است. Draft توقف job 18 فقط candidate است و نباید بدون تأیید مالک اعمال شود.
+- [!] PR #70 در HEAD فعلی هنوز ۴۷۶ commit جلو و ۸ commit عقب main و mergeable=false است؛ روی این شاخه rebase/merge انجام نشد.
+- [x] هیچ job، Cron، migration، schema، function، Edge Function، observation، listing، demo pair، order، balance یا reservation تغییر نکرد.
+- [ ] گام بعدی پیش از افزودن شش جفت جدید: canonical pair identity و pair-keyed price/order/reservation/worker را در PostgreSQL دورریختنی با source parity مالی پیاده‌سازی و آزمون کن؛ سپس price coverage و venue/simulation tick policy هر جفت را بررسی کن.
