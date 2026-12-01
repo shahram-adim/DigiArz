@@ -97,6 +97,35 @@ export function parseBit24Markets(payload, fetchedAt, activeMarkets) {
   return rows;
 }
 
+
+export function parseBit24PublicMarkets(payload, fetchedAt) {
+  const data = payload?.data;
+  const markets = data?.results;
+  if (!Array.isArray(markets) || markets.length === 0) {
+    throw new Error("Bit24 public markets response is missing data.results[]");
+  }
+  const rows = [];
+  for (const market of markets) {
+    const quote = String(market?.quote_coin?.symbol ?? market?.quote_coin_symbol ?? "").trim().toUpperCase();
+    const base = String(market?.base_coin?.symbol ?? market?.base_coin_symbol ?? "").trim().toUpperCase();
+    const active = market?.is_active;
+    if (quote !== "IRT" || !base || active === false || active === 0 || active === "0") continue;
+    const stats = market?.market_24h_information ?? {};
+    const parsed = row("bit24", base,
+      market?.each_price ?? market?.last_price ?? stats?.last_price, fetchedAt, {
+        change: market?.change_24hr ?? market?._24h_change ?? stats?.change_percent,
+        volume: market?.quote_coin_volume ?? stats?.quote_volume,
+        high: market?.max_price ?? stats?.max_price,
+        low: market?.min_price ?? stats?.min_price,
+        nameFa: market?.base_coin_fa_name ?? market?.base_coin?.fa_name,
+        nameEn: market?.base_coin_name ?? market?.base_coin?.name,
+      });
+    if (parsed) rows.push(parsed);
+  }
+  if (!rows.length) throw new Error("Bit24 public feed returned no valid active IRT markets");
+  return rows;
+}
+
 export function parseKifpoolCoins(payload, matchedCatalog, fetchedAt) {
   const coins = payload?.data?.coinList?.coins;
   if (!Array.isArray(coins) || payload?.errors?.length) {
