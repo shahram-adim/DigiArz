@@ -1999,3 +1999,13 @@
 - [x] طبق مستند رسمی، این درخواست GET فقط به توکن `X-BIT24-APIKEY` نیاز دارد و کلید اختصاصی امضای درخواست‌های POST لازم نیست. Secret موردنیاز GitHub همان توکن API است، نه کد دعوت یا کلید امضای خصوصی.
 - [!] endpoint احرازشده هنوز با توکن واقعی حساب مالک live-test نشده است؛ CI پس از اصلاح باید بدون Secret بخش عمومی و سایر providerها را اجرا کند و بخش احرازشده را صریحاً SKIP کند.
 - [x] فقط شاخه Candidate در PR #71 تغییر کرد؛ هیچ Merge، Deploy، Migration، تغییر Production، Cron یا عملیات مالی انجام نشد.
+
+
+### تکمیل اصلاح Bit24 با مستندات رسمی — ادامهٔ ۱ دسامبر ۲۰۲۶
+- [x] مستند رسمی API تأیید کرد endpoint لیست بازارها `GET /pro/capi/v2/markets?quote_coin_symbol=IRT&page=1&per_page=40` است و پاسخ `data.results[]`، `data.last_page`، `data.total_data` و قیمت رشته‌ای `each_price` دارد.
+- [x] Candidate دیگر برای قیمت Bit24 به endpoint عمومی غیرمستند v3 متکی نیست؛ واکشی بازارهای IRT اکنون از API رسمی v2 و با همان توکن API انجام می‌شود.
+- [x] مسیر احراز هویت اطلاعات دارایی نیز مطابق مستند رسمی به `GET /asset/capi/v1/wallet/assets` اصلاح شد؛ parser پاسخ `success=true` و `data.asset[]` را الزام می‌کند.
+- [x] آزمون زنده Bit24 اکنون هر دو endpoint رسمی را فقط در صورت وجود `BIT24_API_KEY` اجرا می‌کند و بازار قیمت‌دار را فقط در صورت تطبیق با `markets[].is_active=1` می‌پذیرد.
+- [!] چون توکن واقعی هنوز در GitHub Actions Secret موجود نیست/قابل مشاهده نیست، آزمون احرازشده هنوز اجرا نشده و پس از اصلاح در CI باید صریحاً SKIP بماند تا مالک توکن را امن ثبت کند.
+- [x] تست fixture برای envelope رسمی `data.asset` و تست ایستای endpointهای رسمی به‌روزرسانی شدند.
+- [x] این اصلاحات فقط در شاخه PR #71 انجام شد؛ main و Supabase Production دست‌نخورده‌اند.
