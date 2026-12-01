@@ -2736,3 +2736,15 @@
 - [ ] CI این HEAD هنوز قابل تأیید نیست: برای commit نهایی هیچ PR workflow run و هیچ combined status برنگشت. بنابراین تست جدید PASS اعلام نمی‌شود.
 - [!] این fixture به‌تنهایی اثبات نمی‌کند که همهٔ ۲۸۱ کاندید از مسیر auto-list عبور می‌کنند؛ مرحلهٔ بعد باید integration test روی مسیر واقعی observation matcher و AFTER trigger را با دو canonical ID هم‌نماد اجرا کند و ثابت کند exception دوم کل upsert observation را rollback نمی‌کند.
 - [x] فقط فایل‌های تست و status در شاخهٔ Draft تغییر کردند؛ هیچ Migration، Merge، Deploy، Production write، Cron یا pair فعال نشده است.
+
+
+## بازتولید rollback مشاهدهٔ Kifpool به‌علت ticker تکراری — ۱ دسامبر ۲۰۲۶
+
+- [x] تست integration در `supabase/tests/iran_exchange_candidate_pipeline_validation.sql` توسعه یافت: دو canonical ID با ticker یکسان و دو Kifpool headerCoins observation با `nameId` دقیق ساخته می‌شوند.
+- [x] مسیر واقعی AFTER trigger در تست فراخوانی می‌شود؛ اولین canonical ID وارد curated listing می‌شود، تلاش دوم با trigger واقعی Production و خطای `Another curated asset already uses this ticker` رد می‌شود.
+- [x] تست assert می‌کند که خطای curated listing، UPDATE دوم observation را نیز rollback می‌کند و ردیف دوم در حالت `pending` و بدون `coingecko_id` باقی می‌ماند؛ سپس داده‌های fixture پاک می‌شوند.
+- [x] commit بازتولید: `2d968bbfea800621692246d1214b009ec48f1aa8`.
+- [!] این مورد یک نقص واقعی در مسیر auto-curation است: exceptionهای exact-nameId برای tickerهای مشترک، با trigger یکتایی curated listing تعارض دارند و می‌توانند به‌جای صرفاً skip کردن listing، تطبیق observation را هم rollback کنند.
+- [ ] اصلاح باید خطای curated listing را در سطح trigger/adapter به‌صورت کنترل‌شده مدیریت کند یا admission را پیش از INSERT طوری محدود کند که observation matching مستقل از curated listing commit شود؛ راه‌حل باید برای چند provider، retries و concurrent inserts آزمون شود.
+- [ ] CI برای HEAD فعلی هنوز از GitHub قابل مشاهده/تأیید نیست؛ تا اجرای موفق، این regression test PASS اعلام نمی‌شود.
+- [x] هیچ Production data، trigger، function، listing، pair، cron، سفارش، رزرو، کیف پول یا موجودی تغییر نکرد.
