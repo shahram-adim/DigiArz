@@ -40,7 +40,7 @@ SELECT set_config('request.jwt.claims','{"sub":"33333333-3333-4333-8333-33333333
 CREATE TEMP TABLE tp_placed AS
 SELECT public.place_conditional_exit_order('BTCUSDT','take_profit',2,100) AS result;
 
-DO $
+DO $$
 DECLARE
   v_order_id uuid;
   v_cond public.conditional_orders%ROWTYPE;
@@ -51,7 +51,6 @@ DECLARE
   v_wallet numeric;
 BEGIN
   v_order_id := (SELECT (result->>'order_id')::uuid FROM tp_placed);
-
   v_result := public.process_conditional_orders();
   IF COALESCE((v_result->>'processed')::integer,0)<>1 THEN
     RAISE EXCEPTION 'Expected TP/SL worker to execute take-profit order, got %',v_result;
@@ -71,12 +70,21 @@ BEGIN
     RAISE EXCEPTION 'TP/SL execution/accounting mismatch: conditional %, parent %, reservation %, BTC %, wallet %',
       row_to_json(v_cond),row_to_json(v_parent),row_to_json(v_res),v_balance,v_wallet;
   END IF;
+END;
+$$;
 
-  CREATE TEMP TABLE sl_placed AS
-  SELECT public.place_conditional_exit_order('BTCUSDT','stop_loss',1,80) AS result;
+CREATE TEMP TABLE sl_placed AS
+SELECT public.place_conditional_exit_order('BTCUSDT','stop_loss',1,80) AS result;
+SELECT public.cancel_conditional_exit_order((result->>'order_id')::uuid) FROM sl_placed;
+
+DO $$
+DECLARE
+  v_order_id uuid;
+  v_cond public.conditional_orders%ROWTYPE;
+  v_parent public.orders%ROWTYPE;
+  v_res public.order_reservations%ROWTYPE;
+BEGIN
   v_order_id := (SELECT (result->>'order_id')::uuid FROM sl_placed);
-  PERFORM public.cancel_conditional_exit_order(v_order_id);
-
   SELECT * INTO v_cond FROM public.conditional_orders WHERE order_id=v_order_id;
   SELECT * INTO v_parent FROM public.orders WHERE id=v_order_id;
   SELECT * INTO v_res FROM public.order_reservations WHERE order_id=v_order_id;
@@ -87,7 +95,6 @@ BEGIN
     RAISE EXCEPTION 'TP/SL cancellation accounting mismatch: conditional %, parent %, reservation %',
       row_to_json(v_cond),row_to_json(v_parent),row_to_json(v_res);
   END IF;
-
   RAISE NOTICE 'PASS: source-faithful TP execution, reservation consumption, and pending Stop-Loss cancellation';
 END;
 $$;
