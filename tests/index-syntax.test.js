@@ -534,6 +534,7 @@ test('canonical catalog UI is feature-gated and never routes catalog-only rows i
   const renderer = html.slice(start, end);
   assert.match(renderer, /row\.dataset\.canonicalId=item\.coingecko_id/);
   assert.match(renderer, /item\.price_usd/);
+  assert.match(renderer, /item\.name_fa\|\|item\.name/);
   assert.doesNotMatch(renderer, /openChart\s*\(|place_.*order|execute_demo_trade/);
   assert.match(renderer, /فقط نمایش؛ معامله و نمودار فعال نیست/);
   assert.match(renderer, /coingecko_id/);
