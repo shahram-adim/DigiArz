@@ -1998,3 +1998,15 @@
 1. PR #71 را فقط read/review کن؛ ابتدا وضعیت secret Bit24 را با مالکیت و دسترسی امن بررسی کن یا قرارداد عمومی جایگزین را ثابت کن؛ سپس branch را با main جدید rebase و تست کامل را تکرار کن.
 2. هیچ Merge، deploy، migration، cron refresh یا Production write بدون تأیید صریح انجام نشود.
 3. پس از تثبیت providerها، UI تم مشکی/زرد و صفحه جزئیات/سفارش‌ها را مرحله‌ای تکمیل کن.
+
+
+### ممیزی هویت جفت‌ارز و پذیرش نماد — ۱ دسامبر ۲۰۲۶
+- [x] شاخهٔ مستقل `audit/canonical-pair-admission-guards-2026-12-01` از `main` ساخته شد؛ PRهای قدیمی و واگرا مبنای تغییر قرار نگرفتند.
+- [x] منبع `admin_market_listing_unique_ticker`، `admin_enable_market_pair`، `admin_review_market_listings` و مسیر auto-list بررسی شد.
+- [x] تصحیح مهم: مسیرهای عادی پذیرش ارز از قبل کنترل برخورد ticker دارند؛ پس مسئله «نبود هرگونه guard» نیست.
+- [!] این guardها invariant سراسری دیتابیس نیستند: trigger روی `admin_market_listings` است نه همهٔ تغییرات `crypto_assets.symbol`؛ منبع بررسی‌شده unique بودن `base_coingecko_id` و ثبات همیشگی نگاشت pair_symbol به شناسهٔ canonical را ثابت نمی‌کند.
+- [!] `market_prices` و مسیرهای مالی بررسی‌شده همچنان از نماد متنی برای lookup استفاده می‌کنند؛ زنجیرهٔ کامل pair_id از RPC تا worker/cancel/conditional/Stop-Limit در منبع فعلی اثبات نشده است.
+- [x] گزارش تفصیلی و ماتریس آزمون PostgreSQL 17 دورریختنی در `docs/CANONICAL_PAIR_ADMISSION_AUDIT_2026-12-01.md` ثبت شد.
+- [x] فقط مستندات اضافه شد؛ هیچ SQL تستی روی Production اجرا نشد و هیچ کد مالی، Migration، Cron، RPC، grant، RLS، wallet، order، trade یا reservation تغییر نکرد.
+- [ ] گام بعدی: از روی migrationهای معتبر و کامل، harness منبع‌وفادار برای collision race، direct-write bypass، symbol rename، price aliasing و lifecycle سفارش‌ها بساز؛ تا آن زمان ارزهای دارای ticker collision فعال نشوند.
+- [!] hard stop بازیابی ۱۷ Migration فاقد منبع محلی و تطبیق timestampها همچنان برقرار است؛ `supabase db push` ممنوع.
