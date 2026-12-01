@@ -2260,7 +2260,7 @@ if(!DigiDecimal)throw new Error('ابزار محاسبات دقیق بارگذا
 if(!DigiMarketHoldings)throw new Error('ابزار تشخیص دارایی‌های بازار بارگذاری نشد؛ صفحه را تازه‌سازی کنید.');
 const authView=$('authView'),appView=$('appView'),authMsg=$('authMsg'),tradeMsg=$('tradeMsg');
 let supabaseClient=null,isRecoveryMode=false,appLoadPromise=null,currentFxRate=null,currentFxIsValid=false,currentWalletUsdt=0,marketRows=[],marketTickerMap=new Map(),assetRows=[],historyRows=[],historyHasMore=true,historyPageSize=50,historyLoadingMore=false,historyRequestId=0,selectedSymbol='BTCUSDT',chart=null,candleSeries=null,lineSeries=null,areaSeries=null,volumeChart=null,volumeSeries=null,chartType='candle',chartInterval='24h',chartResizeObserver=null,activeMarketCategory='all',performanceRequestId=0,marketTickerRefreshPromise=null,marketTickerLastFetchedAt=0,dashboardLoadErrors=[],favoriteSymbols=loadFavoriteSymbols(),tomanAssetNames=new Map(),tomanMarketAutoTimer=null,tomanMarketHasFreshRows=false;
-let displayCurrencyMode='both',isSuperAdmin=false,featuredMarketRows=[];
+let displayCurrencyMode='both',isSuperAdmin=false,featuredMarketRows=[],canonicalCatalogRows=[],canonicalCatalogLoadedAt=0,canonicalCatalogLoading=null;
 function initCurrencyMode(){try{const saved=localStorage.getItem('digiArzCurrencyMode');if(['usd','toman','both'].includes(saved))displayCurrencyMode=saved}catch(_){}const el=$('marketCurrencyMode');if(el)el.value=displayCurrencyMode}
 function setCurrencyMode(value){displayCurrencyMode=['usd','toman','both'].includes(value)?value:'both';try{localStorage.setItem('digiArzCurrencyMode',displayCurrencyMode)}catch(_){}renderMarkets();}
 function favoriteAssetKey(symbol){return String(symbol||'').trim().toUpperCase().replace(/USDT$/i,'')}
@@ -2491,7 +2491,9 @@ function renderMarketPriceFreshness(){
  el.textContent='منبع: '+(sources.join('، ')||'نامشخص')+' · '+rows.length.toLocaleString('fa-IR')+' جفت‌ارز · آخرین دریافت: '+new Date(newest).toLocaleString('fa-IR')+' · وضعیت قدیمی‌ترین قیمت: '+state;
  el.style.color=state==='به‌روز'?'var(--green)':'var(--red)';
 }
+const CANONICAL_CATALOG_UI_ENABLED=false; // Enable only after the reviewed catalog migration is explicitly approved and applied.
 const marketCategories=[
+ ...(CANONICAL_CATALOG_UI_ENABLED?[{id:'canonical',label:'فهرست مستقل ارزها',icon:'layers'}]:[]),
  {id:'all',label:'همه بازار',icon:'layout-grid'},
  {id:'mine',label:'ارزهای من',icon:'wallet'},
  {id:'trending',label:'ارزهای ترند',icon:'trending-up'},
@@ -2778,8 +2780,48 @@ function observeMarketSparklines(list){
  },{root:null,rootMargin:'140px 0px',threshold:0.01});
  nodes.forEach(node=>{const cached=marketSparklineCache.get(node.dataset.symbol);if(cached&&Date.now()-cached.at<300000)node.innerHTML=cached.svg;else marketSparklineObserver.observe(node)});
 }
+async function loadCanonicalCatalogAssets(){
+ if(!CANONICAL_CATALOG_UI_ENABLED)return [];
+ if(canonicalCatalogLoading)return canonicalCatalogLoading;
+ canonicalCatalogLoading=(async()=>{
+  const {data,error}=await supabaseClient.rpc('get_canonical_market_catalog');
+  if(error)throw error;
+  canonicalCatalogRows=(data||[]).filter(x=>typeof x.coingecko_id==='string'&&x.coingecko_id.trim()&&typeof x.symbol==='string').map(x=>({...x,symbol:String(x.symbol).toUpperCase()}));
+  canonicalCatalogLoadedAt=Date.now();
+  return canonicalCatalogRows;
+ })();
+ try{return await canonicalCatalogLoading}finally{canonicalCatalogLoading=null}
+}
+function renderCanonicalCatalogRows(list,q){
+ const query=String(q||'').trim().toUpperCase();
+ const rows=canonicalCatalogRows.filter(x=>!query||String(x.symbol||'').includes(query)||String(x.name||'').toUpperCase().includes(query)||String(x.coingecko_id||'').toUpperCase().includes(query));
+ rows.sort((a,b)=>(Number(a.market_cap_rank)||Infinity)-(Number(b.market_cap_rank)||Infinity)||String(a.name||'').localeCompare(String(b.name||''))||String(a.coingecko_id).localeCompare(String(b.coingecko_id)));
+ const fragment=document.createDocumentFragment();
+ for(const item of rows.slice(0,marketDisplayLimit)){
+  const row=document.createElement('div');row.className='coin';row.dataset.canonicalId=item.coingecko_id;row.dataset.symbol=item.symbol;
+  row.setAttribute('role','group');row.setAttribute('aria-label',String(item.name||item.symbol)+' · '+item.coingecko_id);
+  const spacer=document.createElement('span');spacer.className='favorite-btn';spacer.setAttribute('aria-hidden','true');spacer.textContent='';
+  const identity=document.createElement('div');identity.className='coin-identity';identity.style.cursor='default';
+  const base=item.symbol.replace(/USDT$/i,'');
+  identity.innerHTML=coinLogo(base,'coin-icon',item.image_url)+'<span class="coin-name-stack"><b class="coin-name-fa">'+safeText(item.name||base)+'</b><small class="coin-symbol-en" dir="ltr">'+safeText(base)+'</small><small class="coin-english-name" dir="ltr">'+safeText(item.coingecko_id)+'</small></span>';
+  const status=document.createElement('div');status.className='coin-change-wrap';status.innerHTML='<small class="coin-volume">فهرست مستقل · فقط نمایش؛ معامله و نمودار فعال نیست</small>';
+  const price=document.createElement('div');price.className='price-stack';
+  const usd=Number(item.price_usd),valid=item.price_usd!==null&&item.price_usd!==undefined&&Number.isFinite(usd)&&usd>0;
+  price.innerHTML='<div class="price-usd"><strong>'+(valid?'$ '+formatNum(usd,10):'—')+'</strong></div><div class="price-toman"><strong>'+(valid&&currentFxIsValid?formatNum(usd*currentFxRate,0)+' تومان':'نرخ معتبر موجود نیست')+'</strong></div>';
+  row.append(spacer,identity,document.createElement('span'),status,price);fragment.appendChild(row);
+ }
+ list.appendChild(fragment);
+ if(!rows.length){const empty=document.createElement('div');empty.className='muted small';empty.textContent='دارایی مستقلی برای این جست‌وجو پیدا نشد.';list.append(empty)}
+ if(rows.length>marketDisplayLimit){const more=document.createElement('button');more.type='button';more.className='secondary';more.style.width='100%';more.textContent='نمایش بیشتر';more.addEventListener('click',()=>{marketDisplayLimit+=80;renderMarkets()});list.append(more)}
+ renderLucideIcons();
+}
 function renderMarkets(){
  const list=$('marketList');if(!list)return;list.replaceChildren();
+ if(activeMarketCategory==='canonical'){
+  if(!CANONICAL_CATALOG_UI_ENABLED){const note=document.createElement('div');note.className='muted small';note.textContent='فهرست مستقل پس از تأیید و اعمال امن تغییرات پایگاه داده در دسترس قرار می‌گیرد.';list.append(note);return}
+  if(!canonicalCatalogLoadedAt){const loading=document.createElement('div');loading.className='muted small';loading.textContent='در حال دریافت فهرست مستقل ارزها…';list.append(loading);loadCanonicalCatalogAssets().then(()=>renderMarkets()).catch(error=>{console.error('Canonical catalog read failed:',error);list.replaceChildren();const note=document.createElement('div');note.className='muted small';note.textContent='دریافت فهرست مستقل فعلاً ممکن نیست؛ دادهٔ بازار عادی بدون تغییر باقی مانده است.';list.append(note)}) ;return}
+  renderCanonicalCatalogRows(list,$('marketSearch')?.value||'');return;
+ }
  const q=String($('marketSearch')?.value||'').trim().toUpperCase(),sort=$('marketSort')?.value||'symbol';
  const changeOf=item=>getMarketChange24h(item);
  const volumeOf=item=>{const live=getFreshMarketTicker(item)?.quoteVolume,stored=isMarketTimestampFresh(item.updated_at)?item.quoteVolume:null,value=live??stored;return value===null||value===undefined||!Number.isFinite(Number(value))?null:Number(value)};
