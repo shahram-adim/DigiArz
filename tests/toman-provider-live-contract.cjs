@@ -31,9 +31,29 @@ async function request(url, init, label) {
     && /[1-9]/.test(String(m?.each_price ?? m?.last_price ?? ""))
   );
   assert.ok(bit24Irt.length > 0, "Bit24 has no active IRT market with positive decimal-string price");
-  const page2 = await request("https://pro.bit24.cash/api/v3/markets?page=2", { headers: { accept: "application/json", "user-agent": "DigiArz-readonly-contract-check/1.0" } }, "Bit24 markets page 2");
-  assert.ok(Array.isArray(page2?.data?.results) && page2.data.current_page === 2, "Bit24 page=2 pagination contract mismatch");
-  console.log(`Bit24 live shape PASS: page1=${bit24Rows.length}; IRT=${bit24Irt.length}; total=${bit24?.data?.total_data}; last_page=${bit24?.data?.last_page}; page2=${page2.data.results.length}`);
+  const lastPage = Number.parseInt(String(bit24?.data?.last_page ?? ""), 10);
+  const totalRows = Number.parseInt(String(bit24?.data?.total_data ?? ""), 10);
+  assert.ok(Number.isInteger(lastPage) && lastPage >= 1 && lastPage <= 20, "Bit24 last_page metadata invalid");
+  const remainingPages = await Promise.all(Array.from({ length: lastPage - 1 }, async (_, index) => {
+    const pageNumber = index + 2;
+    const page = await request(`https://pro.bit24.cash/api/v3/markets?page=${pageNumber}`,
+      { headers: { accept: "application/json", "user-agent": "DigiArz-readonly-contract-check/1.0" } },
+      `Bit24 markets page ${pageNumber}`);
+    assert.ok(Array.isArray(page?.data?.results) && page.data.current_page === pageNumber,
+      `Bit24 page ${pageNumber} pagination contract mismatch`);
+    return page.data.results;
+  }));
+  const allMarkets = [...bit24Rows, ...remainingPages.flat()];
+  assert.equal(allMarkets.length, totalRows, "Bit24 all-page result count differs from total_data");
+  const allActiveIrt = allMarkets.filter((m) =>
+    String(m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
+    && m?.margin_order_status?.index === 1
+    && m?.bot_order_status?.index === 1
+    && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? ""))
+    && /[1-9]/.test(String(m?.each_price ?? ""))
+  );
+  assert.ok(allActiveIrt.length >= bit24Irt.length, "Bit24 active IRT markets unexpectedly decreased after pagination");
+  console.log(`Bit24 live shape PASS: pages=${lastPage}; total=${allMarkets.length}; active IRT=${allActiveIrt.length}`);
 
   const kifpool = await request(
     "https://kifpool.me/api/graphql",
