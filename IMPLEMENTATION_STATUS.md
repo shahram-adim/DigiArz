@@ -2268,3 +2268,10 @@
 - [!] این تغییر فقط Draft است؛ مجوز writer سمت سرور، مسیر refresh quote و مصرف UI هنوز طراحی/تست کامل می‌خواهند.
 - [!] CI قبلی برای commit پیشین در حال اجرا بود؛ این commit جدید باید در اجرای مستقل CI تأیید شود.
 - [x] هیچ Production schema/data، migration، pair، worker، cron یا داده مالی تغییر نکرد.
+
+
+## تکمیل fixture نقش‌های مرورگر برای تست RLS — ۱ دسامبر ۲۰۲۶
+- [x] تست ایزوله PostgreSQL 17 اکنون نقش‌های anon و authenticated را در صورت نبودن به‌صورت NOLOGIN ایجاد می‌کند؛ بررسی مجوزها مستقل از نقش‌های پیش‌فرض محیط CI است.
+- [x] اجرای CI #2982 روی commit قبلی `887ca014` موفق شد؛ تست اولیهٔ کاتالوگ در آن اجرا PASS بود.
+- [!] اصلاح fixture و افزودن تست RLS در commit `37ff07a` ثبت شد و منتظر اجرای CI مختص همین HEAD است.
+- [x] PR #73 همچنان Draft است؛ هیچ Production write، migration، merge، deploy یا pair activation انجام نشده است.
