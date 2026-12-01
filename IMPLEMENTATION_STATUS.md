@@ -2009,3 +2009,15 @@
 - [!] چون توکن واقعی هنوز در GitHub Actions Secret موجود نیست/قابل مشاهده نیست، آزمون احرازشده هنوز اجرا نشده و پس از اصلاح در CI باید صریحاً SKIP بماند تا مالک توکن را امن ثبت کند.
 - [x] تست fixture برای envelope رسمی `data.asset` و تست ایستای endpointهای رسمی به‌روزرسانی شدند.
 - [x] این اصلاحات فقط در شاخه PR #71 انجام شد؛ main و Supabase Production دست‌نخورده‌اند.
+
+
+### نتیجهٔ نهایی CI پس از اصلاح تست صفحه‌بندی — ۱ دسامبر ۲۰۲۶
+- [x] Run `46604299314` روی HEAD `bdd84af900226f5eb7bfd8c8d2a4611125b31686` با نتیجهٔ SUCCESS پایان یافت.
+- [x] تست‌های Node/Browser: 98 passed, 0 failed.
+- [x] قرارداد زندهٔ عمومی Bit24: PASS؛ قرارداد احرازشده به‌دلیل نبودن `BIT24_API_KEY` صریحاً SKIPPED.
+- [x] قرارداد زندهٔ Kifpool: PASS؛ 1246 coin دریافت شد و 1245 مورد دارای `priceSellIRT` بودند.
+- [x] آزمون‌های PostgreSQL arithmetic/upsert، preflight، lock-timeout atomicity، rollback، Market/Limit/Stop-Limit/TP-SL integration و race/concurrency همگی PASS شدند.
+- [x] بازبینی جریان اجرا: `Promise.allSettled` شکست providerها را مستقل می‌کند؛ فقط ردیف‌های معتبر منابع موفق ذخیره می‌شوند؛ در صورت خالی بودن کل خروجی، عملیات با 502 متوقف می‌شود.
+- [x] در صورت پاسخ ناقص providerها، ردیف‌های قبلی حذف نمی‌شوند؛ کد صراحتاً pruning خودکار را غیرفعال کرده تا پاسخ ناقص upstream موجب حذف دادهٔ معتبر نشود.
+- [!] باقی‌ماندهٔ اصلی: توکن واقعی Bit24 برای اجرای قرارداد احرازشده و اثبات زندهٔ تطبیق active IRT markets.
+- [x] PR #71 همچنان Draft و ادغام‌نشده است؛ Main و Supabase Production دست‌نخورده‌اند.
