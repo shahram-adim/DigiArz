@@ -136,12 +136,19 @@ async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeade
   catalogUrl.searchParams.set("match_status", "eq.matched");
   catalogUrl.searchParams.set("coingecko_id", "not.is.null");
   catalogUrl.searchParams.set("is_active", "eq.true");
-  const catalogResponse = await fetch(catalogUrl.toString(), {
-    headers: serviceHeaders,
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!catalogResponse.ok) throw new Error("Kifpool matched-asset catalog HTTP " + catalogResponse.status);
-  const matchedCatalog = await catalogResponse.json();
+  const matchedCatalog: any[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const catalogResponse = await fetch(catalogUrl.toString(), {
+      headers: { ...serviceHeaders, Range: `${offset}-${offset + 999}`, "Range-Unit": "items" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!catalogResponse.ok) throw new Error("Kifpool matched-asset catalog HTTP " + catalogResponse.status);
+    const page = await catalogResponse.json();
+    if (!Array.isArray(page)) throw new Error("Kifpool matched-asset catalog returned an invalid page");
+    matchedCatalog.push(...page);
+    if (page.length < 1000) break;
+    if (offset >= 9000) throw new Error("Kifpool matched-asset catalog exceeded the safe pagination limit");
+  }
 
   const payload = await fetch("https://kifpool.me/api/graphql", {
     method: "POST",
