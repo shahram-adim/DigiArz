@@ -2187,3 +2187,18 @@
 - [x] CI #2968 روی commit `50c24291f8cd6de01630b54582d0bead517b489d` سبز شد؛ ۳۷ مرحله موفق. log صریح PASS نشان می‌دهد TP همچنان اجرا می‌شود، Stop-Limit از generic worker جدا می‌ماند و worker اختصاصی فقط در آستانهٔ stop آن را trigger می‌کند.
 - [!] Draft هنوز به `supabase/migrations` منتقل نشده و در هیچ دیتابیسی اجرا نشده است. به دلیل hard stop Migration ledger، Production اعمال آن ممنوع تا reconciliation و تأیید صریح.
 - [ ] مرحله بعد: بازبینی مستقل diff کامل تابع، ownership/ACL و scheduling؛ سپس ادامهٔ بررسی canonical identity در orders/reservations و migration ledger.
+
+
+## ممیزی مستقل ACL و زمان‌بندی Worker شرطی — ۱ دسامبر ۲۰۲۶
+
+- [x] وضعیت Supabase Production پیش از بررسی تأیید شد: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`. فقط SELECT و خواندن metadata انجام شد.
+- [x] fingerprint تابع Production `public.process_conditional_orders()` برابر `5cfbf0e2e73474ae64e42643b3feb28a` است و دقیقاً با تابع بازیابی‌شده از Recovery-Test و fixture شاخه تطبیق دارد.
+- [x] ACL واقعی Production: owner=`postgres`، `SECURITY DEFINER`، `search_path=''`؛ فقط `postgres` و `service_role` مجوز EXECUTE دارند. `anon` و `authenticated` مجاز نیستند.
+- [x] Cronهای مالی بدون تغییر و فعال‌اند: job 8 Limit، job 9 Conditional و job 12 Stop-Limit؛ هر سه هر دقیقه اجرا می‌شوند. هیچ زمان‌بندی یا worker متوقف/کند نشده است.
+- [x] diff کامل تابع پیشنهادی با تابع Production بررسی شد؛ پس از نرمال‌سازی، تنها تغییر، افزودن `c.order_kind IN ('take_profit','stop_loss')` به شرط انتخاب است.
+- [x] تست ایزوله `supabase/tests/proposed_stop_limit_worker_isolation.sql` توسعه یافت تا قبل و بعد از `CREATE OR REPLACE` حفظ owner، SECURITY DEFINER، search_path خالی و ACL محدود به service_role را اثبات کند.
+- [x] commit تست: `8704de72c9032da484dd6d9c98bf30de68ed6c04`.
+- [ ] اجرای CI روی HEAD نهایی پس از ثبت این گزارش باید بررسی شود؛ تا پیش از نتیجه، تست ACL جدید PASS اعلام نمی‌شود.
+- [!] این ممیزی مجوز اعمال Draft نیست؛ migration ledger همچنان hard stop است (۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی). هیچ merge، deploy، db push یا Production write مجاز نشده است.
+- [x] هیچ تابع، ACL، Cron، order engine، سفارش، رزرو، کیف پول یا موجودی Production تغییر نکرد.
+- [ ] گام بعد: بررسی CI تست ACL؛ سپس ادامهٔ طراحی و آزمون pair identity پایدار در کل مسیر قیمت، سفارش، رزرو، worker، TP/SL و Stop-Limit، پیش از هر تصمیم دربارهٔ شش pair فاقد قیمت تازه.
