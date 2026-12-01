@@ -145,7 +145,7 @@ DELETE FROM public.crypto_assets WHERE coingecko_id IN ('fixture-dup-ticker-a','
 
 -- Regression: the Kifpool exact-nameId exception in the AFTER observation
 -- trigger may attempt a second same-ticker listing. The real BEFORE trigger
--- rejects it; this currently aborts the second observation update itself.
+-- rejects the listing; the matcher must preserve the second observation identity.
 INSERT INTO public.crypto_assets
   (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
 VALUES
