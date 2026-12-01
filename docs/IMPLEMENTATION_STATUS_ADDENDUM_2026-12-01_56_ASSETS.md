@@ -57,3 +57,13 @@
 - [x] وضعیت تعدادها: ۳۱۰ دارایی قبلی در catalog/listing ثبت شده‌اند؛ ۵۶ دارایی در ۲۸ گروه ticker collision هنوز به فهرست زنده افزوده نشده‌اند. Draft canonical seed برای پذیرش مستقل بر اساس `coingecko_id` آماده است، اما تا رفع Migration ledger hard stop در Production قابل مشاهده نیست.
 - [ ] گام بعدی: ساخت renderer مجزای canonical با کلید `coingecko_id`، تست تکرار ticker و غیرفعال بودن chart/trade برای catalog-only، سپس canonical quote ingestion. Migration ledger (۱۷ منبع SQL مفقود، ۲۰ timestamp mismatch و دو migration محلی متعارض) همچنان مانع هرگونه merge/deploy/db push است.
 - [x] هیچ Production write، Migration، merge، deploy، pair activation یا تغییر موتور سفارش انجام نشد.
+
+
+## آماده‌سازی UI با هویت مستقل canonical — ۱ دسامبر ۲۰۲۶
+- [x] در `index.html` renderer جداگانهٔ canonical catalog آماده شد؛ کلید DOM هر ردیف `coingecko_id` است، نام/تصویر از رکورد canonical می‌آید و قیمت فقط از `price_usd` خروجی RPC خوانده می‌شود.
+- [x] مسیر canonical از ticker-based chart، sparkline، favorite و معامله جداست؛ ردیف‌ها صریحاً catalog-only هستند و هیچ handler نمودار/سفارش ندارند.
+- [x] نمایش این بخش پشت `CANONICAL_CATALOG_UI_ENABLED=false` قفل است؛ تا قبل از تأیید و اعمال Migration امن، UI آن را فعال یا RPC جدید را روی Production صدا نمی‌زند.
+- [x] تست منبعی به `tests/index-syntax.test.js` افزوده شد تا feature gate، کلید canonical، منبع قیمت و عدم اتصال به chart/trade را کنترل کند. استخراج و compile اسکریپت فعلی `index.html` با JavaScript parser موفق بود.
+- [ ] اجرای CI برای commit `9e910d20926c30c7ed4b7a5471ed127a27c7693c` هنوز در GitHub گزارش نشده؛ تا ثبت نتیجه، این تست CI-verified محسوب نمی‌شود.
+- [ ] گام بعد: دریافت نتیجه CI، سپس افزودن fixture مستقل برای ۲۸ collision group و بررسی provenance/نام فارسی برای هر exchange alias. هیچ نام فارسی از روی ticker حدس زده نمی‌شود.
+- [x] PR #73 همچنان Draft و Unmerged است؛ هیچ Production write، migration، merge، deploy یا فعال‌سازی جفت‌ارز انجام نشده است.
