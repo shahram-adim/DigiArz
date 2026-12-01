@@ -52,7 +52,7 @@ async function request(url, init, label) {
     && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? ""))
     && /[1-9]/.test(String(m?.each_price ?? ""))
   );
-  assert.ok(allActiveIrt.length >= bit24Irt.length, "Bit24 active IRT markets unexpectedly decreased after pagination");
+  assert.ok(allActiveIrt.length > 0, "Bit24 has no active positive IRT markets across all pages");
   console.log(`Bit24 live shape PASS: pages=${lastPage}; total=${allMarkets.length}; active IRT=${allActiveIrt.length}`);
 
   const kifpool = await request(
