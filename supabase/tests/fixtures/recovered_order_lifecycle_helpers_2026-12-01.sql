@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.current_account_is_active()
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
   select coalesce((
     select p.is_active
     from public.profiles p
@@ -24,7 +24,7 @@ CREATE OR REPLACE FUNCTION public.execute_demo_trade(p_symbol text, p_side text,
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
 DECLARE
     v_uid uuid;
     v_symbol text;
@@ -227,7 +227,7 @@ CREATE OR REPLACE FUNCTION public.get_demo_trading_fee_rate(p_quote_asset text, 
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
 DECLARE
     v_rate numeric;
 BEGIN
@@ -257,7 +257,7 @@ CREATE OR REPLACE FUNCTION private.guard_active_account_writes()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$;
+AS $function$
 declare
   v_active boolean;
 begin
