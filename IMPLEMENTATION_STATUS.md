@@ -2153,3 +2153,15 @@
 - [x] بازتولید: Stop-Limit فروش stop=100 و limit=95 با market=110؛ worker اختصاصی Stop-Limit آن را skip کرد، اما worker عمومی TP/SL آن را به قیمت 110 به‌صورت market sell اجرا کرد. CI #2943 PASS کرد.
 - [ ] تست‌های مستقل TP/SL و Stop-Limit parent-child در حال تثبیت هستند. چند اجرای میانی به علت auth.uid stub ناقص و سپس delimiter تست شکست خوردند؛ تابع دقیق auth.uid بازیابی و تست‌ها اصلاح شدند. نتیجهٔ نهایی CI هنوز باید بررسی شود.
 - [!] هیچ اصلاحی روی توابع Production اعمال نشده است. یافته یک ریسک ساختاری تأییدشده در snapshot بازیابی‌شده است؛ برای رفع آن باید patch مستقل، تست race/rollback و بازبینی امنیتی تهیه شود، بدون merge/deploy تا مجوز صریح.
+
+
+## تکمیل تست‌های منبع‌محور چرخه سفارش — ۱ دسامبر ۲۰۲۶
+
+- [x] auth.uid() واقعی از Recovery-Test، پیش از helperهای وابسته بارگذاری می‌شود؛ fingerprint اصلی حفظ شده است.
+- [x] تست Limit ticker drift: ثبت → canonical mapping reassignment → fill جزئی → reservation accounting → cancel.
+- [x] تست TP/SL: Take-Profit execution، مصرف رزرو و Stop-Loss pending cancellation.
+- [x] تست Stop-Limit cross-worker: بازتولید اجرای Market اشتباه توسط generic TP/SL worker در حالی که Stop-Limit worker آن را skip می‌کند.
+- [x] تست Stop-Limit parent/child: trigger → child Limit → partial fill → parent synchronization → cancel؛ accounting هر دو reservation دقیقاً بررسی شد.
+- [x] CI #2962 روی commit `27b34fc7f651a41e8b9d30f71d1dc5823b2dcbf7` سبز شد؛ ۳۶ مرحله موفق، بدون شکست. log شامل PASS برای ۱۴ fingerprint و هر چهار lifecycle/regression test است.
+- [!] تداخل worker همچنان در snapshot واقعی تأیید شده؛ هیچ patch Production اعمال نشده است. گام بعد: تهیه patch پیشنهادی محدودکنندهٔ `process_conditional_orders()` به order_kindهای TP/SL و اجرای آزمون اثباتی در محیط دورریختنی، بدون merge/deploy.
+- [!] canonical identity هنوز در orders/reservations ذخیره نمی‌شود و ticker-derived routing remains a structural risk. Migration ledger hard stop پابرجاست.
