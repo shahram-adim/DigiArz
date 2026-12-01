@@ -115,6 +115,34 @@ VALUES ('cardano', NULL);
 INSERT INTO public.demo_trading_pairs(pair_symbol, base_coingecko_id, is_enabled)
 VALUES ('ADAUSDT', 'cardano', true);
 
+-- Regression: mirror the exact Production curated-listing trigger and prove
+-- that a second canonical ID with the same ticker is rejected at the DB layer.
+INSERT INTO public.crypto_assets
+  (coingecko_id, symbol, name, is_active, current_price_usd, last_updated)
+VALUES
+  ('fixture-dup-ticker-a', 'FIXDUP', 'Fixture duplicate A', true, 1, now()),
+  ('fixture-dup-ticker-b', 'FIXDUP', 'Fixture duplicate B', true, 1, now());
+
+INSERT INTO public.admin_market_listings(coingecko_id, added_by)
+VALUES ('fixture-dup-ticker-a', NULL);
+
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO public.admin_market_listings(coingecko_id, added_by)
+    VALUES ('fixture-dup-ticker-b', NULL);
+    RAISE EXCEPTION 'Expected Production ticker trigger to reject a second curated canonical ID';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Another curated asset already uses this ticker' THEN
+      RAISE;
+    END IF;
+  END;
+END;
+$;
+
+DELETE FROM public.admin_market_listings WHERE coingecko_id='fixture-dup-ticker-a';
+DELETE FROM public.crypto_assets WHERE coingecko_id IN ('fixture-dup-ticker-a','fixture-dup-ticker-b');
+
 -- Broad metadata-only catalog fixtures: arbitrary symbols, but the same
 -- headerCoins shape (market_symbol=base_symbol, quote=IRT, nameId present).
 INSERT INTO public.exchange_asset_observations
