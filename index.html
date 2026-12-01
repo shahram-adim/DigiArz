@@ -2803,7 +2803,7 @@ function renderCanonicalCatalogRows(list,q){
   const spacer=document.createElement('span');spacer.className='favorite-btn';spacer.setAttribute('aria-hidden','true');spacer.textContent='';
   const identity=document.createElement('div');identity.className='coin-identity';identity.style.cursor='default';
   const base=item.symbol.replace(/USDT$/i,'');
-  identity.innerHTML=coinLogo(base,'coin-icon',item.image_url)+'<span class="coin-name-stack"><b class="coin-name-fa">'+safeText(item.name||base)+'</b><small class="coin-symbol-en" dir="ltr">'+safeText(base)+'</small><small class="coin-english-name" dir="ltr">'+safeText(item.coingecko_id)+'</small></span>';
+  const logoUrl=String(item.image_url||''),logoMarkup=/^https:\/\//i.test(logoUrl)?'<span class="coin-icon"><img src="'+safeText(logoUrl)+'" alt="'+safeText(base)+'" loading="lazy" onerror="this.style.display=\'none\';this.parentElement.textContent=\''+safeText(base.slice(0,1))+'\'"></span>':'<span class="coin-icon">'+safeText(base.slice(0,1))+'</span>';identity.innerHTML=logoMarkup+'<span class="coin-name-stack"><b class="coin-name-fa">'+safeText(item.name||base)+'</b><small class="coin-symbol-en" dir="ltr">'+safeText(base)+'</small><small class="coin-english-name" dir="ltr">'+safeText(item.coingecko_id)+'</small></span>';
   const status=document.createElement('div');status.className='coin-change-wrap';status.innerHTML='<small class="coin-volume">فهرست مستقل · فقط نمایش؛ معامله و نمودار فعال نیست</small>';
   const price=document.createElement('div');price.className='price-stack';
   const usd=Number(item.price_usd),valid=item.price_usd!==null&&item.price_usd!==undefined&&Number.isFinite(usd)&&usd>0;
