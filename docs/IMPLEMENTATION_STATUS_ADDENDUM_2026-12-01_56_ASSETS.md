@@ -99,3 +99,9 @@
 - [x] در ۱۸ فایل دارای timestamp ظاهراً دقیق نیز تفاوت محتوا پیدا شد؛ مورد مهم دیگر migration افزایش دقت قیمت micro-asset است که نسخهٔ ledger با فایل محلی از نظر transaction wrapper و `DROP VIEW` تفاوت دارد. پس timestamp به‌تنهایی کافی نیست.
 - [ ] گام بعدی: ساخت migration set canonical دقیقاً مطابق ۵۵ نسخهٔ ledger، خارج‌کردن دو migration محلیِ قدیمیِ KuCoin/Gate.io از مسیر replay، سپس اجرای replay کامل روی PostgreSQL 17 دورریختنی و تطبیق function/cron/grants/RLS.
 - [!] hard stop تا پایان replay پابرجاست. هیچ db push، Migration، Production write، merge یا deploy انجام نشده است؛ PR #73 همچنان Draft است.
+
+
+## وضعیت قیمت ۵۶ داراییِ خارج از فهرست — SELECT-only
+- بررسی `crypto_assets.current_price_usd/last_updated` بر اساس ۵۶ شناسهٔ یکتا نشان داد: ۰ قیمت تازه‌تر از ۲ دقیقه، ۵۶ قیمت قدیمی، و ۰ مقدار قیمت خالی.
+- قدیمی بودن مقدار به معنی صفر بودن قیمت نیست؛ اما هیچ‌کدام برای نمایش به‌عنوان قیمت زنده یا مبنای معامله معتبر نیستند. Renderer canonical در این حالت `—` نمایش می‌دهد.
+- مسیر refresh فعلی به‌صورت ticker-based به دارایی‌های collisionدار وصل نمی‌شود. برای قیمت تازه باید quote source با canonical ID یا alias اثبات‌شده و بدون ambiguity طراحی و در محیط دورریختنی تست شود.
