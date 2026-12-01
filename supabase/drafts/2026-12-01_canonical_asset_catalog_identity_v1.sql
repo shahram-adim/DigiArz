@@ -77,6 +77,29 @@ comment on table public.canonical_market_quotes is
 create index if not exists canonical_market_quotes_freshness_idx
   on public.canonical_market_quotes (observed_at desc);
 
+-- Public market metadata is read-only for browser roles. Writes remain
+-- restricted to privileged server-side execution; no client INSERT/UPDATE/DELETE.
+ALTER TABLE public.canonical_asset_catalog ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.exchange_asset_aliases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canonical_market_quotes ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS canonical_asset_catalog_public_read ON public.canonical_asset_catalog;
+CREATE POLICY canonical_asset_catalog_public_read
+  ON public.canonical_asset_catalog FOR SELECT TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS exchange_asset_aliases_public_read ON public.exchange_asset_aliases;
+CREATE POLICY exchange_asset_aliases_public_read
+  ON public.exchange_asset_aliases FOR SELECT TO anon, authenticated USING (true);
+DROP POLICY IF EXISTS canonical_market_quotes_public_read ON public.canonical_market_quotes;
+CREATE POLICY canonical_market_quotes_public_read
+  ON public.canonical_market_quotes FOR SELECT TO anon, authenticated USING (true);
+
+REVOKE ALL ON public.canonical_asset_catalog FROM anon, authenticated;
+REVOKE ALL ON public.exchange_asset_aliases FROM anon, authenticated;
+REVOKE ALL ON public.canonical_market_quotes FROM anon, authenticated;
+GRANT SELECT ON public.canonical_asset_catalog TO anon, authenticated;
+GRANT SELECT ON public.exchange_asset_aliases TO anon, authenticated;
+GRANT SELECT ON public.canonical_market_quotes TO anon, authenticated;
+
 -- Seed all currently active, matched, not-yet-curated assets from the three
 -- requested exchanges. This admits catalog visibility only; it does not map
 -- an ambiguous ticker alias, create a quote, or enable a demo pair.
