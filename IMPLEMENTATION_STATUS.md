@@ -2143,3 +2143,13 @@
 - [x] CI #2940 روی commit `7fe09edae61902b18bd2bab96c9bfc5eaf08c697` سبز شد؛ ۳۳ مرحله موفق. log صریحاً PASS برای ۱۳ fingerprint و Limit ticker-drift lifecycle دارد.
 - [ ] مرحله بعد: source-faithful تست TP/SL و Stop-Limit parent→child، worker sync و cancellation.
 - [!] همچنان هیچ Production write/merge/deploy/db push انجام نشده و Migration ledger hard stop پابرجاست.
+
+
+## کشف تداخل TP/SL و Stop-Limit — ۱ دسامبر ۲۰۲۶
+
+- [x] تابع واقعی `auth.uid()` نیز از Recovery-Test بازیابی شد و به helper fixture افزوده شد؛ fingerprint اصلی `ea3b41bf29e2ad573067939329aa088e`. این جایگزین stub ناقص قبلی است و ۱۴ تابع/کمک‌تابع اکنون در fingerprint harness پوشش داده می‌شوند.
+- [x] سناریوی تداخل بین `process_conditional_orders()` و `process_stop_limit_orders()` در PostgreSQL 17 دورریختنی بازتولید شد.
+- [!] `process_conditional_orders()` همهٔ conditionalهای pending را انتخاب می‌کند و در query/branch آن فیلتر صریح `order_kind IN ('take_profit','stop_loss')` وجود ندارد. برای Stop-Limit، شرط‌های TP و SL هر دو false می‌شوند؛ بنابراین تابع می‌تواند آن را به `execute_demo_trade()` بفرستد.
+- [x] بازتولید: Stop-Limit فروش stop=100 و limit=95 با market=110؛ worker اختصاصی Stop-Limit آن را skip کرد، اما worker عمومی TP/SL آن را به قیمت 110 به‌صورت market sell اجرا کرد. CI #2943 PASS کرد.
+- [ ] تست‌های مستقل TP/SL و Stop-Limit parent-child در حال تثبیت هستند. چند اجرای میانی به علت auth.uid stub ناقص و سپس delimiter تست شکست خوردند؛ تابع دقیق auth.uid بازیابی و تست‌ها اصلاح شدند. نتیجهٔ نهایی CI هنوز باید بررسی شود.
+- [!] هیچ اصلاحی روی توابع Production اعمال نشده است. یافته یک ریسک ساختاری تأییدشده در snapshot بازیابی‌شده است؛ برای رفع آن باید patch مستقل، تست race/rollback و بازبینی امنیتی تهیه شود، بدون merge/deploy تا مجوز صریح.
