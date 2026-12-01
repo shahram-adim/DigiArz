@@ -49,7 +49,7 @@ async function request(url, init, label) {
     String(m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
     && m?.margin_order_status?.index === 1
     && m?.bot_order_status?.index === 1
-    && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? ""))
+    && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? ""))
     && /[1-9]/.test(String(m?.each_price ?? ""))
   );
   assert.ok(allActiveIrt.length >= bit24Irt.length, "Bit24 active IRT markets unexpectedly decreased after pagination");
