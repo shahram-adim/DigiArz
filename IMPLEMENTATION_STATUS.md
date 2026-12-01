@@ -2207,3 +2207,22 @@
 - Kifpool کل فید عمومی: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۹۵ مقدار با بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲ رقم. این آمار کل فید است، نه فقط matched؛ اختلاف با snapshot ثبت‌شدهٔ Production طبیعی است و دو مجموعه/زمان یکسان نیستند.
 - آزمون‌های exact-decimal، rehearsal گسترش ۱۴ ستون در PostgreSQL آزمایشی، rollback/lock-timeout، lifecycle و raceهای Market/Limit/Stop-Limit/TP-SL، invalid-reservation retry و atomic Toman history writer موفق شدند.
 - PR #72 باید Draft و ادغام‌نشده بماند؛ هیچ Production write، merge یا deploy انجام نشود.
+
+
+## نتیجهٔ CI #2904 و ممیزی زندهٔ قواعد سفارش — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2904 با شناسهٔ `46655292556` روی commit `56d20c0d1d3081e840b38719886c7c40d06dfe13` با SUCCESS تکمیل شد؛ job واحد `exact-decimal` و تمام ۵۳ گام آن موفق شدند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار >۱۰ رقم=۱۷۵، significant اعشار >۱۰ پس از حذف صفرهای انتهایی=۰؛ قرارداد عمومی بدون API key موفق.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۲، raw اعشار >۱۰ رقم=۲۹۱ و significant اعشار >۱۰=۲۹۱. نمونه‌ها همچنان با floating-point artifacts سازگارند؛ این آمار کل feed است، نه فقط matched.
+- [!] matched-catalog live audit در CI همچنان SKIPPED است؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions موجود نیست. ممیزی read-only ذخیره‌شدهٔ Production که جداگانه ثبت شد جایگزین فید زندهٔ matched-only نیست.
+- [x] ممیزی read-only زندهٔ metadata برای دو جفت فعال با اعشار بالا:
+  - BABYDOGEUSDT: Gate.io `tradable`, price precision=13, amount precision=0, min base=1, min quote=3؛ KuCoin enabled, price increment=`0.000000000001`, base increment=`0.0001`, base min=`100000000`, min funds=`0.1`.
+  - BTTUSDT: Gate.io `tradable`, price precision=10, amount precision=0, min base=1, min quote=3؛ KuCoin enabled, price increment=`0.0000000001`, base increment=`0.0001`, base min=`10000`, min funds=`0.1`.
+- [!] قواعد دو venue متفاوت‌اند و جدول `demo_trading_pairs` برای هر نماد venue اجرا را تعیین نمی‌کند؛ قیمت مرجع نیز ممکن است از CoinGecko، Gate.io یا KuCoin بیاید. بنابراین tick/step/min-notional هیچ venue را نباید فعلاً به همهٔ سفارش‌های شبیه‌سازی‌شده تعمیم داد.
+- [x] exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون در PostgreSQL آزمایشی تا ۱۸ رقم اعشار، preflight/lock-timeout/DDL rollback، Market/Limit، Stop-Limit، TP/SL، per-fill rounding reserve، raceهای دو-session، invalid-reservation retry و atomic Toman history writer همگی PASS شدند.
+- [x] هیچ Production DB، schema، policy، RLS، RPC، Cron، Edge Function، دادهٔ مالی، Migration، Deploy یا Merge تغییر نکرد.
+
+### تصمیم و گام بعدی
+- PR #72 همچنان Draft و ادغام‌نشده بماند.
+- Production columns فعلاً `numeric(30,10)` باقی بمانند؛ برای اجرای سفارش، ابتدا باید venue مرجع یا سیاست داخلی بازار مجازی به‌صورت صریح انتخاب شود.
+- افزودن ارزهای جدید به جفت‌های قابل معامله را تا تکمیل هویت canonical، پوشش provider، تازه‌بودن قیمت، قواعد نماد/venue و آزمون‌های حداقل سفارش جدا نگه داریم؛ مشاهدهٔ قیمت در feed به‌تنهایی مجوز فعال‌سازی معامله نیست.
