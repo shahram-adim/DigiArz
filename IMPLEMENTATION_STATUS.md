@@ -2098,3 +2098,16 @@
 - [ ] هنوز هیچ fixture کامل source-faithful از این ۹ تابع و schema وابسته در repo ساخته نشده و تست ticker-drift برای کل placement/worker/cancel/conditional/Stop-Limit اجرا نشده است؛ مرحلهٔ بعد همین است.
 - [!] این بررسی صرفاً بازیابی و تحلیل read-only تعریف توابع در Recovery-Test بود؛ هیچ تابعی در محیط بازیابی اجرا نشد و هیچ تغییری در Production رخ نداد.
 - [!] Migration ledger همچنان hard stop است: ۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی؛ merge/deploy/db push ممنوع باقی می‌ماند.
+
+
+## ثبت snapshot توابع واقعی چرخه سفارش — ۱ دسامبر ۲۰۲۶، ۱۴:۲۶ UTC
+
+- [x] ۹ تعریف کامل تابع از Recovery-Test مجدداً به‌صورت read-only بازیابی شد؛ fingerprintهای هر ۹ تابع با manifest قبلی تطبیق دارند.
+- [x] snapshot منبع‌دار در `supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql` ثبت شد (حدود ۴۵.۸ کیلوبایت).
+- [x] تست provenance در `supabase/tests/recovered_order_lifecycle_fingerprint.sql` اضافه شد؛ فقط تعریف‌ها را در دیتابیس جداگانه PostgreSQL 17 نصب می‌کند و fingerprintها را می‌سنجد؛ هیچ placement/worker/cancel اجرا نمی‌شود.
+- [x] workflow `.github/workflows/exact-decimal-tests.yml` برای اجرای fingerprint test در دیتابیس دورریختنی جداگانه به‌روزرسانی شد.
+- [ ] CI مربوط به HEAD جدید پس از commit تست باید بررسی شود؛ اجرای قبلی #2921 سبز است و #2922 مربوط به HEAD قبلی هنوز در حال اجرا بود.
+- [ ] مرحلهٔ بعد پس از سبز شدن fingerprint: بازیابی کامل DDL/constraints و helper functions واقعی، سپس fixture end-to-end برای Limit/TP-SL/Stop-Limit با auth و balances ساختگی و بدون اتصال شبکه.
+- [!] این snapshot فقط منبع را حفظ می‌کند؛ هنوز harness کامل اجراکنندهٔ توابع ساخته نشده است. از روی این فایل نباید ادعا کرد چرخهٔ کامل سفارش آزمایش شده.
+- [!] Migration ledger همچنان hard stop است: ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. Merge/deploy/db push ممنوع.
+- [x] هیچ تابع سفارش در Recovery-Test اجرا نشد؛ هیچ Production write، migration، cron، wallet، balance، order، trade یا reservation تغییر نکرد.
