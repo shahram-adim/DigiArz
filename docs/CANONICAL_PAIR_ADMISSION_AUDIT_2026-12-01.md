@@ -108,3 +108,30 @@ The repository's `supabase/MIGRATION_RECONCILIATION.md` records applied versions
 - [ ] Still required: source-faithful regression coverage of provider response processing and the complete order / reservation / worker / cancel / conditional lifecycle. The current recovery snapshot can supply schema and historical function definitions, but it cannot reconstruct missing migration-ledger history.
 - [ ] Next safe step: build a disposable PostgreSQL 17 test database from the recovered schema/function snapshot and add a focused regression test for symbol drift and duplicate price targets. Do not make a Production fix or pair activation from this evidence alone.
 - [x] No Production SQL, migration, cron, function, grant, RLS, Edge Function, order, trade, reservation, wallet, balance, or market-data change was made.
+
+
+## 2026-12-01 — CI success and financial identity impact review
+
+### CI evidence
+
+- GitHub Actions run [#2911 / 46661637395](https://github.com/shahram-adim/DigiArz/actions/runs/46661637395) completed with conclusion `success` on `9e69ca827af4132f048aabf45ed31d2c1b74c170`.
+- All 51 job steps succeeded, including the new `Reproduce canonical pair symbol drift in disposable PostgreSQL 17` step, existing Market/Limit entrypoint integration, two-session Limit worker/cancel races, TP-SL and Stop-Limit execution/cancellation races, and atomic Toman history writer regression.
+- This confirms the regression script and the workflow suite passed. It does not prove the recovered historical function set is identical to current Production, nor does it test an end-to-end live CoinGecko HTTP response.
+
+### Additional source inspection of the historical recovery snapshot
+
+- `refresh_crypto_assets()` consumes the CoinGecko markets page and executes `ON CONFLICT (coingecko_id) DO UPDATE SET symbol = EXCLUDED.symbol` without excluding curated or paired assets.
+- `refresh_market_prices()` constructs a union of enabled pair mappings `(pair_symbol, base_coingecko_id)` and curated-listing mappings `(upper(crypto_assets.symbol)||'USDT', coingecko_id)`; it then upserts into `market_prices` using only `symbol` as the conflict key.
+- The historical order APIs `place_limit_order`, `place_stop_limit_order`, and `place_conditional_exit_order` accept `p_symbol`, validate an enabled pair by `pair_symbol`, derive the base ledger asset by stripping `USDT`, and persist symbol text in `orders` / `conditional_orders`.
+- The historical conditional worker reads market prices by `market_prices.symbol = conditional_orders.symbol`; child Limit execution and cancellation retain the same symbol-based lifecycle. `trades` and `orders` also persist symbol text; `order_reservations.asset` is a ticker string.
+- The recovery snapshot confirms no canonical pair UUID is propagated through these order, trade, reservation, conditional-worker, and cancellation paths. This is a structural source-level observation for that snapshot, not proof of a live misrouted Production order.
+
+### Safe remediation direction — design only, not applied
+
+1. **Immediate ingestion guard:** catalog refresh must not rename `crypto_assets.symbol` for any asset already present in `admin_market_listings` or `demo_trading_pairs`. Continue refreshing price/volume/name metadata. Add a database-level guard for out-of-band symbol mutation, but ensure the ingestion upsert deliberately preserves the existing symbol first; a trigger that merely aborts a whole page on upstream ticker changes would cause avoidable sync retries.
+2. **Price mapping invariant:** one canonical asset must resolve to exactly one enabled pair and one price key. Detect duplicate `(symbol, coingecko_id)` / duplicate symbol targets before writing; do not rely on loop order or last-write-wins upserts.
+3. **Long-term financial identity:** introduce a stable pair identifier and propagate it through market price records, order placement, orders, trades, reservations, conditional orders, worker execution, child orders, cancellation, and admin disable. The base asset ledger identity must also become stable rather than deriving it from mutable ticker text. Keep symbols as display/provider aliases, not primary financial identity.
+4. **Legacy open-order treatment:** never silently rewrite existing order or reservation symbols/assets. A controlled migration must reconcile open orders, partial fills, reservations, conditional parents/children, and cancellation ownership before any pair re-keying; otherwise freeze the old symbol mapping and block unsafe activation.
+
+- Required next work remains a source-faithful disposable PostgreSQL regression using the recovered function bodies for the catalog upsert and price mapping, plus full order/reservation/worker/cancel/conditional assertions under the new stable-key design. Existing lifecycle tests in run #2911 passed, but they do not yet assert canonical identity continuity across a ticker rename.
+- No remediation SQL has been applied. No Production change, Migration, db push, Cron/worker modification, pair activation, wallet/balance/order/trade/reservation write, or RLS/ACL/function permission change occurred.
