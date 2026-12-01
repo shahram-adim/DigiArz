@@ -1924,3 +1924,44 @@
 2. منبع‌وفاداری بازار تومانی را برای Nobitex، Wallex، Bit24 و Kifpool با قراردادهای API و fixtureهای مستقل تکمیل کن؛ Bitpin را بدون تأیید مالک جایگزین نکن.
 3. Candidate اتمیک تاریخچه را فقط پس از parity/ACL ایزوله و تأیید مالک به rollout نزدیک کن؛ ترتیب صحیح در صورت مجوز: Migration RPC، بررسی ACL، سپس deploy Edge Function.
 4. هشدارهای SECURITY DEFINER و Leaked Password Protection فقط با ممیزی موردی و تأیید مالک تغییر کنند.
+
+
+## اجرای روزانه — شفاف‌سازی پوشش و تازگی چهار منبع بازار تومانی — ۱ دسامبر ۲۰۲۶
+
+### مبنای واقعی این اجرا
+- [x] آخرین HEAD شاخه main از GitHub: 7cef32e80fa9d5ee1479f3e458717f028f35e3cf (commit ثبت تکمیل UI فرزند Stop-Limit؛ تاریخ ۳۰ نوامبر ۲۳:۲۵ UTC).
+- [x] IMPLEMENTATION_STATUS.md، docs/STOP_LIMIT_QA_MATRIX.md، docs/TOMAN_MARKET_FEED_AUDIT_2026-11-22.md، ساختار root/src/tests/supabase و کد index.html خوانده شدند.
+- [x] Supabase gfoaubfilhttnwjykaox برابر ACTIVE_HEALTHY و PostgreSQL 17.11.0.018 است؛ ۵۵ migration تا 20261121050216 ثبت است؛ Development Branch موجود نیست.
+- [x] فهرست Edge Function زنده: refresh-toman-market-prices نسخه ۳ با SHA bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391.
+- [x] aggregate فقط‌خواندنی market_toman_prices: Nobitex=221 و Wallex=152؛ آخرین fetched_at هر دو 2026-11-17 22:04:26.622 UTC و هر ۳۷۳ ردیف قدیمی‌تر از ۱۰ دقیقه است. Bit24/Kifpool در این جدول ردیف ندارند.
+- [x] کد main و تابع مستقر فقط Nobitex/Wallex/Bitpin را فراخوانی می‌کنند؛ Bitpin جایگزین منابع تأییدشده Bit24 و Kifpool نیست. هیچ provider جدیدی بدون قرارداد و fixture معتبر حدس زده نشد.
+
+### اقدام ملموس روی صفحه بازار تومانی
+- [x] افزودن کارت‌های مستقل پوشش چهار منبع تأییدشده در index.html.
+- [x] هر کارت تعداد ردیف snapshot، تعداد ردیف تازه، آخرین زمان ثبت و یکی از وضعیت‌های تازه/ترکیبی/قدیمی/نامشخص/داده ثبت‌نشده را نشان می‌دهد.
+- [x] خطای خواندن Supabase از نبود داده یک provider جدا شده است.
+- [x] منابع خارج از فهرست (مانند Bitpin) در بخش legacy مجزا نشان داده می‌شوند؛ متن صفحه دیگر Bitpin را به‌عنوان یکی از منابع موردتأیید معرفی نمی‌کند.
+- [x] انتخاب نام فارسی دارایی از providerهای موردتأیید بر منبع legacy اولویت می‌گیرد.
+- [x] محدودیت نمایش صریح است: کارت‌ها snapshot جدول market_toman_performance را می‌خوانند و probe زنده API نیستند.
+
+### فایل‌ها
+- index.html — UI پوشش/تازگی چهار منبع بازار تومانی و متن شفاف منابع.
+- tests/toman-source-health.test.js — آزمون کارت‌ها، stale/fresh/missing، خطای read و escaping.
+- docs/TOMAN_MARKET_FEED_AUDIT_2026-11-22.md — ثبت پیگیری ۱ دسامبر و محدودیت‌ها.
+- IMPLEMENTATION_STATUS.md — همین گزارش، فایل‌ها، آزمون‌ها و گام بعد.
+
+### آزمون و نتیجه
+- [x] پیش‌بررسی ساختاری patch: anchorهای CSS/HTML/JS هرکدام دقیقاً یک بار یافت شدند؛ آزمون جدید روی node --test tests/*.test.js در workflow موجود اجرا خواهد شد.
+- [ ] نتیجه GitHub Actions این commit هنوز در لحظه ثبت patch در دسترس نیست؛ تا مشاهده run سبز، موفقیت CI ادعا نمی‌شود.
+- [ ] اجرای Node محلی در این نشست در دسترس نبود؛ CI مخزن مرجع تأیید نهایی است.
+
+### مرز ایمنی و ریسک
+- [x] فقط SELECT/metadata و خواندن source انجام شد؛ هیچ refresh function یا worker فراخوانی نشد.
+- [x] هیچ سفارش، معامله، رزرو، کیف پول، موجودی یا سابقه مالی خوانده/تغییر داده نشد.
+- [x] هیچ Migration، Grant، Policy، Edge Function deploy، cron change، APK release یا Production write انجام نشد.
+- [!] مهم‌ترین مانع همچنان adapter واقعی Bit24/Kifpool، تازگی داده‌ها و parity نسخه مستقر با main است.
+
+### گام بعدی
+1. قرارداد پاسخ عمومی Bit24/Kifpool را با نمونه واقعی و fixtureهای پاک‌سازی‌شده بررسی کن؛ واحد قیمت و فیلتر دارایی رمزارزی باید اثبات شود.
+2. adapterهای مستقل و آزمون‌های provider failure/partial success/timeout/unit normalization را در main اضافه و در CI دورریختنی اجرا کن.
+3. هیچ deploy یا refresh در Production بدون تأیید صریح مالک انجام نشود.

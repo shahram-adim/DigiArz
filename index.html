@@ -109,6 +109,20 @@ body.light-theme .volatility-panel,body.light-theme .gainers-panel{background:#f
 .toman-stale{color:var(--red)}.toman-fresh{color:var(--green)}
 @media(max-width:700px){.toman-toolbar{grid-template-columns:1fr}.toman-table{min-width:980px}}
 
+/* Per-approved-source coverage and freshness; based only on persisted snapshots. */
+.toman-source-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0 14px}
+.toman-source-health-card{min-width:0;padding:10px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.toman-source-health-card strong{display:block;font-size:12px;color:var(--text);margin-bottom:7px}
+.toman-source-health-card .source-state{display:block;font-size:11px;font-weight:700;margin-bottom:4px}
+.toman-source-health-card[data-tone="ok"] .source-state{color:var(--green)}
+.toman-source-health-card[data-tone="warn"] .source-state{color:var(--muted)}
+.toman-source-health-card[data-tone="err"] .source-state{color:var(--red)}
+.toman-source-health-card small{display:block;color:var(--muted);font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+.toman-source-health-note{grid-column:1/-1;color:var(--muted);font-size:10px;line-height:1.7;padding:0 3px}
+@media(max-width:900px){.toman-source-health{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.toman-source-health{grid-template-columns:1fr}}
+
+
 
 /* Bit24-inspired DigiArz home refresh: original brand, real backend and demo-only trades remain intact. */
 :root{color-scheme:light;--bg:#f3f5f8;--panel:#fff;--panel2:#f7f9fc;--line:#e6eaf0;--text:#20242b;--muted:#737b86;--yellow:#0878ee;--green:#229d78;--red:#d84b5b;--soft:#f7f9fc}
@@ -2144,9 +2158,10 @@ body.light-theme #tab-markets .market-board-v34 .coin .price-toman{color:#805a0a
 
  <section id="tab-toman" class="card hidden">
   <div class="section-title"><h2>بازارهای تومانی صرافی‌های ایرانی</h2><span class="live">قیمت‌های عمومی و فقط‌خواندنی</span></div>
-  <div class="notice">قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند. این صفحه فعلاً برای مقایسه قیمت است؛ خریدوفروش تومانی تا زمان پیاده‌سازی و تأیید موتور امن سمت سرور غیرفعال می‌ماند. فهرست‌شدن ارز به معنی مجازبودن معامله نیست.</div>
+  <div class="notice">منابع موردتأیید این بخش: نوبیتکس، والکس، بیت‌۲۴ و کیف پول من. کارت‌های زیر فقط پوشش و تازگی داده‌های ذخیره‌شده را گزارش می‌کنند؛ نبود داده به معنی اتصال زنده نیست. اگر منبعی مانند بیت‌پین دیده شود، منبع اضافیِ خارج از فهرست تأییدشده است و جایگزین بیت‌۲۴ یا کیف پول من محسوب نمی‌شود. این صفحه فقط برای مقایسه قیمت است؛ خریدوفروش تومانی تا زمان پیاده‌سازی و تأیید موتور امن سمت سرور غیرفعال می‌ماند. فهرست‌شدن ارز به معنی مجازبودن معامله نیست.</div>
   <div class="toman-toolbar"><input id="tomanSearch" type="search" aria-label="جست‌وجوی ارز در بازار تومانی" placeholder="جست‌وجوی نماد؛ مثل BTC، ETH یا USDT" dir="auto"><button id="tomanRefreshBtn"><span class="icon-tab"><i data-lucide="refresh-cw"></i>دریافت قیمت‌های تازه</span></button></div>
   <div id="tomanMarketStatus" class="market-note" aria-live="polite">برای دریافت داده، دکمه به‌روزرسانی را بزنید. ابتدا migration و تابع سرور باید نصب شده باشند.</div>
+  <div id="tomanSourceHealth" class="toman-source-health" aria-label="وضعیت داده ذخیره‌شده منابع موردتأیید" aria-live="polite"><div class="toman-source-health-card" data-tone="warn"><strong>منابع موردتأیید</strong><small>در انتظار خواندن داده‌های ذخیره‌شده…</small></div></div>
   <div class="toman-table-wrap"><table class="toman-table"><thead><tr><th>قیمت (تومان)</th><th>نماد و لوگو</th><th>نام فارسی</th><th>منبع</th><th>بهترین خرید</th><th>بهترین فروش</th><th>۲۴ ساعت</th><th>۷ روز</th><th>۳۰ روز</th><th>۹۰ روز</th><th>۱ سال</th><th>حجم ۲۴ساعته</th><th>تازگی</th></tr></thead><tbody id="tomanMarketBody"><tr><td colspan="13" class="muted">هنوز داده‌ای بارگذاری نشده است.</td></tr></tbody></table></div>
   <div class="chart-caption">نوبیتکس قیمت ریالی را در سمت سرور به تومان تبدیل می‌کند؛ سایر منابع طبق واحد اعلام‌شده نرمال‌سازی می‌شوند. بازده تاریخی فقط با snapshot واقعی محاسبه می‌شود. قیمت‌های قدیمی یا فاقد منبع، مجوز معامله نیستند.</div>
  </section>
@@ -3273,6 +3288,57 @@ function summarizeTomanMarketRows(rows){
   latestFetchedAt:latestFetchedAtMs>0?new Date(latestFetchedAtMs).toISOString():null
  };
 }
+const approvedTomanSources = [
+ {id:'nobitex',label:'نوبیتکس'},
+ {id:'wallex',label:'والکس'},
+ {id:'bit24',label:'بیت‌۲۴'},
+ {id:'kifpool',label:'کیف پول من'}
+];
+function renderTomanSourceHealth(rows,readFailed=false,now=Date.now()){
+ const el=$('tomanSourceHealth');if(!el)return;
+ const safeRows=Array.isArray(rows)?rows:[];
+ const approvedIds=new Set(approvedTomanSources.map(source=>source.id));
+ const renderCard=(id,label,sourceRows)=>{
+  const freshCount=sourceRows.filter(row=>row?.is_stale===false).length;
+  const staleCount=sourceRows.filter(row=>row?.is_stale===true).length;
+  const unknownCount=sourceRows.length-freshCount-staleCount;
+  const stamps=sourceRows.map(row=>Date.parse(row?.fetched_at||'')).filter(Number.isFinite);
+  const latest=stamps.reduce((max,stamp)=>Math.max(max,stamp),0)||null;
+  let state='تازگی نامشخص',tone='warn',detail='';
+  if(readFailed){state='خواندن ناموفق';tone='err';detail='خواندن snapshot از Supabase ناموفق بود.'}
+  else if(!sourceRows.length){state='داده ثبت نشده';tone='warn';detail='در snapshot فعلی ردیفی برای این منبع وجود ندارد.'}
+  else if(freshCount===sourceRows.length){state='تازه';tone='ok'}
+  else if(freshCount>0){state='ترکیبی';tone='warn'}
+  else if(staleCount===sourceRows.length){state='قدیمی';tone='err'}
+  else if(unknownCount===sourceRows.length){state='تازگی نامشخص';tone='warn'}
+  else{state='قدیمی / نامشخص';tone='err'}
+  if(!readFailed&&sourceRows.length){
+   const age=latest===null?null:Math.max(0,Math.floor((now-latest)/60000));
+   const last=latest===null?'زمان دریافت ثبت نشده':formatExchangeSyncDate(new Date(latest).toISOString())+(age===null?'':' · '+age.toLocaleString('fa-IR')+' دقیقه قبل');
+   detail=sourceRows.length.toLocaleString('fa-IR')+' ردیف · '+freshCount.toLocaleString('fa-IR')+' تازه · آخرین ثبت: '+last;
+  }
+  return '<article class="toman-source-health-card" data-source="'+safeText(id)+'" data-tone="'+tone+'"><strong>'+safeText(label)+'</strong><span class="source-state">'+safeText(state)+'</span><small>'+safeText(detail)+'</small></article>';
+ };
+ const cards=approvedTomanSources.map(source=>{
+  const sourceRows=safeRows.filter(row=>String(row?.exchange||'').trim().toLowerCase()===source.id);
+  return renderCard(source.id,source.label,sourceRows);
+ });
+ const extraGroups=new Map();
+ for(const row of safeRows){
+  const id=String(row?.exchange||'').trim().toLowerCase();
+  if(!id||approvedIds.has(id))continue;
+  if(!extraGroups.has(id))extraGroups.set(id,[]);
+  extraGroups.get(id).push(row);
+ }
+ const extras=[...extraGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([id,sourceRows])=>{
+  const label=tomanExchangeNames[id]||id;
+  return renderCard(id,label,sourceRows);
+ });
+ if(extras.length){
+  cards.push('<article class="toman-source-health-card" data-tone="warn"><strong>منابع خارج از فهرست تأییدشده</strong><span class="source-state">منبع اضافی / legacy</span><small>'+extras.length.toLocaleString('fa-IR')+' منبع: '+[...extraGroups.keys()].map(id=>safeText(tomanExchangeNames[id]||id)).join('، ')+'. این داده‌ها جایگزین چهار منبع موردتأیید نیستند.</small></article>');
+ }
+ el.innerHTML=cards.join('')+'<p class="toman-source-health-note">این کارت‌ها فقط snapshot جدول market_toman_performance را بررسی می‌کنند و به‌تنهایی موفقیت درخواست زنده API هر صرافی را اثبات نمی‌کنند.</p>';
+}
 function showTomanStatus(message,type=''){const el=$('tomanMarketStatus');if(!el)return;el.textContent=message;el.className='market-note'+(type==='err'?' err':type==='ok'?' ok':'')}
 function percentCell(value){if(value===null||value===undefined||!Number.isFinite(Number(value)))return '—';const n=Number(value);return `<span style="color:${n>0?'var(--green)':n<0?'var(--red)':'var(--muted)'}">${n>0?'+':''}${formatNum(n,2)}%</span>`}
 async function loadTomanMarket(){
@@ -3284,18 +3350,21 @@ async function loadTomanMarket(){
   data=await fetchAllSupabaseRows(()=>supabaseClient.from('market_toman_performance').select('*').order('asset_symbol').order('exchange'));
  }catch(_){
   tomanMarketHasFreshRows=false;
+  renderTomanSourceHealth([],true);
   body.innerHTML='<tr><td colspan="13" class="muted">دریافت داده‌های بازار تومانی ناموفق بود؛ اتصال را بررسی و دوباره تلاش کنید.</td></tr>';
   showTomanStatus('خواندن قیمت‌های تومانی ناموفق بود؛ تازگی داده‌ها قابل تأیید نیست.','err');
   return false;
  }
  const rows=(data||[]);
+ renderTomanSourceHealth(rows,false);
  tomanMarketHasFreshRows=rows.some(r=>r.is_stale===false);
  tomanAssetNames=new Map();
  const nameCandidates=new Map();
  for(const r of rows){
    const symbol=String(r.asset_symbol||'').toUpperCase(),name=String(r.asset_name_fa||'').trim();
    if(!symbol||!name)continue;
-   const priority=r.exchange==='bitpin'?3:r.exchange==='wallex'?2:1;
+   const namePriority={nobitex:1,wallex:2,bit24:3,kifpool:4};
+   const priority=namePriority[String(r.exchange||'').toLowerCase()]||0;
    const previous=nameCandidates.get(symbol);
    if(!previous||priority>previous.priority)nameCandidates.set(symbol,{name,priority});
  }
@@ -3315,7 +3384,7 @@ async function loadTomanMarket(){
  return true;
 }
 async function refreshTomanMarket(){
- const btn=$('tomanRefreshBtn');btn.disabled=true;showTomanStatus('در حال دریافت قیمت از نوبیتکس، والکس و بیت‌پین…');
+ const btn=$('tomanRefreshBtn');btn.disabled=true;showTomanStatus('در حال درخواست به‌روزرسانی از سرویس فعلی بازار تومانی؛ پس از بازخوانی، پوشش و تازگی snapshot هر منبع جداگانه نمایش داده می‌شود…');
  try{
    const {data:s,error:se}=await supabaseClient.auth.getSession();if(se)throw se;
    if(!s.session?.access_token)throw new Error('برای به‌روزرسانی باید وارد حساب شوید.');
