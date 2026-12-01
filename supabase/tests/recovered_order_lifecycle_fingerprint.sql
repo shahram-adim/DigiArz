@@ -1,23 +1,24 @@
--- Verifies twelve recovered order lifecycle and helper definitions.
--- Runs only in a disposable PostgreSQL 17 database; no function is invoked.
+-- Installs recovered schema and function definitions in a disposable PostgreSQL 17 DB.
+-- Verifies source fingerprints; no trading function is invoked.
 
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
-CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
-CREATE TABLE public.orders (id uuid);
-CREATE TABLE public.order_reservations (id uuid);
-CREATE TABLE public.conditional_orders (id uuid);
-CREATE TABLE public.profiles (id uuid PRIMARY KEY, is_active boolean NOT NULL);
-CREATE TABLE public.demo_trading_fees (
-  quote_asset text NOT NULL,
-  maker_fee_rate numeric NOT NULL,
-  taker_fee_rate numeric NOT NULL,
-  is_enabled boolean NOT NULL DEFAULT true,
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
+$$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 
-\i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
-\i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
+\\i supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql
+\\i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
+\\i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
+
+CREATE TRIGGER guard_active_account_orders
+BEFORE INSERT ON public.orders
+FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
+CREATE TRIGGER guard_active_account_trades
+BEFORE INSERT ON public.trades
+FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
+CREATE TRIGGER guard_active_account_transactions
+BEFORE INSERT ON public.transactions
+FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
 
 DO $$
 DECLARE
@@ -50,6 +51,6 @@ BEGIN
         item.signature, item.fingerprint, actual;
     END IF;
   END LOOP;
-  RAISE NOTICE 'PASS: all thirteen recovered order lifecycle, helper, and trigger-guard fingerprints match';
+  RAISE NOTICE 'PASS: all thirteen recovered function fingerprints match against recovered schema fixture';
 END;
 $$;
