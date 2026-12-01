@@ -81,7 +81,46 @@ BEGIN
 END;
 $function$;
 
--- Stage B: retire already queued legacy Tabdeal/Kifpool responses before
+-- Stage B: pause the two legacy Bit24 SQL jobs. The dedicated Edge Function is
+-- now the sole scheduled Bit24 reader; leaving jobs 15/16 active would create
+-- duplicate observations and reintroduce active=true rows from the old parser.
+DO $retire_bit24_jobs$
+DECLARE
+  v_request_job_id bigint;
+  v_process_job_id bigint;
+BEGIN
+  SELECT jobid INTO STRICT v_request_job_id
+  FROM cron.job
+  WHERE jobname = 'digiarz-bit24-request'
+    AND schedule = '*/30 * * * *'
+    AND command = 'select public.request_bit24_exchange_sync();'
+    AND active IS TRUE;
+
+  SELECT jobid INTO STRICT v_process_job_id
+  FROM cron.job
+  WHERE jobname = 'digiarz-bit24-process'
+    AND schedule = '16,46 * * * *'
+    AND command = 'select public.process_bit24_exchange_sync();'
+    AND active IS TRUE;
+
+  UPDATE cron.job SET active = false WHERE jobid IN (v_request_job_id, v_process_job_id);
+END;
+$retire_bit24_jobs$;
+
+-- Retire already queued legacy Bit24 responses. Keep response bodies and
+-- historical rows for audit; do not let the legacy parser refresh them.
+UPDATE public.bit24_exchange_sync_requests
+SET processed_at = COALESCE(processed_at, now()),
+    error_message = COALESCE(error_message, 'Retired: provider moved to dedicated scheduled Edge Function')
+WHERE processed_at IS NULL;
+
+UPDATE public.exchange_asset_observations
+SET is_active = false
+WHERE exchange = 'bit24'
+  AND source_url = 'https://pro.bit24.cash/api/v3/markets'
+  AND is_active IS DISTINCT FROM false;
+
+-- Retire already queued legacy Tabdeal/Kifpool responses before
 -- normalizing their historical observations. Response bodies remain untouched.
 UPDATE public.exchange_asset_sync_requests
 SET processed_at = COALESCE(processed_at, now()),
@@ -106,7 +145,8 @@ WHERE exchange = 'tabdeal'
   AND is_active IS DISTINCT FROM false;
 
 -- Stage C: schedule the restricted Edge Function every 10 minutes.
--- This is a NEW job; existing jobs 13/14/17 and all trading/price jobs remain untouched.
+-- This is a NEW job. Jobs 13/14/17 and all trading/price jobs remain untouched;
+-- only legacy Bit24 ingestion jobs 15/16 are paused after exact identity checks.
 DO $schedule$
 DECLARE
   v_secret_exists boolean;
@@ -164,6 +204,8 @@ $schedule$;
 -- Rollback is intentionally manual and requires owner approval:
 -- 1) unschedule only the new job by jobname after verifying its jobid;
 -- 2) restore the prior request_iran_exchange_asset_sync() definition;
--- 3) do not reactivate legacy Kifpool/Tabdeal observations automatically.
+-- 3) reactivate jobs 15/16 only after confirming the legacy Bit24 parser is
+--    intentionally restored and the Edge scheduler is stopped;
+-- 4) do not reactivate legacy Bit24/Kifpool/Tabdeal observations automatically.
 
 COMMIT;
