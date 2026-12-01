@@ -7,13 +7,16 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
     CREATE ROLE authenticated NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    CREATE ROLE service_role NOLOGIN BYPASSRLS;
+  END IF;
 END
 $roles$;
 -- Run only in a fresh CI database. Never point this at Supabase Production.
-CREATE TABLE public.crypto_assets (coingecko_id text PRIMARY KEY, symbol text NOT NULL);
+CREATE TABLE public.crypto_assets (coingecko_id text PRIMARY KEY, symbol text NOT NULL, name text NOT NULL, image_url text, market_cap_rank integer, is_active boolean NOT NULL DEFAULT true);
 CREATE TABLE public.exchange_asset_observations (exchange text NOT NULL, coingecko_id text, is_active boolean NOT NULL, match_status text NOT NULL);
 CREATE TABLE public.demo_trading_pairs (pair_symbol text PRIMARY KEY, base_coingecko_id text NOT NULL);
-INSERT INTO public.crypto_assets(coingecko_id,symbol) VALUES ('asset-a','AAA'),('asset-b','AAA'),('asset-c','CCC');
+INSERT INTO public.crypto_assets(coingecko_id,symbol,name,market_cap_rank) VALUES ('asset-a','AAA','Asset A',2),('asset-b','AAA','Asset B',1),('asset-c','CCC','Asset C',3);
 INSERT INTO public.exchange_asset_observations(exchange,coingecko_id,is_active,match_status) VALUES
  ('bit24','asset-a',true,'matched'),('kifpool','asset-b',true,'matched'),('tabdeal','asset-c',true,'matched'),
  ('tabdeal','asset-c',false,'matched'),('bit24','asset-c',true,'ambiguous'),('other','asset-c',true,'matched');
@@ -34,6 +37,7 @@ BEGIN
  IF NOT has_table_privilege('anon','public.canonical_asset_catalog','SELECT') OR has_table_privilege('anon','public.canonical_asset_catalog','INSERT') THEN RAISE EXCEPTION 'anon must have SELECT only on canonical_asset_catalog'; END IF;
  IF NOT has_table_privilege('authenticated','public.exchange_asset_aliases','SELECT') OR has_table_privilege('authenticated','public.exchange_asset_aliases','UPDATE') THEN RAISE EXCEPTION 'authenticated must have SELECT only on exchange_asset_aliases'; END IF;
  IF NOT has_table_privilege('anon','public.canonical_market_quotes','SELECT') OR has_table_privilege('anon','public.canonical_market_quotes','DELETE') THEN RAISE EXCEPTION 'anon must have SELECT only on canonical_market_quotes'; END IF;
+ IF NOT has_table_privilege('service_role','public.canonical_market_quotes','INSERT') OR has_table_privilege('authenticated','public.canonical_market_quotes','INSERT') THEN RAISE EXCEPTION 'Only service_role may write canonical quotes'; END IF;
  RAISE NOTICE 'PASS: duplicate tickers admitted by canonical ID; inactive, ambiguous and unrelated observations excluded; no aliases, quotes or demo pairs created';
 END
 $test$;
