@@ -13,54 +13,45 @@ async function request(url, init, label) {
 }
 
 (async () => {
+  const bit24Endpoint = "https://pro.bit24.cash/api/v3/markets";
+  const bit24First = await request(bit24Endpoint + "?per_page=100&page=1", {}, "Bit24 public markets page 1");
+  assert.ok(Array.isArray(bit24First?.data?.results), "Bit24 public data.results missing");
+  const bit24LastPage = Number.parseInt(String(bit24First.data.last_page ?? ""), 10);
+  const bit24Total = Number.parseInt(String(bit24First.data.total_data ?? ""), 10);
+  assert.ok(Number.isInteger(bit24LastPage) && bit24LastPage >= 1 && bit24LastPage <= 20,
+    "Bit24 public last_page metadata invalid");
+  assert.ok(Number.isInteger(bit24Total) && bit24Total >= bit24First.data.results.length,
+    "Bit24 public total_data metadata invalid");
+  const bit24Rest = await Promise.all(Array.from({ length: bit24LastPage - 1 }, async (_, index) => {
+    const pageNumber = index + 2;
+    const page = await request(bit24Endpoint + "?per_page=100&page=" + pageNumber, {},
+      "Bit24 public markets page " + pageNumber);
+    assert.ok(Array.isArray(page?.data?.results)
+      && Number.parseInt(String(page?.data?.current_page ?? ""), 10) === pageNumber,
+      "Bit24 public page pagination contract mismatch");
+    return page.data.results;
+  }));
+  const bit24Markets = [...bit24First.data.results, ...bit24Rest.flat()];
+  assert.equal(bit24Markets.length, bit24Total, "Bit24 public page count differs from total_data");
+  const bit24ActiveIrt = bit24Markets.filter(market =>
+    String(market?.quote_coin?.symbol ?? market?.quote_coin_symbol ?? "").toUpperCase() === "IRT"
+    && market?.is_active !== false && market?.is_active !== 0 && market?.is_active !== "0"
+    && /^[0-9]+(?:[.][0-9]+)?$/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
+    && /[1-9]/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
+  );
+  assert.ok(bit24ActiveIrt.length > 0, "Bit24 public feed has no active priced IRT markets");
+  const bit24Scales = bit24ActiveIrt.map(market =>
+    String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1]?.length ?? 0
+  );
+  const bit24Significant = bit24ActiveIrt.map(market =>
+    (String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1] ?? "").replace(/0+$/, "").length
+  );
+  console.log(`Bit24 public precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; raw_over_10=${bit24Scales.filter(scale => scale > 10).length}; significant_over_10=${bit24Significant.filter(scale => scale > 10).length}; active_priced_irt_markets=${bit24ActiveIrt.length}`);
+  console.log("Bit24 public market contract PASS: no API key; pages=" + bit24LastPage + "; markets=" + bit24Markets.length);
   if (process.env.BIT24_API_KEY) {
-    const authHeaders = {
-      "X-BIT24-APIKEY": process.env.BIT24_API_KEY,
-      accept: "application/json"
-    };
-    const assets = await request("https://rest.bit24.cash/asset/capi/v1/wallet/assets", {
-      headers: authHeaders
-    }, "Bit24 authenticated wallet assets");
-    assert.equal(assets?.success, true, "Bit24 authenticated wallet-assets success flag is false");
-    assert.ok(Array.isArray(assets?.data?.asset), "Bit24 authenticated data.asset[] response missing");
-    const activeIrt = new Set(assets.data.asset.flatMap(asset =>
-      Array.isArray(asset?.markets) ? asset.markets : []
-    ).filter(market =>
-      String(market?.quote_coin_symbol ?? "").trim().toUpperCase() === "IRT"
-      && (market?.is_active === 1 || market?.is_active === "1" || market?.is_active === true)
-    ).map(market => String(market?.base_coin_symbol ?? "").trim().toUpperCase()));
-
-    const endpoint = "https://rest.bit24.cash/pro/capi/v2/markets?quote_coin_symbol=IRT&per_page=40";
-    const first = await request(endpoint + "&page=1", { headers: authHeaders }, "Bit24 authenticated IRT markets page 1");
-    assert.equal(first?.success, true, "Bit24 authenticated markets success flag is false");
-    assert.ok(Array.isArray(first?.data?.results), "Bit24 authenticated market results missing");
-    const lastPage = Number.parseInt(String(first.data.last_page ?? ""), 10);
-    const totalRows = Number.parseInt(String(first.data.total_data ?? ""), 10);
-    assert.ok(Number.isInteger(lastPage) && lastPage >= 1 && lastPage <= 20, "Bit24 last_page metadata invalid");
-    const remainingPages = await Promise.all(Array.from({ length: lastPage - 1 }, async (_, index) => {
-      const pageNumber = index + 2;
-      const page = await request(endpoint + "&page=" + pageNumber, { headers: authHeaders },
-        "Bit24 authenticated IRT markets page " + pageNumber);
-      assert.equal(page?.success, true, "Bit24 page " + pageNumber + " success flag is false");
-      assert.ok(Array.isArray(page?.data?.results)
-        && Number.parseInt(String(page?.data?.current_page ?? ""), 10) === pageNumber,
-        "Bit24 authenticated page " + pageNumber + " pagination contract mismatch");
-      return page.data.results;
-    }));
-    const allMarkets = [...first.data.results, ...remainingPages.flat()];
-    assert.equal(allMarkets.length, totalRows, "Bit24 authenticated all-page result count differs from total_data");
-    const activePriced = allMarkets.filter(market =>
-      String(market?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
-      && activeIrt.has(String(market?.base_coin?.symbol ?? "").trim().toUpperCase())
-      && /^[0-9]+(?:[.][0-9]+)?$/.test(String(market?.each_price ?? ""))
-      && /[1-9]/.test(String(market?.each_price ?? ""))
-    );
-    assert.ok(activePriced.length > 0, "Bit24 has no priced markets confirmed active by wallet-assets metadata");
-    const bit24Scales = activePriced.map(market => String(market.each_price ?? market.last_price ?? market.market_24h_information?.last_price ?? "").split(".")[1]?.length ?? 0);
-    console.log(`Bit24 price precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; over_numeric_30_10=${bit24Scales.filter(scale => scale > 10).length}; sampled_active_prices=${bit24Scales.length}`);
-    console.log(`Bit24 official authenticated contract PASS: pages=${lastPage}; total=${allMarkets.length}; active IRT priced markets=${activePriced.length}`);
+    console.log("Bit24 optional authenticated wallet endpoint configured; not required for public market prices.");
   } else {
-    console.log("Bit24 official authenticated contract SKIPPED: BIT24_API_KEY is not configured in CI");
+    console.log("Bit24 authenticated account endpoint not configured; public market feed remains independently validated.");
   }
 
   const kifpool = await request(
