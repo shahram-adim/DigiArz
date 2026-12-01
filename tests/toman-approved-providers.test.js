@@ -83,7 +83,7 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.match(source, /match_status", "eq\.matched"/);
   assert.match(source, /coingecko_id", "not\.is\.null"/);
   assert.match(source, /Range: `\$\{offset\}-\$\{offset \+ 999\}`/);
-  assert.match(source, /fetchBit24\\(fetchedAt, Deno\\.env\\.get\\("BIT24_API_KEY"\\)/);
+  assert.ok(source.includes('fetchBit24(fetchedAt, Deno.env.get("BIT24_API_KEY")'));
   assert.match(source, /endpoint \+ "\?page=1"/);
   assert.match(source, /remainingPages\.flat\(\)/);
   assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
