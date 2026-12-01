@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { parseBit24Markets, parseKifpoolCoins } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -128,42 +129,48 @@ async function fetchWallex(fetchedAt: string) {
   return rows;
 }
 
-function bitpinTickerEntries(payload: any): Array<[string, any]> {
-  const source = payload?.results ?? payload?.data ?? payload?.tickers ?? payload;
-  if (Array.isArray(source)) {
-    return source.map((item: any) => [String(item?.symbol || item?.market || ""), item]);
-  }
-  if (source && typeof source === "object") {
-    return Object.entries(source).map(([key, value]) => [
-      String((value as any)?.symbol || (value as any)?.market || key), value,
-    ]);
-  }
-  return [];
+async function fetchBit24(fetchedAt: string) {
+  const payload = await getJson("https://pro.bit24.cash/api/v3/markets", "Bit24");
+  return parseBit24Markets(payload, fetchedAt);
 }
 
-async function fetchBitpin(fetchedAt: string) {
-  const payload = await getJson("https://api.bitpin.org/api/v1/mkt/tickers/", "Bitpin");
-  const rows = [];
-  for (const [rawSymbol, item] of bitpinTickerEntries(payload)) {
-    const symbol = rawSymbol.toUpperCase().replace(/[\/-]/g, "_");
-    const match = /^([A-Z0-9]{2,20})_?(?:IRT|TMN)$/.exec(symbol);
-    if (!match) continue;
-    const asset = match[1];
-    const row = makeRow("bitpin", asset, {
-      price: numberOrNull(item?.last, item?.last_price, item?.lastPrice, item?.price),
-      bid: numberOrNull(item?.bid, item?.best_bid, item?.bidPrice),
-      ask: numberOrNull(item?.ask, item?.best_ask, item?.askPrice),
-      high: numberOrNull(item?.high, item?.high_price, item?.highPrice),
-      low: numberOrNull(item?.low, item?.low_price, item?.lowPrice),
-      change: numberOrNull(item?.percentage, item?.priceChangePercent, item?.price_change_percent, item?.change_percent),
-      volume: numberOrNull(item?.quoteVolume, item?.quote_volume, item?.quote_volume_24h, item?.quoteVolume24h),
-      nameFa: item?.base_asset_name_fa || item?.faBaseAsset || null,
-      nameEn: item?.base_asset_name || item?.baseAsset || null,
-    }, fetchedAt);
-    if (row) rows.push(row);
-  }
-  if (!rows.length) throw new Error("Bitpin returned no IRT/TMN ticker rows in the recognized format");
-  return rows;
+async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
+  const catalogUrl = new URL("/rest/v1/exchange_asset_observations", supabaseUrl);
+  catalogUrl.searchParams.set("select", "base_symbol,coingecko_id,match_status");
+  catalogUrl.searchParams.set("exchange", "eq.kifpool");
+  catalogUrl.searchParams.set("match_status", "eq.matched");
+  catalogUrl.searchParams.set("coingecko_id", "not.is.null");
+  catalogUrl.searchParams.set("is_active", "eq.true");
+  const catalogResponse = await fetch(catalogUrl.toString(), {
+    headers: serviceHeaders,
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!catalogResponse.ok) throw new Error("Kifpool matched-asset catalog HTTP " + catalogResponse.status);
+  const matchedCatalog = await catalogResponse.json();
+
+  const payload = await fetch("https://kifpool.me/api/graphql", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      origin: "https://kifpool.me",
+      referer: "https://kifpool.me/markets",
+      "user-agent": "DigiArz-Toman-Market/1.0",
+    },
+    body: JSON.stringify({
+      operationName: "headerCoins",
+      variables: { search: "", offset: 0, limit: 2000 },
+      extensions: {
+        persistedQuery: {
+          version: 1,
+          sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c",
+        },
+      },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!payload.ok) throw new Error("Kifpool HTTP " + payload.status);
+  return parseKifpoolCoins(await payload.json(), matchedCatalog, fetchedAt);
 }
 
 Deno.serve(async (req: Request) => {
@@ -210,9 +217,12 @@ Deno.serve(async (req: Request) => {
     stage = "provider_fetch";
     const fetchedAt = new Date().toISOString();
     const sourceResults = await Promise.allSettled([
-      fetchNobitex(fetchedAt), fetchWallex(fetchedAt), fetchBitpin(fetchedAt),
+      fetchNobitex(fetchedAt),
+      fetchWallex(fetchedAt),
+      fetchBit24(fetchedAt),
+      fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
-    const sourceNames = ["nobitex", "wallex", "bitpin"];
+    const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];
