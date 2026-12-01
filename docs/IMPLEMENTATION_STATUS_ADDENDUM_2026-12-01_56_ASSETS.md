@@ -89,3 +89,13 @@
 - در ۵۶ داراییِ هنوز لیست‌نشده، ۲۸ نماد canonical وجود دارد، اما ۳۲ نماد پایهٔ صرافی در observationها ثبت شده است.
 - برای ۴ دارایی، نماد پایهٔ صرافی با نماد canonical فرق دارد (۴ market alias). بنابراین `market_symbol` و `base_symbol` باید به‌عنوان alias منبع حفظ شوند؛ هرگز از روی ticker یا تبدیل سادهٔ suffix، شناسهٔ canonical ساخته نمی‌شود.
 - Renderer از `crypto_assets.symbol` برای برچسب canonical و از `coingecko_id` برای هویت ردیف استفاده می‌کند؛ mapping معاملاتی همچنان مسدود است.
+
+
+## نتیجهٔ نهایی CI و پیشرفت بازیابی Migrationها — ۱ دسامبر ۲۰۲۶
+- [x] CI #2999 / run `46731711393` روی commit `b8b92238b4e96e17b83a42d4da8d0361ffecc508` با SUCCESS پایان یافت؛ تمام ۳۴ مرحلهٔ workflow موفق شدند، از جمله Node/browser tests و canonical asset catalog در PostgreSQL 17.
+- [x] با خواندن read-only جدول `supabase_migrations.schema_migrations` مشخص شد تمام ۵۵ migration اعمال‌شده دقیقاً یک statement متن SQL در `statements[1]` دارند.
+- [x] هر ۵۵ SQL اعمال‌شده در `supabase/recovered_migrations/` بازیابی و commit شد؛ این مسیر فقط evidence archive است و خارج از `supabase/migrations/` نگه داشته شده.
+- [x] مقایسهٔ ۲۰ timestamp mismatch نشان داد ۱۶ متن با فایل محلی byte-identical، سه مورد اختلاف صرفاً قالب‌بندی/پایان فایل، و یک مورد اختلاف محتوایی در migration مربوط به Kifpool دارد.
+- [x] در ۱۸ فایل دارای timestamp ظاهراً دقیق نیز تفاوت محتوا پیدا شد؛ مورد مهم دیگر migration افزایش دقت قیمت micro-asset است که نسخهٔ ledger با فایل محلی از نظر transaction wrapper و `DROP VIEW` تفاوت دارد. پس timestamp به‌تنهایی کافی نیست.
+- [ ] گام بعدی: ساخت migration set canonical دقیقاً مطابق ۵۵ نسخهٔ ledger، خارج‌کردن دو migration محلیِ قدیمیِ KuCoin/Gate.io از مسیر replay، سپس اجرای replay کامل روی PostgreSQL 17 دورریختنی و تطبیق function/cron/grants/RLS.
+- [!] hard stop تا پایان replay پابرجاست. هیچ db push، Migration، Production write، merge یا deploy انجام نشده است؛ PR #73 همچنان Draft است.
