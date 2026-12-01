@@ -23,7 +23,7 @@ test('rial to toman scaling shifts the decimal point exactly without floating po
 });
 
 test('Bit24 adapter accepts active IRT markets only and preserves exact each_price strings', async () => {
-  const { parseBit24Markets, parseBit24ActiveMarkets } = await providers();
+  const { parseBit24Markets, parseBit24ActiveMarkets, parseBit24PublicMarkets } = await providers();
   const activeMarkets = parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [
     { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 },
     { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', is_active: 0 },
@@ -49,6 +49,25 @@ test('Bit24 adapter accepts active IRT markets only and preserves exact each_pri
   assert.throws(() => parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 0 }] }] } }), /no active IRT markets/);
   assert.throws(() => parseBit24ActiveMarkets({ success: true, asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 }] }] }), /missing data\.asset/);
 });
+
+
+test('Bit24 public market adapter needs no API key and preserves exact IRT ticker strings', async () => {
+  const { parseBit24PublicMarkets } = await providers();
+  const rows = parseBit24PublicMarkets({ data: { results: [
+    { base_coin: { symbol: 'BTC', fa_name: 'بیت‌کوین', name: 'Bitcoin' }, quote_coin: { symbol: 'IRT' }, is_active: 1, each_price: '987654321.123456789', market_24h_information: { change_percent: '-1.25', quote_volume: '123456', max_price: '1000000000', min_price: '900000000' } },
+    { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, is_active: 1, each_price: '3000' },
+    { base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, is_active: 0, each_price: '20' },
+    { base_coin: { symbol: 'DOGE' }, quote_coin: { symbol: 'IRT' }, is_active: 1, each_price: '0' },
+  ] } }, '2026-12-01T00:00:00.000Z');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].price_toman, '987654321.123456789');
+  assert.equal(rows[0].asset_name_fa, 'بیت‌کوین');
+  assert.equal(rows[0].change_24h_pct, '-1.25');
+  assert.equal(rows[0].volume_24h_toman, '123456');
+  assert.throws(() => parseBit24PublicMarkets({ data: { results: [] } }, 'now'), /missing data\.results/);
+});
+
 
 test('Kifpool adapter admits only unique matched CoinGecko catalog assets with positive priceSellIRT', async () => {
   const { parseKifpoolCoins } = await providers();
@@ -84,10 +103,11 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.match(source, /match_status", "eq\.matched"/);
   assert.match(source, /coingecko_id", "not\.is\.null"/);
   assert.match(source, /Range: `\$\{offset\}-\$\{offset \+ 999\}`/);
-  assert.ok(source.includes('fetchBit24(fetchedAt, Deno.env.get("BIT24_API_KEY")'));
+  assert.ok(source.includes('fetchBit24(fetchedAt)'));
+  assert.ok(source.includes('https://pro.bit24.cash/api/v3/markets'));
+  assert.doesNotMatch(source, /BIT24_API_KEY|rest\.bit24\.cash\/asset\/capi/);
   assert.ok(source.includes('https://rest.bit24.cash/asset/capi/v1/wallet/assets'));
-  assert.ok(source.includes('https://rest.bit24.cash/pro/capi/v2/markets?quote_coin_symbol=IRT&per_page=40'));
-  assert.ok(source.includes('endpoint + "&page=1"'));
+  assert.ok(source.includes('endpoint + "?per_page=100&page=1"'));
   assert.ok(source.includes("remainingPages.flat()"));
   assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
   assert.match(source, /\["nobitex", "wallex", "bit24", "kifpool"\]/);
