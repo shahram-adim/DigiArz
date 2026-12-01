@@ -31,6 +31,8 @@ jobs:
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
       - name: Verify live read-only Bit24 and Kifpool provider contracts
+        env:
+          BIT24_API_KEY: ${{ secrets.BIT24_API_KEY }}
         run: node tests/toman-provider-live-contract.cjs
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
