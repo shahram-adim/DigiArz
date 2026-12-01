@@ -1935,7 +1935,7 @@
 - [x] مسیر عددی قیمت‌های چهار provider به رشته اعشاری دقیق تغییر یافت؛ تبدیل ریال به تومان در Nobitex با جابه‌جایی رشته‌ای ممیز انجام می‌شود و هیچ تبدیل `Number()` در مسیر قیمت باقی نمانده است.
 - [x] برای Bit24/Kifpool تست fixture افزوده شد: quote و active filter، دقت اعشاری، حذف دارایی فاقد تطبیق قطعی، جلوگیری از bid/ask ساختگی و پاسخ GraphQL نامعتبر.
 - [x] اجرای CI روی Draft PR تکمیل شد: GitHub Actions Run 46593139390 با نتیجه success پایان یافت؛ ۲۴ مرحله اصلی workflow موفق و تست Node/browser برابر ۹۸ موفق، صفر ناموفق بود.
-- [ ] قرارداد live هر دو endpoint باید با پاسخ واقعی فقط‌خواندنی تأیید شود؛ مستند Bit24 فعلاً از SDK غیررسمی است و schema کامل Kifpool نیز هنوز با fixture واقعی تطبیق نشده است.
+- [x] قرارداد live هر دو endpoint با درخواست فقط‌خواندنی از GitHub Actions تأیید شد؛ جزئیات و محدودیت statusهای Bit24 در بخش نهایی همین گزارش ثبت شده است.
 - [ ] بعد از CI، بررسی UI متن منابع بازار تومانی و تازه‌سازی stale data در محیط Production فقط‌خواندنی ادامه می‌یابد.
 - [!] هیچ Edge Function deploy، Migration، SQL تغییردهنده، refresh دستی، Cron، سفارش، معامله، رزرو، کیف پول یا موجودی Production اجرا یا تغییر داده نشده است.
 
@@ -1947,7 +1947,7 @@
 - [x] `market_toman_price_history`: تعداد ۳۷۳ ردیف؛ آخرین `recorded_at` همان زمان است؛ داده همچنان stale است.
 - [x] وضعیت تطبیق کاتالوگ Production: Bit24 دارای ۲۹۱ matched با CoinGecko ID، ۲۶ ambiguous و ۳۴ pending؛ Kifpool دارای ۱٬۱۲۱ matched با CoinGecko ID، ۱۹ ambiguous، ۹۰ pending و ۴۲ unmatched است.
 - [x] نوع ستون‌های قیمت جاری: قیمت/bid/ask/high/low برابر `numeric(30,10)`؛ تغییر ۲۴ساعته `numeric(18,8)`؛ حجم `numeric(38,8)`. Adapter رشته اعشاری را بدون floating-point conversion نگه می‌دارد؛ مقیاس نهایی ذخیره‌سازی همچنان تابع precision/scale همین ستون‌های Production است.
-- [!] endpoint زنده Bit24 از ابزار بررسی وب قابل دسترسی نبود؛ Kifpool نیز برای تأیید پاسخ واقعی به POST GraphQL نیاز دارد. پس fixtureها جایگزین تأیید قرارداد live نیستند.
+- [x] endpointهای live با GET عمومی Bit24 و POST فقط‌خواندنی GraphQL کیفی‌پول بررسی شدند؛ نتایج دقیق در بخش نهایی ثبت شده‌اند.
 - [x] همه queryها فقط aggregate، metadata و ردیف‌های نگاشت دارایی را خواندند؛ هیچ قیمت، سفارش، معامله، کیف پول، موجودی یا اطلاعات شخصی کاربر خوانده یا تغییر داده نشد.
 
 
@@ -1959,3 +1959,22 @@
 - [x] PR شماره ۷۱ همچنان Draft و باز است؛ merge نشده. main روی 7cef32e80fa9d5ee1479f3e458717f028f35e3cf باقی مانده است.
 - [!] موفقیت CI قرارداد واقعی API را اثبات نمی‌کند. Bit24 endpoint و Kifpool POST GraphQL هنوز باید با پاسخ واقعی فقط‌خواندنی تأیید شوند؛ این مانع deploy باقی می‌ماند.
 - [x] هیچ Production deploy، migration، refresh دستی، Cron یا تغییر داده مالی در این مرحله انجام نشد.
+
+
+## تکمیل تطبیق قرارداد زندهٔ Bit24/Kifpool و CI نهایی — ۱ دسامبر ۲۰۲۶
+- [x] پاسخ واقعی Bit24 در `https://pro.bit24.cash/api/v3/markets?page=N` تأیید شد: `success=true`، آرایه `data.results`، ۳۵۱ بازار، ۴۰ ردیف در صفحه و ۹ صفحه؛ آزمون زنده همه ۹ صفحه را خواند و مجموع ۳۵۱ ردیف را تأیید کرد.
+- [x] ساختار زنده Bit24 به صورت تو‌در‌تو است: `base_coin.symbol/name/fa_name`، `quote_coin.symbol`، `each_price` رشته‌ای و `market_24h_information` شامل `change_percent`، `quote_volume`، `min_price`، `max_price` و `last_price`. Adapter با این ساختار و صفحه‌بندی کامل تطبیق داده شد.
+- [x] در پاسخ زنده v3 فیلد مستقیم `is_active` مشاهده نشد؛ وقتی این فیلد موجود نیست، Candidate به‌صورت محافظه‌کارانه هر دو `margin_order_status.index=1` و `bot_order_status.index=1` را لازم می‌داند. آزمون زنده ۳۱ بازار IRT دارای قیمت مثبت و هر دو وضعیت فعال را در ۹ صفحه یافت. [!] معنای رسمی این دو status برای قابلیت معامله Spot باید با مستند رسمی/تأیید Bit24 روشن شود؛ تا آن زمان این بخش یک محدودیت باقی‌مانده و مانع انتشار Production است.
+- [x] Kifpool با POST فقط‌خواندنی به `https://kifpool.me/api/graphql` و persisted query `headerCoins` پاسخ معتبر داد: `data.coinList.coins` شامل ۱٬۲۴۶ سکه بود و ۱٬۲۴۵ مورد `priceSellIRT` عددیِ رشته‌ای داشتند؛ پاسخ خطای GraphQL نداشت.
+- [x] Candidate فقط دارایی‌های Kifpool با تطبیق یکتا `match_status='matched'` و `coingecko_id` را نگه می‌دارد؛ Bitpin از providerهای فعال حذف شده و فهرست نهایی Nobitex، Wallex، Bit24 و Kifpool است.
+- [x] Bit24 nested parser، pagination کامل، metrics/name mapping، active-status guard و fixture regression در شاخه Candidate پیاده‌سازی شدند؛ قیمت‌ها رشته اعشاری باقی می‌مانند و bid/ask ساختگی تولید نمی‌شود.
+- [x] CI نهایی GitHub Actions Run `46595972917` / Job `142465059674` روی commit `54ffbec009c165ce0e7b91acb905352b185b46e1` با نتیجه `success` تمام شد: ۲۹/۲۹ مراحل job موفق، ۹۸/۹۸ تست Node/browser موفق، صفر شکست؛ ۲۵ مرحله اصلی workflow نیز موفق شدند.
+- [x] در همین CI، Bit24 همه ۹ صفحه/۳۵۱ ردیف و Kifpool تعداد ۱٬۲۴۶ سکه/۱٬۲۴۵ قیمت Sell را تأیید کرد؛ PostgreSQL 17، آزمون‌های اعشاری، Market/Limit، Stop-Limit، TP/SL، raceهای دو نشست و writer هم‌زمان تاریخچه تومان نیز PASS شدند.
+- [x] PR `#71` همچنان باز، Draft، mergeable و ادغام‌نشده است؛ HEAD برابر `54ffbec009c165ce0e7b91acb905352b185b46e1` و base/main برابر `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` است.
+- [!] Production هنوز Edge Function نسخه ۳ را اجرا می‌کند و داده بازار تومان از ۱۷ نوامبر stale است؛ Candidate deploy نشده و هیچ refresh دستی اجرا نشده است.
+- [x] هیچ Merge، Edge Function deploy، Migration، SQL تغییردهنده، Cron، سفارش، معامله، رزرو، کیف پول، موجودی یا داده شخصی Production خوانده/ایجاد/تغییر داده نشد.
+
+### گام بعد
+1. تأیید رسمی Bit24 برای معنای `margin_order_status` و `bot_order_status` نسبت به معامله Spot، یا یافتن فیلد رسمی spot-trading-enabled.
+2. بازبینی نهایی Candidate و سازگاری scale ستون‌های Production؛ `numeric(30,10)` همچنان سقف دقت ذخیره‌سازی قیمت را تعیین می‌کند.
+3. پس از رفع محدودیت status و تأیید صریح مالک، برنامه rollout جداگانه؛ تا آن زمان PR Draft بماند و Production دست‌نخورده بماند.
