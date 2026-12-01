@@ -2063,3 +2063,25 @@
 - [ ] نتیجه CI جدید پس از افزودن harness هنوز در انتظار است؛ تا سبز شدن آن، harness تأییدشده تلقی نمی‌شود.
 - [ ] بعد از تأیید این تست، گام بعدی اضافه‌کردن worker/conditional/TP-SL/Stop-Limit واقعی با fixtureهای source-verified و آزمون continuity هویت canonical زیر ticker drift است.
 - [!] Migration ledger همچنان hard stop باقی است؛ ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. هیچ db push/merge/deploy/Production write انجام نشود.
+
+
+## نتیجهٔ نهایی CI برای بازیابی و اجرای توابع catalog refresh — ۱ دسامبر ۲۰۲۶، ۱۴:۲۰ UTC
+
+- [x] CI run #2919 `46665739625` موفق شد؛ تست `canonical_pair_refresh_lifecycle.sql` و fingerprintها سبز شدند.
+- [x] CI run #2920 `46665799410` روی HEAD فعلی `1c1815555cbc4b867628162f3a08e96e47024e37` نیز با ۳۱/۳۱ مرحله موفق پایان یافت.
+- [x] تست lifecycle توابع بازیابی‌شده با PostgreSQL 17 و HTTP stub کاملاً محلی اجرا شد؛ هیچ تماس خارجی انجام نشد.
+- [x] نتیجهٔ بازتولید: پس از تغییر نماد B به AAA، دو canonical ID می‌توانند به target متنی `AAAUSDT` برسند و `market_prices(symbol)` فقط یک ردیف برای این symbol نگه می‌دارد؛ upsertها روی یکدیگر overwrite می‌شوند. این رفتار در fixture آزمایشی ثابت شد و به‌تنهایی اثبات رخداد Production نیست.
+- [x] آخرین وضعیت PR: باز و Draft؛ شاخه ۱۷ commit جلوتر و صفر commit عقب‌تر از main؛ merge انجام نشده.
+- [x] فهرست fingerprint توابع lifecycle از Recovery-Test بازیابی شد:
+  - `place_limit_order(text,text,numeric,numeric)`: `3eab167c47bf8ff2e1705b9f243380ec`
+  - `cancel_limit_order(uuid)`: `69360684173b6aabebc5ff4e4de2eed9`
+  - `process_limit_orders()`: `00ab429596fb99392666632967cde9c0`
+  - `place_conditional_exit_order(text,text,numeric,numeric)`: `e4de4667d89e6663f04d92d47ac4d5cf`
+  - `cancel_conditional_exit_order(uuid)`: `efa4c8a200d299f76b0d2cbe2d0b49e9`
+  - `process_conditional_orders()`: `5cfbf0e2e73474ae64e42643b3feb28a`
+  - `place_stop_limit_order(text,text,numeric,numeric,numeric)`: `d6f4ff7478b83fbabbab519c7c711bcd`
+  - `cancel_stop_limit_order(uuid)`: `82cedc2c442b0c826a8684044aed5f8d`
+  - `process_stop_limit_orders()`: `66357ab4a2247019f22a8b6ab6eac6fe`
+- [ ] مرحلهٔ بعد: بازیابی کامل و fixture کردن همین ۹ تعریف تابع (نه اجرای دوبارهٔ تست‌های قبلی)، تعیین وابستگی‌های schema و auth، سپس harness دورریختنی با ticker drift در مسیر placement → reservation → worker → cancellation/conditional/Stop-Limit.
+- [!] Migration ledger hard stop بدون تغییر باقی است: ۱۷ منبع SQL بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. هیچ db push/merge/deploy مجاز نیست.
+- [x] هیچ Production write، migration، db push، cron، wallet، balance، order، trade یا reservation تغییر نکرد.
