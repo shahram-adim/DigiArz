@@ -8,9 +8,9 @@ CREATE SCHEMA private;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
 $$ SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 
-\\i supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql
-\\i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
-\\i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
+\i supabase/tests/fixtures/recovered_order_lifecycle_schema_2026-12-01.sql
+\i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
+\i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
 
 CREATE TRIGGER guard_active_account_orders
 BEFORE INSERT ON public.orders
