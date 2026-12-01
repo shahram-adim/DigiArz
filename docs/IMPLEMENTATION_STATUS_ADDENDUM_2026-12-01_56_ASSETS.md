@@ -47,3 +47,13 @@
 - [!] این‌ها فقط در فایل Draft و تست CI هستند؛ نه Migration و نه Production. UI هنوز به این RPC متصل نشده، چون تابع در دیتابیس زنده وجود ندارد.
 - [ ] گام بعدی: اجرای CI روی HEAD جدید؛ سپس افزودن client read adapter/UI با feature flag خاموش تا زمان وجود backend، و طراحی canonical quote ingestion از observationهای منبع‌دار. هیچ pair یا worker مالی نباید تا تکمیل stable pair identity فعال شود.
 - [x] هیچ Production write، migration، db push، merge، deploy، pair activation یا تغییر موتور سفارش انجام نشد.
+
+
+## نتیجهٔ CI و وضعیت read path کاتالوگ — ۱ دسامبر ۲۰۲۶
+- [x] CI run #2991 با شناسه `46729804768` روی HEAD `b02133cf3ab76d64ba2d0455aec7cf1147a0ac9d` با نتیجهٔ `success` تکمیل شد؛ تست‌های Draft کاتالوگ، duplicate ticker، quote freshness و مجوزهای RLS/grants در PostgreSQL 17 دورریختنی سبز هستند.
+- [x] PR #73 همچنان Open/Draft/Unmerged است و mergeable گزارش شده؛ این وضعیت مجوز merge نیست.
+- [!] بررسی مجدد UI نشان داد `loadFeaturedMarketAssets()` و `renderMarkets()` هنوز ردیف‌ها را با `symbol` یکتا می‌کنند و chart/sparkline/favorite نیز ticker-based است. اتصال مستقیم canonical rows به این renderer می‌تواند دو دارایی مستقل با نماد یکسان را اشتباه یکی کند یا نمودار/قیمت اشتباه نشان دهد.
+- [!] بنابراین read path UI تا زمان طراحی و تست renderer مبتنی بر `coingecko_id` و دریافت canonical quote مستقل، به Production متصل نمی‌شود؛ catalog-only rows نباید به chart یا معامله ticker-based هدایت شوند.
+- [x] وضعیت تعدادها: ۳۱۰ دارایی قبلی در catalog/listing ثبت شده‌اند؛ ۵۶ دارایی در ۲۸ گروه ticker collision هنوز به فهرست زنده افزوده نشده‌اند. Draft canonical seed برای پذیرش مستقل بر اساس `coingecko_id` آماده است، اما تا رفع Migration ledger hard stop در Production قابل مشاهده نیست.
+- [ ] گام بعدی: ساخت renderer مجزای canonical با کلید `coingecko_id`، تست تکرار ticker و غیرفعال بودن chart/trade برای catalog-only، سپس canonical quote ingestion. Migration ledger (۱۷ منبع SQL مفقود، ۲۰ timestamp mismatch و دو migration محلی متعارض) همچنان مانع هرگونه merge/deploy/db push است.
+- [x] هیچ Production write، Migration، merge، deploy، pair activation یا تغییر موتور سفارش انجام نشد.
