@@ -24,11 +24,11 @@ test('rial to toman scaling shifts the decimal point exactly without floating po
 
 test('Bit24 adapter accepts active IRT markets only and preserves exact each_price strings', async () => {
   const { parseBit24Markets, parseBit24ActiveMarkets } = await providers();
-  const activeMarkets = parseBit24ActiveMarkets({ asset: [{ markets: [
+  const activeMarkets = parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [
     { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 },
     { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', is_active: 0 },
     { base_coin_symbol: 'ETH', quote_coin_symbol: 'USDT', is_active: 1 },
-  ] }] });
+  ] }] } });
   const rows = parseBit24Markets({ success: true, data: { results: [
     { base_coin: { symbol: 'BTC', fa_name: 'بیت‌کوین', name: 'Bitcoin' }, quote_coin: { symbol: 'IRT' }, each_price: '987654321.123456789', margin_order_status: { index: 0 }, bot_order_status: { index: 0 }, market_24h_information: { change_percent: '-1.25', quote_volume: '123456', max_price: '1000000000', min_price: '900000000' } },
     { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, each_price: '3000' },
@@ -46,7 +46,8 @@ test('Bit24 adapter accepts active IRT markets only and preserves exact each_pri
   assert.equal(rows[0].bid_toman, null);
   assert.equal(rows[0].ask_toman, null);
   assert.throws(() => parseBit24Markets({ data: { results: [{ base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, each_price: '20' }] } }, 'now', new Set()), /no valid active IRT/);
-  assert.throws(() => parseBit24ActiveMarkets({ asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 0 }] }] }), /no active IRT markets/);
+  assert.throws(() => parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 0 }] }] } }), /no active IRT markets/);
+  assert.throws(() => parseBit24ActiveMarkets({ success: true, asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 }] }] }), /missing data\.asset/);
 });
 
 test('Kifpool adapter admits only unique matched CoinGecko catalog assets with positive priceSellIRT', async () => {
