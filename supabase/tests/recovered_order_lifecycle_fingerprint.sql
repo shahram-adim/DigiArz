@@ -1,16 +1,22 @@
--- Verifies all nine recovered order lifecycle definitions against
--- pg_get_functiondef fingerprints in a disposable PostgreSQL 17 database.
--- This test installs definitions only; it does not invoke any order function.
+-- Verifies twelve recovered order lifecycle and helper definitions.
+-- Runs only in a disposable PostgreSQL 17 database; no function is invoked.
 
 CREATE SCHEMA auth;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT NULL::uuid $$;
 CREATE TABLE public.orders (id uuid);
 CREATE TABLE public.order_reservations (id uuid);
 CREATE TABLE public.conditional_orders (id uuid);
-CREATE FUNCTION public.current_account_is_active() RETURNS boolean
-LANGUAGE sql AS $$ SELECT true $$;
+CREATE TABLE public.profiles (id uuid PRIMARY KEY, is_active boolean NOT NULL);
+CREATE TABLE public.demo_trading_fees (
+  quote_asset text NOT NULL,
+  maker_fee_rate numeric NOT NULL,
+  taker_fee_rate numeric NOT NULL,
+  is_enabled boolean NOT NULL DEFAULT true,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 
 \i supabase/tests/fixtures/recovered_order_lifecycle_functions_2026-12-01.sql
+\i supabase/tests/fixtures/recovered_order_lifecycle_helpers_2026-12-01.sql
 
 DO $$
 DECLARE
