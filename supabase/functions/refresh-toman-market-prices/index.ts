@@ -125,8 +125,33 @@ async function fetchWallex(fetchedAt: string) {
 }
 
 async function fetchBit24(fetchedAt: string) {
-  const payload = await getJson("https://pro.bit24.cash/api/v3/markets", "Bit24");
-  return parseBit24Markets(payload, fetchedAt);
+  const endpoint = "https://pro.bit24.cash/api/v3/markets";
+  const first = await getJson(endpoint + "?page=1", "Bit24");
+  if (first?.success !== true || !Array.isArray(first?.data?.results)) {
+    throw new Error("Bit24 returned an invalid paginated markets response");
+  }
+  const lastPage = Number.parseInt(String(first.data.last_page ?? ""), 10);
+  const totalRows = Number.parseInt(String(first.data.total_data ?? ""), 10);
+  if (!Number.isInteger(lastPage) || lastPage < 1 || lastPage > 20
+      || !Number.isInteger(totalRows) || totalRows < first.data.results.length) {
+    throw new Error("Bit24 returned invalid pagination metadata");
+  }
+  const remainingPages = await Promise.all(
+    Array.from({ length: lastPage - 1 }, async (_, index) => {
+      const pageNumber = index + 2;
+      const page = await getJson(endpoint + "?page=" + pageNumber, "Bit24");
+      if (page?.success !== true || !Array.isArray(page?.data?.results)
+          || Number.parseInt(String(page?.data?.current_page ?? ""), 10) !== pageNumber) {
+        throw new Error("Bit24 returned an invalid markets page " + pageNumber);
+      }
+      return page.data.results;
+    }),
+  );
+  const allMarkets = [...first.data.results, ...remainingPages.flat()];
+  if (allMarkets.length !== totalRows) {
+    throw new Error("Bit24 pagination returned " + allMarkets.length + " of " + totalRows + " markets");
+  }
+  return parseBit24Markets({ data: { results: allMarkets } }, fetchedAt);
 }
 
 async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
