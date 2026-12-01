@@ -2687,3 +2687,10 @@
 - [!] GitHub Actions برای HEAD جدید هنوز نتیجه‌ای برنگردانده؛ هیچ تست تازه‌ای CI-verified اعلام نمی‌شود.
 - [!] شاخه در آخرین مقایسه 470 commit جلو و 4 commit عقب main بود؛ قبل از هر merge/release باید divergence و احتمال conflict بررسی شود.
 - [x] هیچ Production write، cron edit، migration، db push، deploy، secret update، sync عملیاتی، merge یا تغییر موتور سفارش انجام نشد.
+
+## Bit24 API and final branch checkpoint — ۱ دسامبر ۲۰۲۶
+- [x] Official Bit24 documentation `https://docs.bit24.cash/` reviewed. It confirms `GET /pro/capi/v2/markets`, required `X-BIT24-APIKEY`, the response envelope/pagination fields and nested `base_coin`/`quote_coin` identity fields. It does not expose a documented Spot-permission boolean; margin/bot status are not Spot proof. The adapter and fixture match this contract and keep Bit24 inactive until independent Spot evidence exists.
+- [x] No Bit24 API token was read, created, tested, or configured. The official docs warn that the token grants account access and support IP allowlisting; treat it as a sensitive owner-managed secret. Missing `BIT24_API_KEY` intentionally makes the Bit24 fetch fail closed while Kifpool/Tabdeal continue.
+- [x] Current PR head after docs: `e7ea29eb1c42ad14d278bef98ddddd66f92067ca`; PR #70 remains open and Draft. GitHub reports `mergeable=false`; comparison reports 472 commits ahead / 4 behind main at this checkpoint. Do not merge; rebase/conflict resolution requires a separate deliberate step.
+- [!] GitHub Actions wrapper returned no workflow runs for the newest HEAD. The new integrated HTTP authorization and SQL scheduler/pair-pause rehearsals therefore remain unverified by CI.
+- [x] No Production secret, Edge Function, cron, schema, observation, listing, demo pair, user data, order, or balance was changed.
