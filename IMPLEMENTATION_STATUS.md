@@ -2226,3 +2226,23 @@
 - PR #72 همچنان Draft و ادغام‌نشده بماند.
 - Production columns فعلاً `numeric(30,10)` باقی بمانند؛ برای اجرای سفارش، ابتدا باید venue مرجع یا سیاست داخلی بازار مجازی به‌صورت صریح انتخاب شود.
 - افزودن ارزهای جدید به جفت‌های قابل معامله را تا تکمیل هویت canonical، پوشش provider، تازه‌بودن قیمت، قواعد نماد/venue و آزمون‌های حداقل سفارش جدا نگه داریم؛ مشاهدهٔ قیمت در feed به‌تنهایی مجوز فعال‌سازی معامله نیست.
+
+
+## ممیزی تازهٔ ۱۱ دارایی Arzinja پیش از افزودن جفت‌های معاملاتی — ۱ دسامبر ۲۰۲۶
+- [x] Supabase Production فقط‌خواندنی بررسی شد؛ پروژه `ACTIVE_HEALTHY` است. هیچ INSERT/UPDATE/DELETE یا DDL اجرا نشد.
+- [x] برای ۱۱ CoinGecko ID که در checkpoint قبلی به‌عنوان گزینه‌های curated شدن ثبت شده بودند، وجود دارایی canonical، listing، جفت USDT، قیمت، منبع و observationهای صرافی بررسی شد.
+- [x] هر ۱۱ دارایی از قبل در `crypto_assets` وجود دارند و active هستند؛ بنابراین افزودن ردیف جدید به `crypto_assets` اشتباه و موجب duplicate خواهد بود.
+- [x] پنج جفت BTCUSDT، ADAUSDT، DOGEUSDT، ETHUSDT و XRPUSDT از قبل enabled هستند؛ برای این پنج مورد نباید جفت تکراری ایجاد شود.
+- [!] شش دارایی DOT/polkadot، NOT/notcoin، PEPE/pepe، POL/polygon-ecosystem-token، SHIB/shiba-inu و UNI/uniswap هنوز جفت enabled ندارند و در snapshot فعلی برای tickerهای USDT متناظرشان ردیف تازه‌ای در `market_prices` دیده نشد؛ بنابراین فعال‌سازی جفت در این مرحله بدون آماده‌سازی price path مجاز نیست.
+- [!] خطر ticker collision در Production تأیید شد: ADA=۲، BTC=۱۰، DOGE=۶، DOT=۳، ETH=۳، NOT=۲، PEPE=۲۱، POL=۲، SHIB=۶، UNI=۳ و XRP=۳ دارایی active با ticker یکسان دارند. این تعداد شامل دارایی canonical هدف و decoyهای هم‌نماد است.
+- [x] Observationهای active/matched در چند صرافی برای ADA/DOGE/ETH و برخی دیگر وجود دارند؛ برای POL در query فعلی observation فعال/matched پیدا نشد. وجود observation به‌تنهایی به معنی قیمت تازهٔ USDT یا جفت قابل معامله نیست.
+- [!] مدل فعلی `market_prices` و RPCهای مالی/workerهای legacy به text ticker متکی‌اند؛ PR #67 نیز source audit کرده که pair_id و canonical asset ID هنوز از ورودی تا price lookup، orders، reservations و workerهای authoritative منتقل نشده‌اند. بنابراین افزودن جفت‌های جدید برای tickerهای چندمعنا پیش از canonical pair migration می‌تواند دارایی اشتباه را در قیمت/دفترکل هدف بگیرد.
+- [x] تصمیم: هیچ دارایی/جفتی به Production اضافه یا فعال نشد؛ پنج جفت موجود دست‌نخورده ماندند. ابتدا باید canonical pair identity و pair-keyed price/order/reservation path به‌صورت کامل در disposable PostgreSQL پیاده‌سازی و آزموده شود؛ سپس برای شش جفت جدید provider price coverage و venue/simulation tick policy تعیین شود.
+- [x] این ممیزی فقط SELECT بود؛ هیچ Migration، Cron، Edge Function، order engine، balance، reservation، trade، Deploy یا Merge تغییر نکرد.
+
+### نتیجه CI #2905
+- [x] CI Run #2905 با شناسهٔ `46655751921` روی commit `b881c869645f9403ca0e60cc71e8b6c8400bbcc2` با SUCCESS تکمیل شد؛ ۵۳ مرحله موفق.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق، صفر skip.
+- [x] Bit24: ۳۵۱ بازار، ۱۷۵ بازار فعال قیمت‌دار IRT؛ significant اعشار بیش از ۱۰ رقم=۰.
+- [x] Kifpool کل فید: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۹۳ مقدار بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲. matched-only CI audit به علت نبود secrets همچنان SKIPPED است.
+- [x] ممیزی زندهٔ Gate.io/KuCoin برای BABYDOGEUSDT و BTTUSDT و تمام rehearsalها و آزمون‌های Market/Limit/Stop-Limit/TP-SL/race موفق شدند.
