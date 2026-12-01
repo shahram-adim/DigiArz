@@ -9,13 +9,13 @@ CREATE OR REPLACE FUNCTION public.current_account_is_active()
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
   select coalesce((
     select p.is_active
     from public.profiles p
     where p.id = auth.uid()
   ), false);
-$function$
+$function$;
 
 -- execute_demo_trade(text,text,numeric,numeric)
 -- fingerprint: 4289e358b0c7293fc33f86c2511486d7
@@ -24,7 +24,7 @@ CREATE OR REPLACE FUNCTION public.execute_demo_trade(p_symbol text, p_side text,
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
     v_uid uuid;
     v_symbol text;
@@ -218,7 +218,7 @@ BEGIN
         'currency', 'USDT'
     );
 END;
-$function$
+$function$;
 
 -- get_demo_trading_fee_rate(text,text)
 -- fingerprint: 546d80d7105228ed97da26c5ed0c7b7f
@@ -227,7 +227,7 @@ CREATE OR REPLACE FUNCTION public.get_demo_trading_fee_rate(p_quote_asset text, 
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 DECLARE
     v_rate numeric;
 BEGIN
@@ -248,7 +248,7 @@ BEGIN
 
     RETURN v_rate;
 END;
-$function$
+$function$;
 
 -- private.guard_active_account_writes()
 -- fingerprint: 29b8e23c1de8eb4762a8cf1a9c9343ce
@@ -257,7 +257,7 @@ CREATE OR REPLACE FUNCTION private.guard_active_account_writes()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
-AS $function$
+AS $function$;
 declare
   v_active boolean;
 begin
@@ -272,4 +272,4 @@ begin
 
   return new;
 end;
-$function$
+$function$;
