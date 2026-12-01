@@ -162,3 +162,14 @@
 - [x] Run #2880 به‌علت مقایسه deepStrictEqual بین آرایه VM و Node host شکست خورد؛ مقادیر واقعی درست بودند.
 - [x] assertion اکنون readFailed و rows.length را جداگانه بررسی می‌کند تا تفاوت prototype بین realmها نتیجه را مخدوش نکند.
 - [ ] نتیجه CI بعدی هنوز لازم است.
+
+
+## نتیجه نهایی اجرای UI و وضعیت provider candidate — ۱ دسامبر ۲۰۲۶
+
+- Run #2881 روی main commit b9ab4d66175c6d8ad4e9ace71fddbc671c5cf7ae موفق شد: ۲۸/۲۸ step؛ Node/browser برابر ۹۶/۹۶ و همه آزمون‌های PostgreSQL ایزوله موفق.
+- Run #2879 و #2880 شکست‌های تست harness بودند (ابتدا stub جاافتاده، سپس تفاوت prototype بین VM و Node host)؛ در #2881 هر دو اصلاح تأیید شدند.
+- Android workflow #340 موفق شد و artifact دیباگ 3,527,160 بایتی ایجاد کرد: https://github.com/shahram-adim/DigiArz/actions/runs/46635876389
+- PR #71 هنوز Draft/Open است؛ Run #2878 با ۹۹/۹۹ تست موفق بود. Kifpool live read-only contract: ۱۲۴۶ coin و ۱۲۴۵ مورد دارای priceSellIRT. Bit24 live contract به دلیل نبود BIT24_API_KEY در GitHub Secrets صریحاً SKIPPED شد؛ این به معنی تأیید Bit24 نیست.
+- PR #71 روی base قدیمی 7cef32e است و index.html/IMPLEMENTATION_STATUS.md را نیز تغییر می‌دهد؛ باید پیش از هر Merge با main فعلی rebase و اختلافات متن صفحه و گزارش حل شود. Merge انجام نشده است.
+- Production view همچنان فقط Nobitex (۲۲۱ ردیف) و Wallex (۱۵۲ ردیف) دارد؛ همه ۳۷۳ ردیف stale و آخرین ثبت ۱۷ نوامبر ۲۰۲۶، ۲۲:۰۴:۲۶.۶۲۲ UTC است. Bit24/Kifpool هنوز در Production ذخیره نشده‌اند.
+- هیچ refresh/deploy/write روی Production انجام نشد.

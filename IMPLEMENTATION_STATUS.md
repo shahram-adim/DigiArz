@@ -1979,3 +1979,22 @@
 - [x] علت دقیق این بار تفاوت prototype آرایه خالی ساخته‌شده در VM با آرایه Node host بود؛ مقدارها یکسان بودند اما deepStrictEqual به‌درستی آن‌ها را cross-realm برابر نمی‌دانست.
 - [x] assertion به بررسی مستقیم readFailed و طول آرایه تغییر کرد؛ رفتار برنامه تغییر نکرد.
 - [ ] CI سوم روی commit اصلاحی در انتظار نتیجه است.
+
+
+### نتیجه نهایی CI و مرور candidateها — ۱ دسامبر ۲۰۲۶، ۱۱:۲۶ UTC
+- [x] Run #2881 روی commit b9ab4d66175c6d8ad4e9ace71fddbc671c5cf7ae با نتیجه SUCCESS تمام شد: ۲۸/۲۸ step موفق.
+- [x] Node/browser: ۹۶ تست از ۹۶ تست موفق، ۰ شکست، ۰ skipped؛ چهار تست جدید source-health نیز PASS شدند.
+- [x] آزمون‌های PostgreSQL دورریختنی و ایزوله شامل arithmetic/upsert، widening preflight، lock-timeout، DDL rollback، Market/Limit، Stop-Limit parent-child، trigger/cancel و TP-SL race و atomic Toman history همگی در همین run موفق شدند.
+- [x] خطاهای دو run قبلی فقط test harness بودند و هر دو با اصلاح تست رفع شدند؛ منطق مالی یا Production تغییر نکرد.
+- [x] Android workflow #340 روی commit 9cb20a32798e932ec07aeeb0bf26dfe54670835e موفق شد و artifact دیباگ DigiArz-Android-debug-APK با اندازه 3,527,160 بایت و وضعیت non-expired ایجاد شد: https://github.com/shahram-adim/DigiArz/actions/runs/46635876389
+- [x] PR #71 با عنوان Add approved Bit24 and Kifpool Toman price providers همچنان Open/Draft و ادغام‌نشده است. CI آن در Run #2878 موفق بود (۹۹/۹۹ تست)؛ Kifpool live read-only contract تعداد ۱۲۴۶ coin و ۱۲۴۵ قیمت priceSellIRT را تأیید کرد.
+- [!] آزمون زنده Bit24 در PR #71 اجرا نشد، چون GitHub Secret به نام BIT24_API_KEY در CI تنظیم نیست؛ مرحله به‌صراحت SKIPPED گزارش شد. بنابراین قرارداد زنده Bit24 هنوز تأیید نشده است.
+- [!] PR #71 از base قدیمی 7cef32e شروع شده و هم‌زمان index.html و انتهای IMPLEMENTATION_STATUS.md را تغییر می‌دهد؛ قبل از هر Merge باید با دو commit جدید main rebase/reconcile و تغییرات هم‌پوشان حل شوند. Merge انجام نشد.
+- [!] کد Production و main هنوز تابع قدیمی Nobitex/Wallex/Bitpin را دارند؛ PR #71 هنوز به main نرسیده است. هیچ deploy یا refresh انجام نشد.
+- [!] snapshot زنده view market_toman_performance: Nobitex=221/221 stale، Wallex=152/152 stale، Bit24=0، Kifpool=0؛ آخرین fetched_at هر دو منبع موجود 2026-11-17 22:04:26.622 UTC.
+- [!] تم کلی صفحه اصلی هنوز در CSS نهایی آبی/سفید است (متغیر --yellow روی #0878ee override شده) و با خواسته مشکی/زرد شبیه Binance فاصله دارد؛ این اجرا فقط پنل پوشش منابع بازار تومانی را با متغیرهای فعلی هماهنگ کرد.
+
+### دستور اجرایی بعد
+1. PR #71 را فقط read/review کن؛ ابتدا وضعیت secret Bit24 را با مالکیت و دسترسی امن بررسی کن یا قرارداد عمومی جایگزین را ثابت کن؛ سپس branch را با main جدید rebase و تست کامل را تکرار کن.
+2. هیچ Merge، deploy، migration، cron refresh یا Production write بدون تأیید صریح انجام نشود.
+3. پس از تثبیت providerها، UI تم مشکی/زرد و صفحه جزئیات/سفارش‌ها را مرحله‌ای تکمیل کن.
