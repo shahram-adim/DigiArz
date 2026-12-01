@@ -2050,3 +2050,16 @@
 - [!] توابع worker/conditional و placement fingerprints ثبت‌شده در probe هنوز fixture مستقل و source-verified ندارند؛ آن‌ها را به‌عنوان منبع معتبر CI فرض نکنید.
 - [!] Migration ledger همچنان hard stop است: ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی؛ هیچ `db push` مجاز نیست.
 - [x] هیچ Production write، migration، db push، cron/worker، RPC، grant، RLS، Edge Function، جفت‌ارز، wallet، balance، order، trade یا reservation تغییر نکرد.
+
+
+## اجرای واقعی catalog refresh با HTTP stub محلی — ۱ دسامبر ۲۰۲۶، ۱۴:۲۰ UTC
+
+- [x] CI run #2917 / `46665195392` روی HEAD `535833b7041e464ea3cc13e0ef407e55f2fc8438` با نتیجه SUCCESS و تمام ۵۱ مرحله موفق شد؛ آزمون جدید fingerprint هر دو تابع بازیابی‌شده نیز PASS شد.
+- [x] تست source-faithful جدید `supabase/tests/canonical_pair_refresh_lifecycle.sql` اضافه شد: schema/constraints اصلی مرتبط، trigger واقعی پذیرش listing، دو تابع بازیابی‌شده و fixture پاسخ HTTP مصنوعی را در PostgreSQL 17 دورریختنی به هم متصل می‌کند.
+- [x] سناریو: دو دارایی A/B ابتدا با tickerهای AAA/BBB curate و pair می‌شوند؛ پاسخ مصنوعی تابع واقعی `refresh_crypto_assets()` نماد B را به AAA تغییر می‌دهد؛ سپس تابع واقعی `refresh_market_prices()` روی دو شناسه canonical که به یک symbol قیمت map می‌شوند اجرا می‌شود.
+- [x] تمام درخواست‌های خروجی از طریق `net.http_get` stub محلی با شناسه ثابت پاسخ داده می‌شوند؛ هیچ endpoint خارجی یا provider واقعی فراخوانی نمی‌شود.
+- [x] آزمون تأیید می‌کند pair قدیمی BBBUSDT باقی می‌ماند، دو CoinGecko ID به AAAUSDT هدف می‌گیرند و جدول symbol-keyed قیمت فقط یک ردیف AAAUSDT نگه می‌دارد.
+- [x] workflow برای اجرای این lifecycle harness در دیتابیس مستقل PostgreSQL 17 گسترش یافت.
+- [ ] نتیجه CI جدید پس از افزودن harness هنوز در انتظار است؛ تا سبز شدن آن، harness تأییدشده تلقی نمی‌شود.
+- [ ] بعد از تأیید این تست، گام بعدی اضافه‌کردن worker/conditional/TP-SL/Stop-Limit واقعی با fixtureهای source-verified و آزمون continuity هویت canonical زیر ticker drift است.
+- [!] Migration ledger همچنان hard stop باقی است؛ ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی. هیچ db push/merge/deploy/Production write انجام نشود.
