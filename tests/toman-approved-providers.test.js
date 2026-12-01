@@ -64,3 +64,17 @@ test('Kifpool adapter rejects malformed GraphQL payloads and never falls back to
   assert.throws(() => parseKifpoolCoins({ errors: [{ message: 'bad query' }] }, [], 'now'), /invalid persisted GraphQL/);
   assert.throws(() => parseKifpoolCoins({ data: { coinList: { coins: [{ symbol: 'BTC', priceSellIRT: '1' }] } } }, [], 'now'), /no valid prices/);
 });
+
+test('Edge Function queries only matched Kifpool assets and paginates the full mapping catalog', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /match_status", "eq\.matched"/);
+  assert.match(source, /coingecko_id", "not\.is\.null"/);
+  assert.match(source, /Range: `\$\{offset\}-\$\{offset \+ 999\}`/);
+  assert.match(source, /fetchBit24\(fetchedAt\)/);
+  assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.match(source, /\["nobitex", "wallex", "bit24", "kifpool"\]/);
+  assert.doesNotMatch(source, /fetchBitpin|bitpin/);
+  assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
+});
