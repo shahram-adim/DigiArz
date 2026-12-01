@@ -25,7 +25,7 @@ async function request(url, init, label) {
   console.log("Bit24 live fields:", JSON.stringify({ keys: Object.keys(firstMarket || {}), base_coin: firstMarket?.base_coin, quote_coin: firstMarket?.quote_coin, market_24h_information: firstMarket?.market_24h_information, is_active: firstMarket?.is_active, status: firstMarket?.status, irt_statuses: bit24Rows.filter(m => String(m?.quote_coin?.symbol ?? "").toUpperCase() === "IRT").slice(0, 8).map(m => ({market_name:m.market_name, each_price:m.each_price, is_active:m.is_active, market_status:m.market_status})) }));
   const bit24Irt = bit24Rows.filter((m) =>
     String(m?.quote_coin_symbol ?? m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
-    && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
+    && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
     && /[1-9]/.test(String(m?.each_price ?? m?.last_price ?? ""))
   );
   assert.ok(bit24Irt.length > 0, "Bit24 has no positive IRT market with decimal-string price");
