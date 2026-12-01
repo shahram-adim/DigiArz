@@ -1,0 +1,66 @@
+const assert = require("node:assert/strict");
+
+async function request(url, init, label) {
+  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`${label} HTTP ${response.status}: ${body.slice(0, 500)}`);
+  }
+  let payload;
+  try { payload = JSON.parse(body); }
+  catch { throw new Error(`${label} returned non-JSON response: ${body.slice(0, 300)}`); }
+  return payload;
+}
+
+(async () => {
+  const bit24 = await request(
+    "https://pro.bit24.cash/api/v3/markets",
+    { headers: { accept: "application/json", "user-agent": "DigiArz-readonly-contract-check/1.0" } },
+    "Bit24 markets"
+  );
+  const bit24Rows = Array.isArray(bit24) ? bit24
+    : [bit24?.results, bit24?.data, bit24?.markets].find(Array.isArray) || [];
+  assert.ok(bit24Rows.length > 0, "Bit24 payload has no recognized market array");
+  const bit24Irt = bit24Rows.filter((m) =>
+    String(m?.quote_coin_symbol ?? "").trim().toUpperCase() === "IRT"
+    && [1, true, "1", "true"].includes(m?.is_active)
+    && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
+  );
+  assert.ok(bit24Irt.length > 0, "Bit24 has no active IRT market with decimal-string price");
+  console.log(`Bit24 live contract PASS: ${bit24Rows.length} markets; ${bit24Irt.length} active IRT markets`);
+
+  const kifpool = await request(
+    "https://kifpool.me/api/graphql",
+    {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        origin: "https://kifpool.me",
+        referer: "https://kifpool.me/markets",
+        "user-agent": "DigiArz-readonly-contract-check/1.0"
+      },
+      body: JSON.stringify({
+        operationName: "headerCoins",
+        variables: { search: "", offset: 0, limit: 2000 },
+        extensions: {
+          persistedQuery: {
+            version: 1,
+            sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c"
+          }
+        }
+      })
+    },
+    "Kifpool headerCoins GraphQL"
+  );
+  assert.ok(!Array.isArray(kifpool?.errors) || kifpool.errors.length === 0,
+    `Kifpool GraphQL errors: ${JSON.stringify(kifpool.errors).slice(0, 500)}`);
+  const coins = kifpool?.data?.coinList?.coins;
+  assert.ok(Array.isArray(coins) && coins.length > 0, "Kifpool data.coinList.coins is missing or empty");
+  const priced = coins.filter((coin) => /^\\d+(?:\\.\\d+)?$/.test(String(coin?.priceSellIRT ?? "")));
+  assert.ok(priced.length > 0, "Kifpool coins do not expose decimal-string priceSellIRT");
+  console.log(`Kifpool live contract PASS: ${coins.length} coins; ${priced.length} with priceSellIRT`);
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
