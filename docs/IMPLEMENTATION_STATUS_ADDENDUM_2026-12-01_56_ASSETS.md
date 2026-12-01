@@ -67,3 +67,12 @@
 - [ ] اجرای CI برای commit `9e910d20926c30c7ed4b7a5471ed127a27c7693c` هنوز در GitHub گزارش نشده؛ تا ثبت نتیجه، این تست CI-verified محسوب نمی‌شود.
 - [ ] گام بعد: دریافت نتیجه CI، سپس افزودن fixture مستقل برای ۲۸ collision group و بررسی provenance/نام فارسی برای هر exchange alias. هیچ نام فارسی از روی ticker حدس زده نمی‌شود.
 - [x] PR #73 همچنان Draft و Unmerged است؛ هیچ Production write، migration، merge، deploy یا فعال‌سازی جفت‌ارز انجام نشده است.
+
+
+## بازبینی read-only منابع واقعی ۵۶ دارایی — ۱ دسامبر ۲۰۲۶
+- SELECT روی Production تأیید کرد ۵۶ شناسهٔ یکتای canonical هنوز در `admin_market_listings` نیستند؛ این ۵۶ شناسه روی ۳۲ ticker مستقل پخش شده‌اند.
+- تفکیک observationهای unlisted: Bit24 = ۸ شناسه / ۱۶ بازار، Kifpool = ۳۲ شناسه / ۳۲ بازار، Tabdeal = ۲۴ شناسه / ۴۷ بازار؛ هم‌پوشانی بین صرافی‌ها وجود دارد، بنابراین مجموع سه عدد تعداد دارایی یکتا نیست.
+- از ۵۶ شناسه، ۳۲ شناسه دست‌کم یک نام فارسی قابل استناد در payload صرافی دارند: Bit24 در `source_payload.base_coin.fa_name` و Kifpool در `source_payload.faName`. برای ۲۴ مورد دیگر نام فارسی قابل اتکا در این دو فیلد مشاهده نشد و نباید از روی ticker حدس زده شود.
+- Draft RPC `get_canonical_market_catalog()` اکنون `name_fa` را با اولویت Bit24 سپس Kifpool و فقط از observationهای active+matched می‌خواند؛ تست fixture برای هر دو شکل payload اضافه شد. UI نام فارسی را در صورت وجود نمایش می‌دهد و در غیر این صورت نام انگلیسی canonical را نگه می‌دارد.
+- CI #2999 / `46731711393` روی HEAD `b8b92238b4e96e17b83a42d4da8d0361ffecc508` در حال اجراست؛ نتیجه نهایی هنوز دریافت نشده است.
+- این شمارش‌ها SELECT-only هستند؛ هیچ Production write یا Migration اجرا نشده است.
