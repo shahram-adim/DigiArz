@@ -1,5 +1,6 @@
 -- Proof for the proposed TP/SL-only conditional worker guard.
 -- Disposable PostgreSQL 17 only; the proposed function override is test-only.
+-- The test also asserts that ordinary TP execution remains enabled.
 
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
