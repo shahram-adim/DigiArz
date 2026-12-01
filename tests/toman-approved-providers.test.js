@@ -106,7 +106,6 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.ok(source.includes('fetchBit24(fetchedAt)'));
   assert.ok(source.includes('https://pro.bit24.cash/api/v3/markets'));
   assert.doesNotMatch(source, /BIT24_API_KEY|rest\.bit24\.cash\/asset\/capi/);
-  assert.ok(source.includes('https://rest.bit24.cash/asset/capi/v1/wallet/assets'));
   assert.ok(source.includes('endpoint + "?per_page=100&page=1"'));
   assert.ok(source.includes("remainingPages.flat()"));
   assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
