@@ -115,6 +115,7 @@ RETURNS TABLE (
   coingecko_id text,
   symbol text,
   name text,
+  name_fa text,
   image_url text,
   market_cap_rank integer,
   price_usd numeric,
@@ -131,6 +132,7 @@ AS $function$
   SELECT ca.coingecko_id,
          ca.symbol,
          ca.name,
+         fa.name_fa,
          ca.image_url,
          ca.market_cap_rank,
          q.price,
@@ -140,6 +142,18 @@ AS $function$
          c.admitted_at
   FROM public.canonical_asset_catalog AS c
   JOIN public.crypto_assets AS ca ON ca.coingecko_id = c.coingecko_id
+  LEFT JOIN LATERAL (
+    SELECT NULLIF(pg_catalog.btrim(COALESCE(o.source_payload->>'faName', o.source_payload->'base_coin'->>'fa_name')), '') AS name_fa
+    FROM public.exchange_asset_observations AS o
+    WHERE o.coingecko_id = c.coingecko_id
+      AND o.exchange IN ('bit24','kifpool','tabdeal')
+      AND o.is_active IS TRUE
+      AND o.match_status = 'matched'
+      AND NULLIF(pg_catalog.btrim(COALESCE(o.source_payload->>'faName', o.source_payload->'base_coin'->>'fa_name')), '') IS NOT NULL
+    ORDER BY CASE o.exchange WHEN 'bit24' THEN 1 WHEN 'kifpool' THEN 2 ELSE 3 END,
+             o.last_seen_at DESC NULLS LAST, o.market_symbol
+    LIMIT 1
+  ) AS fa ON true
   LEFT JOIN LATERAL (
     SELECT mq.price, mq.quote_asset, mq.source, mq.observed_at
     FROM public.canonical_market_quotes AS mq
