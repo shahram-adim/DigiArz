@@ -2717,3 +2717,11 @@
 - [!] PR #70 در HEAD فعلی هنوز ۴۷۶ commit جلو و ۸ commit عقب main و mergeable=false است؛ روی این شاخه rebase/merge انجام نشد.
 - [x] هیچ job، Cron، migration، schema، function، Edge Function، observation، listing، demo pair، order، balance یا reservation تغییر نکرد.
 - [ ] گام بعدی پیش از افزودن شش جفت جدید: canonical pair identity و pair-keyed price/order/reservation/worker را در PostgreSQL دورریختنی با source parity مالی پیاده‌سازی و آزمون کن؛ سپس price coverage و venue/simulation tick policy هر جفت را بررسی کن.
+
+
+## بررسی شروط واقعی Auto-Activation در Production — ۱ دسامبر ۲۰۲۶
+- [x] تابع `private.auto_activate_verified_exchange_pairs()` فقط‌خواندنی خوانده شد؛ شرط‌ها شامل CoinGecko market price تازه تا ۲ دقیقه، CoinGecko asset data تازه تا ۲۴ ساعت، volume حداقل ۱M USD، rank حداکثر ۲۰۰۰ یا NULL، observation فعال/matched طی ۴۸ ساعت، ticker یکتا و نبود pair قبلی/تعارض است.
+- [x] شمارش مرحله‌ای روی کاتالوگ Production: ۱۷٬۵۰۰ دارایی active و uncurated؛ ۱٬۱۵۶ مورد دارای CoinGecko data تازه؛ ۲۱ مورد از آن‌ها شروط volume/rank را می‌گذرانند؛ فقط ۱ مورد observation فعال/matched دارد؛ صفر مورد market_prices تازه با source=CoinGecko دارد؛ در نتیجه تعداد fully eligible برابر صفر است.
+- [x] آن یک مورد، BounceBit با ticker=BB و CoinGecko ID=`bouncebit` است؛ ۶ دارایی active با ticker=BB وجود دارد و دو observation فعال/matched از AbanTether و Kifpool دارد، اما market_prices متناظر تازه ندارد. بنابراین حتی این مورد نیز نباید از مسیر ticker-keyed فعال شود.
+- [!] این بررسی توضیح می‌دهد چرا Cron job 18 با وجود active بودن در snapshot اخیر pair تازه‌ای نساخته است؛ این نتیجه به معنی ایمن بودن سیاست auto-activation نیست.
+- [x] هیچ تابع، Cron، pair، asset، قیمت یا داده مالی تغییر نکرد؛ فقط SELECT و خواندن function definition انجام شد.
