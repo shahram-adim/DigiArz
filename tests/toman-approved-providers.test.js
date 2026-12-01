@@ -101,7 +101,7 @@ test('Toman market UI displays the four owner-approved providers and prioritizes
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   assert.ok(html.includes('منابع موردتأیید این بخش: نوبیتکس، والکس، بیت‌۲۴ و کیف پول من.'));
   assert.ok(html.includes('const namePriority={nobitex:1,wallex:2,bit24:3,kifpool:4};'));
-  assert.ok(html.includes('const priority=namePriority[String(r.exchange||').toLowerCase()]||0;'));
+  assert.ok(html.includes("const priority=namePriority[String(r.exchange||'').toLowerCase()]||0;"));
   assert.doesNotMatch(html, /قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند/);
   assert.doesNotMatch(html, /const priority=r\.exchange==='bitpin'/);
 });
