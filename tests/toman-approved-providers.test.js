@@ -1,0 +1,66 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+let providersPromise;
+const providers = () => providersPromise ??= import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
+
+test('decimal parsing preserves exact provider strings and rejects invalid or negative prices', async () => {
+  const { decimalStringOrNull } = await providers();
+  assert.equal(decimalStringOrNull('001234.56007800', { positive: true }), '1234.56007800');
+  assert.equal(decimalStringOrNull('0.00000001', { positive: true }), '0.00000001');
+  assert.equal(decimalStringOrNull('0', { positive: true }), null);
+  assert.equal(decimalStringOrNull('-1.25', { positive: true }), null);
+  assert.equal(decimalStringOrNull('1e-8', { positive: true }), null);
+});
+
+test('rial to toman scaling shifts the decimal point exactly without floating point conversion', async () => {
+  const { rialToTomanString } = await providers();
+  assert.equal(rialToTomanString('123456789012345678.9'), '12345678901234567.89');
+  assert.equal(rialToTomanString('12.34'), '1.234');
+  assert.equal(rialToTomanString('1'), '0.1');
+  assert.equal(rialToTomanString('0'), null);
+});
+
+test('Bit24 adapter accepts active IRT markets only and preserves exact each_price strings', async () => {
+  const { parseBit24Markets } = await providers();
+  const rows = parseBit24Markets({ results: [
+    { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', each_price: '987654321.123456789', is_active: 1, base_coin_fa_name: 'بیت‌کوین', change_24hr: '-1.25' },
+    { base_coin_symbol: 'ETH', quote_coin_symbol: 'USDT', each_price: '3000', is_active: 1 },
+    { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', each_price: '20', is_active: 0 },
+  ] }, '2026-12-01T00:00:00.000Z');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].exchange, 'bit24');
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].price_toman, '987654321.123456789');
+  assert.equal(rows[0].change_24h_pct, '-1.25');
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+});
+
+test('Kifpool adapter admits only unique matched CoinGecko catalog assets with positive priceSellIRT', async () => {
+  const { parseKifpoolCoins } = await providers();
+  const rows = parseKifpoolCoins({ data: { coinList: { coins: [
+    { symbol: 'BTC', priceSellIRT: '123456.123456789', priceChangePercent: '0.25', name: 'Bitcoin' },
+    { symbol: 'XYZ', priceSellIRT: '20' },
+    { symbol: 'DUP', priceSellIRT: '30' },
+    { symbol: 'ETH', priceSellIRT: '0' },
+  ] } } }, [
+    { base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched' },
+    { base_symbol: 'XYZ', coingecko_id: 'xyz-coin', match_status: 'pending' },
+    { base_symbol: 'DUP', coingecko_id: 'dup-one', match_status: 'matched' },
+    { base_symbol: 'DUP', coingecko_id: 'dup-two', match_status: 'matched' },
+    { base_symbol: 'ETH', coingecko_id: 'ethereum', match_status: 'matched' },
+  ], '2026-12-01T00:00:00.000Z');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].price_toman, '123456.123456789');
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+});
+
+test('Kifpool adapter rejects malformed GraphQL payloads and never falls back to symbol-only matching', async () => {
+  const { parseKifpoolCoins } = await providers();
+  assert.throws(() => parseKifpoolCoins({ errors: [{ message: 'bad query' }] }, [], 'now'), /invalid persisted GraphQL/);
+  assert.throws(() => parseKifpoolCoins({ data: { coinList: { coins: [{ symbol: 'BTC', priceSellIRT: '1' }] } } }, [], 'now'), /no valid prices/);
+});
