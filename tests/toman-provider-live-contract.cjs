@@ -56,6 +56,8 @@ async function request(url, init, label) {
       && /[1-9]/.test(String(market?.each_price ?? ""))
     );
     assert.ok(activePriced.length > 0, "Bit24 has no priced markets confirmed active by wallet-assets metadata");
+    const bit24Scales = activePriced.map(market => String(market.each_price ?? market.last_price ?? market.market_24h_information?.last_price ?? "").split(".")[1]?.length ?? 0);
+    console.log(`Bit24 price precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; over_numeric_30_10=${bit24Scales.filter(scale => scale > 10).length}; sampled_active_prices=${bit24Scales.length}`);
     console.log(`Bit24 official authenticated contract PASS: pages=${lastPage}; total=${allMarkets.length}; active IRT priced markets=${activePriced.length}`);
   } else {
     console.log("Bit24 official authenticated contract SKIPPED: BIT24_API_KEY is not configured in CI");
@@ -92,6 +94,8 @@ async function request(url, init, label) {
   assert.ok(Array.isArray(coins) && coins.length > 0, "Kifpool data.coinList.coins is missing or empty");
   const priced = coins.filter((coin) => /^\d+(?:\.\d+)?$/.test(String(coin?.priceSellIRT ?? "")));
   assert.ok(priced.length > 0, "Kifpool coins do not expose decimal-string priceSellIRT");
+  const kifpoolScales = priced.map(coin => String(coin.priceSellIRT).split(".")[1]?.length ?? 0);
+  console.log(`Kifpool price precision audit: max_fractional_digits=${Math.max(...kifpoolScales)}; over_numeric_30_10=${kifpoolScales.filter(scale => scale > 10).length}; sampled_prices=${kifpoolScales.length}`);
   console.log(`Kifpool live contract PASS: ${coins.length} coins; ${priced.length} with priceSellIRT`);
 })().catch((error) => {
   console.error(error);
