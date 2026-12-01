@@ -1998,3 +1998,260 @@
 1. PR #71 را فقط read/review کن؛ ابتدا وضعیت secret Bit24 را با مالکیت و دسترسی امن بررسی کن یا قرارداد عمومی جایگزین را ثابت کن؛ سپس branch را با main جدید rebase و تست کامل را تکرار کن.
 2. هیچ Merge، deploy، migration، cron refresh یا Production write بدون تأیید صریح انجام نشود.
 3. پس از تثبیت providerها، UI تم مشکی/زرد و صفحه جزئیات/سفارش‌ها را مرحله‌ای تکمیل کن.
+
+
+## بازسازی Candidate منابع قیمت تومانی روی main جدید — ۱ دسامبر ۲۰۲۶
+- [x] شاخهٔ مستقل `integration/toman-approved-providers-main-2026-12-01` از main با commit پایهٔ `e5da5a008057a34b77ee97e9c6c35dff8a7c1fbe` ساخته شد؛ PR #71 و شاخهٔ قبلی دست‌نخورده ماندند.
+- [x] تغییرات Bit24/Kifpool منتقل شد؛ Edge Function در main با نسخهٔ پایهٔ Candidate قبلی یکسان بود، بنابراین منطق جدید provider بدون جایگزینی تغییرات جدید main منتقل شد.
+- [x] UI جدید پوشش/تازگی چهار منبع در main حفظ شد؛ اولویت نام فارسی فعلی main حفظ شد و تست provider با ساختار واقعی main تطبیق داده شد.
+- [x] workflow تست‌های read-only زندهٔ Bit24/Kifpool و قواعد Gate.io/KuCoin اضافه شد.
+- [ ] CI روی این شاخه هنوز باید اجرا و نتیجه‌اش بررسی شود؛ وجود Secret `BIT24_API_KEY` از API مخفی قابل تشخیص نیست و در صورت نبودن، آزمون احرازشده صریحاً SKIPPED خواهد شد.
+- [!] تأیید زنده Bit24 با Secret واقعی و سازگاری دقت ذخیره‌سازی Production موانع جداگانه‌اند؛ این شاخه صرفاً Candidate کد است.
+- [x] هیچ Merge، Deploy، Migration، SQL تغییردهنده، Cron، refresh دستی یا عملیات مالی/Production انجام نشد.
+
+### گام بعد
+1. اجرای CI کامل روی شاخهٔ بازسازی‌شده و بررسی logهای live contract و تست‌های exact-decimal.
+2. رفع هر شکست تست بدون حذف تغییرات جدید main؛ سپس بررسی جداگانهٔ Bit24 authenticated contract و مقیاس ستون‌ها.
+3. PR #71 همچنان Draft می‌ماند؛ هیچ ادغامی بدون تأیید صریح مالک انجام نمی‌شود.
+
+
+## نتیجهٔ نهایی CI بازسازی منابع قیمت تومان — ۱ دسامبر ۲۰۲۶
+- [x] GitHub Actions Run #2883 روی HEAD `24b4fa3456a389afbb3166ac710f7587f61651d9` با نتیجهٔ `success` تکمیل شد؛ تمام ۲۶ مرحلهٔ اصلی job موفق بودند.
+- [x] تست‌های Node/browser، گام live contract مربوط به Bit24/Kifpool، ممیزی read-only قواعد Gate.io/KuCoin، آزمون‌های PostgreSQL دقت اعشاری، rehearsal تغییر نوع ستون‌ها در PostgreSQL موقت، و تست‌های هم‌زمانی سفارش Limit/Stop-Limit/TP-SL همگی موفق شدند.
+- [!] موفق بودن step مربوط به Bit24/Kifpool به‌تنهایی ثابت نمی‌کند Secret `BIT24_API_KEY` تنظیم بوده؛ اسکریپت در نبود Secret عمداً بخش احرازشده Bit24 را SKIP می‌کند. جزئیات log قابل بازیابی از رابط API این اجرا نبود، پس تأیید احرازشده Bit24 را باز می‌گذاریم.
+- [!] تست‌های PostgreSQL روی محیط disposable CI اجرا شدند؛ این نتیجه معادل بررسی نوع ستون‌های Production نیست. سازگاری numeric precision در Production هنوز نیازمند ممیزی read-only مجزا است.
+- [x] PR #72 باز، Draft، ادغام‌نشده و mergeable باقی است؛ PR #71 نیز دست‌نخورده است. هیچ Deploy، Migration، Production DB write یا Cron change انجام نشد.
+
+### گام بعد
+1. ممیزی read-only نوع ستون‌ها و داده‌های مرتبط با `market_toman_prices` در Production، بدون اجرای DDL/DML.
+2. تأیید امن وجود `BIT24_API_KEY` در GitHub Actions Secrets توسط مالک، بدون افشای مقدار آن؛ سپس اجرای مجدد CI در صورت نیاز.
+3. بررسی نهایی PR #72 و گرفتن تأیید صریح مالک پیش از هر Merge یا Deploy.
+
+
+## ممیزی read-only سازگاری دقت قیمت تومانی — ۱ دسامبر ۲۰۲۶
+- [x] Supabase Production در زمان بررسی `ACTIVE_HEALTHY` و PostgreSQL 17.11.0.018 بود؛ فقط SELECT اجرا شد.
+- [x] نوع ستون `market_toman_prices.price_toman`, `bid_toman`, `ask_toman`, `high_24h_toman`, `low_24h_toman` برابر `numeric(30,10)` است؛ `change_24h_pct` برابر `numeric(18,8)` و `volume_24h_toman` برابر `numeric(38,8)` است.
+- [x] snapshot فعلی جدول: Nobitex=221 ردیف و Wallex=152 ردیف؛ بیشترین تعداد رقم اعشار ذخیره‌شده در price_toman به‌ترتیب 4 و 5 و بیشترین رقم صحیح 11 است؛ قیمت غیرمثبت مشاهده نشد.
+- [!] Parserهای Candidate مقدار اعشاری را به شکل رشته حفظ می‌کنند، اما JSON upsert مستقیماً به ستون `numeric(30,10)` می‌نویسد. بنابراین مقادیر منبع با بیش از 10 رقم اعشار در DB به scale ستون محدود می‌شوند؛ هنوز دادهٔ زندهٔ تمام providerهای جدید برای اثبات اینکه این محدودیت بی‌اثر است ممیزی نشده است.
+- [!] در این مرحله هیچ تغییر نوع ستون یا Migration پیشنهاد/اعمال نشد. گسترش scale باید فقط پس از اندازه‌گیری precision واقعی Bit24/Kifpool و تحلیل وابستگی‌ها، در migration آزمایشی و با تأیید جداگانه انجام شود.
+- [x] تمام کوئری‌ها فقط خواندنی بودند؛ هیچ DDL/DML یا تغییر Production انجام نشد.
+
+### نکتهٔ اعتبار CI
+- Run #2883 با موفقیت روی کد `24b4fa3456a389afbb3166ac710f7587f61651d9` اجرا شد. پس از آن فقط `IMPLEMENTATION_STATUS.md` با commit `7601b0ac4167054dea19532c4df95a7ae0c50512` به‌روزرسانی شد؛ بنابراین CI سبز متعلق به SHA کد قبلی است و نباید به‌عنوان اجرای مجدد روی HEAD مستنداتی تعبیر شود.
+
+
+## ممیزی دقیق logهای provider و افزودن گزارش precision — ۱ دسامبر ۲۰۲۶
+- [x] لاگ واقعی Run #2885 روی commit `f3a25869a0e0302849b4d8e49ea8fda70910b4df` بازیابی شد؛ متغیر محیطی `BIT24_API_KEY` در CI خالی بود و قرارداد احرازشده Bit24 صریحاً `SKIPPED` شد. بنابراین Bit24 authenticated هنوز تأیید نشده است.
+- [x] همان اجرا Kifpool را واقعاً فراخوانی کرد: ۱۲۴۶ coin دریافت شد و ۱۲۴۵ مورد مقدار decimal-string معتبر `priceSellIRT` داشتند؛ اما نسخهٔ قبلی تست تعداد رقم اعشار را گزارش نمی‌کرد.
+- [x] در commit `716aa9672099093597f5a5c67a5c4379545b201a` تست live contract فقط برای مشاهده، گزارش بیشترین fractional digits و تعداد قیمت‌های بیش از ۱۰ رقم اعشار را برای Kifpool و (در صورت تنظیم Secret) Bit24 اضافه کرد. این تست داده را تغییر نمی‌دهد و به‌تنهایی جلوی rounding را نمی‌گیرد.
+- [ ] CI جدید باید روی commit جدید اجرا شود و گزارش precision واقعی Kifpool خوانده شود؛ Bit24 پس از افزودن Secret توسط مالک و اجرای مجدد CI قابل ارزیابی خواهد بود.
+- [x] هیچ Secret، Production DB، schema، Migration، Cron، refresh یا عملیات مالی تغییر نکرد.
+
+
+## نتیجه precision زنده Kifpool و تفکیک دقت مؤثر — ۱ دسامبر ۲۰۲۶
+- [x] Run #2886 روی commit تست `716aa9672099093597f5a5c67a5c4379545b201a` با SUCCESS و تمام ۲۶ مرحله تکمیل شد.
+- [x] لاگ live contract نشان داد Kifpool تعداد ۱۲۴۶ coin و ۱۲۴۵ مقدار priceSellIRT معتبر داشته است؛ در کل این مجموعهٔ خام، بیشترین طول fraction برابر ۲۲ و ۲۷۶ مقدار دارای بیش از ۱۰ رقم خام اعشار بوده‌اند.
+- [!] این ۱۲۴۵ مقدار، کل فهرست عمومی Kifpool است؛ نه فقط دارایی‌های یکتای match شده با catalog که تابع Production ذخیره می‌کند. پس عدد ۲۷۶ به‌تنهایی ثابت نمی‌کند ۲۷۶ ردیف وارد Production می‌شوند یا ۲۷۶ ردیف واقعاً precision معنادار بیش از ۱۰ رقم دارند.
+- [x] commit `722abe20266e3524f33876173abaccb2a65acba7` گزارش را دقیق‌تر کرد: تفکیک طول خام از طول اعشار پس از حذف صفرهای انتهایی، تعداد مقادیر با دقت مؤثر بیش از ۱۰ رقم و نمونهٔ چند مقدار خام.
+- [ ] CI بعدی باید این تفکیک را اجرا کند؛ سپس باید مقادیر را فقط روی نمادهای matched/active بررسی کنیم. Bit24 همچنان به علت نبود `BIT24_API_KEY` در CI، SKIPPED است.
+- [x] هیچ Migration، تغییر schema، Production write، Cron یا deploy انجام نشد.
+
+
+## نتیجهٔ CI نهایی و ممیزی precision منابع قیمت تومانی — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2892 روی commit `622383b5ad7034ae6c4c04d6b862854c9d129a97` با نتیجهٔ SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد؛ شامل ۱۰۴ تست Node/browser، قرارداد زندهٔ providerها، آزمون‌های PostgreSQL، rehearsal اتمیک schema widening و رقابت‌های دو نشست Limit/Stop-Limit/TP-SL.
+- [x] Bit24 public read-only contract بدون API key تأیید شد: ۴ صفحه و ۳۵۱ بازار عمومی؛ ۱۷۵ بازار فعال IRT دارای قیمت؛ بیشترین اعشار خام ۱۶، تعداد raw fraction بیش از ۱۰ رقم ۱۷۵، و تعداد fraction پس از حذف صفرهای انتهایی بیش از ۱۰ رقم صفر.
+- [x] Kifpool public contract تأیید شد: ۱۲۴۶ coin و ۱۲۴۵ مقدار priceSellIRT؛ بیشترین fraction خام ۲۰ رقم و ۲۷۴ مقدار دارای بیش از ۱۰ رقم fraction پس از حذف صفرهای انتهایی. این شمارش، دقت واقعی/معنادار منبع را اثبات نمی‌کند؛ نمونه‌هایی مانند `45088.240000000005` و `298659.60799999995` با artifactهای رایج ممیز شناور سازگارند.
+- [x] ممیزی read-only Production: ۱۱۲۱ نماد فعال و uniquely matched در catalog مربوط به Kifpool، صفر نماد مبهم، اما هنوز صفر ردیف Kifpool در `market_toman_prices` وجود دارد؛ بنابراین مقایسهٔ ردیف ذخیره‌شده با feed واقعی هنوز ممکن نیست.
+- [!] CI #2892 کل feed عمومی Kifpool را سنجید، نه فقط ۱۱۲۱ نماد matched. در commit بعدی، ممیزی اختیاری read-only به تست اضافه شد تا با GitHub Secrets `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` کاتالوگ Production را بخواند، فقط نمادهای matched/active را فیلتر کند و اثر گردکردن `numeric(30,10)` را گزارش کند. اگر این Secrets تنظیم نباشند، این زیرآزمون صریحاً SKIPPED می‌شود و هیچ مقدار Secret چاپ نمی‌شود.
+- [x] از شواهد فعلی هیچ توجیهی برای افزایش کورکورانهٔ scale ستون `market_toman_prices` به دست نیامده؛ `numeric(30,10)` فعلاً حفظ می‌شود. اثر دقیق گردکردن روی مجموعهٔ matched باید از اجرای ممیزی جدید خوانده شود.
+- [x] Supabase Production فقط با SELECT بررسی شد؛ هیچ DDL/DML، Migration، Deploy، Cron، refresh یا عملیات مالی انجام نشد.
+- [x] PR #72 باز، Draft، ادغام‌نشده و mergeable باقی ماند؛ PR #71 دست‌نخورده است.
+
+### گام بعد
+1. بررسی CI جدید روی commit تکمیلی و خواندن خروجی matched-catalog precision؛ در صورت نبود Secrets، آن را به‌عنوان محدودیت صریح ثبت کن.
+2. پس از نتیجهٔ matched audit، فقط اگر اختلاف گردکردن برای قیمت‌های قابل‌معامله معنادار بود، گزینهٔ اصلاح نرمال‌سازی provider یا تغییر schema را در محیط آزمایشی بررسی کن.
+3. هیچ Merge، deploy، migration یا Production write بدون تأیید صریح مالک انجام نشود.
+
+## نتیجهٔ نهایی CI #2895 و وضعیت ممیزی matched-catalog — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2895 با شناسهٔ `46647690247` روی HEAD `3827a4cf0e0808ed15f7adbf723fbcea4bd78f0a` با SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد؛ شامل آزمون‌های PostgreSQL exact-decimal، rehearsal اتمیک schema، integrationهای Limit/Stop-Limit/TP-SL و رقابت‌های دو نشست.
+- [x] Bit24 public contract موفق بود: ۴ صفحه و ۳۵۱ بازار عمومی؛ ۱۷۵ بازار فعال IRT دارای قیمت؛ بیشترین fraction خام ۱۶ رقم، ۱۷۵ مقدار با raw fraction بیش از ۱۰ رقم، اما صفر مقدار با fraction بیش از ۱۰ رقم پس از حذف صفرهای انتهایی.
+- [x] Kifpool public contract موفق بود: ۱۲۴۶ coin و ۱۲۴۵ قیمت معتبر؛ بیشترین fraction برابر ۲۰ رقم، ۲۳۹ مقدار با raw fraction بیش از ۱۰ رقم و ۲۳۹ مقدار با fraction بیش از ۱۰ رقم پس از حذف صفرهای انتهایی. نمونه‌هایی مانند `298659.60799999995` و `0.6534960000000001` با artifactهای ممیز شناور سازگارند؛ این خروجی اثبات دقت واقعی بازار نیست.
+- [!] ممیزی اختیاری matched-catalog اجرا نشد: هر دو متغیر `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` در محیط این GitHub Actions step خالی بودند و log صریحاً SKIPPED ثبت کرد. بنابراین هنوز اثر گردکردن `numeric(30,10)` روی نمادهای matched/active قابل اندازه‌گیری نیست. مقدار هیچ Secretی درخواست یا چاپ نشده است.
+- [x] تمام ۳۰ مرحله موفق شدند و هیچ failure یا skipped test در suite اصلی گزارش نشد؛ SKIPPED فقط زیرممیزی اختیاری catalog است.
+- [x] تصمیم فعلی: ستون‌های Production `numeric(30,10)` بدون تغییر بمانند؛ تا زمان اندازه‌گیری subset matched، نه افزایش scale و نه ادعای بی‌اثر بودن rounding موجه نیست.
+- [x] هیچ Migration، Deploy، Production write، Cron change، refresh یا عملیات مالی انجام نشد؛ PR #72 همچنان Draft و ادغام‌نشده باقی می‌ماند.
+
+### گام بعد
+1. مالک در صورت تمایل می‌تواند GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را از Settings مخزن تنظیم کند؛ مقدار Secret نباید در گفتگو ارسال شود. پس از آن اجرای مجدد workflow ممیزی read-only matched-catalog را فعال می‌کند.
+2. تا آن زمان فقط نتیجهٔ public feed معتبر است؛ هیچ تغییر schema یا تصمیم Production مبتنی بر matched audit انجام نمی‌شود.
+3. Merge/Deploy/Migration/Production write همچنان منوط به تأیید صریح مالک است.
+
+
+## ممیزی تکمیلی read-only کاتالوگ Kifpool و snapshot قیمت Production — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2896 با شناسهٔ `46648218757` روی HEAD `1c0c81f91de967dcbf535a4fff4e3ad3a1aa7ee6` با SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد. لاگ job به‌صورت مستقیم بررسی شد.
+- [x] زیرممیزی matched-catalog در Run #2896 صریحاً SKIPPED بود؛ هر دو متغیر `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` در step خالی بودند. هیچ Secretی چاپ یا افشا نشد.
+- [x] بررسی مستقل read-only از طریق اتصال Supabase در ۱ دسامبر: ۱۱۲۱ ردیف active/matched در Kifpool، ۱۱۲۱ `base_symbol` متمایز، ۱۱۲۰ `coingecko_id` متمایز و صفر شناسهٔ null. اختلاف یک‌تایی ناشی از دو نماد مجزای `CATE` و `CATECOIN` است که هر دو به `catecoin` نگاشت شده‌اند؛ این alias در سطح شناسهٔ دارایی است، نه نماد مبهم. هیچ ردیف active/ambiguous در Kifpool مشاهده نشد.
+- [x] snapshot همان لحظه از `market_toman_prices`: برای Kifpool و Bit24 هیچ ردیفی وجود نداشت؛ Nobitex دارای ۲۲۱ و Wallex دارای ۱۵۲ ردیف بود. آخرین `fetched_at` این دو منبع `2026-11-17 22:04:26 UTC` بود. چون PR #72 Draft و deploy نشده است، این snapshot نشان‌دهندهٔ اجرای providerهای این شاخه در Production نیست.
+- [x] نوع عددی ستون‌های قیمت، bid، ask، high و low همچنان `numeric(30,10)` است؛ هیچ schema change انجام نشد.
+- [x] PR #72 body با یافته‌های بالا به‌روز شد؛ HEAD کد تغییر نکرد و CI سبز #2896 همچنان مربوط به HEAD فعلی PR است.
+- [x] فقط SELECT در Production اجرا شد؛ هیچ DDL/DML، Migration، Deploy، Cron، refresh یا عملیات مالی انجام نشد.
+
+### گام بعد
+1. برای سنجش واقعی rounding روی نمادهای matched، مالک می‌تواند دو GitHub Actions secret با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را مستقیماً در تنظیمات مخزن تنظیم کند؛ هرگز مقدار آن‌ها را در گفتگو نفرستد.
+2. پس از در دسترس قرارگرفتن Secretها، workflow روی HEAD جدید اجرا و گزارش matched-catalog بررسی شود؛ اگر نتیجه معنادار بود، ابتدا راه‌حل در محیط آزمایشی بررسی شود.
+3. PR #72 تا بررسی و تأیید صریح مالک Draft بماند؛ هیچ Merge، Deploy، Migration یا Production write انجام نشود.
+
+
+## نتیجهٔ CI #2897 و precision تازهٔ Kifpool — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2897 با شناسهٔ `46649296730` روی HEAD `43faea6c8e2f54df321adc697be302818a1ee9e6` با SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد؛ تمام مراحل setup، live contract، PostgreSQL rehearsal و race tests سبز هستند.
+- [x] Bit24 public precision در این snapshot: ۳۵۱ بازار عمومی، ۱۷۵ بازار فعال IRT دارای قیمت؛ بیشترین fraction خام ۱۶، ۱۷۵ مقدار raw بیش از ۱۰ رقم، اما صفر مقدار با fraction بیش از ۱۰ رقم پس از حذف صفرهای انتهایی.
+- [x] Kifpool public precision در این snapshot: ۱۲۴۶ coin و ۱۲۴۵ مقدار قیمت؛ بیشترین fraction خام/غیرصفر ۲۲ رقم، ۲۷۱ مقدار با بیش از ۱۰ رقم اعشار پس از حذف صفرهای انتهایی. نمونه‌هایی نظیر `18701.087649999998`, `1.1163937400000001`, `32799.289880000004` با artifactهای ممیز شناور سازگارند؛ این‌ها کل feed عمومی‌اند و هنوز subset یکتای matched/active نیستند.
+- [!] matched-catalog audit باز هم صریحاً SKIPPED شد، چون `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions تنظیم/در دسترس نبود. بنابراین اثر گردکردن روی ۱۱۲۱ نماد active/matched همچنان اندازه‌گیری نشده است.
+- [x] تست‌های exact-decimal/browser، Bit24/Kifpool adapter، Gate.io/KuCoin order rules، PostgreSQL exact-decimal/upsert، schema widening rehearsal، lock timeout/rollback، Market/Limit، Stop-Limit/TP-SL، two-session race tests و atomic Toman history writer همگی موفق شدند.
+- [x] هیچ تغییر Production، Migration، Deploy، Cron، refresh یا عملیات مالی انجام نشد. PR #72 Draft و ادغام‌نشده باقی است.
+
+### گام بعد
+1. فعال‌کردن matched-catalog read-only audit با تنظیم GitHub Actions secrets `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن؛ هرگز مقادیر را در گفتگو ارسال نکن.
+2. پس از آن، اجرای مجدد CI و تحلیل تعداد/نمونه‌های واقعی matched که با `numeric(30,10)` تغییر می‌کنند.
+3. تا آن زمان ستون‌های Production `numeric(30,10)` حفظ شوند و هیچ Merge/Deploy/Migration/Production write بدون تأیید صریح انجام نشود.
+
+
+## نتیجهٔ CI #2898 — تأیید مجدد قراردادهای زنده و دقت قیمت — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2898 با شناسهٔ `46649916067` روی HEAD `d454c4030f0e27415764958cf5a5c7635106ec17` با SUCCESS تکمیل شد؛ ۳۰ مرحلهٔ workflow موفق هستند.
+- [x] Bit24 public market contract: بدون API key، چهار صفحه و ۳۵۱ بازار؛ ۱۷۵ بازار فعال IRT دارای قیمت. بیشترین اعشار خام ۱۶ رقم و ۱۷۵ مقدار raw بیش از ۱۰ رقم داشتند، اما تعداد اعشار معنادار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی صفر بود.
+- [x] Kifpool public contract: ۱۲۴۶ coin و ۱۲۴۵ قیمت. در این snapshot بیشترین اعشار ۱۸ رقم و ۲۷۱ مقدار دارای بیش از ۱۰ رقم غیرصفر پس از حذف صفرهای انتهایی بود. نمونه‌هایی مانند `298456.45200000005`, `86955.12000000001`, `45177.299999999996` با artifactهای ممیز شناور سازگارند؛ این اعداد از کل feed عمومی‌اند و نه فقط ۱۱۲۱ دارایی matched.
+- [!] matched-catalog precision audit صریحاً SKIPPED شد، چون `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در محیط workflow موجود نبود. اثر rounding روی subset فعال/تطبیق‌یافته همچنان اندازه‌گیری نشده است.
+- [x] تست‌های adapter Bit24/Kifpool، exact-decimal arithmetic، PostgreSQL rehearsal، schema widening، Market/Limit، Stop-Limit، TP/SL و race tests در این اجرا موفق شدند.
+- [x] بررسی read-only مجدد ساختار دسترسی Production: جدول `public.exchange_asset_observations` دارای RLS است و نقش‌های `anon` و `authenticated` مجوز SELECT مستقیم ندارند؛ `service_role` مجوز SELECT دارد. تابع `get_exchange_discovered_market_assets()` برای anon قابل اجراست اما فقط نمادهای pending/ambiguous/unmatched را برمی‌گرداند و برای ممیزی matchedها مناسب نیست. تابع `admin_exchange_asset_sync_report()` فقط پس از احراز super-admin اجرا می‌شود؛ هیچ‌یک جایگزین امن و بی‌نیاز از دسترسی ممتاز برای CI فراهم نمی‌کنند.
+- [x] هیچ دسترسی عمومی، policy، تابع، schema، داده، Cron یا تنظیم Production تغییر نکرد. ستون‌های قیمت همچنان `numeric(30,10)` باقی ماندند؛ PR #72 همچنان Draft و ادغام‌نشده است.
+
+### گام بعد
+1. در صورت تمایل مالک، دو GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن تعریف شوند؛ مقدارها نباید در گفتگو ارسال شوند.
+2. پس از تنظیم، workflow جدید باید matched-catalog audit را اجرا کند تا اثر واقعی گردکردن روی ۱۱۲۱ دارایی فعال/تطبیق‌یافته مشخص شود.
+3. تا آن زمان، هیچ تغییر در scale ستون‌های Production یا Merge/Deploy/Migration/Production write انجام نشود.
+
+
+## نتیجهٔ CI #2899 — اجرای مجدد روی commit مستندات — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2899 با شناسهٔ `46651982560` روی commit `4efc1084fcc4cf74e939703d76cd7705ba6f38fb` با SUCCESS تکمیل شد.
+- [x] ۱۰۴ تست Node/browser در گزارش تست: ۱۰۴ موفق، صفر ناموفق، صفر skip؛ تست‌های Bit24 و Kifpool adapter و محدودیت تطبیق یکتا موفق بودند.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار >۱۰ رقم=۱۷۵، اعشار معنادار >۱۰ پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ در این snapshot raw اعشار >۱۰ رقم=۲۹۲ و max non-trailing fractional digits=۱۹. نمونه‌ها همچنان با floating-point artifacts سازگارند.
+- [!] matched-catalog audit مجدداً SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در workflow در دسترس نبود. این آمار، کل feed است و نباید به ۱۱۲۱ دارایی matched تعمیم داده شود.
+- [x] PostgreSQL exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار، preflight/lock-timeout/atomic rollback، Market/Limit، Stop-Limit، TP/SL، worker/cancellation races و atomic Toman history writer همگی موفق شدند. خطاهای عمدی preflight، lock timeout و mid-transaction rollback در سناریوهای منفیِ مورد انتظار رخ داده و خود آزمون‌ها موفق بودند.
+- [x] هیچ Production DB، policy، RLS، Cron یا دادهٔ مالی تغییر نکرد؛ PR #72 همچنان Draft و ادغام‌نشده است.
+
+### وضعیت پس از CI #2899
+- آخرین commit شاخه: `4efc1084fcc4cf74e939703d76cd7705ba6f38fb`
+- آخرین CI: #2899 SUCCESS.
+- مانع باقی‌مانده برای اندازه‌گیری rounding روی subset matched: نبود secrets لازم در GitHub Actions. پس از افزودن امن آن‌ها توسط مالک، یک اجرای CI دیگر برای matched-only audit لازم است.
+- تا زمان مشاهدهٔ نتایج matched-only، نگه‌داشتن Production columns روی `numeric(30,10)` تصمیم ایمن فعلی است.
+
+
+## نتیجهٔ CI #2900 — بازبینی مجدد قراردادهای زنده و آزمون‌های exact-decimal — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2900 با شناسهٔ `46652924178` روی HEAD `6bfe4f09d299796e37af6b2f1514becfb4824fc7` با SUCCESS تکمیل شد؛ job واحد `exact-decimal` و تمام ۵۳ مرحله/گام گزارش‌شده موفق بودند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip؛ تست‌های parser عمومی Bit24، حفظ رشتهٔ دقیق قیمت‌ها، Kifpool unique matched mapping و pagination کاتالوگ همگی PASS.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار بیش از ۱۰ رقم=۱۷۵، اما significant اعشار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۱، تعداد raw بیش از ۱۰ رقم=۲۹۸ و تعداد بیش از ۱۰ رقم غیرصفر پس از حذف صفرهای انتهایی=۲۹۸. نمونه‌هایی مانند `298121.04349999997`, `45094.490000000005`, `1.1139590000000001` با artifactهای floating-point سازگارند؛ این آمار کل feed عمومی است، نه subset matched.
+- [!] matched-catalog precision audit همچنان SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions تنظیم/در دسترس نیست. بنابراین اثر واقعی rounding روی ۱۱۲۱ دارایی active/matched هنوز اندازه‌گیری نشده است.
+- [x] exact-decimal arithmetic و rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار PASS؛ Market/Limit، Stop-Limit، TP/SL، worker/cancel و دو-session race tests و atomic Toman history writer همگی PASS شدند. خطاهای preflight نامعتبر، lock timeout و جدول عمداً مفقود، سناریوهای منفی مورد انتظار تست بودند و اجرای کلی موفق ماند.
+- [x] هیچ Production DB، schema، policy، RLS، Cron، Edge Function، دادهٔ مالی، Deploy یا Migration تغییر نکرد.
+
+### وضعیت پس از CI #2900
+- CI #2900 آخرین اجرا روی HEAD پیش از ثبت این یادداشت است؛ commit مستندات جدید اجرای CI بعدی را فعال می‌کند.
+- PR #72 باید Draft و ادغام‌نشده بماند. ستون‌های Production همچنان `numeric(30,10)` حفظ شوند تا matched-only audit با دسترسی امن انجام شود.
+- گام بعدی: در صورت موافقت مالک، تنظیم دو GitHub Actions secret با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن؛ مقدار Secretها هرگز در گفتگو ارسال نشود. سپس اجرای CI بعدی و بررسی matched-only audit.
+
+
+## نتیجهٔ CI #2901 — تکمیل آزمون‌های رقابت سفارش و قراردادهای قیمت — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2901 با شناسهٔ `46653343237` روی commit `a790f94ae93f55f4bcd0967c4a9001444c81ee65` با SUCCESS تکمیل شد؛ تمام ۵۳ گام job موفق بودند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار بیش از ۱۰ رقم=۱۷۵، significant اعشار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۱، raw بیش از ۱۰ رقم=۲۵۹ و significant بیش از ۱۰ رقم=۲۵۹. این ارقام کل feed عمومی‌اند، نه فقط subset matched.
+- [!] Kifpool matched-catalog precision audit باز هم SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions در دسترس نیست. بنابراین اثر واقعی rounding روی دارایی‌های active/matched هنوز نامشخص است.
+- [x] exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار، preflight رد دادهٔ نامعتبر، lock-timeout و rollback اتمیک، Market/Limit، Limit worker/cancel، Stop-Limit parent/child و trigger/cancel، TP/SL، invalid-reservation retry و atomic Toman history writer همگی PASS شدند. خطاهای preflight/lock-timeout/جدول عمداً مفقود و تلاش‌های لغو سفارش شرطی، خروجی‌های مورد انتظار سناریوهای منفی/رقابتی بودند؛ job کلی موفق است.
+- [x] هیچ تغییر Production، Migration، Deploy، Cron، RLS/policy یا دادهٔ مالی انجام نشد.
+
+### وضعیت پس از CI #2901
+- آخرین CI روی commit مستندات قبلی SUCCESS است؛ یادداشت این نتیجه در commit جدید ثبت می‌شود و اجرای CI بعدی را فعال می‌کند.
+- PR #72 همچنان Draft و ادغام‌نشده بماند. Production columns روی `numeric(30,10)` باقی بمانند تا matched-only audit انجام شود.
+- گام بعد: مالک در صورت تمایل، GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را مستقیم در تنظیمات مخزن قرار دهد؛ مقادیر هرگز در گفتگو ارسال نشوند. سپس matched-only audit بررسی شود.
+
+
+## نتیجهٔ CI #2902 — تکمیل آزمون‌های exact-decimal و رقابت سفارش — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2902 با شناسهٔ `46653739733` روی commit `2147476b3352fe86b0a174ea750506f5477e329e` با SUCCESS تکمیل شد؛ تمام مراحل job از جمله cleanup موفق بودند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار >۱۰ رقم=۱۷۵، significant اعشار >۱۰ پس از حذف صفرهای انتهایی=۰.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۲، raw اعشار >۱۰ رقم=۳۱۲ و non-trailing اعشار >۱۰ رقم=۳۱۲. نمونه‌هایی مانند `86576.63320000001` و `144631.45560000002` همچنان با floating-point artifacts سازگارند؛ این snapshot کل feed است، نه فقط دارایی‌های matched.
+- [!] matched-catalog precision audit همچنان SKIPPED شد؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions در دسترس نبود. اثر واقعی rounding روی subset فعال/matched هنوز اندازه‌گیری نشده است.
+- [x] PostgreSQL exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون تا ۱۸ رقم اعشار، preflight رد داده نامعتبر، lock-timeout و rollback اتمیک، Market/Limit، Limit worker/cancel، Stop-Limit و TP/SL lifecycle و دو-session race tests، invalid-reservation retry و atomic Toman history writer همگی PASS شدند. خطاهای عمدی preflight، lock-timeout، جدول مفقود و تلاش‌های نامعتبر لغو سفارش، سناریوهای منفی/رقابتی مورد انتظار بودند.
+- [x] هیچ Production DB، schema، policy، RLS، Cron، Edge Function، داده مالی، Migration یا Deploy تغییر نکرد.
+
+### وضعیت پس از CI #2902
+- آخرین CI تکمیل‌شده: #2902 SUCCESS؛ commit شاخه قبل از ثبت این یادداشت `2147476b3352fe86b0a174ea750506f5477e329e`.
+- PR #72 باید Draft و ادغام‌نشده بماند؛ ستون‌های Production همچنان `numeric(30,10)` حفظ شوند.
+- گام بعدی: در صورت تمایل مالک، GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` مستقیماً در تنظیمات مخزن قرار گیرند؛ مقدارها هرگز در گفتگو ارسال نشوند. سپس matched-only audit اجرا شود.
+
+
+## ممیزی read-only مستقیم Production برای دقت قیمت Kifpool — ۱ دسامبر ۲۰۲۶
+- [x] وضعیت پروژه Supabase `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL 17.11.0.018.
+- [x] بدون GitHub Actions secrets، مستقیماً با دسترسی read-only Supabase جدول `public.exchange_asset_observations` بررسی شد؛ هیچ grant، RLS، RPC، migration یا داده‌ای تغییر نکرد.
+- [x] Kifpool active/matched با `coingecko_id` غیرتهی: ۱۱۲۱ ردیف؛ ۱۱۲۰ مقدار عددی `priceSellIRT` و یک مقدار فاقد قیمت. دو مقدار صفر نیز در میان ردیف‌های دارای قیمت وجود داشت.
+- [x] در ۱۱۲۰ مقدار عددی، ۲۸۳ مقدار دارای بیش از ۱۰ رقم اعشار غیرصفر پس از حذف صفرهای انتهایی بودند؛ بیشینه ۲۱ رقم. نمونه‌ها: `SHIB2=0.000006148172999999999`, `BABYDOGE=0.00007607617950000001`, `KITEAI=0.018199785899999998`. این مقادیر با floating-point artifacts سازگارند و به‌تنهایی اثبات‌کنندهٔ دقت واقعی بازار نیستند.
+- [x] بازهٔ `last_seen_at` در این مجموعه: از `2026-11-17 21:51:00 UTC` تا `2026-12-01 13:01:00 UTC`. این یک snapshot از داده‌های ثبت‌شده است، نه دریافت زندهٔ فید در لحظه.
+- [!] CI #2903 matched-catalog audit همچنان SKIPPED باقی می‌ماند؛ ممیزی مستقیم read-only بالا یک بررسی مستقل روی دادهٔ موجود Production است و جایگزین اجرای CI روی فید تازه نیست.
+- [x] تصمیم: Production columns روی `numeric(30,10)` باقی بمانند؛ هیچ تغییر schema، policy، RLS، RPC، Cron، Edge Function، Migration، Deploy یا دادهٔ مالی مجاز/انجام نشد.
+
+### وضعیت پس از CI #2903 و ممیزی مستقیم
+- CI Run #2903 با شناسهٔ `46654113802` روی HEAD `27cd006a1bfc08f6177f491b70b90bd3faf9787f` با SUCCESS تکمیل شد؛ ۵۳ گام job و ۱۰۴ تست Node/browser موفق، صفر ناموفق و صفر skip.
+- Bit24: ۳۵۱ بازار عمومی، ۱۷۵ بازار فعال قیمت‌دار IRT؛ اعشار معنادار بیش از ۱۰ رقم پس از حذف صفرهای انتهایی=۰.
+- Kifpool کل فید عمومی: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۹۵ مقدار با بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲ رقم. این آمار کل فید است، نه فقط matched؛ اختلاف با snapshot ثبت‌شدهٔ Production طبیعی است و دو مجموعه/زمان یکسان نیستند.
+- آزمون‌های exact-decimal، rehearsal گسترش ۱۴ ستون در PostgreSQL آزمایشی، rollback/lock-timeout، lifecycle و raceهای Market/Limit/Stop-Limit/TP-SL، invalid-reservation retry و atomic Toman history writer موفق شدند.
+- PR #72 باید Draft و ادغام‌نشده بماند؛ هیچ Production write، merge یا deploy انجام نشود.
+
+
+## نتیجهٔ CI #2904 و ممیزی زندهٔ قواعد سفارش — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2904 با شناسهٔ `46655292556` روی commit `56d20c0d1d3081e840b38719886c7c40d06dfe13` با SUCCESS تکمیل شد؛ job واحد `exact-decimal` و تمام ۵۳ گام آن موفق شدند.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق و صفر skip.
+- [x] Bit24 public feed: ۳۵۱ بازار در ۴ صفحه، ۱۷۵ بازار فعال قیمت‌دار IRT؛ raw اعشار >۱۰ رقم=۱۷۵، significant اعشار >۱۰ پس از حذف صفرهای انتهایی=۰؛ قرارداد عمومی بدون API key موفق.
+- [x] Kifpool public feed: ۱۲۴۶ coin و ۱۲۴۵ قیمت؛ max fractional digits=۲۲، raw اعشار >۱۰ رقم=۲۹۱ و significant اعشار >۱۰=۲۹۱. نمونه‌ها همچنان با floating-point artifacts سازگارند؛ این آمار کل feed است، نه فقط matched.
+- [!] matched-catalog live audit در CI همچنان SKIPPED است؛ `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` در GitHub Actions موجود نیست. ممیزی read-only ذخیره‌شدهٔ Production که جداگانه ثبت شد جایگزین فید زندهٔ matched-only نیست.
+- [x] ممیزی read-only زندهٔ metadata برای دو جفت فعال با اعشار بالا:
+  - BABYDOGEUSDT: Gate.io `tradable`, price precision=13, amount precision=0, min base=1, min quote=3؛ KuCoin enabled, price increment=`0.000000000001`, base increment=`0.0001`, base min=`100000000`, min funds=`0.1`.
+  - BTTUSDT: Gate.io `tradable`, price precision=10, amount precision=0, min base=1, min quote=3؛ KuCoin enabled, price increment=`0.0000000001`, base increment=`0.0001`, base min=`10000`, min funds=`0.1`.
+- [!] قواعد دو venue متفاوت‌اند و جدول `demo_trading_pairs` برای هر نماد venue اجرا را تعیین نمی‌کند؛ قیمت مرجع نیز ممکن است از CoinGecko، Gate.io یا KuCoin بیاید. بنابراین tick/step/min-notional هیچ venue را نباید فعلاً به همهٔ سفارش‌های شبیه‌سازی‌شده تعمیم داد.
+- [x] exact-decimal arithmetic، rehearsal گسترش ۱۴ ستون در PostgreSQL آزمایشی تا ۱۸ رقم اعشار، preflight/lock-timeout/DDL rollback، Market/Limit، Stop-Limit، TP/SL، per-fill rounding reserve، raceهای دو-session، invalid-reservation retry و atomic Toman history writer همگی PASS شدند.
+- [x] هیچ Production DB، schema، policy، RLS، RPC، Cron، Edge Function، دادهٔ مالی، Migration، Deploy یا Merge تغییر نکرد.
+
+### تصمیم و گام بعدی
+- PR #72 همچنان Draft و ادغام‌نشده بماند.
+- Production columns فعلاً `numeric(30,10)` باقی بمانند؛ برای اجرای سفارش، ابتدا باید venue مرجع یا سیاست داخلی بازار مجازی به‌صورت صریح انتخاب شود.
+- افزودن ارزهای جدید به جفت‌های قابل معامله را تا تکمیل هویت canonical، پوشش provider، تازه‌بودن قیمت، قواعد نماد/venue و آزمون‌های حداقل سفارش جدا نگه داریم؛ مشاهدهٔ قیمت در feed به‌تنهایی مجوز فعال‌سازی معامله نیست.
+
+
+## ممیزی تازهٔ ۱۱ دارایی Arzinja پیش از افزودن جفت‌های معاملاتی — ۱ دسامبر ۲۰۲۶
+- [x] Supabase Production فقط‌خواندنی بررسی شد؛ پروژه `ACTIVE_HEALTHY` است. هیچ INSERT/UPDATE/DELETE یا DDL اجرا نشد.
+- [x] برای ۱۱ CoinGecko ID که در checkpoint قبلی به‌عنوان گزینه‌های curated شدن ثبت شده بودند، وجود دارایی canonical، listing، جفت USDT، قیمت، منبع و observationهای صرافی بررسی شد.
+- [x] هر ۱۱ دارایی از قبل در `crypto_assets` وجود دارند و active هستند؛ بنابراین افزودن ردیف جدید به `crypto_assets` اشتباه و موجب duplicate خواهد بود.
+- [x] پنج جفت BTCUSDT، ADAUSDT، DOGEUSDT، ETHUSDT و XRPUSDT از قبل enabled هستند؛ برای این پنج مورد نباید جفت تکراری ایجاد شود.
+- [!] شش دارایی DOT/polkadot، NOT/notcoin، PEPE/pepe، POL/polygon-ecosystem-token، SHIB/shiba-inu و UNI/uniswap هنوز جفت enabled ندارند و در snapshot فعلی برای tickerهای USDT متناظرشان ردیف تازه‌ای در `market_prices` دیده نشد؛ بنابراین فعال‌سازی جفت در این مرحله بدون آماده‌سازی price path مجاز نیست.
+- [!] خطر ticker collision در Production تأیید شد: ADA=۲، BTC=۱۰، DOGE=۶، DOT=۳، ETH=۳، NOT=۲، PEPE=۲۱، POL=۲، SHIB=۶، UNI=۳ و XRP=۳ دارایی active با ticker یکسان دارند. این تعداد شامل دارایی canonical هدف و decoyهای هم‌نماد است.
+- [x] Observationهای active/matched در چند صرافی برای ADA/DOGE/ETH و برخی دیگر وجود دارند؛ برای POL در query فعلی observation فعال/matched پیدا نشد. وجود observation به‌تنهایی به معنی قیمت تازهٔ USDT یا جفت قابل معامله نیست.
+- [!] مدل فعلی `market_prices` و RPCهای مالی/workerهای legacy به text ticker متکی‌اند؛ PR #67 نیز source audit کرده که pair_id و canonical asset ID هنوز از ورودی تا price lookup، orders، reservations و workerهای authoritative منتقل نشده‌اند. بنابراین افزودن جفت‌های جدید برای tickerهای چندمعنا پیش از canonical pair migration می‌تواند دارایی اشتباه را در قیمت/دفترکل هدف بگیرد.
+- [x] تصمیم: هیچ دارایی/جفتی به Production اضافه یا فعال نشد؛ پنج جفت موجود دست‌نخورده ماندند. ابتدا باید canonical pair identity و pair-keyed price/order/reservation path به‌صورت کامل در disposable PostgreSQL پیاده‌سازی و آزموده شود؛ سپس برای شش جفت جدید provider price coverage و venue/simulation tick policy تعیین شود.
+- [x] این ممیزی فقط SELECT بود؛ هیچ Migration، Cron، Edge Function، order engine، balance، reservation، trade، Deploy یا Merge تغییر نکرد.
+
+### نتیجه CI #2905
+- [x] CI Run #2905 با شناسهٔ `46655751921` روی commit `b881c869645f9403ca0e60cc71e8b6c8400bbcc2` با SUCCESS تکمیل شد؛ ۵۳ مرحله موفق.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق، صفر skip.
+- [x] Bit24: ۳۵۱ بازار، ۱۷۵ بازار فعال قیمت‌دار IRT؛ significant اعشار بیش از ۱۰ رقم=۰.
+- [x] Kifpool کل فید: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۹۳ مقدار بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲. matched-only CI audit به علت نبود secrets همچنان SKIPPED است.
+- [x] ممیزی زندهٔ Gate.io/KuCoin برای BABYDOGEUSDT و BTTUSDT و تمام rehearsalها و آزمون‌های Market/Limit/Stop-Limit/TP-SL/race موفق شدند.
+
+
+## نتیجهٔ CI #2906 — تأیید مجدد providerها و regressionهای مالی — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2906 با شناسهٔ `46656258316` روی commit `358eece9537218581b30629f52d17f086c1560a2` با SUCCESS تکمیل شد؛ تمام ۵۳ مرحله موفق.
+- [x] ۱۰۴ تست Node/browser: ۱۰۴ موفق، صفر ناموفق، صفر skip.
+- [x] Bit24: ۳۵۱ بازار / ۱۷۵ بازار فعال قیمت‌دار IRT؛ significant اعشار بیش از ۱۰ رقم=۰.
+- [x] Kifpool کل فید: ۱۲۴۶ coin / ۱۲۴۵ قیمت؛ ۲۷۰ مقدار بیش از ۱۰ رقم اعشار غیرصفر، حداکثر ۲۲ رقم. matched-only audit به علت نبود `SUPABASE_URL` یا `SUPABASE_SERVICE_ROLE_KEY` همچنان SKIPPED است.
+- [x] Gate.io/KuCoin live metadata audit، PostgreSQL 14-column widening rehearsal، exact-decimal arithmetic، Market/Limit/Stop-Limit/TP-SL، partial-fill reserve، دو-session races، retry و atomic Toman history writer همگی PASS شدند.
+- [x] نتیجهٔ CI صرفاً تست و read-only public contract است؛ هیچ Production migration، schema/data write، Cron/worker change، deploy یا merge انجام نشد.

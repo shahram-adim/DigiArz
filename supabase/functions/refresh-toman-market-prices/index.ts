@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { decimalStringOrNull, parseBit24PublicMarkets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -19,20 +20,19 @@ const faNames: Record<string, string> = {
   ETC: "اتریوم کلاسیک", UNI: "یونی‌سواپ", AAVE: "آوه", XLM: "استلار",
 };
 
-const numberOrNull = (...values: unknown[]): number | null => {
+const decimalOrNull = (...values: unknown[]): string | null => {
   for (const value of values) {
-    if (value === null || value === undefined || value === "") continue;
-    const parsed = Number(String(value).replace(/,/g, ""));
-    if (Number.isFinite(parsed)) return parsed;
+    const parsed = decimalStringOrNull(value);
+    if (parsed !== null) return parsed;
   }
   return null;
 };
 
 const validAsset = (value: string) => /^[A-Z0-9]{2,20}$/.test(value);
 
-async function getJson(url: string, provider: string) {
+async function getJson(url: string, provider: string, extraHeaders: Record<string, string> = {}) {
   const response = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0" },
+    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0", ...extraHeaders },
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error(provider + " HTTP " + response.status);
@@ -43,26 +43,25 @@ function makeRow(
   exchange: string,
   asset: string,
   values: {
-    price: number | null; bid?: number | null; ask?: number | null;
-    high?: number | null; low?: number | null; change?: number | null;
-    volume?: number | null; nameFa?: string | null; nameEn?: string | null;
+    price: string | null; bid?: string | null; ask?: string | null;
+    high?: string | null; low?: string | null; change?: string | null;
+    volume?: string | null; nameFa?: string | null; nameEn?: string | null;
   },
   fetchedAt: string,
 ) {
-  if (!validAsset(asset) || !Number.isFinite(values.price) || Number(values.price) <= 0) return null;
-  const positive = (v: number | null | undefined) => v !== null && v !== undefined && Number.isFinite(v) && v > 0 ? v : null;
-  const nonNegative = (v: number | null | undefined) => v !== null && v !== undefined && Number.isFinite(v) && v >= 0 ? v : null;
+  const positive = (v: string | null | undefined) => decimalStringOrNull(v, { positive: true });
+  if (!validAsset(asset) || positive(values.price) === null) return null;
   return {
     exchange,
     asset_symbol: asset,
     quote_currency: "TOMAN",
-    price_toman: values.price,
+    price_toman: positive(values.price),
     bid_toman: positive(values.bid),
     ask_toman: positive(values.ask),
     high_24h_toman: positive(values.high),
     low_24h_toman: positive(values.low),
-    change_24h_pct: values.change !== null && values.change !== undefined && Number.isFinite(values.change) ? values.change : null,
-    volume_24h_toman: nonNegative(values.volume),
+    change_24h_pct: decimalStringOrNull(values.change),
+    volume_24h_toman: decimalStringOrNull(values.volume, { nonNegative: true }),
     asset_name_fa: values.nameFa || faNames[asset] || asset,
     asset_name_en: values.nameEn || asset,
     fetched_at: fetchedAt,
@@ -79,17 +78,14 @@ async function fetchNobitex(fetchedAt: string) {
     const match = /^([A-Z0-9]{2,20})-RLS$/i.exec(market);
     if (!match) continue;
     const asset = match[1].toUpperCase();
-    const rialToToman = (value: unknown) => {
-      const n = numberOrNull(value);
-      return n !== null && n > 0 ? n / 10 : null;
-    };
+    const rialToToman = (value: unknown) => rialToTomanString(value);
     const row = makeRow("nobitex", asset, {
       price: rialToToman(stats.latest),
       bid: rialToToman(stats.bestBuy),
       ask: rialToToman(stats.bestSell),
       high: rialToToman(stats.dayHigh),
       low: rialToToman(stats.dayLow),
-      change: numberOrNull(stats.dayChange),
+      change: decimalOrNull(stats.dayChange),
       volume: rialToToman(stats.volumeDst),
     }, fetchedAt);
     if (row) rows.push(row);
@@ -112,13 +108,13 @@ async function fetchWallex(fetchedAt: string) {
     if (!match || !["TMN", "IRT"].includes(quote)) continue;
     const stats = item?.stats || {};
     const row = makeRow("wallex", match[1], {
-      price: numberOrNull(stats.lastPrice),
-      bid: numberOrNull(stats.bidPrice),
-      ask: numberOrNull(stats.askPrice),
-      high: numberOrNull(stats["24h_highPrice"]),
-      low: numberOrNull(stats["24h_lowPrice"]),
-      change: numberOrNull(stats["24h_ch"]),
-      volume: numberOrNull(stats["24h_quoteVolume"]),
+      price: decimalOrNull(stats.lastPrice),
+      bid: decimalOrNull(stats.bidPrice),
+      ask: decimalOrNull(stats.askPrice),
+      high: decimalOrNull(stats["24h_highPrice"]),
+      low: decimalOrNull(stats["24h_lowPrice"]),
+      change: decimalOrNull(stats["24h_ch"]),
+      volume: decimalOrNull(stats["24h_quoteVolume"]),
       nameFa: item.faBaseAsset || item.faName || null,
       nameEn: item.baseAsset || null,
     }, fetchedAt);
@@ -128,42 +124,82 @@ async function fetchWallex(fetchedAt: string) {
   return rows;
 }
 
-function bitpinTickerEntries(payload: any): Array<[string, any]> {
-  const source = payload?.results ?? payload?.data ?? payload?.tickers ?? payload;
-  if (Array.isArray(source)) {
-    return source.map((item: any) => [String(item?.symbol || item?.market || ""), item]);
+async function fetchBit24(fetchedAt: string) {
+  // Public, read-only Bit24 market feed; does not require an account API key.
+  // The endpoint is also used by Bit24's public market-list integration.
+  const endpoint = "https://pro.bit24.cash/api/v3/markets";
+  const first = await getJson(endpoint + "?per_page=100&page=1", "Bit24 public markets");
+  if (!Array.isArray(first?.data?.results)) {
+    throw new Error("Bit24 public markets response is missing data.results");
   }
-  if (source && typeof source === "object") {
-    return Object.entries(source).map(([key, value]) => [
-      String((value as any)?.symbol || (value as any)?.market || key), value,
-    ]);
+  const lastPage = Number.parseInt(String(first.data.last_page ?? ""), 10);
+  const totalRows = Number.parseInt(String(first.data.total_data ?? ""), 10);
+  if (!Number.isInteger(lastPage) || lastPage < 1 || lastPage > 20
+      || !Number.isInteger(totalRows) || totalRows < first.data.results.length) {
+    throw new Error("Bit24 public market pagination metadata is invalid");
   }
-  return [];
+  const remainingPages = await Promise.all(
+    Array.from({ length: lastPage - 1 }, async (_, index) => {
+      const pageNumber = index + 2;
+      const page = await getJson(endpoint + "?per_page=100&page=" + pageNumber, "Bit24 public markets");
+      if (!Array.isArray(page?.data?.results)
+          || Number.parseInt(String(page?.data?.current_page ?? ""), 10) !== pageNumber) {
+        throw new Error("Bit24 public market page " + pageNumber + " is invalid");
+      }
+      return page.data.results;
+    }),
+  );
+  const allMarkets = [...first.data.results, ...remainingPages.flat()];
+  if (allMarkets.length !== totalRows) {
+    throw new Error("Bit24 public pagination returned " + allMarkets.length + " of " + totalRows + " markets");
+  }
+  return parseBit24PublicMarkets({ data: { results: allMarkets } }, fetchedAt);
 }
 
-async function fetchBitpin(fetchedAt: string) {
-  const payload = await getJson("https://api.bitpin.org/api/v1/mkt/tickers/", "Bitpin");
-  const rows = [];
-  for (const [rawSymbol, item] of bitpinTickerEntries(payload)) {
-    const symbol = rawSymbol.toUpperCase().replace(/[\/-]/g, "_");
-    const match = /^([A-Z0-9]{2,20})_?(?:IRT|TMN)$/.exec(symbol);
-    if (!match) continue;
-    const asset = match[1];
-    const row = makeRow("bitpin", asset, {
-      price: numberOrNull(item?.last, item?.last_price, item?.lastPrice, item?.price),
-      bid: numberOrNull(item?.bid, item?.best_bid, item?.bidPrice),
-      ask: numberOrNull(item?.ask, item?.best_ask, item?.askPrice),
-      high: numberOrNull(item?.high, item?.high_price, item?.highPrice),
-      low: numberOrNull(item?.low, item?.low_price, item?.lowPrice),
-      change: numberOrNull(item?.percentage, item?.priceChangePercent, item?.price_change_percent, item?.change_percent),
-      volume: numberOrNull(item?.quoteVolume, item?.quote_volume, item?.quote_volume_24h, item?.quoteVolume24h),
-      nameFa: item?.base_asset_name_fa || item?.faBaseAsset || null,
-      nameEn: item?.base_asset_name || item?.baseAsset || null,
-    }, fetchedAt);
-    if (row) rows.push(row);
+async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
+  const catalogUrl = new URL("/rest/v1/exchange_asset_observations", supabaseUrl);
+  catalogUrl.searchParams.set("select", "base_symbol,coingecko_id,match_status");
+  catalogUrl.searchParams.set("exchange", "eq.kifpool");
+  catalogUrl.searchParams.set("match_status", "eq.matched");
+  catalogUrl.searchParams.set("coingecko_id", "not.is.null");
+  catalogUrl.searchParams.set("is_active", "eq.true");
+  const matchedCatalog: any[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const catalogResponse = await fetch(catalogUrl.toString(), {
+      headers: { ...serviceHeaders, Range: `${offset}-${offset + 999}`, "Range-Unit": "items" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!catalogResponse.ok) throw new Error("Kifpool matched-asset catalog HTTP " + catalogResponse.status);
+    const page = await catalogResponse.json();
+    if (!Array.isArray(page)) throw new Error("Kifpool matched-asset catalog returned an invalid page");
+    matchedCatalog.push(...page);
+    if (page.length < 1000) break;
+    if (offset >= 9000) throw new Error("Kifpool matched-asset catalog exceeded the safe pagination limit");
   }
-  if (!rows.length) throw new Error("Bitpin returned no IRT/TMN ticker rows in the recognized format");
-  return rows;
+
+  const payload = await fetch("https://kifpool.me/api/graphql", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      origin: "https://kifpool.me",
+      referer: "https://kifpool.me/markets",
+      "user-agent": "DigiArz-Toman-Market/1.0",
+    },
+    body: JSON.stringify({
+      operationName: "headerCoins",
+      variables: { search: "", offset: 0, limit: 2000 },
+      extensions: {
+        persistedQuery: {
+          version: 1,
+          sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c",
+        },
+      },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!payload.ok) throw new Error("Kifpool HTTP " + payload.status);
+  return parseKifpoolCoins(await payload.json(), matchedCatalog, fetchedAt);
 }
 
 Deno.serve(async (req: Request) => {
@@ -210,9 +246,12 @@ Deno.serve(async (req: Request) => {
     stage = "provider_fetch";
     const fetchedAt = new Date().toISOString();
     const sourceResults = await Promise.allSettled([
-      fetchNobitex(fetchedAt), fetchWallex(fetchedAt), fetchBitpin(fetchedAt),
+      fetchNobitex(fetchedAt),
+      fetchWallex(fetchedAt),
+      fetchBit24(fetchedAt),
+      fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
-    const sourceNames = ["nobitex", "wallex", "bitpin"];
+    const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];
