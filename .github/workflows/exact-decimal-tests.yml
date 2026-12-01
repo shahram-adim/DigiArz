@@ -34,6 +34,8 @@ jobs:
         env:
           BIT24_API_KEY: ${{ secrets.BIT24_API_KEY }}
         run: node tests/toman-provider-live-contract.cjs
+      - name: Audit live Gate.io and KuCoin order rules for enabled demo pairs
+        run: node tests/live-venue-order-rules-audit.cjs
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
           PGPASSWORD: postgres
