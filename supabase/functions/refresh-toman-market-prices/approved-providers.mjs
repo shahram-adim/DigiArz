@@ -32,13 +32,21 @@ function marketRows(payload) {
   return [];
 }
 
-function bit24MarketIsActive(market) {
-  if (market?.is_active !== undefined) {
-    return [1, true, "1", "true"].includes(market.is_active);
+export function parseBit24ActiveMarkets(payload) {
+  const assets = payload?.asset;
+  if (!Array.isArray(assets) || !assets.length) throw new Error("Bit24 authenticated assets response is missing asset[]");
+  const active = new Set();
+  for (const asset of assets) {
+    if (!Array.isArray(asset?.markets)) continue;
+    for (const market of asset.markets) {
+      const base = String(market?.base_coin_symbol ?? "").trim().toUpperCase();
+      const quote = String(market?.quote_coin_symbol ?? "").trim().toUpperCase();
+      const enabled = market?.is_active === 1 || market?.is_active === "1" || market?.is_active === true;
+      if (enabled && /^[A-Z0-9]{2,20}$/.test(base) && quote === "IRT") active.add(base + ":IRT");
+    }
   }
-  const marginEnabled = market?.margin_order_status?.index;
-  const botEnabled = market?.bot_order_status?.index;
-  return marginEnabled === 1 && botEnabled === 1;
+  if (!active.size) throw new Error("Bit24 authenticated assets response contains no active IRT markets");
+  return active;
 }
 
 function row(exchange, symbol, price, fetchedAt, fields = {}) {
@@ -62,13 +70,15 @@ function row(exchange, symbol, price, fetchedAt, fields = {}) {
   };
 }
 
-export function parseBit24Markets(payload, fetchedAt) {
+export function parseBit24Markets(payload, fetchedAt, activeMarkets) {
   const markets = marketRows(payload);
   if (!markets.length) throw new Error("Bit24 returned no market rows");
+  if (!(activeMarkets instanceof Set)) throw new Error("Bit24 authoritative active-market set is required");
   const rows = [];
   for (const market of markets) {
     const quote = String(market?.quote_coin_symbol ?? market?.quote_coin?.symbol ?? "").trim().toUpperCase();
-    if (quote !== "IRT" || !bit24MarketIsActive(market)) continue;
+    const baseSymbol = String(market?.base_coin_symbol ?? market?.base_coin?.symbol ?? "").trim().toUpperCase();
+    if (quote !== "IRT" || !activeMarkets.has(baseSymbol + ":IRT")) continue;
     const stats = market?.market_24h_information ?? {};
     const parsed = row("bit24", market?.base_coin_symbol ?? market?.base_coin?.symbol,
       market?.each_price ?? market?.last_price ?? stats?.last_price, fetchedAt, {
