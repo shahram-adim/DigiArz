@@ -35,3 +35,46 @@
 - endpointهای metadata زنده برای ۱۱ ردیف هنوز واکشی و تطبیق داده نشده‌اند؛ ابتدا باید venue واقعی/مقصود هر نماد مشخص باشد.
 - هیچ SQL، Supabase Production read/write، migration، cron، deploy، refresh، سفارش یا معامله‌ای اجرا/تغییر داده نشد.
 - هیچ Merge انجام نشد؛ این یادداشت فقط در شاخه Draft مربوط به PR #71 ثبت می‌شود.
+
+## تکمیل ممیزی داده‌ای زنده (فقط‌خواندنی)
+
+در ۱ دسامبر ۲۰۲۶، فهرست کامل ۱۱ ردیف از Production فقط با SELECT مجدداً استخراج شد. همهٔ ردیف‌ها از منبع `CoinGecko` هستند؛ این فهرست، نمادهای کامل و precision معنادار را مشخص می‌کند:
+
+| نماد در market_prices | قیمت ثبت‌شده | ارقام اعشار معنادار |
+|---|---:|---:|
+| BABYDOGEUSDT | 0.000000000250149000 | 15 |
+| PITUSDT | 0.000000000119285000 | 15 |
+| VINUUSDT | 0.000000000598485000 | 15 |
+| BTTUSDT | 0.000000304118000000 | 12 |
+| KITEAIUSDT | 0.000000060893000000 | 12 |
+| LADYSUSDT | 0.000000004267000000 | 12 |
+| MGKLUSDT | 0.000000025885000000 | 12 |
+| MILOUSDT | 0.000000001541000000 | 12 |
+| PLANETUSDT | 0.000000141384000000 | 12 |
+| VVSUSDT | 0.000000654869000000 | 12 |
+| WKCUSDT | 0.000000045662000000 | 12 |
+
+تطبیق canonical با `crypto_assets` (فقط‌خواندنی) برای هر ۱۱ نماد یکتا بود:
+- BABYDOGE → `baby-doge-coin`
+- PIT → `pitbull`
+- VINU → `vita-inu`
+- BTT → `bittorrent`
+- KITEAI → `kiteai`
+- LADYS → `milady-meme-coin`
+- MGKL → `magikal-ai`
+- MILO → `milo-inu`
+- PLANET → `planet-token`
+- VVS → `vvs-finance`
+- WKC → `wiki-cat`
+
+تطبیق موجود در `exchange_asset_observations` نشان می‌دهد این دارایی‌ها در بازارهای محلی هم دیده شده‌اند، اما coverage بین providerها متفاوت است:
+- Kifpool: برای هر ۱۱ دارایی observation فعال و matched وجود دارد؛ برای BTT نماد بازار `BTTC` است، نه `BTT`.
+- Bit24: در snapshot موجود فقط BABYDOGE با بازارهای `BABYDOGE_IRT` و `BABYDOGE_USDT` مشاهده شد.
+- سایر providerها نیز coverage متفاوت دارند؛ بنابراین وجود یک دارایی در فهرست CoinGecko به معنی وجود بازار قابل معامله در تمام صرافی‌ها نیست.
+
+### محدودیت metadata ذخیره‌شده
+- payloadهای Kifpool در این جدول شامل قیمت فروش IRT، نام، نماد و اطلاعات نمایش هستند؛ فیلدهای صریح tick-size، quantity-step و minimum-order در payload مشاهده نشدند.
+- snapshot ذخیره‌شدهٔ قدیمی Bit24 از `https://pro.bit24.cash/api/v3/markets` برای BABYDOGE شامل `base_coin_decimal`، `quote_coin_decimal`، `each_price` و `total_min` است. این فقط snapshot تاریخی مشاهده‌شده است و نباید به‌عنوان metadata زنده یا برای سایر ۱۰ دارایی تعمیم داده شود.
+- در نتیجه، دادهٔ فعلی برای اثبات نیاز به تغییر schema یا تعیین قواعد اجرای شبیه‌سازی کافی نیست. مرحلهٔ بعد باید قراردادهای رسمی بازار برای هر venue منتخب را از endpoint عمومی/مجاز همان venue واکشی کند و تطبیق را با quote و نماد دقیق انجام دهد.
+
+این تکمیل فقط SELECT روی Production انجام داد؛ هیچ داده‌ای تغییر نکرد.
