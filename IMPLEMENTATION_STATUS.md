@@ -2165,3 +2165,16 @@
 - [x] CI #2962 روی commit `27b34fc7f651a41e8b9d30f71d1dc5823b2dcbf7` سبز شد؛ ۳۶ مرحله موفق، بدون شکست. log شامل PASS برای ۱۴ fingerprint و هر چهار lifecycle/regression test است.
 - [!] تداخل worker همچنان در snapshot واقعی تأیید شده؛ هیچ patch Production اعمال نشده است. گام بعد: تهیه patch پیشنهادی محدودکنندهٔ `process_conditional_orders()` به order_kindهای TP/SL و اجرای آزمون اثباتی در محیط دورریختنی، بدون merge/deploy.
 - [!] canonical identity هنوز در orders/reservations ذخیره نمی‌شود و ticker-derived routing remains a structural risk. Migration ledger hard stop پابرجاست.
+
+
+## آزمون patch پیشنهادی جداسازی workerها — ۱ دسامبر ۲۰۲۶
+
+- [x] نسخهٔ پیشنهادی `process_conditional_orders()` در `supabase/tests/fixtures/proposed_process_conditional_orders_tp_sl_only.sql` ثبت شد؛ تنها تغییر در query admission، محدودکردن worker عمومی به `order_kind IN ('take_profit','stop_loss')` است.
+- [x] تست `supabase/tests/proposed_stop_limit_worker_isolation.sql` ثابت کرد که با این guard:
+  - worker عمومی TP را همچنان اجرا می‌کند؛
+  - سفارش Stop-Limit را در market=110 با stop=100/limit=95 دست‌نخورده می‌گذارد؛
+  - worker اختصاصی Stop-Limit در 110 آن را skip می‌کند؛
+  - پس از تغییر قیمت به 97، worker اختصاصی آن را trigger می‌کند و child Limit با reservation تازه می‌سازد.
+- [x] CI #2965 روی commit `6c971f96b6a2fb44b7e0b3fa425e6b94344b147c` سبز شد؛ ۳۷ مرحله موفق. PASS صریح برای ۱۴ fingerprint، چهار تست lifecycle/hazard و آزمون patch پیشنهادی ثبت شد.
+- [!] این یک candidate/test fixture است؛ تابع Production یا migration فعال نشده، هیچ merge/deploy/db push انجام نشده است. پیش از هر استفادهٔ واقعی باید review مستقل، مقایسهٔ تعریف کامل تابع/ACL/ownership و تست concurrency در برابر cron واقعی انجام شود.
+- [ ] مرحله بعد: بررسی وضعیت دقیق PR و آماده‌سازی patch جداگانهٔ Draft با تست‌های منفی/مثبت؛ سپس بازگشت به canonical asset identity و Migration ledger reconciliation.
