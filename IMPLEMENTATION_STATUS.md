@@ -2036,3 +2036,17 @@
 - [x] جهت اصلاح فقط در گزارش ثبت شد: جلوگیری از rename خودکار دارایی‌های curated/pair، جلوگیری از duplicate price targets، و طراحی pair ID پایدار برای کل چرخه مالی. هیچ اصلاح Production اعمال نشد.
 - [ ] گام بعد: harness منبع‌وفادار برای توابع بازیابی‌شده و آزمون continuity کلید canonical در order/reservation/worker/cancel/conditional؛ سپس طرح Migration مستقل با reconciliation سفارش‌های باز. هیچ Merge یا db push.
 - [x] PR #73 همچنان Draft و ادغام‌نشده؛ هیچ ارز یا جفت‌ارز جدیدی فعال نشده است.
+
+
+## بازیابی fixture توابع catalog refresh — ۱ دسامبر ۲۰۲۶، ۱۴:۱۵ UTC
+
+- [x] وضعیت پروژهٔ ایزوله `DigiArz-Recovery-Test` پیش از خواندن مجدد بررسی شد: `ACTIVE_HEALTHY`، PostgreSQL 17.11.0.019؛ Production استفاده نشد.
+- [x] متن کامل `refresh_crypto_assets()` با fingerprint `f14765ffd1166380f58e391b34163259` و `refresh_market_prices()` با fingerprint `4c45f1aab59eb15194638bd930015e51` با `pg_get_functiondef()` دوباره بازیابی شد؛ fingerprintها با checkpoint قبلی تطابق دارند.
+- [x] fixture منبع‌دار در `supabase/tests/fixtures/recovered_catalog_refresh_functions_2026-12-01.sql` ثبت شد؛ این فایل صرفاً snapshot است و برای اجرا روی Production نیست.
+- [x] آزمون provenance در `supabase/tests/recovered_catalog_refresh_fingerprint.sql` اضافه شد؛ فقط function definitions را در PostgreSQL دورریختنی ایجاد و MD5 را بررسی می‌کند؛ هیچ‌یک از دو تابع را فراخوانی نمی‌کند و درخواست شبکه‌ای ایجاد نمی‌شود.
+- [x] workflow `.github/workflows/exact-decimal-tests.yml` برای اجرای آزمون provenance در دیتابیس جداگانهٔ PostgreSQL 17 به‌روزرسانی شد.
+- [ ] CI run `46665107110` / #2916 روی HEAD `2af64a3792ef718366ff5b319eceb633dd6d2b14` در حال اجراست؛ مرحلهٔ جدید provenance هنوز pending است.
+- [ ] پس از سبز شدن fingerprint test، harness دورریختنی باید از schema و functionهای واقعی بازیابی‌شده برای اجرای خودِ `refresh_crypto_assets()` و `refresh_market_prices()` با HTTP stub کاملاً محلی استفاده کند؛ سپس continuity هویت canonical را در Limit worker، conditional worker، TP-SL و Stop-Limit تحت ticker drift بررسی کند.
+- [!] توابع worker/conditional و placement fingerprints ثبت‌شده در probe هنوز fixture مستقل و source-verified ندارند؛ آن‌ها را به‌عنوان منبع معتبر CI فرض نکنید.
+- [!] Migration ledger همچنان hard stop است: ۱۷ SQL source بازیابی‌نشده، ۲۰ timestamp mismatch و دو migration محلی قدیمی؛ هیچ `db push` مجاز نیست.
+- [x] هیچ Production write، migration، db push، cron/worker، RPC، grant، RLS، Edge Function، جفت‌ارز، wallet، balance، order، trade یا reservation تغییر نکرد.
