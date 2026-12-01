@@ -1924,3 +1924,18 @@
 2. منبع‌وفاداری بازار تومانی را برای Nobitex، Wallex، Bit24 و Kifpool با قراردادهای API و fixtureهای مستقل تکمیل کن؛ Bitpin را بدون تأیید مالک جایگزین نکن.
 3. Candidate اتمیک تاریخچه را فقط پس از parity/ACL ایزوله و تأیید مالک به rollout نزدیک کن؛ ترتیب صحیح در صورت مجوز: Migration RPC، بررسی ACL، سپس deploy Edge Function.
 4. هشدارهای SECURITY DEFINER و Leaked Password Protection فقط با ممیزی موردی و تأیید مالک تغییر کنند.
+
+
+## Candidate اصلاح منابع قیمت تومانی — ۱ دسامبر ۲۰۲۶
+
+- [x] شاخه مستقل `feature/toman-approved-providers-2026-12-01` از main در commit `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` ساخته شد؛ main و Production دست‌نخورده‌اند.
+- [x] adapter مستقل Bit24 به مسیر قیمت اضافه شد: فقط بازارهای فعال با quote دقیق `IRT` و قیمت `each_price` (با fallback مستندشده `last_price`) پذیرفته می‌شوند.
+- [x] adapter مستقل Kifpool اضافه شد: فقط `priceSellIRT` مثبت برای نمادهایی پذیرفته می‌شود که در `exchange_asset_observations` دارای `match_status='matched'` و `coingecko_id` یکتا باشند؛ نمادهای ambiguous، pending، unmatched و نمادهای بدون نگاشت حذف می‌شوند.
+- [x] Bitpin از فهرست providerهای فعال این تابع حذف شد؛ چهار منبع فعال اکنون Nobitex، Wallex، Bit24 و Kifpool هستند.
+- [x] مسیر عددی قیمت‌های چهار provider به رشته اعشاری دقیق تغییر یافت؛ تبدیل ریال به تومان در Nobitex با جابه‌جایی رشته‌ای ممیز انجام می‌شود و هیچ تبدیل `Number()` در مسیر قیمت باقی نمانده است.
+- [x] برای Bit24/Kifpool تست fixture افزوده شد: quote و active filter، دقت اعشاری، حذف دارایی فاقد تطبیق قطعی، جلوگیری از bid/ask ساختگی و پاسخ GraphQL نامعتبر.
+- [ ] اجرای CI روی Draft PR و بازبینی لاگ‌ها هنوز لازم است.
+- [ ] قرارداد live هر دو endpoint باید با پاسخ واقعی فقط‌خواندنی تأیید شود؛ مستند Bit24 فعلاً از SDK غیررسمی است و schema کامل Kifpool نیز هنوز با fixture واقعی تطبیق نشده است.
+- [ ] بعد از CI، بررسی UI متن منابع بازار تومانی و تازه‌سازی stale data در محیط Production فقط‌خواندنی ادامه می‌یابد.
+- [!] هیچ Edge Function deploy، Migration، SQL تغییردهنده، refresh دستی، Cron، سفارش، معامله، رزرو، کیف پول یا موجودی Production اجرا یا تغییر داده نشده است.
+
