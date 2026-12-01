@@ -77,8 +77,8 @@ comment on table public.canonical_market_quotes is
 create index if not exists canonical_market_quotes_freshness_idx
   on public.canonical_market_quotes (observed_at desc);
 
--- Public market metadata is read-only for browser roles. Writes remain
--- restricted to privileged server-side execution; no client INSERT/UPDATE/DELETE.
+-- Public market metadata is read-only for browser roles. The service role is
+-- the only application writer; no client INSERT/UPDATE/DELETE.
 ALTER TABLE public.canonical_asset_catalog ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.exchange_asset_aliases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_market_quotes ENABLE ROW LEVEL SECURITY;
@@ -99,6 +99,61 @@ REVOKE ALL ON public.canonical_market_quotes FROM anon, authenticated;
 GRANT SELECT ON public.canonical_asset_catalog TO anon, authenticated;
 GRANT SELECT ON public.exchange_asset_aliases TO anon, authenticated;
 GRANT SELECT ON public.canonical_market_quotes TO anon, authenticated;
+
+-- Server-side ingestion only. Do not expose these write grants to browser roles.
+GRANT SELECT, INSERT, UPDATE ON public.canonical_asset_catalog TO service_role;
+GRANT SELECT, INSERT, UPDATE ON public.exchange_asset_aliases TO service_role;
+GRANT SELECT, INSERT, UPDATE ON public.canonical_market_quotes TO service_role;
+
+
+-- Stable-ID read adapter for the market UI. It returns one row per canonical
+-- asset even when symbols collide. A quote is exposed only when fresh; stale or
+-- absent quotes remain NULL and must be rendered as unavailable, never guessed.
+CREATE OR REPLACE FUNCTION public.get_canonical_market_catalog()
+RETURNS TABLE (
+  coingecko_id text,
+  symbol text,
+  name text,
+  image_url text,
+  market_cap_rank integer,
+  price_usd numeric,
+  quote_asset text,
+  quote_source text,
+  quote_observed_at timestamptz,
+  admitted_at timestamptz
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT ca.coingecko_id,
+         ca.symbol,
+         ca.name,
+         ca.image_url,
+         ca.market_cap_rank,
+         q.price,
+         q.quote_asset,
+         q.source,
+         q.observed_at,
+         c.admitted_at
+  FROM public.canonical_asset_catalog AS c
+  JOIN public.crypto_assets AS ca ON ca.coingecko_id = c.coingecko_id
+  LEFT JOIN LATERAL (
+    SELECT mq.price, mq.quote_asset, mq.source, mq.observed_at
+    FROM public.canonical_market_quotes AS mq
+    WHERE mq.coingecko_id = c.coingecko_id
+      AND mq.observed_at >= pg_catalog.now() - interval '2 minutes'
+    ORDER BY mq.observed_at DESC, mq.received_at DESC, mq.source
+    LIMIT 1
+  ) AS q ON true
+  WHERE c.is_visible IS TRUE
+    AND ca.is_active IS TRUE
+  ORDER BY ca.market_cap_rank ASC NULLS LAST, ca.name, ca.coingecko_id;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_canonical_market_catalog() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_canonical_market_catalog() TO anon, authenticated, service_role;
 
 -- Seed all currently active, matched, not-yet-curated assets from the three
 -- requested exchanges. This admits catalog visibility only; it does not map
