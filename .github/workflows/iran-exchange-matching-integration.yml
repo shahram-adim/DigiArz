@@ -138,7 +138,6 @@ jobs:
           psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
             -f /tmp/iran-exchange-observations.sql \
             -f supabase/tests/iran_exchange_candidate_pipeline_validation.sql
-          psql -h localhost -U postgres -d digiarz_iran_exchange_candidate_test -v ON_ERROR_STOP=1 \
       - name: Rehearse provider allowlist rollback on disposable PostgreSQL
         env:
           PGPASSWORD: postgres
