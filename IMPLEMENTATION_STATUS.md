@@ -1939,3 +1939,13 @@
 - [ ] بعد از CI، بررسی UI متن منابع بازار تومانی و تازه‌سازی stale data در محیط Production فقط‌خواندنی ادامه می‌یابد.
 - [!] هیچ Edge Function deploy، Migration، SQL تغییردهنده، refresh دستی، Cron، سفارش، معامله، رزرو، کیف پول یا موجودی Production اجرا یا تغییر داده نشده است.
 
+
+
+### شواهد تازه Supabase Production — ۱ دسامبر ۲۰۲۶، فقط‌خواندنی
+- [x] تابع مستقر `refresh-toman-market-prices` هنوز نسخه ۳ با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است؛ Candidate این PR مستقر نشده است.
+- [x] `market_toman_prices`: تعداد ۳۷۳ ردیف؛ آخرین `fetched_at` برابر `2026-11-17 22:04:26.622+00`.
+- [x] `market_toman_price_history`: تعداد ۳۷۳ ردیف؛ آخرین `recorded_at` همان زمان است؛ داده همچنان stale است.
+- [x] وضعیت تطبیق کاتالوگ Production: Bit24 دارای ۲۹۱ matched با CoinGecko ID، ۲۶ ambiguous و ۳۴ pending؛ Kifpool دارای ۱٬۱۲۱ matched با CoinGecko ID، ۱۹ ambiguous، ۹۰ pending و ۴۲ unmatched است.
+- [x] نوع ستون‌های قیمت جاری: قیمت/bid/ask/high/low برابر `numeric(30,10)`؛ تغییر ۲۴ساعته `numeric(18,8)`؛ حجم `numeric(38,8)`. Adapter رشته اعشاری را بدون floating-point conversion نگه می‌دارد؛ مقیاس نهایی ذخیره‌سازی همچنان تابع precision/scale همین ستون‌های Production است.
+- [!] endpoint زنده Bit24 از ابزار بررسی وب قابل دسترسی نبود؛ Kifpool نیز برای تأیید پاسخ واقعی به POST GraphQL نیاز دارد. پس fixtureها جایگزین تأیید قرارداد live نیستند.
+- [x] همه queryها فقط aggregate، metadata و ردیف‌های نگاشت دارایی را خواندند؛ هیچ قیمت، سفارش، معامله، کیف پول، موجودی یا اطلاعات شخصی کاربر خوانده یا تغییر داده نشد.
