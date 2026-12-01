@@ -2259,3 +2259,12 @@
 - [x] trigger یکتایی نماد دور زده نشد؛ هیچ جفت جدیدی در `demo_trading_pairs` ساخته یا فعال نشد و هیچ سفارش/رزرو/موجودی/کیف پولی تغییر نکرد.
 - [!] این ۳۱۰ مورد فقط به فهرست catalog اضافه شدند؛ این اقدام به معنی تازگی قیمت یا معامله‌پذیری Spot/demo نیست.
 - [x] تغییرات و گزارش موجودی در PR #73 ثبت شد؛ PR همچنان Draft است و Merge/Deploy انجام نشد.
+
+
+## تکمیل کنترل دسترسی Draft کاتالوگ canonical — ۱ دسامبر ۲۰۲۶
+- [x] سه جدول کاتالوگ، alias و quote دارای RLS شدند.
+- [x] نقش‌های anon و authenticated فقط SELECT دارند؛ هیچ مجوز client-side برای INSERT/UPDATE/DELETE داده نشده است.
+- [x] تست PostgreSQL 17 اکنون RLS و امتیازهای خواندن/نوشتن را نیز assert می‌کند.
+- [!] این تغییر فقط Draft است؛ مجوز writer سمت سرور، مسیر refresh quote و مصرف UI هنوز طراحی/تست کامل می‌خواهند.
+- [!] CI قبلی برای commit پیشین در حال اجرا بود؛ این commit جدید باید در اجرای مستقل CI تأیید شود.
+- [x] هیچ Production schema/data، migration، pair، worker، cron یا داده مالی تغییر نکرد.
