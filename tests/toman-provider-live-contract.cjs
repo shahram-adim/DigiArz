@@ -94,8 +94,12 @@ async function request(url, init, label) {
   assert.ok(Array.isArray(coins) && coins.length > 0, "Kifpool data.coinList.coins is missing or empty");
   const priced = coins.filter((coin) => /^\d+(?:\.\d+)?$/.test(String(coin?.priceSellIRT ?? "")));
   assert.ok(priced.length > 0, "Kifpool coins do not expose decimal-string priceSellIRT");
-  const kifpoolScales = priced.map(coin => String(coin.priceSellIRT).split(".")[1]?.length ?? 0);
-  console.log(`Kifpool price precision audit: max_fractional_digits=${Math.max(...kifpoolScales)}; over_numeric_30_10=${kifpoolScales.filter(scale => scale > 10).length}; sampled_prices=${kifpoolScales.length}`);
+  const kifpoolDecimals = priced.map(coin => ({ symbol: String(coin?.symbol ?? ""), value: String(coin.priceSellIRT), fraction: String(coin.priceSellIRT).split(".")[1] ?? "" }));
+  const kifpoolScales = kifpoolDecimals.map(item => item.fraction.length);
+  const significantScales = kifpoolDecimals.map(item => item.fraction.replace(/0+$/, "").length);
+  const overScaleSamples = kifpoolDecimals.filter(item => item.fraction.length > 10).slice(0, 12).map(({ symbol, value }) => ({ symbol, value }));
+  console.log(`Kifpool price precision audit: max_fractional_digits=${Math.max(...kifpoolScales)}; raw_over_10=${kifpoolScales.filter(scale => scale > 10).length}; max_nontrailing_fractional_digits=${Math.max(...significantScales)}; significant_over_10=${significantScales.filter(scale => scale > 10).length}; sampled_prices=${kifpoolScales.length}`);
+  console.log("Kifpool >10-digit raw price samples:", JSON.stringify(overScaleSamples));
   console.log(`Kifpool live contract PASS: ${coins.length} coins; ${priced.length} with priceSellIRT`);
 })().catch((error) => {
   console.error(error);
