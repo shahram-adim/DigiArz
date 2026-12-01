@@ -2071,3 +2071,17 @@
 1. بررسی CI جدید روی commit تکمیلی و خواندن خروجی matched-catalog precision؛ در صورت نبود Secrets، آن را به‌عنوان محدودیت صریح ثبت کن.
 2. پس از نتیجهٔ matched audit، فقط اگر اختلاف گردکردن برای قیمت‌های قابل‌معامله معنادار بود، گزینهٔ اصلاح نرمال‌سازی provider یا تغییر schema را در محیط آزمایشی بررسی کن.
 3. هیچ Merge، deploy، migration یا Production write بدون تأیید صریح مالک انجام نشود.
+
+## نتیجهٔ نهایی CI #2895 و وضعیت ممیزی matched-catalog — ۱ دسامبر ۲۰۲۶
+- [x] CI Run #2895 با شناسهٔ `46647690247` روی HEAD `3827a4cf0e0808ed15f7adbf723fbcea4bd78f0a` با SUCCESS و ۳۰/۳۰ مرحلهٔ موفق تکمیل شد؛ شامل آزمون‌های PostgreSQL exact-decimal، rehearsal اتمیک schema، integrationهای Limit/Stop-Limit/TP-SL و رقابت‌های دو نشست.
+- [x] Bit24 public contract موفق بود: ۴ صفحه و ۳۵۱ بازار عمومی؛ ۱۷۵ بازار فعال IRT دارای قیمت؛ بیشترین fraction خام ۱۶ رقم، ۱۷۵ مقدار با raw fraction بیش از ۱۰ رقم، اما صفر مقدار با fraction بیش از ۱۰ رقم پس از حذف صفرهای انتهایی.
+- [x] Kifpool public contract موفق بود: ۱۲۴۶ coin و ۱۲۴۵ قیمت معتبر؛ بیشترین fraction برابر ۲۰ رقم، ۲۳۹ مقدار با raw fraction بیش از ۱۰ رقم و ۲۳۹ مقدار با fraction بیش از ۱۰ رقم پس از حذف صفرهای انتهایی. نمونه‌هایی مانند `298659.60799999995` و `0.6534960000000001` با artifactهای ممیز شناور سازگارند؛ این خروجی اثبات دقت واقعی بازار نیست.
+- [!] ممیزی اختیاری matched-catalog اجرا نشد: هر دو متغیر `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` در محیط این GitHub Actions step خالی بودند و log صریحاً SKIPPED ثبت کرد. بنابراین هنوز اثر گردکردن `numeric(30,10)` روی نمادهای matched/active قابل اندازه‌گیری نیست. مقدار هیچ Secretی درخواست یا چاپ نشده است.
+- [x] تمام ۳۰ مرحله موفق شدند و هیچ failure یا skipped test در suite اصلی گزارش نشد؛ SKIPPED فقط زیرممیزی اختیاری catalog است.
+- [x] تصمیم فعلی: ستون‌های Production `numeric(30,10)` بدون تغییر بمانند؛ تا زمان اندازه‌گیری subset matched، نه افزایش scale و نه ادعای بی‌اثر بودن rounding موجه نیست.
+- [x] هیچ Migration، Deploy، Production write، Cron change، refresh یا عملیات مالی انجام نشد؛ PR #72 همچنان Draft و ادغام‌نشده باقی می‌ماند.
+
+### گام بعد
+1. مالک در صورت تمایل می‌تواند GitHub Actions secrets با نام‌های `SUPABASE_URL` و `SUPABASE_SERVICE_ROLE_KEY` را از Settings مخزن تنظیم کند؛ مقدار Secret نباید در گفتگو ارسال شود. پس از آن اجرای مجدد workflow ممیزی read-only matched-catalog را فعال می‌کند.
+2. تا آن زمان فقط نتیجهٔ public feed معتبر است؛ هیچ تغییر schema یا تصمیم Production مبتنی بر matched audit انجام نمی‌شود.
+3. Merge/Deploy/Migration/Production write همچنان منوط به تأیید صریح مالک است.
