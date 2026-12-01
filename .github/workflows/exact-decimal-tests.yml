@@ -30,7 +30,7 @@ jobs:
           node-version: 20
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
-      - name: Run PostgreSQL arithmetic and Toman upsert regressions
+      - name: Verify live read-only Bit24 and Kifpool provider contracts\n        run: node tests/toman-provider-live-contract.cjs\n      - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
           PGPASSWORD: postgres
         run: |
