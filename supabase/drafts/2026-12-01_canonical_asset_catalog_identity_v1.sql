@@ -103,6 +103,7 @@ GRANT SELECT ON public.canonical_market_quotes TO anon, authenticated;
 -- Server-side ingestion only. Do not expose these write grants to browser roles.
 GRANT SELECT, INSERT, UPDATE ON public.canonical_asset_catalog TO service_role;
 GRANT SELECT, INSERT, UPDATE ON public.exchange_asset_aliases TO service_role;
+GRANT USAGE, SELECT ON SEQUENCE public.exchange_asset_aliases_id_seq TO service_role;
 GRANT SELECT, INSERT, UPDATE ON public.canonical_market_quotes TO service_role;
 
 
