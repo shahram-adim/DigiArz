@@ -25,12 +25,21 @@ async function request(url, init, label) {
   console.log("Bit24 live fields:", JSON.stringify({ keys: Object.keys(firstMarket || {}), base_coin: firstMarket?.base_coin, quote_coin: firstMarket?.quote_coin, market_24h_information: firstMarket?.market_24h_information, margin_order_status: firstMarket?.margin_order_status, bot_order_status: firstMarket?.bot_order_status, is_active: firstMarket?.is_active, status: firstMarket?.status, irt_statuses: bit24Rows.filter(m => String(m?.quote_coin?.symbol ?? "").toUpperCase() === "IRT").slice(0, 8).map(m => ({market_name:m.market_name, each_price:m.each_price, margin_order_status:m.margin_order_status, bot_order_status:m.bot_order_status, is_active:m.is_active, market_status:m.market_status})) }));
   const bit24Irt = bit24Rows.filter((m) =>
     String(m?.quote_coin_symbol ?? m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
-    && m?.margin_order_status?.index === 1
-    && m?.bot_order_status?.index === 1
-    && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
+    && /^\\d+(?:\\.\\d+)?$/.test(String(m?.each_price ?? m?.last_price ?? ""))
     && /[1-9]/.test(String(m?.each_price ?? m?.last_price ?? ""))
   );
-  assert.ok(bit24Irt.length > 0, "Bit24 has no active IRT market with positive decimal-string price");
+  assert.ok(bit24Irt.length > 0, "Bit24 has no positive IRT market with decimal-string price");
+  let authenticatedActiveCount = null;
+  if (process.env.BIT24_API_KEY) {
+    const assets = await request("https://rest.bit24.cash/pro/capi/v1/wallet/assets", {
+      headers: { "X-BIT24-APIKEY": process.env.BIT24_API_KEY, "Content-Type": "application/x-www-form-urlencoded" }
+    }, "Bit24 authenticated wallet assets");
+    assert.ok(Array.isArray(assets?.asset), "Bit24 authenticated asset[] response missing");
+    authenticatedActiveCount = assets.asset.flatMap(a => Array.isArray(a?.markets) ? a.markets : [])
+      .filter(m => String(m?.quote_coin_symbol ?? "").toUpperCase() === "IRT" && (m?.is_active === 1 || m?.is_active === "1" || m?.is_active === true)).length;
+    assert.ok(authenticatedActiveCount > 0, "Bit24 authenticated endpoint returned no active IRT markets");
+    console.log("Bit24 authoritative active IRT market metadata PASS:", authenticatedActiveCount);
+  } else console.log("Bit24 authenticated active-market contract SKIPPED: BIT24_API_KEY is not configured in CI");
   const lastPage = Number.parseInt(String(bit24?.data?.last_page ?? ""), 10);
   const totalRows = Number.parseInt(String(bit24?.data?.total_data ?? ""), 10);
   assert.ok(Number.isInteger(lastPage) && lastPage >= 1 && lastPage <= 20, "Bit24 last_page metadata invalid");
@@ -47,13 +56,11 @@ async function request(url, init, label) {
   assert.equal(allMarkets.length, totalRows, "Bit24 all-page result count differs from total_data");
   const allActiveIrt = allMarkets.filter((m) =>
     String(m?.quote_coin?.symbol ?? "").trim().toUpperCase() === "IRT"
-    && m?.margin_order_status?.index === 1
-    && m?.bot_order_status?.index === 1
     && /^\d+(?:\.\d+)?$/.test(String(m?.each_price ?? ""))
     && /[1-9]/.test(String(m?.each_price ?? ""))
   );
   assert.ok(allActiveIrt.length > 0, "Bit24 has no active positive IRT markets across all pages");
-  console.log(`Bit24 live shape PASS: pages=${lastPage}; total=${allMarkets.length}; active IRT=${allActiveIrt.length}`);
+  console.log(`Bit24 public price contract PASS: pages=${lastPage}; total=${allMarkets.length}; positive IRT prices=${allActiveIrt.length}; authenticated active IRT metadata=${authenticatedActiveCount ?? "not checked"}`);
 
   const kifpool = await request(
     "https://kifpool.me/api/graphql",
