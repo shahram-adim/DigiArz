@@ -33,11 +33,12 @@ If the Vault cron secret is absent, the SQL job sends no HTTP request. If Bit24'
 
 ## Safety boundaries
 
-- No assets or demo trading pairs are auto-enabled by the Edge Function.
+- The Edge Function itself only stages observations; it does not create or enable demo pairs. The separate SQL matcher/curation trigger may add verified canonical identities to `admin_market_listings` without enabling a pair.
+- Production currently has a separate job 18 that can automatically create demo pairs under its own volume/rank/fresh-price guards. The PR now contains a separate draft to pause that job; this is not applied and requires owner approval.
 - Bit24 observations remain inactive until an attributable Spot permission signal is verified.
 - Kifpool catalog observations remain inactive and quote-free.
 - Tabdeal only marks explicitly Spot-enabled TRADING markets active.
-- No existing cron job, order engine, market-price worker, production secret, or production schema is changed by this PR.
+- No Production cron job, order engine, market-price worker, secret, or schema has been changed. The draft cutover plan explicitly pauses legacy Bit24 jobs 15/16 and separately proposes pausing automatic pair-activation job 18; these remain unapplied until owner approval.
 - Applying the SQL draft, setting secrets, deploying the function, or scheduling the job requires explicit owner approval.
 
 ## Bit24 official API contract verification — 2026-12-01
