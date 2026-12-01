@@ -37,7 +37,7 @@ SELECT set_config('request.jwt.claims','{"sub":"44444444-4444-4444-8444-44444444
 CREATE TEMP TABLE placed AS
 SELECT public.place_stop_limit_order('BTCUSDT','sell',2,100,95) AS result;
 
-DO $
+DO $$
 DECLARE
   v_result jsonb;
   v_parent_id uuid;
