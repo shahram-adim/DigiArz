@@ -1998,3 +1998,36 @@
 1. PR #71 را فقط read/review کن؛ ابتدا وضعیت secret Bit24 را با مالکیت و دسترسی امن بررسی کن یا قرارداد عمومی جایگزین را ثابت کن؛ سپس branch را با main جدید rebase و تست کامل را تکرار کن.
 2. هیچ Merge، deploy، migration، cron refresh یا Production write بدون تأیید صریح انجام نشود.
 3. پس از تثبیت providerها، UI تم مشکی/زرد و صفحه جزئیات/سفارش‌ها را مرحله‌ای تکمیل کن.
+
+
+## نوبت دوم تضمین کیفیت — علت‌یابی فید قیمت تومانی و زمان‌بندی — ۲ دسامبر ۲۰۲۶
+
+### مبنای تازه GitHub و جلوگیری از دوباره‌کاری
+- [x] HEAD زنده شاخه `main` پیش از این ثبت: `e5da5a008057a34b77ee97e9c6c35dff8a7c1fbe`؛ فایل جاری `IMPLEMENTATION_STATUS.md` با SHA blob `17a5ccb8dc605cd3e2207132b39a7559e48051c5` دریافت شد.
+- [x] نسبت به نقطه بررسی قبلی `7cef32e80fa9d5ee1479f3e458717f028f35e3cf` چهار commit جدید در main وجود دارد: افزودن UI پوشش/تازگی چهار منبع، دو اصلاح test harness مربوط به loader، و ثبت نتیجه CI. این کارها تکرار نشدند.
+- [x] CI روی HEAD فعلی `e5da5a008057a34b77ee97e9c6c35dff8a7c1fbe`، Run `46636808016`، رویداد push، با نتیجه `success` پایان یافت؛ job اصلی و ۲۸ مرحله workflow موفق بودند، از جمله Node/browser و آزمون‌های PostgreSQL 17 دورریختنی و رقابت دو نشست تاریخچه تومانی.
+- [x] Android Debug APK workflow `46635876389` روی commit کد `9cb20a32798e932ec07aeeb0bf26dfe54670835e` موفق است؛ این نتیجه ساخت APK است و نصب روی دستگاه واقعی را اثبات نمی‌کند.
+- [x] PR #71 همچنان Draft/Open و از base قدیمی `7cef32e` است؛ head فعلی `1f6b9cd40c5cfbbe0db6c8527b675e4e869cc505`، وضعیت mergeability برابر `dirty` و برای HEAD فعلی check-run ثبت نشده است. ادغام یا rebase انجام نشد.
+- [x] PR #73 درباره canonical pair/ticker guard همچنان Draft/Open، بر مبنای main فعلی و mergeable/clean است؛ کار آن تکرار نشد.
+
+### یافته اولویت‌دار: فید قیمت تومانی زمان‌بندی سروری ندارد
+- [x] فهرست زنده `cron.job` خوانده شد. job فعال `refresh-crypto-assets-toman` با زمان‌بندی `7-59/10 * * * *` فقط `SELECT public.refresh_crypto_assets_toman()` را اجرا می‌کند.
+- [x] تعریف واقعی `refresh_crypto_assets_toman()` خوانده شد: فقط `crypto_assets.price_toman` را از `current_price_usd × market_fx_rates.price_toman` با شرط FX تازه به‌روزرسانی می‌کند؛ هیچ نوشتنی در `market_toman_prices` یا `market_toman_price_history` ندارد.
+- [x] در فهرست کامل Cron هیچ job برای فراخوانی Edge Function `refresh-toman-market-prices` یا به‌روزرسانی feed جدول‌های `market_toman_*` وجود ندارد. job یک‌دقیقه‌ای `digiarz-market-price-refresh` نیز تابع مستقل `refresh_market_prices()` برای قیمت‌های مرجع بازار را اجرا می‌کند، نه feed تومانی صرافی‌ها.
+- [x] کد UI فعلی `index.html` بررسی شد: `refreshTomanMarket()` هنگام ورود نشست کاربر فراخوانی می‌شود و هنگام بازبودن تب بازار تومانی، هر ۵ دقیقه تکرار می‌شود؛ با خروج از تب، timer پاک می‌شود. بنابراین مسیر فعلی browser/session-driven است، نه background scheduler مستقل.
+- [x] Edge Function مستقر `refresh-toman-market-prices` همچنان نسخه ۳ با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` و `verify_jwt=true` است؛ handler نیز نشست کاربر معتبر را بررسی می‌کند.
+- [x] aggregate فقط‌خواندنی view `market_toman_performance`: Nobitex برابر ۲۲۱ ردیف و Wallex برابر ۱۵۲ ردیف؛ تعداد ردیف تازه در پنجره ۱۰ دقیقه صفر است. آخرین timestamp هر دو `2026-11-17 22:04:26.622+00 UTC` است.
+- [x] `market_toman_prices` و `market_toman_price_history` هرکدام ۳۷۳ ردیف دارند: ۲۲۱ Nobitex و ۱۵۲ Wallex؛ آخرین زمان ثبت همان ۱۷ نوامبر است. Bit24 و Kifpool در داده Production هنوز ردیف ندارند.
+- [!] نتیجه: علت ساختاریِ نبود به‌روزرسانی مستقل در زمان عدم حضور کاربر مشخص شد: Cron فعلی فقط قیمت تومانی مشتق‌شده در `crypto_assets` را تازه می‌کند و feed صرافی‌های تومانی را زمان‌بندی نمی‌کند. علت دقیق عدم موفقیت فراخوانی‌های browser از ۱۷ نوامبر هنوز قطعی نیست؛ لاگ Edge Function در خروجی قابل‌دسترسی این بررسی ارائه نشد.
+
+### اقدام و مرز ایمنی
+- [x] این نوبت فقط read-only SQL، خواندن کد/metadata و CI انجام داد؛ هیچ Cron، Worker، Edge Function، RPC مالی یا refresh بازار اجرا نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، دفترکل یا داده شخصی کاربر خوانده یا تغییر داده نشد.
+- [x] هیچ Migration، DDL، Grant، Policy، Auth setting، Secret، Deploy یا تغییر Production انجام نشد.
+- [!] شاخه `main` در GitHub هنوز protected نیست و required status checks خاموش‌اند؛ این مورد فقط ثبت شد و تنظیمات حفاظتی تغییر نکرد.
+
+### گام اجرایی بعدی
+1. در یک محیط ایزوله، طرح server-to-server برای اجرای زمان‌بندی‌شده feed تومانی طراحی شود؛ مسیر فعلی که `/auth/v1/user` را الزام می‌کند نباید با ارسال کورکورانه service-role token دور زده شود.
+2. برای scheduler، احراز هویت داخلی مستقل و محرمانه، نگهداری secret در Vault، timeout، محدودیت نرخ، قفل/هم‌زمانی، idempotent upsert و سیاست partial-provider failure طراحی و تست شود.
+3. چهار provider موردتأیید (Nobitex، Wallex، Bit24، Kifpool) فقط پس از تثبیت PR #71 و تأیید قراردادها در Candidate پوشش داده شوند؛ Bit24 live contract هنوز به Secret نیاز دارد و PR #71 با main فعلی dirty است.
+4. پس از CI ایزوله و تأیید صریح مالک، برنامه استقرار به ترتیب Migration/RPC لازم، Edge Function، سپس Cron تهیه شود. تا آن زمان Production و زمان‌بندی فعلی دست‌نخورده بمانند.
