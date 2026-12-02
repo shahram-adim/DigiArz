@@ -79,3 +79,13 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - PR review submissions and inline review threads were checked again: both lists are empty. Independent review remains outstanding.
 - Consequently, no claim is made that the UI cutover or all-assets tradability is complete. The remaining release gates are: implement and test the complete atomic pair_id UI lifecycle (including legacy-history preservation and engine/type-aware cancellation); add buy-side conditional semantics or explicitly exclude that feature from the release scope; complete source-faithful Production DDL/ACL/RLS/trigger/dependency and migration-ledger reconciliation; complete exchange-source ingestion coverage; obtain independent review; rehearse rollback.
 - PR #75 remains open / Draft / unmerged. This commit is documentation-only. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth change, or order-engine modification was performed.
+
+
+## Verification after latest audit commit — 2026-12-02
+
+- CI run [#3310](https://github.com/shahram-adim/DigiArz/actions/runs/46902181839) completed with **SUCCESS** on HEAD `899f2dca78cc4a4e4d27f8e476d897ef5439bc79`.
+- Re-read of the live UI call sites confirms that `trade()`, `placeLimitOrder()`, `placeConditionalExitOrder()`, and `placeStopLimitOrder()` still invoke legacy ticker-keyed RPCs; `loadWallet()` reads `wallets.balance_usdt`; `loadOpenOrders()` reads legacy `orders`; `loadHistory()` reads legacy `trades`; and `openChart(symbol)` accepts ticker only.
+- The canonical adapter is present and exposes pair_id-only placement, wallet summary, canonical balances, open orders, history and cancellation. These methods are not yet wired into the live UI. The UI guard intentionally rejects partial cutover.
+- Production catalog evidence recorded above states that canonical schema/RPCs are absent in Production. Therefore enabling these methods from the live UI now would fail and/or risk inconsistent balances/history. No such wiring or production change was made.
+- Remaining hard gates: (1) deployable, source-faithful canonical schema/RPC plus shared-escrow compatibility after explicit authorization; (2) atomic UI lifecycle including mixed legacy/canonical history and engine-aware cancellation; (3) buy-side conditional semantics; (4) quote refresh and full requested exchange-source coverage; (5) complete DDL/ACL/RLS/dependency + migration-ledger audit and rollback rehearsal; (6) independent review.
+- PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth change, or order-engine modification was performed.
