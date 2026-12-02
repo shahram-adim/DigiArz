@@ -281,3 +281,40 @@ test('canonical pair reader paginates beyond the Supabase 1000-row response ceil
  assert.equal(result[count-1].price,'2204');
  assert.equal(result[count-1].base_coingecko_id,'asset-1204');
 });
+
+
+test('duplicate display symbols split across pagination pages remain ambiguous on both rows',async()=>{
+ const now=Date.parse('2026-12-03T10:00:00Z');
+ const pairs=Array.from({length:501},(_,i)=>({
+  pair_id:'pair-'+String(i).padStart(4,'0'),
+  base_coingecko_id:'asset-'+String(i).padStart(4,'0'),
+  quote_asset:'USDT',
+  display_symbol:i>=499?'ZZZUSDT':'ASSET'+String(i).padStart(4,'0')+'USDT',
+  is_enabled:true
+ }));
+ const quotes=pairs.map(p=>({pair_id:p.pair_id,price:'1.25',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:p.base_coingecko_id}));
+ const assets=pairs.map(p=>({coingecko_id:p.base_coingecko_id,symbol:'ASSET',name:p.base_coingecko_id}));
+ const tables={canonical_demo_pairs:pairs,canonical_market_quotes:quotes,crypto_assets:assets};
+ const client={
+  from(table){
+   let rows=tables[table]||[],sorters=[];
+   const q={
+    select(){return q},
+    eq(key,value){rows=rows.filter(row=>row[key]===value);return q},
+    in(key,values){const set=new Set(values);rows=rows.filter(row=>set.has(row[key]));return q},
+    order(key){sorters.push(key);return q},
+    range(start,end){rows=[...rows].sort((a,b)=>{for(const key of sorters){const cmp=String(a[key]??'').localeCompare(String(b[key]??''));if(cmp)return cmp}return 0}).slice(start,end+1);return q},
+    then(resolve,reject){return Promise.resolve({data:rows,error:null}).then(resolve,reject)}
+   };
+   return q;
+  },
+  rpc:async()=>({data:{success:true},error:null})
+ };
+ const result=await create(client,{now:()=>now}).listEnabledPairs();
+ assert.equal(result.length,501);
+ const duplicates=result.filter(row=>row.display_symbol==='ZZZUSDT');
+ assert.equal(duplicates.length,2);
+ assert.deepEqual(duplicates.map(row=>row.identity_ambiguous),[true,true]);
+ assert.deepEqual(duplicates.map(row=>row.ticker_safe),[false,false]);
+ assert.deepEqual(duplicates.map(row=>row.tradable),[true,true]);
+});
