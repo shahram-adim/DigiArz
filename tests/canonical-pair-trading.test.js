@@ -25,12 +25,12 @@ test('canonical order RPCs always carry pair_id, never ticker identity',async()=
 });
 test('rejects symbol-only order requests and malformed pair ids',async()=>{
  const api=create(fakeClient());
- await assert.rejects(api.placeMarketOrder({symbol:'ABCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
- await assert.rejects(api.placeLimitOrder({pair_id:'ABCUSDT',side:'buy',amount:'1',limit_price:'2'}),/pair_id UUID/);
+ assert.throws(()=>api.placeMarketOrder({symbol:'ABCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
+ assert.throws(()=>api.placeLimitOrder({pair_id:'ABCUSDT',side:'buy',amount:'1',limit_price:'2'}),/pair_id UUID/);
 });
 test('rejects invalid quantities, unsafe numeric notation and unsupported exits',async()=>{
  const api=create(fakeClient());
- await assert.rejects(api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
- await assert.rejects(api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
- await assert.rejects(api.placeStopLimitSell({pair_id:pair,amount:'0',trigger_price:'2',limit_price:'1'}),/positive decimal/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
+ assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
+ assert.throws(()=>api.placeStopLimitSell({pair_id:pair,amount:'0',trigger_price:'2',limit_price:'1'}),/positive decimal/);
 });
