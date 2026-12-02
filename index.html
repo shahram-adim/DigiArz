@@ -3337,7 +3337,7 @@ function renderTomanSourceHealth(rows,readFailed=false,now=Date.now()){
  if(extras.length){
   cards.push('<article class="toman-source-health-card" data-tone="warn"><strong>منابع خارج از فهرست تأییدشده</strong><span class="source-state">منبع اضافی / legacy</span><small>'+extras.length.toLocaleString('fa-IR')+' منبع: '+[...extraGroups.keys()].map(id=>safeText(tomanExchangeNames[id]||id)).join('، ')+'. این داده‌ها جایگزین چهار منبع موردتأیید نیستند.</small></article>');
  }
- el.innerHTML=cards.join('')+'<p class="toman-source-health-note">این کارت‌ها فقط snapshot جدول market_toman_performance را بررسی می‌کنند و به‌تنهایی موفقیت درخواست زنده API هر صرافی را اثبات نمی‌کنند. بازخوانی خودکار فقط در نشست کاربر و هنگام باز بودن تب بازار تومانی، هر ۵ دقیقه انجام می‌شود؛ زمان‌بندی مستقل سمت سرور برای این فید فعال نیست.</p>';
+ el.innerHTML=cards.join('')+'<p class="toman-source-health-note">این کارت‌ها فقط snapshot جدول market_toman_performance را بررسی می‌کنند و به‌تنهایی موفقیت درخواست زنده API هر صرافی را اثبات نمی‌کنند. بازخوانی خودکار به نشست کاربر وابسته است: هنگام ورود یا بازکردن تب بازار تومانی و سپس هر ۵ دقیقه تا وقتی این تب باز است؛ زمان‌بندی مستقل سمت سرور برای این فید فعال نیست.</p>';
 }
 function showTomanStatus(message,type=''){const el=$('tomanMarketStatus');if(!el)return;el.textContent=message;el.className='market-note'+(type==='err'?' err':type==='ok'?' ok':'')}
 function percentCell(value){if(value===null||value===undefined||!Number.isFinite(Number(value)))return '—';const n=Number(value);return `<span style="color:${n>0?'var(--green)':n<0?'var(--red)':'var(--muted)'}">${n>0?'+':''}${formatNum(n,2)}%</span>`}
