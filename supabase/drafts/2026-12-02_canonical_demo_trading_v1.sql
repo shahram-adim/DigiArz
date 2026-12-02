@@ -377,37 +377,7 @@ CREATE TRIGGER canonical_stop_limit_orders_active_account_guard
   FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
 
 
--- Future exchange discoveries become disabled canonical pair candidates
--- automatically when the existing sync worker inserts/changes a matched row.
--- This does not enable trading, enqueue network work, or modify any Cron job.
-CREATE OR REPLACE FUNCTION private.sync_canonical_demo_pair_candidate()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_symbol text;
-  v_pair_id uuid;
-BEGIN
-  DELETE FROM public.canonical_pair_sources
-  WHERE observation_id = NEW.id;
 
-  IF NEW.exchange NOT IN ('bit24','kifpool','tabdeal')
-     OR NEW.is_active IS NOT TRUE
-     OR NEW.match_status <> 'matched'
-     OR NEW.coingecko_id IS NULL
-     OR pg_catalog.btrim(NEW.market_symbol) = '' THEN
-    RETURN NEW;
-  END IF;
-
-  SELECT ca.symbol INTO v_symbol
-  FROM public.crypto_assets ca
-  WHERE ca.coingecko_id = NEW.coingecko_id
-    AND ca.is_active IS TRUE;
-
-  IF NOT FOUND OR v_symbol IS NULL
-     OR pg_catalog.upper(v_symbol) !~ '^[A-Z0-9]{2,15}-- on ticker. Disabled candidates are not returned.
 CREATE OR REPLACE VIEW public.canonical_demo_market
 WITH (security_invoker = true)
 AS
