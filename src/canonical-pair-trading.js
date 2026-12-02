@@ -46,6 +46,25 @@
         return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,ticker_safe:!identityAmbiguous,tradable:fresh};
       });
     }
+    async function getTradablePairById(value){
+      const id=pairId(value);
+      const rows=await listEnabledPairs();
+      const matches=rows.filter(row=>row.pair_id===id);
+      if(matches.length!==1)throw new Error('Canonical pair is not uniquely enabled');
+      const pair=matches[0];
+      if(!pair.tradable)throw new Error('Canonical pair quote is stale or invalid; trading is disabled');
+      return pair;
+    }
+    async function resolveTradablePair(displaySymbol){
+      const symbol=String(displaySymbol??'').trim().toUpperCase();
+      if(!symbol)throw new TypeError('A display symbol is required');
+      const rows=await listEnabledPairs();
+      const matches=rows.filter(row=>String(row.display_symbol??'').trim().toUpperCase()===symbol);
+      if(matches.length!==1)throw new Error(matches.length?'Display symbol is ambiguous; select a canonical pair_id':'No enabled canonical pair matches this display symbol');
+      if(!matches[0].ticker_safe)throw new Error('Display symbol is ambiguous; select a canonical pair_id');
+      if(!matches[0].tradable)throw new Error('Canonical pair quote is stale or invalid; trading is disabled');
+      return matches[0];
+    }
     async function getWalletSummary(){
       const {data,error}=await client.rpc('get_my_demo_wallet_summary',{});
       if(error)throw error;
@@ -118,7 +137,7 @@
       if(error)throw error;return data||[];
     }
     return Object.freeze({
-      listEnabledPairs,getWalletSummary,listBalances,listOpenOrders,listAllOrders,listConditionalOrders,listStopLimitOrders,listHistory,
+      listEnabledPairs,resolveTradablePair,getTradablePairById,getWalletSummary,listBalances,listOpenOrders,listAllOrders,listConditionalOrders,listStopLimitOrders,listHistory,
       placeMarketOrder:({pair_id,side,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount')}),
       placeLimitOrder:({pair_id,side,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
       placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
