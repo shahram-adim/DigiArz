@@ -87,8 +87,15 @@
       ]);
       if(assetsResult.error)throw assetsResult.error;if(reservationsResult.error)throw reservationsResult.error;
       const assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
+      const reservationsByAsset=new Map();
+      for(const reservation of reservationsResult.data||[]){
+        if(reservation.reserved_asset!=='BASE'||!reservation.reserved_coingecko_id)continue;
+        const bucket=reservationsByAsset.get(reservation.reserved_coingecko_id)||[];
+        bucket.push(reservation);
+        reservationsByAsset.set(reservation.reserved_coingecko_id,bucket);
+      }
       return rows.map(b=>{
-        const reservations=(reservationsResult.data||[]).filter(r=>r.reserved_asset==='BASE'&&r.reserved_coingecko_id===b.coingecko_id);
+        const reservations=reservationsByAsset.get(b.coingecko_id)||[];
         const reserved=reservations.reduce((sum,r)=>{
           const amount=scaledDecimal(r.reserved_amount,'reservation amount');
           const consumed=scaledDecimal(r.consumed_amount,'consumed reservation');
