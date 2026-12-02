@@ -363,3 +363,5 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 ### CI failure and correction for new lifecycle test
 - CI #3187/#3188 exposed a fixture issue: the previous test's transaction-local JWT context was not available to the new DO block. The test now sets the authenticated subject explicitly inside its own transaction and re-establishes it before each authenticated RPC after worker cleanup.
 - This is a test-fixture correction only; no Production behavior or credentials changed. The corrected final commit must pass a fresh CI run before lifecycle behavior is considered validated.
+
+- CI note: run #3187 exposed an authentication-context setup defect in the new disposable lifecycle test (not a Production failure). The test was corrected to reassert the synthetic JWT identity inside its transaction; final-commit run #3191 is executing that corrected integration. Earlier runs #3189 and #3190 completed successfully on their respective preceding commits, but they do not include the final auth-context test correction.
