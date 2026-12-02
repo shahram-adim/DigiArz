@@ -36,11 +36,14 @@
       ]);
       if(quotesResult.error)throw quotesResult.error;if(assetsResult.error)throw assetsResult.error;
       const quotes=new Map((quotesResult.data||[]).map(q=>[q.pair_id,q])),assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
+      const symbolCounts=new Map();
+      for(const pair of rows){const symbol=String(pair.display_symbol||'').trim().toUpperCase();if(symbol)symbolCounts.set(symbol,(symbolCounts.get(symbol)||0)+1)}
       return rows.map(p=>{
         const q=quotes.get(p.pair_id),a=assets.get(p.base_coingecko_id),stamp=q?.observed_at?Date.parse(q.observed_at):NaN,age=now()-stamp;
         const numericPrice=Number(q?.price);
         const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&Number.isFinite(numericPrice)&&numericPrice>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
-        return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,tradable:fresh};
+        const symbol=String(p.display_symbol||'').trim().toUpperCase(),identityAmbiguous=!!symbol&&symbolCounts.get(symbol)>1;
+        return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,tradable:fresh&&!identityAmbiguous};
       });
     }
     async function listBalances(){
