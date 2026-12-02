@@ -44,7 +44,7 @@ test('legacy market adapter preserves identity for a unique ticker',()=>{
 
 test('ambiguous market rows never expose a live or stored ticker price',()=>{
  const start=html.indexOf('function getTrustedMarketPrice(');
- const end=html.indexOf('\\nlet marketSparklineObserver',start);
+ const end=html.indexOf('\nlet marketSparklineObserver',start);
  assert.ok(start>=0&&end>start,'trusted price resolver must exist');
  const source=html.slice(start,end)+'; getTrustedMarketPrice;';
  const resolve=vm.runInNewContext(source);
@@ -57,7 +57,7 @@ test('each legacy order-entry function rejects ambiguous ticker identity',()=>{
  for(const name of names){
   const start=html.indexOf('async function '+name+'(');
   assert.ok(start>=0,'missing order entry '+name);
-  const next=html.indexOf('\\nasync function ',start+20);
+  const next=html.indexOf('\nasync function ',start+20);
   const end=next<0?html.length:next;
   assert.ok(html.slice(start,end).includes(guard),name+' must fail closed on ambiguous ticker');
  }
