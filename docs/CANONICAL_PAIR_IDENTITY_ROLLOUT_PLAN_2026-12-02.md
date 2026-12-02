@@ -183,3 +183,22 @@ Harness work is intentionally not promoted to a misleading partial implementatio
 - The fixture proves independent price and balance namespaces for two assets sharing `AERO`, and negative tests reject duplicate quote keys, cross-pair fills, duplicate/misrouted reservations, and conditional exits attached to the wrong pair.
 - Added the rehearsal as a dedicated step in `.github/workflows/exact-decimal-tests.yml`. Workflow run #3067 (`46818037418`) was observed in progress after container initialization; do not report it green until its final job conclusion is `success`.
 - This is still a disposable relational contract, not a production schema migration or RPC implementation. Existing Production rows, functions, workers, cron, and permissions remain untouched.
+
+
+## 2026-12-02 — Exact helper definitions and access-control metadata captured
+
+A fresh read-only catalog pass captured the exact definitions for the remaining three trading helpers and checked their execution settings:
+
+- `public.current_account_is_active()`: SECURITY DEFINER, stable SQL, empty search_path; resolves `auth.uid()` against `profiles.is_active`.
+- `public.get_demo_trading_fee_rate(text,text)`: SECURITY DEFINER, stable PL/pgSQL, empty search_path; validates maker/taker and reads the enabled quote-asset fee row.
+- `private.guard_active_account_writes()`: SECURITY DEFINER trigger function, empty search_path; locks the profile row FOR SHARE and rejects inactive/missing accounts.
+
+The definitions are archived in `supabase/tests/fixtures/live_trading_helper_snapshot_2026-12-02.sql` for disposable harness use only. Production was queried with catalog SELECTs only.
+
+The same pass re-confirmed the live RLS SELECT policy predicates and indexes for the core tables. The INSERT guard triggers are attached to `orders`, `trades`, and `transactions`. Core namespace indexes remain ticker-keyed: `asset_balances(user_id,asset)`, `market_prices(symbol)`, `demo_trading_pairs(pair_symbol)`, plus the separate unique `demo_trading_pairs(base_coingecko_id)`. User-owned table policies remain auth.uid()-scoped; active-account checks are present on wallets, balances, orders, trades and transactions.
+
+Important limitation: this is a catalog metadata/function-definition capture, not a complete pg_dump-equivalent base-schema fixture. It does not yet establish every table's exact DDL, grants, RLS enable/force flags, sequence ownership, extensions, or net/http dependency definitions. The canonical source-faithful executable harness remains blocked until those are captured and replayed in disposable PostgreSQL. Do not call this capture dependency-complete.
+
+## CI verification — run 3068
+
+Run [46818047484](https://github.com/shahram-adim/DigiArz/actions/runs/46818047484), commit `ca9fa69a67c11993ee97243ddbeba8cd979b9b95`, completed with conclusion **success**. The PostgreSQL 17 job completed all steps, including canonical pair relational constraints, current Market/TP-SL collision checks, live function snapshot harness, exact-decimal rollouts, Limit/TP-SL lifecycle and two-session race tests. This proves the checked-in disposable tests pass; it does not mean canonical pair_id RPCs have replaced the live ticker RPCs or that any of the 56 assets is active.
