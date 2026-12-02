@@ -231,7 +231,7 @@ test('canonical balance reservation grouping excludes quote-side holds and isola
    {reserved_coingecko_id:'coin-b',reserved_asset:'BASE',reserved_amount:'2',consumed_amount:'0.5',released_amount:'0.5',status:'reserved'}
   ]
  };
- const client={auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},from(table){const data=rows[table]||[];const q={select(){return q},eq(){return q},order(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};return q}};
+ const client={auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},rpc:async()=>({data:{success:true},error:null}),from(table){const data=rows[table]||[];const q={select(){return q},eq(){return q},order(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};return q}};
  const balances=await create(client).listBalances();
  assert.deepEqual(balances.map(x=>[x.coingecko_id,x.reserved_balance,x.available_balance]),[
   ['coin-a','2','6'],['coin-b','1','4']
