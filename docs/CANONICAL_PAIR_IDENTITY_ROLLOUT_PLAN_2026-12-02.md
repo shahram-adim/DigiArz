@@ -150,3 +150,18 @@ Re-read the complete live definitions via catalog SELECT for all six critical fu
 - `refresh_market_prices()`: 5,919 bytes, SECURITY DEFINER, `search_path=pg_catalog`; consumes `net._http_response` and the private sync queue, and writes by ticker `symbol`.
 The current RPC bodies explicitly parse the base ticker from `p_symbol` and address `asset_balances.asset`, `order_reservations.asset`, `market_prices.symbol`, and trade/order symbols by ticker. Therefore simply adding pair rows is unsafe; canonical identity must propagate through all of these paths and through the price refresh provider mapping.
 - Latest verified CI run 46815215582 completed successfully with **33/33 steps** (not 29); all listed setup, 56-asset identity, current RPC collision, precision, and concurrency/race steps succeeded. This correction supersedes the earlier approximate step count.
+
+
+### Disposable harness audit — 2026-12-02 (continued)
+
+A direct inspection of the checked-in PostgreSQL fixtures and workflow confirms the current CI evidence must be interpreted narrowly:
+- The Market/Limit setup fixture creates a deliberately reduced schema (including simplified `profiles`, `wallets`, `orders`, `market_prices`, `asset_balances`, `trades`, `transactions`, `order_reservations`, `conditional_orders`, and fee helper). It does not reconstruct the complete live Supabase schema, RLS policies, every production trigger, auth.users, or all grants/roles.
+- The Market/Limit collision jobs load the pinned migration `20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql`; the TP/SL job additionally loads the pinned conditional worker fixture. These are source-based regression fixtures, but they are not yet proven byte-for-byte identical to the six current live function fingerprints above.
+- Therefore CI proves the specific legacy ticker-collision behavior in its disposable fixture, not a dependency-complete replica of current Production and not a canonical pair_id engine. Do not label the existing fixture source-faithful for the full system.
+
+Additional read-only catalog capture:
+- `private.market_price_sync_requests`: owner `postgres`; columns `request_id bigint NOT NULL`, `queued_at timestamptz NOT NULL DEFAULT now()`, `provider text NOT NULL DEFAULT 'CoinGecko'`; sole index is unique primary key on `request_id`; ACL grants owner-only privileges to `postgres`.
+- `net._http_response`: owner `supabase_admin`; columns `id bigint`, `status_code integer`, `content_type text`, `headers jsonb`, `content text`, `timed_out boolean`, `error_msg text`, `created timestamptz NOT NULL DEFAULT now()`; index `_http_response_created_idx(created)`; default ACL includes broad table privileges, so the harness must model only the minimum required test access and must not copy production response contents.
+- Exact live trigger helper `private.guard_active_account_writes()` re-read: MD5 `29b8e23c1de8eb4762a8cf1a9c9343ce`; SECURITY DEFINER, empty search_path; locks `profiles` row `FOR SHARE`, rejects inactive/missing account, returns NEW.
+
+Harness work is intentionally not promoted to a misleading partial implementation. The next safe coding step is to pin all six current live function definitions (plus helper/trigger definitions and table DDL) as reviewed fixture artifacts, add CI drift assertions against the captured hashes, and only then build pair_id replacements against the verified baseline. Production remains SELECT-only.
