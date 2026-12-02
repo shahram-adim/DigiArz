@@ -30,6 +30,14 @@ function normalizeRaastinMarkets(payload) {
     const marketSymbol = String(row.name || '').trim().toUpperCase();
     const baseSymbol = String(row.asset || '').trim().toUpperCase();
     const quoteSymbol = String(row.base_asset || '').trim().toUpperCase();
+    const prior = byMarket.get(marketSymbol);
+    if (prior && (
+      prior.base_symbol !== baseSymbol
+      || prior.quote_symbol !== quoteSymbol
+      || prior.is_active !== row.enable
+    )) {
+      throw new TypeError('Conflicting duplicate Raastin market symbol');
+    }
 
     if (!MARKET_SYMBOL.test(marketSymbol)
         || !ASSET_SYMBOL.test(baseSymbol)
@@ -51,14 +59,6 @@ function normalizeRaastinMarkets(payload) {
       source_payload: row
     };
 
-    const prior = byMarket.get(marketSymbol);
-    if (prior && (
-      prior.base_symbol !== normalized.base_symbol
-      || prior.quote_symbol !== normalized.quote_symbol
-      || prior.is_active !== normalized.is_active
-    )) {
-      throw new TypeError('Conflicting duplicate Raastin market symbol');
-    }
     if (!prior) byMarket.set(marketSymbol, normalized);
   }
 
