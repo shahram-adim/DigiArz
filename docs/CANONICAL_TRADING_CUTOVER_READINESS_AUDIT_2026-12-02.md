@@ -33,3 +33,15 @@
 ## Release guard
 
 Until every gate above passes and the owner separately authorizes it, keep PR #75 Draft and unmerged. Do not apply draft SQL, enable candidate pairs, alter production data, change Auth/RLS/roles, or modify any Cron/worker schedule. The existing limit-order engine must remain untouched.
+
+
+## تازه‌سازی زندهٔ Supabase — 2026-12-02، حدود 11:17 UTC (فقط SELECT/catalog)
+
+- Migration ledger زنده: **55 نسخهٔ اعمال‌شده**؛ آخرین نسخه `20261121050216` با نام `temporarily_throttle_exchange_asset_processors_20261121`. آرشیو SQL بازیابی‌شدهٔ PR صرفاً شواهد است و به معنی replay یا تطبیق نهایی نیست.
+- شمارش زنده: `crypto_assets=19,054`، `demo_trading_pairs=422`، `market_prices=1,050`، `admin_market_listings=1,219` و **1,185** شناسهٔ یکتای فعال و matched در سه منبع Bit24/Kifpool/Tabdeal.
+- در Production هیچ‌یک از `canonical_demo_pairs`، `canonical_market_quotes`، `canonical_asset_balances`، RPC بازار canonical یا worker سفارش Limit canonical وجود ندارد. پس کد canonical فعلی فقط Draft است و نمی‌تواند از رابط زنده فراخوانی شود.
+- تعریف واقعی Production برای `execute_demo_trade` و `place_limit_order` دوباره با `pg_get_functiondef` خوانده شد: هر دو موجودی USDT را از `wallets.balance_usdt` می‌خوانند و فقط رزروهای `public.order_reservations` را از آن کم می‌کنند. در مقابل، RPCهای Draft canonical رزروهای `canonical_order_reservations` را می‌خوانند. چون هر دو موتور به همان `wallets.balance_usdt` دست می‌زنند، دو دفترکل رزرو می‌توانند موجودی قابل‌خرج مشترک را دوبار تخصیص دهند؛ این ریسک با snapshot منبع زنده تأیید شد، نه صرفاً حدس از کد Draft.
+- نتیجهٔ ایمنی: پیش از هر cutover باید یک مدل escrow/available-balance مشترک برای رزروهای USDT و تمام مسیرهای legacy و canonical طراحی و در تست‌های هم‌زمان دو نشست اثبات شود. به‌روزرسانی یک‌طرفهٔ canonical کافی نیست؛ تا آن زمان مسیرهای سفارش UI باید از canonical RPC دور بمانند.
+- بررسی Supabase Advisors در همان بازه: 2 تابع SECURITY DEFINER قابل اجرا برای anon، 23 مورد برای authenticated، حفاظت رمز عبور افشاشده غیرفعال، 11 هشدار RLS initplan، 15 مورد RLS-enabled بدون policy (INFO)، 9 FK بدون index، 2 جدول backup خصوصی بدون PK و 11 unused index. این‌ها یافته‌های موجود در Production هستند و در این مرحله هیچ‌کدام تغییر داده نشدند؛ هر تغییر Auth/RLS/grant نیازمند بررسی مجزا و مجوز انتشار است.
+- Health advisor در این snapshot هیچ lint فعالی گزارش نکرد. این نتیجه جایگزین تست بار، بررسی منابع یا بازبینی امنیتی مستقل نیست.
+- تمام این بررسی‌ها SELECT/catalog-only بودند؛ هیچ DDL/DML، migration، balance/order change، cron/worker invocation یا تنظیم Auth/RLS انجام نشد.
