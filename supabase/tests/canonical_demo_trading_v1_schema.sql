@@ -740,7 +740,7 @@ BEGIN
     reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status
   ) VALUES(v_canonical_order,v_user,v_pair,'aero','USDT',NULL,40,0,0,'reserved');
 
-  v_reserved := public.demo_usdt_outstanding_reservations(v_user);
+  v_reserved := private.demo_usdt_outstanding_reservations(v_user);
   IF v_reserved<>100 THEN
     RAISE EXCEPTION 'Shared escrow aggregate expected 100 USDT, got %',v_reserved;
   END IF;
@@ -752,7 +752,7 @@ BEGIN
   END IF;
 
   UPDATE public.order_reservations SET consumed_amount=20 WHERE order_id=v_legacy_order;
-  v_reserved := public.demo_usdt_outstanding_reservations(v_user);
+  v_reserved := private.demo_usdt_outstanding_reservations(v_user);
   IF v_reserved<>80 THEN
     RAISE EXCEPTION 'Shared escrow aggregate did not reflect legacy consumption, got %',v_reserved;
   END IF;
