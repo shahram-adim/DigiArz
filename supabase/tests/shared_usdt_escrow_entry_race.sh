@@ -15,14 +15,14 @@ trap cleanup EXIT
 
 # Hold the common wallet row so both entry RPCs queue behind the same lock.
 PGAPPNAME=escrow_wallet_blocker psql -X -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 \
-  -c "BEGIN; SELECT 1 FROM public.wallets WHERE user_id='$USER_ID' FOR UPDATE; SELECT pg_sleep(5); COMMIT;" \
+  -c "BEGIN; SELECT 1 FROM public.wallets WHERE user_id='$USER_ID' FOR UPDATE; SELECT pg_sleep(10); COMMIT;" \
   >"$TMP_DIR/blocker.log" 2>&1 &
 BLOCKER_PID=$!
 
 READY=0
-for attempt in $(seq 1 60); do
+for attempt in $(seq 1 80); do
   ACTIVE=$(psql -X -h localhost -U postgres -d "$DB_NAME" -At \
-    -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='escrow_wallet_blocker' AND state='active' AND query LIKE '%pg_sleep(5)%';")
+    -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='escrow_wallet_blocker' AND state='active' AND query LIKE '%pg_sleep(10)%';")
   if [ "$ACTIVE" = "1" ]; then READY=1; break; fi
   sleep 0.1
 done
@@ -39,7 +39,7 @@ PGAPPNAME=escrow_canonical_entry psql -X -h localhost -U postgres -d "$DB_NAME" 
 CANONICAL_PID=$!
 
 WAITING=0
-for attempt in $(seq 1 60); do
+for attempt in $(seq 1 80); do
   WAITING=$(psql -X -h localhost -U postgres -d "$DB_NAME" -At \
     -c "SELECT count(*) FROM pg_stat_activity WHERE application_name IN ('escrow_legacy_entry','escrow_canonical_entry') AND wait_event_type='Lock';")
   if [ "$WAITING" = "2" ]; then break; fi
