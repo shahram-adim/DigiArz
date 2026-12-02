@@ -106,6 +106,27 @@ test('canonical pair reader marks duplicate display symbols non-tradable for tic
  assert.deepEqual(result.map(x=>x.price),['2','2','2']);
 });
 
+test('canonical pair resolver rejects ambiguous tickers but permits explicit pair_id selection',async()=>{
+ const now=Date.parse('2026-12-02T10:00:00Z');
+ const pairs=[
+  {pair_id:'11111111-1111-4111-8111-111111111111',base_coingecko_id:'asset-one',quote_asset:'USDT',display_symbol:'SAMEUSDT',is_enabled:true},
+  {pair_id:'22222222-2222-4222-8222-222222222222',base_coingecko_id:'asset-two',quote_asset:'USDT',display_symbol:'SAMEUSDT',is_enabled:true},
+  {pair_id:'33333333-3333-4333-8333-333333333333',base_coingecko_id:'asset-three',quote_asset:'USDT',display_symbol:'UNIQUEUSDT',is_enabled:true}
+ ];
+ const quotes=pairs.map(p=>({pair_id:p.pair_id,price:'2.5',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:p.base_coingecko_id}));
+ const rows={canonical_demo_pairs:pairs,canonical_market_quotes:quotes,crypto_assets:pairs.map(p=>({coingecko_id:p.base_coingecko_id,symbol:'SAME',name:p.base_coingecko_id}))};
+ const client={from(table){const data=rows[table]||[];const q={select(){return q},eq(){return q},order(){return q},limit(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};return q},rpc:async()=>({data:{success:true},error:null})};
+ const api=create(client,{now:()=>now});
+ await assert.rejects(api.resolveTradablePair('SAMEUSDT'),/ambiguous/);
+ const explicit=await api.getTradablePairById(pairs[0].pair_id);
+ assert.equal(explicit.pair_id,pairs[0].pair_id);
+ assert.equal(explicit.tradable,true);
+ assert.equal(explicit.ticker_safe,false);
+ const unique=await api.resolveTradablePair('uniqueusdt');
+ assert.equal(unique.pair_id,pairs[2].pair_id);
+ await assert.rejects(api.getTradablePairById('44444444-4444-4444-8444-444444444444'),/not uniquely enabled/);
+});
+
 test('canonical balances expose exact available amounts after open reservations',async()=>{
  const client={
   auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
