@@ -147,3 +147,11 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Updated the CI workflow to run this Production-derived snapshot instead of relying solely on the synthetic 1,182-row scale fixture. The synthetic scale SQL remains available as a separate stress fixture.
 - This is a more representative disposable rehearsal, not a Production import or pair activation. GitHub Actions run [#3324](https://github.com/shahram-adim/DigiArz/actions/runs/46906777996) completed SUCCESS (41/41 steps) on the exact commit `4ebeecca79ef6b0ce05155573d44d11886aceb32`, validating this Production-derived snapshot fixture in disposable PostgreSQL.
 - No Production write, migration, pair activation, Cron/Worker/Auth change, merge, or deployment was performed.
+
+
+## Canonical UI adapter lifecycle read coverage — 2026-12-02
+
+- Extended `src/canonical-pair-trading.js` with `listAllOrders`, `listConditionalOrders`, and `listStopLimitOrders`; Stop-Limit results now return their parent and child order snapshots linked by canonical order IDs and retain `pair_id` / CoinGecko identity. `listOpenOrders` already includes `order_type`.
+- Added adapter regression coverage for conditional parent association, Stop-Limit parent/child linkage, and canonical order-type reads in `tests/canonical-pair-trading.test.js`.
+- This closes a missing read-adapter capability only. The live UI still reads the legacy ticker-keyed ledgers and calls legacy RPCs. The adapter is not yet wired into the visible order forms, wallet, order lists, cancellation, history or balances; the canonical backend is still Draft-only and all candidate pairs remain disabled.
+- The atomic cutover remains blocked until all read/write paths can switch together, the SQL draft is production-faithful and reviewed, and rollback is rehearsed. No Production migration/write, pair activation, merge, publish, or Cron/Worker/Auth permission change was performed.
