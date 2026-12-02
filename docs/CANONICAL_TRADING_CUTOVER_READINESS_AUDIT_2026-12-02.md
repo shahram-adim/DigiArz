@@ -187,3 +187,13 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - The live `index.html` still calls legacy ticker-keyed market, Limit, conditional, Stop-Limit, wallet, open-order, cancellation and history paths. The canonical adapter is loaded and market rows receive a pair identity bridge, but the complete UI lifecycle has not been switched.
 - Release decision remains **BLOCKED**. Required gates: implement and test the atomic `pair_id` UI lifecycle; unify legacy/canonical base-asset balance and reservation semantics; complete buy-side TP/SL conditional behavior; prove source-faithful quote refresh; reconcile the full migration/DDL/ACL/RLS/trigger/dependency state; complete exchange-source ingestion coverage; obtain independent review; rehearse rollback.
 - This check used GitHub reads and Supabase project metadata, migration listing and SELECT/catalog queries only. No DDL/DML, migration, balance/order write, pair activation, Cron/Worker/Auth/RLS change, merge, or publish was performed. The existing limit-order engine and schedules remain untouched.
+
+
+## Exact PR-head CI confirmation — 2026-12-03
+
+- Re-read PR #75 from GitHub: it remains **open / Draft / unmerged**, targeting `main`, at head `d4f92a7454c70a4477236f27500c4c32127caaeb`.
+- Pull-request workflow run [#46969821935](https://github.com/shahram-adim/DigiArz/actions/runs/46969821935) for that exact head completed with **SUCCESS**. The `exact-decimal` job completed **42/42 steps**, with no failed steps.
+- Passing coverage includes browser/static integration, PostgreSQL exact-decimal and Toman regressions, canonical pair identity and relational constraints, 56-asset lifecycle/quote checks, Production-derived 1,185-asset fixture rehearsal, shared legacy/canonical USDT escrow and two-session placement race, Market/Limit/TP-SL/Stop-Limit lifecycle tests, worker/cancellation concurrency, and migration rollback/lock-timeout rehearsals.
+- This is Draft/disposable-CI evidence only. It does not create Production canonical tables/RPCs, switch the visible UI from ticker-keyed ledgers, activate assets, reconcile the migration replay set, or constitute independent SQL/security review.
+- Corrected step count: the verified job contains **42 steps** (not 40).
+- PR #75 remains blocked from merge/deployment. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth/RLS change, or order-engine modification was performed.
