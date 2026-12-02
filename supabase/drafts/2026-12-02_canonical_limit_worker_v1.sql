@@ -13,6 +13,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
+  v_candidate record;
   v_order record;
   v_res public.canonical_order_reservations%ROWTYPE;
   v_price numeric;
@@ -38,10 +39,28 @@ BEGIN
     RETURN jsonb_build_object('success',true,'message','Another canonical limit cycle is running','processed',0);
   END IF;
 
-  FOR v_order IN
+  -- Match the live legacy engine's wallet -> order -> reservation lock order.
+  -- Candidate discovery is intentionally unlocked; each candidate is revalidated
+  -- only after its wallet row has been locked.
+  FOR v_candidate IN
+    SELECT o.id,o.user_id
+    FROM public.canonical_demo_orders o
+    JOIN public.profiles pr ON pr.id=o.user_id AND pr.is_active IS TRUE
+    WHERE o.order_type='limit'
+      AND o.status IN ('pending','partially_filled')
+      AND o.remaining_amount > 0
+    ORDER BY o.created_at,o.id
+  LOOP
+    SELECT w.balance_usdt INTO v_wallet
+    FROM public.wallets w
+    WHERE w.user_id=v_candidate.user_id
+    FOR UPDATE;
+    IF NOT FOUND THEN v_skipped:=v_skipped+1; CONTINUE; END IF;
+
     SELECT o.id,o.user_id,o.pair_id,o.base_coingecko_id,o.display_symbol,
            o.side,o.amount,o.price,o.filled_amount,o.remaining_amount,
            q.price AS market_price
+    INTO v_order
     FROM public.canonical_demo_orders o
     JOIN public.canonical_demo_pairs p
       ON p.pair_id=o.pair_id
@@ -52,13 +71,14 @@ BEGIN
      AND q.provider='CoinGecko'
      AND q.observed_at >= now()-interval '1 minute'
      AND q.price > 0
-    JOIN public.profiles pr ON pr.id=o.user_id AND pr.is_active IS TRUE
-    WHERE o.order_type='limit'
+    WHERE o.id=v_candidate.id
+      AND o.user_id=v_candidate.user_id
+      AND o.order_type='limit'
       AND o.status IN ('pending','partially_filled')
       AND o.remaining_amount > 0
-    ORDER BY o.created_at,o.id
-    FOR UPDATE OF o SKIP LOCKED
-  LOOP
+    FOR UPDATE OF o SKIP LOCKED;
+    IF NOT FOUND THEN CONTINUE; END IF;
+
     IF v_order.side NOT IN ('buy','sell')
        OR v_order.amount IS NULL OR v_order.amount<=0 OR v_order.amount>1000000
        OR v_order.price IS NULL OR v_order.price<=0
@@ -91,10 +111,7 @@ BEGIN
       v_skipped:=v_skipped+1; CONTINUE;
     END IF;
 
-    -- Lock order -> reservation -> wallet, matching cancellation's lock prefix.
-    SELECT w.balance_usdt INTO v_wallet
-    FROM public.wallets w WHERE w.user_id=v_order.user_id FOR UPDATE;
-    IF NOT FOUND THEN v_skipped:=v_skipped+1; CONTINUE; END IF;
+    -- Wallet is already locked before the order and reservation rows.
     v_usdt_reserved := private.demo_usdt_outstanding_reservations(v_order.user_id);
 
     v_qty:=LEAST(v_order.remaining_amount,round(v_order.amount*0.25,18));
