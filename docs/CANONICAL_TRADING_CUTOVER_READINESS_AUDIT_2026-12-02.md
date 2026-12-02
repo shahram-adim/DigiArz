@@ -58,3 +58,13 @@ This section supersedes blocking finding 1 above for the current Draft branch on
 - This is not a Production fix: no SQL was applied to Production, and the UI must not call the new wallet RPC until an explicitly approved migration exists.
 
 Remaining release blockers are unchanged: the main UI still uses legacy ticker-keyed entry, wallet, order, cancellation and history paths; canonical and legacy base-asset balance/history presentation is not atomically unified; quote ingestion is not fully integrated end-to-end; exchange discovery coverage is incomplete; source-faithful DDL/ACL/RLS/dependency and migration-ledger reconciliation plus independent review remain outstanding. Keep all canonical pairs disabled and PR #75 Draft/unmerged.
+
+
+## CI #3307 final result — 2026-12-02
+
+- Run [#3307](https://github.com/shahram-adim/DigiArz/actions/runs/46901059013) completed with **SUCCESS: 41/41 workflow steps** on commit `099782f78821166658aebb6783cc50136ece76c4`.
+- The run passed exact-decimal and browser integration, the 56-asset identity/quote checks, the 1,182-candidate disposable inventory rehearsal, shared legacy/canonical USDT escrow integration and entry race, atomic widening rollback/lock-timeout checks, Market/Limit/Stop-Limit/TP-SL isolated lifecycle tests, two-session worker/cancellation races, Toman history concurrency, duplicate-ticker Limit RPC checks, and source-pinned quote-refresh rehearsal.
+- This validates the tested Draft SQL and disposable PostgreSQL harness only. It does not deploy the SQL, make the canonical schema/RPCs available in Production, or enable candidate pairs.
+- The current UI still invokes legacy ticker-based order-entry, wallet, order-list, cancellation and history paths. A partial switch is explicitly blocked by `tests/canonical-ui-cutover-guard.test.js`; the canonical wallet summary RPC must not be called by the live UI before an approved migration.
+- The next implementation gate remains an atomic `pair_id` UI lifecycle (market selection/chart identity, all order entry types, wallet and base balances, legacy+canonical open orders/history, and type-aware cancellation), followed by browser integration and duplicate-ticker regression tests. Buy-side TP/SL conditional support, full exchange-source coverage, production-faithful DDL/ACL/RLS/dependency and migration-ledger reconciliation, rollback rehearsal and independent review remain release blockers.
+- PR #75 remains **open / Draft / unmerged**. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth change was performed.
