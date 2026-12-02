@@ -107,6 +107,23 @@ BEGIN
     RAISE EXCEPTION 'Canonical Stop-Limit cancellation did not release child reservation';
   END IF;
 
+  -- Conditional cancellation before trigger releases the full BASE reservation.
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  v_result:=public.place_canonical_conditional_exit(v_pair,'take_profit',0.25,2.00);
+  v_parent:=(v_result->>'order_id')::uuid;
+  v_cond_id:=(v_result->>'conditional_order_id')::uuid;
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  PERFORM public.cancel_canonical_conditional_order(v_parent);
+  IF (SELECT status FROM public.canonical_conditional_orders WHERE id=v_cond_id)<>'cancelled'
+     OR (SELECT status FROM public.canonical_demo_orders WHERE id=v_parent)<>'cancelled'
+     OR NOT EXISTS (
+       SELECT 1 FROM public.canonical_order_reservations
+       WHERE order_id=v_parent AND status='released'
+         AND consumed_amount=0 AND released_amount=0.25
+     ) THEN
+    RAISE EXCEPTION 'Canonical conditional cancellation did not release its reservation';
+  END IF;
+
   SELECT balance INTO v_after FROM public.canonical_asset_balances
   WHERE user_id=v_user AND coingecko_id='aero';
   IF v_before-v_after<>2 THEN
