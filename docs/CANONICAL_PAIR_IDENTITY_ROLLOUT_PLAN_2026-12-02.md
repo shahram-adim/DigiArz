@@ -77,3 +77,8 @@ Create a disposable source-faithful integration harness that imports the exact c
 ## Current safety status
 
 This document is design/review material only. It does not change Supabase Production, enable any listing or pair, alter Cron/Worker/Auth, merge a PR, or authorize deployment.
+
+
+## 2026-12-02 — Full candidate-matrix contract added
+
+Extended `supabase/tests/canonical_pair_lifecycle_identity_contract.sql` with all 56 exchange-observed CoinGecko IDs and their 28 ticker groups. In the disposable PostgreSQL contract fixture, the matrix requires 56 distinct canonical assets, 56 distinct base/USDT pair identities, and 56 independently keyed quote rows. This supplements (does not replace) the AERO lifecycle routing checks. The workflow already invokes this SQL file in the existing PostgreSQL 17 CI job. The matrix is a relational contract test; it does not execute Production RPCs or prove the canonical engine has been implemented. Await the PR CI result before treating the test as verified.
