@@ -411,9 +411,12 @@ ORDER BY ca.market_cap_rank ASC NULLS LAST, ca.name, ca.coingecko_id;
 REVOKE ALL ON public.canonical_demo_market FROM PUBLIC;
 GRANT SELECT ON public.canonical_demo_market TO anon, authenticated, service_role;
 
--- Seed every active+matched, not-yet-curated canonical asset observed at the
--- three requested exchanges. A repeated ticker creates a separate pair_id.
--- This is a disabled candidate seed, not trading activation.
+-- Seed the full active+matched inventory from all three requested exchanges,
+-- including assets already present in admin_market_listings. This closes the
+-- prior 56-only admission gap: all 1,185 canonical IDs receive a disabled
+-- pair candidate; assets with existing legacy pairs are not activated here.
+-- A repeated ticker remains a separate CoinGecko-keyed pair_id.
+-- This is candidate admission only, not trading activation.
 INSERT INTO public.canonical_demo_pairs (base_coingecko_id, quote_asset, display_symbol)
 SELECT DISTINCT ca.coingecko_id, 'USDT', pg_catalog.upper(ca.symbol) || 'USDT'
 FROM public.exchange_asset_observations o
@@ -422,10 +425,6 @@ WHERE o.exchange IN ('bit24','kifpool','tabdeal')
   AND o.is_active IS TRUE
   AND o.match_status = 'matched'
   AND o.coingecko_id IS NOT NULL
-  AND NOT EXISTS (
-    SELECT 1 FROM public.admin_market_listings l
-    WHERE l.coingecko_id = ca.coingecko_id
-  )
 ON CONFLICT (base_coingecko_id, quote_asset) DO NOTHING;
 
 INSERT INTO public.canonical_pair_sources (
@@ -440,10 +439,6 @@ JOIN public.canonical_demo_pairs p
 WHERE o.exchange IN ('bit24','kifpool','tabdeal')
   AND o.is_active IS TRUE
   AND o.match_status = 'matched'
-  AND NOT EXISTS (
-    SELECT 1 FROM public.admin_market_listings l
-    WHERE l.coingecko_id = o.coingecko_id
-  )
 ON CONFLICT (observation_id) DO NOTHING;
 
 -- Fail closed if an observation points at more than one canonical pair, if
