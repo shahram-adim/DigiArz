@@ -421,14 +421,16 @@ RETURNS TABLE (
   quote_observed_at timestamptz,
   is_tradeable boolean
 )
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
+BEGIN
+  RETURN QUERY
   SELECT p.pair_id, ca.coingecko_id, ca.symbol, ca.name, ca.image_url,
          p.display_symbol, p.quote_asset, q.price, q.observed_at,
-         (q.price > 0 AND q.observed_at >= now() - interval '1 minute') AS is_tradeable
+         COALESCE(q.price > 0 AND q.observed_at >= now() - interval '1 minute', false)
   FROM public.canonical_demo_pairs p
   JOIN public.crypto_assets ca ON ca.coingecko_id = p.base_coingecko_id
   LEFT JOIN LATERAL (
@@ -442,6 +444,7 @@ AS $function$
   WHERE p.is_enabled IS TRUE
     AND ca.is_active IS TRUE
   ORDER BY ca.market_cap_rank ASC NULLS LAST, ca.name, ca.coingecko_id;
+END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.get_canonical_demo_market() FROM PUBLIC;
