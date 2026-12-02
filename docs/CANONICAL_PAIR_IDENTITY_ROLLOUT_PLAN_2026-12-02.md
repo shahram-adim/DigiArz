@@ -90,3 +90,30 @@ Extended `supabase/tests/canonical_pair_lifecycle_identity_contract.sql` with al
 - Both runs report the PostgreSQL step `Verify canonical pair identity across demo trading lifecycle` as completed/success, as well as the existing source-faithful Market, Limit and TP-SL collision checks and lifecycle/race regressions.
 - This verifies the disposable SQL identity contract/matrix and regression suite only. It does not mean 56 production pairs were created, quotes ingested, assets activated, or real RPCs converted to pair_id.
 - Next: build a dependency-complete disposable source-faithful harness for canonical pair_id execution; compare imported function definitions against pinned source hashes and fail CI on drift. Production remains read-only and the migration ledger remains a release blocker.
+
+
+## Live schema/function fingerprint — 2026-12-02 (read-only)
+
+Supabase project `gfoaubfilhttnwjykaox`; catalog-only SELECTs, no business-table row reads except aggregate metadata.
+
+### Current key shape
+- `demo_trading_pairs`: 24 rows; primary key `pair_symbol`; `base_coingecko_id` is unique; quote constrained to USDT.
+- `market_prices`: 1,050 rows; primary key `symbol`.
+- `crypto_assets`: 19,054 rows.
+- `orders`, `trades`, `asset_balances`, `order_reservations`, `conditional_orders`: current asset references remain ticker/symbol text; the 56-candidate read-only SELECT found no existing financial rows/pairs for those candidates.
+- The full candidate query confirms 56/56 in `crypto_assets`, 0/56 pair rows, 0/56 enabled.
+
+### Live SECURITY DEFINER source fingerprints
+The following are exact `md5(pg_get_functiondef(...))` values returned by Production catalog SELECT on 2026-12-02. All listed functions have an empty `search_path` except `refresh_market_prices`, which has `search_path=pg_catalog`.
+
+| Function | Identity arguments | Definition bytes | MD5 |
+|---|---|---:|---|
+| `execute_demo_trade` | `p_symbol text, p_side text, p_amount numeric, p_price numeric` | 5,370 | `4289e358b0c7293fc33f86c2511486d7` |
+| `place_limit_order` | `p_symbol text, p_side text, p_amount numeric, p_limit_price numeric` | 4,572 | `3eab167c47bf8ff2e1705b9f243380ec` |
+| `process_limit_orders` | no args | 10,070 | `00ab429596fb99392666632967cde9c0` |
+| `place_conditional_exit_order` | `p_symbol text, p_order_kind text, p_amount numeric, p_trigger_price numeric` | 3,102 | `e4de4667d89e6663f04d92d47ac4d5cf` |
+| `process_conditional_orders` | no args | 6,246 | `5cfbf0e2e73474ae64e42643b3feb28a` |
+| `refresh_market_prices` | no args | 5,919 | `3788666d57957a66bf59031f54ceff03` |
+
+### Harness gate
+Before creating pair_id replacements, the disposable harness must load and fingerprint-match these exact live definitions (plus the referenced helpers, triggers, constraints and grants). The current checked-in setup fixture is intentionally reduced and is not sufficient as the canonical-engine base. Do not paper over this by adding hand-written table stubs and calling the result source-faithful. First reconcile exact base DDL and all function dependencies from the read-only catalog snapshot; then add canonical pair identity only inside disposable PostgreSQL.
