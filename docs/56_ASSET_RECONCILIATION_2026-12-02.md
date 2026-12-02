@@ -110,3 +110,18 @@ This snapshot used SELECT-only Production queries. No listing, pair, price, orde
 - The full 56-candidate identity matrix passed in Exact decimal workflow runs [#3048](https://github.com/shahram-adim/DigiArz/actions/runs/46814616560) and [#3049](https://github.com/shahram-adim/DigiArz/actions/runs/46814651192).
 - In both runs, `Verify canonical pair identity across demo trading lifecycle` completed successfully. The matrix asserts 56 canonical IDs, 28 distinct tickers, 56 distinct base/USDT pair identities, and 56 independently keyed fixture quotes.
 - This is a PostgreSQL TEMP-table contract test. It is not a production pair import, market-price sync, activation, or canonical RPC implementation.
+
+
+## Live Supabase read-only verification — 2026-12-02
+
+Project `gfoaubfilhttnwjykaox`; read-only metadata and SELECT only.
+
+- The 56 canonical candidate IDs are all present in `public.crypto_assets` (56/56).
+- None has a row in `public.demo_trading_pairs`; enabled pairs: 0/56.
+- Exchange observation provenance for these IDs:
+  - Bit24: 16 observation rows, 8 distinct candidate assets; all 16 observations matched.
+  - Kifpool: 32 observation rows, 32 distinct candidate assets; all 32 observations matched.
+  - Tabdeal: 47 observation rows, 24 distinct candidate assets; all 47 observations matched.
+- These counts are observations, not additive unique-asset totals: 8 Bit24 assets overlap with Kifpool. Kifpool has 32 distinct candidates (24 Kifpool-only + 8 shared); Tabdeal has 24 distinct candidates.
+- The live schema confirms the existing pair table remains keyed by `pair_symbol` (primary key), with `base_coingecko_id` unique, while `market_prices` remains keyed by `symbol`. This is the current collision barrier.
+- No INSERT/UPDATE/DDL, pair activation, migration, worker invocation, cron change, or Production write was performed.
