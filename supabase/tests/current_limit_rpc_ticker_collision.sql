@@ -53,7 +53,28 @@ BEGIN
     RAISE EXCEPTION 'Expected two indistinguishable ticker-only Limit orders';
   END IF;
 
-  RAISE NOTICE 'CONFIRMED: current place_limit_order cannot distinguish canonical assets sharing AERO; both sell reservations occupy the same legacy asset namespace.';
+  -- Run the actual current worker against the same ticker-only market quote.
+  INSERT INTO public.market_prices(symbol,price,updated_at)
+  VALUES ('AEROUSDT',1,now());
+  PERFORM public.process_limit_orders();
+
+  IF (SELECT count(*) FROM public.orders
+      WHERE user_id='22222222-2222-4222-8222-222222222222'
+        AND order_type='limit' AND filled_amount > 0) <> 2 THEN
+    RAISE EXCEPTION 'Expected both same-ticker orders to be processed by the legacy worker';
+  END IF;
+  IF (SELECT count(*) FROM public.trades
+      WHERE user_id='22222222-2222-4222-8222-222222222222'
+        AND symbol='AEROUSDT') <> 2 THEN
+    RAISE EXCEPTION 'Expected both fills to be recorded under indistinguishable AEROUSDT';
+  END IF;
+  IF (SELECT balance FROM public.asset_balances
+      WHERE user_id='22222222-2222-4222-8222-222222222222'
+        AND asset='AERO') <> 8.75 THEN
+    RAISE EXCEPTION 'Expected worker to debit both fills from the single legacy AERO balance';
+  END IF;
+
+  RAISE NOTICE 'CONFIRMED: current place_limit_order and process_limit_orders cannot distinguish canonical assets sharing AERO; reservations, fills and balance debits share one legacy asset namespace.';
 END
 $test$;
 
