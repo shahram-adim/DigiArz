@@ -203,9 +203,7 @@ BEGIN
         'currency', 'USDT'
     );
 END;
-$function$
-
-
+$function$;
 -- -----------------------------------------------------------------------------
 
 -- Live catalog snapshot: public.place_limit_order(text,text,numeric,numeric)
@@ -373,9 +371,7 @@ BEGIN
         'status', 'pending'
     );
 END;
-$function$
-
-
+$function$;
 -- -----------------------------------------------------------------------------
 
 -- Live catalog snapshot: public.process_limit_orders()
@@ -705,9 +701,7 @@ BEGIN
         'fee_rate', v_fee_rate
     );
 END;
-$function$
-
-
+$function$;
 -- -----------------------------------------------------------------------------
 
 -- Live catalog snapshot: public.place_conditional_exit_order(text,text,numeric,numeric)
@@ -785,9 +779,7 @@ BEGIN
     'amount',p_amount,'reserved_asset',v_base,'reserved_amount',p_amount,'status','pending'
   );
 END;
-$function$
-
-
+$function$;
 -- -----------------------------------------------------------------------------
 
 -- Live catalog snapshot: public.process_conditional_orders()
@@ -931,9 +923,7 @@ BEGIN
   RETURN jsonb_build_object('success',true,'processed',v_processed,
     'triggered',v_triggered,'rejected',v_rejected,'skipped',v_skipped);
 END;
-$function$
-
-
+$function$;
 -- -----------------------------------------------------------------------------
 
 -- Live catalog snapshot: public.refresh_market_prices()
@@ -1061,9 +1051,7 @@ BEGIN
   v_request_id:=net.http_get(url:='https://api.gateio.ws/api/v4/spot/tickers',timeout_milliseconds:=15000);
   INSERT INTO private.market_price_sync_requests(request_id,provider) VALUES(v_request_id,'Gate.io') ON CONFLICT(request_id) DO NOTHING;
 END;
-$function$
-
-
+$function$;
 -- -----------------------------------------------------------------------------
 
 -- Live catalog snapshot: private.guard_active_account_writes()
@@ -1087,5 +1075,4 @@ begin
 
   return new;
 end;
-$function$
-
+$function$;
