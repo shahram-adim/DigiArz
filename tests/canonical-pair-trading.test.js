@@ -138,3 +138,24 @@ test('canonical balances fail closed if reservations exceed balance or are malfo
  };
  await assert.rejects(create(client).listBalances(),/reserved balance exceeds/);
 });
+
+test('shared wallet summary adapter validates exact total, reserved and available USDT',async()=>{
+ const client={from(){throw new Error('No table query expected')},rpc:async(name,args)=>{
+  assert.equal(name,'get_my_demo_wallet_summary');assert.deepEqual(args,{});
+  return {data:{balance_usdt:'100.000000000000000001',reserved_usdt:'30.000000000000000001',available_usdt:'70',over_reserved:false},error:null};
+ }};
+ const summary=await create(client).getWalletSummary();
+ assert.equal(summary.balance_usdt,'100.000000000000000001');
+ assert.equal(summary.reserved_usdt,'30.000000000000000001');
+ assert.equal(summary.available_usdt,'70');
+});
+
+test('shared wallet summary adapter fails closed on inconsistent or over-reserved totals',async()=>{
+ for(const data of [
+  {balance_usdt:'100',reserved_usdt:'30',available_usdt:'71',over_reserved:false},
+  {balance_usdt:'100',reserved_usdt:'101',available_usdt:'-1',over_reserved:true}
+ ]){
+  const api=create({from(){throw new Error('No table query expected')},rpc:async()=>({data,error:null})});
+  await assert.rejects(api.getWalletSummary(),/reservation invariant/);
+ }
+});
