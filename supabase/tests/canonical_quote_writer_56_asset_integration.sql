@@ -14,22 +14,22 @@ BEGIN
   WITH numbered AS (
     SELECT coingecko_id,
            row_number() OVER (ORDER BY coingecko_id)::numeric AS fixture_price
-    FROM public.crypto_assets
-    WHERE coingecko_id NOT IN ('future-canonical-fixture','late-activated-fixture')
+    FROM public.crypto_assets a
+    JOIN fixture_assets f USING (coingecko_id)
   )
   SELECT jsonb_object_agg(coingecko_id,jsonb_build_object('usd',fixture_price))
     INTO v_payload
   FROM numbered;
 
   SELECT count(*) INTO v_expected
-  FROM public.canonical_demo_pairs
-  WHERE base_coingecko_id NOT IN ('future-canonical-fixture','late-activated-fixture');
+  FROM public.canonical_demo_pairs p
+  JOIN fixture_assets f ON f.coingecko_id=p.base_coingecko_id;
 
   v_written := private.upsert_canonical_quotes_from_coingecko_response(
     v_payload, now() + interval '1 second'
   );
-  IF v_written <> v_expected OR v_expected <> 56 THEN
-    RAISE EXCEPTION 'Expected 56 distinct quote upserts, got %, expected fixture rows %',
+  IF v_written <> 56 OR v_expected <> 56 THEN
+    RAISE EXCEPTION 'Expected 56 source-fixture quote upserts, got %, expected fixture pairs %',
       v_written, v_expected;
   END IF;
 
@@ -37,8 +37,8 @@ BEGIN
   FROM public.canonical_demo_pairs p
   LEFT JOIN public.canonical_market_quotes q
     ON q.pair_id=p.pair_id AND q.provider='CoinGecko'
-  WHERE p.base_coingecko_id NOT IN ('future-canonical-fixture','late-activated-fixture')
-    AND q.pair_id IS NULL;
+  JOIN fixture_assets f ON f.coingecko_id=p.base_coingecko_id
+  WHERE q.pair_id IS NULL;
   IF v_missing <> 0 THEN
     RAISE EXCEPTION 'Canonical quote ingestion left % of 56 pairs without quotes',v_missing;
   END IF;
