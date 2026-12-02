@@ -719,10 +719,33 @@ DECLARE
   v_canonical_order uuid;
   v_reserved numeric;
   v_wallet numeric;
+  v_rejected boolean := false;
+  v_probe_order uuid;
 BEGIN
   SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
   WHERE base_coingecko_id='aero';
   IF v_pair IS NULL THEN RAISE EXCEPTION 'Shared escrow AERO pair fixture missing'; END IF;
+
+  -- Reverse direction: a legacy reservation must reduce canonical entry capacity.
+  SELECT balance_usdt INTO v_wallet FROM public.wallets WHERE user_id=v_user;
+  UPDATE public.wallets SET balance_usdt=90 WHERE user_id=v_user;
+  INSERT INTO public.orders(user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount)
+  VALUES(v_user,'AEROUSDT','buy','limit',1,80,'pending',0,1)
+  RETURNING id INTO v_probe_order;
+  INSERT INTO public.order_reservations(order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status)
+  VALUES(v_probe_order,v_user,'USDT',80,0,0,'reserved');
+  BEGIN
+    PERFORM public.place_canonical_limit_order(v_pair,'buy',1,20);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'Insufficient available USDT balance' THEN RAISE; END IF;
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Canonical entry ignored legacy USDT reservations';
+  END IF;
+  DELETE FROM public.order_reservations WHERE order_id=v_probe_order;
+  DELETE FROM public.orders WHERE id=v_probe_order;
+  UPDATE public.wallets SET balance_usdt=v_wallet WHERE user_id=v_user;
 
   INSERT INTO public.orders(user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount)
   VALUES(v_user,'AEROUSDT','buy','limit',1,20,'pending',0,1)
