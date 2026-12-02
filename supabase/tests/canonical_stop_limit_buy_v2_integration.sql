@@ -72,3 +72,56 @@ BEGIN
   END;
 END
 $canonical_stop_limit_buy$;
+
+-- A partially filled child that is cancelled must leave its parent with the
+-- exact same filled/remaining quantities; otherwise the Stop-Limit history
+-- falsely reports an unfilled cancelled order.
+DO $canonical_stop_limit_partial_cancel$
+DECLARE
+  v_user uuid:='00000000-0000-0000-0000-000000000001';
+  v_pair uuid;
+  v_result jsonb;
+  v_parent uuid;
+  v_stop uuid;
+  v_child uuid;
+  v_child_filled numeric;
+  v_parent_filled numeric;
+  v_parent_remaining numeric;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
+  WHERE base_coingecko_id='aero' AND is_enabled IS TRUE;
+  IF v_pair IS NULL THEN RAISE EXCEPTION 'AERO pair missing for partial-cancel test'; END IF;
+
+  v_result:=public.place_canonical_stop_limit_order(v_pair,'buy',0.5,1.20,1.30);
+  v_parent:=(v_result->>'order_id')::uuid;
+  v_stop:=(v_result->>'stop_limit_id')::uuid;
+
+  PERFORM public.process_canonical_stop_limit_orders();
+  SELECT child_order_id INTO v_child
+  FROM public.canonical_stop_limit_orders WHERE id=v_stop;
+  IF v_child IS NULL THEN RAISE EXCEPTION 'Stop-Limit did not create its child order'; END IF;
+
+  PERFORM public.process_canonical_limit_orders();
+  SELECT filled_amount INTO v_child_filled
+  FROM public.canonical_demo_orders WHERE id=v_child;
+  IF v_child_filled IS NULL OR v_child_filled<=0 OR v_child_filled>=0.5 THEN
+    RAISE EXCEPTION 'Expected a partial child fill before cancellation, got %',v_child_filled;
+  END IF;
+
+  PERFORM public.cancel_canonical_limit_order(v_child);
+  PERFORM public.process_canonical_stop_limit_orders();
+
+  SELECT filled_amount,remaining_amount
+  INTO v_parent_filled,v_parent_remaining
+  FROM public.canonical_demo_orders WHERE id=v_parent;
+  IF (SELECT status FROM public.canonical_demo_orders WHERE id=v_parent)<>'cancelled'
+     OR (SELECT status FROM public.canonical_stop_limit_orders WHERE id=v_stop)<>'cancelled'
+     OR v_parent_filled<>v_child_filled
+     OR v_parent_remaining<>0.5-v_child_filled THEN
+    RAISE EXCEPTION
+      'Stop-Limit parent did not preserve child partial fill: child %, parent %, remaining %',
+      v_child_filled,v_parent_filled,v_parent_remaining;
+  END IF;
+END
+$canonical_stop_limit_partial_cancel$;
