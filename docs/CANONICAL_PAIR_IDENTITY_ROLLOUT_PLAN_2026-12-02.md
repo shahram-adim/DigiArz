@@ -425,3 +425,12 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - آزمون جدید parity نیز در مرحلهٔ «Execute live function snapshot collision harness» موفق شد: triggerهای INSERT روی `orders` و `trades` حساب غیرفعال را رد می‌کنند، حساب فعال اجازهٔ درج دارد و جدول صف خصوصی RLS/ACL مورد انتظار را حفظ می‌کند.
 - این گام، یک وابستگی Production را دقیق‌تر در harness بازسازی می‌کند؛ هنوز DDL و ACL همهٔ جداول/توابع وابسته، UI pair_id، buy-side شرطی، migration ledger و بازبینی مستقل تکمیل نشده‌اند.
 - هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نشد.
+
+
+## تأیید CI نهایی adapter و اعتبارسنجی quote — 2026-12-02
+- commit کد: `db270f22358922f0ab7b97cafa9d5110f81b12d7`؛ CI #3219 (run `46850209186`) با وضعیت **SUCCESS** پایان یافت.
+- تمام ۳۴ مرحلهٔ اصلی و cleanup موفق شدند؛ شامل تست‌های exact-decimal/browser، قرارداد هویت ۵۶ دارایی، schema و lifecycle canonical، Market/Limit/TP-SL/Stop-Limit، cancellation و raceهای دو نشست، quote ingestion و تمرین refresh منبع‌محور.
+- adapter بازار اکنون quote را فقط وقتی تازه و قابل معامله می‌داند که provider برابر CoinGecko، `provider_asset_id` دقیقاً برابر `base_coingecko_id`، قیمت finite و مثبت، و timestamp داخل بازهٔ تازگی باشد. تست منفی برای quote قدیمی، ID نامنطبق، Infinity و صفر اضافه شده است.
+- این نتیجه فقط Draft و PostgreSQL دورریختنی را تأیید می‌کند. مرور کد `index.html` همچنان نشان می‌دهد UI اصلی از جدول‌ها و RPCهای ticker-keyed استفاده می‌کند؛ adapter هنوز به فرم‌های بازار/سفارش، موجودی، لغو و تاریخچه متصل نشده است.
+- release gate همچنان بسته است: canonical schema/quote writer در Production نصب نیست؛ ۱۱۸۲ candidate فقط Draft هستند؛ ۷۹۹ دارایی از موجودی ممیزی‌شده هنوز pair ندارند؛ پوشش شرطی buy-side، harness کامل DDL/ACL/RLS/dependencies، اتصال quote refresh، تطبیق migration ledger و بازبینی مستقل باقی‌اند.
+- هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نشد.
