@@ -57,6 +57,13 @@ jobs:
         run: |
           psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/canonical_pair_identity_relational_constraints.sql
+      - name: Rehearse canonical demo-trading schema with all 56 exchange assets
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_demo_v1_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_demo_v1_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_demo_trading_v1_schema.sql
       - name: Execute current Market RPC against duplicate-ticker canonical fixture
         env:
           PGPASSWORD: postgres
