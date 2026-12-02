@@ -9,6 +9,17 @@
   function requiredClient(client){if(!client||typeof client.from!=='function'||typeof client.rpc!=='function')throw new TypeError('Supabase client is required');}
   function pairId(value){if(typeof value!=='string'||!UUID.test(value))throw new TypeError('A canonical pair_id UUID is required; ticker symbols are not accepted');return value;}
   function positive(value,label){const s=String(value??'');if(!DECIMAL.test(s)||!/[1-9]/.test(s))throw new TypeError(label+' must be a positive decimal with at most 18 fractional digits');return s;}
+  const SCALE=10n**18n;
+  function scaledDecimal(value,label){
+    const s=String(value??'');
+    if(!/^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,18})?$/.test(s))throw new Error('Invalid canonical '+label+' decimal');
+    const [whole,fraction='']=s.split('.');
+    return BigInt(whole)*SCALE+BigInt((fraction+'0'.repeat(18)).slice(0,18));
+  }
+  function decimalText(value){
+    const whole=value/SCALE,fraction=(value%SCALE).toString().padStart(18,'0').replace(/0+$/,'');
+    return fraction?whole.toString()+'.'+fraction:whole.toString();
+  }
   async function currentUserId(client){const {data,error}=await client.auth.getUser();if(error)throw error;if(!data?.user?.id)throw new Error('Authentication required');return data.user.id;}
   async function checkedRpc(client,name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||data?.error||('RPC '+name+' did not confirm success'));return data;}
   function create(client,options){
@@ -43,7 +54,19 @@
       ]);
       if(assetsResult.error)throw assetsResult.error;if(reservationsResult.error)throw reservationsResult.error;
       const assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
-      return rows.map(b=>({...b,...(assets.get(b.coingecko_id)||{}) ,reservations:(reservationsResult.data||[]).filter(r=>r.reserved_asset==='BASE'&&r.reserved_coingecko_id===b.coingecko_id)}));
+      return rows.map(b=>{
+        const reservations=(reservationsResult.data||[]).filter(r=>r.reserved_asset==='BASE'&&r.reserved_coingecko_id===b.coingecko_id);
+        const reserved=reservations.reduce((sum,r)=>{
+          const amount=scaledDecimal(r.reserved_amount,'reservation amount');
+          const consumed=scaledDecimal(r.consumed_amount,'consumed reservation');
+          const released=scaledDecimal(r.released_amount,'released reservation');
+          if(consumed+released>amount)throw new Error('Canonical reservation exceeds reserved amount');
+          return sum+amount-consumed-released;
+        },0n);
+        const balance=scaledDecimal(b.balance,'asset balance');
+        if(reserved>balance)throw new Error('Canonical reserved balance exceeds asset balance');
+        return {...b,...(assets.get(b.coingecko_id)||{}),reservations,reserved_balance:decimalText(reserved),available_balance:decimalText(balance-reserved)};
+      });
     }
     async function listOpenOrders(){
       const userId=await currentUserId(client);
