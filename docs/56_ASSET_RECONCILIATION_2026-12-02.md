@@ -175,3 +175,10 @@ No Production writes, migrations, pair activations, cron changes, or worker invo
 - 56 دارایی subset همچنان 28 گروه ticker تکراری دارند؛ در نتیجه ساخت pair بر اساس ticker به‌تنهایی ناامن است.
 - نتیجه اجرایی: «افزودن همه ارزهای سه صرافی» هنوز انجام نشده است. برای 799 دارایی بدون pair باید pair identity مستقل، quote mapping، order/balance/reservation/trade/conditional worker و مسیر UI کامل شود. تا پایان این انتقال و تست منبع‌وفادار، هیچ‌یک از pairهای جدید را نباید در Production فعال کرد.
 - این بخش فقط حاصل SELECT است؛ هیچ write، migration، activation، cron یا worker اجرا نشده است.
+## 2026-12-02 — Full-inventory canonical candidate admission (Draft)
+
+A fresh Production SELECT-only preflight of active+matched Bit24/Kifpool/Tabdeal observations found 1,185 unique active CoinGecko IDs across 1,743 exchange observations. No (exchange, market_symbol) key mapped to more than one CoinGecko ID. Three active IDs have invalid/unsupported display tickers and are deliberately held out until their display identity is reviewed. The remaining 1,182 IDs are eligible for disabled canonical pair candidates.
+
+The canonical draft seed previously excluded assets already present in admin_market_listings, which limited candidate admission to the unlisted subset. The draft seed now includes the entire active+matched inventory, whether already curated or not, and maps all eligible exchange observations to their canonical pair. This expands candidate admission from the 56 unlisted assets to the full 1,182 eligible IDs while preserving duplicate-ticker separation by CoinGecko ID. A regression fixture now marks one of its 56 assets as already present in admin_market_listings and asserts it still receives a canonical candidate.
+
+This is still Draft-only. All candidate pairs remain disabled. No quote is synthesized, no balance/order is created, and no Production table was written. It does not yet make the 1,182 assets tradable: the live price refresh, account/order lifecycle, conditional workers and UI still need the complete canonical pair_id rollout and source-faithful release gates. The three invalid-symbol assets remain excluded pending identity review.
