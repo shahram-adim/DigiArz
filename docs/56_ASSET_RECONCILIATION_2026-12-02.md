@@ -1,0 +1,97 @@
+# 56 unlisted exchange assets — live reconciliation
+
+Snapshot date: 2026-12-02. Scope: active canonical assets observed as active and `matched` at Bit24, Kifpool, or Tabdeal, but absent from `admin_market_listings`.
+
+## Result
+
+- 56 unique canonical CoinGecko IDs.
+- 28 ticker groups represented by these 56 candidates; every candidate shares its ticker with at least one other active canonical asset in `crypto_assets`.
+- 0 of the 56 currently has any row in `demo_trading_pairs`; 0 enabled pairs.
+- All 56 already exist in `crypto_assets`; this is an admission/pair-identity gap, not missing base catalog inserts.
+
+| Exchange provenance | Unique assets |
+|---|---:|
+| Kifpool only | 24 |
+| Tabdeal only | 24 |
+| Bit24 + Kifpool | 8 |
+| Bit24 only | 0 |
+| **Total** | **56** |
+
+Counts are mutually exclusive and deduplicated by CoinGecko ID.
+
+## Canonical inventory
+
+| Ticker | Canonical name in catalog | CoinGecko ID | Observed source(s) |
+|---|---|---|---|
+| AERO | Aero | `aero` | Tabdeal |
+| AERO | Aerodrome Finance | `aerodrome-finance` | Kifpool |
+| ALT | ALT | `alt` | Tabdeal |
+| ALT | AltLayer | `altlayer` | Kifpool |
+| APE | Ape | `ape-3` | Tabdeal |
+| APE | ApeCoin | `apecoin` | Bit24, Kifpool |
+| BANK | Bank | `bankercoin` | Tabdeal |
+| BANK | Lorenzo Protocol | `lorenzo-protocol` | Kifpool |
+| BB | BitBoard | `bitboard` | Kifpool |
+| BB | BounceBit | `bouncebit` | Kifpool |
+| BERT | Bert | `bert` | Tabdeal |
+| BERT | Bertram The Pomeranian | `bertram-the-pomeranian` | Kifpool |
+| C | C | `c` | Tabdeal |
+| C | Chainbase | `chainbase` | Kifpool |
+| COW | Cow | `cow` | Tabdeal |
+| COW | CoW Protocol | `cow-protocol` | Kifpool |
+| DOT | Dot | `dot` | Tabdeal |
+| DOT | Polkadot | `polkadot` | Bit24, Kifpool |
+| EDEN | EDEN | `eden` | Tabdeal |
+| EDEN | OpenEden | `openeden` | Kifpool |
+| EDGE | Definitive | `definitive` | Kifpool |
+| EDGE | edgeX | `edgex` | Kifpool |
+| F | F | `f` | Tabdeal |
+| F | SynFutures | `synfutures` | Kifpool |
+| GIGA | GIGA | `giga-2` | Tabdeal |
+| GIGA | Gigachad | `gigachad-2` | Kifpool |
+| GOAT | GOAT | `goat-2` | Tabdeal |
+| GOAT | Goatseus Maximus | `goatseus-maximus` | Kifpool |
+| LA | LA | `latoken` | Tabdeal |
+| LA | Lagrange | `lagrange` | Kifpool |
+| MOG | MOG | `mog` | Tabdeal |
+| MOG | Mog Coin | `mog-coin` | Kifpool |
+| ONE | Harmony | `harmony` | Bit24, Kifpool |
+| ONE | One | `one` | Tabdeal |
+| OPEN | OPEN | `open` | Tabdeal |
+| OPEN | OpenLedger | `openledger-2` | Kifpool |
+| PNUT | Peanut the Squirrel | `peanut-the-squirrel` | Kifpool |
+| PNUT | Pnut | `pnut` | Tabdeal |
+| PUMP | Pump | `pump` | Tabdeal |
+| PUMP | Pump.fun | `pump-fun` | Bit24, Kifpool |
+| ROBO | Fabric Protocol | `robo-token-2` | Bit24, Kifpool |
+| ROBO | ROBO | `robo` | Tabdeal |
+| RUNE | Rune | `rune-2` | Tabdeal |
+| RUNE | THORChain | `thorchain` | Kifpool |
+| RWA | Allo | `allo` | Kifpool |
+| RWA | RWA Inc. | `rwa-inc` | Kifpool |
+| UNI | Uni | `uni` | Tabdeal |
+| UNI | Uniswap | `uniswap` | Bit24, Kifpool |
+| UP | Superform | `superform` | Kifpool |
+| UP | Unitas | `unitas` | Kifpool |
+| WOLF | LandWolf | `landwolf` | Kifpool |
+| WOLF | WOLF | `wolf-2` | Tabdeal |
+| YFI | yearn.finance | `yearn-finance` | Bit24, Kifpool |
+| YFI | YFI | `yfi` | Tabdeal |
+| ZEN | Horizen | `zencash` | Bit24, Kifpool |
+| ZEN | ZEN | `zen-2` | Tabdeal |
+
+## Important identity note
+
+CoinGecko IDs distinguish these assets, but ticker text does not. Some catalog names are generic ticker-like labels (for example `ALT`, `Ape`, `Bank`, `C`, `F`, `GOAT`, `LA`, `MOG`, `OPEN`, `Pnut`, `ROBO`, `Rune`, `Uni`, `WOLF`, `YFI`, `ZEN`). Those names and each exchange's market contract need independent verification before admission. Do not infer identity from ticker alone.
+
+## Safe next steps
+
+1. Confirm canonical project identity for every exchange market (official project ID/address and exchange market identifier).
+2. Migrate price identity from ticker to immutable pair identity, preserving canonical base/quote IDs.
+3. Propagate pair identity through order placement, reservations, workers, fills, cancellation, TP/SL, and Stop-Limit parent/child.
+4. Test all 56 candidates in disposable PostgreSQL 17 with source-faithful functions and exact-decimal provider fixtures.
+5. Only after migration history is reconciled and independent review passes, prepare a separately approved Production rollout.
+
+## Safety
+
+This snapshot used SELECT-only Production queries. No listing, pair, price, order, reservation, wallet, balance, schema, function, trigger, RLS, grant, Cron, or Edge Function was changed. No asset was activated. This report is not deployment approval.
