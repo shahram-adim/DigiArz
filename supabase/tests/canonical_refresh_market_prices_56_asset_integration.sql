@@ -160,8 +160,8 @@ DO $assert_refresh$
 DECLARE v_canonical integer; v_legacy integer; v_requests integer;
 BEGIN
   SELECT count(*) INTO v_canonical FROM public.canonical_market_quotes WHERE provider='CoinGecko';
-  IF v_canonical<>57 THEN
-    RAISE EXCEPTION 'Expected 57 canonical ID-scoped quotes (56 exchange assets + future fixture), got %',v_canonical;
+  IF v_canonical<>58 THEN
+    RAISE EXCEPTION 'Expected 58 canonical ID-scoped quotes (56 exchange assets + future-discovery fixture + late-activation fixture), got %',v_canonical;
   END IF;
   SELECT count(*) INTO v_legacy FROM public.market_prices;
   IF v_legacy<>29 THEN
