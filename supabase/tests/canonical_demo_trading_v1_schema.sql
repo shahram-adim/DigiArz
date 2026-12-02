@@ -218,6 +218,32 @@ $fixture_assert$;
 -- candidate seeding must include it too, not just the previously unlisted 56.
 INSERT INTO public.admin_market_listings(coingecko_id) VALUES ('aero');
 
+-- Legacy-shaped escrow tables for cross-engine rehearsal only. The real
+-- Production tables are already present; these are synthetic disposable fixtures.
+CREATE TABLE public.orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  symbol text NOT NULL,
+  side text NOT NULL,
+  order_type text NOT NULL,
+  amount numeric NOT NULL,
+  price numeric NOT NULL,
+  status text NOT NULL,
+  filled_amount numeric NOT NULL DEFAULT 0,
+  remaining_amount numeric NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE public.order_reservations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL UNIQUE,
+  user_id uuid NOT NULL,
+  asset text NOT NULL,
+  reserved_amount numeric NOT NULL,
+  consumed_amount numeric NOT NULL DEFAULT 0,
+  released_amount numeric NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'reserved'
+);
+
 \ir ../drafts/2026-12-02_canonical_demo_trading_v1.sql
 \ir ../drafts/2026-12-02_canonical_market_quote_writer_v1.sql
 \ir ../drafts/2026-12-02_canonical_demo_order_entry_v1.sql
@@ -684,52 +710,6 @@ $after_activation$;
 
 
 RESET ROLE;
-
--- Shared USDT escrow regression: the two engines' active reservations must
--- be aggregated as one wallet-level obligation. This fixture is disposable.
-CREATE TABLE public.orders (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  symbol text NOT NULL,
-  side text NOT NULL,
-  order_type text NOT NULL,
-  amount numeric NOT NULL,
-  price numeric NOT NULL,
-  status text NOT NULL,
-  filled_amount numeric NOT NULL DEFAULT 0,
-  remaining_amount numeric NOT NULL DEFAULT 0,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE public.order_reservations (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  order_id uuid NOT NULL UNIQUE,
-  user_id uuid NOT NULL,
-  asset text NOT NULL,
-  reserved_amount numeric NOT NULL,
-  consumed_amount numeric NOT NULL DEFAULT 0,
-  released_amount numeric NOT NULL DEFAULT 0,
-  status text NOT NULL DEFAULT 'reserved'
-);
-CREATE OR REPLACE FUNCTION public.demo_usdt_outstanding_reservations(p_user_id uuid)
-RETURNS numeric
-LANGUAGE sql
-VOLATILE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-  SELECT
-    COALESCE((
-      SELECT sum(GREATEST(r.reserved_amount-r.consumed_amount-r.released_amount,0))
-      FROM public.order_reservations r
-      WHERE r.user_id=p_user_id AND r.asset='USDT' AND r.status='reserved'
-    ),0)
-    +
-    COALESCE((
-      SELECT sum(GREATEST(r.reserved_amount-r.consumed_amount-r.released_amount,0))
-      FROM public.canonical_order_reservations r
-      WHERE r.user_id=p_user_id AND r.reserved_asset='USDT' AND r.status='reserved'
-    ),0);
-$function$;
 
 DO $shared_escrow_aggregate$
 DECLARE
