@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS public.canonical_market_quotes (
   pair_id uuid NOT NULL
     REFERENCES public.canonical_demo_pairs(pair_id) ON DELETE CASCADE,
   provider text NOT NULL CHECK (provider = 'CoinGecko'),
-  price numeric(38,18) NOT NULL CHECK (price > 0),
+  price numeric(50,24) NOT NULL CHECK (price > 0),
   observed_at timestamptz NOT NULL,
   received_at timestamptz NOT NULL DEFAULT now(),
   provider_asset_id text NOT NULL,
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS public.canonical_asset_balances (
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   coingecko_id text NOT NULL
     REFERENCES public.crypto_assets(coingecko_id) ON DELETE RESTRICT,
-  balance numeric(38,18) NOT NULL DEFAULT 0 CHECK (balance >= 0),
+  balance numeric(50,24) NOT NULL DEFAULT 0 CHECK (balance >= 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT canonical_asset_balances_user_asset_uq
@@ -114,11 +114,11 @@ CREATE TABLE IF NOT EXISTS public.canonical_demo_orders (
   display_symbol text NOT NULL,
   side text NOT NULL CHECK (side IN ('buy','sell')),
   order_type text NOT NULL CHECK (order_type IN ('market','limit','conditional','stop_limit')),
-  amount numeric(38,18) NOT NULL CHECK (amount > 0),
-  price numeric(38,18),
-  filled_amount numeric(38,18) NOT NULL DEFAULT 0
+  amount numeric(50,24) NOT NULL CHECK (amount > 0),
+  price numeric(50,24),
+  filled_amount numeric(50,24) NOT NULL DEFAULT 0
     CHECK (filled_amount >= 0 AND filled_amount <= amount),
-  remaining_amount numeric(38,18) NOT NULL CHECK (remaining_amount >= 0),
+  remaining_amount numeric(50,24) NOT NULL CHECK (remaining_amount >= 0),
   status text NOT NULL
     CHECK (status IN ('pending','partially_filled','triggered','filled','cancelled','rejected')),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -148,9 +148,9 @@ CREATE TABLE IF NOT EXISTS public.canonical_order_reservations (
   base_coingecko_id text NOT NULL,
   reserved_asset text NOT NULL CHECK (reserved_asset IN ('USDT','BASE')),
   reserved_coingecko_id text,
-  reserved_amount numeric(38,18) NOT NULL CHECK (reserved_amount > 0),
-  consumed_amount numeric(38,18) NOT NULL DEFAULT 0 CHECK (consumed_amount >= 0),
-  released_amount numeric(38,18) NOT NULL DEFAULT 0 CHECK (released_amount >= 0),
+  reserved_amount numeric(50,24) NOT NULL CHECK (reserved_amount > 0),
+  consumed_amount numeric(50,24) NOT NULL DEFAULT 0 CHECK (consumed_amount >= 0),
+  released_amount numeric(50,24) NOT NULL DEFAULT 0 CHECK (released_amount >= 0),
   status text NOT NULL DEFAULT 'reserved'
     CHECK (status IN ('reserved','released','consumed')),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -186,10 +186,10 @@ CREATE TABLE IF NOT EXISTS public.canonical_demo_trades (
   base_coingecko_id text NOT NULL,
   display_symbol text NOT NULL,
   side text NOT NULL CHECK (side IN ('buy','sell')),
-  amount numeric(38,18) NOT NULL CHECK (amount > 0),
-  price numeric(38,18) NOT NULL CHECK (price > 0),
-  fee numeric(38,18) NOT NULL DEFAULT 0 CHECK (fee >= 0),
-  quote_amount numeric(38,18) NOT NULL CHECK (quote_amount >= 0),
+  amount numeric(50,24) NOT NULL CHECK (amount > 0),
+  price numeric(50,24) NOT NULL CHECK (price > 0),
+  fee numeric(50,24) NOT NULL DEFAULT 0 CHECK (fee >= 0),
+  quote_amount numeric(50,24) NOT NULL CHECK (quote_amount >= 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT canonical_demo_trades_order_user_fk
     FOREIGN KEY (order_id, user_id)
@@ -214,8 +214,8 @@ CREATE TABLE IF NOT EXISTS public.canonical_conditional_orders (
   base_coingecko_id text NOT NULL,
   order_kind text NOT NULL CHECK (order_kind IN ('take_profit','stop_loss')),
   side text NOT NULL DEFAULT 'sell' CHECK (side = 'sell'),
-  trigger_price numeric(38,18) NOT NULL CHECK (trigger_price > 0),
-  amount numeric(38,18) NOT NULL CHECK (amount > 0),
+  trigger_price numeric(50,24) NOT NULL CHECK (trigger_price > 0),
+  amount numeric(50,24) NOT NULL CHECK (amount > 0),
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','triggered','filled','cancelled','rejected')),
   execution_order_id uuid,
@@ -253,9 +253,9 @@ CREATE TABLE IF NOT EXISTS public.canonical_stop_limit_orders (
   user_id uuid NOT NULL,
   pair_id uuid NOT NULL,
   base_coingecko_id text NOT NULL,
-  trigger_price numeric(38,18) NOT NULL CHECK (trigger_price > 0),
-  limit_price numeric(38,18) NOT NULL CHECK (limit_price > 0),
-  amount numeric(38,18) NOT NULL CHECK (amount > 0),
+  trigger_price numeric(50,24) NOT NULL CHECK (trigger_price > 0),
+  limit_price numeric(50,24) NOT NULL CHECK (limit_price > 0),
+  amount numeric(50,24) NOT NULL CHECK (amount > 0),
   child_order_id uuid UNIQUE,
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','triggered','child_pending','filled','cancelled','rejected')),
