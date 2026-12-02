@@ -359,3 +359,7 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - Added `supabase/tests/canonical_conditional_stoplimit_v1_integration.sql` to exercise TP and SL sell execution, Stop-Limit parent-to-child reservation transfer, child partial fills, parent completion reconciliation, and cancellation after trigger.
 - Wired the new integration test into `.github/workflows/exact-decimal-tests.yml` immediately after the canonical Limit worker test.
 - CI runs #3182–#3186 are being generated for the successive commits; only a run on the final workflow+test commit can validate this integration addition. Until that final run succeeds, do not claim these lifecycle tests pass.
+
+### CI failure and correction for new lifecycle test
+- CI #3187/#3188 exposed a fixture issue: the previous test's transaction-local JWT context was not available to the new DO block. The test now sets the authenticated subject explicitly inside its own transaction and re-establishes it before each authenticated RPC after worker cleanup.
+- This is a test-fixture correction only; no Production behavior or credentials changed. The corrected final commit must pass a fresh CI run before lifecycle behavior is considered validated.
