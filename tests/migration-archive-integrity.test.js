@@ -55,7 +55,8 @@ function normalizedSql(source) {
     .join('\n')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/;$/, '')\n    .trim();
+    .replace(/;$/, '')
+    .trim();
 }
 
 test('the evidence archive contains exactly the 55 applied ledger sources', () => {
