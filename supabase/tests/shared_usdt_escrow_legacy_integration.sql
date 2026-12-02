@@ -1,0 +1,78 @@
+-- Disposable PostgreSQL integration test. Never run against Production.
+INSERT INTO public.profiles(id,is_active)
+VALUES('00000000-0000-0000-0000-000000000091',true);
+INSERT INTO public.wallets(user_id,balance_usdt)
+VALUES('00000000-0000-0000-0000-000000000091',100);
+INSERT INTO public.demo_trading_pairs(pair_symbol,quote_asset,is_enabled)
+VALUES('ESCROWUSDT','USDT',true);
+INSERT INTO public.market_prices(symbol,price,updated_at)
+VALUES('ESCROWUSDT',10,now());
+
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000091',false);
+
+DO $legacy_entry_cross_ledger$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000091';
+  v_canonical_order uuid := gen_random_uuid();
+  v_rejected boolean := false;
+BEGIN
+  INSERT INTO public.canonical_order_reservations(
+    order_id,user_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_canonical_order,v_user,'USDT',80,0,0,'reserved');
+
+  BEGIN
+    PERFORM public.place_limit_order('ESCROWUSDT','buy',1,50);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'Insufficient available USDT balance' THEN RAISE; END IF;
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Legacy entry ignored canonical USDT reservations';
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.orders WHERE user_id=v_user) THEN
+    RAISE EXCEPTION 'Rejected legacy placement left an order row';
+  END IF;
+  DELETE FROM public.canonical_order_reservations WHERE order_id=v_canonical_order;
+END
+$legacy_entry_cross_ledger$;
+
+DO $legacy_worker_cross_ledger$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000091';
+  v_legacy_order uuid;
+  v_canonical_order uuid := gen_random_uuid();
+  v_result jsonb;
+  v_wallet numeric;
+  v_outstanding numeric;
+BEGIN
+  INSERT INTO public.orders(
+    user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount
+  ) VALUES(v_user,'ESCROWUSDT','buy','limit',1,10,'pending',0,1)
+  RETURNING id INTO v_legacy_order;
+  INSERT INTO public.order_reservations(
+    order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_legacy_order,v_user,'USDT',60,0,0,'reserved');
+  INSERT INTO public.canonical_order_reservations(
+    order_id,user_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_canonical_order,v_user,'USDT',40,0,0,'reserved');
+
+  UPDATE public.wallets SET balance_usdt=90 WHERE user_id=v_user;
+  v_result:=public.process_limit_orders();
+  IF (SELECT filled_amount FROM public.orders WHERE id=v_legacy_order)<>0
+     OR (v_result->>'skipped')::integer<1 THEN
+    RAISE EXCEPTION 'Legacy worker spent wallet funds reserved by canonical engine';
+  END IF;
+
+  UPDATE public.wallets SET balance_usdt=100 WHERE user_id=v_user;
+  v_result:=public.process_limit_orders();
+  IF (SELECT filled_amount FROM public.orders WHERE id=v_legacy_order)<=0 THEN
+    RAISE EXCEPTION 'Legacy worker did not resume once the shared escrow was fully funded';
+  END IF;
+
+  SELECT balance_usdt INTO v_wallet FROM public.wallets WHERE user_id=v_user;
+  v_outstanding:=private.demo_usdt_outstanding_reservations(v_user);
+  IF v_wallet<>v_outstanding THEN
+    RAISE EXCEPTION 'Wallet/escrow invariant diverged after fill: wallet %, outstanding %',v_wallet,v_outstanding;
+  END IF;
+END
+$legacy_worker_cross_ledger$;
