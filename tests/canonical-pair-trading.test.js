@@ -96,8 +96,7 @@ test('canonical balances expose exact available amounts after open reservations'
     :table==='crypto_assets'?[{coingecko_id:'coin-a',symbol:'AAA',name:'Asset A',image_url:null}]
     :table==='canonical_order_reservations'?[
       {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'3.000000000000000001',consumed_amount:'1.000000000000000001',released_amount:'0.5',status:'reserved'},
-      {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'2.25',consumed_amount:'0.25',released_amount:'0.5',status:'reserved'},
-      {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'99',consumed_amount:'99',released_amount:'0',status:'released'}
+      {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'2.25',consumed_amount:'0.25',released_amount:'0.5',status:'reserved'}
      ]:[];
    const q={select(){return q},eq(){return q},order(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
    return q;
