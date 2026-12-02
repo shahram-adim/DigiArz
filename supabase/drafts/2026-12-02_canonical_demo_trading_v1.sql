@@ -82,7 +82,11 @@ CREATE TABLE IF NOT EXISTS public.canonical_market_quotes (
   provider_asset_id text NOT NULL,
   PRIMARY KEY (pair_id, provider),
   CONSTRAINT canonical_market_quotes_pair_provider_id_uq
-    UNIQUE (pair_id, provider, provider_asset_id)
+    UNIQUE (pair_id, provider, provider_asset_id),
+  CONSTRAINT canonical_market_quotes_pair_asset_fk
+    FOREIGN KEY (pair_id, provider_asset_id)
+    REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id)
+    ON DELETE CASCADE
 );
 
 COMMENT ON TABLE public.canonical_market_quotes IS
