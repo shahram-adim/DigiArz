@@ -1,0 +1,112 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const archiveDir = path.join(root, 'supabase', 'recovered_migrations');
+const migrationDir = path.join(root, 'supabase', 'migrations');
+
+const appliedVersions = [
+  '20261113153808','20261113154323','20261113154736','20261113154750',
+  '20261113154844','20261113154926','20261113161641','20261113162051',
+  '20261113162130','20261113162154','20261113162233','20261113163743',
+  '20261113163947','20261113164521','20261113165725','20261113165747',
+  '20261113165806','20261113170056','20261113170216','20261113170328',
+  '20261113173506','20261113175312','20261113181827','20261114143035',
+  '20261115101709','20261115102729','20261115102927','20261115103227',
+  '20261115103507','20261115105721','20261115105956','20261115125926',
+  '20261115130430','20261115134357','20261115134855','20261115135818',
+  '20261115140035','20261115142131','20261115142357','20261115142521',
+  '20261115142620','20261115143015','20261115143050','20261115143223',
+  '20261115143450','20261115143827','20261116195749','20261116195814',
+  '20261116200009','20261116201639','20261116203709','20261116205451',
+  '20261121045434','20261121045531','20261121050216'
+];
+
+const timestampMappings = [
+  ['20261113162202_record_conditional_reservation_consumption.sql','20261113162154_record_conditional_reservation_consumption.sql'],
+  ['20261113162244_index_conditional_execution_order_reference.sql','20261113162233_index_conditional_execution_order_reference.sql'],
+  ['20261113170000_recover_stalled_crypto_asset_sync.sql','20261113163743_recover_stalled_crypto_asset_sync.sql'],
+  ['20261113171000_add_admin_curated_market_assets.sql','20261113163947_add_admin_curated_market_assets.sql'],
+  ['20261113172000_harden_admin_market_listing_access.sql','20261113164521_harden_admin_market_listing_access.sql'],
+  ['20261113180000_add_admin_pair_activation_engine.sql','20261113165725_add_admin_pair_activation_engine.sql'],
+  ['20261113180500_fix_market_price_decimal_parser.sql','20261113165747_fix_market_price_decimal_parser.sql'],
+  ['20261113181000_show_live_prices_for_curated_assets.sql','20261113165806_show_live_prices_for_curated_assets.sql'],
+  ['20261113182000_rate_limit_manual_market_refresh.sql','20261113170056_rate_limit_manual_market_refresh.sql'],
+  ['20261113183000_index_market_pair_admin_audit.sql','20261113170216_index_market_pair_admin_audit.sql'],
+  ['20261113184000_prevent_curated_ticker_collisions.sql','20261113170328_prevent_curated_ticker_collisions.sql'],
+  ['20261113190000_admin_on_demand_crypto_asset_refresh.sql','20261113173506_admin_on_demand_crypto_asset_refresh.sql'],
+  ['20261115134500_add_kifpool_to_scheduled_exchange_asset_sync.sql','20261115134357_add_kifpool_to_scheduled_exchange_asset_sync.sql'],
+  ['20261115134600_avoid_relisting_unchanged_exchange_asset_matches.sql','20261115134855_avoid_relisting_unchanged_exchange_asset_matches.sql'],
+  ['20261115143000_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql','20261115142521_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql'],
+  ['20261115143200_prioritize_exact_name_matches_for_kifpool_assets.sql','20261115142620_prioritize_exact_name_matches_for_kifpool_assets.sql'],
+  ['20261115145000_allow_verified_kifpool_rebrand_aliases.sql','20261115143015_allow_verified_kifpool_rebrand_aliases.sql'],
+  ['20261115145500_allow_verified_kifpool_additional_name_aliases.sql','20261115143050_allow_verified_kifpool_additional_name_aliases.sql'],
+  ['20261115150000_allow_verified_kifpool_exact_id_name_aliases_batch.sql','20261115143223_allow_verified_kifpool_exact_id_name_aliases_batch.sql'],
+  ['20261117130000_stagger_market_price_overflow_and_refresh_exchange_discovery.sql','20261116205451_stagger_market_price_overflow_and_refresh_exchange_discovery.sql']
+];
+
+function normalizedSql(source) {
+  return source
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .filter(line => !line.trim().startsWith('--'))
+    .join('\n')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/;$/, '');
+}
+
+test('the evidence archive contains exactly the 55 applied ledger sources', () => {
+  const files = fs.readdirSync(archiveDir).filter(name => name.endsWith('.sql')).sort();
+  const versions = files.map(name => name.slice(0, 14)).sort();
+  assert.equal(files.length, 55);
+  assert.deepEqual(versions, [...appliedVersions].sort());
+  for (const file of files) {
+    const sql = fs.readFileSync(path.join(archiveDir, file), 'utf8');
+    assert.match(sql, /^-- RECOVERED APPLIED SOURCE — DO NOT REPLAY\./);
+  }
+  const readme = fs.readFileSync(path.join(archiveDir, 'README.md'), 'utf8');
+  assert.match(readme, /55 SQL files/);
+  assert.match(readme, /never replay/i);
+});
+
+test('timestamp-mismatched local filenames map to the recovered applied SQL', () => {
+  assert.equal(timestampMappings.length, 20);
+  for (const [localName, appliedName] of timestampMappings) {
+    const localPath = path.join(migrationDir, localName);
+    const archivedPath = path.join(archiveDir, appliedName);
+    assert.ok(fs.existsSync(localPath), `missing local candidate: ${localName}`);
+    assert.ok(fs.existsSync(archivedPath), `missing recovered source: ${appliedName}`);
+    const localSql = normalizedSql(fs.readFileSync(localPath, 'utf8'));
+    const appliedSql = normalizedSql(fs.readFileSync(archivedPath, 'utf8'));
+    if (localName.startsWith('20261115134500_')) {
+      assert.notEqual(localSql, appliedSql,
+        'the Kifpool local file is known to contain a substantive post-applied change');
+    } else {
+      assert.equal(localSql, appliedSql, `SQL body drift: ${localName} vs ${appliedName}`);
+    }
+  }
+});
+
+test('the two local-only market refresh migrations are not misrepresented as applied', () => {
+  const applied = new Set(appliedVersions);
+  const localOnly = [
+    '20261116203000_add_kucoin_to_scheduled_market_price_refresh.sql',
+    '20261116203100_add_gateio_to_scheduled_market_price_refresh.sql'
+  ];
+  for (const name of localOnly) {
+    assert.ok(fs.existsSync(path.join(migrationDir, name)));
+    assert.ok(!applied.has(name.slice(0, 14)));
+    assert.ok(!fs.existsSync(path.join(archiveDir, name)));
+  }
+});
+
+test('same-timestamp precision migration remains explicitly flagged for content review', () => {
+  const local = fs.readFileSync(path.join(migrationDir,
+    '20261115125926_expand_market_price_precision_for_micro_assets.sql'), 'utf8');
+  const applied = fs.readFileSync(path.join(archiveDir,
+    '20261115125926_expand_market_price_precision_for_micro_assets.sql'), 'utf8');
+  assert.notEqual(normalizedSql(local), normalizedSql(applied));
+});
