@@ -416,3 +416,12 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - RLS روی جدول فعال است، FORCE RLS خاموش است، هیچ policy و trigger غیرسیستمی ندارد؛ ACL جدول فقط `postgres=arwdDxtm/postgres` است و schema `private` به `authenticated` فقط USAGE می‌دهد. بنابراین fixture باید این جداسازی دسترسی را دقیقاً حفظ کند و برای `authenticated` policy یا دسترسی مستقیم به جدول نسازد.
 - این snapshot فقط از catalog و SELECT خوانده شد؛ هیچ دادهٔ صف، سفارش، کیف پول یا اطلاعات کاربر خوانده یا تغییر داده نشد.
 - هنوز باید DDL/ACL کامل سایر وابستگی‌های توابع و تطبیق migration ledger انجام شود؛ این یافته به‌تنهایی harness را dependency-complete نمی‌کند.
+
+
+## نتیجهٔ CI پس از افزودن guard منبع‌وفادار — 2026-12-02
+- CI #3214 (`46847836380`) به‌دلیل fixture رقابت TP/SL شکست خورد: تست یک سفارش موجود را برای کاربری seed می‌کرد که از ابتدا غیرفعال بود؛ trigger واقعی Production به‌درستی درج سفارش را رد کرد.
+- fixture اصلاح شد تا سفارش هنگام فعال بودن حساب ثبت شود و سپس حساب غیرفعال گردد؛ این وضعیت، غیرفعال‌شدن حساب پس از ثبت سفارش را بازسازی می‌کند.
+- CI #3215 (`46848086512`) روی commit `269e7975d47c19e461d3658e9d6dc6199d803289` با وضعیت **SUCCESS** پایان یافت؛ هر ۳۸ مرحله موفق شدند.
+- آزمون جدید parity نیز در مرحلهٔ «Execute live function snapshot collision harness» موفق شد: triggerهای INSERT روی `orders` و `trades` حساب غیرفعال را رد می‌کنند، حساب فعال اجازهٔ درج دارد و جدول صف خصوصی RLS/ACL مورد انتظار را حفظ می‌کند.
+- این گام، یک وابستگی Production را دقیق‌تر در harness بازسازی می‌کند؛ هنوز DDL و ACL همهٔ جداول/توابع وابسته، UI pair_id، buy-side شرطی، migration ledger و بازبینی مستقل تکمیل نشده‌اند.
+- هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نشد.
