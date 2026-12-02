@@ -282,3 +282,12 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - The source-pinned disposable PostgreSQL rehearsal of the `refresh_market_prices()` response branch plus canonical quote writer passed after de-duplicating legacy display-symbol fixture seeds. Canonical quotes remain independently keyed by pair_id while the legacy ticker path is retained in the test.
 - This is not Production wiring: the live refresh function and legacy order engine have not been changed. The 56 candidate pairs remain unactivated in Production; pair_id conversion, full dependency/migration release gates, and explicit owner approval remain required.
 - PR #75 remains Draft and unmerged. No Production write, migration, pair activation, merge, deployment, or Cron/Auth/Worker change occurred.
+
+
+## CI run #3162 — canonical order-entry validation passed
+
+- Run [46832130493](https://github.com/shahram-adim/DigiArz/actions/runs/46832130493) on HEAD `148dd04006c0db28aea3d1365b4d49c2cc92baae` completed with conclusion **SUCCESS**; all 38 job steps, including container cleanup, passed.
+- The canonical Limit entrypoint now explicitly rejects a NULL side before order creation, and the disposable schema integration asserts the exact validation error. The run also passed the 56-asset canonical schema/quote tests, duplicate-ticker Market/Limit checks, source-pinned refresh rehearsal, Limit worker and cancellation, and the existing two-session order lifecycle/race regressions.
+- This is disposable CI verification only. Production remains ticker-keyed; canonical quote ingestion is not wired into the live refresh function, TP/SL and Stop-Limit canonical execution paths are not complete, and none of the 56 pairs is activated for trading in Production.
+- PR #75 remains Draft/unmerged. No Production write, migration, pair activation, merge, deployment, or Cron/Auth/Worker change occurred.
+- Next safe implementation remains the dependency-complete source-faithful harness and the remaining canonical conditional/Stop-Limit lifecycle paths, followed by full migration-ledger/schema/grant/RLS reconciliation. Explicit owner approval is required before any Production rollout.
