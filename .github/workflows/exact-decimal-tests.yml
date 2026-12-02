@@ -386,6 +386,13 @@ jobs:
 
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
 
+      - name: Verify exact Kifpool legacy CoinGecko IDs resolve without ticker-only guesses
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/kifpool_verified_legacy_id_aliases_v1.sql
+
       - name: Rehearse source-pinned refresh_market_prices canonical quote integration
         env:
           PGPASSWORD: postgres
