@@ -1,0 +1,75 @@
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  if(root)root.DigiArzCanonicalTrading=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/;
+  function requiredClient(client){if(!client||typeof client.from!=='function'||typeof client.rpc!=='function')throw new TypeError('Supabase client is required');}
+  function pairId(value){if(typeof value!=='string'||!UUID.test(value))throw new TypeError('A canonical pair_id UUID is required; ticker symbols are not accepted');return value;}
+  function positive(value,label){const s=String(value??'');if(!DECIMAL.test(s)||!/[1-9]/.test(s))throw new TypeError(label+' must be a positive decimal with at most 18 fractional digits');return s;}
+  async function currentUserId(client){const {data,error}=await client.auth.getUser();if(error)throw error;if(!data?.user?.id)throw new Error('Authentication required');return data.user.id;}
+  async function checkedRpc(client,name,args){const {data,error}=await client.rpc(name,args);if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||data?.error||('RPC '+name+' did not confirm success'));return data;}
+  function create(client,options){
+    requiredClient(client);
+    const now=options?.now||(()=>Date.now());
+    const maxQuoteAgeMs=options?.maxQuoteAgeMs??60000;
+    async function listEnabledPairs(){
+      const {data:pairs,error}=await client.from('canonical_demo_pairs').select('pair_id,base_coingecko_id,quote_asset,display_symbol,is_enabled').eq('is_enabled',true).order('display_symbol');
+      if(error)throw error;
+      const rows=pairs||[],ids=[...new Set(rows.map(x=>x.base_coingecko_id).filter(Boolean))],pairIds=rows.map(x=>x.pair_id);
+      const [quotesResult,assetsResult]=await Promise.all([
+        pairIds.length?client.from('canonical_market_quotes').select('pair_id,price,observed_at,provider').in('pair_id',pairIds):Promise.resolve({data:[],error:null}),
+        ids.length?client.from('crypto_assets').select('coingecko_id,symbol,name,image_url').in('coingecko_id',ids):Promise.resolve({data:[],error:null})
+      ]);
+      if(quotesResult.error)throw quotesResult.error;if(assetsResult.error)throw assetsResult.error;
+      const quotes=new Map((quotesResult.data||[]).map(q=>[q.pair_id,q])),assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
+      return rows.map(p=>{
+        const q=quotes.get(p.pair_id),a=assets.get(p.base_coingecko_id),stamp=q?.observed_at?Date.parse(q.observed_at):NaN,age=now()-stamp;
+        const fresh=!!q&&q.provider==='CoinGecko'&&Number(q.price)>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
+        return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,tradable:fresh};
+      });
+    }
+    async function listBalances(){
+      const userId=await currentUserId(client);
+      const {data,error}=await client.from('canonical_asset_balances').select('coingecko_id,balance,updated_at').eq('user_id',userId).order('coingecko_id');
+      if(error)throw error;
+      const rows=data||[],ids=rows.map(x=>x.coingecko_id);
+      const [assetsResult,reservationsResult]=await Promise.all([
+        ids.length?client.from('crypto_assets').select('coingecko_id,symbol,name,image_url').in('coingecko_id',ids):Promise.resolve({data:[],error:null}),
+        client.from('canonical_order_reservations').select('reserved_coingecko_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status').eq('user_id',userId).eq('status','reserved')
+      ]);
+      if(assetsResult.error)throw assetsResult.error;if(reservationsResult.error)throw reservationsResult.error;
+      const assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
+      return rows.map(b=>({...b,...(assets.get(b.coingecko_id)||{}) ,reservations:(reservationsResult.data||[]).filter(r=>r.reserved_asset==='BASE'&&r.reserved_coingecko_id===b.coingecko_id)}));
+    }
+    async function listOpenOrders(){
+      const userId=await currentUserId(client);
+      const {data,error}=await client.from('canonical_demo_orders').select('id,pair_id,base_coingecko_id,display_symbol,side,order_type,amount,price,filled_amount,remaining_amount,status,created_at,updated_at').eq('user_id',userId).in('status',['pending','partially_filled','triggered']).order('created_at',{ascending:true}).limit(250);
+      if(error)throw error;return data||[];
+    }
+    async function listHistory(limit){
+      const userId=await currentUserId(client),count=Math.max(1,Math.min(Number(limit)||100,500));
+      const {data,error}=await client.from('canonical_demo_trades').select('id,order_id,pair_id,base_coingecko_id,display_symbol,side,amount,price,fee,quote_amount,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(count);
+      if(error)throw error;return data||[];
+    }
+    return Object.freeze({
+      listEnabledPairs,listBalances,listOpenOrders,listHistory,
+      placeMarketOrder:({pair_id,side,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount')}),
+      placeLimitOrder:({pair_id,side,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
+      placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
+        if(!['take_profit','stop_loss'].includes(order_kind))throw new TypeError('Unsupported conditional order kind');
+        return checkedRpc(client,'place_canonical_conditional_exit',{p_pair_id:pairId(pair_id),p_order_kind:order_kind,p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price')});
+      },
+      placeStopLimitSell:({pair_id,amount,trigger_price,limit_price})=>checkedRpc(client,'place_canonical_stop_limit_sell',{p_pair_id:pairId(pair_id),p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price'),p_limit_price:positive(limit_price,'limit_price')}),
+      cancelOrder:({order_id,order_type})=>{
+        if(!UUID.test(String(order_id||'')))throw new TypeError('A canonical order UUID is required');
+        const rpc={limit:'cancel_canonical_limit_order',conditional:'cancel_canonical_conditional_order',stop_limit:'cancel_canonical_stop_limit_order'}[order_type];
+        if(!rpc)throw new TypeError('This canonical order type cannot be cancelled through this adapter');
+        return checkedRpc(client,rpc,{p_order_id:order_id});
+      }
+    });
+  }
+  return Object.freeze({create,validatePairId:pairId});
+});
