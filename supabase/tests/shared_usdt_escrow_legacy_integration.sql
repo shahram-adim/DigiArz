@@ -72,11 +72,14 @@ DECLARE
   v_definition text := pg_get_functiondef('public.process_limit_orders()'::regprocedure);
   v_wallet_lock integer;
   v_order_lock integer;
+  v_reservation_lock integer;
 BEGIN
   v_wallet_lock := position('FROM public.wallets AS w' in v_definition);
   v_order_lock := position('FOR UPDATE SKIP LOCKED' in v_definition);
-  IF v_wallet_lock = 0 OR v_order_lock = 0 OR v_wallet_lock >= v_order_lock THEN
-    RAISE EXCEPTION 'Legacy limit worker must lock wallet before order rows';
+  v_reservation_lock := position('FROM public.order_reservations AS r' in v_definition);
+  IF v_wallet_lock = 0 OR v_order_lock = 0 OR v_reservation_lock = 0
+     OR v_wallet_lock >= v_order_lock OR v_order_lock >= v_reservation_lock THEN
+    RAISE EXCEPTION 'Legacy limit worker must lock wallet, then order, then reservation';
   END IF;
 END
 $legacy_worker_lock_order$;
