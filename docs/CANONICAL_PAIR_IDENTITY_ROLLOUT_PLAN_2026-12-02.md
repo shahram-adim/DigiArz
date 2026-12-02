@@ -231,3 +231,18 @@ This materially resolves the missing-source recovery blocker, but does **not** e
 - Workflow run [46819821994](https://github.com/shahram-adim/DigiArz/actions/runs/46819821994), run #3111, completed **success** on commit `0c9bb22336ac636c8e3619dc8dc0c131f148faba`.
 - All **35/35 workflow steps** passed. The Node suite included the new migration archive integrity checks; the PostgreSQL 17 contract, live-function snapshot, decimal precision, order lifecycle and concurrency checks also passed.
 - This verifies archive completeness and the current disposable tests. It is not a full replay of all 55 migrations and does not activate any asset.
+
+
+## 2026-12-02 — Canonical candidate schema and quote-writer rehearsal verified
+
+- The disposable PostgreSQL 17 schema rehearsal now seeds all 56 exchange-observed CoinGecko IDs as 56 separate disabled canonical pairs, preserving 28 duplicate ticker groups and 95 source-market observations. Candidate observations are mapped by CoinGecko ID; ticker is display-only.
+- The same rehearsal exercises the existing sync-observation hook: a newly inserted active+matched observation creates a disabled canonical candidate and source mapping. It does not enable trading, request network work, or alter Cron.
+- The canonical CoinGecko quote writer is exercised against duplicate ticker IDs, a 24-decimal micro-price, and an older response. The test verifies independent AERO/Aerodrome prices, exact numeric precision, and rejection of stale quote replacement. Browser roles are denied direct quote writes and execution; service_role is the only authorized writer.
+- The disposable test then enables only its two synthetic AERO fixtures and verifies the read view retains both rows, plus independent balances/orders/reservations/trades and cross-pair foreign-key rejection. This is test-only; no Production pair was enabled.
+- Latest PR workflow run [46822254633](https://github.com/shahram-adim/DigiArz/actions/runs/46822254633), run #3138, completed **success**. The exact-decimal job completed all 36 steps, including the canonical schema rehearsal, 56-candidate mapping, quote-writer precision/staleness checks, current ticker-collision harnesses, and existing order lifecycle/race tests.
+
+### Remaining hard gap — execution engine
+
+The canonical schema and quote-ingestion draft are not yet a complete tradable exchange. There are still no implemented pair_id-based Market/Limit placement RPCs, limit worker, reservation accounting/consumption/release, cancellation, TP/SL worker, Stop-Limit parent/child execution, or integrated canonical refresh worker. The current Production engine remains ticker-keyed. Therefore all 56 pairs remain disabled outside the disposable fixture; do not claim that the 56 assets are now tradable.
+
+The 55 applied migration SQL sources have been recovered into supabase/recovered_migrations/ on this branch, but this is an evidence archive, not a replay-ready migration directory. Full replay and schema/function/RLS/grant/cron equivalence checks remain outstanding; do not run supabase db push or apply the drafts. Continue with pair_id execution RPCs in isolated disposable PostgreSQL, preserving current fees, exact-decimal behavior, account guards, locking and worker idempotency. Production remains SELECT-only and release remains gated on explicit owner approval.
