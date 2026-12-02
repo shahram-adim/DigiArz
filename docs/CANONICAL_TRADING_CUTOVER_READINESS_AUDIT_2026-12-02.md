@@ -197,3 +197,12 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - This is Draft/disposable-CI evidence only. It does not create Production canonical tables/RPCs, switch the visible UI from ticker-keyed ledgers, activate assets, reconcile the migration replay set, or constitute independent SQL/security review.
 - Corrected step count: the verified job contains **42 steps** (not 40).
 - PR #75 remains blocked from merge/deployment. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth/RLS change, or order-engine modification was performed.
+
+
+## Follow-up verification — 2026-12-03
+
+- Exact PR-head documentation commit `f02598bcce1921a4e177e4cb79eaae08d9787e08` now has Pull Request workflow [#46971429579](https://github.com/shahram-adim/DigiArz/actions/runs/46971429579) completed **SUCCESS**; the `exact-decimal` job completed with no failed steps. This confirms the documentation commit preserves the Draft test suite; it is not evidence that the missing UI cutover has been implemented.
+- Fresh read-only Supabase catalog recheck: canonical table count **0**, canonical public RPC count **0**, enabled legacy pairs **422**, `market_prices` rows **1,050**, `admin_market_listings` rows **1,219**. Migration ledger remains **55** versions, latest `20261121050216`.
+- Reconfirmed that the conditional-exit SQL draft explicitly supports **sell exits only**; buy-side TP/SL is not enabled. The visible UI still uses ticker-keyed legacy order, wallet, reservation, cancellation and history paths.
+- PR #75 remains open / Draft / unmerged. The release gates remain: atomic UI pair_id lifecycle; shared base-asset balance and reservation semantics; buy-side TP/SL; source-pinned quote refresh; full migration/DDL/ACL/RLS/trigger/dependency reconciliation; exchange-source ingestion coverage; independent review; rollback rehearsal.
+- No Production DDL/DML, migration, order/balance write, pair activation, Cron/Worker/Auth/RLS change, merge, publish, or order-engine modification was performed.
