@@ -26,22 +26,24 @@
     requiredClient(client);
     const now=options?.now||(()=>Date.now());
     const maxQuoteAgeMs=options?.maxQuoteAgeMs??60000;
-    async function readAllRows(queryFactory,pageSize=500){
+    async function readAllRows(queryFactory,pageSize=500,maxRows=Infinity){
       const rows=[];
-      for(let offset=0;;offset+=pageSize){
+      while(rows.length<maxRows){
+        const requested=Math.min(pageSize,maxRows-rows.length);
         const query=queryFactory();
         if(typeof query.range!=='function'){
           const {data,error}=await query;
           if(error)throw error;
-          rows.push(...(data||[]));
+          rows.push(...(data||[]).slice(0,maxRows));
           return rows;
         }
-        const {data,error}=await query.range(offset,offset+pageSize-1);
+        const {data,error}=await query.range(rows.length,rows.length+requested-1);
         if(error)throw error;
         const page=data||[];
         rows.push(...page);
-        if(page.length<pageSize)return rows;
+        if(page.length<requested)return rows;
       }
+      return rows;
     }
     async function readRowsForIds(table,select,column,ids,orderColumn){
       const chunks=[];
@@ -105,17 +107,15 @@
     }
     async function listBalances(){
       const userId=await currentUserId(client);
-      const {data,error}=await client.from('canonical_asset_balances').select('coingecko_id,balance,updated_at').eq('user_id',userId).order('coingecko_id');
-      if(error)throw error;
-      const rows=data||[],ids=rows.map(x=>x.coingecko_id);
-      const [assetsResult,reservationsResult]=await Promise.all([
-        ids.length?client.from('crypto_assets').select('coingecko_id,symbol,name,image_url').in('coingecko_id',ids):Promise.resolve({data:[],error:null}),
-        client.from('canonical_order_reservations').select('reserved_coingecko_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status').eq('user_id',userId).eq('status','reserved')
+      const [rows,reservationRows]=await Promise.all([
+        readAllRows(()=>client.from('canonical_asset_balances').select('coingecko_id,balance,updated_at').eq('user_id',userId).order('coingecko_id'),500),
+        readAllRows(()=>client.from('canonical_order_reservations').select('reserved_coingecko_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status').eq('user_id',userId).eq('status','reserved').order('reserved_coingecko_id'),500)
       ]);
-      if(assetsResult.error)throw assetsResult.error;if(reservationsResult.error)throw reservationsResult.error;
-      const assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
+      const ids=[...new Set(rows.map(x=>x.coingecko_id).filter(Boolean))];
+      const assetRows=ids.length?await readRowsForIds('crypto_assets','coingecko_id,symbol,name,image_url','coingecko_id',ids,'coingecko_id'): [];
+      const assets=new Map(assetRows.map(a=>[a.coingecko_id,a]));
       const reservationsByAsset=new Map();
-      for(const reservation of reservationsResult.data||[]){
+      for(const reservation of reservationRows){
         if(reservation.reserved_asset!=='BASE'||!reservation.reserved_coingecko_id)continue;
         const bucket=reservationsByAsset.get(reservation.reserved_coingecko_id)||[];
         bucket.push(reservation);
@@ -137,8 +137,7 @@
     }
     async function listOpenOrders(){
       const userId=await currentUserId(client);
-      const {data,error}=await client.from('canonical_demo_orders').select('id,pair_id,base_coingecko_id,display_symbol,side,order_type,amount,price,filled_amount,remaining_amount,status,created_at,updated_at').eq('user_id',userId).in('status',['pending','partially_filled','triggered']).order('created_at',{ascending:true}).limit(250);
-      if(error)throw error;return data||[];
+      return readAllRows(()=>client.from('canonical_demo_orders').select('id,pair_id,base_coingecko_id,display_symbol,side,order_type,amount,price,filled_amount,remaining_amount,status,created_at,updated_at').eq('user_id',userId).in('status',['pending','partially_filled','triggered']).order('created_at',{ascending:true}).order('id'),500);
     }
     async function listAllOrders(limit){
       const userId=await currentUserId(client),count=Math.max(1,Math.min(Number(limit)||200,500));
