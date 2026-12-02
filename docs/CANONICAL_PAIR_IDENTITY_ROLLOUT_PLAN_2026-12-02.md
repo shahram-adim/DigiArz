@@ -385,3 +385,10 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - Release remains blocked intentionally: the canonical schema and quotes are Draft-only and absent from Production. Switching the current forms, asset list, wallet, open orders, cancel actions and history before the matching schema/quote writer and workers are installed would break the existing app. No production flag is enabled and no live order/Cron path was touched.
 
 - Initial adapter-test CI (#3195/#3196/#3197) exposed a test-harness mismatch: validation deliberately throws synchronously, while the first negative assertions incorrectly used `assert.rejects`. Updated those cases to `assert.throws` in commit `72578f5388fb1edf2a3067e24078cf583828917f`; the next CI run must confirm the corrected suite before the adapter stage is marked green.
+
+## 2026-12-02 — مالکیت و مجوز انتشار نهایی
+
+- مالک پروژه صریحاً تأیید کرد که پس از تکمیل پیاده‌سازی، عبور کامل از آزمون‌ها و بازبینی مستقل، تغییرات لازم Production و انتشار نهایی DigiArz انجام شود.
+- این تأیید، مجوز اجرای فوری migration یا فعال‌سازی candidateها نیست؛ ترتیب release gateها پابرجاست: تکمیل pair_id end-to-end در UI و موتور، quote refresh canonical، harness منبع‌وفادار، پوشش کامل خرید/فروش سفارش‌های شرطی و Stop-Limit، آزمون امنیت/RLS و race، تطبیق migration ledger و بازبینی مستقل.
+- تا عبور از gateها، Production فقط SELECT است؛ هیچ migration، DML، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نمی‌شود. پس از عبور از gateها، rollout باید مرحله‌ای، قابل پایش و دارای rollback plan باشد.
+- این ثبت، دامنهٔ موافقت مالک با انتشار پس از تکمیل را مستند می‌کند و جایگزین شواهد تست یا بازبینی مستقل نیست.
