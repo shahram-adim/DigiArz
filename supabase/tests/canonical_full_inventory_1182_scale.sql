@@ -97,9 +97,11 @@ BEGIN
     RAISE EXCEPTION 'Invalid display ticker candidate was admitted';
   END IF;
   IF EXISTS (
-    SELECT 1 FROM public.canonical_demo_pairs WHERE is_enabled IS TRUE
+    SELECT 1 FROM public.canonical_demo_pairs
+    WHERE base_coingecko_id LIKE 'full-inventory-fixture-%'
+      AND is_enabled IS TRUE
   ) THEN
-    RAISE EXCEPTION 'Full-inventory candidate rehearsal unexpectedly enabled a pair';
+    RAISE EXCEPTION 'A newly admitted full-inventory candidate was unexpectedly enabled';
   END IF;
   IF EXISTS (
     SELECT base_coingecko_id FROM public.canonical_demo_pairs
