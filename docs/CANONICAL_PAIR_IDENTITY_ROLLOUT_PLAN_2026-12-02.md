@@ -320,3 +320,26 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - CI success does not close the source-faithful harness gap: complete production DDL, dependency graph, grants, RLS policy/flags, extensions and net/http dependencies must still be reconstructed and verified against live fingerprints. Nor does it close canonical pair_id wiring across all live price, order, balance, reservation and conditional paths.
 - Production remains SELECT-only; 56/56 assets exist in `crypto_assets`, but 0/56 canonical pairs are present/enabled in the last candidate snapshot. No production writes, RLS changes, migration, pair activation, Cron/Worker/Auth changes, merge or deployment were performed.
 - PR #75 remains Draft/unmerged. The next safe work is dependency-complete disposable harness construction and complete canonical execution-path verification; any production change remains gated on separate explicit approval.
+
+## 2026-12-02 — Full exchange inventory candidate expansion and CI result
+
+### Inventory preflight (Production SELECT-only)
+- Active+matched Bit24/Kifpool/Tabdeal observations resolve to 1,185 unique active CoinGecko IDs across 1,743 observations.
+- Three IDs have invalid/unsupported canonical display tickers (`MAG7.SSI`, `USDT`, `$WELL`) and are intentionally excluded from pair candidate construction pending identity review.
+- 1,182 IDs are eligible for canonical pair candidates. No `(exchange, market_symbol)` key was observed mapping to multiple CoinGecko IDs in this preflight.
+- Existing live pair coverage remains 386/1,185; 799/1,185 have no pair. Candidate expansion in this PR does not alter this live coverage.
+
+### Draft implementation progress
+- `2026-12-02_canonical_demo_trading_v1.sql` now seeds the complete active+matched eligible inventory, not merely assets absent from `admin_market_listings`.
+- Exchange observations are attached to canonical pairs by CoinGecko ID; display tickers remain non-unique metadata.
+- All seeded candidates remain disabled. The schema does not synthesize quotes, balances, orders, or trading eligibility.
+- Regression fixture pre-curates one source asset in `admin_market_listings` and verifies that canonical candidate admission still includes it.
+- CI run 3180 (`46837739540`) completed successfully with all 34 numbered verification stages and cleanup steps. This verifies the checked-in disposable test suite, not a Production rollout or complete canonical engine.
+
+### Release status — still blocked
+- Canonical Market and Limit placement/cancellation and a canonical Limit worker exist as Draft components, but they are isolated from the live ticker-keyed system.
+- Canonical TP/SL and Stop-Limit pair_id placement, execution, cancellation, retry and parent/child lifecycle are not yet implemented as a complete canonical worker path.
+- Canonical quote ingestion is not yet wired into the live `refresh_market_prices()` scheduler; no canonical quote is produced in Production.
+- UI still needs pair_id-based market selection, balances, order entry, open-order/history and error handling.
+- Full source-faithful disposable harness, exact applied migration reconciliation, independent review and explicit owner approval remain mandatory before any rollout.
+- No Production writes, migration, pair activation, Cron/Worker/Auth changes, merge or deployment were performed.
