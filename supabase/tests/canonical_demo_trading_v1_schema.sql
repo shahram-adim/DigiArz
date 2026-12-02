@@ -722,6 +722,7 @@ DECLARE
   v_rejected boolean := false;
   v_probe_order uuid;
 BEGIN
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
   WHERE base_coingecko_id='aero';
   IF v_pair IS NULL THEN RAISE EXCEPTION 'Shared escrow AERO pair fixture missing'; END IF;
