@@ -212,14 +212,20 @@ BEGIN
             ) THEN 'rejected' ELSE 'cancelled' END,
             last_error='Child limit order did not remain active',updated_at=now()
         WHERE id=v_stop.id AND status='child_pending';
-        UPDATE public.canonical_demo_orders
-        SET status=CASE WHEN EXISTS (
-              SELECT 1 FROM public.canonical_demo_orders c
-              WHERE c.id=v_stop.child_order_id AND c.status='rejected'
-            ) THEN 'rejected' ELSE 'cancelled' END,
-            remaining_amount=amount-filled_amount,updated_at=now()
-        WHERE id=v_stop.parent_order_id AND user_id=v_stop.user_id
-          AND status IN ('pending','triggered');
+        -- Preserve the actual partial fills of the child limit order on its
+        -- Stop-Limit parent; the parent is the user-facing lifecycle record.
+        UPDATE public.canonical_demo_orders p
+        SET filled_amount=LEAST(GREATEST(c.filled_amount,0),p.amount),
+            remaining_amount=GREATEST(
+              p.amount-LEAST(GREATEST(c.filled_amount,0),p.amount),0
+            ),
+            status=CASE WHEN c.status='rejected' THEN 'rejected' ELSE 'cancelled' END,
+            updated_at=now()
+        FROM public.canonical_demo_orders c
+        WHERE p.id=v_stop.parent_order_id AND p.user_id=v_stop.user_id
+          AND p.status IN ('pending','triggered')
+          AND c.id=v_stop.child_order_id AND c.user_id=v_stop.user_id
+          AND c.status IN ('cancelled','rejected');
       END IF;
       CONTINUE;
     END IF;
