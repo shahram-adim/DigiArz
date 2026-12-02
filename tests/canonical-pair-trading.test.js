@@ -98,7 +98,7 @@ test('canonical balances expose exact available amounts after open reservations'
       {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'3.000000000000000001',consumed_amount:'1.000000000000000001',released_amount:'0.5',status:'reserved'},
       {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'2.25',consumed_amount:'0.25',released_amount:'0.5',status:'reserved'}
      ]:[];
-   const q={select(){return q},eq(){return q},order(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
+   const q={select(){return q},eq(){return q},order(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
    return q;
   }
  };
@@ -113,7 +113,7 @@ test('canonical balances fail closed if reservations exceed balance or are malfo
   from(table){
    const data=table==='canonical_asset_balances'?[{coingecko_id:'coin-a',balance:'1'}]
     :table==='canonical_order_reservations'?[{reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'2',consumed_amount:'0',released_amount:'0',status:'reserved'}]:[];
-   const q={select(){return q},eq(){return q},order(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
+   const q={select(){return q},eq(){return q},order(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
    return q;
   }
  };
