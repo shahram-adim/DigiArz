@@ -58,3 +58,14 @@ Do not merge or deploy this PR based solely on green isolated tests. The release
 - Commit `10577a478df5da1887e23223d91eaabc7df475b8` completed GitHub Actions run #3269 (`exact-decimal`) with **SUCCESS**; all 35 substantive test steps and cleanup completed.
 - The run covers canonical lifecycle, isolated Limit worker/cancel tests, two-session races, Stop-Limit and TP/SL paths, source-pinned quote refresh, and the captured legacy function collision harness.
 - Run #3269 does **not** contain the cross-ledger shared-USDT escrow concurrency matrix specified above. Therefore this green run is supporting evidence for the existing Draft tests, not evidence that the double-spend blocker is fixed. The UI cutover guard and Draft-only release gate remain in force.
+
+
+## Status update — final-head disposable verification (2026-12-02)
+
+The earlier statement above that the recorded CI did not include cross-ledger coverage is historical and is superseded by the final-head evidence:
+
+- GitHub Actions run #3330 (46939194976), tested code commit f502164303fca4d13a39a62812fad55f841bc2b6, completed SUCCESS.
+- The successful job includes the shared USDT escrow integration across legacy entry and worker, plus a two-session legacy-vs-canonical placement race held behind the common wallet-row lock. It also includes canonical worker protection of legacy holds.
+- Therefore the previously identified double-spend scenario has been addressed in the Draft shared-aggregate candidate and its covered disposable regressions pass. Do not describe that specific test gap as still untested.
+
+This is not Production approval or proof of full release readiness. The candidate SQL remains Draft-only. Remaining blockers are the unresolved Production migration replay-set mismatch, absence of independent final SQL/ACL/RLS/dependency review, incomplete atomic pair_id UI lifecycle cutover, and unresolved legacy-to-canonical base-asset balance reconciliation. Production canonical tables are still absent. Keep the UI fail-closed guard enabled; do not activate pairs, run migrations, alter Cron/Worker/Auth permissions, merge, or publish based on this test result alone.
