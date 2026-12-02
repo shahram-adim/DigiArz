@@ -28,6 +28,8 @@ test('Stop-Limit buy reservation includes the opposite engine ledger', () => {
   const legacy = read('../supabase/drafts/2026-12-02_shared_usdt_escrow_legacy_compat_v1.sql');
   const stop = legacy.slice(legacy.indexOf('CREATE OR REPLACE FUNCTION public.place_stop_limit_order'));
   assert.match(stop, /v_reserved := private\.demo_usdt_outstanding_reservations\(v_uid\)/);
+  const canonicalStop = read('../supabase/drafts/2026-12-02_canonical_stop_limit_buy_v2.sql');
+  assert.match(canonicalStop, /v_reserved:=private\.demo_usdt_outstanding_reservations\(v_uid\)/);
 });
 
 test('UI cutover remains blocked until the shared wallet lifecycle is complete', () => {
