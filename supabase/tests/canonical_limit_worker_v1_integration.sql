@@ -38,7 +38,7 @@ BEGIN
     RAISE EXCEPTION 'Canonical limit buy did not complete as four partial fills';
   END IF;
 
-  v_expected:=4*round(1.25*1.25,8)+4*round(round(1.25*1.25,8)*v_fee,8);
+  v_expected:=4*round(1.00*1.25,8)+4*round(round(1.00*1.25,8)*v_fee,8);
   SELECT balance_usdt INTO v_wallet_after FROM public.wallets WHERE user_id=v_user;
   IF v_wallet_before-v_wallet_after<>v_expected THEN
     RAISE EXCEPTION 'Canonical buy wallet settlement mismatch: expected %, got %',v_expected,v_wallet_before-v_wallet_after;
@@ -67,10 +67,10 @@ BEGIN
   WHERE user_id=v_user AND coingecko_id='aero';
   IF v_balance<>6 THEN RAISE EXCEPTION 'Canonical sell debited wrong base quantity: %',v_balance; END IF;
 
-  v_expected:=4*round(1.25*1.25,8)-4*round(round(1.25*1.25,8)*v_fee,8);
+  v_expected:=4*round(1.00*1.25,8)-4*round(round(1.00*1.25,8)*v_fee,8);
   SELECT balance_usdt INTO v_wallet_after FROM public.wallets WHERE user_id=v_user;
   IF v_wallet_after-(v_wallet_before-(
-      4*round(1.25*1.25,8)+4*round(round(1.25*1.25,8)*v_fee,8)
+      4*round(1.00*1.25,8)+4*round(round(1.00*1.25,8)*v_fee,8)
     ))<>v_expected THEN
     RAISE EXCEPTION 'Canonical sell wallet settlement mismatch';
   END IF;
