@@ -98,3 +98,13 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - This is test-harness evidence only. It does not deploy canonical schema/RPCs to Production, switch the live UI, or prove that every requested Iranian exchange has been reconciled and is tradable.
 - Current UI cutover blockers remain: live ticker-keyed entry/chart/cancel/list/history paths; canonical adapter not wired into the live UI; mixed legacy/canonical history and engine-aware cancellation; buy-side conditional semantics; full exchange source coverage; production-faithful DDL/ACL/RLS/dependency and migration-ledger audit; rollback rehearsal; independent review.
 - PR #75 remains open, Draft, and unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## CI #3313 and chart ambiguity guard — 2026-12-02
+
+- GitHub Actions run [#3313](https://github.com/shahram-adim/DigiArz/actions/runs/46903039530) completed **SUCCESS (41/41 steps)** on commit `631e51010fc19e578a51af69abafe3b02731ceff`.
+- A follow-up UI safety correction now enables chart-page Buy/Sell controls only when exactly one market row matches the selected ticker and that row is neither auto-discovered nor marked `identity_ambiguous`. This closes a presentation-level gap where chart controls could appear enabled even though the order RPCs already rejected ambiguous symbols.
+- Regression assertions were added to `tests/canonical-ui-cutover-guard.test.js` for exactly-one-row and non-ambiguous chart gating.
+- The chart remains ticker-addressed, and the live order/wallet/history/cancellation lifecycle remains legacy. This is a narrow fail-closed UI correction, not the canonical pair_id cutover.
+- The two code/test commits following #3313 require a fresh CI run before this correction is considered verified.
+- PR #75 remains Draft and unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
