@@ -18,6 +18,7 @@ DECLARE
   v_child uuid;
   i integer;
 BEGIN
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
   WHERE base_coingecko_id='aero' AND is_enabled IS TRUE;
   IF v_pair IS NULL THEN RAISE EXCEPTION 'AERO canonical pair fixture missing'; END IF;
@@ -26,6 +27,7 @@ BEGIN
   WHERE user_id=v_user AND coingecko_id='aero';
 
   -- Take-profit sell: current fixture quote is 1.25, trigger is 1.20.
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   v_result:=public.place_canonical_conditional_exit(v_pair,'take_profit',0.5,1.20);
   v_parent:=(v_result->>'order_id')::uuid;
   v_cond_id:=(v_result->>'conditional_order_id')::uuid;
@@ -43,6 +45,7 @@ BEGIN
   END IF;
 
   -- Stop-loss sell: quote 1.25 is below trigger 1.30.
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   v_result:=public.place_canonical_conditional_exit(v_pair,'stop_loss',0.5,1.30);
   v_parent:=(v_result->>'order_id')::uuid;
   v_cond_id:=(v_result->>'conditional_order_id')::uuid;
@@ -53,6 +56,7 @@ BEGIN
   END IF;
 
   -- Stop-Limit sell transfers its reserved base quantity to a child limit.
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   v_result:=public.place_canonical_stop_limit_sell(v_pair,1,1.30,1.20);
   v_parent:=(v_result->>'order_id')::uuid;
   v_stop_id:=(v_result->>'stop_limit_id')::uuid;
@@ -87,11 +91,13 @@ BEGIN
   END IF;
 
   -- Cancellation after trigger must cancel the child and release its reservation.
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   v_result:=public.place_canonical_stop_limit_sell(v_pair,0.5,1.30,1.20);
   v_parent:=(v_result->>'order_id')::uuid;
   v_stop_id:=(v_result->>'stop_limit_id')::uuid;
   PERFORM public.process_canonical_stop_limit_orders();
   SELECT child_order_id INTO v_child FROM public.canonical_stop_limit_orders WHERE id=v_stop_id;
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
   PERFORM public.cancel_canonical_stop_limit_order(v_parent);
 
   IF (SELECT status FROM public.canonical_stop_limit_orders WHERE id=v_stop_id)<>'cancelled'
