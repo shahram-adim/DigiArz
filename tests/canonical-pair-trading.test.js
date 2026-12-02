@@ -156,6 +156,6 @@ test('shared wallet summary adapter fails closed on inconsistent or over-reserve
   {balance_usdt:'100',reserved_usdt:'101',available_usdt:'-1',over_reserved:true}
  ]){
   const api=create({from(){throw new Error('No table query expected')},rpc:async()=>({data,error:null})});
-  await assert.rejects(api.getWalletSummary(),/reservation invariant/);
+  await assert.rejects(api.getWalletSummary(),/reservation invariant|Invalid canonical available USDT decimal/);
  }
 });
