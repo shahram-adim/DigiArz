@@ -45,3 +45,16 @@ Until every gate above passes and the owner separately authorizes it, keep PR #7
 - بررسی Supabase Advisors در همان بازه: 2 تابع SECURITY DEFINER قابل اجرا برای anon، 23 مورد برای authenticated، حفاظت رمز عبور افشاشده غیرفعال، 11 هشدار RLS initplan، 15 مورد RLS-enabled بدون policy (INFO)، 9 FK بدون index، 2 جدول backup خصوصی بدون PK و 11 unused index. این‌ها یافته‌های موجود در Production هستند و در این مرحله هیچ‌کدام تغییر داده نشدند؛ هر تغییر Auth/RLS/grant نیازمند بررسی مجزا و مجوز انتشار است.
 - Health advisor در این snapshot هیچ lint فعالی گزارش نکرد. این نتیجه جایگزین تست بار، بررسی منابع یا بازبینی امنیتی مستقل نیست.
 - تمام این بررسی‌ها SELECT/catalog-only بودند؛ هیچ DDL/DML، migration، balance/order change، cron/worker invocation یا تنظیم Auth/RLS انجام نشد.
+
+
+## Follow-up verification — shared USDT escrow and wallet summary adapter (2026-12-02)
+
+This section supersedes blocking finding 1 above for the current Draft branch only:
+
+- A private shared-reservation aggregate now counts outstanding USDT reservations from both `order_reservations` and `canonical_order_reservations`. Both legacy and canonical entry/worker Draft paths use the shared wallet-row lock and aggregate before spending.
+- Disposable PostgreSQL integration and two-session race tests prove that legacy and canonical entries cannot each reserve the same wallet funds concurrently; worker tests verify that one engine cannot spend funds reserved by the other.
+- CI run [#3299](https://github.com/shahram-adim/DigiArz/actions/runs/46899165415) passed all 41 steps, including the shared escrow integration and race checks.
+- An authenticated-only Draft RPC, `get_my_demo_wallet_summary()`, now reports wallet balance, total reserved, available and over-reserved state. The browser adapter validates its decimal invariants without floating-point arithmetic. Its new integration assertion was corrected in commit `099782f78821166658aebb6783cc50136ece76c4`; CI run [#3307](https://github.com/shahram-adim/DigiArz/actions/runs/46901059013) is still running and is not yet a passing release result.
+- This is not a Production fix: no SQL was applied to Production, and the UI must not call the new wallet RPC until an explicitly approved migration exists.
+
+Remaining release blockers are unchanged: the main UI still uses legacy ticker-keyed entry, wallet, order, cancellation and history paths; canonical and legacy base-asset balance/history presentation is not atomically unified; quote ingestion is not fully integrated end-to-end; exchange discovery coverage is incomplete; source-faithful DDL/ACL/RLS/dependency and migration-ledger reconciliation plus independent review remain outstanding. Keep all canonical pairs disabled and PR #75 Draft/unmerged.
