@@ -55,9 +55,9 @@ test('Market, Limit and Stop-Limit buy entrypoints all consult the same cross-en
     ['canonical Market', canonicalMarket],
     ['canonical Limit', canonicalLimit],
   ]) {
-    assert.match(source, /demo_usdt_outstanding_reservations\\(/, name + ' must reserve against the shared ledger');
+    assert.match(source, /demo_usdt_outstanding_reservations\(/, name + ' must reserve against the shared ledger');
   }
-  assert.match(canonicalStop, /demo_usdt_outstanding_reservations\\(/,
+  assert.match(canonicalStop, /demo_usdt_outstanding_reservations\(/,
     'canonical Stop-Limit must reserve against the shared ledger');
   assert.match(legacyMarket, /v_wallet-v_reserved < v_total/,
     'legacy Market buy must include the aggregate reservation in availability');
@@ -70,6 +70,6 @@ test('both Limit workers preserve the other engine reservation after each partia
   const canonical = read('../supabase/drafts/2026-12-02_canonical_limit_worker_v1.sql');
   assert.match(legacy, /v_wallet_balance < v_usdt_reserved/);
   assert.match(canonical, /v_wallet<v_usdt_reserved/);
-  assert.match(legacy, /v_reservation\\.consumed_amount[\\s\\S]*?v_reservation\\.reserved_amount/);
-  assert.match(canonical, /v_res\\.consumed_amount[\\s\\S]*?v_res\\.reserved_amount/);
+  assert.match(legacy, /v_reservation\.consumed_amount[\s\S]*?v_reservation\.reserved_amount/);
+  assert.match(canonical, /v_res\.consumed_amount[\s\S]*?v_res\.reserved_amount/);
 });
