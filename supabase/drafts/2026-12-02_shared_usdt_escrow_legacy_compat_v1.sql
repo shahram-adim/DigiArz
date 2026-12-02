@@ -830,3 +830,45 @@ GRANT EXECUTE ON FUNCTION public.process_limit_orders() TO service_role;
 GRANT EXECUTE ON FUNCTION public.place_stop_limit_order(text,text,numeric,numeric,numeric) TO authenticated;
 
 COMMIT;
+
+-- Read-only browser wallet summary. The private aggregate is never exposed
+-- directly to authenticated clients; this SECURITY DEFINER RPC scopes to auth.uid().
+CREATE OR REPLACE FUNCTION public.get_my_demo_wallet_summary()
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_uid uuid;
+  v_balance numeric := 0;
+  v_reserved numeric := 0;
+BEGIN
+  v_uid := auth.uid();
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
+  SELECT COALESCE(w.balance_usdt, 0)
+  INTO v_balance
+  FROM public.wallets AS w
+  WHERE w.user_id = v_uid;
+
+  IF NOT FOUND THEN
+    v_balance := 0;
+  END IF;
+
+  v_reserved := private.demo_usdt_outstanding_reservations(v_uid);
+
+  RETURN jsonb_build_object(
+    'balance_usdt', v_balance,
+    'reserved_usdt', v_reserved,
+    'available_usdt', v_balance - v_reserved,
+    'over_reserved', v_reserved > v_balance
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_my_demo_wallet_summary() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_my_demo_wallet_summary() TO authenticated;
