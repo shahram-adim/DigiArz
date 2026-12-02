@@ -173,3 +173,17 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - The live UI call-site and guard test still confirm that all four order-entry paths, wallet reads, order/history reads and cancellation remain legacy/ticker-keyed. No safe partial pair_id switch is possible while the Production canonical relations are absent.
 - Release decision: **do not apply the Production migration yet**, despite the owner's explicit migration authorization. The requested cutover is not implementation-ready: the live UI lifecycle is not wired atomically, latest-head CI is absent, and independent review is absent. Authorization does not waive these technical safety gates.
 - This recheck used only project metadata, catalog inspection and GitHub reads. No SQL DDL/DML, migration, balance/order write, Cron/Worker/Auth/RLS change, merge, or publish was performed.
+
+
+## 2026-12-03 — Fresh Production and exact-head verification (read-only)
+
+- GitHub branch head at the start of this check: `3cc9b59a20e1e9394e0269c56869c36bd1523fa1`.
+- Exact-head GitHub Actions results: Push run [#3357](https://github.com/shahram-adim/DigiArz/actions/runs/46964892052) and Pull Request run [#3358](https://github.com/shahram-adim/DigiArz/actions/runs/46964904066) both completed with conclusion `success`. These validate the branch's current Draft test workflow, not Production readiness.
+- Fresh Supabase project metadata: `ACTIVE_HEALTHY`, PostgreSQL 17.11.0.018, region `us-west-2`.
+- Fresh SELECT-only Production counts: `crypto_assets=19,054`, enabled legacy `demo_trading_pairs=422`, `market_prices=1,050`, and `admin_market_listings=1,219`.
+- A fresh catalog check found **zero** canonical relations among the eight expected canonical tables and **zero** public `place_canonical_*` entry RPCs. The Production UI therefore cannot call the Draft canonical adapter.
+- Fresh `list_migrations` still reports exactly **55 applied versions**, latest `20261121050216`. The migration ledger is not reconciled for a canonical cutover; do not apply the draft SQL or run `supabase db push`.
+- A fresh PR review check found no submitted reviews and no inline review threads. Independent review remains outstanding.
+- The live `index.html` still calls legacy ticker-keyed market, Limit, conditional, Stop-Limit, wallet, open-order, cancellation and history paths. The canonical adapter is loaded and market rows receive a pair identity bridge, but the complete UI lifecycle has not been switched.
+- Release decision remains **BLOCKED**. Required gates: implement and test the atomic `pair_id` UI lifecycle; unify legacy/canonical base-asset balance and reservation semantics; complete buy-side TP/SL conditional behavior; prove source-faithful quote refresh; reconcile the full migration/DDL/ACL/RLS/trigger/dependency state; complete exchange-source ingestion coverage; obtain independent review; rehearse rollback.
+- This check used GitHub reads and Supabase project metadata, migration listing and SELECT/catalog queries only. No DDL/DML, migration, balance/order write, pair activation, Cron/Worker/Auth/RLS change, merge, or publish was performed. The existing limit-order engine and schedules remain untouched.
