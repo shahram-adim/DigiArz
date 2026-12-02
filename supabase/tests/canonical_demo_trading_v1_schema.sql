@@ -606,7 +606,7 @@ BEGIN
     PERFORM public.place_canonical_limit_order(v_pair_a,NULL,1,1);
     RAISE EXCEPTION 'Null-side limit order unexpectedly accepted';
   EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM='Null-side limit order unexpectedly accepted' THEN RAISE; END IF;
+    IF SQLERRM <> 'Invalid canonical limit order parameters' THEN RAISE; END IF;
     v_rejected:=v_rejected+1;
   END;
   IF v_rejected<>2 THEN RAISE EXCEPTION 'Expected both null-side requests to be rejected'; END IF;
