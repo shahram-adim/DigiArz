@@ -2248,3 +2248,23 @@
 1. اجرای inventory در CI/PostgreSQL دورریختنی و افزودن assertion برای پوشش هر سه صرافی.
 2. طراحی و پیاده‌سازی مرحله‌ای catalog/price identity بر مبنای `coingecko_id` در شاخه مستقل، با تست regression برای ticker collision.
 3. تا زمان تکمیل parity و بازیابی Migration ledger، Production بدون تغییر می‌ماند.
+
+
+
+## بازشماری زندهٔ ۵۶ دارایی فهرست‌نشده — ۲ دسامبر ۲۰۲۶
+
+- [x] شمارش مجدد مستقیماً روی Supabase Production و فقط با SELECT انجام شد؛ معیار: canonical asset فعال، observation فعال و matched در یکی از Bit24/Kifpool/Tabdeal، و نبودن CoinGecko ID در `admin_market_listings`.
+- [x] تعداد دقیق دارایی‌های فهرست‌نشده در snapshot فعلی: **۵۶**.
+- [x] تفکیک بدون دوباره‌شماری:
+  - Kifpool فقط: **۲۴**
+  - Tabdeal فقط: **۲۴**
+  - مشترک Bit24 و Kifpool: **۸**
+  - Bit24 فقط: **۰**
+  - هر مورد دارای Tabdeal به‌علاوهٔ منبع دیگر در این مجموعه: **۰**
+- [x] همهٔ ۵۶ مورد از قبل ردیف canonical فعال در `crypto_assets` دارند؛ مسئله درج ردیف دارایی جدید نیست، بلکه پذیرش در curated listing و جفت معاملاتی است.
+- [x] کنترل مجدد ticker collision: هر **۵۶ از ۵۶** دارایی نماد مشترک با حداقل یک CoinGecko ID فعال دیگر دارند؛ مورد ticker-unique برابر **۰**.
+- [x] کنترل جفت‌ها: برای این ۵۶ مورد، جفت آزمایشی موجود (فعال یا غیرفعال) برابر **۰** و جفت enabled برابر **۰** است.
+- [!] بنابراین هیچ‌کدام هنوز در این مسیر به‌عنوان دارایی تازهٔ قابل معامله فعال نشده‌اند. اضافه‌کردن مستقیم آن‌ها از طریق guard فعلی یا bypass کردن trigger، خطر اتصال قیمت/سفارش به دارایی هم‌نماد اشتباه دارد.
+- [!] این snapshot با گزارش ۱ دسامبر که ۳۷۱ دارایی فهرست‌نشده را شمرده بود متفاوت است؛ شمارش امروز به‌طور مشخص فقط canonical assetهای active را در CTE ورودی لحاظ کرده است. اعداد دو snapshot را نباید بدون یکسان‌سازی معیار مقایسه کرد.
+- [x] هیچ ردیف Production، قیمت، جفت، سفارش، رزرو، کیف پول، موجودی، trigger، function، Cron یا Migration تغییر نکرد.
+- [ ] گام بعد: پیاده‌سازی candidate catalog/price/pair identity بر مبنای CoinGecko ID در مسیر جداگانه، سپس تست source-faithful برای هر ۵۶ مورد و آزمون order/reservation/worker/cancel در PostgreSQL دورریختنی؛ تا پایان parity و migration-ledger reconciliation، هیچ فعال‌سازی Production انجام نشود.
