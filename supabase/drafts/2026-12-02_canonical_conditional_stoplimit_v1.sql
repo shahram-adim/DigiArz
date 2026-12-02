@@ -118,7 +118,7 @@ BEGIN
     JOIN public.profiles pr ON pr.id=c.user_id AND pr.is_active IS TRUE
     WHERE c.status='pending' AND o.status='pending' AND o.order_type='conditional'
     ORDER BY c.created_at,c.id
-    FOR UPDATE OF c,o SKIP LOCKED
+    FOR UPDATE OF o,c SKIP LOCKED
   LOOP
     SELECT q.price INTO v_market_price
     FROM public.canonical_market_quotes q
@@ -323,7 +323,7 @@ BEGIN
     JOIN public.profiles pr ON pr.id=s.user_id AND pr.is_active IS TRUE
     WHERE s.status IN ('pending','child_pending')
     ORDER BY s.created_at,s.id
-    FOR UPDATE OF s,o SKIP LOCKED
+    FOR UPDATE OF o,s SKIP LOCKED
   LOOP
     IF v_stop.status='child_pending' THEN
       IF EXISTS (
