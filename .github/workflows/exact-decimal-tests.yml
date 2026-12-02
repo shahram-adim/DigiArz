@@ -358,5 +358,4 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_refresh_market_prices_canonical_test;"
-          psql -h localhost -U postgres -d digiarz_refresh_market_prices_canonical_test -v ON_ERROR_STOP=1 \\
-            -f supabase/tests/canonical_refresh_market_prices_56_asset_integration.sql
+          psql -h localhost -U postgres -d digiarz_refresh_market_prices_canonical_test -v ON_ERROR_STOP=1 -f supabase/tests/canonical_refresh_market_prices_56_asset_integration.sql
