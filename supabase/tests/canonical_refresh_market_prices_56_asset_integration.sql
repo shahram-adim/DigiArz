@@ -10,7 +10,9 @@ CREATE TABLE private.market_price_sync_requests(request_id bigint PRIMARY KEY,pr
 CREATE TABLE public.demo_trading_pairs(pair_symbol text PRIMARY KEY,base_coingecko_id text NOT NULL,quote_asset text NOT NULL DEFAULT 'USDT',is_enabled boolean NOT NULL DEFAULT true);
 CREATE TABLE public.market_prices(symbol text PRIMARY KEY,price numeric NOT NULL,source text NOT NULL,updated_at timestamptz NOT NULL);
 INSERT INTO public.demo_trading_pairs(pair_symbol,base_coingecko_id)
-SELECT display_symbol,base_coingecko_id FROM public.canonical_demo_pairs;
+SELECT DISTINCT ON (display_symbol) display_symbol,base_coingecko_id
+FROM public.canonical_demo_pairs
+ORDER BY display_symbol,base_coingecko_id;
 CREATE OR REPLACE FUNCTION net.http_get(url text,timeout_milliseconds integer DEFAULT 20000)
 RETURNS bigint LANGUAGE sql AS $$ SELECT 9002::bigint $$;
 
