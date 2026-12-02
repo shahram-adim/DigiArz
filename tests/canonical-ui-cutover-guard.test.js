@@ -41,9 +41,9 @@ test('canonical and legacy reservations cannot share the same wallet until one c
  const canonicalWorker=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_limit_worker_v1.sql'),'utf8');
  const liveSnapshot=fs.readFileSync(path.join(__dirname,'..','supabase','tests','fixtures','live_production_function_snapshot_2026-12-02.sql'),'utf8');
  assert.match(canonicalEntry,/canonical_order_reservations/,'canonical entry must use its own reservation ledger');
- assert.match(canonicalEntry,/wallets[\\s\\S]{0,500}balance_usdt|balance_usdt[\\s\\S]{0,500}wallets/,'canonical entry must be checked against the shared USDT wallet');
+ assert.match(canonicalEntry,/wallets[\s\S]{0,500}balance_usdt|balance_usdt[\s\S]{0,500}wallets/,'canonical entry must be checked against the shared USDT wallet');
  assert.match(canonicalWorker,/canonical_order_reservations/,'canonical worker must consume canonical reservations');
- assert.match(canonicalWorker,/UPDATE public\\.wallets[\\s\\S]{0,300}balance_usdt/,'canonical worker debits the same USDT wallet');
- assert.match(liveSnapshot,/public\\.order_reservations/,'legacy order engine keeps its separate reservation ledger');
- assert.match(liveSnapshot,/UPDATE public\\.wallets[\\s\\S]{0,300}balance_usdt/,'legacy worker debits the same USDT wallet');
+ assert.match(canonicalWorker,/UPDATE public\.wallets[\s\S]{0,300}balance_usdt/,'canonical worker debits the same USDT wallet');
+ assert.match(liveSnapshot,/public\.order_reservations/,'legacy order engine keeps its separate reservation ledger');
+ assert.match(liveSnapshot,/UPDATE public\.wallets[\s\S]{0,300}balance_usdt/,'legacy worker debits the same USDT wallet');
 });
