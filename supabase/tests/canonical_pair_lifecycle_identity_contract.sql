@@ -127,6 +127,68 @@ BEGIN
 END
 $lifecycle$;
 
+-- Full 56-candidate collision matrix: all exchange-observed canonical IDs
+-- receive distinct pair identities and independent quote/balance namespaces.
+CREATE TEMP TABLE candidate_matrix(coingecko_id text PRIMARY KEY,ticker text NOT NULL) ON COMMIT DROP;
+INSERT INTO candidate_matrix VALUES
+ ('aero','AERO'),('aerodrome-finance','AERO'),
+ ('alt','ALT'),('altlayer','ALT'),
+ ('ape-3','APE'),('apecoin','APE'),
+ ('bankercoin','BANK'),('lorenzo-protocol','BANK'),
+ ('bitboard','BB'),('bouncebit','BB'),
+ ('bert','BERT'),('bertram-the-pomeranian','BERT'),
+ ('c','C'),('chainbase','C'),
+ ('cow','COW'),('cow-protocol','COW'),
+ ('dot','DOT'),('polkadot','DOT'),
+ ('eden','EDEN'),('openeden','EDEN'),
+ ('definitive','EDGE'),('edgex','EDGE'),
+ ('f','F'),('synfutures','F'),
+ ('giga-2','GIGA'),('gigachad-2','GIGA'),
+ ('goat-2','GOAT'),('goatseus-maximus','GOAT'),
+ ('latoken','LA'),('lagrange','LA'),
+ ('mog','MOG'),('mog-coin','MOG'),
+ ('harmony','ONE'),('one','ONE'),
+ ('open','OPEN'),('openledger-2','OPEN'),
+ ('peanut-the-squirrel','PNUT'),('pnut','PNUT'),
+ ('pump','PUMP'),('pump-fun','PUMP'),
+ ('robo-token-2','ROBO'),('robo','ROBO'),
+ ('rune-2','RUNE'),('thorchain','RUNE'),
+ ('allo','RWA'),('rwa-inc','RWA'),
+ ('uni','UNI'),('uniswap','UNI'),
+ ('superform','UP'),('unitas','UP'),
+ ('landwolf','WOLF'),('wolf-2','WOLF'),
+ ('yearn-finance','YFI'),('yfi','YFI'),
+ ('zencash','ZEN'),('zen-2','ZEN');
+
+INSERT INTO assets(coingecko_id,ticker)
+SELECT coingecko_id,ticker FROM candidate_matrix
+ON CONFLICT(coingecko_id) DO NOTHING;
+
+INSERT INTO pairs(pair_id,base_coingecko_id,quote_asset)
+SELECT md5(m.coingecko_id)::uuid,m.coingecko_id,'USDT'
+FROM candidate_matrix m
+WHERE NOT EXISTS(SELECT 1 FROM pairs p WHERE p.base_coingecko_id=m.coingecko_id AND p.quote_asset='USDT');
+
+INSERT INTO quotes(pair_id,source,price)
+SELECT p.pair_id,'matrix-fixture',row_number() OVER(ORDER BY p.base_coingecko_id)::numeric
+FROM pairs p JOIN candidate_matrix m ON m.coingecko_id=p.base_coingecko_id
+WHERE NOT EXISTS(SELECT 1 FROM quotes q WHERE q.pair_id=p.pair_id AND q.source='matrix-fixture');
+
+DO $matrix$
+DECLARE v_assets integer; v_tickers integer; v_pairs integer; v_quotes integer;
+BEGIN
+ SELECT count(*),count(DISTINCT ticker) INTO v_assets,v_tickers FROM candidate_matrix;
+ SELECT count(*) INTO v_pairs FROM pairs p JOIN candidate_matrix m ON m.coingecko_id=p.base_coingecko_id AND p.quote_asset='USDT';
+ SELECT count(*) INTO v_quotes FROM quotes q JOIN pairs p USING(pair_id) JOIN candidate_matrix m ON m.coingecko_id=p.base_coingecko_id WHERE q.source='matrix-fixture';
+ IF v_assets<>56 OR v_tickers<>28 OR v_pairs<>56 OR v_quotes<>56 THEN
+   RAISE EXCEPTION '56-asset matrix mismatch: assets %, tickers %, pairs %, quotes %',v_assets,v_tickers,v_pairs,v_quotes;
+ END IF;
+ IF (SELECT count(DISTINCT pair_id) FROM pairs p JOIN candidate_matrix m ON m.coingecko_id=p.base_coingecko_id)<>56 THEN
+   RAISE EXCEPTION 'canonical pair identity collapsed in 56-asset matrix';
+ END IF;
+END
+$matrix$;
+
 -- A deliberate cross-route must be rejected by the relational constraints.
 DO $negative$
 BEGIN
