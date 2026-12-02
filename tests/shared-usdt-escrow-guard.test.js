@@ -68,8 +68,8 @@ test('Market, Limit and Stop-Limit buy entrypoints all consult the same cross-en
   }
   assert.match(canonicalStop, /demo_usdt_outstanding_reservations\(/,
     'canonical Stop-Limit must reserve against the shared ledger');
-  assert.match(legacyMarket, /v_wallet-v_reserved < v_total/,
-    'legacy Market buy must include aggregate reservations in availability');
+  assert.match(legacyMarket, /v_available := v_balance - v_reserved[\s\S]*?IF v_available < v_total/,
+    'legacy Market buy must subtract aggregate reservations before checking total cost');
   assert.match(canonicalMarket, /v_wallet-v_reserved < v_total/,
     'canonical Market buy must include aggregate reservations in availability');
 });
