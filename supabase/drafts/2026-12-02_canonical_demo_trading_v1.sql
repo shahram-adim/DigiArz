@@ -408,63 +408,38 @@ BEGIN
 
   IF NOT FOUND OR v_symbol IS NULL
      OR pg_catalog.upper(v_symbol) !~ '^[A-Z0-9]{2,15}-- on ticker. Disabled candidates are not returned.
-CREATE OR REPLACE FUNCTION public.get_canonical_demo_market()
-RETURNS TABLE (
-  pair_id uuid,
-  coingecko_id text,
-  asset_symbol text,
-  asset_name text,
-  asset_image_url text,
-  display_symbol text,
-  quote_asset text,
-  last_price numeric,
-  quote_observed_at timestamptz,
-  is_tradeable boolean
-)
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_row record;
-BEGIN
-  FOR v_row IN
-    SELECT p.pair_id, ca.coingecko_id, ca.symbol, ca.name, ca.image_url,
-           p.display_symbol, p.quote_asset, q.price, q.observed_at,
-           COALESCE(q.price > 0 AND q.observed_at >= now() - interval '1 minute', false) AS is_tradeable
-    FROM public.canonical_demo_pairs p
-    JOIN public.crypto_assets ca ON ca.coingecko_id = p.base_coingecko_id
-    LEFT JOIN LATERAL (
-      SELECT mq.price, mq.observed_at
-      FROM public.canonical_market_quotes mq
-      WHERE mq.pair_id = p.pair_id
-        AND mq.provider = 'CoinGecko'
-      ORDER BY mq.observed_at DESC
-      LIMIT 1
-    ) q ON true
-    WHERE p.is_enabled IS TRUE
-      AND ca.is_active IS TRUE
-    ORDER BY ca.market_cap_rank ASC NULLS LAST, ca.name, ca.coingecko_id
-  LOOP
-    pair_id := v_row.pair_id;
-    coingecko_id := v_row.coingecko_id;
-    asset_symbol := v_row.symbol;
-    asset_name := v_row.name;
-    asset_image_url := v_row.image_url;
-    display_symbol := v_row.display_symbol;
-    quote_asset := v_row.quote_asset;
-    last_price := v_row.price;
-    quote_observed_at := v_row.observed_at;
-    is_tradeable := v_row.is_tradeable;
-    RETURN NEXT;
-  END LOOP;
-  RETURN;
-END;
-$function$;
+CREATE OR REPLACE VIEW public.canonical_demo_market
+WITH (security_invoker = true)
+AS
+SELECT p.pair_id,
+       ca.coingecko_id,
+       ca.symbol AS asset_symbol,
+       ca.name AS asset_name,
+       ca.image_url AS asset_image_url,
+       p.display_symbol,
+       p.quote_asset,
+       q.price AS last_price,
+       q.observed_at AS quote_observed_at,
+       COALESCE(
+         q.price > 0 AND q.observed_at >= now() - interval '1 minute',
+         false
+       ) AS is_tradeable
+FROM public.canonical_demo_pairs p
+JOIN public.crypto_assets ca ON ca.coingecko_id = p.base_coingecko_id
+LEFT JOIN LATERAL (
+  SELECT mq.price, mq.observed_at
+  FROM public.canonical_market_quotes mq
+  WHERE mq.pair_id = p.pair_id
+    AND mq.provider = 'CoinGecko'
+  ORDER BY mq.observed_at DESC
+  LIMIT 1
+) q ON true
+WHERE p.is_enabled IS TRUE
+  AND ca.is_active IS TRUE
+ORDER BY ca.market_cap_rank ASC NULLS LAST, ca.name, ca.coingecko_id;
 
-REVOKE ALL ON FUNCTION public.get_canonical_demo_market() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_canonical_demo_market() TO anon, authenticated, service_role;
+REVOKE ALL ON public.canonical_demo_market FROM PUBLIC;
+GRANT SELECT ON public.canonical_demo_market TO anon, authenticated, service_role;
 
 -- Seed every active+matched, not-yet-curated canonical asset observed at the
 -- three requested exchanges. A repeated ticker creates a separate pair_id.
