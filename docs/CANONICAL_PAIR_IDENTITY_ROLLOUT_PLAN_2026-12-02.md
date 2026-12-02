@@ -343,3 +343,14 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - UI still needs pair_id-based market selection, balances, order entry, open-order/history and error handling.
 - Full source-faithful disposable harness, exact applied migration reconciliation, independent review and explicit owner approval remain mandatory before any rollout.
 - No Production writes, migration, pair activation, Cron/Worker/Auth changes, merge or deployment were performed.
+
+## 2026-12-02 — Canonical conditional exits and Stop-Limit Draft v1
+
+- Added `supabase/drafts/2026-12-02_canonical_conditional_stoplimit_v1.sql` with pair_id-based TP/SL sell exit placement, a canonical conditional execution worker, sell Stop-Limit placement, trigger-to-child-limit conversion, parent/child completion reconciliation, and cancellation RPCs.
+- TP/SL and Stop-Limit are sell-side only in this first draft. Buy-side conditional/Stop-Limit behavior remains unsupported and must not be presented as complete.
+- Stop-Limit transfers the reserved base quantity atomically from the parent reservation to the child limit reservation; child fills are handled by the canonical limit worker.
+- Worker row locking was aligned to parent-first order to reduce cancellation/worker deadlock risk.
+- The schema rehearsal now loads the new Draft file and asserts that all six new RPCs exist. This is a compilation/privilege smoke check, not yet a full lifecycle/race integration suite.
+- CI #3181 passed all 38 steps on commit `daa997cd2996e40c64d1162609fa81476d2a5eeb`; the new SQL file and smoke assertions were committed after that run, so a new CI run is required.
+
+Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration and concurrency tests for new workers; pair_id UI and history; source-faithful production harness; canonical quote refresh cutover; independent review and owner-approved rollout. No Production writes or activation occurred.
