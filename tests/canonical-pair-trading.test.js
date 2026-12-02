@@ -45,3 +45,43 @@ test('browser loads and offline shell precaches the canonical adapter',()=>{
  assert.ok(sw.includes("'./src/canonical-pair-trading.js'"));
  assert.match(sw,/digiarz-shell-v59/);
 });
+
+
+test('canonical pair reader keeps duplicate tickers isolated and fails closed on bad quotes',async()=>{
+ const now=Date.parse('2026-12-02T10:00:00Z');
+ const pairs=[
+  {pair_id:'11111111-1111-4111-8111-111111111111',base_coingecko_id:'asset-one',quote_asset:'USDT',display_symbol:'ABCUSDT',is_enabled:true},
+  {pair_id:'22222222-2222-4222-8222-222222222222',base_coingecko_id:'asset-two',quote_asset:'USDT',display_symbol:'ABCUSDT',is_enabled:true},
+  {pair_id:'33333333-3333-4333-8333-333333333333',base_coingecko_id:'asset-three',quote_asset:'USDT',display_symbol:'XYZUSDT',is_enabled:true},
+  {pair_id:'44444444-4444-4444-8444-444444444444',base_coingecko_id:'asset-four',quote_asset:'USDT',display_symbol:'ZEROUSDT',is_enabled:true}
+ ];
+ const quotes=[
+  {pair_id:pairs[0].pair_id,price:'1.25',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-one'},
+  {pair_id:pairs[1].pair_id,price:'8.75',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-two'},
+  {pair_id:pairs[2].pair_id,price:'3',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'wrong-id'},
+  {pair_id:pairs[3].pair_id,price:'0',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-four'}
+ ];
+ const assets=pairs.map((p,i)=>({coingecko_id:p.base_coingecko_id,symbol:'ABC',name:'Asset '+i,image_url:null}));
+ const rows={canonical_demo_pairs:pairs,canonical_market_quotes:quotes,crypto_assets:assets};
+ const client={
+  from(table){
+   let data=rows[table]||[];
+   const q={
+    select(){return q},eq(){return q},order(){return q},limit(){return q},
+    in(){return q},
+    then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}
+   };
+   return q;
+  },
+  rpc:async()=>({data:{success:true},error:null})
+ };
+ const result=await create(client,{now:()=>now}).listEnabledPairs();
+ assert.equal(result.length,4);
+ assert.deepEqual(result.slice(0,2).map(x=>x.pair_id),[pairs[0].pair_id,pairs[1].pair_id]);
+ assert.deepEqual(result.slice(0,2).map(x=>x.price),['1.25','8.75']);
+ assert.deepEqual(result.slice(0,2).map(x=>x.tradable),[true,true]);
+ assert.equal(result[2].price,null);
+ assert.equal(result[2].tradable,false);
+ assert.equal(result[3].price,null);
+ assert.equal(result[3].tradable,false);
+});
