@@ -101,7 +101,8 @@ test('canonical pair reader marks duplicate display symbols non-tradable for tic
  const client={from(table){const data=rows[table]||[];const q={select(){return q},eq(){return q},order(){return q},limit(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};return q},rpc:async()=>({data:{success:true},error:null})};
  const result=await create(client,{now:()=>now}).listEnabledPairs();
  assert.deepEqual(result.map(x=>x.identity_ambiguous),[true,true,false]);
- assert.deepEqual(result.map(x=>x.tradable),[false,false,true]);
+ assert.deepEqual(result.map(x=>x.ticker_safe),[false,false,true]);
+ assert.deepEqual(result.map(x=>x.tradable),[true,true,true]);
  assert.deepEqual(result.map(x=>x.price),['2','2','2']);
 });
 
