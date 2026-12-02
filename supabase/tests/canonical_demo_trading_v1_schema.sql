@@ -626,4 +626,48 @@ END
 $entry_rpc$;
 
 
+
+-- Discovery-order regression: an exchange observation can precede catalog
+-- activation. Activating the canonical asset must create a disabled pair and
+-- link every eligible source observation without activating trading.
+INSERT INTO public.crypto_assets(coingecko_id,symbol,name,is_active)
+VALUES ('late-activated-fixture','LATE','Late Activated Fixture',false);
+INSERT INTO public.exchange_asset_observations(
+  exchange,market_symbol,base_symbol,quote_symbol,asset_name,coingecko_id,
+  match_status,source_url,is_active
+) VALUES (
+  'bit24','LATE_USDT','LATE','USDT','Late Activated Fixture',
+  'late-activated-fixture','matched',
+  'https://fixture.invalid/bit24/late-activated-fixture',true
+);
+DO $before_activation$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.canonical_demo_pairs
+             WHERE base_coingecko_id='late-activated-fixture') THEN
+    RAISE EXCEPTION 'Inactive asset unexpectedly created a canonical pair';
+  END IF;
+END
+$before_activation$;
+UPDATE public.crypto_assets SET is_active=true
+WHERE coingecko_id='late-activated-fixture';
+DO $after_activation$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_demo_pairs
+    WHERE base_coingecko_id='late-activated-fixture'
+      AND display_symbol='LATEUSDT' AND is_enabled IS FALSE
+  ) THEN
+    RAISE EXCEPTION 'Asset activation did not create a disabled canonical pair';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_pair_sources
+    WHERE base_coingecko_id='late-activated-fixture'
+      AND exchange='bit24' AND market_symbol='LATE_USDT'
+  ) THEN
+    RAISE EXCEPTION 'Asset activation did not backfill its exchange observation';
+  END IF;
+END
+$after_activation$;
+
+
 RESET ROLE;
