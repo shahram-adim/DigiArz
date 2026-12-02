@@ -1,0 +1,101 @@
+# Migration replay-set reconciliation audit — 2026-12-02
+
+- Repository: shahram-adim/DigiArz
+- Branch: audit/56-asset-reconciliation-clean-2026-12-02
+- Audited parent: 32610c355591733248ba79085dc253cf558a9e3c
+- Source ledger snapshot: Supabase supabase_migrations.schema_migrations via read-only list_migrations snapshot
+- Production mutations: none (read-only Git tree and committed manifest inspection).
+
+## Verified counts
+
+- Applied-ledger manifest entries: 55.
+- Current `supabase/migrations/*.sql` files: 40.
+- Logical filename matches between archive and live directory: 38.
+- Exact Git blob matches among those logical matches: 0/38.
+- Archived manifest hashes that do not match their archive blobs: 0/55.
+- Ledger archive entries without a same-named live migration: 17.
+- Live migrations without a same-named ledger archive entry: 2.
+
+## Interpretation
+
+- The recovered archive is internally intact: every archived SQL file's Git blob SHA matches its `ledger-manifest.json` entry.
+- The recovered archive is **not** byte-identical to the current migration replay directory: none of the 38 logical filename matches share the same Git blob SHA.
+- Seventeen archived ledger entries have no same-named file in `supabase/migrations/`; two live migrations have no same-named archive entry.
+- These results establish a reconciliation gap, not which side is correct and not whether the local replay set would recreate Production. Do not copy recovered SQL into `supabase/migrations/`, rename versions, run `db push`, or edit the Supabase migration ledger based on this report.
+- Resolve each mismatch against the live Production schema, migration ledger, dependency graph, grants/RLS, and actual function definitions. Require independent review and a disposable full replay plus rollback rehearsal before any deployment proposal.
+
+## Archived entries lacking a same-named live migration
+
+| Ledger version | Ledger name |
+|---|---|
+| 20261113153808 | `approved_wallet_defaults_fees_and_coin_reviews` |
+| 20261113154323 | `assign_confirmed_super_admin` |
+| 20261113154736 | `secure_admin_wallet_management` |
+| 20261113154750 | `add_admin_role_probe` |
+| 20261113154844 | `use_toman_units_in_admin_credit_ui` |
+| 20261113154926 | `move_admin_privilege_logic_to_private_schema` |
+| 20261115101709 | `create_exchange_asset_observations` |
+| 20261115102729 | `schedule_iran_exchange_asset_sync` |
+| 20261115102927 | `fix_exchange_sync_response_json_cast` |
+| 20261115103227 | `auto_list_verified_exchange_assets` |
+| 20261115103507 | `schedule_bit24_exchange_asset_sync` |
+| 20261115105721 | `admin_exchange_asset_sync_monitoring` |
+| 20261115105956 | `restrict_exchange_sync_worker_execution` |
+| 20261116201639 | `auto_activate_verified_exchange_pairs` |
+| 20261121045434 | `digiarz_backpressure_and_exchange_sync_bloat_guards` |
+| 20261121045531 | `snapshot_pg_net_unlogged_queue_before_recovery` |
+| 20261121050216 | `temporarily_throttle_exchange_asset_processors_20261121` |
+
+## Live migrations lacking a same-named archived ledger entry
+
+| Live migration |
+|---|
+| `20261116203000_add_kucoin_to_scheduled_market_price_refresh.sql` |
+| `20261116203100_add_gateio_to_scheduled_market_price_refresh.sql` |
+
+## Logical matches with different content hashes
+
+| Ledger version | Archive blob | Live path | Live blob |
+|---|---|---|---|
+| 20261113161641 | `7ee139c0290038f36510fdb5582b7527bf931ad2` | `supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql` | `de09b1cd391790fcd9d94708a916cb41cd9ccc9f` |
+| 20261113162051 | `77c9a95e014c8fc50019c6bcdd4e431ad439ace1` | `supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql` | `3360c21a69b7fae83a7f2494428367d1b7658e81` |
+| 20261113162130 | `67ff3c4e69c945f361261bdd5abca08bc36ff45d` | `supabase/migrations/20261113162130_lock_market_price_during_conditional_execution.sql` | `0b582a4d4fee29770976f04761a2f681749a477c` |
+| 20261113162154 | `06290a2d779543a9d8e5bfc31ad7785c83a31a1b` | `supabase/migrations/20261113162202_record_conditional_reservation_consumption.sql` | `2e4e1ae09a0db5251030a71bff5edb97af53454c` |
+| 20261113162233 | `fab6beaf37bccde30e182c139722161dbbb8353b` | `supabase/migrations/20261113162244_index_conditional_execution_order_reference.sql` | `bd6b7927433273d3dae69ae68f8c33673feb3201` |
+| 20261113163743 | `cf23c521d98d18da9bb252a990fa94a641fc2697` | `supabase/migrations/20261113170000_recover_stalled_crypto_asset_sync.sql` | `122db694d7979c631e8dc3196decc289d104afb8` |
+| 20261113163947 | `efc4b35c35850d37a3092cb640a54dbcb690fe54` | `supabase/migrations/20261113171000_add_admin_curated_market_assets.sql` | `d236ab3f34ea194f18137d6d474cc6105fea8f8b` |
+| 20261113164521 | `e68470ec3eb35336b2bc23ef1bc4575e60cf6e01` | `supabase/migrations/20261113172000_harden_admin_market_listing_access.sql` | `31adf046df44f04976d926280c062228db38c30e` |
+| 20261113165725 | `b5523a6e5586c100010a103fc76785d6a7f36c25` | `supabase/migrations/20261113180000_add_admin_pair_activation_engine.sql` | `1473664435f7c70b100fbc7496a51cb3cadab8d0` |
+| 20261113165747 | `5f3d1862e30275270616d74bd4b27b7f6221a576` | `supabase/migrations/20261113180500_fix_market_price_decimal_parser.sql` | `03484e05997364de4332e60de8f0222533646277` |
+| 20261113165806 | `9331cf8a880b405ebdcbe24491bb6e4532defce1` | `supabase/migrations/20261113181000_show_live_prices_for_curated_assets.sql` | `56afc4506bfefdbadb62519e4b49d651c46dc8ca` |
+| 20261113170056 | `3051bd3e23062e120b276f1c0c9284787a5f9c50` | `supabase/migrations/20261113182000_rate_limit_manual_market_refresh.sql` | `e2b81fb1fd0fbc5dce1e6858303204df84b8f882` |
+| 20261113170216 | `884fa1694ac397bb9dd47912f5e3090531ed0e50` | `supabase/migrations/20261113183000_index_market_pair_admin_audit.sql` | `cec137963718fc5f4a31dff4ede71aa68b3c7fe3` |
+| 20261113170328 | `af4d05c790c78598e0adb9d5ee55911d8eea0dfc` | `supabase/migrations/20261113184000_prevent_curated_ticker_collisions.sql` | `b0d3405946701e6bf82bd47aae26a784d1550a89` |
+| 20261113173506 | `db84357735e79c03b554bff29a79d8cacd9a92d2` | `supabase/migrations/20261113190000_admin_on_demand_crypto_asset_refresh.sql` | `fab27f28da6ba24abdd2abbc05d0e20cca664f6f` |
+| 20261113175312 | `9a706ed923a15fb7663d5bf53500fc5aa688c094` | `supabase/migrations/20261113175312_allow_existing_pair_in_admin_asset_listing.sql` | `a2c16790c7d881c95acfbb785120977d0cbb5090` |
+| 20261113181827 | `a30f673bd2ba14954eeddb2d9af0b7a80c36ecbd` | `supabase/migrations/20261113181827_add_stop_limit_order_engine.sql` | `3f421c6380630d74b846cd66dc7b121786237c0f` |
+| 20261114143035 | `9c9064fc9b953c38f04a0c1f004eb2fa45d3692f` | `supabase/migrations/20261114143035_get_my_order_reservations_rpc.sql` | `c105e6a900c901057ca21100eb62e55137aff20c` |
+| 20261115125926 | `ce454e40a8947b34836134c52fc6cb89eb14d5d2` | `supabase/migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql` | `9bc6432ea7786cc13a3f934ae50d464778df78d1` |
+| 20261115130430 | `fac4210c92b496d4bf619e298c12d2a7306be74e` | `supabase/migrations/20261115130430_fetch_coin_gecko_market_price_overflow_ids.sql` | `760bc1df1c23f016c9790869e1fba53d99a4191f` |
+| 20261115134357 | `b352ac09364bdc00b329ace4f6b01d7b13ff08db` | `supabase/migrations/20261115134500_add_kifpool_to_scheduled_exchange_asset_sync.sql` | `90b13f2ff1e39285a609eac9460c5685f9617bc8` |
+| 20261115134855 | `d6843d2fa2b58063366886172478da95d08b5ee3` | `supabase/migrations/20261115134600_avoid_relisting_unchanged_exchange_asset_matches.sql` | `dd2aca75549355a265c21f7ea51522d5dc135d5f` |
+| 20261115135818 | `b2be0fb64c71e32bfd30dd33df6c2d24f9b6f15c` | `supabase/migrations/20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql` | `58cd9f230c90fc05aa2f5ebe698e750f3877ebdd` |
+| 20261115140035 | `8df0b66d649833bd9c905a02ed1f5a109a822086` | `supabase/migrations/20261115140035_preserve_kifpool_exact_id_matches_in_unmatched_fallback.sql` | `a0714dd11a1e1e0c5d43b22bdfbe3017fc7e537d` |
+| 20261115142131 | `255752ef8f5927c0f34debd98e67cb1dc97fa148` | `supabase/migrations/20261115142131_allow_verified_kifpool_legacy_name_aliases.sql` | `f504b43f9b41fc4288a8f0111fa404a101846a7a` |
+| 20261115142357 | `ba38000e0784000446c7435ad2caea26dea31095` | `supabase/migrations/20261115142357_allow_verified_kifpool_kishu_short_name_alias.sql` | `7ba1d69e4f79339fa22fedeb4092e1036421c9f5` |
+| 20261115142521 | `8bc26f6c97d2d5f3e0f20f419748b9d99398e220` | `supabase/migrations/20261115143000_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql` | `e2c03641587e1b62b1ed8be273d8c7f442ddafa8` |
+| 20261115142620 | `3921fb10a70bf475c21db30581b989d1c3903490` | `supabase/migrations/20261115143200_prioritize_exact_name_matches_for_kifpool_assets.sql` | `7c4c98946fd817805facc77c81450ca673a22c96` |
+| 20261115143015 | `b47c46e10c0f4511ffd41240009197994d6fcc16` | `supabase/migrations/20261115145000_allow_verified_kifpool_rebrand_aliases.sql` | `b9c8b0b8ae253f7a9ec0958ae1e3341ac8959914` |
+| 20261115143050 | `8da0ef3ff9737716dec3c7b3b3a53235faa8daee` | `supabase/migrations/20261115145500_allow_verified_kifpool_additional_name_aliases.sql` | `ca4496053ad4108900a4869bec445f93926b7520` |
+| 20261115143223 | `59d6d59beb13b671aad9a2d3c75225b87ce7026d` | `supabase/migrations/20261115150000_allow_verified_kifpool_exact_id_name_aliases_batch.sql` | `536c005ad89709fe022f1173f5a7b773b9c846f3` |
+| 20261115143450 | `e8b0a3b2720494303b5a7178e7ddd17647c9cdc6` | `supabase/migrations/20261115143450_allow_verified_kifpool_legacy_coin_id_transition.sql` | `3c6a440dd2bbf03fa1b4f58c884b1860c53f7dd3` |
+| 20261115143827 | `6a2bd9075f229742ce4b8c7f32c7815b5bcb24ed` | `supabase/migrations/20261115143827_bound_stop_limit_invalid_reservation_retries.sql` | `b4995398a38dc781383ed1dac1a3c32114983087` |
+| 20261116195749 | `b1c33d8de6113c3a8db29d0f7d238068b9dcb17e` | `supabase/migrations/20261116195749_fix_iran_exchange_sync_gzip_responses.sql` | `7f89d113b552896d91101b23e9b4c5b1742428fa` |
+| 20261116195814 | `905404c9c087b3478a5c786e9de1240e9f3f91ef` | `supabase/migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql` | `35e40eb02171d8d8ee063b92861b488cb508285d` |
+| 20261116200009 | `f2310c38d54d6427b3103e9c37697088ed762fdf` | `supabase/migrations/20261116200009_auto_list_unmatched_iran_exchange_assets.sql` | `901f6e3004a1fd51995ea159d840ce5b5b39dbeb` |
+| 20261116203709 | `c6a87ad809b275eee5a2efa30721d13afd57c1ce` | `supabase/migrations/20261116203709_limit_primary_coingecko_batch_to_515_ids.sql` | `92196e0074700f85d927b0552a9677cd451fef1f` |
+| 20261116205451 | `eb407a3e3cc2aabcb126ac7216f7f8fb7627f369` | `supabase/migrations/20261117130000_stagger_market_price_overflow_and_refresh_exchange_discovery.sql` | `7a07a23c1f36e98f5737032082e21485e8897cc3` |
+
+## Safety boundary
+
+PR #75 remains Draft and unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
