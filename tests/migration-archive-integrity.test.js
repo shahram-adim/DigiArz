@@ -65,7 +65,8 @@ test('the evidence archive contains exactly the 55 applied ledger sources', () =
   assert.deepEqual(versions, [...appliedVersions].sort());
   for (const file of files) {
     const sql = fs.readFileSync(path.join(archiveDir, file), 'utf8');
-    assert.match(sql, /^-- RECOVERED [^\\n]*/);\n    assert.match(sql, /DO NOT (?:PLACE|REPLAY)/);
+    assert.match(sql, /^-- RECOVERED /);
+    assert.match(sql, /DO NOT (?:PLACE|REPLAY)/);
   }
   const readme = fs.readFileSync(path.join(archiveDir, 'README.md'), 'utf8');
   assert.match(readme, /55 SQL files/);
