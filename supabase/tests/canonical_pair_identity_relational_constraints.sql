@@ -155,7 +155,7 @@ BEGIN
 
   BEGIN
     INSERT INTO ci_quotes VALUES
-      ('00000000-0000-0000-0000-0000000000a1','provider-x','aerodrome-finance',99,now());
+      ('00000000-0000-0000-0000-0000000000a1','provider-y','aerodrome-finance',99,now());
   EXCEPTION WHEN foreign_key_violation THEN rejected := rejected + 1;
   END;
 
