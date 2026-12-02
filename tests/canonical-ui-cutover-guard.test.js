@@ -96,3 +96,19 @@ test('canonical order UI stays fail-closed until shared USDT escrow is implement
   assert.match(stopWorker,/UPDATE public\.canonical_order_reservations/,'Stop-Limit worker must retain reservation state while cutover is blocked');
  }
 });
+
+test('shared wallet summary is authenticated-only and reports both reservation ledgers',()=>{
+ const sql=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_shared_usdt_escrow_legacy_compat_v1.sql'),'utf8');
+ const integration=fs.readFileSync(path.join(__dirname,'..','supabase','tests','shared_usdt_escrow_legacy_integration.sql'),'utf8');
+ const summary=sql.slice(sql.indexOf('CREATE OR REPLACE FUNCTION public.get_my_demo_wallet_summary'));
+ assert.match(summary,/private\.demo_usdt_outstanding_reservations\(v_uid\)/);
+ assert.match(summary,/balance_usdt/);
+ assert.match(summary,/reserved_usdt/);
+ assert.match(summary,/available_usdt/);
+ assert.match(summary,/over_reserved/);
+ assert.match(summary,/REVOKE ALL ON FUNCTION public\.get_my_demo_wallet_summary\(\) FROM PUBLIC, anon/);
+ assert.match(summary,/GRANT EXECUTE ON FUNCTION public\.get_my_demo_wallet_summary\(\) TO authenticated/);
+ assert.doesNotMatch(summary,/GRANT EXECUTE ON FUNCTION private\.demo_usdt_outstanding_reservations/);
+ assert.match(integration,/wallet_summary_acl/);
+ assert.match(integration,/over-reserved wallet/);
+});
