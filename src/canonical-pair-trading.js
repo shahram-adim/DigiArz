@@ -26,16 +26,43 @@
     requiredClient(client);
     const now=options?.now||(()=>Date.now());
     const maxQuoteAgeMs=options?.maxQuoteAgeMs??60000;
+    async function readAllRows(queryFactory,pageSize=500){
+      const rows=[];
+      for(let offset=0;;offset+=pageSize){
+        const query=queryFactory();
+        if(typeof query.range!=='function'){
+          const {data,error}=await query;
+          if(error)throw error;
+          rows.push(...(data||[]));
+          return rows;
+        }
+        const {data,error}=await query.range(offset,offset+pageSize-1);
+        if(error)throw error;
+        const page=data||[];
+        rows.push(...page);
+        if(page.length<pageSize)return rows;
+      }
+    }
+    async function readRowsForIds(table,select,column,ids,orderColumn){
+      const chunks=[];
+      for(let i=0;i<ids.length;i+=500)chunks.push(ids.slice(i,i+500));
+      const pages=await Promise.all(chunks.map(chunk=>readAllRows(
+        ()=>client.from(table).select(select).in(column,chunk).order(orderColumn),
+        500
+      )));
+      return pages.flat();
+    }
     async function listEnabledPairs(){
-      const {data:pairs,error}=await client.from('canonical_demo_pairs').select('pair_id,base_coingecko_id,quote_asset,display_symbol,is_enabled').eq('is_enabled',true).order('display_symbol');
-      if(error)throw error;
-      const rows=pairs||[],ids=[...new Set(rows.map(x=>x.base_coingecko_id).filter(Boolean))],pairIds=rows.map(x=>x.pair_id);
-      const [quotesResult,assetsResult]=await Promise.all([
-        pairIds.length?client.from('canonical_market_quotes').select('pair_id,price,observed_at,provider,provider_asset_id').in('pair_id',pairIds):Promise.resolve({data:[],error:null}),
-        ids.length?client.from('crypto_assets').select('coingecko_id,symbol,name,image_url').in('coingecko_id',ids):Promise.resolve({data:[],error:null})
+      const rows=await readAllRows(
+        ()=>client.from('canonical_demo_pairs').select('pair_id,base_coingecko_id,quote_asset,display_symbol,is_enabled').eq('is_enabled',true).order('display_symbol').order('pair_id'),
+        500
+      );
+      const ids=[...new Set(rows.map(x=>x.base_coingecko_id).filter(Boolean))],pairIds=rows.map(x=>x.pair_id);
+      const [quoteRows,assetRows]=await Promise.all([
+        pairIds.length?readRowsForIds('canonical_market_quotes','pair_id,price,observed_at,provider,provider_asset_id','pair_id',pairIds,'pair_id'):Promise.resolve([]),
+        ids.length?readRowsForIds('crypto_assets','coingecko_id,symbol,name,image_url','coingecko_id',ids,'coingecko_id'):Promise.resolve([])
       ]);
-      if(quotesResult.error)throw quotesResult.error;if(assetsResult.error)throw assetsResult.error;
-      const quotes=new Map((quotesResult.data||[]).map(q=>[q.pair_id,q])),assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
+      const quotes=new Map(quoteRows.map(q=>[q.pair_id,q])),assets=new Map(assetRows.map(a=>[a.coingecko_id,a]));
       const symbolCounts=new Map();
       for(const pair of rows){const symbol=String(pair.display_symbol||'').trim().toUpperCase();if(symbol)symbolCounts.set(symbol,(symbolCounts.get(symbol)||0)+1)}
       return rows.map(p=>{
