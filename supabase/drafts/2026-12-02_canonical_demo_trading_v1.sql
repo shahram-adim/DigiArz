@@ -412,12 +412,12 @@ CREATE OR REPLACE FUNCTION public.get_canonical_demo_market()
 RETURNS TABLE (
   pair_id uuid,
   coingecko_id text,
-  symbol text,
-  name text,
-  image_url text,
+  asset_symbol text,
+  asset_name text,
+  asset_image_url text,
   display_symbol text,
   quote_asset text,
-  price numeric,
+  last_price numeric,
   quote_observed_at timestamptz,
   is_tradeable boolean
 )
