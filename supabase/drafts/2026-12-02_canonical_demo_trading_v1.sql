@@ -376,6 +376,200 @@ CREATE TRIGGER canonical_stop_limit_orders_active_account_guard
   BEFORE INSERT ON public.canonical_stop_limit_orders
   FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
 
+
+-- Future exchange discoveries become disabled canonical pair candidates
+-- automatically when the existing sync worker inserts/changes a matched row.
+-- This does not enable trading, enqueue network work, or modify any Cron job.
+CREATE OR REPLACE FUNCTION private.sync_canonical_demo_pair_candidate()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_symbol text;
+  v_pair_id uuid;
+BEGIN
+  DELETE FROM public.canonical_pair_sources
+  WHERE observation_id = NEW.id;
+
+  IF NEW.exchange NOT IN ('bit24','kifpool','tabdeal')
+     OR NEW.is_active IS NOT TRUE
+     OR NEW.match_status <> 'matched'
+     OR NEW.coingecko_id IS NULL
+     OR pg_catalog.btrim(NEW.market_symbol) = '' THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT ca.symbol INTO v_symbol
+  FROM public.crypto_assets ca
+  WHERE ca.coingecko_id = NEW.coingecko_id
+    AND ca.is_active IS TRUE;
+
+  IF NOT FOUND OR v_symbol IS NULL
+     OR pg_catalog.upper(v_symbol) !~ '^[A-Z0-9]{2,15}-- on ticker. Disabled candidates are not returned.
+CREATE OR REPLACE FUNCTION public.get_canonical_demo_market()
+RETURNS TABLE (
+  pair_id uuid,
+  coingecko_id text,
+  symbol text,
+  name text,
+  image_url text,
+  display_symbol text,
+  quote_asset text,
+  price numeric,
+  quote_observed_at timestamptz,
+  is_tradeable boolean
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT p.pair_id, ca.coingecko_id, ca.symbol, ca.name, ca.image_url,
+         p.display_symbol, p.quote_asset, q.price, q.observed_at,
+         (q.price > 0 AND q.observed_at >= now() - interval '1 minute') AS is_tradeable
+  FROM public.canonical_demo_pairs p
+  JOIN public.crypto_assets ca ON ca.coingecko_id = p.base_coingecko_id
+  LEFT JOIN LATERAL (
+    SELECT mq.price, mq.observed_at
+    FROM public.canonical_market_quotes mq
+    WHERE mq.pair_id = p.pair_id
+      AND mq.provider = 'CoinGecko'
+    ORDER BY mq.observed_at DESC
+    LIMIT 1
+  ) q ON true
+  WHERE p.is_enabled IS TRUE
+    AND ca.is_active IS TRUE
+  ORDER BY ca.market_cap_rank ASC NULLS LAST, ca.name, ca.coingecko_id;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_canonical_demo_market() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_canonical_demo_market() TO anon, authenticated, service_role;
+
+-- Seed every active+matched, not-yet-curated canonical asset observed at the
+-- three requested exchanges. A repeated ticker creates a separate pair_id.
+-- This is a disabled candidate seed, not trading activation.
+INSERT INTO public.canonical_demo_pairs (base_coingecko_id, quote_asset, display_symbol)
+SELECT DISTINCT ca.coingecko_id, 'USDT', pg_catalog.upper(ca.symbol) || 'USDT'
+FROM public.exchange_asset_observations o
+JOIN public.crypto_assets ca ON ca.coingecko_id = o.coingecko_id
+WHERE o.exchange IN ('bit24','kifpool','tabdeal')
+  AND o.is_active IS TRUE
+  AND o.match_status = 'matched'
+  AND o.coingecko_id IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM public.admin_market_listings l
+    WHERE l.coingecko_id = ca.coingecko_id
+  )
+ON CONFLICT (base_coingecko_id, quote_asset) DO NOTHING;
+
+INSERT INTO public.canonical_pair_sources (
+  pair_id, base_coingecko_id, observation_id, exchange, market_symbol,
+  base_symbol, quote_symbol, source_url, source_last_seen_at
+)
+SELECT p.pair_id, p.base_coingecko_id, o.id, o.exchange, o.market_symbol,
+       o.base_symbol, o.quote_symbol, o.source_url, o.last_seen_at
+FROM public.exchange_asset_observations o
+JOIN public.canonical_demo_pairs p
+  ON p.base_coingecko_id = o.coingecko_id AND p.quote_asset = 'USDT'
+WHERE o.exchange IN ('bit24','kifpool','tabdeal')
+  AND o.is_active IS TRUE
+  AND o.match_status = 'matched'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.admin_market_listings l
+    WHERE l.coingecko_id = o.coingecko_id
+  )
+ON CONFLICT (observation_id) DO NOTHING;
+
+-- Fail closed if an observation points at more than one canonical pair, if
+-- duplicate ticker candidates collapsed, or if a source market is ambiguous.
+DO $assert$
+BEGIN
+  IF EXISTS (
+    SELECT observation_id FROM public.canonical_pair_sources
+    GROUP BY observation_id HAVING count(*) <> 1
+  ) THEN
+    RAISE EXCEPTION 'Canonical source observation mapped more than once';
+  END IF;
+
+  IF EXISTS (
+    SELECT exchange, market_symbol FROM public.canonical_pair_sources
+    GROUP BY exchange, market_symbol HAVING count(DISTINCT base_coingecko_id) > 1
+  ) THEN
+    RAISE EXCEPTION 'Exchange market symbol maps to multiple canonical assets';
+  END IF;
+END
+$assert$;
+
+COMMIT;
+
+     OR pg_catalog.upper(v_symbol) = 'USDT' THEN
+    RETURN NEW;
+  END IF;
+
+  INSERT INTO public.canonical_demo_pairs (
+    base_coingecko_id, quote_asset, display_symbol
+  )
+  VALUES (
+    NEW.coingecko_id, 'USDT', pg_catalog.upper(v_symbol) || 'USDT'
+  )
+  ON CONFLICT (base_coingecko_id, quote_asset)
+  DO UPDATE SET
+    display_symbol = CASE
+      WHEN public.canonical_demo_pairs.is_enabled IS FALSE
+      THEN EXCLUDED.display_symbol
+      ELSE public.canonical_demo_pairs.display_symbol
+    END,
+    updated_at = now();
+
+  SELECT p.pair_id INTO v_pair_id
+  FROM public.canonical_demo_pairs p
+  WHERE p.base_coingecko_id = NEW.coingecko_id
+    AND p.quote_asset = 'USDT';
+
+  INSERT INTO public.canonical_pair_sources (
+    pair_id, base_coingecko_id, observation_id, exchange, market_symbol,
+    base_symbol, quote_symbol, source_url, source_last_seen_at
+  )
+  VALUES (
+    v_pair_id, NEW.coingecko_id, NEW.id, NEW.exchange, NEW.market_symbol,
+    NEW.base_symbol, NEW.quote_symbol, NEW.source_url, NEW.last_seen_at
+  )
+  ON CONFLICT DO NOTHING;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.sync_canonical_demo_pair_candidate() FROM PUBLIC;
+
+DROP TRIGGER IF EXISTS canonical_pair_candidate_after_exchange_insert
+  ON public.exchange_asset_observations;
+CREATE TRIGGER canonical_pair_candidate_after_exchange_insert
+AFTER INSERT ON public.exchange_asset_observations
+FOR EACH ROW
+EXECUTE FUNCTION private.sync_canonical_demo_pair_candidate();
+
+DROP TRIGGER IF EXISTS canonical_pair_candidate_after_exchange_identity_update
+  ON public.exchange_asset_observations;
+CREATE TRIGGER canonical_pair_candidate_after_exchange_identity_update
+AFTER UPDATE OF exchange, market_symbol, base_symbol, quote_symbol,
+  coingecko_id, match_status, is_active, source_url
+ON public.exchange_asset_observations
+FOR EACH ROW
+WHEN (
+  OLD.exchange IS DISTINCT FROM NEW.exchange
+  OR OLD.market_symbol IS DISTINCT FROM NEW.market_symbol
+  OR OLD.base_symbol IS DISTINCT FROM NEW.base_symbol
+  OR OLD.quote_symbol IS DISTINCT FROM NEW.quote_symbol
+  OR OLD.coingecko_id IS DISTINCT FROM NEW.coingecko_id
+  OR OLD.match_status IS DISTINCT FROM NEW.match_status
+  OR OLD.is_active IS DISTINCT FROM NEW.is_active
+  OR OLD.source_url IS DISTINCT FROM NEW.source_url
+)
+EXECUTE FUNCTION private.sync_canonical_demo_pair_candidate();
+
 -- The canonical market reader returns immutable pair identity and never joins
 -- on ticker. Disabled candidates are not returned.
 CREATE OR REPLACE FUNCTION public.get_canonical_demo_market()
