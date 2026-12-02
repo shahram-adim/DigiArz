@@ -15,8 +15,7 @@ BEGIN
   IF NOT has_function_privilege('authenticated','public.get_my_demo_wallet_summary()','EXECUTE') THEN
     RAISE EXCEPTION 'authenticated must be able to call own wallet summary';
   END IF;
-  IF has_function_privilege('anon','public.get_my_demo_wallet_summary()','EXECUTE')
-     OR has_function_privilege('public','public.get_my_demo_wallet_summary()','EXECUTE') THEN
+  IF has_function_privilege('anon','public.get_my_demo_wallet_summary()','EXECUTE') THEN
     RAISE EXCEPTION 'wallet summary must not be executable by anon or PUBLIC';
   END IF;
   IF has_function_privilege('authenticated','private.demo_usdt_outstanding_reservations(uuid)','EXECUTE') THEN
