@@ -1,0 +1,89 @@
+-- DRAFT ONLY — disposable PostgreSQL 17 integration test.
+-- Exercises pair_id limit fills, partial-fill progression, fee settlement,
+-- canonical balances, reservation consumption/release and duplicate tickers.
+
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+
+DO $canonical_limit_worker$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000001';
+  v_pair uuid;
+  v_result jsonb;
+  v_buy uuid;
+  v_sell uuid;
+  v_fee numeric := public.get_demo_trading_fee_rate('USDT','maker');
+  v_wallet_before numeric;
+  v_wallet_after numeric;
+  v_balance numeric;
+  v_expected numeric;
+  i integer;
+BEGIN
+  SELECT pair_id INTO v_pair
+  FROM public.canonical_demo_pairs
+  WHERE base_coingecko_id='aero' AND is_enabled IS TRUE;
+  IF v_pair IS NULL THEN RAISE EXCEPTION 'AERO canonical pair fixture missing'; END IF;
+
+  SELECT balance_usdt INTO v_wallet_before
+  FROM public.wallets WHERE user_id=v_user;
+
+  v_result:=public.place_canonical_limit_order(v_pair,'buy',4,1.30);
+  v_buy:=(v_result->>'order_id')::uuid;
+  FOR i IN 1..4 LOOP
+    PERFORM public.process_canonical_limit_orders();
+  END LOOP;
+
+  IF (SELECT status FROM public.canonical_demo_orders WHERE id=v_buy)<>'filled'
+     OR (SELECT filled_amount FROM public.canonical_demo_orders WHERE id=v_buy)<>4
+     OR (SELECT count(*) FROM public.canonical_demo_trades WHERE order_id=v_buy)<>4 THEN
+    RAISE EXCEPTION 'Canonical limit buy did not complete as four partial fills';
+  END IF;
+
+  v_expected:=4*round(1.25*1.25,8)+4*round(round(1.25*1.25,8)*v_fee,8);
+  SELECT balance_usdt INTO v_wallet_after FROM public.wallets WHERE user_id=v_user;
+  IF v_wallet_before-v_wallet_after<>v_expected THEN
+    RAISE EXCEPTION 'Canonical buy wallet settlement mismatch: expected %, got %',v_expected,v_wallet_before-v_wallet_after;
+  END IF;
+  SELECT balance INTO v_balance FROM public.canonical_asset_balances
+  WHERE user_id=v_user AND coingecko_id='aero';
+  IF v_balance<>10 THEN RAISE EXCEPTION 'Canonical buy credited wrong base quantity: %',v_balance; END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_order_reservations
+    WHERE order_id=v_buy AND status='released'
+      AND consumed_amount=v_expected
+      AND released_amount=reserved_amount-consumed_amount
+  ) THEN RAISE EXCEPTION 'Canonical buy reservation was not reconciled'; END IF;
+
+  v_result:=public.place_canonical_limit_order(v_pair,'sell',4,1.20);
+  v_sell:=(v_result->>'order_id')::uuid;
+  FOR i IN 1..4 LOOP
+    PERFORM public.process_canonical_limit_orders();
+  END LOOP;
+
+  IF (SELECT status FROM public.canonical_demo_orders WHERE id=v_sell)<>'filled'
+     OR (SELECT count(*) FROM public.canonical_demo_trades WHERE order_id=v_sell)<>4 THEN
+    RAISE EXCEPTION 'Canonical limit sell did not complete as four partial fills';
+  END IF;
+  SELECT balance INTO v_balance FROM public.canonical_asset_balances
+  WHERE user_id=v_user AND coingecko_id='aero';
+  IF v_balance<>6 THEN RAISE EXCEPTION 'Canonical sell debited wrong base quantity: %',v_balance; END IF;
+
+  v_expected:=4*round(1.25*1.25,8)-4*round(round(1.25*1.25,8)*v_fee,8);
+  SELECT balance_usdt INTO v_wallet_after FROM public.wallets WHERE user_id=v_user;
+  IF v_wallet_after-(v_wallet_before-(
+      4*round(1.25*1.25,8)+4*round(round(1.25*1.25,8)*v_fee,8)
+    ))<>v_expected THEN
+    RAISE EXCEPTION 'Canonical sell wallet settlement mismatch';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_order_reservations
+    WHERE order_id=v_sell AND status='consumed'
+      AND consumed_amount=4 AND released_amount=0
+  ) THEN RAISE EXCEPTION 'Canonical sell reservation was not consumed'; END IF;
+
+  -- Same display ticker must not cross-route the second AERO asset.
+  IF (SELECT balance FROM public.canonical_asset_balances
+      WHERE user_id=v_user AND coingecko_id='aerodrome-finance')<>8 THEN
+    RAISE EXCEPTION 'AERO ticker collision changed Aerodrome balance';
+  END IF;
+END
+$canonical_limit_worker$;
