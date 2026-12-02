@@ -129,3 +129,10 @@ The new tests exercise cross-ledger aggregate arithmetic, canonical entry reject
 - The two-session test must pass on the final head; isolated test success is not a substitute for Production source-fidelity review.
 - Canonical wallet, open orders, cancel, TP/SL, Stop-Limit parent/child, and history UI are still not switched as one `pair_id` lifecycle. The fail-closed UI guard remains required.
 - No candidate asset is enabled or declared tradable in Production. No migration, Production write, Cron schedule, Worker, Auth, merge, or deployment change has been performed.
+
+
+### CI result — shared aggregate candidate (2026-12-02)
+
+- GitHub Actions run **#3297** on code commit `0d1f8b5cd3e8a5695bbc24878610a2d91413e316` completed **SUCCESS**, with all 41 job steps successful.
+- This includes the new disposable PostgreSQL checks for cross-ledger aggregate math, legacy entry and worker behavior, canonical worker protection of legacy holds, and the two-session legacy-vs-canonical placement race under a held wallet-row lock.
+- A follow-up run for the current documentation-only head is still being checked. No Production migration, live database write, Cron/Worker change, merge, or deployment was performed.
