@@ -101,8 +101,7 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_live_rpc_snapshot_test;"
           psql -h localhost -U postgres -d digiarz_live_rpc_snapshot_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/run_live_function_snapshot_collision_harness.sql
-          psql -h localhost -U postgres -d digiarz_live_rpc_snapshot_test -v ON_ERROR_STOP=1 \\
-            -f supabase/tests/production_active_account_guard_parity.sql
+          psql -h localhost -U postgres -d digiarz_live_rpc_snapshot_test -v ON_ERROR_STOP=1 -f supabase/tests/production_active_account_guard_parity.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
