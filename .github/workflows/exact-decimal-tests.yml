@@ -51,6 +51,15 @@ jobs:
         run: |
           psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/canonical_pair_lifecycle_identity_contract.sql
+      - name: Execute current Market RPC against duplicate-ticker canonical fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_market_rpc_collision_test;"
+          psql -h localhost -U postgres -d digiarz_market_rpc_collision_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/exact_decimal_stop_limit_setup.sql \
+            -f supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql \
+            -f supabase/tests/current_market_rpc_ticker_collision.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
