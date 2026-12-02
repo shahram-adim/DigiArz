@@ -4,6 +4,56 @@
 
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 
+-- Cross-ledger guard: canonical worker must not spend USDT reserved by legacy orders.
+DO $canonical_worker_cross_ledger$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000001';
+  v_pair uuid;
+  v_legacy_order uuid;
+  v_canonical_order uuid;
+  v_wallet_before numeric;
+  v_wallet_after numeric;
+  v_result jsonb;
+BEGIN
+  SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
+  WHERE base_coingecko_id='aero' AND is_enabled IS TRUE;
+  SELECT balance_usdt INTO v_wallet_before FROM public.wallets WHERE user_id=v_user;
+  UPDATE public.wallets SET balance_usdt=50 WHERE user_id=v_user;
+
+  INSERT INTO public.orders(
+    user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount
+  ) VALUES(v_user,'AEROUSDT','buy','limit',1,10,'pending',0,1)
+  RETURNING id INTO v_legacy_order;
+  INSERT INTO public.order_reservations(
+    order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_legacy_order,v_user,'USDT',45,0,0,'reserved');
+
+  INSERT INTO public.canonical_demo_orders(
+    user_id,pair_id,base_coingecko_id,display_symbol,side,order_type,
+    amount,price,filled_amount,remaining_amount,status
+  ) VALUES(v_user,v_pair,'aero','AEROUSDT','buy','limit',4,1.30,0,4,'pending')
+  RETURNING id INTO v_canonical_order;
+  INSERT INTO public.canonical_order_reservations(
+    order_id,user_id,pair_id,base_coingecko_id,reserved_asset,
+    reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_canonical_order,v_user,v_pair,'aero','USDT',NULL,5.2052,0,0,'reserved');
+
+  v_result:=public.process_canonical_limit_orders();
+  SELECT balance_usdt INTO v_wallet_after FROM public.wallets WHERE user_id=v_user;
+  IF (SELECT filled_amount FROM public.canonical_demo_orders WHERE id=v_canonical_order)<>0
+     OR v_wallet_after<>50
+     OR (v_result->>'skipped')::integer<1 THEN
+    RAISE EXCEPTION 'Canonical worker spent USDT protected by the legacy reservation: result %, wallet %',v_result,v_wallet_after;
+  END IF;
+
+  DELETE FROM public.canonical_order_reservations WHERE order_id=v_canonical_order;
+  DELETE FROM public.canonical_demo_orders WHERE id=v_canonical_order;
+  DELETE FROM public.order_reservations WHERE order_id=v_legacy_order;
+  DELETE FROM public.orders WHERE id=v_legacy_order;
+  UPDATE public.wallets SET balance_usdt=v_wallet_before WHERE user_id=v_user;
+END
+$canonical_worker_cross_ledger$;
+
 DO $canonical_limit_worker$
 DECLARE
   v_user uuid := '00000000-0000-0000-0000-000000000001';
