@@ -8,7 +8,7 @@ BEGIN;
 CREATE OR REPLACE FUNCTION public.demo_usdt_outstanding_reservations(p_user_id uuid)
 RETURNS numeric
 LANGUAGE sql
-STABLE
+VOLATILE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
