@@ -162,3 +162,14 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - The `exact-decimal` job completed successfully, including browser/static integration checks, PostgreSQL arithmetic and Toman regressions, 56-asset identity and lifecycle rehearsals, the Production-derived 1,185-asset inventory fixture, shared USDT escrow and two-session race checks, exact-decimal preflight/lock-timeout/rollback checks, and Market/Limit/Stop-Limit/TP-SL lifecycle coverage.
 - This is a successful Draft CI verification only. It does not complete the visible UI `pair_id` cutover, reconcile/deploy Production migrations, enable canonical pairs, or make all assets tradable.
 - PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## Live Production catalog recheck — 2026-12-02 (read-only)
+
+- Supabase project `gfoaubfilhttnwjykaox` reports `ACTIVE_HEALTHY` on PostgreSQL 17.11.
+- A direct read-only catalog query confirms all six canonical relations are absent in Production: `canonical_demo_pairs`, `canonical_market_quotes`, `canonical_demo_orders`, `canonical_order_reservations`, `canonical_asset_balances`, and `canonical_demo_trades`.
+- The live migration ledger remains exactly **55 applied versions**, latest `20261121050216`. No canonical cutover migration is recorded.
+- The current branch HEAD `e7aa135c7ce25203eb64fd8058e7b616a2a724fc` has no associated `push` or `pull_request` workflow run in the current GitHub Actions lookup. CI #3330 is successful on its earlier implementation commit `f502164303fca4d13a39a62812fad55f841bc2b6`, not on this docs-only HEAD.
+- The live UI call-site and guard test still confirm that all four order-entry paths, wallet reads, order/history reads and cancellation remain legacy/ticker-keyed. No safe partial pair_id switch is possible while the Production canonical relations are absent.
+- Release decision: **do not apply the Production migration yet**, despite the owner's explicit migration authorization. The requested cutover is not implementation-ready: the live UI lifecycle is not wired atomically, latest-head CI is absent, and independent review is absent. Authorization does not waive these technical safety gates.
+- This recheck used only project metadata, catalog inspection and GitHub reads. No SQL DDL/DML, migration, balance/order write, Cron/Worker/Auth/RLS change, merge, or publish was performed.
