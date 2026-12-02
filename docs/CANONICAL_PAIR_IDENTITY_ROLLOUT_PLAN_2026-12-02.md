@@ -202,3 +202,10 @@ Important limitation: this is a catalog metadata/function-definition capture, no
 ## CI verification — run 3068
 
 Run [46818047484](https://github.com/shahram-adim/DigiArz/actions/runs/46818047484), commit `ca9fa69a67c11993ee97243ddbeba8cd979b9b95`, completed with conclusion **success**. The PostgreSQL 17 job completed all steps, including canonical pair relational constraints, current Market/TP-SL collision checks, live function snapshot harness, exact-decimal rollouts, Limit/TP-SL lifecycle and two-session race tests. This proves the checked-in disposable tests pass; it does not mean canonical pair_id RPCs have replaced the live ticker RPCs or that any of the 56 assets is active.
+
+
+## 2026-12-02 — Migration-ledger release blocker reconfirmed
+
+A fresh read-only query of `supabase_migrations.schema_migrations` returned 55 applied version rows. The current PR branch contains 40 SQL files in `supabase/migrations`. The prior source reconciliation still stands: 17 applied migration sources are not recovered in the repository and 20 version/timestamp mappings are inconsistent. Exact filename comparison also shows 22 repository migration files whose version strings are not present in the live ledger; these must not be blindly replayed or renamed.
+
+This is a hard release blocker. Do not run `supabase db push`, apply any draft migration, repair the ledger by hand, or assume a timestamp rename is safe. The next safe step is reconstructing the exact missing migration sources from repository history/PRs and matching each applied version to its actual SQL and resulting live catalog state. Only after that can a reviewed canonical migration sequence be authored. No production write was made during this check.
