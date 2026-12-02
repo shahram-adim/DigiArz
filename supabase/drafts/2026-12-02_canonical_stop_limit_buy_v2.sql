@@ -51,7 +51,7 @@ DECLARE
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
   IF NOT public.current_account_is_active() THEN RAISE EXCEPTION 'Account is inactive'; END IF;
-  IF p_pair_id IS NULL OR v_side NOT IN ('buy','sell')
+  IF p_pair_id IS NULL OR v_side IS NULL OR v_side NOT IN ('buy','sell')
      OR p_amount IS NULL OR p_amount<=0 OR p_amount>1000000
      OR p_trigger_price IS NULL OR p_trigger_price<=0
      OR p_limit_price IS NULL OR p_limit_price<=0 THEN
