@@ -44,7 +44,7 @@ BEGIN
         CONTINUE;
     END;
 
-    IF v_price IS NULL OR v_price <= 0 THEN
+    IF v_price IS NULL OR v_price <= 0 OR v_price::text IN ('NaN','Infinity','-Infinity') THEN
       CONTINUE;
     END IF;
 
