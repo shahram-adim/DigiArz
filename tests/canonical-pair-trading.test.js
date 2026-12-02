@@ -219,3 +219,21 @@ test('canonical lifecycle readers return pair-linked orders, conditional exits a
  assert.equal(stop[0].child_order.id,child);
  assert.equal(stop[0].child_order.remaining_amount,'1');
 });
+
+
+test('canonical balance reservation grouping excludes quote-side holds and isolates each asset',async()=>{
+ const rows={
+  canonical_asset_balances:[{coingecko_id:'coin-a',balance:'8'},{coingecko_id:'coin-b',balance:'5'}],
+  crypto_assets:[{coingecko_id:'coin-a',symbol:'AAA',name:'Asset A'},{coingecko_id:'coin-b',symbol:'BBB',name:'Asset B'}],
+  canonical_order_reservations:[
+   {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'3',consumed_amount:'1',released_amount:'0',status:'reserved'},
+   {reserved_coingecko_id:'coin-a',reserved_asset:'QUOTE',reserved_amount:'20',consumed_amount:'0',released_amount:'0',status:'reserved'},
+   {reserved_coingecko_id:'coin-b',reserved_asset:'BASE',reserved_amount:'2',consumed_amount:'0.5',released_amount:'0.5',status:'reserved'}
+  ]
+ };
+ const client={auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},from(table){const data=rows[table]||[];const q={select(){return q},eq(){return q},order(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};return q}};
+ const balances=await create(client).listBalances();
+ assert.deepEqual(balances.map(x=>[x.coingecko_id,x.reserved_balance,x.available_balance]),[
+  ['coin-a','2','6'],['coin-b','1','4']
+ ]);
+});
