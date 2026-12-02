@@ -85,3 +85,38 @@ test('canonical pair reader keeps duplicate tickers isolated and fails closed on
  assert.equal(result[3].price,null);
  assert.equal(result[3].tradable,false);
 });
+
+
+test('canonical balances expose exact available amounts after open reservations',async()=>{
+ const client={
+  auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:{success:true},error:null}),
+  from(table){
+   const data=table==='canonical_asset_balances'?[{coingecko_id:'coin-a',balance:'10.123456789012345678',updated_at:'2026-12-02T10:00:00Z'}]
+    :table==='crypto_assets'?[{coingecko_id:'coin-a',symbol:'AAA',name:'Asset A',image_url:null}]
+    :table==='canonical_order_reservations'?[
+      {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'3.000000000000000001',consumed_amount:'1.000000000000000001',released_amount:'0.5',status:'reserved'},
+      {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'2.25',consumed_amount:'0.25',released_amount:'0.5',status:'reserved'},
+      {reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'99',consumed_amount:'99',released_amount:'0',status:'released'}
+     ]:[];
+   const q={select(){return q},eq(){return q},order(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
+   return q;
+  }
+ };
+ const result=await create(client).listBalances();
+ assert.equal(result[0].reserved_balance,'3.000000000000000001');
+ assert.equal(result[0].available_balance,'7.123456789012345677');
+});
+test('canonical balances fail closed if reservations exceed balance or are malformed',async()=>{
+ const client={
+  auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:{success:true},error:null}),
+  from(table){
+   const data=table==='canonical_asset_balances'?[{coingecko_id:'coin-a',balance:'1'}]
+    :table==='canonical_order_reservations'?[{reserved_coingecko_id:'coin-a',reserved_asset:'BASE',reserved_amount:'2',consumed_amount:'0',released_amount:'0',status:'reserved'}]:[];
+   const q={select(){return q},eq(){return q},order(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
+   return q;
+  }
+ };
+ await assert.rejects(create(client).listBalances(),/reserved balance exceeds/);
+});
