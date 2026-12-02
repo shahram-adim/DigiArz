@@ -198,6 +198,7 @@ END
 $fixture_assert$;
 
 \ir ../drafts/2026-12-02_canonical_demo_trading_v1.sql
+\ir ../drafts/2026-12-02_canonical_market_quote_writer_v1.sql
 
 DO $schema_assert$
 DECLARE
@@ -275,14 +276,55 @@ BEGIN
 END
 $future_sync$;
 
--- Two same-ticker canonical pairs receive independent CoinGecko quotes and
--- remain separate in the public read adapter.
-INSERT INTO public.canonical_market_quotes(pair_id,provider,price,observed_at,provider_asset_id)
-SELECT pair_id,'CoinGecko',
-       CASE base_coingecko_id WHEN 'aero' THEN 1.25 ELSE 8.75 END,
-       now(),base_coingecko_id
-FROM public.canonical_demo_pairs
-WHERE base_coingecko_id IN ('aero','aerodrome-finance');
+-- CoinGecko asset IDs write separate quotes for duplicate ticker groups.
+-- A 24-decimal micro-price is preserved exactly; stale responses cannot replace it.
+DO $quote_writer$
+DECLARE
+  v_observed_at timestamptz := now();
+  v_rows integer;
+  v_price numeric;
+BEGIN
+  v_rows := private.upsert_canonical_quotes_from_coingecko_response(
+    jsonb_build_object(
+      'aero', jsonb_build_object('usd', 1.25),
+      'aerodrome-finance', jsonb_build_object('usd', 8.75),
+      'future-canonical-fixture',
+        jsonb_build_object('usd', 0.000000000000000000000123)
+    ),
+    v_observed_at
+  );
+  IF v_rows<>3 THEN
+    RAISE EXCEPTION 'Expected three canonical quote writes, got %',v_rows;
+  END IF;
+
+  v_rows := private.upsert_canonical_quotes_from_coingecko_response(
+    jsonb_build_object('aero',jsonb_build_object('usd',999)),
+    v_observed_at - interval '2 minutes'
+  );
+  IF v_rows<>0 THEN
+    RAISE EXCEPTION 'Stale CoinGecko response unexpectedly overwrote a newer quote';
+  END IF;
+
+  SELECT q.price INTO v_price
+  FROM public.canonical_market_quotes q
+  JOIN public.canonical_demo_pairs p USING(pair_id)
+  WHERE p.base_coingecko_id='future-canonical-fixture'
+    AND q.provider='CoinGecko';
+  IF v_price<>0.000000000000000000000123::numeric THEN
+    RAISE EXCEPTION 'Canonical quote lost 24-decimal precision: %',v_price;
+  END IF;
+
+  SELECT q.price INTO v_price
+  FROM public.canonical_market_quotes q
+  JOIN public.canonical_demo_pairs p USING(pair_id)
+  WHERE p.base_coingecko_id='aero'
+    AND q.provider='CoinGecko';
+  IF v_price<>1.25 THEN
+    RAISE EXCEPTION 'Stale quote changed the current AERO price: %',v_price;
+  END IF;
+END
+$quote_writer$;
+
 UPDATE public.canonical_demo_pairs SET is_enabled=true,enabled_at=now()
 WHERE base_coingecko_id IN ('aero','aerodrome-finance');
 
