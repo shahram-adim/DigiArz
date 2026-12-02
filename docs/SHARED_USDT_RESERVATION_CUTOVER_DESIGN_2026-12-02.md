@@ -96,3 +96,36 @@ A fresh read of the current branch's `index.html` confirms the canonical adapter
 - The canonical adapter's read methods are not yet the unified source for the live wallet, open-order, and history views.
 
 Therefore `pair_id` is presently a market-display identity bridge, not an end-to-end trading lifecycle. A safe UI conversion must be atomic across market selection, all four order-entry types, order cancellation, wallet balances/reservations, open orders, conditional/Stop-Limit parent-child states, and history. The existing UI cutover guard should remain enabled until that entire set is switched and integration-tested together.
+
+
+## Shared aggregate implementation candidate — 2026-12-02 (Draft only)
+
+A second implementation path has now been authored in the existing PR branch. Unlike the earlier wallet-debit escrow proposal above, this candidate keeps the established reservation semantics (wallet balance is not debited at Limit placement) and introduces one private aggregate function as the shared availability authority:
+
+- `private.demo_usdt_outstanding_reservations(user_id)` sums remaining active USDT holds from both `public.order_reservations` and `public.canonical_order_reservations`.
+- The helper is `VOLATILE` so a worker processing multiple fills in one transaction can observe reservation changes made by earlier loop iterations.
+- It is private, SECURITY DEFINER, and not executable by `authenticated`; only trusted service role and owning security-definer functions can invoke it.
+- Both legacy and canonical entrypoints take the same `wallets` row `FOR UPDATE` lock before reading the aggregate. Legacy Market buy, Limit buy and Stop-Limit buy; canonical Market buy, Limit buy and Stop-Limit buy all use the same helper.
+- Both legacy and canonical Limit workers take that same wallet lock and fail closed if the wallet is below the aggregate of all outstanding USDT reservations before debiting their own fill. A fill then decreases wallet balance and its own reservation by the same quote amount.
+- No Cron schedule or Production Worker is changed by this Draft patch. The compatibility SQL was explicitly narrowed to the captured legacy Market/Limit entrypoints, legacy Limit worker, and legacy Stop-Limit placement function only.
+
+### Draft files and regression coverage
+
+- `supabase/drafts/2026-12-02_canonical_demo_order_entry_v1.sql`
+- `supabase/drafts/2026-12-02_canonical_limit_worker_v1.sql`
+- `supabase/drafts/2026-12-02_canonical_stop_limit_buy_v2.sql`
+- `supabase/drafts/2026-12-02_shared_usdt_escrow_legacy_compat_v1.sql`
+- `supabase/tests/shared_usdt_escrow_legacy_setup.sql`
+- `supabase/tests/shared_usdt_escrow_legacy_integration.sql`
+- `supabase/tests/shared_usdt_escrow_race_setup.sql`
+- `supabase/tests/shared_usdt_escrow_entry_race.sh`
+- `tests/shared-usdt-escrow-guard.test.js`
+
+The new tests exercise cross-ledger aggregate arithmetic, canonical entry rejection against a legacy hold, legacy entry rejection against a canonical hold, both workers preserving the opposite ledger, and a two-session placement race queued behind the same wallet row lock. CI is being run against disposable PostgreSQL 17; no success claim is made until the latest head completes all new steps.
+
+### Remaining release blockers
+
+- The new aggregate approach is a Draft candidate, not an applied schema change. It must be independently reviewed for all live entrypoints, transaction isolation, worker/cancel/Stop-Limit races, grants, and exact Production function drift.
+- The two-session test must pass on the final head; isolated test success is not a substitute for Production source-fidelity review.
+- Canonical wallet, open orders, cancel, TP/SL, Stop-Limit parent/child, and history UI are still not switched as one `pair_id` lifecycle. The fail-closed UI guard remains required.
+- No candidate asset is enabled or declared tradable in Production. No migration, Production write, Cron schedule, Worker, Auth, merge, or deployment change has been performed.
