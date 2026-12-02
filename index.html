@@ -2744,6 +2744,7 @@ function sortMarketRowsByChange(rows,direction='desc'){
  return rows.filter(item=>getMarketChange24h(item)!==null).sort((a,b)=>compareMarketChange(a,b,direction));
 }
 function getTrustedMarketPrice(item){
+ if(item?.identity_ambiguous)return null;
  const ticker=getFreshMarketTicker(item),live=Number(ticker?.last);
  if(Number.isFinite(live)&&live>0)return live;
  const stored=Number(item?.price);
