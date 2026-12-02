@@ -46,6 +46,17 @@
         return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,ticker_safe:!identityAmbiguous,tradable:fresh};
       });
     }
+    async function getWalletSummary(){
+      const {data,error}=await client.rpc('get_my_demo_wallet_summary',{});
+      if(error)throw error;
+      if(!data||typeof data!=='object')throw new Error('Wallet summary response is invalid');
+      const balance=scaledDecimal(data.balance_usdt,'wallet balance');
+      const reserved=scaledDecimal(data.reserved_usdt,'reserved USDT');
+      const available=scaledDecimal(data.available_usdt,'available USDT');
+      if(reserved>balance||available!==balance-reserved||data.over_reserved!==false)
+        throw new Error('Shared USDT wallet summary violates the reservation invariant');
+      return {...data,balance_usdt:decimalText(balance),reserved_usdt:decimalText(reserved),available_usdt:decimalText(available)};
+    }
     async function listBalances(){
       const userId=await currentUserId(client);
       const {data,error}=await client.from('canonical_asset_balances').select('coingecko_id,balance,updated_at').eq('user_id',userId).order('coingecko_id');
@@ -82,7 +93,7 @@
       if(error)throw error;return data||[];
     }
     return Object.freeze({
-      listEnabledPairs,listBalances,listOpenOrders,listHistory,
+      listEnabledPairs,getWalletSummary,listBalances,listOpenOrders,listHistory,
       placeMarketOrder:({pair_id,side,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount')}),
       placeLimitOrder:({pair_id,side,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
       placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
