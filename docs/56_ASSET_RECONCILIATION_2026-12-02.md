@@ -125,3 +125,18 @@ Project `gfoaubfilhttnwjykaox`; read-only metadata and SELECT only.
 - These counts are observations, not additive unique-asset totals: 8 Bit24 assets overlap with Kifpool. Kifpool has 32 distinct candidates (24 Kifpool-only + 8 shared); Tabdeal has 24 distinct candidates.
 - The live schema confirms the existing pair table remains keyed by `pair_symbol` (primary key), with `base_coingecko_id` unique, while `market_prices` remains keyed by `symbol`. This is the current collision barrier.
 - No INSERT/UPDATE/DDL, pair activation, migration, worker invocation, cron change, or Production write was performed.
+
+
+## Fresh live verification — 2026-12-02 (read-only)
+
+A second read-only check of project `gfoaubfilhttnwjykaox` reconfirmed the admission gap:
+
+- Candidate set: **56** unique matched, active, unlisted CoinGecko IDs.
+- Present in `crypto_assets`: **56/56**.
+- Existing rows in `demo_trading_pairs`: **0/56**.
+- Enabled rows in `demo_trading_pairs`: **0/56**.
+- Distinct ticker groups: **28**.
+- `public.canonical_demo_pairs` does **not** exist in the live schema; canonical pair-ID tables/functions in PR #75 are still Draft-only.
+- Live migration ledger currently lists 53 applied versions, ending at `20261121050216` (`temporarily_throttle_exchange_asset_processors_20261121`). The PR's recovered migration archive is not evidence that newer canonical migrations are applied.
+
+No Production writes, migrations, pair activations, cron changes, or worker invocations were performed. Therefore the 56 assets are matched in the source catalog but **not yet admitted as tradable pairs**. Do not mark the asset-addition task complete until the canonical pair model and all trading paths are safely rolled out under explicit approval.
