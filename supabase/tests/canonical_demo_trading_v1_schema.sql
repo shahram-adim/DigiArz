@@ -13,6 +13,20 @@ CREATE SCHEMA auth;
 CREATE SCHEMA private;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
 CREATE TABLE public.profiles(id uuid PRIMARY KEY, is_active boolean NOT NULL DEFAULT true);
+CREATE TABLE public.wallets (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id),
+  balance_usdt numeric NOT NULL DEFAULT 0 CHECK (balance_usdt >= 0),
+  balance_irr numeric NOT NULL DEFAULT 0 CHECK (balance_irr >= 0)
+);
+CREATE TABLE public.transactions (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES auth.users(id),
+  currency text NOT NULL,
+  amount numeric NOT NULL,
+  transaction_type text NOT NULL,
+  description text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid LANGUAGE sql STABLE
 AS $function$
@@ -23,6 +37,9 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
 AS $function$
   SELECT coalesce((SELECT p.is_active FROM public.profiles p WHERE p.id=auth.uid()),false);
 $function$;
+CREATE OR REPLACE FUNCTION public.get_demo_trading_fee_rate(p_quote_asset text,p_liquidity_type text)
+RETURNS numeric LANGUAGE sql STABLE SECURITY DEFINER SET search_path=''
+AS $function$ SELECT CASE WHEN lower(p_liquidity_type)='maker' THEN 0.001::numeric ELSE 0.001::numeric END $function$;
 CREATE OR REPLACE FUNCTION private.guard_active_account_writes()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
 AS $function$
@@ -519,5 +536,93 @@ BEGIN
   END IF;
 END
 $lifecycle$;
+
+
+-- Execute canonical pair_id order-entry RPCs against two synthetic AERO assets.
+-- Verify buy/sell settlement, reservations, cancellation and null-side rejection.
+INSERT INTO public.wallets(user_id,balance_usdt,balance_irr)
+VALUES ('00000000-0000-0000-0000-000000000001',1000,0);
+
+DO $entry_rpc$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000001';
+  v_pair_a uuid;
+  v_pair_b uuid;
+  v_result jsonb;
+  v_order_buy uuid;
+  v_order_sell uuid;
+  v_wallet numeric;
+  v_balance numeric;
+  v_rejected integer := 0;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  SELECT pair_id INTO v_pair_a FROM public.canonical_demo_pairs WHERE base_coingecko_id='aero';
+  SELECT pair_id INTO v_pair_b FROM public.canonical_demo_pairs WHERE base_coingecko_id='aerodrome-finance';
+
+  v_result := public.place_canonical_market_order(v_pair_a,'buy',2);
+  IF coalesce((v_result->>'success')::boolean,false) IS NOT TRUE
+     OR v_result->>'base_coingecko_id' <> 'aero' THEN
+    RAISE EXCEPTION 'Canonical market buy did not return the expected asset identity: %',v_result;
+  END IF;
+
+  v_result := public.place_canonical_market_order(v_pair_b,'sell',1);
+  IF coalesce((v_result->>'success')::boolean,false) IS NOT TRUE
+     OR v_result->>'base_coingecko_id' <> 'aerodrome-finance' THEN
+    RAISE EXCEPTION 'Canonical market sell did not return the expected asset identity: %',v_result;
+  END IF;
+
+  v_result := public.place_canonical_limit_order(v_pair_a,'buy',1,1.2);
+  v_order_buy := (v_result->>'order_id')::uuid;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_order_reservations
+    WHERE order_id=v_order_buy AND reserved_asset='USDT'
+      AND reserved_amount=1.2012
+  ) THEN RAISE EXCEPTION 'Canonical limit buy did not reserve USDT plus maker fee'; END IF;
+
+  v_result := public.place_canonical_limit_order(v_pair_b,'sell',1,9);
+  v_order_sell := (v_result->>'order_id')::uuid;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_order_reservations
+    WHERE order_id=v_order_sell AND reserved_asset='BASE'
+      AND reserved_coingecko_id='aerodrome-finance' AND reserved_amount=1
+  ) THEN RAISE EXCEPTION 'Canonical limit sell did not reserve the canonical base asset'; END IF;
+
+  PERFORM public.cancel_canonical_limit_order(v_order_buy);
+  PERFORM public.cancel_canonical_limit_order(v_order_sell);
+  IF EXISTS (
+    SELECT 1 FROM public.canonical_order_reservations
+    WHERE order_id IN (v_order_buy,v_order_sell) AND status <> 'released'
+  ) THEN RAISE EXCEPTION 'Canonical cancellation did not release both reservations'; END IF;
+
+  BEGIN
+    PERFORM public.place_canonical_market_order(v_pair_a,NULL,1);
+    RAISE EXCEPTION 'Null-side market order unexpectedly accepted';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM='Null-side market order unexpectedly accepted' THEN RAISE; END IF;
+    v_rejected:=v_rejected+1;
+  END;
+  BEGIN
+    PERFORM public.place_canonical_limit_order(v_pair_a,NULL,1,1);
+    RAISE EXCEPTION 'Null-side limit order unexpectedly accepted';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM='Null-side limit order unexpectedly accepted' THEN RAISE; END IF;
+    v_rejected:=v_rejected+1;
+  END;
+  IF v_rejected<>2 THEN RAISE EXCEPTION 'Expected both null-side requests to be rejected'; END IF;
+
+  SELECT balance_usdt INTO v_wallet FROM public.wallets WHERE user_id=v_user;
+  SELECT balance INTO v_balance FROM public.canonical_asset_balances
+  WHERE user_id=v_user AND coingecko_id='aero';
+  IF v_wallet <= 0 OR v_balance <> 6 THEN
+    RAISE EXCEPTION 'Canonical market buy settlement mismatch: wallet %, AERO balance %',v_wallet,v_balance;
+  END IF;
+  SELECT balance INTO v_balance FROM public.canonical_asset_balances
+  WHERE user_id=v_user AND coingecko_id='aerodrome-finance';
+  IF v_balance <> 8 THEN
+    RAISE EXCEPTION 'Canonical market sell changed the wrong asset balance: %',v_balance;
+  END IF;
+END
+$entry_rpc$;
+
 
 RESET ROLE;
