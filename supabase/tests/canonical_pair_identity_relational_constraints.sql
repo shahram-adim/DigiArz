@@ -21,9 +21,12 @@ CREATE TEMP TABLE ci_pairs (
 CREATE TEMP TABLE ci_quotes (
   pair_id uuid NOT NULL REFERENCES ci_pairs(pair_id),
   provider text NOT NULL,
+  provider_asset_id text NOT NULL,
   price numeric(38,18) NOT NULL CHECK (price > 0),
   observed_at timestamptz NOT NULL,
-  PRIMARY KEY (pair_id, provider)
+  PRIMARY KEY (pair_id, provider),
+  FOREIGN KEY (pair_id, provider_asset_id)
+    REFERENCES ci_pairs(pair_id, base_coingecko_id)
 ) ON COMMIT DROP;
 
 CREATE TEMP TABLE ci_balances (
@@ -98,8 +101,8 @@ INSERT INTO ci_pairs VALUES
  ('00000000-0000-0000-0000-0000000000a1','aero','USDT','AEROUSDT'),
  ('00000000-0000-0000-0000-0000000000a2','aerodrome-finance','USDT','AEROUSDT');
 INSERT INTO ci_quotes VALUES
- ('00000000-0000-0000-0000-0000000000a1','provider-x',1.25,now()),
- ('00000000-0000-0000-0000-0000000000a2','provider-x',8.75,now());
+ ('00000000-0000-0000-0000-0000000000a1','provider-x','aero',1.25,now()),
+ ('00000000-0000-0000-0000-0000000000a2','provider-x','aerodrome-finance',8.75,now());
 INSERT INTO ci_balances VALUES
  ('00000000-0000-0000-0000-000000000001','aero',4),
  ('00000000-0000-0000-0000-000000000001','aerodrome-finance',9);
@@ -145,9 +148,15 @@ DECLARE rejected integer := 0;
 BEGIN
   BEGIN
     INSERT INTO ci_quotes VALUES
-      ('00000000-0000-0000-0000-0000000000a1','provider-x',99,now());
+      ('00000000-0000-0000-0000-0000000000a1','provider-x','aero',99,now());
     -- Duplicate provider for this pair is expected to fail; proves uniqueness.
   EXCEPTION WHEN unique_violation THEN rejected := rejected + 1;
+  END;
+
+  BEGIN
+    INSERT INTO ci_quotes VALUES
+      ('00000000-0000-0000-0000-0000000000a1','provider-x','aerodrome-finance',99,now());
+  EXCEPTION WHEN foreign_key_violation THEN rejected := rejected + 1;
   END;
 
   BEGIN
@@ -171,8 +180,8 @@ BEGIN
   EXCEPTION WHEN unique_violation OR foreign_key_violation THEN rejected := rejected + 1;
   END;
 
-  IF rejected <> 4 THEN
-    RAISE EXCEPTION 'expected four relational rejections, got %', rejected;
+  IF rejected <> 5 THEN
+    RAISE EXCEPTION 'expected five relational rejections, got %', rejected;
   END IF;
 END
 $negative$;
