@@ -159,3 +159,42 @@ test('shared wallet summary adapter fails closed on inconsistent or over-reserve
   await assert.rejects(api.getWalletSummary(),/reservation invariant|Invalid canonical available USDT decimal/);
  }
 });
+
+
+test('canonical lifecycle readers return pair-linked orders, conditional exits and Stop-Limit parent/child state',async()=>{
+ const parent='22222222-2222-4222-8222-222222222222';
+ const child='33333333-3333-4333-8333-333333333333';
+ const rows={
+  canonical_demo_orders:[
+   {id:parent,pair_id:pair,base_coingecko_id:'coin-a',display_symbol:'AAAUSDT',side:'sell',order_type:'stop_limit',amount:'2',price:'4',filled_amount:'0',remaining_amount:'2',status:'pending',created_at:'2026-12-02T10:00:00Z'},
+   {id:child,pair_id:pair,base_coingecko_id:'coin-a',display_symbol:'AAAUSDT',side:'sell',order_type:'limit',amount:'2',price:'4',filled_amount:'1',remaining_amount:'1',status:'partially_filled',created_at:'2026-12-02T10:01:00Z'}
+  ],
+  canonical_conditional_orders:[
+   {id:'44444444-4444-4444-8444-444444444444',order_id:parent,user_id:'u1',pair_id:pair,base_coingecko_id:'coin-a',order_kind:'take_profit',side:'sell',trigger_price:'5',amount:'2',status:'pending',execution_order_id:null,created_at:'2026-12-02T10:00:00Z'}
+  ],
+  canonical_stop_limit_orders:[
+   {id:'55555555-5555-4555-8555-555555555555',parent_order_id:parent,user_id:'u1',pair_id:pair,base_coingecko_id:'coin-a',side:'sell',trigger_price:'4.5',limit_price:'4',amount:'2',child_order_id:child,status:'child_pending',created_at:'2026-12-02T10:00:00Z'}
+  ]
+ };
+ const client={
+  auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:{success:true},error:null}),
+  from(table){
+   const data=rows[table]||[];
+   const q={select(){return q},eq(){return q},in(){return q},order(){return q},limit(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
+   return q;
+  }
+ };
+ const api=create(client);
+ const [open,all,conditional,stop]=await Promise.all([
+  api.listOpenOrders(),api.listAllOrders(),api.listConditionalOrders(),api.listStopLimitOrders()
+ ]);
+ assert.equal(open[0].order_type,'stop_limit');
+ assert.equal(all.length,2);
+ assert.equal(conditional[0].pair_id,pair);
+ assert.equal(conditional[0].display_symbol,'AAAUSDT');
+ assert.equal(conditional[0].status,'pending');
+ assert.equal(stop[0].parent_order.id,parent);
+ assert.equal(stop[0].child_order.id,child);
+ assert.equal(stop[0].child_order.remaining_amount,'1');
+});
