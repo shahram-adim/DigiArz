@@ -249,7 +249,7 @@ test('canonical pair reader paginates beyond the Supabase 1000-row response ceil
   is_enabled:true
  }));
  const quotes=pairs.map(p=>({
-  pair_id:p.pair_id,price:String(1+(Number(p.pair_id.slice(-4))/1000)),
+  pair_id:p.pair_id,price:String(1000+Number(p.pair_id.slice(-4))),
   observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',
   provider_asset_id:p.base_coingecko_id
  }));
@@ -278,6 +278,6 @@ test('canonical pair reader paginates beyond the Supabase 1000-row response ceil
  assert.equal(result[0].pair_id,'pair-0000');
  assert.equal(result[count-1].pair_id,'pair-1204');
  assert.equal(result[count-1].tradable,true);
- assert.equal(result[count-1].price,'2.204');
+ assert.equal(result[count-1].price,'2204');
  assert.equal(result[count-1].base_coingecko_id,'asset-1204');
 });
