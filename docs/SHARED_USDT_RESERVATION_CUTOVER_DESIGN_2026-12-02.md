@@ -136,3 +136,26 @@ The new tests exercise cross-ledger aggregate arithmetic, canonical entry reject
 - GitHub Actions run **#3297** on code commit `0d1f8b5cd3e8a5695bbc24878610a2d91413e316` completed **SUCCESS**, with all 41 job steps successful.
 - This includes the new disposable PostgreSQL checks for cross-ledger aggregate math, legacy entry and worker behavior, canonical worker protection of legacy holds, and the two-session legacy-vs-canonical placement race under a held wallet-row lock.
 - A follow-up run for the current documentation-only head is still being checked. No Production migration, live database write, Cron/Worker change, merge, or deployment was performed.
+
+## Authenticated wallet summary adapter — 2026-12-02
+
+The shared escrow draft now also defines `public.get_my_demo_wallet_summary()`.
+It is a user-scoped, read-only `SECURITY DEFINER` RPC: it derives the subject
+from `auth.uid()`, reads the wallet total, calls the private cross-ledger
+reservation aggregate internally, and returns `balance_usdt`,
+`reserved_usdt`, `available_usdt`, and `over_reserved`. Execute is revoked
+from `PUBLIC` and `anon`, and granted to `authenticated`; the private
+aggregate remains unavailable to authenticated browser clients.
+
+The canonical browser adapter exposes `getWalletSummary()` and validates
+all three decimal fields using exact 18-place integer arithmetic. It rejects
+inconsistent arithmetic and any over-reserved response rather than displaying
+a misleading available balance. Node tests cover exact precision, arithmetic
+mismatch, and over-reservation.
+
+**Cutover remains blocked:** the live UI must not call this draft-only RPC
+until the reviewed SQL is deployed through an explicitly approved release.
+The UI still uses the legacy wallet/order/history lifecycle. The next atomic
+UI cutover must migrate pair selection, order entry, cancellation, open and
+conditional orders, history/trades, wallet summary, and asset balances
+together, preserving legacy history and ambiguous ticker isolation.
