@@ -1,5 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const {create}=require('../src/canonical-pair-trading.js');
 const pair='11111111-1111-4111-8111-111111111111';
 const order='22222222-2222-4222-8222-222222222222';
@@ -33,4 +35,13 @@ test('rejects invalid quantities, unsafe numeric notation and unsupported exits'
  assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
  assert.throws(()=>api.placeStopLimitSell({pair_id:pair,amount:'0',trigger_price:'2',limit_price:'1'}),/positive decimal/);
+});
+
+test('browser loads and offline shell precaches the canonical adapter',()=>{
+ const root=path.resolve(__dirname,'..');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ assert.match(html,/<script src="\\.\/src\/canonical-pair-trading\\.js"><\\/script>/);
+ assert.match(sw,/'\\.\/src\/canonical-pair-trading\\.js'/);
+ assert.match(sw,/digiarz-shell-v59/);
 });
