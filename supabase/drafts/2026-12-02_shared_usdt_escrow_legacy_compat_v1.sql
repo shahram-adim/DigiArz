@@ -387,6 +387,7 @@ CREATE OR REPLACE FUNCTION public.process_limit_orders()
  SET search_path TO ''
 AS $function$
 DECLARE
+    v_candidate RECORD;
     v_order RECORD;
     v_reservation RECORD;
     v_market_price numeric;
@@ -419,24 +420,42 @@ BEGIN
         );
     END IF;
 
-    FOR v_order IN
-        SELECT
-            o.id,
-            o.user_id,
-            o.symbol,
-            o.side,
-            o.amount,
-            o.price,
-            o.filled_amount,
-            o.remaining_amount
+    -- Discover candidates without row locks. Lock order is wallet -> order -> reservation
+    -- so cancellation/placement and both order engines cannot form a wallet/order deadlock.
+    FOR v_candidate IN
+        SELECT o.id, o.user_id
         FROM public.orders AS o
         WHERE o.order_type = 'limit'
           AND o.status IN ('pending', 'partially_filled')
           AND o.remaining_amount > 0
           AND EXISTS (SELECT 1 FROM public.profiles AS p WHERE p.id = o.user_id AND p.is_active IS TRUE)
         ORDER BY o.created_at ASC
-        FOR UPDATE SKIP LOCKED
     LOOP
+        SELECT w.balance_usdt
+        INTO v_wallet_balance
+        FROM public.wallets AS w
+        WHERE w.user_id = v_candidate.user_id
+        FOR UPDATE;
+
+        IF NOT FOUND THEN
+            v_skipped := v_skipped + 1;
+            CONTINUE;
+        END IF;
+
+        SELECT o.id, o.user_id, o.symbol, o.side, o.amount, o.price,
+               o.filled_amount, o.remaining_amount
+        INTO v_order
+        FROM public.orders AS o
+        WHERE o.id = v_candidate.id
+          AND o.user_id = v_candidate.user_id
+          AND o.order_type = 'limit'
+          AND o.status IN ('pending', 'partially_filled')
+          AND o.remaining_amount > 0
+        FOR UPDATE SKIP LOCKED;
+
+        IF NOT FOUND THEN
+            CONTINUE;
+        END IF;
         IF v_order.symbol IS NULL
            OR v_order.symbol !~ '^[A-Z0-9]{2,15}USDT$'
            OR v_order.side IS NULL
@@ -511,18 +530,6 @@ BEGIN
            OR v_reservation.released_amount < 0
            OR v_reservation.consumed_amount + v_reservation.released_amount
                 > v_reservation.reserved_amount THEN
-            v_skipped := v_skipped + 1;
-            CONTINUE;
-        END IF;
-
-        -- Keep the same wallet-first lock order as trade placement.
-        SELECT w.balance_usdt
-        INTO v_wallet_balance
-        FROM public.wallets AS w
-        WHERE w.user_id = v_order.user_id
-        FOR UPDATE;
-
-        IF NOT FOUND THEN
             v_skipped := v_skipped + 1;
             CONTINUE;
         END IF;
