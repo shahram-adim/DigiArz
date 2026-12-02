@@ -140,3 +140,20 @@ A second read-only check of project `gfoaubfilhttnwjykaox` reconfirmed the admis
 - Live migration ledger currently lists 53 applied versions, ending at `20261121050216` (`temporarily_throttle_exchange_asset_processors_20261121`). The PR's recovered migration archive is not evidence that newer canonical migrations are applied.
 
 No Production writes, migrations, pair activations, cron changes, or worker invocations were performed. Therefore the 56 assets are matched in the source catalog but **not yet admitted as tradable pairs**. Do not mark the asset-addition task complete until the canonical pair model and all trading paths are safely rolled out under explicit approval.
+
+
+## تازه‌سازی ممیزی زنده — 2026-12-02 (SELECT-only)
+
+برای رفع ابهام درباره عدد ۱۲۷۲ کیف‌پول من، شمارش کامل observationها از شمارش دارایی‌های یکتا و دارایی‌های فهرست‌نشده جدا شد:
+
+| صرافی | کل observationهای ثبت‌شده | observation فعال و matched | دارایی یکتای فعال و matched | از آن‌ها در admin_market_listings | فهرست‌نشده |
+|---|---:|---:|---:|---:|---:|
+| کیف پول من (Kifpool) | 1272 | 1121 | 1120 | 1088 | 32 |
+| بیت ۲۴ (Bit24) | 351 | 291 | 146 | 138 | 8 |
+| تبدیل (Tabdeal) | 1138 | 331 | 180 | 156 | 24 |
+
+- بنابراین ۱۲۷۲ عددِ observationهای کیف پول من است، نه ۱۲۷۲ دارایی یکتای جدید برای افزودن. از ۱۱۲۰ دارایی یکتای فعال و matched آن، ۱۰۸۸ مورد از قبل در فهرست مدیریتی هستند و ۳۲ مورد فهرست‌نشده‌اند.
+- اجتماع دارایی‌های فهرست‌نشده سه صرافی همچنان ۵۶ شناسه یکتای CoinGecko است: ۳۲ کیف پول من، ۲۴ تبدیل و ۸ بیت۲۴ که همگی با کیف پول من مشترک‌اند؛ بیت۲۴ مورد فهرست‌نشده مستقل دیگری ندارد.
+- بازاجرای دقیق query کاندیداها در Production: ۵۶/۵۶ در `crypto_assets`، اما ۰/۵۶ در `demo_trading_pairs` و ۰/۵۶ فعال برای معامله.
+- این شمارش‌ها صرفاً inventory و وضعیت فهرست هستند؛ وجود در `admin_market_listings` به‌تنهایی اثبات وجود جفت معاملاتی یا قابلیت معامله نیست.
+- هیچ تغییری در Production انجام نشد. Pair identity و مسیرهای قیمت/سفارش/موجودی/رزرو همچنان release blocker هستند.
