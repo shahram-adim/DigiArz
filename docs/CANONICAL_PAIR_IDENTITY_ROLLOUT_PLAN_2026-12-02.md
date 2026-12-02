@@ -175,3 +175,11 @@ Harness work is intentionally not promoted to a misleading partial implementatio
 - Three active-account insert triggers were observed on orders, trades, and transactions, all calling private.guard_active_account_writes(). RLS policies were captured for own-row reads and public catalog/market reads. The capture is metadata-only; no user financial rows or response payloads were exported.
 - Remaining before a truly dependency-complete harness: capture/verify exact ACLs and role grants for every involved table/function, full transitive helper definitions, schema objects used by refresh_market_prices() (net.http_request_queue and net._http_response dependencies), and exact base DDL for all referenced tables. The migration-ledger mismatch remains a release blocker.
 - Next safe implementation unit: build a disposable fixture generator/assertion for the captured core DDL and policies, then attach the exact live function snapshot and verify grants/search_path/trigger behavior before writing any canonical pair_id replacement. Do not create a Production migration or activate candidate pairs in this phase.
+
+
+### Canonical relational constraint rehearsal — 2026-12-02
+
+- Added `supabase/tests/canonical_pair_identity_relational_constraints.sql`, a disposable target-schema rehearsal. It uses composite foreign keys to bind `(pair_id, base_coingecko_id)` across orders, reservations, fills, and conditional exits; display ticker is explicitly non-authoritative.
+- The fixture proves independent price and balance namespaces for two assets sharing `AERO`, and negative tests reject duplicate quote keys, cross-pair fills, duplicate/misrouted reservations, and conditional exits attached to the wrong pair.
+- Added the rehearsal as a dedicated step in `.github/workflows/exact-decimal-tests.yml`. Workflow run #3067 (`46818037418`) was observed in progress after container initialization; do not report it green until its final job conclusion is `success`.
+- This is still a disposable relational contract, not a production schema migration or RPC implementation. Existing Production rows, functions, workers, cron, and permissions remain untouched.
