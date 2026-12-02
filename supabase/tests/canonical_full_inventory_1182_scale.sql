@@ -34,6 +34,25 @@ WHERE ca.coingecko_id LIKE 'full-inventory-fixture-%'
       AND o.market_symbol='FULL'||lpad(substring(ca.coingecko_id from '([0-9]+)$'),4,'0')
   );
 
+-- Invalid or unsupported display symbols must remain excluded even when
+-- their source observations are active and matched.
+INSERT INTO public.crypto_assets(coingecko_id,symbol,name,is_active) VALUES
+  ('invalid-display-symbol-fixture','BAD!','Invalid Display Symbol Fixture',true),
+  ('oversized-display-symbol-fixture','1234567890123456','Oversized Display Symbol Fixture',true),
+  ('quote-currency-display-symbol-fixture','USDT','Quote Currency Display Symbol Fixture',true)
+ON CONFLICT (coingecko_id) DO NOTHING;
+
+INSERT INTO public.exchange_asset_observations(
+  exchange,market_symbol,base_symbol,quote_symbol,asset_name,coingecko_id,
+  match_status,source_url,is_active
+) VALUES
+  ('bit24','BAD_INVALID','BAD!','IRT','Invalid Display Symbol Fixture','invalid-display-symbol-fixture',
+   'matched','https://fixture.invalid/invalid-symbol/bad',true),
+  ('kifpool','BAD_OVERSIZED','1234567890123456','IRT','Oversized Display Symbol Fixture','oversized-display-symbol-fixture',
+   'matched','https://fixture.invalid/invalid-symbol/oversized',true),
+  ('tabdeal','BAD_USDT','USDT','IRT','Quote Currency Display Symbol Fixture','quote-currency-display-symbol-fixture',
+   'matched','https://fixture.invalid/invalid-symbol/usdt',true);
+
 DO $full_inventory_assert$
 DECLARE
   v_pairs integer;
@@ -66,6 +85,16 @@ BEGIN
   IF v_fixture_tickers<>28 THEN
     RAISE EXCEPTION 'Expected 28 repeated ticker groups in synthetic scale fixture, got %',
       v_fixture_tickers;
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.canonical_demo_pairs
+    WHERE base_coingecko_id IN (
+      'invalid-display-symbol-fixture',
+      'oversized-display-symbol-fixture',
+      'quote-currency-display-symbol-fixture'
+    )
+  ) THEN
+    RAISE EXCEPTION 'Invalid display ticker candidate was admitted';
   END IF;
   IF EXISTS (
     SELECT 1 FROM public.canonical_demo_pairs WHERE is_enabled IS TRUE
