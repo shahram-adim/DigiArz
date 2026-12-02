@@ -301,4 +301,14 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_history_race_test;"
           DB_NAME=digiarz_toman_history_race_test bash supabase/tests/toman_market_history_atomicity.sh
 
+      - name: Execute current Limit RPC against duplicate-ticker canonical fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_limit_collision_test;"
+          psql -h localhost -U postgres -d digiarz_current_limit_collision_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/exact_decimal_stop_limit_setup.sql \
+            -f supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql \
+            -f supabase/tests/current_limit_rpc_ticker_collision.sql
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
