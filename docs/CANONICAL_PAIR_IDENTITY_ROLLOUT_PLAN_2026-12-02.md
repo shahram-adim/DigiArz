@@ -291,3 +291,13 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - This is disposable CI verification only. Production remains ticker-keyed; canonical quote ingestion is not wired into the live refresh function, TP/SL and Stop-Limit canonical execution paths are not complete, and none of the 56 pairs is activated for trading in Production.
 - PR #75 remains Draft/unmerged. No Production write, migration, pair activation, merge, deployment, or Cron/Auth/Worker change occurred.
 - Next safe implementation remains the dependency-complete source-faithful harness and the remaining canonical conditional/Stop-Limit lifecycle paths, followed by full migration-ledger/schema/grant/RLS reconciliation. Explicit owner approval is required before any Production rollout.
+
+
+## CI run #3170 — canonical candidate discovery and lifecycle verification
+
+- Run [46833988745](https://github.com/shahram-adim/DigiArz/actions/runs/46833988745), commit `4c0230150079fd75700ff154d2f5678d723bc74a`, completed **SUCCESS** with all 38 workflow steps, including cleanup.
+- The run passed the 56-asset quote ingestion and duplicate-ticker separation tests, invalid/stale quote rejection, late-activation candidate discovery, canonical Market/Limit entry checks, Limit worker and cancellation, TP/SL and Stop-Limit two-session races, parent-child lifecycle, invalid-reservation retry, Toman history concurrency, and source-pinned `refresh_market_prices()` rehearsal.
+- The late-activation trigger creates a disabled canonical candidate and source link when a matched exchange observation predates activation of its crypto asset. It does not enable trading.
+- Current production status remains unchanged: the last SELECT-only snapshot showed 56/56 assets in `crypto_assets`, but 0/56 canonical pairs in the legacy `demo_trading_pairs` table and 0 enabled. The live quote refresh and trading/accounting engine remain ticker-keyed.
+- Remaining release blockers: dependency-complete source-faithful PostgreSQL harness (including exact DDL, ACL/grants, RLS flags/policies, triggers, extensions and net/http dependencies); complete pair_id conversion for Market/Limit/TP-SL/Stop-Limit, reservations, balances, trades and workers; and full migration-ledger/schema equivalence.
+- PR #75 remains Draft/unmerged. No Production write, migration, pair activation, merge, deploy, or Cron/Auth/Worker change was performed. Do not activate candidate pairs until every release gate passes and the owner explicitly approves.
