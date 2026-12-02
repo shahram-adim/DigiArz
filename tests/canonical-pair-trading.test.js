@@ -322,7 +322,7 @@ test('duplicate display symbols split across pagination pages remain ambiguous o
 
 test('canonical balances paginate beyond the Supabase 1000-row response ceiling',async()=>{
  const count=1205;
- const balances=Array.from({length:count},(_,i)=>({coingecko_id:'coin-'+String(i).padStart(4,'0'),balance:String(i+1),updated_at:'2026-12-03T10:00:00Z'}));
+ const balances=Array.from({length:count},(_,i)=>({user_id:'u1',coingecko_id:'coin-'+String(i).padStart(4,'0'),balance:String(i+1),updated_at:'2026-12-03T10:00:00Z'}));
  const assets=balances.map(row=>({coingecko_id:row.coingecko_id,symbol:'C'+row.coingecko_id.slice(-4),name:row.coingecko_id,image_url:null}));
  const tables={canonical_asset_balances:balances,crypto_assets:assets,canonical_order_reservations:[]};
  const client={
