@@ -70,6 +70,13 @@ jobs:
             -f supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql \
             -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
             -f supabase/tests/current_conditional_rpc_ticker_collision.sql
+      - name: Execute live function snapshot collision harness in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_live_rpc_snapshot_test;"
+          psql -h localhost -U postgres -d digiarz_live_rpc_snapshot_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/run_live_function_snapshot_collision_harness.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
