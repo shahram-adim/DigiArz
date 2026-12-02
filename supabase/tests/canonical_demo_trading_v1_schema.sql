@@ -70,7 +70,7 @@ CREATE TEMP TABLE fixture_assets (
   in_kifpool boolean NOT NULL,
   in_tabdeal boolean NOT NULL,
   in_bit24 boolean NOT NULL
-) ON COMMIT DROP;
+);
 
 INSERT INTO fixture_assets VALUES
 ('aero','AERO','Aero',false,true,false),
