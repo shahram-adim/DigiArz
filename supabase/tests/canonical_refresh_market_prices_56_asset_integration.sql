@@ -164,8 +164,8 @@ BEGIN
     RAISE EXCEPTION 'Expected 58 canonical ID-scoped quotes (56 exchange assets + future-discovery fixture + late-activation fixture), got %',v_canonical;
   END IF;
   SELECT count(*) INTO v_legacy FROM public.market_prices;
-  IF v_legacy<>29 THEN
-    RAISE EXCEPTION 'Legacy ticker writer should remain operational with 29 ticker rows (28 duplicate groups + future fixture), got %',v_legacy;
+  IF v_legacy<>30 THEN
+    RAISE EXCEPTION 'Legacy ticker writer should remain operational with 30 ticker rows (28 duplicate groups + two discovery fixtures), got %',v_legacy;
   END IF;
   SELECT count(*) INTO v_requests FROM private.market_price_sync_requests WHERE request_id=9001;
   IF v_requests<>0 THEN RAISE EXCEPTION 'Processed response request was not acknowledged'; END IF;
