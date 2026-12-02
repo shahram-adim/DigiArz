@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS public.canonical_demo_pairs (
   CONSTRAINT canonical_demo_pairs_pair_base_uq
     UNIQUE (pair_id, base_coingecko_id),
   CONSTRAINT canonical_demo_pairs_display_symbol_chk
-    CHECK (display_symbol ~ '^[A-Z0-9]{2,15}USDT$')
+    CHECK (display_symbol ~ '^[A-Z0-9]{1,15}USDT$')
 );
 
 COMMENT ON TABLE public.canonical_demo_pairs IS
@@ -497,7 +497,7 @@ BEGIN
     AND ca.is_active IS TRUE;
 
   IF NOT FOUND OR v_symbol IS NULL
-     OR pg_catalog.upper(v_symbol) !~ '^[A-Z0-9]{2,15}$'
+     OR pg_catalog.upper(v_symbol) !~ '^[A-Z0-9]{1,15}$'
      OR pg_catalog.upper(v_symbol) = 'USDT' THEN
     RETURN NEW;
   END IF;
