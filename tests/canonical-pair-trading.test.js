@@ -15,12 +15,13 @@ test('canonical order RPCs always carry pair_id, never ticker identity',async()=
  await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2',limit_price:'3.5'});
  await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'4'});
  await api.placeStopLimitSell({pair_id:pair,amount:'1',trigger_price:'4',limit_price:'3.9'});
+ await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'4',limit_price:'4.1'});
  await api.cancelOrder({order_id:order,order_type:'limit'});
  await api.cancelOrder({order_id:order,order_type:'conditional'});
  await api.cancelOrder({order_id:order,order_type:'stop_limit'});
  assert.deepEqual(c.calls.map(x=>x.name),[
   'place_canonical_market_order','place_canonical_limit_order','place_canonical_conditional_exit',
-  'place_canonical_stop_limit_sell','cancel_canonical_limit_order','cancel_canonical_conditional_order','cancel_canonical_stop_limit_order'
+  'place_canonical_stop_limit_sell','place_canonical_stop_limit_order','cancel_canonical_limit_order','cancel_canonical_conditional_order','cancel_canonical_stop_limit_order'
  ]);
  assert.ok(c.calls.every(x=>typeof x.args.p_pair_id==='string'||x.args.p_order_id===order));
  assert.equal(c.calls[0].args.p_pair_id,pair);
@@ -35,6 +36,7 @@ test('rejects invalid quantities, unsafe numeric notation and unsupported exits'
  assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
  assert.throws(()=>api.placeStopLimitSell({pair_id:pair,amount:'0',trigger_price:'2',limit_price:'1'}),/positive decimal/);
+ assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'short',amount:'1',trigger_price:'2',limit_price:'1'}),/Stop-Limit side/);
 });
 
 test('browser loads and offline shell precaches the canonical adapter',()=>{
