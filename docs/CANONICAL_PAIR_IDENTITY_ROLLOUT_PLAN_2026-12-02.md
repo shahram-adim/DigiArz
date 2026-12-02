@@ -434,3 +434,13 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - این نتیجه فقط Draft و PostgreSQL دورریختنی را تأیید می‌کند. مرور کد `index.html` همچنان نشان می‌دهد UI اصلی از جدول‌ها و RPCهای ticker-keyed استفاده می‌کند؛ adapter هنوز به فرم‌های بازار/سفارش، موجودی، لغو و تاریخچه متصل نشده است.
 - release gate همچنان بسته است: canonical schema/quote writer در Production نصب نیست؛ ۱۱۸۲ candidate فقط Draft هستند؛ ۷۹۹ دارایی از موجودی ممیزی‌شده هنوز pair ندارند؛ پوشش شرطی buy-side، harness کامل DDL/ACL/RLS/dependencies، اتصال quote refresh، تطبیق migration ledger و بازبینی مستقل باقی‌اند.
 - هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نشد.
+
+
+## اصلاح اجباری تطابق quote و pair — 2026-12-02
+- بازبینی امنیت هویت نشان داد `canonical_market_quotes.provider_asset_id` تا پیش از این فقط در adapter مرورگر با `base_coingecko_id` مقایسه می‌شد و خود schema رابطهٔ اجباری در DB نداشت.
+- در Draft schema قید `FOREIGN KEY (pair_id, provider_asset_id) REFERENCES canonical_demo_pairs(pair_id, base_coingecko_id)` افزوده شد؛ بنابراین حتی RPCهای سرور هم نمی‌توانند quote با CoinGecko ID متعلق به دارایی دیگر را به pair ثبت کنند.
+- آزمون relational constraint اکنون دو حالت را جدا می‌کند: duplicate provider برای pair باید با unique key رد شود؛ provider جدید با CoinGecko ID نامنطبق باید با FK رد شود.
+- اجرای اولیهٔ CI #3222 خطای fixture تست را آشکار کرد (provider یکسان باعث شد unique key پیش از FK خطا دهد). fixture با provider دوم اصلاح شد؛ هیچ نقص Production یا تغییر دادهٔ واقعی رخ نداد.
+- CI #3223 (run `46851471094`) روی commit `da36d69862c5cf02e70d0ff9d70f99a21f8bc8b5` با نتیجه **SUCCESS** پایان یافت؛ هر ۳۴ مرحلهٔ اصلی و cleanup موفق شدند. مراحل relational constraint، quote ingestion، schema rehearsal، Market/Limit، TP/SL، Stop-Limit، لغو و race دو نشست همگی سبز هستند.
+- این نتیجه Draft/disposable PostgreSQL را تأیید می‌کند، نه نصب Production یا اتصال کامل UI. موانع انتشار پابرجاست: اتصال end-to-end UI pair_id، buy-side conditional/Stop-Limit، harness منبع‌وفادار کامل و تطبیق migration ledger، بازبینی مستقل و rollout مرحله‌ای.
+- هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نشد.
