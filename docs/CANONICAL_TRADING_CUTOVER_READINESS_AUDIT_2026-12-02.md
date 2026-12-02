@@ -108,3 +108,14 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - The chart remains ticker-addressed, and the live order/wallet/history/cancellation lifecycle remains legacy. This is a narrow fail-closed UI correction, not the canonical pair_id cutover.
 - The two code/test commits following #3313 require a fresh CI run before this correction is considered verified.
 - PR #75 remains Draft and unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## Migration archive integrity gate and fresh inventory check — 2026-12-02
+
+- Re-read Supabase migration ledger with read-only metadata access: **55 applied versions** remain present; no migration was applied or edited.
+- Re-read the three-exchange active+matched inventory with a SELECT-only query. Current counts remain Bit24 **146 total / 93 with a pair / 53 without**; Kifpool **1,120 / 371 / 749**; Tabdeal **180 / 99 / 81**. These per-exchange counts overlap and must not be summed into unique assets.
+- Added `supabase/recovered_migrations/ledger-manifest.json`, a metadata-only mapping of all 55 applied versions to the recovered SQL archive filenames and Git blob hashes. Added `tests/recovered-migration-archive-guard.test.js` to verify version uniqueness/order, all 55 files present, and immutable archive blob hashes during CI. This protects the recovered evidence archive; it does not make the archive replayable or resolve migration drift by itself.
+- The 1,182-candidate scale fixture remains a disposable scale rehearsal. It synthesizes enough fixture assets to reach 1,182 and must not be described as a source-faithful import of all 1,182 live exchange IDs.
+- Latest previously completed code CI remains [#3316](https://github.com/shahram-adim/DigiArz/actions/runs/46903664227), **SUCCESS (41/41)** on commit `fadaf6ebf5e198ff0f2fb9c7580e00875165c0ff`. The new archive-integrity test is after that run and requires a fresh CI result on the current head.
+- Current Production remains ticker-keyed: 799 of 1,185 unique exchange-observed active+matched assets across the three sources have no legacy pair (Bit24 53, Kifpool 749, Tabdeal 81; overlap means the unique total is not the sum). Canonical pair candidates and trading paths remain Draft-only.
+- PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
