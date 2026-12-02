@@ -137,3 +137,16 @@ Further catalog-only SELECTs recovered the remaining directly referenced guard/h
 - Additional dependencies: `profiles(id, email, created_at, is_active, deactivated_at)`; `wallets` has unique user_id, USDT and IRR balances with nonnegative check; `transactions` stores currency/amount/type and references auth.users; `demo_trading_fees` is keyed by quote_asset with maker/taker rates bounded 0..0.05.
 - The two public helper definitions and trigger helper definition have been captured; user-owned tables have RLS enabled, and public market/catalog read policies and authenticated own-row policies were inventoried. No user financial rows were exported.
 - Remaining before a source-faithful harness: recover the complete current definitions for the six primary RPC/worker functions and `refresh_market_prices()` plus the private sync queue's index/ACL and all transitive helper dependencies; reconcile exact migration source ledger. The migration-ledger mismatch remains a hard stop for any Production rollout.
+
+
+### Primary RPC source revalidation — 2026-12-02
+
+Re-read the complete live definitions via catalog SELECT for all six critical functions and confirmed their signatures/security configuration and source sizes:
+- `execute_demo_trade(text,text,numeric,numeric)`: 5,370 bytes, SECURITY DEFINER, empty search_path.
+- `place_limit_order(text,text,numeric,numeric)`: 4,572 bytes, SECURITY DEFINER, empty search_path.
+- `process_limit_orders()`: 10,070 bytes, SECURITY DEFINER, empty search_path; uses advisory transaction lock and `FOR UPDATE SKIP LOCKED`.
+- `place_conditional_exit_order(text,text,numeric,numeric)`: 3,102 bytes, SECURITY DEFINER, empty search_path.
+- `process_conditional_orders()`: 6,246 bytes, SECURITY DEFINER, empty search_path; uses advisory transaction lock and locks conditional + parent order rows with SKIP LOCKED.
+- `refresh_market_prices()`: 5,919 bytes, SECURITY DEFINER, `search_path=pg_catalog`; consumes `net._http_response` and the private sync queue, and writes by ticker `symbol`.
+The current RPC bodies explicitly parse the base ticker from `p_symbol` and address `asset_balances.asset`, `order_reservations.asset`, `market_prices.symbol`, and trade/order symbols by ticker. Therefore simply adding pair rows is unsafe; canonical identity must propagate through all of these paths and through the price refresh provider mapping.
+- Latest verified CI run 46815215582 completed successfully with **33/33 steps** (not 29); all listed setup, 56-asset identity, current RPC collision, precision, and concurrency/race steps succeeded. This correction supersedes the earlier approximate step count.
