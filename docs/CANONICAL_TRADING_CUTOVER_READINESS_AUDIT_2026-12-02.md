@@ -89,3 +89,12 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Production catalog evidence recorded above states that canonical schema/RPCs are absent in Production. Therefore enabling these methods from the live UI now would fail and/or risk inconsistent balances/history. No such wiring or production change was made.
 - Remaining hard gates: (1) deployable, source-faithful canonical schema/RPC plus shared-escrow compatibility after explicit authorization; (2) atomic UI lifecycle including mixed legacy/canonical history and engine-aware cancellation; (3) buy-side conditional semantics; (4) quote refresh and full requested exchange-source coverage; (5) complete DDL/ACL/RLS/dependency + migration-ledger audit and rollback rehearsal; (6) independent review.
 - PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth change, or order-engine modification was performed.
+
+
+## Follow-up verification — CI #3311 (2026-12-02)
+
+- Workflow run [#3311](https://github.com/shahram-adim/DigiArz/actions/runs/46902617057) completed with **SUCCESS (41/41 steps)** on commit `685b5b3993ce4ec45a8ccd86c7ac02d0ca0c27dd`.
+- The run passed exact-decimal/browser integration, 56-asset canonical identity and quote checks, 1,182-candidate disposable inventory rehearsal, duplicate-ticker Market/Limit/TP-SL RPC checks, shared legacy/canonical USDT escrow and entry race, atomic widening rollback/lock-timeout, Limit/Stop-Limit/TP-SL lifecycle tests, worker/cancellation two-session races, Toman history concurrency, and source-pinned quote-refresh rehearsal.
+- This is test-harness evidence only. It does not deploy canonical schema/RPCs to Production, switch the live UI, or prove that every requested Iranian exchange has been reconciled and is tradable.
+- Current UI cutover blockers remain: live ticker-keyed entry/chart/cancel/list/history paths; canonical adapter not wired into the live UI; mixed legacy/canonical history and engine-aware cancellation; buy-side conditional semantics; full exchange source coverage; production-faithful DDL/ACL/RLS/dependency and migration-ledger audit; rollback rehearsal; independent review.
+- PR #75 remains open, Draft, and unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
