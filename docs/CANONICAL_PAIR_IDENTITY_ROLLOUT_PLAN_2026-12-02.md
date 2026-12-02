@@ -209,3 +209,18 @@ Run [46818047484](https://github.com/shahram-adim/DigiArz/actions/runs/468180474
 A fresh read-only query of `supabase_migrations.schema_migrations` returned 55 applied version rows. The current PR branch contains 40 SQL files in `supabase/migrations`. The prior source reconciliation still stands: 17 applied migration sources are not recovered in the repository and 20 version/timestamp mappings are inconsistent. Exact filename comparison also shows 22 repository migration files whose version strings are not present in the live ledger; these must not be blindly replayed or renamed.
 
 This is a hard release blocker. Do not run `supabase db push`, apply any draft migration, repair the ledger by hand, or assume a timestamp rename is safe. The next safe step is reconstructing the exact missing migration sources from repository history/PRs and matching each applied version to its actual SQL and resulting live catalog state. Only after that can a reviewed canonical migration sequence be authored. No production write was made during this check.
+
+
+## 2026-12-02 — Applied migration source archive recovered into this branch
+
+The prior audit branch `audit/canonical-pair-admission-guards-2026-12-01` contained the evidence archive recovered read-only from `supabase_migrations.schema_migrations.statements[1]`. I copied all **55 exact applied SQL sources** plus the archive README into this branch under `supabase/recovered_migrations/`. The directory remains outside `supabase/migrations/`; these files are evidence, not a replay set.
+
+Reconciliation findings retained from the source audit:
+
+- All 55 applied ledger versions now have their corresponding recovered SQL source available in this branch.
+- The 20 timestamp-mismatched local filenames map to 20 recovered applied versions. Their SQL bodies are equivalent after comment/whitespace normalization in 19 cases; the local Kifpool sync file `20261115134500` has a substantive difference from applied source `20261115134357` and must not be treated as the applied source.
+- Among the 18 same-prefix local files, `20261115125926_expand_market_price_precision_for_micro_assets.sql` is a known content mismatch and needs explicit reconciliation. Other source/format differences remain documented in `supabase/MIGRATION_RECONCILIATION.md`.
+- The two local-only KuCoin/Gate.io refresh migrations remain unapplied and are not in the recovered archive. Do not replay them; they can regress the live 515-ID CoinGecko cap.
+- A Node regression test `tests/migration-archive-integrity.test.js` now checks all 55 archive versions, the 20 timestamp mappings, the known Kifpool semantic difference, the precision-migration content mismatch, and the two local-only files. CI result is pending.
+
+This materially resolves the missing-source recovery blocker, but does **not** establish that a reconciled 55-migration replay is safe. Full PostgreSQL 17 replay, dependency bootstrap, resulting schema/function/trigger/RLS/grant comparison, and cron verification are still required. No migration, db push, schema change, worker/Cron change, pair activation, or Production write was performed.
