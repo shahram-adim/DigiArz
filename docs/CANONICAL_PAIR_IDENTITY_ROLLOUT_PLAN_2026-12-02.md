@@ -407,3 +407,12 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - CI #3207 (run `46844741115`) با وضعیت **SUCCESS** پایان یافت؛ job آزمون دقیق و تمام ۳۴ مرحلهٔ آن موفق شدند.
 - این اجرا فقط تغییر مستندات را تأیید می‌کند؛ آزمون کد مربوط به لغو TP/SL همچنان CI #3206 روی commit کد `814a3aa1002659cbe4981e3a5b2ad446025fdb27` است.
 - مانع‌های انتشار همچنان پابرجاست: اتصال کامل UI به pair_id، تطبیق منبع‌وفادار Production، تکمیل پوشش رفتارهای خرید شرطی، بازبینی مستقل و rollout مرحله‌ای.
+
+
+## تکمیل snapshot وابستگی‌های Production — 2026-12-02 (فقط SELECT)
+- تعریف دقیق `private.guard_active_account_writes()` از catalog ثبت شد؛ MD5 برابر `29b8e23c1de8eb4762a8cf1a9c9343ce` است. تابع `SECURITY DEFINER` با `search_path=''` است، فقط `postgres` مجوز EXECUTE دارد و هنگام درج، `profiles.is_active` را با `FOR SHARE` بررسی می‌کند.
+- fingerprint دو helper دیگر نیز دوباره ثبت شد: `public.current_account_is_active()` برابر `d932cd1d0da21bb96bdc0a381f7dcbc3` و `public.get_demo_trading_fee_rate(text,text)` برابر `546d80d7105228ed97da26c5ed0c7b7f`؛ هر دو `SECURITY DEFINER` با `search_path=''` و فقط برای نقش‌های ثبت‌شده در ACL هستند.
+- جدول `private.market_price_sync_requests` دارای سه ستون `request_id bigint NOT NULL`، `queued_at timestamptz NOT NULL DEFAULT now()` و `provider text NOT NULL DEFAULT 'CoinGecko'` است؛ تنها constraint آن PK روی `request_id` است.
+- RLS روی جدول فعال است، FORCE RLS خاموش است، هیچ policy و trigger غیرسیستمی ندارد؛ ACL جدول فقط `postgres=arwdDxtm/postgres` است و schema `private` به `authenticated` فقط USAGE می‌دهد. بنابراین fixture باید این جداسازی دسترسی را دقیقاً حفظ کند و برای `authenticated` policy یا دسترسی مستقیم به جدول نسازد.
+- این snapshot فقط از catalog و SELECT خوانده شد؛ هیچ دادهٔ صف، سفارش، کیف پول یا اطلاعات کاربر خوانده یا تغییر داده نشد.
+- هنوز باید DDL/ACL کامل سایر وابستگی‌های توابع و تطبیق migration ledger انجام شود؛ این یافته به‌تنهایی harness را dependency-complete نمی‌کند.
