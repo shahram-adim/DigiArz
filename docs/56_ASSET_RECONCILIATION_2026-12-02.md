@@ -86,9 +86,11 @@ CoinGecko IDs distinguish these assets, but ticker text does not. Some catalog n
 
 ## Verification update — 2026-12-02
 
-GitHub Actions run [46813421864](https://github.com/shahram-adim/DigiArz/actions/runs/46813421864) completed successfully: **32/32 steps passed** on commit `d644953c7d7336b09edeaf5a7c0569468b18f0d8`.
+- GitHub Actions run [46813421864](https://github.com/shahram-adim/DigiArz/actions/runs/46813421864) completed successfully: **32/32 steps passed** on commit `d644953c7d7336b09edeaf5a7c0569468b18f0d8`.
+- GitHub Actions run [46814102883](https://github.com/shahram-adim/DigiArz/actions/runs/46814102883) completed successfully: **33/33 steps passed** on commit `d0cbd69ea861fda30327932bcaf9c7ddf5f1a421`.
+- The newer run includes source-faithful TP/SL conditional worker collision coverage in addition to the current Market and Limit RPC collision tests, two-session worker/cancellation race coverage for Limit, TP/SL, and Stop-Limit; Stop-Limit parent/child lifecycle and invalid-reservation retry; TP/SL conditional exit lifecycle; and atomic Toman history writer concurrency.
 
-The disposable PostgreSQL suite includes source-faithful checks for the current ticker-collision behavior in Market and Limit RPCs, plus two-session worker/cancellation race coverage for Limit, TP/SL, and Stop-Limit; Stop-Limit parent/child lifecycle and invalid-reservation retry; TP/SL conditional exit lifecycle; and atomic Toman history writer concurrency. These tests establish regression coverage and current-engine limitations; they do not implement canonical identity in Production or enable any asset.
+These tests establish regression coverage and current-engine limitations; they do not implement canonical identity in Production or enable any asset.
 
 ## Safe next steps
 
