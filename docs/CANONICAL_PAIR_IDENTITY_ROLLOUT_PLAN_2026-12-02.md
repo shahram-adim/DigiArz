@@ -266,3 +266,11 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - This confirms the checked-in disposable test suite only. It does **not** mean Production quotes are being written for the 56 assets: `refresh_market_prices()` is still not wired to the canonical quote writer, and Production has 0/56 enabled canonical pairs in the last SELECT snapshot.
 - Next: build and test a source-pinned disposable integration of the exact `refresh_market_prices()` response branch with the canonical writer, preserving the legacy path and existing Cron cadence. Do not edit the live function or Cron. Then continue the dependency-complete source harness and migration reconciliation.
 - PR #75 remains Draft/unmerged. No Production writes, pair activation, migration, merge, deployment, or Cron/Auth/Worker changes occurred.
+
+
+## CI run #3153 — final confirmation
+
+- Run [46830675210](https://github.com/shahram-adim/DigiArz/actions/runs/46830675210) on commit `6201ca1f9c24310b29e29cbe165b531d7c36b006` completed with **SUCCESS**.
+- All 33 numbered verification steps and container cleanup completed successfully. In addition to the 56-asset canonical quote ingestion and duplicate-ticker checks, this run passed widening preflight/lock-timeout/atomic rollback, isolated Market/Limit and Stop-Limit/TP-SL entrypoints, Limit worker/cancellation, real two-session Limit/TP-SL/Stop-Limit races, parent-child lifecycle, invalid-reservation retry, Toman history concurrency, and current Limit RPC collision regression.
+- Scope remains disposable PostgreSQL only. The live `refresh_market_prices()` function still writes the legacy ticker-keyed `market_prices` table; the canonical quote writer is not yet integrated into that live refresh pipeline. Production pair activation remains blocked pending full pair_id conversion and source-faithful integration tests.
+- PR #75 remains Draft/unmerged. No Production writes, migration, pair activation, merge, deployment, or Cron/Auth/Worker changes occurred.
