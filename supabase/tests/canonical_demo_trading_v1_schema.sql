@@ -216,6 +216,7 @@ $fixture_assert$;
 
 \ir ../drafts/2026-12-02_canonical_demo_trading_v1.sql
 \ir ../drafts/2026-12-02_canonical_market_quote_writer_v1.sql
+\ir ../drafts/2026-12-02_canonical_demo_order_entry_v1.sql
 
 DO $schema_assert$
 DECLARE
