@@ -236,6 +236,44 @@ BEGIN
 END
 $schema_assert$;
 
+-- Future active+matched discoveries from the existing exchange sync path
+-- are captured as disabled canonical candidates without any Cron change.
+INSERT INTO public.crypto_assets(coingecko_id,symbol,name)
+VALUES ('future-canonical-fixture','FUTURE','Future Canonical Fixture');
+INSERT INTO public.exchange_asset_observations(
+  exchange,market_symbol,base_symbol,quote_symbol,asset_name,coingecko_id,
+  match_status,source_url,is_active
+) VALUES (
+  'kifpool','FUTURE','FUTURE','IRT','Future Canonical Fixture',
+  'future-canonical-fixture','matched',
+  'https://fixture.invalid/kifpool/future-canonical-fixture',true
+);
+
+DO $future_sync$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_demo_pairs
+    WHERE base_coingecko_id='future-canonical-fixture'
+      AND is_enabled IS FALSE
+  ) THEN
+    RAISE EXCEPTION 'Future exchange discovery did not create a disabled canonical pair candidate';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_pair_sources
+    WHERE exchange='kifpool' AND market_symbol='FUTURE'
+  ) THEN
+    RAISE EXCEPTION 'Future exchange observation was not linked to its canonical pair';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.canonical_market_quotes q
+    JOIN public.canonical_demo_pairs p USING(pair_id)
+    WHERE p.base_coingecko_id='future-canonical-fixture'
+  ) THEN
+    RAISE EXCEPTION 'Future candidate must not receive a synthetic quote';
+  END IF;
+END
+$future_sync$;
+
 -- Two same-ticker canonical pairs receive independent CoinGecko quotes and
 -- remain separate in the public read adapter.
 INSERT INTO public.canonical_market_quotes(pair_id,provider,price,observed_at,provider_asset_id)
