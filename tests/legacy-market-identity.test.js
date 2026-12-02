@@ -51,6 +51,43 @@ test('ambiguous market rows never expose a live or stored ticker price',()=>{
  assert.equal(resolve({identity_ambiguous:true,price:'123.45'}),null);
 });
 
+test('canonical pair bridge attaches pair_id only for unique safe identities',()=>{
+ const start=html.indexOf('function attachCanonicalPairIdentity(');
+ const end=html.indexOf('\nasync function loadMarkets',start);
+ assert.ok(start>=0&&end>start,'canonical pair identity bridge must exist');
+ const attach=vm.runInNewContext(html.slice(start,end)+'; attachCanonicalPairIdentity;');
+ const rows=attach(
+  [{symbol:'SAMEUSDT',identity_ambiguous:false},{symbol:'UNIQUEUSDT',identity_ambiguous:false}],
+  [
+   {pair_id:'11111111-1111-4111-8111-111111111111',display_symbol:'SAMEUSDT',base_coingecko_id:'asset-a',price:'1',quote_fresh:true,tradable:true},
+   {pair_id:'22222222-2222-4222-8222-222222222222',display_symbol:'SAMEUSDT',base_coingecko_id:'asset-b',price:'2',quote_fresh:true,tradable:true},
+   {pair_id:'33333333-3333-4333-8333-333333333333',display_symbol:'UNIQUEUSDT',base_coingecko_id:'asset-c',price:'3',quote_fresh:true,tradable:true}
+  ]
+ );
+ assert.equal(rows[0].identity_ambiguous,true);
+ assert.equal(rows[0].canonical_pair_id,null);
+ assert.equal(rows[0].canonical_tradable,false);
+ assert.equal(rows[1].canonical_pair_id,'33333333-3333-4333-8333-333333333333');
+ assert.equal(rows[1].canonical_tradable,true);
+});
+
+test('canonical pair bridge rejects stale quotes and preserves legacy ambiguity',()=>{
+ const start=html.indexOf('function attachCanonicalPairIdentity(');
+ const end=html.indexOf('\nasync function loadMarkets',start);
+ const attach=vm.runInNewContext(html.slice(start,end)+'; attachCanonicalPairIdentity;');
+ const rows=attach(
+  [{symbol:'STALEUSDT',identity_ambiguous:false},{symbol:'OLDAMBIGUSDT',identity_ambiguous:true}],
+  [
+   {pair_id:'44444444-4444-4444-8444-444444444444',display_symbol:'STALEUSDT',base_coingecko_id:'stale',price:null,quote_fresh:false,tradable:false},
+   {pair_id:'55555555-5555-4555-8555-555555555555',display_symbol:'OLDAMBIGUSDT',base_coingecko_id:'old',price:'9',quote_fresh:true,tradable:true}
+  ]
+ );
+ assert.equal(rows[0].canonical_pair_id,'44444444-4444-4444-8444-444444444444');
+ assert.equal(rows[0].canonical_tradable,false);
+ assert.equal(rows[1].canonical_pair_id,null);
+ assert.equal(rows[1].identity_ambiguous,true);
+});
+
 test('each legacy order-entry function rejects ambiguous ticker identity',()=>{
  const guard='نماد به چند دارایی متفاوت تعلق دارد';
  const names=['trade','placeLimitOrder','placeConditionalExitOrder','placeStopLimitOrder'];
