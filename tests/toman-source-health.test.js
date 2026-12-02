@@ -63,3 +63,8 @@ test('Toman market copy names the approved sources without claiming the old Bitp
   assert.ok(!html.includes('قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند.'));
   assert.ok(html.includes('پوشش و تازگی snapshot هر منبع'));
 });
+
+test('Toman source-health copy discloses session-bound refresh and the missing server scheduler', () => {
+  assert.ok(html.includes('بازخوانی خودکار فقط در نشست کاربر و هنگام باز بودن تب بازار تومانی، هر ۵ دقیقه انجام می‌شود'));
+  assert.ok(html.includes('زمان‌بندی مستقل سمت سرور برای این فید فعال نیست'));
+});
