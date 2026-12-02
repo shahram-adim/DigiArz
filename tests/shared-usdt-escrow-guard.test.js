@@ -70,8 +70,8 @@ test('Market, Limit and Stop-Limit buy entrypoints all consult the same cross-en
     'canonical Stop-Limit must reserve against the shared ledger');
   assert.match(legacyMarket, /v_available := v_balance - v_reserved[\s\S]*?IF v_available < v_total/,
     'legacy Market buy must subtract aggregate reservations before checking total cost');
-  assert.match(canonicalMarket, /v_wallet-v_reserved < v_total/,
-    'canonical Market buy must include aggregate reservations in availability');
+  assert.match(canonicalMarket, /v_wallet\s*-\s*v_reserved\s*<\s*v_total/,
+    'canonical Market buy must subtract aggregate reservations before checking total cost');
 });
 
 test('both Limit workers preserve cross-engine escrow while processing partial fills', () => {
