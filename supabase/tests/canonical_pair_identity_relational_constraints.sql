@@ -145,7 +145,7 @@ DECLARE rejected integer := 0;
 BEGIN
   BEGIN
     INSERT INTO ci_quotes VALUES
-      ('00000000-0000-0000-0000-0000000000a1','bad-provider',99,now());
+      ('00000000-0000-0000-0000-0000000000a1','provider-x',99,now());
     -- Duplicate provider for this pair is expected to fail; proves uniqueness.
   EXCEPTION WHEN unique_violation THEN rejected := rejected + 1;
   END;
