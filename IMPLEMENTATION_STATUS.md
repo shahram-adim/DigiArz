@@ -2093,3 +2093,38 @@
 - [x] اجرای Exact decimal شامل ۲۸ مرحله PostgreSQL/Node و آزمون‌های Stop-Limit/TP-SL بود؛ نتیجه هر دو workflow برای SHA کد `a3e738d` سبز است.
 - [x] Artifact دیباگ APK برای همین SHA در Run `46870580534` ساخته شد؛ این صرفاً build artifact است و نصب روی گوشی هنوز آزمایش نشده است.
 - [!] commit مستندسازی بعدی `9548587373d9595de009354004032359dcae658d` فقط `IMPLEMENTATION_STATUS.md` را تغییر داده؛ Push workflow آن در آخرین مشاهده در حال اجرا بود و نتیجه‌اش جداگانه بررسی شود.
+
+
+## نوبت دوم تضمین کیفیت — راستی‌آزمایی شکاف استقرار فید تومانی — ۳ دسامبر ۲۰۲۶
+
+### مبنای تازه
+- [x] آخرین commitهای main خوانده شدند؛ HEAD پیش از ثبت این گزارش: `be7db951938c34de58ef2395fe29f6e966f30dea` با پیام `docs(status): confirm Toman UI workflow results`.
+- [x] فایل جاری IMPLEMENTATION_STATUS.md پیش از تغییر مجدداً از main دریافت شد؛ blob SHA: `48fc724641b55aefc9075d5ae602dcc8fd72fc0e`.
+- [x] Push workflow روی HEAD بالا، Run `46870948744`، با نتیجه SUCCESS و وضعیت completed ثبت شده است. این Run شامل Exact decimal tests است؛ Combined Status endpoint فهرست statusهای جداگانه‌ای برنگرداند.
+- [x] تغییرات روز قبل در UI پوشش منابع، شفاف‌سازی زمان‌بندی و نتیجه workflowها شناسایی شد و تکرار نشد.
+
+### یافته بحرانی تازه: کد main به RPCای وابسته است که در Production وجود ندارد
+- [x] فایل `supabase/functions/refresh-toman-market-prices/index.ts` در main با SHA blob `3bc012c1eb59df11a17267d589ddc126a3b5f961` خوانده شد. نسخه main پس از upsert قیمت جاری، به `/rest/v1/rpc/record_toman_market_price_history` درخواست می‌فرستد و انتظار دارد RPC عدد صحیح تعداد ردیف‌های درج‌شده را برگرداند.
+- [x] تابع مستقر Supabase با نسخه ۳ و SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` بازخوانی شد؛ بدنه زنده قدیمی است و تاریخچه را با REST insert مستقیم ثبت می‌کند، نه RPC اتمیک main.
+- [x] فهرست migrationهای Production تا `20261121050216` خوانده شد. همچنین `to_regprocedure('public.record_toman_market_price_history(jsonb,timestamp with time zone)')` مقدار NULL برگرداند؛ بنابراین RPC موردنیاز کد main در Production وجود ندارد.
+- [!] این یک شکاف واقعی استقرار/سازگاری است: استقرار Edge Function فعلی main پیش از نصب Migration/RPC متناظر، مرحله تاریخچه را با Warning از دست می‌دهد؛ قیمت جاری ممکن است جداگانه upsert شود. هیچ استقرار یا Migration انجام نشد.
+
+### وضعیت داده و زمان‌بندی، فقط خواندنی
+- [x] جدول `market_toman_prices`: نوبیتکس ۲۲۱ و والکس ۱۵۲ ردیف؛ آخرین `fetched_at` هر دو `2026-11-17 22:04:26.622+00`.
+- [x] جدول `market_toman_price_history`: نوبیتکس ۲۲۱ و والکس ۱۵۲ ردیف؛ آخرین `recorded_at` همان زمان است.
+- [x] ستون زمانی واقعی جدول جاری `fetched_at` و ستون تاریخچه `recorded_at` است؛ تلاش اولیه با نام ستون نادرست `updated_at/created_at` خطای 42703 داد و هیچ داده‌ای تغییر نکرد.
+- [x] Cron فعال Production اکنون ۱۴ job دارد. jobهای `digiarz-bit24-request/process` و `digiarz-iran-exchange-request/process` مربوط به کشف/همگام‌سازی دارایی‌های صرافی هستند، نه دریافت قیمت‌های تومانی. `refresh-crypto-assets-toman` فقط `refresh_crypto_assets_toman()` را اجرا می‌کند.
+- [x] آخرین سوابق cron خوانده‌شده برای درخواست/پردازش sync و refresh مشتق‌شده عمدتاً succeeded هستند؛ این موفقیت‌ها تازگی جدول‌های `market_toman_prices` را اثبات نمی‌کنند.
+- [x] پروژه Supabase `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است؛ migration ledger همان ۵۵ نسخه تا `20261121050216` را نشان می‌دهد.
+
+### اقدام و مرز ایمنی
+- [x] اقدام این نوبت ثبت این یافته تازه در همین فایل وضعیت است؛ هیچ کد اجرایی یا SQL Production تغییر نکرد.
+- [x] همه Queryهای Supabase فقط SELECT/metadata بودند؛ هیچ Edge Function، Worker، RPC مالی، Cron یا refresh اجرا نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، دفترکل یا داده شخصی کاربر خوانده/ایجاد/تغییر داده نشد.
+- [x] هیچ Migration، DDL، Grant، Policy، Secret، Auth setting، Deploy، Merge یا Release انجام نشد.
+
+### گام اجرایی بعدی
+1. Candidate Migration مربوط به RPC اتمیک را در GitHub با تابع زنده، امضای دقیق PostgREST و ACL مقایسه کن؛ نبود آن در migration ledger را با یک migration افزایشیِ مستقل و نام‌گذاری صحیح حل کن، نه با تغییر تاریخچه migration.
+2. تست ایزوله باید نبود/وجود RPC، پاسخ عدد صحیح، ACL برای service role، رد anon/authenticated، idempotency شش‌ساعته و رقابت دو نشست را پوشش دهد.
+3. تنها پس از موفقیت CI و تأیید صریح مالک، ابتدا Migration/RPC و سپس Edge Function مستقر شوند؛ ترتیب معکوس ممنوع است.
+4. PR #71 و قرارداد زنده Bit24/Kifpool همچنان جداگانه نیازمند reconcile و شواهد provider هستند؛ وجود cron asset-sync موفق، اثبات feed قیمت نیست.
