@@ -43,7 +43,7 @@
         const numericPrice=Number(q?.price);
         const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&Number.isFinite(numericPrice)&&numericPrice>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
         const symbol=String(p.display_symbol||'').trim().toUpperCase(),identityAmbiguous=!!symbol&&symbolCounts.get(symbol)>1;
-        return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,tradable:fresh&&!identityAmbiguous};
+        return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,ticker_safe:!identityAmbiguous,tradable:fresh};
       });
     }
     async function listBalances(){
