@@ -20,14 +20,14 @@
       if(error)throw error;
       const rows=pairs||[],ids=[...new Set(rows.map(x=>x.base_coingecko_id).filter(Boolean))],pairIds=rows.map(x=>x.pair_id);
       const [quotesResult,assetsResult]=await Promise.all([
-        pairIds.length?client.from('canonical_market_quotes').select('pair_id,price,observed_at,provider').in('pair_id',pairIds):Promise.resolve({data:[],error:null}),
+        pairIds.length?client.from('canonical_market_quotes').select('pair_id,price,observed_at,provider,provider_asset_id').in('pair_id',pairIds):Promise.resolve({data:[],error:null}),
         ids.length?client.from('crypto_assets').select('coingecko_id,symbol,name,image_url').in('coingecko_id',ids):Promise.resolve({data:[],error:null})
       ]);
       if(quotesResult.error)throw quotesResult.error;if(assetsResult.error)throw assetsResult.error;
       const quotes=new Map((quotesResult.data||[]).map(q=>[q.pair_id,q])),assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
       return rows.map(p=>{
         const q=quotes.get(p.pair_id),a=assets.get(p.base_coingecko_id),stamp=q?.observed_at?Date.parse(q.observed_at):NaN,age=now()-stamp;
-        const fresh=!!q&&q.provider==='CoinGecko'&&Number(q.price)>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
+        const numericPrice=Number(q?.price);\n        const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&Number.isFinite(numericPrice)&&numericPrice>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
         return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,tradable:fresh};
       });
     }
