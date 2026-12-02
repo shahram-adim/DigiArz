@@ -293,6 +293,8 @@ DECLARE
   v_stop_a uuid;
   v_stop_b uuid;
   v_negative_order uuid;
+  v_negative_cond_order uuid;
+  v_negative_stop_order uuid;
   v_rejected integer := 0;
 BEGIN
   SELECT pair_id INTO v_pair_a FROM public.canonical_demo_pairs WHERE base_coingecko_id='aero';
@@ -391,22 +393,34 @@ BEGIN
   EXCEPTION WHEN foreign_key_violation THEN v_rejected:=v_rejected+1;
   END;
 
+  INSERT INTO public.canonical_demo_orders(
+    user_id,pair_id,base_coingecko_id,display_symbol,side,order_type,
+    amount,price,filled_amount,remaining_amount,status
+  ) VALUES
+    (v_user,v_pair_a,'aero','AEROUSDT','sell','conditional',1,1.5,0,1,'pending')
+  RETURNING id INTO v_negative_cond_order;
   BEGIN
     INSERT INTO public.canonical_conditional_orders(
       order_id,user_id,pair_id,base_coingecko_id,order_kind,trigger_price,amount
     ) VALUES
-      (v_cond_a,v_user,v_pair_b,'aerodrome-finance','take_profit',9,1);
+      (v_negative_cond_order,v_user,v_pair_b,'aerodrome-finance','take_profit',9,1);
     RAISE EXCEPTION 'cross-pair conditional unexpectedly accepted';
-  EXCEPTION WHEN unique_violation OR foreign_key_violation THEN v_rejected:=v_rejected+1;
+  EXCEPTION WHEN foreign_key_violation THEN v_rejected:=v_rejected+1;
   END;
 
+  INSERT INTO public.canonical_demo_orders(
+    user_id,pair_id,base_coingecko_id,display_symbol,side,order_type,
+    amount,price,filled_amount,remaining_amount,status
+  ) VALUES
+    (v_user,v_pair_a,'aero','AEROUSDT','sell','stop_limit',1,1.4,0,1,'pending')
+  RETURNING id INTO v_negative_stop_order;
   BEGIN
     INSERT INTO public.canonical_stop_limit_orders(
       parent_order_id,user_id,pair_id,base_coingecko_id,trigger_price,limit_price,amount
     ) VALUES
-      (v_stop_a,v_user,v_pair_b,'aerodrome-finance',9,8.5,1);
+      (v_negative_stop_order,v_user,v_pair_b,'aerodrome-finance',9,8.5,1);
     RAISE EXCEPTION 'cross-pair stop-limit unexpectedly accepted';
-  EXCEPTION WHEN unique_violation OR foreign_key_violation THEN v_rejected:=v_rejected+1;
+  EXCEPTION WHEN foreign_key_violation THEN v_rejected:=v_rejected+1;
   END;
 
   IF v_rejected<>4 THEN
