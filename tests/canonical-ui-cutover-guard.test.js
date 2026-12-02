@@ -47,3 +47,23 @@ test('canonical and legacy reservations cannot share the same wallet until one c
  assert.match(liveSnapshot,/public\.order_reservations/,'legacy order engine keeps its separate reservation ledger');
  assert.match(liveSnapshot,/UPDATE public\.wallets[\s\S]{0,300}balance_usdt/,'legacy worker debits the same USDT wallet');
 });
+
+
+test('canonical UI cutover also waits for legacy cancellation and history views',()=>{
+ const cancelPaths=[
+  ['cancelLimitOrder','cancel_limit_order'],
+  ['cancelConditionalExitOrder','cancel_conditional_exit_order'],
+  ['cancelStopLimitOrder','cancel_stop_limit_order']
+ ];
+ for(const [fn,rpc] of cancelPaths){
+  const source=functionSource(fn);
+  assert.match(source,new RegExp("rpc\\(['\"]"+rpc+"['\"]"),fn+' must remain paired with its current legacy reservation lifecycle');
+  assert.doesNotMatch(source,/rpc\(['"]cancel_canonical_/,fn+' must not switch cancellation independently');
+ }
+ const history=functionSource('loadHistory');
+ const allOrders=functionSource('loadAllOrders');
+ assert.match(history,/from\(['"]trades['"]\)/,'history still reads the legacy trades ledger');
+ assert.doesNotMatch(history,/canonical_demo_trades/,'canonical trades must not appear before atomic UI cutover');
+ assert.match(allOrders,/from\(['"]orders['"]\)/,'order history still reads legacy orders');
+ assert.doesNotMatch(allOrders,/canonical_demo_orders/,'canonical orders must not appear before atomic UI cutover');
+});
