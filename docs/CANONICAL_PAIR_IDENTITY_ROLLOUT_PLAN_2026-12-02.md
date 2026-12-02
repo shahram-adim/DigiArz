@@ -127,3 +127,13 @@ Before creating pair_id replacements, the disposable harness must load and finge
 - Additional live function dependencies identified from function bodies: `public.current_account_is_active()`, `public.get_demo_trading_fee_rate(text,text)`, `auth.uid()`, `private.market_price_sync_requests`, and table dependencies on `wallets`, `transactions`, `profiles`, and `demo_trading_fees`. The exact helper definitions for the two public helpers were captured. The trigger helper and private sync queue still need full DDL/definition and ACL capture before claiming the harness is dependency-complete.
 - Important harness requirement: preserve the existing `search_path` settings (empty for trading SECURITY DEFINER helpers; `pg_catalog` for the market refresh function), grants, RLS policies and active-account guard. Do not copy production data or secrets into fixtures.
 - Next: capture exact definitions/DDL for `private.guard_active_account_writes()`, `private.market_price_sync_requests`, and all referenced table dependencies (`profiles`, `wallets`, `transactions`, `demo_trading_fees`), then construct the disposable source-faithful harness. No Production writes, migration, pair activation, Cron/Worker changes, merge or deployment occurred.
+
+
+### Dependency capture continuation — 2026-12-02
+
+Further catalog-only SELECTs recovered the remaining directly referenced guard/helper metadata:
+- Exact trigger function `private.guard_active_account_writes()`: SECURITY DEFINER, empty search_path; locks the matching `profiles` row `FOR SHARE`, rejects inactive/missing profiles, and returns NEW. Preserve this guard and its locking behavior in disposable tests.
+- `private.market_price_sync_requests` schema: `request_id bigint PRIMARY KEY`, `queued_at timestamptz NOT NULL DEFAULT now()`, `provider text NOT NULL DEFAULT 'CoinGecko'`.
+- Additional dependencies: `profiles(id, email, created_at, is_active, deactivated_at)`; `wallets` has unique user_id, USDT and IRR balances with nonnegative check; `transactions` stores currency/amount/type and references auth.users; `demo_trading_fees` is keyed by quote_asset with maker/taker rates bounded 0..0.05.
+- The two public helper definitions and trigger helper definition have been captured; user-owned tables have RLS enabled, and public market/catalog read policies and authenticated own-row policies were inventoried. No user financial rows were exported.
+- Remaining before a source-faithful harness: recover the complete current definitions for the six primary RPC/worker functions and `refresh_market_prices()` plus the private sync queue's index/ACL and all transitive helper dependencies; reconcile exact migration source ledger. The migration-ledger mismatch remains a hard stop for any Production rollout.
