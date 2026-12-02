@@ -20,6 +20,7 @@ DECLARE
   v_row record;
   v_price numeric;
   v_rows integer := 0;
+  v_affected integer := 0;
   v_observed_at timestamptz := COALESCE(p_observed_at, now());
 BEGIN
   IF p_response IS NULL OR jsonb_typeof(p_response) <> 'object' THEN
@@ -47,7 +48,7 @@ BEGIN
       CONTINUE;
     END IF;
 
-    INSERT INTO public.canonical_market_quotes (
+    INSERT INTO public.canonical_market_quotes AS current_quote (
       pair_id, provider, price, observed_at, received_at, provider_asset_id
     )
     VALUES (
@@ -60,20 +61,14 @@ BEGIN
       observed_at = EXCLUDED.observed_at,
       received_at = EXCLUDED.received_at,
       provider_asset_id = EXCLUDED.provider_asset_id
-    WHERE EXCLUDED.observed_at >= public.canonical_market_quotes.observed_at;
+    WHERE EXCLUDED.observed_at >= current_quote.observed_at;
 
-    GET DIAGNOSTICS v_rows = ROW_COUNT;
+    GET DIAGNOSTICS v_affected = ROW_COUNT;
     -- Count only an inserted or newer quote. Stale responses are ignored.
-    v_rows := v_rows;
+    v_rows := v_rows + v_affected;
   END LOOP;
 
-  RETURN (
-    SELECT count(*)::integer
-    FROM public.canonical_market_quotes q
-    WHERE q.provider = 'CoinGecko'
-      AND q.observed_at = v_observed_at
-      AND q.received_at >= v_observed_at - interval '1 minute'
-  );
+  RETURN v_rows;
 END;
 $function$;
 
