@@ -347,3 +347,13 @@ test('canonical balances paginate beyond the Supabase 1000-row response ceiling'
  assert.equal(result[count-1].coingecko_id,'coin-1204');
  assert.equal(result[count-1].available_balance,'1205');
 });
+
+
+test('every canonical order-entry type rejects ticker-only identity before calling Supabase',()=>{
+ const api=create(fakeClient());
+ assert.throws(()=>api.placeMarketOrder({symbol:'AAAUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
+ assert.throws(()=>api.placeLimitOrder({symbol:'AAAUSDT',side:'buy',amount:'1',limit_price:'2'}),/pair_id UUID/);
+ assert.throws(()=>api.placeConditionalExit({symbol:'AAAUSDT',order_kind:'take_profit',amount:'1',trigger_price:'2'}),/pair_id UUID/);
+ assert.throws(()=>api.placeStopLimitOrder({symbol:'AAAUSDT',side:'buy',amount:'1',trigger_price:'2',limit_price:'2.1'}),/pair_id UUID/);
+ assert.throws(()=>api.cancelOrder({order_id:'AAAUSDT',order_type:'limit'}),/canonical order UUID/);
+});
