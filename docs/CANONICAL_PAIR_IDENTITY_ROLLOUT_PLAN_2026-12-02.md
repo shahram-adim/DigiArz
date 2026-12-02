@@ -367,3 +367,11 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - CI note: run #3187 exposed an authentication-context setup defect in the new disposable lifecycle test (not a Production failure). The test was corrected to reassert the synthetic JWT identity inside its transaction; final-commit run #3191 is executing that corrected integration. Earlier runs #3189 and #3190 completed successfully on their respective preceding commits, but they do not include the final auth-context test correction.
 
 - Final lifecycle verification: CI run #3191 (`46839252126`) completed successfully on code commit `590ea5784e1b11e86f800c064a1fd53aa71ca4d4`; all 38 steps passed, including the corrected canonical TP/SL and Stop-Limit lifecycle integration, existing two-session race regressions, current Limit RPC collision fixture, and source-pinned quote-refresh rehearsal. This validates the Draft/disposable test suite only; it does not activate any Production pair or deploy the UI.
+
+## 2026-12-02 — Final-head CI confirmation and frontend cutover audit
+
+- The latest PR head `b7661bc49aa752baf03c9f3ea88dbf49931fc964` completed workflow run #3193 (`46839501604`) with conclusion **SUCCESS**; the exact-decimal job completed all 38 steps.
+- This is a docs-head confirmation. The code-bearing lifecycle run #3191 (`46839252126`) remains the run that validates the TP/SL and Stop-Limit integration changes.
+- A fresh source inspection of `index.html` confirms the browser still loads legacy `market_prices(symbol)` and `demo_trading_pairs(pair_symbol)`, joins them by ticker, and continues to use the old symbol-keyed order/reservation RPCs. The market loader's `attachMarketAssetMetadata()` maps by display symbol. This is not safe for duplicate tickers and cannot be treated as canonical pair_id UI.
+- Do not partially switch the browser to the draft `canonical_demo_market` view: the canonical schema is not deployed, the view has no enabled Production candidates, and the order-entry, balances, open-orders, history, cancel and worker paths must cut over together behind a verified compatibility contract.
+- Release gate remains closed: PR #75 is Draft/unmerged; Production remains SELECT-only; no migration, pair activation, merge, deployment, Cron/Auth/Worker change, or live order/wallet modification was performed.
