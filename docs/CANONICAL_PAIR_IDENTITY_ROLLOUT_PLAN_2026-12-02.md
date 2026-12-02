@@ -1,0 +1,79 @@
+# Canonical pair identity rollout plan — 2026-12-02
+
+## Decision
+
+Do not activate the 56 newly reconciled assets on the current ticker-keyed trading engine. The current schema cannot safely distinguish two assets that share a ticker. This is a correctness barrier, not a market-eligibility issue.
+
+## Verified source-level dependencies
+
+The current `main` source has the following ticker-keyed paths:
+
+| Path | Current identity used | Required identity |
+|---|---|---|
+| `demo_trading_pairs` | `pair_symbol` primary key, `base_coingecko_id` metadata | immutable `pair_id`; unique canonical base ID + quote |
+| `market_prices` | `symbol` primary key | `pair_id` + source (and quote currency) |
+| `execute_demo_trade(p_symbol)` | parses base ticker; reads price by symbol | accept pair_id; derive canonical base ID and quote |
+| `place_limit_order(p_symbol)` | stores order symbol and reserves ticker asset | store pair_id/base asset ID; reserve canonical asset |
+| `process_limit_orders()` | loads `orders.symbol`; reads symbol price | join pair_id and canonical quote |
+| `process_conditional_orders()` | `conditional_orders.symbol`; calls market engine with symbol | conditional order references pair_id |
+| `order_reservations` | `asset` text ticker | canonical asset ID (quote USDT can remain a reserved currency code) |
+| `asset_balances` | `(user_id, asset)` ticker | `(user_id, coingecko_id)` for crypto assets; currency code for fiat/stable quote |
+| `orders`, `trades`, `transactions` | symbol/currency display values | immutable canonical ID/pair ID plus retained display snapshot |
+| `refresh_market_prices()` | CoinGecko ID is mapped into ticker-keyed `market_prices` | upsert canonical quote keyed by pair_id/coingecko_id |
+
+The market and order functions are SECURITY DEFINER and must retain their current auth, account-active, fee, exact-decimal, row-locking, and reservation invariants during any replacement.
+
+## Target identity model
+
+1. `canonical_asset_catalog`: one row per immutable `coingecko_id`.
+2. `demo_trading_pairs`: immutable UUID `id` (pair_id), `base_coingecko_id`, `quote_asset`; unique constraint on `(base_coingecko_id, quote_asset)`. `pair_symbol` is display-only and explicitly non-unique.
+3. `canonical_market_quotes`: `(pair_id, source)` key, exact numeric price, quote asset, observed_at, provider payload reference.
+4. `orders` and `conditional_orders`: non-null pair_id for new orders; retain symbol as immutable display snapshot only.
+5. `order_reservations`: canonical base ID for crypto reserves; quote currency code for USDT reserves; add a check/typed identity to prevent namespace collision.
+6. `asset_balances`: canonical base ID for crypto assets. Keep a compatibility view for legacy UI only after collision behavior is explicitly resolved.
+7. `trades` and `transactions`: canonical asset/pair references so history, P&L, and exports cannot merge distinct projects with the same ticker.
+
+## Safe rollout sequence (no production execution authorized)
+
+### Phase A — schema and source inventory
+- Recover and reconcile the complete applied migration ledger first; the known missing source migrations and timestamp mismatches remain a hard stop.
+- Build a disposable PostgreSQL 17 fixture from the exact production definitions, not hand-written approximations.
+- Inventory every function, trigger, view, edge function, frontend RPC, scheduled worker, and admin tool that reads/writes symbol, asset, pair_symbol, or coingecko_id.
+- Freeze a reviewed compatibility contract for old RPC signatures and new pair_id signatures.
+
+### Phase B — additive canonical schema
+- Add canonical tables/columns and foreign keys as nullable/additive only.
+- Backfill only rows with a provable one-to-one mapping. Ambiguous ticker-only historical rows must be quarantined, never guessed.
+- Add unique constraints on canonical identities; do not impose uniqueness on display ticker.
+- Keep old workers running unchanged until the new engine is fully tested; do not run both writers against the same quote or order rows.
+
+### Phase C — canonical engine
+- Implement pair_id-based market, limit, cancellation, partial-fill, reservation, TP/SL, and Stop-Limit paths.
+- Resolve quote prices only by pair_id and freshness/source policy.
+- Resolve balances and reservations by canonical asset ID.
+- Ensure all writes (orders, trades, ledger transactions, balances, reservations) carry canonical references.
+- Keep legacy symbol RPCs only as safe adapters that resolve a unique ticker; reject ambiguous tickers with a clear error.
+
+### Phase D — disposable end-to-end verification
+For each of the 56 IDs, test:
+- unique pair creation and independent quote ingestion despite ticker collisions;
+- market buy/sell and exact fee calculation;
+- limit buy/sell, partial fills, reservation accounting, cancellation and release;
+- TP/SL and Stop-Limit trigger, execution, retry and rejection;
+- cross-routing negative tests: an order for canonical ID A must never consume B's price, balance, reservation, or trade history;
+- concurrent order and quote refresh races;
+- RLS, SECURITY DEFINER search_path, grants, active-account guards and cron idempotency.
+
+### Phase E — explicit release gate
+- Independent review and complete green CI.
+- Reconcile migrations against the actual applied ledger.
+- Owner approval required before any production migration, worker cutover, pair activation, merge, or deployment.
+- Roll out in small monitored batches with rollback plan; only then automate future exchange additions.
+
+## Immediate next implementation task
+
+Create a disposable source-faithful integration harness that imports the exact current definitions for the functions above, then evolve it with the canonical schema and run the 56-ID collision matrix through the full lifecycle. Do not write a speculative production migration before this harness passes.
+
+## Current safety status
+
+This document is design/review material only. It does not change Supabase Production, enable any listing or pair, alter Cron/Worker/Auth, merge a PR, or authorize deployment.
