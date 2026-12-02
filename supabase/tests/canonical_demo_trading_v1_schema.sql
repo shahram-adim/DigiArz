@@ -221,6 +221,7 @@ INSERT INTO public.admin_market_listings(coingecko_id) VALUES ('aero');
 \ir ../drafts/2026-12-02_canonical_demo_trading_v1.sql
 \ir ../drafts/2026-12-02_canonical_market_quote_writer_v1.sql
 \ir ../drafts/2026-12-02_canonical_demo_order_entry_v1.sql
+\ir ../drafts/2026-12-02_canonical_conditional_stoplimit_v1.sql
 
 DO $schema_assert$
 DECLARE
@@ -262,6 +263,14 @@ BEGIN
      OR has_function_privilege('authenticated',
        'private.upsert_canonical_quotes_from_coingecko_response(jsonb,timestamp with time zone)','EXECUTE') THEN
     RAISE EXCEPTION 'Browser roles must not execute the canonical quote writer';
+  END IF;
+  IF to_regprocedure('public.place_canonical_conditional_exit(uuid,text,numeric,numeric)') IS NULL
+     OR to_regprocedure('public.process_canonical_conditional_orders()') IS NULL
+     OR to_regprocedure('public.place_canonical_stop_limit_sell(uuid,numeric,numeric,numeric)') IS NULL
+     OR to_regprocedure('public.process_canonical_stop_limit_orders()') IS NULL
+     OR to_regprocedure('public.cancel_canonical_conditional_order(uuid)') IS NULL
+     OR to_regprocedure('public.cancel_canonical_stop_limit_order(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'Canonical TP/SL or Stop-Limit RPC lifecycle is incomplete';
   END IF;
   IF NOT has_function_privilege('service_role',
        'private.upsert_canonical_quotes_from_coingecko_response(jsonb,timestamp with time zone)','EXECUTE') THEN
