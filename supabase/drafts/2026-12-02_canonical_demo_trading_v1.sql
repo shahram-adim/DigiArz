@@ -564,4 +564,94 @@ WHEN (
 )
 EXECUTE FUNCTION private.sync_canonical_demo_pair_candidate();
 
+
+-- Also reconcile observations when an asset becomes active after its exchange
+-- observation arrived. Exchange sync may update crypto_assets independently;
+-- this trigger closes that discovery-order gap without enabling any pair.
+CREATE OR REPLACE FUNCTION private.sync_canonical_demo_pairs_after_asset_update()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_observation record;
+  v_pair_id uuid;
+BEGIN
+  IF NEW.is_active IS NOT TRUE
+     OR (OLD.is_active IS NOT DISTINCT FROM NEW.is_active
+         AND OLD.symbol IS NOT DISTINCT FROM NEW.symbol)
+     OR NEW.symbol IS NULL
+     OR pg_catalog.upper(NEW.symbol) !~ '^[A-Z0-9]{1,15}
+
+     OR pg_catalog.upper(NEW.symbol) = 'USDT' THEN
+    RETURN NEW;
+  END IF;
+
+  FOR v_observation IN
+    SELECT o.*
+    FROM public.exchange_asset_observations o
+    WHERE o.coingecko_id = NEW.coingecko_id
+      AND o.exchange IN ('bit24','kifpool','tabdeal')
+      AND o.is_active IS TRUE
+      AND o.match_status = 'matched'
+      AND pg_catalog.btrim(o.market_symbol) <> ''
+    ORDER BY o.id
+  LOOP
+    INSERT INTO public.canonical_demo_pairs AS existing_pair (
+      base_coingecko_id, quote_asset, display_symbol
+    ) VALUES (
+      NEW.coingecko_id, 'USDT', pg_catalog.upper(NEW.symbol) || 'USDT'
+    )
+    ON CONFLICT (base_coingecko_id, quote_asset)
+    DO UPDATE SET
+      display_symbol = CASE WHEN existing_pair.is_enabled IS FALSE
+        THEN EXCLUDED.display_symbol ELSE existing_pair.display_symbol END,
+      updated_at = now();
+
+    SELECT p.pair_id INTO v_pair_id
+    FROM public.canonical_demo_pairs p
+    WHERE p.base_coingecko_id = NEW.coingecko_id
+      AND p.quote_asset = 'USDT';
+
+    INSERT INTO public.canonical_pair_sources (
+      pair_id, base_coingecko_id, observation_id, exchange, market_symbol,
+      base_symbol, quote_symbol, source_url, source_last_seen_at
+    ) VALUES (
+      v_pair_id, NEW.coingecko_id, v_observation.id, v_observation.exchange,
+      v_observation.market_symbol, v_observation.base_symbol,
+      v_observation.quote_symbol, v_observation.source_url,
+      v_observation.last_seen_at
+    )
+    ON CONFLICT (observation_id) DO UPDATE SET
+      pair_id = EXCLUDED.pair_id,
+      base_coingecko_id = EXCLUDED.base_coingecko_id,
+      exchange = EXCLUDED.exchange,
+      market_symbol = EXCLUDED.market_symbol,
+      base_symbol = EXCLUDED.base_symbol,
+      quote_symbol = EXCLUDED.quote_symbol,
+      source_url = EXCLUDED.source_url,
+      source_last_seen_at = EXCLUDED.source_last_seen_at;
+  END LOOP;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.sync_canonical_demo_pairs_after_asset_update()
+  FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS canonical_pair_candidate_after_asset_activation
+  ON public.crypto_assets;
+CREATE TRIGGER canonical_pair_candidate_after_asset_activation
+AFTER UPDATE OF is_active, symbol ON public.crypto_assets
+FOR EACH ROW
+WHEN (
+  NEW.is_active IS TRUE
+  AND (OLD.is_active IS DISTINCT FROM NEW.is_active
+       OR OLD.symbol IS DISTINCT FROM NEW.symbol)
+)
+EXECUTE FUNCTION private.sync_canonical_demo_pairs_after_asset_update();
+
+
 COMMIT;
