@@ -12,7 +12,7 @@
   const SCALE=10n**18n;
   function scaledDecimal(value,label){
     const s=String(value??'');
-    if(!/^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,18})?$/.test(s))throw new Error('Invalid canonical '+label+' decimal');
+    if(!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/.test(s))throw new Error('Invalid canonical '+label+' decimal');
     const [whole,fraction='']=s.split('.');
     return BigInt(whole)*SCALE+BigInt((fraction+'0'.repeat(18)).slice(0,18));
   }
