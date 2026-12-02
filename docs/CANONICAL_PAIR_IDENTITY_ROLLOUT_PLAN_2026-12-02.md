@@ -256,3 +256,13 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - This is disposable CI verification only. It does not activate the 56 assets or prove a Production cutover. The live refresh_market_prices() function is not yet wired to the canonical quote writer; the live SECURITY DEFINER source/dependency harness and migration-ledger reconciliation remain hard blockers.
 - Next safe implementation: expand the disposable source-faithful harness to include the exact live helper definitions, grants, triggers, constraints, and RLS dependencies; compare pinned function fingerprints in CI. Only after that, test the canonical quote writer and complete pair_id market/conditional paths against the faithful fixture.
 - Production remains read-only; no migration, activation, merge, deployment, Cron/Auth/Worker change, or order/wallet modification was performed.
+
+
+## CI verification — 56-asset canonical quote ingestion and lifecycle (run #3152)
+
+- Workflow run [46830319366](https://github.com/shahram-adim/DigiArz/actions/runs/46830319366) on HEAD `9b3f5d14a17e4096d6c4a4fdeda409377aa05926` completed with conclusion **success**. The job completed all 33 numbered test steps plus setup/cleanup.
+- The dedicated step **Verify canonical CoinGecko quote ingestion across all 56 assets** passed. It verifies 56 independently keyed canonical quotes, duplicate-ticker separation, invalid/negative/non-finite/unknown ID rejection, stale-response protection, and exact decimal handling in disposable PostgreSQL.
+- The same run passed canonical schema/lifecycle, current Market and TP-SL collision checks, the captured-function collision harness, exact-decimal rehearsals, Limit worker and cancellation, two-session Limit/TP-SL/Stop-Limit races, parent-child lifecycle, conditional exits, and Toman history concurrency.
+- This confirms the checked-in disposable test suite only. It does **not** mean Production quotes are being written for the 56 assets: `refresh_market_prices()` is still not wired to the canonical quote writer, and Production has 0/56 enabled canonical pairs in the last SELECT snapshot.
+- Next: build and test a source-pinned disposable integration of the exact `refresh_market_prices()` response branch with the canonical writer, preserving the legacy path and existing Cron cadence. Do not edit the live function or Cron. Then continue the dependency-complete source harness and migration reconciliation.
+- PR #75 remains Draft/unmerged. No Production writes, pair activation, migration, merge, deployment, or Cron/Auth/Worker changes occurred.
