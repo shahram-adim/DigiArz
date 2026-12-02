@@ -112,3 +112,29 @@ test('shared wallet summary is authenticated-only and reports both reservation l
  assert.match(integration,/wallet_summary_acl/);
  assert.match(integration,/over-reserved wallet/);
 });
+
+
+test('pair identity remains fail-closed for duplicate tickers and stale canonical quotes',()=>{
+ const market=html.slice(html.indexOf('function attachCanonicalPairIdentity('),html.indexOf('async function loadMarkets('));
+ assert.match(market,/matches\.length!==1/,'a ticker must never select an arbitrary canonical pair');
+ assert.match(market,/canonical_pair_id:ambiguous\?null:pair\.pair_id/,'ambiguous identities must not expose a pair id');
+ assert.match(market,/canonical_quote_fresh:fresh&&!ambiguous/,'stale quotes must not be marked tradable');
+ assert.match(market,/canonical_tradable:fresh&&!ambiguous/,'stale quotes must fail closed');
+ const chart=html.slice(html.indexOf('function openChart('),html.indexOf('\nasync function fetchBinanceResponse'));
+ assert.match(chart,/function openChart\(symbol\)/,'the live chart is still ticker-addressed and must be included in the eventual atomic cutover');
+ assert.doesNotMatch(chart,/pair_id/,'do not claim chart identity is migrated while it is still ticker-only');
+});
+
+test('canonical adapter exposes pair_id-only trading and explicit canonical lifecycle reads',()=>{
+ const adapter=fs.readFileSync(path.join(__dirname,'..','src','canonical-pair-trading.js'),'utf8');
+ assert.match(adapter,/function pairId\(value\)[\s\S]{0,180}canonical pair_id UUID is required/);
+ for(const rpc of ['place_canonical_market_order','place_canonical_limit_order','place_canonical_conditional_exit','place_canonical_stop_limit_order']){
+  assert.ok(adapter.includes("'"+rpc+"'"),'missing canonical RPC adapter '+rpc);
+ }
+ for(const read of ['listEnabledPairs','getWalletSummary','listBalances','listOpenOrders','listHistory','cancelOrder']){
+  assert.match(adapter,new RegExp('\\b'+read+'\\b'),'missing canonical lifecycle adapter '+read);
+ }
+ assert.match(adapter,/get_my_demo_wallet_summary/);
+ assert.match(adapter,/canonical_demo_orders/);
+ assert.match(adapter,/canonical_demo_trades/);
+});
