@@ -27,7 +27,8 @@
       const quotes=new Map((quotesResult.data||[]).map(q=>[q.pair_id,q])),assets=new Map((assetsResult.data||[]).map(a=>[a.coingecko_id,a]));
       return rows.map(p=>{
         const q=quotes.get(p.pair_id),a=assets.get(p.base_coingecko_id),stamp=q?.observed_at?Date.parse(q.observed_at):NaN,age=now()-stamp;
-        const numericPrice=Number(q?.price);\n        const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&Number.isFinite(numericPrice)&&numericPrice>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
+        const numericPrice=Number(q?.price);
+        const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&Number.isFinite(numericPrice)&&numericPrice>0&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
         return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,tradable:fresh};
       });
     }
