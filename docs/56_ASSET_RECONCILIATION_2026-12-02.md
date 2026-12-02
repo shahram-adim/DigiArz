@@ -103,3 +103,10 @@ These tests establish regression coverage and current-engine limitations; they d
 ## Safety
 
 This snapshot used SELECT-only Production queries. No listing, pair, price, order, reservation, wallet, balance, schema, function, trigger, RLS, grant, Cron, or Edge Function was changed. No asset was activated. This report is not deployment approval.
+
+
+## CI verification update — 2026-12-02
+
+- The full 56-candidate identity matrix passed in Exact decimal workflow runs [#3048](https://github.com/shahram-adim/DigiArz/actions/runs/46814616560) and [#3049](https://github.com/shahram-adim/DigiArz/actions/runs/46814651192).
+- In both runs, `Verify canonical pair identity across demo trading lifecycle` completed successfully. The matrix asserts 56 canonical IDs, 28 distinct tickers, 56 distinct base/USDT pair identities, and 56 independently keyed fixture quotes.
+- This is a PostgreSQL TEMP-table contract test. It is not a production pair import, market-price sync, activation, or canonical RPC implementation.
