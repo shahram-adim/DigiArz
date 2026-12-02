@@ -82,3 +82,11 @@ This document is design/review material only. It does not change Supabase Produc
 ## 2026-12-02 — Full candidate-matrix contract added
 
 Extended `supabase/tests/canonical_pair_lifecycle_identity_contract.sql` with all 56 exchange-observed CoinGecko IDs and their 28 ticker groups. In the disposable PostgreSQL contract fixture, the matrix requires 56 distinct canonical assets, 56 distinct base/USDT pair identities, and 56 independently keyed quote rows. This supplements (does not replace) the AERO lifecycle routing checks. The workflow already invokes this SQL file in the existing PostgreSQL 17 CI job. The matrix is a relational contract test; it does not execute Production RPCs or prove the canonical engine has been implemented. Await the PR CI result before treating the test as verified.
+
+
+## 2026-12-02 — 56-ID matrix CI verified
+
+- Exact PR commits `f71e0b257f02a33f7a2e39aead1f8daec7b1e98d` and `41affd4dafedd0329066b8c6ceeb071eb2c337b7` each have a completed successful Exact decimal workflow: runs [46814616560](https://github.com/shahram-adim/DigiArz/actions/runs/46814616560) and [46814651192](https://github.com/shahram-adim/DigiArz/actions/runs/46814651192).
+- Both runs report the PostgreSQL step `Verify canonical pair identity across demo trading lifecycle` as completed/success, as well as the existing source-faithful Market, Limit and TP-SL collision checks and lifecycle/race regressions.
+- This verifies the disposable SQL identity contract/matrix and regression suite only. It does not mean 56 production pairs were created, quotes ingested, assets activated, or real RPCs converted to pair_id.
+- Next: build a dependency-complete disposable source-faithful harness for canonical pair_id execution; compare imported function definitions against pinned source hashes and fail CI on drift. Production remains read-only and the migration ledger remains a release blocker.
