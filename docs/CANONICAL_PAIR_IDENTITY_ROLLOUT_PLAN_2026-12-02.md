@@ -224,3 +224,10 @@ Reconciliation findings retained from the source audit:
 - A Node regression test `tests/migration-archive-integrity.test.js` now checks all 55 archive versions, the 20 timestamp mappings, the known Kifpool semantic difference, the precision-migration content mismatch, and the two local-only files. CI result is pending.
 
 This materially resolves the missing-source recovery blocker, but does **not** establish that a reconciled 55-migration replay is safe. Full PostgreSQL 17 replay, dependency bootstrap, resulting schema/function/trigger/RLS/grant comparison, and cron verification are still required. No migration, db push, schema change, worker/Cron change, pair activation, or Production write was performed.
+
+
+## CI verification — recovered migration archive integrity
+
+- Workflow run [46819821994](https://github.com/shahram-adim/DigiArz/actions/runs/46819821994), run #3111, completed **success** on commit `0c9bb22336ac636c8e3619dc8dc0c131f148faba`.
+- All **35/35 workflow steps** passed. The Node suite included the new migration archive integrity checks; the PostgreSQL 17 contract, live-function snapshot, decimal precision, order lifecycle and concurrency checks also passed.
+- This verifies archive completeness and the current disposable tests. It is not a full replay of all 55 migrations and does not activate any asset.
