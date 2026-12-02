@@ -88,9 +88,7 @@ BEGIN
 
     v_fee_rate:=public.get_demo_trading_fee_rate('USDT','maker');
     v_required:=p_amount*p_limit_price*(1+v_fee_rate);
-    SELECT COALESCE(sum(r.reserved_amount-r.consumed_amount-r.released_amount),0)
-    INTO v_reserved FROM public.canonical_order_reservations r
-    WHERE r.user_id=v_uid AND r.reserved_asset='USDT' AND r.status='reserved';
+    v_reserved:=private.demo_usdt_outstanding_reservations(v_uid);
     IF v_wallet-v_reserved<v_required THEN
       RAISE EXCEPTION 'Insufficient available USDT balance';
     END IF;
