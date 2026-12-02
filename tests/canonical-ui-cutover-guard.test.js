@@ -21,16 +21,16 @@ test('canonical UI cutover remains atomic: all order entry paths stay on legacy 
  ];
  for(const [fn,rpc] of expected){
   const source=functionSource(fn);
-  assert.match(source,new RegExp("rpc\\(['\\"]"+rpc+"['\\"]"),fn+' must remain on its currently paired legacy lifecycle');
-  assert.doesNotMatch(source,/rpc\\(['\"]place_canonical_|rpc\\(['\"]cancel_canonical_/,fn+' must not be partially switched to canonical RPC');
+  assert.match(source,new RegExp("rpc\\(['\"]"+rpc+"['\"]"),fn+' must remain on its currently paired legacy lifecycle');
+  assert.doesNotMatch(source,/rpc\(['"]place_canonical_|rpc\(['"]cancel_canonical_/,fn+' must not be partially switched to canonical RPC');
  }
 });
 
 test('canonical order UI is not enabled while wallet and open-order views still read legacy ledgers',()=>{
  const wallet=functionSource('loadWallet');
  const openOrders=functionSource('loadOpenOrders');
- assert.match(wallet,/from\\(['\"]wallets['\"]\\)\\.select\\(['\"]balance_usdt/);
- assert.match(openOrders,/from\\(['\"]orders['\"]\\)/);
+ assert.match(wallet,/from\(['"]wallets['"]\)\.select\(['"]balance_usdt/);
+ assert.match(openOrders,/from\(['"]orders['"]\)/);
  assert.match(openOrders,/get_my_order_reservations/);
  assert.doesNotMatch(wallet,/canonical_asset_balances|canonical_wallet/);
  assert.doesNotMatch(openOrders,/canonical_demo_orders|canonical_order_reservations/);
