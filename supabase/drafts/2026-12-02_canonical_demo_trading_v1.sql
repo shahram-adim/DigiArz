@@ -191,6 +191,10 @@ CREATE TABLE IF NOT EXISTS public.canonical_demo_trades (
   fee numeric(38,18) NOT NULL DEFAULT 0 CHECK (fee >= 0),
   quote_amount numeric(38,18) NOT NULL CHECK (quote_amount >= 0),
   created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT canonical_demo_trades_order_user_fk
+    FOREIGN KEY (order_id, user_id)
+    REFERENCES public.canonical_demo_orders(id, user_id)
+    ON DELETE RESTRICT,
   CONSTRAINT canonical_demo_trades_order_pair_fk
     FOREIGN KEY (order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
@@ -221,10 +225,18 @@ CREATE TABLE IF NOT EXISTS public.canonical_conditional_orders (
   executed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT canonical_conditional_orders_parent_user_fk
+    FOREIGN KEY (order_id, user_id)
+    REFERENCES public.canonical_demo_orders(id, user_id)
+    ON DELETE CASCADE,
   CONSTRAINT canonical_conditional_orders_parent_pair_fk
     FOREIGN KEY (order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
     ON DELETE CASCADE,
+  CONSTRAINT canonical_conditional_orders_execution_user_fk
+    FOREIGN KEY (execution_order_id, user_id)
+    REFERENCES public.canonical_demo_orders(id, user_id)
+    ON DELETE RESTRICT,
   CONSTRAINT canonical_conditional_orders_execution_fk
     FOREIGN KEY (execution_order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
@@ -252,10 +264,18 @@ CREATE TABLE IF NOT EXISTS public.canonical_stop_limit_orders (
   triggered_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT canonical_stop_limit_parent_user_fk
+    FOREIGN KEY (parent_order_id, user_id)
+    REFERENCES public.canonical_demo_orders(id, user_id)
+    ON DELETE CASCADE,
   CONSTRAINT canonical_stop_limit_parent_pair_fk
     FOREIGN KEY (parent_order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
     ON DELETE CASCADE,
+  CONSTRAINT canonical_stop_limit_child_user_fk
+    FOREIGN KEY (child_order_id, user_id)
+    REFERENCES public.canonical_demo_orders(id, user_id)
+    ON DELETE RESTRICT,
   CONSTRAINT canonical_stop_limit_child_pair_fk
     FOREIGN KEY (child_order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
