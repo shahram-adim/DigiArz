@@ -138,3 +138,12 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - This confirms the branch's Draft test suite and archive integrity only. It does not reconcile the live migration replay set, implement the pair_id UI cutover, create/enable Production pairs, or make all 1,182 candidates tradable.
 - Fresh read-only Production inventory remains: 1,185 unique active+matched IDs, 386 with legacy pairs, 799 without; 1,182 pass the display-symbol candidate filter and 3 are held out. No ambiguous exchange-market key was found in the current active+matched observation snapshot; 28 ticker groups are duplicated.
 - PR #75 remains open / Draft / unmerged; independent review is still absent. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## Production-derived full-inventory fixture added — 2026-12-02
+
+- Captured a SELECT-only snapshot of the actual active+matched Bit24/Kifpool/Tabdeal inventory: **1,185 unique assets and 1,745 distinct exchange market observations**. The fixture contains public asset/source metadata only; no users, balances, orders, secrets, or financial records.
+- Added `supabase/tests/canonical_full_inventory_production_snapshot.sql`. In a disposable PostgreSQL database it clears only the synthetic canonical fixture rows, reloads the 1,185 real inventory IDs and 1,745 market observations, and exercises the candidate-admission triggers. It asserts 1,182 disabled canonical pairs, 1,741 source aliases, 28 duplicate ticker groups, exact per-exchange asset/market counts, and that the three held-out identities (MAG7.SSI, USDT/Tether, and $WELL) are not admitted as base pairs.
+- Updated the CI workflow to run this Production-derived snapshot instead of relying solely on the synthetic 1,182-row scale fixture. The synthetic scale SQL remains available as a separate stress fixture.
+- This is a more representative disposable rehearsal, not a Production import or pair activation. CI on the current head is required before considering the fixture validated.
+- No Production write, migration, pair activation, Cron/Worker/Auth change, merge, or deployment was performed.
