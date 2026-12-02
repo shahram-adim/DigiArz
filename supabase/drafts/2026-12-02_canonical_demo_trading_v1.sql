@@ -582,7 +582,8 @@ BEGIN
      OR (OLD.is_active IS NOT DISTINCT FROM NEW.is_active
          AND OLD.symbol IS NOT DISTINCT FROM NEW.symbol)
      OR NEW.symbol IS NULL
-     OR pg_catalog.upper(NEW.symbol) !~ '^[A-Z0-9]{1,15}
+     OR pg_catalog.length(NEW.symbol) NOT BETWEEN 1 AND 15
+     OR pg_catalog.translate(pg_catalog.upper(NEW.symbol), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', '') <> ''
 
      OR pg_catalog.upper(NEW.symbol) = 'USDT' THEN
     RETURN NEW;
