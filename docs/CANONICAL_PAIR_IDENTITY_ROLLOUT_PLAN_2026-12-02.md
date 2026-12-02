@@ -375,3 +375,11 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - A fresh source inspection of `index.html` confirms the browser still loads legacy `market_prices(symbol)` and `demo_trading_pairs(pair_symbol)`, joins them by ticker, and continues to use the old symbol-keyed order/reservation RPCs. The market loader's `attachMarketAssetMetadata()` maps by display symbol. This is not safe for duplicate tickers and cannot be treated as canonical pair_id UI.
 - Do not partially switch the browser to the draft `canonical_demo_market` view: the canonical schema is not deployed, the view has no enabled Production candidates, and the order-entry, balances, open-orders, history, cancel and worker paths must cut over together behind a verified compatibility contract.
 - Release gate remains closed: PR #75 is Draft/unmerged; Production remains SELECT-only; no migration, pair activation, merge, deployment, Cron/Auth/Worker change, or live order/wallet modification was performed.
+
+## 2026-12-02 — Isolated browser pair_id adapter added (not cut over)
+
+- Added `src/canonical-pair-trading.js`, a browser/CommonJS adapter that accepts immutable `pair_id` only for Market, Limit, TP/SL sell, Stop-Limit sell and cancellation RPCs. It rejects symbol-only identity and unsafe/non-positive decimal input.
+- Adapter read paths cover enabled canonical pairs with freshness-checked CoinGecko quotes, canonical asset balances/reservations, open canonical orders and canonical trade history.
+- Loaded the adapter before the existing main inline application script in `index.html`. This makes the adapter available as `window.DigiArzCanonicalTrading`; it does **not** replace or enable the legacy UI order paths.
+- Added `tests/canonical-pair-trading.test.js`; the existing workflow runs `node --test tests/*.test.js`, so the new RPC contract checks are part of CI.
+- Release remains blocked intentionally: the canonical schema and quotes are Draft-only and absent from Production. Switching the current forms, asset list, wallet, open orders, cancel actions and history before the matching schema/quote writer and workers are installed would break the existing app. No production flag is enabled and no live order/Cron path was touched.
