@@ -354,3 +354,8 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - CI #3181 passed all 38 steps on commit `daa997cd2996e40c64d1162609fa81476d2a5eeb`; the new SQL file and smoke assertions were committed after that run, so a new CI run is required.
 
 Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration and concurrency tests for new workers; pair_id UI and history; source-faithful production harness; canonical quote refresh cutover; independent review and owner-approved rollout. No Production writes or activation occurred.
+
+### Lifecycle test coverage added (pending CI)
+- Added `supabase/tests/canonical_conditional_stoplimit_v1_integration.sql` to exercise TP and SL sell execution, Stop-Limit parent-to-child reservation transfer, child partial fills, parent completion reconciliation, and cancellation after trigger.
+- Wired the new integration test into `.github/workflows/exact-decimal-tests.yml` immediately after the canonical Limit worker test.
+- CI runs #3182–#3186 are being generated for the successive commits; only a run on the final workflow+test commit can validate this integration addition. Until that final run succeeds, do not claim these lifecycle tests pass.
