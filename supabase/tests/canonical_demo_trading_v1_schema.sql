@@ -780,5 +780,9 @@ BEGIN
     RAISE EXCEPTION 'Shared escrow aggregate did not reflect legacy consumption, got %',v_reserved;
   END IF;
   UPDATE public.wallets SET balance_usdt=v_wallet WHERE user_id=v_user;
+  DELETE FROM public.order_reservations WHERE order_id=v_legacy_order;
+  DELETE FROM public.orders WHERE id=v_legacy_order;
+  DELETE FROM public.canonical_order_reservations WHERE order_id=v_canonical_order;
+  DELETE FROM public.canonical_demo_orders WHERE id=v_canonical_order;
 END
 $shared_escrow_aggregate$;
