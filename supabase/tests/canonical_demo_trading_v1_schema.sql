@@ -235,6 +235,16 @@ BEGIN
   IF NOT has_table_privilege('service_role','public.canonical_market_quotes','INSERT') THEN
     RAISE EXCEPTION 'service_role must be able to ingest canonical quotes';
   END IF;
+  IF has_function_privilege('anon',
+       'private.upsert_canonical_quotes_from_coingecko_response(jsonb,timestamp with time zone)','EXECUTE')
+     OR has_function_privilege('authenticated',
+       'private.upsert_canonical_quotes_from_coingecko_response(jsonb,timestamp with time zone)','EXECUTE') THEN
+    RAISE EXCEPTION 'Browser roles must not execute the canonical quote writer';
+  END IF;
+  IF NOT has_function_privilege('service_role',
+       'private.upsert_canonical_quotes_from_coingecko_response(jsonb,timestamp with time zone)','EXECUTE') THEN
+    RAISE EXCEPTION 'service_role must execute the canonical quote writer';
+  END IF;
 END
 $schema_assert$;
 
