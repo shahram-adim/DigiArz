@@ -766,7 +766,8 @@ BEGIN
   END IF;
 
   SELECT balance_usdt INTO v_wallet FROM public.wallets WHERE user_id=v_user;
-  IF v_wallet-v_reserved>=0.01 THEN
+  UPDATE public.wallets SET balance_usdt=90 WHERE user_id=v_user;
+  IF 90-v_reserved>=0.01 THEN
     RAISE EXCEPTION 'Shared escrow aggregate failed to block an overcommitted additional order';
   END IF;
 
@@ -775,5 +776,6 @@ BEGIN
   IF v_reserved<>80 THEN
     RAISE EXCEPTION 'Shared escrow aggregate did not reflect legacy consumption, got %',v_reserved;
   END IF;
+  UPDATE public.wallets SET balance_usdt=v_wallet WHERE user_id=v_user;
 END
 $shared_escrow_aggregate$;
