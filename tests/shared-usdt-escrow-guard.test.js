@@ -12,6 +12,7 @@ test('legacy and canonical entrypoints share one USDT reservation aggregate', ()
   assert.match(legacy, /v_reserved := private\.demo_usdt_outstanding_reservations\(v_uid\)/);
   assert.match(legacy, /v_reserved_balance := private\.demo_usdt_outstanding_reservations\(v_uid\)/);
   assert.match(legacy, /v_wallet-v_reserved < v_required/);
+  assert.doesNotMatch(legacy, /cron\\.(job|schedule|unschedule)/i);
   assert.equal((canonical.match(/v_reserved := private\.demo_usdt_outstanding_reservations\(v_uid\)/g) || []).length, 2);
 });
 
