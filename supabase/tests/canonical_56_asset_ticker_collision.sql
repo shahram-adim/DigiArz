@@ -100,12 +100,23 @@ CREATE TEMP TABLE legacy_symbol_prices (
   price numeric NOT NULL
 ) ON COMMIT DROP;
 
-INSERT INTO legacy_symbol_prices(pair_symbol,coingecko_id,price)
-SELECT ticker || 'USDT', coingecko_id, 1
-FROM candidate_assets
-ON CONFLICT(pair_symbol) DO UPDATE
-SET coingecko_id=EXCLUDED.coingecko_id,
-    price=EXCLUDED.price;
+DO $legacy_upsert$
+DECLARE
+  v_asset record;
+BEGIN
+  -- Apply one source update at a time, matching repeated market refreshes.
+  -- A single multi-row INSERT ... ON CONFLICT cannot update the same target
+  -- row twice in PostgreSQL, which would abort before demonstrating aliasing.
+  FOR v_asset IN SELECT ticker,coingecko_id FROM candidate_assets ORDER BY coingecko_id
+  LOOP
+    INSERT INTO legacy_symbol_prices(pair_symbol,coingecko_id,price)
+    VALUES (v_asset.ticker || 'USDT',v_asset.coingecko_id,1)
+    ON CONFLICT(pair_symbol) DO UPDATE
+    SET coingecko_id=EXCLUDED.coingecko_id,
+        price=EXCLUDED.price;
+  END LOOP;
+END
+$legacy_upsert$;
 
 -- Canonical quote identity preserves all 56 distinct assets.
 CREATE TEMP TABLE canonical_quotes (
