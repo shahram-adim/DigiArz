@@ -318,3 +318,32 @@ test('duplicate display symbols split across pagination pages remain ambiguous o
  assert.deepEqual(duplicates.map(row=>row.ticker_safe),[false,false]);
  assert.deepEqual(duplicates.map(row=>row.tradable),[true,true]);
 });
+
+
+test('canonical balances paginate beyond the Supabase 1000-row response ceiling',async()=>{
+ const count=1205;
+ const balances=Array.from({length:count},(_,i)=>({coingecko_id:'coin-'+String(i).padStart(4,'0'),balance:String(i+1),updated_at:'2026-12-03T10:00:00Z'}));
+ const assets=balances.map(row=>({coingecko_id:row.coingecko_id,symbol:'C'+row.coingecko_id.slice(-4),name:row.coingecko_id,image_url:null}));
+ const tables={canonical_asset_balances:balances,crypto_assets:assets,canonical_order_reservations:[]};
+ const client={
+  auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:{success:true},error:null}),
+  from(table){
+   let rows=tables[table]||[];
+   const q={
+    select(){return q},
+    eq(key,value){rows=rows.filter(row=>row[key]===value);return q},
+    in(key,values){const set=new Set(values);rows=rows.filter(row=>set.has(row[key]));return q},
+    order(key){rows=[...rows].sort((x,y)=>String(x[key]??'').localeCompare(String(y[key]??'')));return q},
+    range(start,end){rows=rows.slice(start,end+1);return q},
+    then(resolve,reject){return Promise.resolve({data:rows,error:null}).then(resolve,reject)}
+   };
+   return q;
+  }
+ };
+ const result=await create(client).listBalances();
+ assert.equal(result.length,count);
+ assert.equal(result[0].coingecko_id,'coin-0000');
+ assert.equal(result[count-1].coingecko_id,'coin-1204');
+ assert.equal(result[count-1].available_balance,'1205');
+});
