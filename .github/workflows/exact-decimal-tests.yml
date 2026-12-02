@@ -66,6 +66,14 @@ jobs:
             -f supabase/tests/canonical_demo_trading_v1_schema.sql \
             -f supabase/drafts/2026-12-02_canonical_limit_worker_v1.sql \
             -f supabase/tests/canonical_limit_worker_v1_integration.sql
+      - name: Verify canonical CoinGecko quote ingestion across all 56 assets
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_quote_writer_56_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_quote_writer_56_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_demo_trading_v1_schema.sql \
+            -f supabase/tests/canonical_quote_writer_56_asset_integration.sql
       - name: Execute current Market RPC against duplicate-ticker canonical fixture
         env:
           PGPASSWORD: postgres
