@@ -274,3 +274,11 @@ The 55 applied migration SQL sources have been recovered into supabase/recovered
 - All 33 numbered verification steps and container cleanup completed successfully. In addition to the 56-asset canonical quote ingestion and duplicate-ticker checks, this run passed widening preflight/lock-timeout/atomic rollback, isolated Market/Limit and Stop-Limit/TP-SL entrypoints, Limit worker/cancellation, real two-session Limit/TP-SL/Stop-Limit races, parent-child lifecycle, invalid-reservation retry, Toman history concurrency, and current Limit RPC collision regression.
 - Scope remains disposable PostgreSQL only. The live `refresh_market_prices()` function still writes the legacy ticker-keyed `market_prices` table; the canonical quote writer is not yet integrated into that live refresh pipeline. Production pair activation remains blocked pending full pair_id conversion and source-faithful integration tests.
 - PR #75 remains Draft/unmerged. No Production writes, migration, pair activation, merge, deployment, or Cron/Auth/Worker changes occurred.
+
+
+## CI run #3159 — source-pinned refresh integration passed
+
+- Run [46831680138](https://github.com/shahram-adim/DigiArz/actions/runs/46831680138) on HEAD `e3ae8d8e41032938cdf9fc9c34c8135899263568` completed with conclusion **SUCCESS**; all 37 workflow steps and cleanup passed.
+- The source-pinned disposable PostgreSQL rehearsal of the `refresh_market_prices()` response branch plus canonical quote writer passed after de-duplicating legacy display-symbol fixture seeds. Canonical quotes remain independently keyed by pair_id while the legacy ticker path is retained in the test.
+- This is not Production wiring: the live refresh function and legacy order engine have not been changed. The 56 candidate pairs remain unactivated in Production; pair_id conversion, full dependency/migration release gates, and explicit owner approval remain required.
+- PR #75 remains Draft and unmerged. No Production write, migration, pair activation, merge, deployment, or Cron/Auth/Worker change occurred.
