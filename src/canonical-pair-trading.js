@@ -87,13 +87,38 @@
       const {data,error}=await client.from('canonical_demo_orders').select('id,pair_id,base_coingecko_id,display_symbol,side,order_type,amount,price,filled_amount,remaining_amount,status,created_at,updated_at').eq('user_id',userId).in('status',['pending','partially_filled','triggered']).order('created_at',{ascending:true}).limit(250);
       if(error)throw error;return data||[];
     }
+    async function listAllOrders(limit){
+      const userId=await currentUserId(client),count=Math.max(1,Math.min(Number(limit)||200,500));
+      const {data,error}=await client.from('canonical_demo_orders').select('id,pair_id,base_coingecko_id,display_symbol,side,order_type,amount,price,filled_amount,remaining_amount,status,created_at,updated_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(count);
+      if(error)throw error;return data||[];
+    }
+    async function listConditionalOrders(limit){
+      const userId=await currentUserId(client),count=Math.max(1,Math.min(Number(limit)||100,250));
+      const {data,error}=await client.from('canonical_conditional_orders').select('id,order_id,user_id,pair_id,base_coingecko_id,order_kind,side,trigger_price,amount,status,execution_order_id,attempt_count,last_error,triggered_at,executed_at,created_at,updated_at').eq('user_id',userId).in('status',['pending','triggered']).order('created_at',{ascending:true}).limit(count);
+      if(error)throw error;
+      const rows=data||[],ids=[...new Set(rows.map(x=>x.order_id).filter(Boolean))];
+      const {data:parents,error:parentError}=ids.length?await client.from('canonical_demo_orders').select('id,display_symbol,price,filled_amount,remaining_amount,status').eq('user_id',userId).in('id',ids):{data:[],error:null};
+      if(parentError)throw parentError;
+      const byId=new Map((parents||[]).map(x=>[x.id,x]));
+      return rows.map(x=>({...x,...(byId.get(x.order_id)||{})}));
+    }
+    async function listStopLimitOrders(limit){
+      const userId=await currentUserId(client),count=Math.max(1,Math.min(Number(limit)||100,250));
+      const {data,error}=await client.from('canonical_stop_limit_orders').select('id,parent_order_id,user_id,pair_id,base_coingecko_id,side,trigger_price,limit_price,amount,child_order_id,status,attempt_count,last_error,triggered_at,created_at,updated_at').eq('user_id',userId).in('status',['pending','child_pending']).order('created_at',{ascending:true}).limit(count);
+      if(error)throw error;
+      const rows=data||[],ids=[...new Set(rows.flatMap(x=>[x.parent_order_id,x.child_order_id]).filter(Boolean))];
+      const {data:orders,error:ordersError}=ids.length?await client.from('canonical_demo_orders').select('id,display_symbol,price,filled_amount,remaining_amount,status,order_type').eq('user_id',userId).in('id',ids):{data:[],error:null};
+      if(ordersError)throw ordersError;
+      const byId=new Map((orders||[]).map(x=>[x.id,x]));
+      return rows.map(x=>({...x,parent_order:byId.get(x.parent_order_id)||null,child_order:byId.get(x.child_order_id)||null}));
+    }
     async function listHistory(limit){
       const userId=await currentUserId(client),count=Math.max(1,Math.min(Number(limit)||100,500));
       const {data,error}=await client.from('canonical_demo_trades').select('id,order_id,pair_id,base_coingecko_id,display_symbol,side,amount,price,fee,quote_amount,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(count);
       if(error)throw error;return data||[];
     }
     return Object.freeze({
-      listEnabledPairs,getWalletSummary,listBalances,listOpenOrders,listHistory,
+      listEnabledPairs,getWalletSummary,listBalances,listOpenOrders,listAllOrders,listConditionalOrders,listStopLimitOrders,listHistory,
       placeMarketOrder:({pair_id,side,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount')}),
       placeLimitOrder:({pair_id,side,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
       placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
