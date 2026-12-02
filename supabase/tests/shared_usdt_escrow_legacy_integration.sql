@@ -10,15 +10,47 @@ VALUES('ESCROWUSDT',10,now());
 
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000091',false);
 
+DO $wallet_summary_acl$
+BEGIN
+  IF NOT has_function_privilege('authenticated','public.get_my_demo_wallet_summary()','EXECUTE') THEN
+    RAISE EXCEPTION 'authenticated must be able to call own wallet summary';
+  END IF;
+  IF has_function_privilege('anon','public.get_my_demo_wallet_summary()','EXECUTE')
+     OR has_function_privilege('public','public.get_my_demo_wallet_summary()','EXECUTE') THEN
+    RAISE EXCEPTION 'wallet summary must not be executable by anon or PUBLIC';
+  END IF;
+  IF has_function_privilege('authenticated','private.demo_usdt_outstanding_reservations(uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'private reservation aggregate must not be exposed to authenticated';
+  END IF;
+END
+$wallet_summary_acl$;
+
 DO $legacy_entry_cross_ledger$
 DECLARE
   v_user uuid := '00000000-0000-0000-0000-000000000091';
   v_canonical_order uuid := gen_random_uuid();
   v_rejected boolean := false;
+  v_summary jsonb;
 BEGIN
   INSERT INTO public.canonical_order_reservations(
     order_id,user_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status
   ) VALUES(v_canonical_order,v_user,'USDT',80,0,0,'reserved');
+
+  v_summary := public.get_my_demo_wallet_summary();
+  IF (v_summary->>'balance_usdt')::numeric <> 100
+     OR (v_summary->>'reserved_usdt')::numeric <> 80
+     OR (v_summary->>'available_usdt')::numeric <> 20
+     OR (v_summary->>'over_reserved')::boolean IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Wallet summary did not aggregate canonical reservation: %', v_summary;
+  END IF;
+
+  UPDATE public.wallets SET balance_usdt=50 WHERE user_id=v_user;
+  v_summary := public.get_my_demo_wallet_summary();
+  IF (v_summary->>'available_usdt')::numeric <> -30
+     OR (v_summary->>'over_reserved')::boolean IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Wallet summary did not flag over-reserved wallet: %', v_summary;
+  END IF;
+  UPDATE public.wallets SET balance_usdt=100 WHERE user_id=v_user;
 
   BEGIN
     PERFORM public.place_limit_order('ESCROWUSDT','buy',1,50);
