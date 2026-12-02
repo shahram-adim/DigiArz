@@ -159,3 +159,24 @@ The UI still uses the legacy wallet/order/history lifecycle. The next atomic
 UI cutover must migrate pair selection, order entry, cancellation, open and
 conditional orders, history/trades, wallet summary, and asset balances
 together, preserving legacy history and ambiguous ticker isolation.
+
+
+## Final-head verification update — 2026-12-02
+
+The earlier statement that the shared-aggregate candidate's CI was still pending is superseded by the final code-head run:
+
+- GitHub Actions run #3330 (46939194976) on code commit f502164303fca4d13a39a62812fad55f841bc2b6 completed **SUCCESS**.
+- The exact-decimal job completed all substantive steps, including shared USDT escrow integration across legacy entry and worker; the two-session legacy-vs-canonical placement race under the same wallet-row lock; canonical worker protection of legacy holds; canonical pair identity, duplicate-ticker protections, order lifecycle and Stop-Limit/TP-SL regressions; the Production function-snapshot collision harness; and exact-decimal rollback/lock-timeout rehearsals.
+- The latest documented branch head adds only the CI-result record; the passing CI is attached to the tested code commit, not a Production deployment.
+
+This changes the status of the shared USDT aggregate candidate: its disposable PostgreSQL integration and placement-race checks have passed. It does not prove the entire release safe.
+
+### Still-blocking independent release gates
+
+1. Production migration replay-set reconciliation remains unresolved: 55 applied versions, 17 archived entries absent from the live migration directory, two live migrations without same-named archive entries, and 0/38 logical filename matches with identical Git blobs. Do not replay, rename, copy, or edit the migration ledger to force alignment.
+2. Independent review of the final SQL bundle, live function fingerprints, grants/RLS, and dependency graph is not recorded.
+3. Full pair_id UI lifecycle cutover remains incomplete: order entry, cancellation, wallet, assets, open/all orders, conditional/Stop-Limit states, chart identity and history are not yet switched atomically.
+4. Legacy ticker-keyed balances and reservations still require a provable one-to-one mapping to CoinGecko IDs; ambiguous balances must be quarantined, not guessed.
+5. The current Production schema still has no canonical tables; all canonical SQL remains Draft-only.
+
+No Production migration, Production write, pair activation, Cron/Worker/Auth permission change, merge, or publication was performed by this verification update. The existing UI cutover guard remains mandatory.
