@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-12-01
+آخرین به‌روزرسانی: 2026-12-02
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -2031,3 +2031,65 @@
 2. برای scheduler، احراز هویت داخلی مستقل و محرمانه، نگهداری secret در Vault، timeout، محدودیت نرخ، قفل/هم‌زمانی، idempotent upsert و سیاست partial-provider failure طراحی و تست شود.
 3. چهار provider موردتأیید (Nobitex، Wallex، Bit24، Kifpool) فقط پس از تثبیت PR #71 و تأیید قراردادها در Candidate پوشش داده شوند؛ Bit24 live contract هنوز به Secret نیاز دارد و PR #71 با main فعلی dirty است.
 4. پس از CI ایزوله و تأیید صریح مالک، برنامه استقرار به ترتیب Migration/RPC لازم، Edge Function، سپس Cron تهیه شود. تا آن زمان Production و زمان‌بندی فعلی دست‌نخورده بمانند.
+
+
+## اجرای روزانه — شفاف‌سازی زمان‌بندی واقعی بازار تومانی و بازبینی Stop-Limit — ۲ دسامبر ۲۰۲۶، ۱۴:۴۲ تهران
+
+### مبنای واقعی مخزن و CI
+- [x] HEAD زنده شاخه `main` پیش از این تغییر: `0fb5b7e012f8c2b9fccb18263490eabace70daee`؛ commit قبلی با پیام `docs(qa): record Toman feed scheduler root-cause`.
+- [x] اجرای Push workflow برای همین HEAD: Run `46764560665`، نتیجه `success`.
+- [x] فایل‌های `index.html`، `tests/toman-source-health.test.js`، `docs/STOP_LIMIT_QA_MATRIX.md` و همین فایل وضعیت بازخوانی شدند. چهار منبع موردتأیید در UI از قبل تفکیک شده‌اند؛ تغییر امروز تکرار کارت‌ها یا تست‌های موجود نیست.
+- [x] PR #75 با عنوان `Canonical pair identity and exchange inventory rollout (1,182 eligible assets)` همچنان Draft/Open و ادغام‌نشده است؛ هیچ PR یا شاخه کاری دیگری ادغام نشد.
+
+### یافته تازه از Supabase Production — فقط خواندنی
+- [x] پروژه `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است؛ Development Branch وجود ندارد.
+- [x] فهرست Cron دوباره خوانده شد: `digiarz-stop-limit-orders` (job 12) و `digiarz-limit-orders` (job 8) هر دو فعال و هر دقیقه اجرا می‌شوند. این فقط فعال‌بودن زمان‌بندی را ثابت می‌کند و چرخه سفارش را آزمایش نمی‌کند.
+- [x] job بازار تومانی `refresh-crypto-assets-toman` هر ۱۰ دقیقه فقط `public.refresh_crypto_assets_toman()` را اجرا می‌کند؛ این تابع صرفاً `crypto_assets.price_toman` را از قیمت USD و FX تازه محاسبه می‌کند و فید `market_toman_prices` را به‌روزرسانی نمی‌کند. هیچ Cron مستقل برای Edge Function `refresh-toman-market-prices` در فهرست فعال وجود ندارد.
+- [x] Edge Function `refresh-toman-market-prices` فعال، نسخه ۳ و `verify_jwt=true` است؛ SHA آن `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است.
+- [x] Snapshot فقط‌خواندنی `market_toman_performance`: نوبیتکس ۲۲۱ ردیف و والکس ۱۵۲ ردیف؛ برای هر دو منبع تعداد ردیف تازه در ۱۰ دقیقه صفر و آخرین دریافت `2026-11-17 22:04:26.622+00 UTC` است. Bit24 و Kifpool هیچ ردیفی ندارند.
+- [x] اثرانگشت تابع زنده `process_stop_limit_orders()` برابر `66357ab4a2247019f22a8b6ab6eac6fe` و با snapshot ثبت‌شده در QA برابر است. تابع فعال در حلقه همگام‌سازی والد/فرزند از `FOR UPDATE OF c,parent SKIP LOCKED` استفاده می‌کند؛ draft candidate قفل `child` را هم اضافه می‌کند. این تفاوت همچنان بازبینی‌نشده است و candidate روی Production اعمال نشده است.
+- [x] Migration ledger همچنان تا نسخه `20261121050216` پیش می‌رود؛ هیچ Migration اجرا نشد.
+
+### اقدام ملموس روی صفحه بازار تومانی
+- [x] متن زیر کارت‌های منبع در `index.html` دقیق شد: بازخوانی خودکار به نشست کاربر وابسته است: هنگام ورود یا بازکردن تب بازار تومانی و سپس هر ۵ دقیقه تا وقتی این تب باز است؛ زمان‌بندی مستقل سمت سرور برای این فید فعال نیست.
+- [x] این متن با وضعیت واقعی کد مرورگر (timer پنج‌دقیقه‌ای محدود به تب) و Cronهای Production تطبیق دارد؛ از برداشت اشتباه «فید همیشه‌فعال و پس‌زمینه» جلوگیری می‌کند.
+- [x] یک Regression test در `tests/toman-source-health.test.js` اضافه شد تا افشای محدوده refresh و نبود scheduler سمت سرور از UI حذف نشود.
+- [x] commit `596e2249fc6932bc4c2e6527f1b9ec5e54b07e0f` در Run `46870271347` با نتیجه `success` پایان یافت: ۲۸/۲۸ مرحله موفق، از جمله آزمون‌های دو‌نشستی Stop-Limit trigger/cancel، child execution/cancel، parent-child lifecycle و retry رزرو نامعتبر.
+- [x] ساخت Android Debug APK در Run `46870271296` موفق شد؛ Artifact `DigiArz-Android-debug-APK` با حجم ۳٬۵۲۷٬۲۵۲ بایت و SHA-256 `9acd3f3949e2ab7e87e2076416744ab4aa963a815e8c6fb9ab91c042df9dc619` ساخته شد. نصب روی دستگاه واقعی آزمایش نشده است.
+- [!] commit نهاییِ اصلاح دقت متن `a3e738df046184c36bac05e38273a8e4ca999eb1` در زمان ثبت این گزارش HEAD فعلی است؛ Run `46870580541` (Exact decimal tests) و Run `46870580534` (Android APK) هنوز `in_progress` هستند. نتیجه سبز برای این SHA تا پایان این دو Run ادعا نمی‌شود.
+
+### وضعیت QA موتور Stop-Limit
+- [x] آزمون‌های PostgreSQL 17 دورریختنی GitHub Actions و تست دو‌نشستی trigger/cancel طبق ماتریس QA در commitهای قبلی موفق بوده‌اند.
+- [x] fingerprint تابع Production با snapshot برابر است و cron فعال است؛ هیچ‌کدام اثبات تست کامل Supabase یا اجرای موفق چرخه کاربر نیست.
+- [!] مانع اصلی همچنان نبود Supabase Development Branch/پروژه تست ایزوله در دسترس است. به‌دلیل هزینه احتمالی و ترجیح Free plan، branch/project جدید ساخته نشد.
+- [!] تفاوت قفل‌گذاری ردیف child بین تابع Production و candidate باید با آزمون دو‌نشستی اختصاصی child-fill/parent-sync بررسی شود؛ تا آن زمان هیچ candidate جایگزین تابع فعال نمی‌شود.
+
+### فایل‌های تغییرکرده در این نوبت
+- `index.html` — شفاف‌سازی محدوده بازخوانی بازار تومانی.
+- `tests/toman-source-health.test.js` — Regression test برای متن شفافیت زمان‌بندی.
+- `IMPLEMENTATION_STATUS.md` — ثبت وضعیت واقعی، شواهد Supabase و محدودیت QA.
+
+### مرز ایمنی
+- [x] فقط SELECT/metadata و خواندن فایل‌ها انجام شد؛ هیچ worker، RPC مالی، Edge Function refresh یا Cron اجرا نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، دفترکل یا تاریخچه مالی خوانده/ایجاد/تغییر داده نشد.
+- [x] هیچ Migration، DDL، Grant، Policy، Auth setting، Secret، Deploy، Merge یا Release انجام نشد.
+
+### گام اجرایی بعدی
+1. پس از CI سبز این تغییر UI، یک تست دو‌نشستی مستقل برای رقابت child Limit fill با parent/child sync روی snapshot دقیق Production بساز؛ نتیجه باید وضعیت میانی و همگرایی چرخه بعد را ثبت کند.
+2. سپس اختلاف قفل `child` را از نظر اثر روی تأخیر/همگام‌سازی بررسی و candidate را فقط در PostgreSQL ایزوله ارزیابی کن.
+3. برای بازار تومانی، قراردادهای Bit24/Kifpool و طرح server-to-server scheduler را در محیط آزمایشی تکمیل کن؛ هیچ deploy یا Cron Production بدون تأیید صریح انجام نشود.
+
+
+### ثبت نهایی اجرای امروز — وضعیت CI پس از اصلاح متن
+- [x] تغییر UI اولیه در commit `596e2249fc6932bc4c2e6527f1b9ec5e54b07e0f` و تست Regression آن روی main ثبت شد.
+- [x] CI همان commit: Run `46870271347` با ۲۸ مرحله موفق و صفر شکست؛ تمام مراحل اختصاصی Stop-Limit در آن Run موفق شدند.
+- [x] APK دیباگ همان commit در Run `46870271296` ساخته و به‌عنوان Artifact بارگذاری شد؛ این مدرک ساخت است، نه آزمون نصب.
+- [x] متن در commit بعدی `a3e738df046184c36bac05e38273a8e4ca999eb1` دقیق‌تر شد تا refresh هنگام ورود/بازکردن تب و timer پنج‌دقیقه‌ایِ زمان بازبودن تب را جداگانه توصیف کند.
+- [!] دو workflow مربوط به SHA نهایی `a3e738d` در آخرین مشاهده هنوز در حال اجرا بودند؛ برای تأیید نهایی باید همان SHA و همان Runها بررسی شوند.
+
+
+### نتیجه نهایی workflowهای کد UI — ۲ دسامبر ۲۰۲۶
+- [x] commit کد نهایی `a3e738df046184c36bac05e38273a8e4ca999eb1`: Exact decimal Run `46870580541` با نتیجه `success` و Android APK Run `46870580534` با نتیجه `success`.
+- [x] اجرای Exact decimal شامل ۲۸ مرحله PostgreSQL/Node و آزمون‌های Stop-Limit/TP-SL بود؛ نتیجه هر دو workflow برای SHA کد `a3e738d` سبز است.
+- [x] Artifact دیباگ APK برای همین SHA در Run `46870580534` ساخته شد؛ این صرفاً build artifact است و نصب روی گوشی هنوز آزمایش نشده است.
+- [!] commit مستندسازی بعدی `9548587373d9595de009354004032359dcae658d` فقط `IMPLEMENTATION_STATUS.md` را تغییر داده؛ Push workflow آن در آخرین مشاهده در حال اجرا بود و نتیجه‌اش جداگانه بررسی شود.
