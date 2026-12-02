@@ -511,7 +511,7 @@ COMMIT;
     RETURN NEW;
   END IF;
 
-  INSERT INTO public.canonical_demo_pairs (
+  INSERT INTO public.canonical_demo_pairs AS existing_pair (
     base_coingecko_id, quote_asset, display_symbol
   )
   VALUES (
@@ -520,9 +520,9 @@ COMMIT;
   ON CONFLICT (base_coingecko_id, quote_asset)
   DO UPDATE SET
     display_symbol = CASE
-      WHEN public.canonical_demo_pairs.is_enabled IS FALSE
+      WHEN existing_pair.is_enabled IS FALSE
       THEN EXCLUDED.display_symbol
-      ELSE public.canonical_demo_pairs.display_symbol
+      ELSE existing_pair.display_symbol
     END,
     updated_at = now();
 
