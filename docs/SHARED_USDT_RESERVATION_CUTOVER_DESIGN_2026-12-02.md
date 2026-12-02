@@ -52,3 +52,34 @@ USDT escrow does not solve base-asset identity. Legacy asset_balances and canoni
 - Do not activate candidate pairs, apply Draft SQL, run migrations, change Cron/Worker/Auth/RLS, merge, or deploy as part of this design task.
 - Keep the existing production limit engine untouched.
 - Require independent review and a separate explicit release decision after all disposable tests and source-fidelity checks pass.
+
+
+## Source-backed gap analysis — 2026-12-02 (read-only live function snapshots)
+
+The live PostgreSQL function definitions were re-read after reviewing this design. They establish additional requirements that must be addressed before any escrow implementation is considered safe:
+
+1. **Legacy reservation contract.** The live `order_reservations` table is read by `place_limit_order`, `execute_demo_trade`, and `process_limit_orders` using `asset='USDT'`, `status='reserved'`, and the remaining amount `reserved_amount - consumed_amount - released_amount`. Canonical entrypoints must account for this legacy held amount whenever they spend the shared wallet.
+2. **Canonical Limit placement is not escrowed.** `place_canonical_limit_order` currently checks only `canonical_order_reservations` and inserts a reservation without reducing `wallets.balance_usdt`. It therefore does not make legacy wallet readers see the canonical hold.
+3. **Canonical Market buy is not cross-ledger safe.** `place_canonical_market_order` currently subtracts canonical USDT reservations, but does not subtract live legacy `order_reservations`. A legacy Limit hold can therefore be spent by a canonical Market buy unless this is corrected.
+4. **Canonical Stop-Limit buy has the same gap.** `place_canonical_stop_limit_order` currently checks only canonical reservations and does not debit/escrow the wallet at placement.
+5. **The current canonical Limit worker is not an escrow worker.** It debits `wallets.balance_usdt` on every buy fill. It advances reservation consumed/released counters, but does not credit the wallet for newly released surplus after a partial fill. If entrypoints begin escrow without replacing this worker in the same atomic Draft bundle, the wallet will be debited twice.
+6. **Current cancellation only releases bookkeeping.** `cancel_canonical_limit_order` marks the reservation released but does not refund any wallet escrow. It must be changed in the same bundle as escrow placement and worker settlement.
+7. **Stop-Limit transfer needs explicit escrow continuity.** The current Stop-Limit processor releases the parent reservation and inserts a child reservation. A future escrow-aware version must transfer the remaining escrow claim parent-to-child without a wallet delta, and cancellation/rejection of either state must refund exactly once.
+8. **Current integration assertions do not prove cross-ledger safety.** The existing Limit and Stop-Limit buy tests assert eventual wallet settlement, but they do not prove wallet debit at placement, legacy-market rejection against canonical escrow, canonical-market rejection against legacy holds, partial-fill surplus refunds, or cancel-before/after-fill refunds.
+
+### Mandatory acceptance tests for the escrow bundle
+
+The disposable PostgreSQL 17 harness must include the exact live legacy reservation table shape and the captured legacy RPC/worker definitions, then assert all of the following with numeric wallet snapshots:
+
+- legacy Limit hold -> canonical Market buy cannot spend held funds;
+- legacy Limit hold -> canonical Limit/Stop-Limit placement can escrow only the genuinely free amount;
+- canonical escrow -> legacy Market buy and legacy Limit placement cannot spend it;
+- canonical escrow -> canonical Market buy does not subtract the same escrow a second time;
+- each partial buy fill consumes only actual gross plus fee and refunds newly releasable surplus exactly once;
+- cancel before first fill refunds the full remaining escrow;
+- cancel after partial fill refunds only the unconsumed, unreleased escrow;
+- Stop-Limit parent-to-child transfer leaves wallet unchanged and preserves one escrow claim;
+- concurrent fill/cancel and trigger/cancel sessions cannot double-consume, double-refund, or make the wallet negative;
+- transaction rollback after injected failure restores wallet, order, trade, and reservation state together.
+
+Until this bundle and its source-fingerprint checks pass, canonical order-entry UI must remain disabled and no candidate pair may be enabled. This addendum is an audit/design record only; it does not change SQL execution, Production data, or permissions.
