@@ -155,3 +155,10 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Added adapter regression coverage for conditional parent association, Stop-Limit parent/child linkage, and canonical order-type reads in `tests/canonical-pair-trading.test.js`.
 - This closes a missing read-adapter capability only. The live UI still reads the legacy ticker-keyed ledgers and calls legacy RPCs. The adapter is not yet wired into the visible order forms, wallet, order lists, cancellation, history or balances; the canonical backend is still Draft-only and all candidate pairs remain disabled.
 - The atomic cutover remains blocked until all read/write paths can switch together, the SQL draft is production-faithful and reviewed, and rollback is rehearsed. No Production migration/write, pair activation, merge, publish, or Cron/Worker/Auth permission change was performed.
+
+## Final-head CI verification — run #3330 — 2026-12-02
+
+- GitHub Actions workflow [#3330](https://github.com/shahram-adim/DigiArz/actions/runs/46939194976) completed **SUCCESS** on the exact branch head `f502164303fca4d13a39a62812fad55f841bc2b6`.
+- The `exact-decimal` job completed successfully, including browser/static integration checks, PostgreSQL arithmetic and Toman regressions, 56-asset identity and lifecycle rehearsals, the Production-derived 1,185-asset inventory fixture, shared USDT escrow and two-session race checks, exact-decimal preflight/lock-timeout/rollback checks, and Market/Limit/Stop-Limit/TP-SL lifecycle coverage.
+- This is a successful Draft CI verification only. It does not complete the visible UI `pair_id` cutover, reconcile/deploy Production migrations, enable canonical pairs, or make all assets tradable.
+- PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
