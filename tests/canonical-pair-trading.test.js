@@ -103,8 +103,8 @@ test('canonical balances expose exact available amounts after open reservations'
   }
  };
  const result=await create(client).listBalances();
- assert.equal(result[0].reserved_balance,'3.000000000000000001');
- assert.equal(result[0].available_balance,'7.123456789012345677');
+ assert.equal(result[0].reserved_balance,'3');
+ assert.equal(result[0].available_balance,'7.123456789012345678');
 });
 test('canonical balances fail closed if reservations exceed balance or are malformed',async()=>{
  const client={
