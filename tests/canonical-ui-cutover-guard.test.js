@@ -67,3 +67,32 @@ test('canonical UI cutover also waits for legacy cancellation and history views'
  assert.match(allOrders,/from\(['"]orders['"]\)/,'order history still reads legacy orders');
  assert.doesNotMatch(allOrders,/canonical_demo_orders/,'canonical orders must not appear before atomic UI cutover');
 });
+
+
+test('canonical order UI stays fail-closed until shared USDT escrow is implemented end-to-end',()=>{
+ const entry=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_demo_order_entry_v1.sql'),'utf8');
+ const worker=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_limit_worker_v1.sql'),'utf8');
+ const stop=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_stop_limit_buy_v2.sql'),'utf8');
+ const market=entry.slice(entry.indexOf('CREATE OR REPLACE FUNCTION public.place_canonical_market_order'),entry.indexOf('CREATE OR REPLACE FUNCTION public.place_canonical_limit_order'));
+ const limit=entry.slice(entry.indexOf('CREATE OR REPLACE FUNCTION public.place_canonical_limit_order'),entry.indexOf('CREATE OR REPLACE FUNCTION public.cancel_canonical_limit_order'));
+ const cancel=entry.slice(entry.indexOf('CREATE OR REPLACE FUNCTION public.cancel_canonical_limit_order'));
+ const buyWorker=worker.slice(worker.indexOf("IF v_order.side='buy' THEN"),worker.indexOf('ELSE',worker.indexOf("IF v_order.side='buy' THEN")));
+ const stopPlace=stop.slice(stop.indexOf('CREATE OR REPLACE FUNCTION public.place_canonical_stop_limit_order'),stop.indexOf('-- Backward-compatible sell-only entry point'));
+ const stopWorker=stop.slice(stop.indexOf('CREATE OR REPLACE FUNCTION public.process_canonical_stop_limit_orders'));
+ const escrowReady=
+  /FROM public\.order_reservations/.test(market)&&
+  /FROM public\.order_reservations/.test(limit)&&
+  /balance_usdt\s*=\s*balance_usdt\s*-\s*v_required/.test(limit)&&
+  /balance_usdt\s*=\s*balance_usdt\s*\+/.test(cancel)&&
+  !/UPDATE public\.wallets\s+SET balance_usdt=balance_usdt-v_quote_delta/.test(buyWorker)&&
+  /balance_usdt\s*=\s*balance_usdt\s*-\s*v_required/.test(stopPlace)&&
+  /FROM public\.order_reservations/.test(stopPlace);
+ const orderEntryFunctions=['trade','placeLimitOrder','placeConditionalExitOrder','placeStopLimitOrder'];
+ if(!escrowReady){
+  for(const fn of orderEntryFunctions){
+   const source=functionSource(fn);
+   assert.doesNotMatch(source,/rpc\(['"]place_canonical_|rpc\(['"]cancel_canonical_/,fn+' must not activate canonical trading before the shared USDT escrow gate passes');
+  }
+  assert.match(stopWorker,/UPDATE public\.canonical_order_reservations/,'Stop-Limit worker must retain reservation state while cutover is blocked');
+ }
+});
