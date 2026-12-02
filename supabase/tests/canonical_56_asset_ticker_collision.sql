@@ -137,4 +137,61 @@ BEGIN
 END
 $assert_identity$;
 
+
+-- The same ticker collision also aliases user balances and reservations
+-- when the legacy namespace is (user_id, ticker). Keep both canonical assets
+-- independently addressable even when they belong to the same user.
+CREATE TEMP TABLE legacy_asset_balances (
+  user_id uuid NOT NULL,
+  asset text NOT NULL,
+  balance numeric NOT NULL,
+  PRIMARY KEY(user_id,asset)
+) ON COMMIT DROP;
+
+CREATE TEMP TABLE canonical_asset_balances (
+  user_id uuid NOT NULL,
+  coingecko_id text NOT NULL REFERENCES candidate_assets(coingecko_id),
+  balance numeric NOT NULL,
+  PRIMARY KEY(user_id,coingecko_id)
+) ON COMMIT DROP;
+
+INSERT INTO legacy_asset_balances(user_id,asset,balance)
+VALUES ('00000000-0000-0000-0000-000000000001','AERO',1)
+ON CONFLICT(user_id,asset) DO UPDATE SET balance=EXCLUDED.balance;
+
+INSERT INTO legacy_asset_balances(user_id,asset,balance)
+VALUES ('00000000-0000-0000-0000-000000000001','AERO',9)
+ON CONFLICT(user_id,asset) DO UPDATE SET balance=EXCLUDED.balance;
+
+INSERT INTO canonical_asset_balances(user_id,coingecko_id,balance)
+VALUES
+ ('00000000-0000-0000-0000-000000000001','aero',1),
+ ('00000000-0000-0000-0000-000000000001','aerodrome-finance',9);
+
+DO $assert_balance_namespace$
+DECLARE
+  v_legacy_rows integer;
+  v_legacy_balance numeric;
+  v_canonical_rows integer;
+  v_canonical_total numeric;
+BEGIN
+  SELECT count(*),sum(balance)
+  INTO v_legacy_rows,v_legacy_balance
+  FROM legacy_asset_balances;
+
+  SELECT count(*),sum(balance)
+  INTO v_canonical_rows,v_canonical_total
+  FROM canonical_asset_balances;
+
+  IF v_legacy_rows <> 1 OR v_legacy_balance <> 9 THEN
+    RAISE EXCEPTION 'Expected legacy ticker balance alias (1 row, overwritten to 9), got rows %, balance %',
+      v_legacy_rows,v_legacy_balance;
+  END IF;
+  IF v_canonical_rows <> 2 OR v_canonical_total <> 10 THEN
+    RAISE EXCEPTION 'Canonical balances did not preserve both assets: rows %, total %',
+      v_canonical_rows,v_canonical_total;
+  END IF;
+END
+$assert_balance_namespace$;
+
 ROLLBACK;
