@@ -286,6 +286,10 @@ BEGIN
   IF NOT public.current_account_is_active() THEN RAISE EXCEPTION 'Account is inactive'; END IF;
   IF p_order_id IS NULL THEN RAISE EXCEPTION 'Order ID is required'; END IF;
 
+  -- Keep the same wallet -> order -> reservation lock order as both workers.
+  PERFORM 1 FROM public.wallets w WHERE w.user_id=v_uid FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'User wallet not found'; END IF;
+
   SELECT * INTO v_order
   FROM public.canonical_demo_orders
   WHERE id = p_order_id AND user_id = v_uid
