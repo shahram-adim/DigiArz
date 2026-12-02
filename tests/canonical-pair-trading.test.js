@@ -237,3 +237,47 @@ test('canonical balance reservation grouping excludes quote-side holds and isola
   ['coin-a','2','6'],['coin-b','1','4']
  ]);
 });
+
+
+test('canonical pair reader paginates beyond the Supabase 1000-row response ceiling',async()=>{
+ const now=Date.parse('2026-12-03T10:00:00Z'),count=1205;
+ const pairs=Array.from({length:count},(_,i)=>({
+  pair_id:'pair-'+String(i).padStart(4,'0'),
+  base_coingecko_id:'asset-'+String(i).padStart(4,'0'),
+  quote_asset:'USDT',
+  display_symbol:'ASSET'+String(i).padStart(4,'0')+'USDT',
+  is_enabled:true
+ }));
+ const quotes=pairs.map(p=>({
+  pair_id:p.pair_id,price:String(1+(Number(p.pair_id.slice(-4))/1000)),
+  observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',
+  provider_asset_id:p.base_coingecko_id
+ }));
+ const assets=pairs.map(p=>({
+  coingecko_id:p.base_coingecko_id,symbol:p.display_symbol.replace('USDT',''),
+  name:p.base_coingecko_id,image_url:null
+ }));
+ const tables={canonical_demo_pairs:pairs,canonical_market_quotes:quotes,crypto_assets:assets};
+ const client={
+  from(table){
+   let rows=tables[table]||[];
+   const q={
+    select(){return q},
+    eq(key,value){rows=rows.filter(row=>row[key]===value);return q},
+    in(key,values){const set=new Set(values);rows=rows.filter(row=>set.has(row[key]));return q},
+    order(key){rows=[...rows].sort((a,b)=>String(a[key]??'').localeCompare(String(b[key]??'')));return q},
+    range(start,end){rows=rows.slice(start,end+1);return q},
+    then(resolve,reject){return Promise.resolve({data:rows,error:null}).then(resolve,reject)}
+   };
+   return q;
+  },
+  rpc:async()=>({data:{success:true},error:null})
+ };
+ const result=await create(client,{now:()=>now}).listEnabledPairs();
+ assert.equal(result.length,count);
+ assert.equal(result[0].pair_id,'pair-0000');
+ assert.equal(result[count-1].pair_id,'pair-1204');
+ assert.equal(result[count-1].tradable,true);
+ assert.equal(result[count-1].price,'2.204');
+ assert.equal(result[count-1].base_coingecko_id,'asset-1204');
+});
