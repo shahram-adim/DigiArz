@@ -11,15 +11,33 @@ DECLARE
   v_order_lock integer;
   v_reservation_lock integer;
 BEGIN
-  v_wallet_lock := position('FROM public.wallets w' in v_definition);
-  v_order_lock := position('FROM public.canonical_demo_orders o' in v_definition);
-  v_reservation_lock := position('FROM public.canonical_order_reservations' in v_definition);
+  v_wallet_lock := position('SELECT w.balance_usdt INTO v_wallet' in v_definition);
+  v_order_lock := position('INTO v_order' || chr(10) || '    FROM public.canonical_demo_orders' in v_definition);
+  v_reservation_lock := position('SELECT * INTO v_res' || chr(10) || '    FROM public.canonical_order_reservations' in v_definition);
   IF v_wallet_lock = 0 OR v_order_lock = 0 OR v_reservation_lock = 0
      OR v_wallet_lock >= v_order_lock OR v_order_lock >= v_reservation_lock THEN
     RAISE EXCEPTION 'Canonical limit worker must lock wallet, then order, then reservation';
   END IF;
 END
 $canonical_worker_lock_order$;
+
+
+DO $canonical_cancel_lock_order$
+DECLARE
+  v_definition text := pg_get_functiondef('public.cancel_canonical_limit_order(uuid)'::regprocedure);
+  v_wallet_lock integer;
+  v_order_lock integer;
+  v_reservation_lock integer;
+BEGIN
+  v_wallet_lock := position('FROM public.wallets w' in v_definition);
+  v_order_lock := position('FROM public.canonical_demo_orders' in v_definition);
+  v_reservation_lock := position('FROM public.canonical_order_reservations' in v_definition);
+  IF v_wallet_lock = 0 OR v_order_lock = 0 OR v_reservation_lock = 0
+     OR v_wallet_lock >= v_order_lock OR v_order_lock >= v_reservation_lock THEN
+    RAISE EXCEPTION 'Canonical cancellation must lock wallet, then order, then reservation';
+  END IF;
+END
+$canonical_cancel_lock_order$;
 
 -- Cross-ledger guard: canonical worker must not spend USDT reserved by legacy orders.
 DO $canonical_worker_cross_ledger$
