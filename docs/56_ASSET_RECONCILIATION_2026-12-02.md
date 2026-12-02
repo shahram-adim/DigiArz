@@ -84,6 +84,12 @@ Counts are mutually exclusive and deduplicated by CoinGecko ID.
 
 CoinGecko IDs distinguish these assets, but ticker text does not. Some catalog names are generic ticker-like labels (for example `ALT`, `Ape`, `Bank`, `C`, `F`, `GOAT`, `LA`, `MOG`, `OPEN`, `Pnut`, `ROBO`, `Rune`, `Uni`, `WOLF`, `YFI`, `ZEN`). Those names and each exchange's market contract need independent verification before admission. Do not infer identity from ticker alone.
 
+## Verification update — 2026-12-02
+
+GitHub Actions run [46813421864](https://github.com/shahram-adim/DigiArz/actions/runs/46813421864) completed successfully: **32/32 steps passed** on commit `d644953c7d7336b09edeaf5a7c0569468b18f0d8`.
+
+The disposable PostgreSQL suite includes source-faithful checks for the current ticker-collision behavior in Market and Limit RPCs, plus two-session worker/cancellation race coverage for Limit, TP/SL, and Stop-Limit; Stop-Limit parent/child lifecycle and invalid-reservation retry; TP/SL conditional exit lifecycle; and atomic Toman history writer concurrency. These tests establish regression coverage and current-engine limitations; they do not implement canonical identity in Production or enable any asset.
+
 ## Safe next steps
 
 1. Confirm canonical project identity for every exchange market (official project ID/address and exchange market identifier).
