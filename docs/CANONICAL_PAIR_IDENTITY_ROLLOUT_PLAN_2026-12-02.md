@@ -400,3 +400,10 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - تست جدید لغو TP/SL پیش از trigger تأیید می‌کند parent و conditional هر دو لغو شوند و رزرو BASE بدون مصرف آزاد شود.
 - این نتیجه فقط Draft/disposable PostgreSQL را پوشش می‌دهد. UI pair_id، parity کامل Production، بازبینی مستقل و rollout کنترل‌شده هنوز release gate هستند.
 - هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker انجام نشد.
+
+
+## تأیید CI مستندات — 2026-12-02
+- commit مستندات: `0079618d608360939095ec5aa471d69fb7b31fdb`.
+- CI #3207 (run `46844741115`) با وضعیت **SUCCESS** پایان یافت؛ job آزمون دقیق و تمام ۳۴ مرحلهٔ آن موفق شدند.
+- این اجرا فقط تغییر مستندات را تأیید می‌کند؛ آزمون کد مربوط به لغو TP/SL همچنان CI #3206 روی commit کد `814a3aa1002659cbe4981e3a5b2ad446025fdb27` است.
+- مانع‌های انتشار همچنان پابرجاست: اتصال کامل UI به pair_id، تطبیق منبع‌وفادار Production، تکمیل پوشش رفتارهای خرید شرطی، بازبینی مستقل و rollout مرحله‌ای.
