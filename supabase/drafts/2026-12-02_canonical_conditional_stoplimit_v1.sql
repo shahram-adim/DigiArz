@@ -473,6 +473,7 @@ DECLARE
   v_stop public.canonical_stop_limit_orders%ROWTYPE;
   v_parent public.canonical_demo_orders%ROWTYPE;
   v_res public.canonical_order_reservations%ROWTYPE;
+  v_child_filled numeric;
   v_rows integer;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
@@ -492,6 +493,9 @@ BEGIN
     PERFORM pg_catalog.set_config('request.jwt.claims',
       pg_catalog.jsonb_build_object('sub',v_uid::text,'role','authenticated')::text,true);
     PERFORM public.cancel_canonical_limit_order(v_stop.child_order_id);
+    SELECT filled_amount INTO v_child_filled
+    FROM public.canonical_demo_orders
+    WHERE id=v_stop.child_order_id AND user_id=v_uid;
     PERFORM pg_catalog.set_config('request.jwt.claim.sub','',true);
     PERFORM pg_catalog.set_config('request.jwt.claims','',true);
   ELSE
@@ -509,7 +513,11 @@ BEGIN
   UPDATE public.canonical_stop_limit_orders SET status='cancelled',updated_at=now()
   WHERE id=v_stop.id AND status IN ('pending','child_pending');
   UPDATE public.canonical_demo_orders
-  SET status='cancelled',remaining_amount=amount-filled_amount,updated_at=now()
+  SET filled_amount=LEAST(GREATEST(COALESCE(v_child_filled,v_parent.filled_amount),0),amount),
+      remaining_amount=GREATEST(
+        amount-LEAST(GREATEST(COALESCE(v_child_filled,v_parent.filled_amount),0),amount),0
+      ),
+      status='cancelled',updated_at=now()
   WHERE id=v_parent.id AND user_id=v_uid AND status IN ('pending','triggered');
   RETURN jsonb_build_object('success',true,'order_id',v_parent.id,'status','cancelled');
 END;
