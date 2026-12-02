@@ -214,6 +214,10 @@ BEGIN
 END
 $fixture_assert$;
 
+-- One source asset is already curated in the legacy market list. Canonical
+-- candidate seeding must include it too, not just the previously unlisted 56.
+INSERT INTO public.admin_market_listings(coingecko_id) VALUES ('aero');
+
 \ir ../drafts/2026-12-02_canonical_demo_trading_v1.sql
 \ir ../drafts/2026-12-02_canonical_market_quote_writer_v1.sql
 \ir ../drafts/2026-12-02_canonical_demo_order_entry_v1.sql
