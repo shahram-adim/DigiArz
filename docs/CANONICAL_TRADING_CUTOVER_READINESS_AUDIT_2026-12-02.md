@@ -129,3 +129,12 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Current branch head also contains a subsequent documentation-only commit `b4552f63e7d92626b896c4c3e859114ee81a442a`; a fresh CI run on that exact head is still required for final-head confirmation.
 - Production inventory remains 1,185 unique active+matched assets, 386 with legacy pairs, 799 without; 1,182 have valid display symbols for disabled canonical candidate admission and 3 remain held out. No new pair was activated.
 - PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## Final-head verification — CI #3320 — 2026-12-02
+
+- Workflow [#3320](https://github.com/shahram-adim/DigiArz/actions/runs/46905109901) completed **SUCCESS (41/41 steps)** on the exact branch head `4e2e64b1259260fc2b4d92eeae079156ab894272`.
+- The recovered-migration archive manifest/test are included in this run; exact-decimal/browser integration, PostgreSQL arithmetic, 56-ID matrix, 1,182-candidate scale rehearsal, collision harness, shared escrow, widening rollback/lock-timeout, Market/Limit/TP-SL/Stop-Limit lifecycle and two-session races, Toman history concurrency, and source-pinned quote refresh all passed.
+- This confirms the branch's Draft test suite and archive integrity only. It does not reconcile the live migration replay set, implement the pair_id UI cutover, create/enable Production pairs, or make all 1,182 candidates tradable.
+- Fresh read-only Production inventory remains: 1,185 unique active+matched IDs, 386 with legacy pairs, 799 without; 1,182 pass the display-symbol candidate filter and 3 are held out. No ambiguous exchange-market key was found in the current active+matched observation snapshot; 28 ticker groups are duplicated.
+- PR #75 remains open / Draft / unmerged; independent review is still absent. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
