@@ -289,7 +289,7 @@ DO $quote_assert$
 DECLARE v_count integer; v_sum numeric;
 BEGIN
   SELECT count(*),sum(last_price) INTO v_count,v_sum
-  FROM public.get_canonical_demo_market()
+  FROM public.canonical_demo_market
   WHERE display_symbol='AEROUSDT';
   IF v_count<>2 OR v_sum<>10 THEN
     RAISE EXCEPTION 'Same-ticker read path collapsed canonical prices: count %, sum %',v_count,v_sum;
