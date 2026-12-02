@@ -5,7 +5,7 @@ BEGIN;
 
 -- Shared wallet-level escrow invariant: both order engines must use this
 -- aggregate while holding the same public.wallets row FOR UPDATE.
-CREATE OR REPLACE FUNCTION public.demo_usdt_outstanding_reservations(p_user_id uuid)
+CREATE OR REPLACE FUNCTION private.demo_usdt_outstanding_reservations(p_user_id uuid)
 RETURNS numeric
 LANGUAGE sql
 VOLATILE
@@ -25,8 +25,8 @@ AS $function$
       WHERE r.user_id=p_user_id AND r.reserved_asset='USDT' AND r.status='reserved'
     ),0);
 $function$;
-REVOKE ALL ON FUNCTION public.demo_usdt_outstanding_reservations(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.demo_usdt_outstanding_reservations(uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION private.demo_usdt_outstanding_reservations(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.demo_usdt_outstanding_reservations(uuid) TO service_role;
 
 
 -- Live catalog snapshot: public.execute_demo_trade(text,text,numeric,numeric)
@@ -122,7 +122,7 @@ BEGIN
     END IF;
 
     IF v_side = 'buy' THEN
-        v_reserved := public.demo_usdt_outstanding_reservations(v_uid);
+        v_reserved := private.demo_usdt_outstanding_reservations(v_uid);
 
         v_available := v_balance - v_reserved;
         v_total := v_gross + v_fee;
@@ -304,7 +304,7 @@ BEGIN
         v_asset := 'USDT';
         v_required_amount := p_amount * p_limit_price * (1 + v_fee_rate);
 
-        v_reserved_balance := public.demo_usdt_outstanding_reservations(v_uid);
+        v_reserved_balance := private.demo_usdt_outstanding_reservations(v_uid);
 
         IF v_wallet_balance - v_reserved_balance < v_required_amount THEN
             RAISE EXCEPTION 'Insufficient available USDT balance';
@@ -527,7 +527,7 @@ BEGIN
             CONTINUE;
         END IF;
 
-        v_usdt_reserved := public.demo_usdt_outstanding_reservations(v_order.user_id);
+        v_usdt_reserved := private.demo_usdt_outstanding_reservations(v_order.user_id);
 
         v_remaining := v_order.remaining_amount;
         v_qty := LEAST(v_remaining, v_order.amount * 0.25);
@@ -777,7 +777,7 @@ BEGIN
   IF v_side='buy' THEN
     v_reserve_asset := 'USDT';
     v_required := p_amount*p_limit_price*(1+v_fee_rate);
-    v_reserved := public.demo_usdt_outstanding_reservations(v_uid);
+    v_reserved := private.demo_usdt_outstanding_reservations(v_uid);
     IF v_wallet-v_reserved < v_required THEN
       RAISE EXCEPTION 'Insufficient available USDT balance';
     END IF;
