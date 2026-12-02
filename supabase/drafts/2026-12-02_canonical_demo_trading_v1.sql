@@ -100,8 +100,6 @@ CREATE TABLE IF NOT EXISTS public.canonical_asset_balances (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT canonical_asset_balances_user_asset_uq
-    UNIQUE (user_id, coingecko_id),
-  CONSTRAINT canonical_asset_balances_user_asset_id_uq
     UNIQUE (user_id, coingecko_id)
 );
 
@@ -230,7 +228,7 @@ CREATE TABLE IF NOT EXISTS public.canonical_conditional_orders (
   CONSTRAINT canonical_conditional_orders_execution_fk
     FOREIGN KEY (execution_order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
-    ON DELETE SET NULL
+    ON DELETE RESTRICT
 );
 
 CREATE INDEX IF NOT EXISTS canonical_conditional_orders_worker_idx
@@ -261,7 +259,7 @@ CREATE TABLE IF NOT EXISTS public.canonical_stop_limit_orders (
   CONSTRAINT canonical_stop_limit_child_pair_fk
     FOREIGN KEY (child_order_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, pair_id, base_coingecko_id)
-    ON DELETE SET NULL
+    ON DELETE RESTRICT
 );
 
 CREATE INDEX IF NOT EXISTS canonical_stop_limit_worker_idx
