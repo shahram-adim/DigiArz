@@ -684,3 +684,96 @@ $after_activation$;
 
 
 RESET ROLE;
+
+-- Shared USDT escrow regression: the two engines' active reservations must
+-- be aggregated as one wallet-level obligation. This fixture is disposable.
+CREATE TABLE public.orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  symbol text NOT NULL,
+  side text NOT NULL,
+  order_type text NOT NULL,
+  amount numeric NOT NULL,
+  price numeric NOT NULL,
+  status text NOT NULL,
+  filled_amount numeric NOT NULL DEFAULT 0,
+  remaining_amount numeric NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE public.order_reservations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL UNIQUE,
+  user_id uuid NOT NULL,
+  asset text NOT NULL,
+  reserved_amount numeric NOT NULL,
+  consumed_amount numeric NOT NULL DEFAULT 0,
+  released_amount numeric NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'reserved'
+);
+CREATE OR REPLACE FUNCTION public.demo_usdt_outstanding_reservations(p_user_id uuid)
+RETURNS numeric
+LANGUAGE sql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT
+    COALESCE((
+      SELECT sum(GREATEST(r.reserved_amount-r.consumed_amount-r.released_amount,0))
+      FROM public.order_reservations r
+      WHERE r.user_id=p_user_id AND r.asset='USDT' AND r.status='reserved'
+    ),0)
+    +
+    COALESCE((
+      SELECT sum(GREATEST(r.reserved_amount-r.consumed_amount-r.released_amount,0))
+      FROM public.canonical_order_reservations r
+      WHERE r.user_id=p_user_id AND r.reserved_asset='USDT' AND r.status='reserved'
+    ),0);
+$function$;
+
+DO $shared_escrow_aggregate$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000001';
+  v_pair uuid;
+  v_legacy_order uuid;
+  v_canonical_order uuid;
+  v_reserved numeric;
+  v_wallet numeric;
+BEGIN
+  SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
+  WHERE base_coingecko_id='aero';
+  IF v_pair IS NULL THEN RAISE EXCEPTION 'Shared escrow AERO pair fixture missing'; END IF;
+
+  INSERT INTO public.orders(user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount)
+  VALUES(v_user,'AEROUSDT','buy','limit',1,20,'pending',0,1)
+  RETURNING id INTO v_legacy_order;
+  INSERT INTO public.order_reservations(order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status)
+  VALUES(v_legacy_order,v_user,'USDT',60,0,0,'reserved');
+
+  INSERT INTO public.canonical_demo_orders(
+    user_id,pair_id,base_coingecko_id,display_symbol,side,order_type,
+    amount,price,filled_amount,remaining_amount,status
+  ) VALUES(v_user,v_pair,'aero','AEROUSDT','buy','limit',1,40,0,1,'pending')
+  RETURNING id INTO v_canonical_order;
+  INSERT INTO public.canonical_order_reservations(
+    order_id,user_id,pair_id,base_coingecko_id,reserved_asset,
+    reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_canonical_order,v_user,v_pair,'aero','USDT',NULL,40,0,0,'reserved');
+
+  v_reserved := public.demo_usdt_outstanding_reservations(v_user);
+  IF v_reserved<>100 THEN
+    RAISE EXCEPTION 'Shared escrow aggregate expected 100 USDT, got %',v_reserved;
+  END IF;
+
+  SELECT balance_usdt INTO v_wallet FROM public.wallets WHERE user_id=v_user;
+  IF v_wallet-v_reserved>=0.01 THEN
+    RAISE EXCEPTION 'Shared escrow aggregate failed to block an overcommitted additional order';
+  END IF;
+
+  UPDATE public.order_reservations SET consumed_amount=20 WHERE order_id=v_legacy_order;
+  v_reserved := public.demo_usdt_outstanding_reservations(v_user);
+  IF v_reserved<>80 THEN
+    RAISE EXCEPTION 'Shared escrow aggregate did not reflect legacy consumption, got %',v_reserved;
+  END IF;
+END
+$shared_escrow_aggregate$;
