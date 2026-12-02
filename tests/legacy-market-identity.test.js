@@ -42,7 +42,23 @@ test('legacy market adapter preserves identity for a unique ticker',()=>{
  assert.equal(rows[0].name,'Bitcoin');
 });
 
-test('all four legacy order-entry paths reject ambiguous ticker identity',()=>{
+test('ambiguous market rows never expose a live or stored ticker price',()=>{
+ const start=html.indexOf('function getTrustedMarketPrice(');
+ const end=html.indexOf('\\nlet marketSparklineObserver',start);
+ assert.ok(start>=0&&end>start,'trusted price resolver must exist');
+ const source=html.slice(start,end)+'; getTrustedMarketPrice;';
+ const resolve=vm.runInNewContext(source);
+ assert.equal(resolve({identity_ambiguous:true,price:'123.45'}),null);
+});
+
+test('each legacy order-entry function rejects ambiguous ticker identity',()=>{
  const guard='نماد به چند دارایی متفاوت تعلق دارد';
- assert.equal((html.match(new RegExp(guard,'g'))||[]).length,4);
+ const names=['trade','placeLimitOrder','placeConditionalExitOrder','placeStopLimitOrder'];
+ for(const name of names){
+  const start=html.indexOf('async function '+name+'(');
+  assert.ok(start>=0,'missing order entry '+name);
+  const next=html.indexOf('\\nasync function ',start+20);
+  const end=next<0?html.length:next;
+  assert.ok(html.slice(start,end).includes(guard),name+' must fail closed on ambiguous ticker');
+ }
 });
