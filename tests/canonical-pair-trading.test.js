@@ -41,7 +41,7 @@ test('browser loads and offline shell precaches the canonical adapter',()=>{
  const root=path.resolve(__dirname,'..');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- assert.match(html,/<script src="\\.\/src\/canonical-pair-trading\\.js"><\\/script>/);
+ assert.ok(html.includes('<script src="./src/canonical-pair-trading.js"></script>'));
  assert.match(sw,/'\\.\/src\/canonical-pair-trading\\.js'/);
  assert.match(sw,/digiarz-shell-v59/);
 });
