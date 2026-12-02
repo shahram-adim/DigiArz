@@ -11,11 +11,15 @@ DECLARE
   v_old_price numeric;
   v_bad_written integer;
 BEGIN
-  SELECT jsonb_object_agg(coingecko_id,
-           jsonb_build_object('usd', (row_number() OVER (ORDER BY coingecko_id))::numeric))
+  WITH numbered AS (
+    SELECT coingecko_id,
+           row_number() OVER (ORDER BY coingecko_id)::numeric AS fixture_price
+    FROM public.crypto_assets
+    WHERE coingecko_id <> 'future-canonical-fixture'
+  )
+  SELECT jsonb_object_agg(coingecko_id,jsonb_build_object('usd',fixture_price))
     INTO v_payload
-  FROM public.crypto_assets
-  WHERE coingecko_id <> 'future-canonical-fixture';
+  FROM numbered;
 
   SELECT count(*) INTO v_expected
   FROM public.canonical_demo_pairs
