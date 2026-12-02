@@ -66,7 +66,9 @@ jobs:
             -f supabase/tests/canonical_demo_trading_v1_schema.sql \
             -f supabase/drafts/2026-12-02_canonical_limit_worker_v1.sql \
             -f supabase/tests/canonical_limit_worker_v1_integration.sql \
-            -f supabase/tests/canonical_conditional_stoplimit_v1_integration.sql
+            -f supabase/tests/canonical_conditional_stoplimit_v1_integration.sql \
+            -f supabase/drafts/2026-12-02_canonical_stop_limit_buy_v2.sql \
+            -f supabase/tests/canonical_stop_limit_buy_v2_integration.sql
       - name: Verify canonical CoinGecko quote ingestion across all 56 assets
         env:
           PGPASSWORD: postgres
