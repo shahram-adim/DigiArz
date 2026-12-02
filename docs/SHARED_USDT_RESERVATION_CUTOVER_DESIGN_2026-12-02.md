@@ -83,3 +83,16 @@ The disposable PostgreSQL 17 harness must include the exact live legacy reservat
 - transaction rollback after injected failure restores wallet, order, trade, and reservation state together.
 
 Until this bundle and its source-fingerprint checks pass, canonical order-entry UI must remain disabled and no candidate pair may be enabled. This addendum is an audit/design record only; it does not change SQL execution, Production data, or permissions.
+
+
+## UI call-path verification — 2026-12-02
+
+A fresh read of the current branch's `index.html` confirms the canonical adapter is currently used only to enrich market rows:
+
+- `loadMarkets()` calls `DigiArzCanonicalTrading.create(supabaseClient).listEnabledPairs()` and `attachCanonicalPairIdentity()`.
+- `attachCanonicalPairIdentity()` attaches `canonical_pair_id` and canonical quote metadata to a uniquely mapped market row, and nulls the canonical identity for ambiguous tickers.
+- The existing Limit form still calls legacy `place_limit_order` with `p_symbol`; the Conditional form calls legacy `place_conditional_exit_order` with `p_symbol`; and the Stop-Limit form continues through the legacy symbol RPC. The adapter's `placeLimitOrder`, `placeConditionalExit`, and `placeStopLimitOrder` methods are not used by these entrypoints.
+- The current adapter has a `cancelOrder` method, but the inspected main UI does not call it; current cancel flows remain on legacy paths.
+- The canonical adapter's read methods are not yet the unified source for the live wallet, open-order, and history views.
+
+Therefore `pair_id` is presently a market-display identity bridge, not an end-to-end trading lifecycle. A safe UI conversion must be atomic across market selection, all four order-entry types, order cancellation, wallet balances/reservations, open orders, conditional/Stop-Limit parent-child states, and history. The existing UI cutover guard should remain enabled until that entire set is switched and integration-tested together.
