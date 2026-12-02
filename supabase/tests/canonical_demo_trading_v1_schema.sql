@@ -140,6 +140,7 @@ INSERT INTO public.exchange_asset_observations(
 )
 SELECT 'kifpool',
        CASE coingecko_id WHEN 'bitboard' THEN 'BITBOARD'
+         WHEN 'edgex' THEN 'EDGEX'
          WHEN 'rwa-inc' THEN 'RWAINC' WHEN 'superform' THEN 'SUPERFORM'
          ELSE ticker END,
        CASE coingecko_id WHEN 'bitboard' THEN 'BITBOARD'
