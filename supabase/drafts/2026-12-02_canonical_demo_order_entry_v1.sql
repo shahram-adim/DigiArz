@@ -11,7 +11,7 @@ BEGIN;
 
 -- Shared wallet-level escrow invariant: both order engines must use this
 -- aggregate while holding the same public.wallets row FOR UPDATE.
-CREATE OR REPLACE FUNCTION public.demo_usdt_outstanding_reservations(p_user_id uuid)
+CREATE OR REPLACE FUNCTION private.demo_usdt_outstanding_reservations(p_user_id uuid)
 RETURNS numeric
 LANGUAGE sql
 VOLATILE
@@ -31,8 +31,8 @@ AS $function$
       WHERE r.user_id=p_user_id AND r.reserved_asset='USDT' AND r.status='reserved'
     ),0);
 $function$;
-REVOKE ALL ON FUNCTION public.demo_usdt_outstanding_reservations(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.demo_usdt_outstanding_reservations(uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION private.demo_usdt_outstanding_reservations(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.demo_usdt_outstanding_reservations(uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.place_canonical_market_order(
   p_pair_id uuid,
@@ -90,7 +90,7 @@ BEGIN
   v_fee := v_gross * v_fee_rate;
 
   IF v_side = 'buy' THEN
-    v_reserved := public.demo_usdt_outstanding_reservations(v_uid);
+    v_reserved := private.demo_usdt_outstanding_reservations(v_uid);
 
     v_total := v_gross + v_fee;
     IF v_wallet - v_reserved < v_total THEN
@@ -218,7 +218,7 @@ BEGIN
     v_reserve_id := NULL;
     v_required := p_amount * p_limit_price * (1 + v_fee_rate);
 
-    v_reserved := public.demo_usdt_outstanding_reservations(v_uid);
+    v_reserved := private.demo_usdt_outstanding_reservations(v_uid);
     IF v_wallet - v_reserved < v_required THEN
       RAISE EXCEPTION 'Insufficient available USDT balance';
     END IF;
