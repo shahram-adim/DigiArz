@@ -47,11 +47,11 @@ DECLARE
 BEGIN
   INSERT INTO public.orders(
     user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount
-  ) VALUES(v_user,'ESCROWUSDT','buy','limit',1,10,'pending',0,1)
+  ) VALUES(v_user,'ESCROWUSDT','buy','limit',6,10,'pending',0,6)
   RETURNING id INTO v_legacy_order;
   INSERT INTO public.order_reservations(
     order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status
-  ) VALUES(v_legacy_order,v_user,'USDT',60,0,0,'reserved');
+  ) VALUES(v_legacy_order,v_user,'USDT',60.06,0,0,'reserved');
   INSERT INTO public.canonical_order_reservations(
     order_id,user_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status
   ) VALUES(v_canonical_order,v_user,'USDT',40,0,0,'reserved');
@@ -63,7 +63,7 @@ BEGIN
     RAISE EXCEPTION 'Legacy worker spent wallet funds reserved by canonical engine';
   END IF;
 
-  UPDATE public.wallets SET balance_usdt=100 WHERE user_id=v_user;
+  UPDATE public.wallets SET balance_usdt=100.06 WHERE user_id=v_user;
   v_result:=public.process_limit_orders();
   IF (SELECT filled_amount FROM public.orders WHERE id=v_legacy_order)<=0 THEN
     RAISE EXCEPTION 'Legacy worker did not resume once the shared escrow was fully funded';
