@@ -392,3 +392,11 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - این تأیید، مجوز اجرای فوری migration یا فعال‌سازی candidateها نیست؛ ترتیب release gateها پابرجاست: تکمیل pair_id end-to-end در UI و موتور، quote refresh canonical، harness منبع‌وفادار، پوشش کامل خرید/فروش سفارش‌های شرطی و Stop-Limit، آزمون امنیت/RLS و race، تطبیق migration ledger و بازبینی مستقل.
 - تا عبور از gateها، Production فقط SELECT است؛ هیچ migration، DML، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نمی‌شود. پس از عبور از gateها، rollout باید مرحله‌ای، قابل پایش و دارای rollback plan باشد.
 - این ثبت، دامنهٔ موافقت مالک با انتشار پس از تکمیل را مستند می‌کند و جایگزین شواهد تست یا بازبینی مستقل نیست.
+
+
+## نتیجهٔ آزمون نهایی لغو TP/SL — 2026-12-02
+- commit: `814a3aa1002659cbe4981e3a5b2ad446025fdb27`
+- CI #3206 (run `46844463623`) با وضعیت **SUCCESS** پایان یافت؛ تمام ۳۸ مرحله موفق شدند.
+- تست جدید لغو TP/SL پیش از trigger تأیید می‌کند parent و conditional هر دو لغو شوند و رزرو BASE بدون مصرف آزاد شود.
+- این نتیجه فقط Draft/disposable PostgreSQL را پوشش می‌دهد. UI pair_id، parity کامل Production، بازبینی مستقل و rollout کنترل‌شده هنوز release gate هستند.
+- هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker انجام نشد.
