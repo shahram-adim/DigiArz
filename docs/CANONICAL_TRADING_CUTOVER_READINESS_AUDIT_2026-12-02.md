@@ -119,3 +119,13 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Latest previously completed code CI remains [#3316](https://github.com/shahram-adim/DigiArz/actions/runs/46903664227), **SUCCESS (41/41)** on commit `fadaf6ebf5e198ff0f2fb9c7580e00875165c0ff`. The new archive-integrity test is after that run and requires a fresh CI result on the current head.
 - Current Production remains ticker-keyed: 799 of 1,185 unique exchange-observed active+matched assets across the three sources have no legacy pair (Bit24 53, Kifpool 749, Tabdeal 81; overlap means the unique total is not the sum). Canonical pair candidates and trading paths remain Draft-only.
 - PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## Recovered migration archive guard — CI verification — 2026-12-02
+
+- The first archive-guard run, [#3317](https://github.com/shahram-adim/DigiArz/actions/runs/46904661119), caught a JavaScript regex syntax error in the new test itself. The test was corrected; no application or database code was implicated.
+- Follow-up run [#3318](https://github.com/shahram-adim/DigiArz/actions/runs/46904725230) completed **SUCCESS (41/41 steps)** on code commit `078680cecb5f7a1bf6216f787d81a618322c7190`. The archive integrity guard ran as part of the exact-decimal/browser test step and passed; all PostgreSQL lifecycle, shared escrow, race, rollback, quote and inventory fixture steps also passed.
+- The manifest records 55 applied migration versions and their archived Git blob hashes. This proves integrity of the committed evidence archive against the manifest; it does not prove that the local `supabase/migrations/` replay set is reconciled or safe to deploy.
+- Current branch head also contains a subsequent documentation-only commit `b4552f63e7d92626b896c4c3e859114ee81a442a`; a fresh CI run on that exact head is still required for final-head confirmation.
+- Production inventory remains 1,185 unique active+matched assets, 386 with legacy pairs, 799 without; 1,182 have valid display symbols for disabled canonical candidate admission and 3 remain held out. No new pair was activated.
+- PR #75 remains open / Draft / unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
