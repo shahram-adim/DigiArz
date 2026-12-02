@@ -444,3 +444,11 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - CI #3223 (run `46851471094`) روی commit `da36d69862c5cf02e70d0ff9d70f99a21f8bc8b5` با نتیجه **SUCCESS** پایان یافت؛ هر ۳۴ مرحلهٔ اصلی و cleanup موفق شدند. مراحل relational constraint، quote ingestion، schema rehearsal، Market/Limit، TP/SL، Stop-Limit، لغو و race دو نشست همگی سبز هستند.
 - این نتیجه Draft/disposable PostgreSQL را تأیید می‌کند، نه نصب Production یا اتصال کامل UI. موانع انتشار پابرجاست: اتصال end-to-end UI pair_id، buy-side conditional/Stop-Limit، harness منبع‌وفادار کامل و تطبیق migration ledger، بازبینی مستقل و rollout مرحله‌ای.
 - هیچ Production write، migration، pair activation، merge، deploy یا تغییر Cron/Worker/Auth انجام نشد.
+
+
+## تأیید نهایی CI #3224 — 2026-12-02
+- run `46851789776` روی commit `d28c83c15cc4eb290b29247b0176c554ab56f90a` با نتیجه **SUCCESS** پایان یافت.
+- هر ۳۴ مرحلهٔ اصلی و cleanup موفق شدند؛ از جمله قید FK تطابق pair و CoinGecko ID، lifecycle سفارش‌ها، دو نشست و raceهای Limit/TP-SL/Stop-Limit، current Limit RPC duplicate-ticker fixture و source-pinned canonical quote refresh rehearsal.
+- این فقط تأیید branch و PostgreSQL دورریختنی است. بررسی UI همچنان مسیر ticker-keyed در `index.html` را نشان می‌دهد؛ canonical adapter بارگذاری شده اما فرم‌های فعلی، کیف‌پول، تاریخچه، لغو و بازار هنوز به آن cutover نشده‌اند.
+- Buy-side conditional و Stop-Limit هنوز در SQL Draft پشتیبانی نمی‌شوند. Migration ledger/source-faithful ACL/RLS/dependency audit و بازبینی مستقل نیز باقی‌اند.
+- PR #75 باز و Draft است؛ هیچ Production write، migration، pair activation، merge، deployment یا تغییر Cron/Worker/Auth انجام نشده است.
