@@ -51,3 +51,10 @@ This is a cross-ledger reservation isolation defect. The fact that both isolated
 ## Release gate
 
 Do not merge or deploy this PR based solely on green isolated tests. The release gate is the shared-wallet concurrency matrix above plus independent review. The existing UI fail-closed guard must remain enabled until every item passes.
+
+
+## Verification update — 2026-12-02
+
+- Commit `10577a478df5da1887e23223d91eaabc7df475b8` completed GitHub Actions run #3269 (`exact-decimal`) with **SUCCESS**; all 35 substantive test steps and cleanup completed.
+- The run covers canonical lifecycle, isolated Limit worker/cancel tests, two-session races, Stop-Limit and TP/SL paths, source-pinned quote refresh, and the captured legacy function collision harness.
+- Run #3269 does **not** contain the cross-ledger shared-USDT escrow concurrency matrix specified above. Therefore this green run is supporting evidence for the existing Draft tests, not evidence that the double-spend blocker is fixed. The UI cutover guard and Draft-only release gate remain in force.
