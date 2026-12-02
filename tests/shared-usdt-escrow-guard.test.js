@@ -38,14 +38,23 @@ test('UI cutover remains blocked until the shared wallet lifecycle is complete',
   assert.match(ui, /legacy|cutover|wallet/i);
 });
 
+
+function sqlFunction(source, name) {
+  const start = source.indexOf('FUNCTION public.' + name);
+  assert.ok(start >= 0, 'missing SQL function ' + name);
+  const end = source.indexOf('$function$;', start);
+  assert.ok(end >= 0, 'unterminated SQL function ' + name);
+  return source.slice(start, end + '$function$;'.length);
+}
+
 test('Market, Limit and Stop-Limit buy entrypoints all consult the same cross-engine USDT escrow', () => {
   const legacy = read('../supabase/drafts/2026-12-02_shared_usdt_escrow_legacy_compat_v1.sql');
   const canonical = read('../supabase/drafts/2026-12-02_canonical_demo_order_entry_v1.sql');
-  const legacyMarket = legacy.slice(legacy.indexOf('FUNCTION public.execute_demo_trade'));
-  const legacyLimit = legacy.slice(legacy.indexOf('FUNCTION public.place_limit_order'));
-  const legacyStop = legacy.slice(legacy.indexOf('FUNCTION public.place_stop_limit_order'));
-  const canonicalMarket = canonical.slice(canonical.indexOf('FUNCTION public.place_canonical_market_order'));
-  const canonicalLimit = canonical.slice(canonical.indexOf('FUNCTION public.place_canonical_limit_order'));
+  const legacyMarket = sqlFunction(legacy, 'execute_demo_trade');
+  const legacyLimit = sqlFunction(legacy, 'place_limit_order');
+  const legacyStop = sqlFunction(legacy, 'place_stop_limit_order');
+  const canonicalMarket = sqlFunction(canonical, 'place_canonical_market_order');
+  const canonicalLimit = sqlFunction(canonical, 'place_canonical_limit_order');
   const canonicalStop = read('../supabase/drafts/2026-12-02_canonical_stop_limit_buy_v2.sql');
 
   for (const [name, source] of [
@@ -60,16 +69,18 @@ test('Market, Limit and Stop-Limit buy entrypoints all consult the same cross-en
   assert.match(canonicalStop, /demo_usdt_outstanding_reservations\(/,
     'canonical Stop-Limit must reserve against the shared ledger');
   assert.match(legacyMarket, /v_wallet-v_reserved < v_total/,
-    'legacy Market buy must include the aggregate reservation in availability');
+    'legacy Market buy must include aggregate reservations in availability');
   assert.match(canonicalMarket, /v_wallet-v_reserved < v_total/,
-    'canonical Market buy must include the aggregate reservation in availability');
+    'canonical Market buy must include aggregate reservations in availability');
 });
 
-test('both Limit workers preserve the other engine reservation after each partial fill', () => {
+test('both Limit workers preserve cross-engine escrow while processing partial fills', () => {
   const legacy = read('../supabase/drafts/2026-12-02_shared_usdt_escrow_legacy_compat_v1.sql');
   const canonical = read('../supabase/drafts/2026-12-02_canonical_limit_worker_v1.sql');
-  assert.match(legacy, /v_wallet_balance < v_usdt_reserved/);
-  assert.match(canonical, /v_wallet<v_usdt_reserved/);
-  assert.match(legacy, /v_reservation\.consumed_amount[\s\S]*?v_reservation\.reserved_amount/);
-  assert.match(canonical, /v_res\.consumed_amount[\s\S]*?v_res\.reserved_amount/);
+  const legacyWorker = sqlFunction(legacy, 'process_limit_orders');
+  const canonicalWorker = sqlFunction(canonical, 'process_canonical_limit_orders');
+  assert.match(legacyWorker, /v_wallet_balance < v_usdt_reserved/);
+  assert.match(canonicalWorker, /v_wallet<v_usdt_reserved/);
+  assert.match(legacyWorker, /v_reservation\.consumed_amount[\s\S]*?v_reservation\.reserved_amount/);
+  assert.match(canonicalWorker, /v_res\.consumed_amount[\s\S]*?v_res\.reserved_amount/);
 });
