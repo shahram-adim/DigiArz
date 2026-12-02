@@ -26,6 +26,7 @@ DECLARE
   v_consumed numeric;
   v_released numeric;
   v_wallet numeric;
+  v_usdt_reserved numeric := 0;
   v_balance numeric;
   v_rows integer;
   v_processed integer := 0;
@@ -94,6 +95,7 @@ BEGIN
     SELECT w.balance_usdt INTO v_wallet
     FROM public.wallets w WHERE w.user_id=v_order.user_id FOR UPDATE;
     IF NOT FOUND THEN v_skipped:=v_skipped+1; CONTINUE; END IF;
+    v_usdt_reserved := public.demo_usdt_outstanding_reservations(v_order.user_id);
 
     v_qty:=LEAST(v_order.remaining_amount,round(v_order.amount*0.25,18));
     IF v_qty<=0 THEN v_qty:=LEAST(v_order.remaining_amount,0.000000000000000001::numeric); END IF;
@@ -112,7 +114,7 @@ BEGIN
       IF v_res.reserved_asset<>'USDT'
          OR v_res.consumed_amount+v_res.released_amount+v_quote_delta>v_res.reserved_amount
          OR v_quote_delta>9999999999999999.99999999::numeric
-         OR v_wallet<v_quote_delta THEN
+         OR v_wallet<v_usdt_reserved THEN
         v_skipped:=v_skipped+1; CONTINUE;
       END IF;
       UPDATE public.wallets SET balance_usdt=balance_usdt-v_quote_delta
