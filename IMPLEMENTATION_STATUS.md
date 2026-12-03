@@ -2156,3 +2156,41 @@
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، تراکنش یا سابقه مالی ایجاد/تغییر نشد؛ Worker، RPC مالی، Cron یا refresh اجرا نشد.
 - [x] هیچ Migration، DDL، Grant، Policy، Secret، Deploy، Merge یا Release انجام نشد.
 - [x] اقدام این نوبت: تکمیل این ممیزی قابل بازبینی در همین سند وضعیت، بدون تکرار اصلاح UI روز قبل.
+
+
+## ممیزی شبانه — بازبینی مجدد RPC تاریخچه تومانی پس از تغییرات Production — ۴ دسامبر ۲۰۲۶
+
+### وضعیت تازه و اصلاح برداشت قبلی
+- [x] HEAD فعلی main در شروع این نوبت: `25b1edb28b267ea1d3390c9d9b7a655308c3bfb4`؛ آخرین کامیت پیش از این اجرا `docs(qa): record live Toman RPC compatibility audit` است.
+- [x] Push workflow همین SHA با Run `47095101446`، شماره `3462`، وضعیت completed/success بررسی شد. job شامل ۲۴ مرحله اصلی؛ از جمله «Run atomic Toman history writer concurrency regression» موفق بود.
+- [x] وضعیت Supabase: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`.
+- [!] وضعیت ثبت‌شده در بخش ۳ دسامبر اکنون منسوخ است: Migration ledger زنده دو نسخه جدید `20261203213113` و `20261203213116` را نشان می‌دهد؛ تابع `public.record_toman_market_price_history(jsonb,timestamptz)` دیگر NULL نیست و در Production موجود است.
+- [!] این دو نسخه Migration پس از آخرین commit فعلی main در ledger دیده می‌شوند؛ منشأ و تطبیق دقیق فایل‌های migration با main هنوز باید reconcile شود. جست‌وجوی فایل‌ها با دو نام حدس‌زده‌شده در مسیر migrations، 404 داد؛ بنابراین مسیر یا نام فایل منبع را تأییدشده فرض نکنید.
+
+### وضعیت RPC و دسترسی‌ها — فقط خواندنی
+- [x] تابع تاریخچه: مالک postgres، SECURITY DEFINER، `search_path='' `، خروجی integer.
+- [x] ACL تابع تاریخچه فقط postgres و service_role را مجاز نشان می‌دهد؛ anon و authenticated مجوز EXECUTE ندارند.
+- [x] تابع `try_acquire_toman_market_refresh_lease(uuid,integer)` و `release_toman_market_refresh_lease(uuid)` نیز موجودند؛ هر دو SECURITY DEFINER با مالک postgres و ACL محدود به postgres/service_role.
+- [x] جدول `public.toman_market_refresh_lease` وجود دارد.
+- [!] هیچ Cron اختصاصی برای `refresh-toman-market-prices` در ۱۴ job فعال دیده نشد؛ وجود lease به‌تنهایی زمان‌بندی ایجاد نمی‌کند.
+- [!] Edge Function Production همچنان version 3 با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است و بدنه مستقر از مسیر مستقیم REST برای history استفاده می‌کند؛ main به RPC اتمیک تکیه دارد. پس کد Edge هنوز هم‌نسخه نیست.
+- [!] تابع فعلی main هنوز Providerهای Nobitex، Wallex و Bitpin را فراخوانی می‌کند؛ منبع Bitpin با الزام تأییدشده Bit24/Kifpool سازگار نیست و باید پیش از انتشار رفع شود.
+
+### تازگی داده
+- [x] فقط‌خواندنی: `market_toman_prices` برابر ۳۷۳ ردیف و آخرین `fetched_at=2026-11-17 22:04:26.622+00`.
+- [x] `market_toman_price_history` برابر ۳۷۳ ردیف و آخرین `recorded_at=2026-11-17 22:04:26.622+00`.
+- [!] داده‌های بازار همچنان بیش از دو هفته قدیمی‌اند؛ هیچ refresh یا worker برای آزمودن آن اجرا نشد.
+
+### اقدام، تست و محدودیت
+- [x] این نوبت فقط GitHub، Migration ledger، فهرست Edge Functions، تعریف/ACL توابع، جدول lease، Cron و aggregate timestamp/count بازار را خواند.
+- [x] CI واقعی روی SHA فعلی main موفق است: Run `47095101446`؛ همه ۲۴ مرحله اصلی شامل تست رقابت تاریخچه اتمیک موفق.
+- [x] فایل Edge مستقر با فایل main مقایسه شد؛ اختلاف نسخه و روش persistence تأیید شد.
+- [x] هیچ تست یا RPC نوشتنی روی Supabase Production اجرا نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، دفترکل یا داده کاربر ایجاد/تغییر داده نشد؛ هیچ Worker مالی اجرا نشد.
+- [x] هیچ Migration، DDL، Cron، Grant، Policy، Secret، Deploy، Merge یا Release در این نوبت انجام نشد.
+
+### گام بعدی دقیق
+1. فایل‌های Migration مربوط به دو نسخه `20261203213113` و `20261203213116` را در GitHub tree/تاریخچه پیدا و SHA/محتوای آن‌ها را با تعریف زنده و ledger تطبیق بده؛ هر drift را با migration افزایشی و بدون دستکاری تاریخچه حل کن.
+2. بررسی کن تابع lease واقعاً در Edge Function Candidate فراخوانی می‌شود و در همه مسیرهای موفق/خطا با token خودش آزاد می‌شود؛ timeout/expiry و رقابت دو اجرا را فقط در PostgreSQL ایزوله تست کن.
+3. قرارداد Provider را به Nobitex، Wallex، Bit24 و Kifpool محدود و Fixtureهای مستقل هر چهار منبع را سبز کن؛ Bitpin را بدون تأیید جایگزین منابع مصوب نکن.
+4. پس از سازگاری migration، CI و تأیید صریح مالک برای انتشار، ابتدا اطمینان از وجود RPC/lease و سپس Edge Function و در آخر Cron انجام شود. تا آن زمان Production دست‌نخورده بماند.
