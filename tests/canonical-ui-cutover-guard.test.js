@@ -152,8 +152,14 @@ test('canonical sell cutover remains blocked until legacy ticker balances and re
  // identify them by CoinGecko ID. No safe join exists for collisions or
  // unverified historical aliases, so a canonical-only balance check is not
  // sufficient to authorize a sell-side UI cutover.
- assert.match(legacy,/CREATE TABLE public\.asset_balances[\s\S]{0,500}asset text/);
- assert.match(legacy,/CREATE TABLE public\.order_reservations[\s\S]{0,500}asset text/);
+ // This artifact is a function-body snapshot, not a table-DDL dump. Assert the
+ // actual legacy write/read contract it captures: balances and reservations
+ // are keyed by the free-form asset ticker column.
+ assert.match(legacy,/INSERT INTO public\.asset_balances\s*\([\s\S]{0,120}?\buser_id\s*,\s*asset\s*,/);
+ assert.match(legacy,/INSERT INTO public\.order_reservations\s*\([\s\S]{0,120}?\border_id\s*,\s*user_id\s*,\s*asset\s*,/);
+ assert.match(legacy,/ab\.asset\s*=\s*v_asset/);
+ assert.match(legacy,/r\.asset\s*=\s*v_asset/);
+
  assert.doesNotMatch(entry,/FROM public\.asset_balances/);
  assert.doesNotMatch(worker,/FROM public\.asset_balances/);
  assert.doesNotMatch(stop,/FROM public\.asset_balances/);
