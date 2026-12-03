@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, parseBit24PublicMarkets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -225,6 +225,23 @@ Deno.serve(async (req: Request) => {
       signal: AbortSignal.timeout(8000),
     });
     if (!userResponse.ok) return json({ success: false, error: "Valid user session required" }, 401);
+
+    // Authentication alone is insufficient: this handler writes with service_role.
+    // Reuse the database's canonical super-admin authorization check and fail closed.
+    stage = "super_admin_authorization";
+    const adminCheck = await fetch(supabaseUrl + "/rest/v1/rpc/is_current_user_super_admin", {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: authorization, "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+      signal: AbortSignal.timeout(8000),
+    });
+    let adminCheckPayload: unknown = null;
+    if (adminCheck.ok) {
+      try { adminCheckPayload = await adminCheck.json(); } catch { adminCheckPayload = null; }
+    }
+    if (!isSuperAdminRpcResult(adminCheck.ok, adminCheckPayload)) {
+      return json({ success: false, error: "Super administrator access required" }, 403);
+    }
 
     const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
     stage = "cache_read";
