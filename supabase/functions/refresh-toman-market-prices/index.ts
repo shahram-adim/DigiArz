@@ -1,10 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { isTomanRefreshSchedulerAuthorized } from "./scheduler-auth.mjs";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
 import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digiarz-scheduler-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
 };
@@ -214,35 +215,45 @@ Deno.serve(async (req: Request) => {
   if (!supabaseUrl || !anonKey || !serviceKey) {
     return json({ success: false, error: "Server configuration is incomplete" }, 500);
   }
-  if (!authorization.startsWith("Bearer ")) {
+
+  // Scheduled invocations use a dedicated high-entropy secret stored only in
+  // Edge Function secrets and GitHub Actions secrets. User-triggered invocations
+  // retain the existing session + canonical super-admin checks below.
+  const schedulerAuthorized = await isTomanRefreshSchedulerAuthorized(
+    req.headers.get("x-digiarz-scheduler-token"),
+    Deno.env.get("TOMAN_REFRESH_SCHEDULER_TOKEN") || "",
+  );
+  if (!schedulerAuthorized && !authorization.startsWith("Bearer ")) {
     return json({ success: false, error: "Authentication required" }, 401);
   }
 
-  let stage = "session_validation";
+  let stage = schedulerAuthorized ? "scheduler_authorization" : "session_validation";
   let leaseToken: string | null = null;
   try {
-    stage = "session_validation";
-    const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
-      headers: { apikey: anonKey, Authorization: authorization },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!userResponse.ok) return json({ success: false, error: "Valid user session required" }, 401);
+    if (!schedulerAuthorized) {
+      stage = "session_validation";
+      const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+        headers: { apikey: anonKey, Authorization: authorization },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!userResponse.ok) return json({ success: false, error: "Valid user session required" }, 401);
 
-    // Authentication alone is insufficient: this handler writes with service_role.
-    // Reuse the database's canonical super-admin authorization check and fail closed.
-    stage = "super_admin_authorization";
-    const adminCheck = await fetch(supabaseUrl + "/rest/v1/rpc/is_current_user_super_admin", {
-      method: "POST",
-      headers: { apikey: anonKey, Authorization: authorization, "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-      signal: AbortSignal.timeout(8000),
-    });
-    let adminCheckPayload: unknown = null;
-    if (adminCheck.ok) {
-      try { adminCheckPayload = await adminCheck.json(); } catch { adminCheckPayload = null; }
-    }
-    if (!isSuperAdminRpcResult(adminCheck.ok, adminCheckPayload)) {
-      return json({ success: false, error: "Super administrator access required" }, 403);
+      // Authentication alone is insufficient: this handler writes with service_role.
+      // Reuse the database's canonical super-admin authorization check and fail closed.
+      stage = "super_admin_authorization";
+      const adminCheck = await fetch(supabaseUrl + "/rest/v1/rpc/is_current_user_super_admin", {
+        method: "POST",
+        headers: { apikey: anonKey, Authorization: authorization, "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+        signal: AbortSignal.timeout(8000),
+      });
+      let adminCheckPayload: unknown = null;
+      if (adminCheck.ok) {
+        try { adminCheckPayload = await adminCheck.json(); } catch { adminCheckPayload = null; }
+      }
+      if (!isSuperAdminRpcResult(adminCheck.ok, adminCheckPayload)) {
+        return json({ success: false, error: "Super administrator access required" }, 403);
+      }
     }
 
     const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
