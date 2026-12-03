@@ -69,14 +69,14 @@ SET search_path TO ''
 AS $function$
   WITH active_observations AS (
     SELECT pg_catalog.upper(o.base_symbol) AS symbol,
-           pg_catalog.nullif(pg_catalog.btrim(o.asset_name), '') AS asset_name,
+           nullif(pg_catalog.btrim(o.asset_name), '') AS asset_name,
            o.exchange, o.last_seen_at, o.match_status
     FROM public.exchange_asset_observations AS o
     WHERE o.is_active IS TRUE
       AND o.base_symbol ~ '^[A-Z0-9]{2,20}$'
       AND o.last_seen_at >= pg_catalog.now() - interval '48 hours'
       AND o.match_status IN ('pending', 'ambiguous', 'unmatched')
-      AND pg_catalog.coalesce(o.asset_name, '') !~* '(stock|equity|shares|xstock|tokenized)'
+      AND coalesce(o.asset_name, '') !~* '(stock|equity|shares|xstock|tokenized)'
       AND NOT EXISTS (
         SELECT 1
         FROM public.admin_market_listings AS l
