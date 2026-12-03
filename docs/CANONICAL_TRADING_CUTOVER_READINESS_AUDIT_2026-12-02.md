@@ -217,3 +217,15 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Read-only `pg_proc` inspection confirms both anon-callable functions have `EXECUTE` granted to `anon`, `authenticated` and `service_role`. Their current result sets are curated/discovered asset and market metadata; this check does not establish that the grants are unintended. Preserve current behavior until an independent reviewer confirms the intended public/admin access contract and exact grants.
 - No Auth, RLS, function grant, DDL, DML, migration, pair activation, Cron/Worker, merge or deployment setting was changed. Do not treat these warnings as permission to alter Production security settings.
 - Release remains blocked by the atomic pair_id UI lifecycle, base-asset balance reconciliation, buy-side conditional semantics, source-pinned refresh and exchange coverage, migration replay-set reconciliation, independent review and rollback rehearsal.
+
+
+## Correction — conditional order scope as of 2026-12-03
+
+The earlier notes above that say all buy-side Stop-Limit behavior is unsupported are superseded by the Draft implementation added before this checkpoint:
+
+- `supabase/drafts/2026-12-02_canonical_stop_limit_buy_v2.sql` implements pair_id-based buy and sell Stop-Limit placement, reservation transfer to the child limit order, execution and cancellation lifecycle.
+- `supabase/tests/canonical_stop_limit_buy_v2_integration.sql` exercises buy-side reservation in USDT, parent-to-child transfer, four-slice fills, invalid trigger/limit relationships, and partial-fill cancellation/history reconciliation.
+- The current PostgreSQL 17 CI workflow executes this integration file in its canonical demo-trading rehearsal. Exact-head run `47039115669` passed.
+- **Still unsupported:** buy-side TP/SL conditional exits. The existing conditional-exit draft is intentionally sell-side only for spot long-position exits. Do not silently add buy TP/SL without specifying whether it represents short-position cover, a new buy entry, or margin/futures behavior. If launch scope remains spot-only, explicitly exclude buy-side TP/SL from the release contract; otherwise define and test the position/reservation semantics first.
+
+This correction does not change the remaining release gates: atomic UI pair_id lifecycle, shared base-asset reconciliation, source-faithful schema/dependency harness, canonical quote/worker cutover, migration replay rehearsal, exchange coverage, independent review and rollback rehearsal.
