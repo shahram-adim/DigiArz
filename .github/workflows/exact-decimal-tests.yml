@@ -382,6 +382,28 @@ jobs:
           psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
 
+      - name: Rehearse Toman precision widening with dependent performance view
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_view_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_view_setup.sql \
+            -f supabase/migrations/20261204103000_widen_toman_price_precision_preserve_view.sql \
+            -f supabase/tests/toman_price_precision_widening_verify.sql \
+            -f supabase/tests/toman_price_precision_widening_view_verify.sql
+
+      - name: Rehearse Vault-backed Toman scheduler and protect order Cron jobs
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_scheduler_test;"
+          psql -h localhost -U postgres -d digiarz_toman_scheduler_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_scheduler_migration_setup.sql \
+            -f supabase/migrations/20261204110000_add_vault_backed_toman_refresh_scheduler.sql \
+            -f supabase/tests/toman_scheduler_migration_verify.sql
+
       - name: Run atomic Toman refresh lease two-session regression
         env:
           PGPASSWORD: postgres
