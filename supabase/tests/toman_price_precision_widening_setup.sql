@@ -8,6 +8,11 @@ CREATE TABLE public.market_toman_prices (
   ask_toman numeric(30,10),
   high_24h_toman numeric(30,10),
   low_24h_toman numeric(30,10),
+  change_24h_pct numeric(18,8),
+  volume_24h_toman numeric(38,8),
+  fetched_at timestamptz NOT NULL DEFAULT now(),
+  asset_name_fa text,
+  asset_name_en text,
   CONSTRAINT market_toman_prices_pk PRIMARY KEY(exchange,asset_symbol,quote_currency),
   CONSTRAINT market_toman_prices_price_positive CHECK(price_toman > 0)
 );
@@ -22,7 +27,11 @@ CREATE TABLE public.market_toman_price_history (
   price_toman numeric(30,10) NOT NULL,
   bid_toman numeric(30,10),
   ask_toman numeric(30,10),
+  change_24h_pct numeric(18,8),
+  volume_24h_toman numeric(38,8),
   recorded_at timestamptz NOT NULL DEFAULT now(),
+  asset_name_fa text,
+  asset_name_en text,
   CONSTRAINT market_toman_history_price_positive CHECK(price_toman > 0)
 );
 CREATE INDEX market_toman_history_lookup_idx ON public.market_toman_price_history(exchange,asset_symbol,recorded_at DESC);
