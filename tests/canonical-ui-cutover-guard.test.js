@@ -140,3 +140,36 @@ test('canonical adapter exposes pair_id-only trading and explicit canonical life
  assert.match(adapter,/canonical_demo_orders/);
  assert.match(adapter,/canonical_demo_trades/);
 });
+
+
+test('canonical sell cutover remains blocked until legacy ticker balances and reservations are identity-reconciled',()=>{
+ const entry=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_demo_order_entry_v1.sql'),'utf8');
+ const worker=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_limit_worker_v1.sql'),'utf8');
+ const stop=fs.readFileSync(path.join(__dirname,'..','supabase','drafts','2026-12-02_canonical_conditional_stoplimit_v1.sql'),'utf8');
+ const legacy=fs.readFileSync(path.join(__dirname,'..','supabase','tests','fixtures','live_production_function_snapshot_2026-12-02.sql'),'utf8');
+
+ // The legacy ledger identifies base holdings by ticker text; canonical sells
+ // identify them by CoinGecko ID. No safe join exists for collisions or
+ // unverified historical aliases, so a canonical-only balance check is not
+ // sufficient to authorize a sell-side UI cutover.
+ assert.match(legacy,/CREATE TABLE public\.asset_balances[\s\S]{0,500}asset text/);
+ assert.match(legacy,/CREATE TABLE public\.order_reservations[\s\S]{0,500}asset text/);
+ assert.doesNotMatch(entry,/FROM public\.asset_balances/);
+ assert.doesNotMatch(worker,/FROM public\.asset_balances/);
+ assert.doesNotMatch(stop,/FROM public\.asset_balances/);
+ assert.doesNotMatch(entry,/demo_base_asset_outstanding_reservations/);
+ assert.doesNotMatch(worker,/demo_base_asset_outstanding_reservations/);
+
+ // Until an explicit, collision-safe identity reconciliation and shared
+ // reservation gate exists, all user-facing order entry stays on legacy RPCs.
+ for(const [fn,rpc] of [
+  ['trade','execute_demo_trade'],
+  ['placeLimitOrder','place_limit_order'],
+  ['placeConditionalExitOrder','place_conditional_exit_order'],
+  ['placeStopLimitOrder','place_stop_limit_order']
+ ]){
+  const source=functionSource(fn);
+  assert.match(source,new RegExp("rpc\\\\(['\\\"]"+rpc+"['\\\"]"),fn+' must remain fail-closed before base-asset ledger cutover');
+  assert.doesNotMatch(source,/rpc\\(['"]place_canonical_|rpc\\(['"]cancel_canonical_/,fn+' must not activate canonical trading with unreconciled legacy base balances');
+ }
+});
