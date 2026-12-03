@@ -172,3 +172,72 @@ BEGIN
   END IF;
 END
 $canonical_limit_worker$;
+
+
+-- Canonical entrypoint cross-ledger regression: legacy USDT holds must
+-- constrain both canonical Market and Limit buys, not only the worker.
+DO $canonical_entry_cross_ledger$
+DECLARE
+  v_user uuid := '00000000-0000-0000-0000-000000000001';
+  v_pair uuid;
+  v_legacy_order uuid;
+  v_rejected boolean;
+  v_wallet_before numeric;
+  v_wallet_after numeric;
+  v_canonical_orders_before integer;
+BEGIN
+  SELECT pair_id INTO v_pair
+  FROM public.canonical_demo_pairs
+  WHERE base_coingecko_id='aero' AND is_enabled IS TRUE;
+  IF v_pair IS NULL THEN RAISE EXCEPTION 'AERO canonical pair fixture missing'; END IF;
+
+  SELECT balance_usdt INTO v_wallet_before
+  FROM public.wallets WHERE user_id=v_user;
+  UPDATE public.wallets SET balance_usdt=50 WHERE user_id=v_user;
+
+  INSERT INTO public.orders(
+    user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount
+  ) VALUES(v_user,'AEROUSDT','buy','limit',4,12,'pending',0,4)
+  RETURNING id INTO v_legacy_order;
+  INSERT INTO public.order_reservations(
+    order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_legacy_order,v_user,'USDT',49.5,0,0,'reserved');
+
+  SELECT count(*) INTO v_canonical_orders_before
+  FROM public.canonical_demo_orders WHERE user_id=v_user;
+
+  v_rejected:=false;
+  BEGIN
+    PERFORM public.place_canonical_market_order(v_pair,'buy',1);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'Insufficient available USDT balance' THEN RAISE; END IF;
+    v_rejected:=true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Canonical Market buy ignored the legacy USDT reservation';
+  END IF;
+
+  v_rejected:=false;
+  BEGIN
+    PERFORM public.place_canonical_limit_order(v_pair,'buy',1,1.25);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'Insufficient available USDT balance' THEN RAISE; END IF;
+    v_rejected:=true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Canonical Limit buy ignored the legacy USDT reservation';
+  END IF;
+
+  SELECT balance_usdt INTO v_wallet_after
+  FROM public.wallets WHERE user_id=v_user;
+  IF v_wallet_after<>50
+     OR (SELECT count(*) FROM public.canonical_demo_orders WHERE user_id=v_user)
+          <>v_canonical_orders_before THEN
+    RAISE EXCEPTION 'Rejected canonical entry changed wallet or left an order row';
+  END IF;
+
+  DELETE FROM public.order_reservations WHERE order_id=v_legacy_order;
+  DELETE FROM public.orders WHERE id=v_legacy_order;
+  UPDATE public.wallets SET balance_usdt=v_wallet_before WHERE user_id=v_user;
+END
+$canonical_entry_cross_ledger$;
