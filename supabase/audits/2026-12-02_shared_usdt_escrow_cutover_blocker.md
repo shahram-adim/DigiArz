@@ -69,3 +69,11 @@ The earlier statement above that the recorded CI did not include cross-ledger co
 - Therefore the previously identified double-spend scenario has been addressed in the Draft shared-aggregate candidate and its covered disposable regressions pass. Do not describe that specific test gap as still untested.
 
 This is not Production approval or proof of full release readiness. The candidate SQL remains Draft-only. Remaining blockers are the unresolved Production migration replay-set mismatch, absence of independent final SQL/ACL/RLS/dependency review, incomplete atomic pair_id UI lifecycle cutover, and unresolved legacy-to-canonical base-asset balance reconciliation. Production canonical tables are still absent. Keep the UI fail-closed guard enabled; do not activate pairs, run migrations, alter Cron/Worker/Auth permissions, merge, or publish based on this test result alone.
+
+
+## 2026-12-03 — latest exact-head regression result
+
+- The shared-escrow compatibility candidate remains Draft-only and the UI fail-closed guard remains enabled.
+- The current PR head `bc7b1d9576d1d5caaf8a2204c66cbe8bee2a03e5` completed both Push run `47037010632` and Pull Request run `47037018585` successfully. The exact-head workflow completed all recorded substantive steps; no failures were reported.
+- The prior cross-ledger tests remain disposable-PostgreSQL evidence only. They do not replace full source-faithful Production DDL/ACL/RLS dependency parity, canonical base-balance reconciliation, atomic pair_id UI lifecycle, independent review, or migration replay rehearsal.
+- Fresh read-only Production inventory confirms no canonical relations are installed. No Production mutation, migration, pair activation, Cron/Worker change, merge, or deployment was performed.
