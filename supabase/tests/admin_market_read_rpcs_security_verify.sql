@@ -47,3 +47,19 @@ BEGIN
 END
 $admin$;
 RESET ROLE;
+
+RESET request.jwt.claim.sub;
+RESET test.is_admin;
+SET request.jwt.claims = '{"role":"service_role"}';
+SET ROLE service_role;
+DO $service_role$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.get_admin_market_listings();
+  IF v_count <> 1 THEN RAISE EXCEPTION 'service_role lost its intended admin listings RPC access'; END IF;
+  SELECT count(*) INTO v_count FROM public.get_exchange_discovered_market_assets();
+  IF v_count <> 1 THEN RAISE EXCEPTION 'service_role lost its intended discovered-assets RPC access'; END IF;
+END
+$service_role$;
+RESET ROLE;
+RESET request.jwt.claims;
