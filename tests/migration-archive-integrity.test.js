@@ -77,13 +77,13 @@ test('the evidence archive contains exactly the 55 applied ledger sources', () =
     'manifest must describe every archived SQL file and no other file'
   );
   for (const entry of manifest.entries) {
-    assert.match(entry.version, /^\\d{14}$/);
+    assert.match(entry.version, /^\d{14}$/);
     assert.ok(entry.ledger_name, 'each ledger entry must retain its source name');
     const archivePath = path.join(root, entry.archive_path);
     assert.ok(fs.existsSync(archivePath), `missing manifest archive path: ${entry.archive_path}`);
     const sql = fs.readFileSync(archivePath);
     const gitBlobSha = crypto.createHash('sha1')
-      .update(`blob ${sql.length}\\0`)
+      .update(`blob ${sql.length}\0`)
       .update(sql)
       .digest('hex');
     assert.equal(gitBlobSha, entry.git_blob_sha,
