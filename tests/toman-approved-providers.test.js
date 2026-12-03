@@ -113,6 +113,7 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.doesNotMatch(source, /fetchBitpin|bitpin/);
   assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
   assert.ok(source.includes('parseKifpoolGraphQLText(rawBody)'));
+  assert.ok(source.includes('parseJsonNumericTokensAsStrings(await response.text())'));
 });
 
 test('Toman market UI displays the four owner-approved providers and prioritizes their Persian asset names', () => {
@@ -159,4 +160,18 @@ test('Kifpool raw JSON parser preserves the exact numeric token for priceSellIRT
   assert.equal(decimalStringOrNull(coins[0].priceSellIRT, { positive: true }), '3.483840000000000312345678901234567890');
   assert.equal(decimalStringOrNull(coins[2].priceSellIRT, { positive: true }), null);
   assert.throws(() => parseKifpoolGraphQLText('{"priceSellIRT":1,}'), SyntaxError);
+});
+
+
+test('all provider JSON numeric tokens are preserved as decimal strings without altering quoted text', async () => {
+  const { parseJsonNumericTokensAsStrings, decimalStringOrNull } = await providers();
+  const raw = '{"lastPrice":123456789.12345678901234567890,"quoteVolume":1e-8,"active":1,"note":"price 123456789.12345678901234567890 and \\\"quoted\\\""}';
+  const parsed = parseJsonNumericTokensAsStrings(raw);
+  assert.equal(parsed.lastPrice, '123456789.12345678901234567890');
+  assert.equal(parsed.quoteVolume, '1e-8');
+  assert.equal(parsed.active, '1');
+  assert.equal(parsed.note, 'price 123456789.12345678901234567890 and "quoted"');
+  assert.equal(decimalStringOrNull(parsed.lastPrice, { positive: true }), '123456789.12345678901234567890');
+  assert.equal(decimalStringOrNull(parsed.quoteVolume, { positive: true }), null);
+  assert.throws(() => parseJsonNumericTokensAsStrings('{"price":01}'), SyntaxError);
 });
