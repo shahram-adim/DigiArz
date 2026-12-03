@@ -17,6 +17,7 @@ DO $preflight$
 DECLARE
   v_table text;
   v_column text;
+  v_columns text[];
   v_precision integer;
   v_scale integer;
   v_invalid boolean;
@@ -26,10 +27,13 @@ BEGIN
       RAISE EXCEPTION 'Required table public.% is missing', v_table;
     END IF;
 
-    FOREACH v_column IN ARRAY CASE v_table
-      WHEN 'market_toman_prices' THEN ARRAY['price_toman','bid_toman','ask_toman','high_24h_toman','low_24h_toman']
-      ELSE ARRAY['price_toman','bid_toman','ask_toman']
-    END LOOP
+    IF v_table = 'market_toman_prices' THEN
+      v_columns := ARRAY['price_toman','bid_toman','ask_toman','high_24h_toman','low_24h_toman'];
+    ELSE
+      v_columns := ARRAY['price_toman','bid_toman','ask_toman'];
+    END IF;
+
+    FOREACH v_column IN ARRAY v_columns LOOP
       SELECT c.numeric_precision, c.numeric_scale
       INTO v_precision, v_scale
       FROM information_schema.columns AS c
