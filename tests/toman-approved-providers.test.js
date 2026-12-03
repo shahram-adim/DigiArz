@@ -124,3 +124,24 @@ test('Toman market UI displays the four owner-approved providers and prioritizes
   assert.doesNotMatch(html, /قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند/);
   assert.doesNotMatch(html, /const priority=r\.exchange==='bitpin'/);
 });
+
+
+test('super-admin RPC authorization fails closed for ordinary users, errors, and malformed payloads', async () => {
+  const { isSuperAdminRpcResult } = await providers();
+  assert.equal(isSuperAdminRpcResult(true, true), true);
+  assert.equal(isSuperAdminRpcResult(true, false), false);
+  assert.equal(isSuperAdminRpcResult(true, null), false);
+  assert.equal(isSuperAdminRpcResult(false, true), false);
+  assert.equal(isSuperAdminRpcResult(false, false), false);
+});
+
+test('Toman refresh checks canonical super-admin authorization before any provider fan-out', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  const guard = source.indexOf('/rpc/is_current_user_super_admin');
+  const deny = source.indexOf('Super administrator access required');
+  const fanout = source.indexOf('Promise.allSettled([');
+  assert.ok(guard >= 0 && deny > guard && fanout > deny, 'admin guard must run before provider fan-out');
+  assert.match(source, /isSuperAdminRpcResult\(adminCheck\.ok, adminCheckPayload\)/);
+});
