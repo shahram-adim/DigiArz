@@ -112,6 +112,7 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.match(source, /\["nobitex", "wallex", "bit24", "kifpool"\]/);
   assert.doesNotMatch(source, /fetchBitpin|bitpin/);
   assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
+  assert.ok(source.includes('parseKifpoolGraphQLText(rawBody)'));
 });
 
 test('Toman market UI displays the four owner-approved providers and prioritizes their Persian asset names', () => {
@@ -144,4 +145,18 @@ test('Toman refresh checks canonical super-admin authorization before any provid
   const fanout = source.indexOf('Promise.allSettled([');
   assert.ok(guard >= 0 && deny > guard && fanout > deny, 'admin guard must run before provider fan-out');
   assert.match(source, /isSuperAdminRpcResult\(adminCheck\.ok, adminCheckPayload\)/);
+});
+
+
+test('Kifpool raw JSON parser preserves the exact numeric token for priceSellIRT', async () => {
+  const { parseKifpoolGraphQLText, decimalStringOrNull } = await providers();
+  const raw = '{"data":{"coinList":{"coins":[{"symbol":"BTC","priceSellIRT":3.483840000000000312345678901234567890},{"symbol":"ETH","priceSellIRT":"0.12345678901234567890"},{"symbol":"X","priceSellIRT":1e-8}]}},"note":"priceSellIRT is mentioned in text only"}';
+  const parsed = parseKifpoolGraphQLText(raw);
+  const coins = parsed.data.coinList.coins;
+  assert.equal(coins[0].priceSellIRT, '3.483840000000000312345678901234567890');
+  assert.equal(coins[1].priceSellIRT, '0.12345678901234567890');
+  assert.equal(coins[2].priceSellIRT, '1e-8');
+  assert.equal(decimalStringOrNull(coins[0].priceSellIRT, { positive: true }), '3.483840000000000312345678901234567890');
+  assert.equal(decimalStringOrNull(coins[2].priceSellIRT, { positive: true }), null);
+  assert.throws(() => parseKifpoolGraphQLText('{"priceSellIRT":1,}'), SyntaxError);
 });
