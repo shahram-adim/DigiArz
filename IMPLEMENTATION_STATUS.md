@@ -2128,3 +2128,30 @@
 2. تست ایزوله باید نبود/وجود RPC، پاسخ عدد صحیح، ACL برای service role، رد anon/authenticated، idempotency شش‌ساعته و رقابت دو نشست را پوشش دهد.
 3. تنها پس از موفقیت CI و تأیید صریح مالک، ابتدا Migration/RPC و سپس Edge Function مستقر شوند؛ ترتیب معکوس ممنوع است.
 4. PR #71 و قرارداد زنده Bit24/Kifpool همچنان جداگانه نیازمند reconcile و شواهد provider هستند؛ وجود cron asset-sync موفق، اثبات feed قیمت نیست.
+
+## ممیزی روزانه — شکاف RPC تاریخچه قیمت تومانی و آمادگی QA ایزوله — ۳ دسامبر ۲۰۲۶
+
+### وضعیت مبنا از مخزن و سرویس زنده
+- [x] آخرین commit شاخه main هنگام این ممیزی `bec431e38f3720d2422c1cc3f0c1db9c5b7a4cdb` با پیام `docs(qa): record production Toman RPC deployment gap` است.
+- [x] اجرای Push workflow روی همین commit با Run `46994125076`، شماره `3388`، نتیجه `success` و وضعیت `completed` تأیید شد.
+- [x] Supabase پروژه `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است.
+- [x] Migration ledger زنده تا `20261121050216` ادامه دارد؛ هیچ Development Branch در حال حاضر وجود ندارد.
+- [x] شمارش فقط‌خواندنی جداول مالی/شرطی: `orders=0`، `conditional_orders=0` و `order_reservations=0`. این شمارش، آزمون چرخه مالی نیست و جایگزین محیط تست ایزوله نمی‌شود.
+
+### یافته کد/استقرار — عدم هم‌نسخه بودن Edge Function
+- [x] نسخه main در `supabase/functions/refresh-toman-market-prices/index.ts` از RPC با امضای `public.record_toman_market_price_history(jsonb,timestamptz)` از طریق PostgREST استفاده می‌کند؛ پاسخ را عدد صحیح تعداد ردیف‌های درج‌شده انتظار دارد.
+- [x] نسخه مستقر `refresh-toman-market-prices` هنوز version `3` با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است و بدنه آن به‌جای RPC از خواندن/نوشتن مستقیم REST در جدول تاریخچه استفاده می‌کند.
+- [x] در Migration ledger زنده، نسخه‌ای برای RPC مذکور مشاهده نشد؛ یادداشت قبلی نیز `to_regprocedure(...)` را NULL ثبت کرده است. بنابراین انتشار Edge Function فعلی main بدون migration افزایشی متناظر، می‌تواند نوشتن تاریخچه را با Warning از دست بدهد.
+- [!] کد main و تابع مستقر از نظر persistence هم‌قرارداد نیستند. این اختلاف با اجرای تست روی Production حل نمی‌شود و هیچ‌کدام از آن‌ها در این نوبت مستقر/اجرا نشدند.
+
+### گام امن بعدی و معیار پذیرش
+1. فایل migration کاندید RPC و تست‌های آن را از GitHub بازیابی و signature، search_path، idempotency و ACL را خط‌به‌خط با تابع زنده تطبیق بده.
+2. تست مستقل PostgreSQL 17 باید پاسخ integer، درج صفر/چندردیفی، تکرار idempotent، رقابت دو نشست، و رد نقش‌های anon/authenticated را پوشش دهد؛ فقط service_role مجاز به اجرای RPC نوشتنی باشد.
+3. در این لحظه هیچ Supabase Development Branch وجود ندارد؛ ایجاد آن ممکن است هزینه داشته باشد و در این اجرا انجام نشد. تا فراهم شدن محیط ایزوله، تست چرخه کامل روی Production ممنوع باقی می‌ماند.
+4. پس از CI سبز و تأیید صریح مالک برای انتشار، migration افزایشی ابتدا و Edge Function بعد از آن deploy شود؛ هیچ تغییر تاریخچه migration یا پاک‌سازی داده انجام نشود.
+
+### مرز ایمنی و اقدام این نوبت
+- [x] فقط خواندن GitHub، migration ledger، وضعیت پروژه، تعریف/نسخه Edge Function و شمارش aggregate جداول انجام شد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، تراکنش یا سابقه مالی ایجاد/تغییر نشد؛ Worker، RPC مالی، Cron یا refresh اجرا نشد.
+- [x] هیچ Migration، DDL، Grant، Policy، Secret، Deploy، Merge یا Release انجام نشد.
+- [x] اقدام این نوبت: تکمیل این ممیزی قابل بازبینی در همین سند وضعیت، بدون تکرار اصلاح UI روز قبل.
