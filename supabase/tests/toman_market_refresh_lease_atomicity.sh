@@ -19,10 +19,10 @@ a="$(mktemp)"; b="$(mktemp)"; trap 'rm -f "$a" "$b"' EXIT
 token_a="11111111-1111-4111-8111-111111111111"
 token_b="22222222-2222-4222-8222-222222222222"
 PGAPPNAME=lease_racer_a psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -Atqc \
-  "SELECT public.try_acquire_toman_market_refresh_lease('$token_a',300)" >"$a" 2>&1 &
+  "SELECT CASE WHEN public.try_acquire_toman_market_refresh_lease('$token_a',300) THEN 'true' ELSE 'false' END" >"$a" 2>&1 &
 pid_a=$!
 PGAPPNAME=lease_racer_b psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -Atqc \
-  "SELECT public.try_acquire_toman_market_refresh_lease('$token_b',300)" >"$b" 2>&1 &
+  "SELECT CASE WHEN public.try_acquire_toman_market_refresh_lease('$token_b',300) THEN 'true' ELSE 'false' END" >"$b" 2>&1 &
 pid_b=$!
 wait "$pid_a"; wait "$pid_b"
 result_a="$(tr -d '[:space:]' < "$a")"; result_b="$(tr -d '[:space:]' < "$b")"
