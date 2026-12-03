@@ -175,3 +175,59 @@ BEGIN
   END IF;
 END
 $canonical_stop_limit_parent_cancel$;
+
+
+-- Buy Stop-Limit entry must honor USDT already reserved by the legacy engine.
+DO $canonical_stop_limit_legacy_hold$
+DECLARE
+  v_user uuid:='00000000-0000-0000-0000-000000000001';
+  v_pair uuid;
+  v_legacy_order uuid;
+  v_result jsonb;
+  v_rejected boolean:=false;
+  v_wallet_before numeric;
+  v_wallet_after numeric;
+  v_orders_before integer;
+  v_stops_before integer;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+  SELECT pair_id INTO v_pair FROM public.canonical_demo_pairs
+  WHERE base_coingecko_id='aero' AND is_enabled IS TRUE;
+  IF v_pair IS NULL THEN RAISE EXCEPTION 'AERO pair missing for legacy-hold Stop-Limit test'; END IF;
+
+  SELECT balance_usdt INTO v_wallet_before FROM public.wallets WHERE user_id=v_user;
+  UPDATE public.wallets SET balance_usdt=50 WHERE user_id=v_user;
+
+  INSERT INTO public.orders(
+    user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount
+  ) VALUES(v_user,'AEROUSDT','buy','limit',4,12,'pending',0,4)
+  RETURNING id INTO v_legacy_order;
+  INSERT INTO public.order_reservations(
+    order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status
+  ) VALUES(v_legacy_order,v_user,'USDT',49.5,0,0,'reserved');
+
+  SELECT count(*) INTO v_orders_before FROM public.canonical_demo_orders WHERE user_id=v_user;
+  SELECT count(*) INTO v_stops_before FROM public.canonical_stop_limit_orders WHERE user_id=v_user;
+
+  BEGIN
+    v_result:=public.place_canonical_stop_limit_order(v_pair,'buy',0.5,1.20,1.30);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM <> 'Insufficient available USDT balance' THEN RAISE; END IF;
+    v_rejected:=true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Buy Stop-Limit ignored the legacy USDT reservation';
+  END IF;
+
+  SELECT balance_usdt INTO v_wallet_after FROM public.wallets WHERE user_id=v_user;
+  IF v_wallet_after<>50
+     OR (SELECT count(*) FROM public.canonical_demo_orders WHERE user_id=v_user)<>v_orders_before
+     OR (SELECT count(*) FROM public.canonical_stop_limit_orders WHERE user_id=v_user)<>v_stops_before THEN
+    RAISE EXCEPTION 'Rejected Stop-Limit entry changed wallet or left order rows';
+  END IF;
+
+  DELETE FROM public.order_reservations WHERE order_id=v_legacy_order;
+  DELETE FROM public.orders WHERE id=v_legacy_order;
+  UPDATE public.wallets SET balance_usdt=v_wallet_before WHERE user_id=v_user;
+END
+$canonical_stop_limit_legacy_hold$;
