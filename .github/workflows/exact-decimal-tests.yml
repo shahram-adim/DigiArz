@@ -310,7 +310,7 @@ jobs:
             -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
             > /tmp/digiarz-toman-precision-negative.log 2>&1; then
             cat /tmp/digiarz-toman-precision-negative.log
-            echo "Expected numeric(38,20) capacity preflight rejection."
+            echo "Expected numeric(40,22) capacity preflight rejection."
             exit 1
           fi
           cat /tmp/digiarz-toman-precision-negative.log
