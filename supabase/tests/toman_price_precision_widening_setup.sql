@@ -29,14 +29,15 @@ CREATE INDEX market_toman_history_lookup_idx ON public.market_toman_price_histor
 ALTER TABLE public.market_toman_price_history ENABLE ROW LEVEL SECURITY;
 CREATE POLICY market_toman_history_read ON public.market_toman_price_history FOR SELECT TO PUBLIC USING (true);
 
--- Representative matched-catalog observations: float artifacts, small prices,
--- and the maximum observed integer magnitude from the read-only audit.
+-- Representative provider observations: float artifacts, small prices, the
+-- maximum observed integer magnitude, and a live 21-fractional-digit Kifpool sample.
 INSERT INTO public.market_toman_prices(exchange,asset_symbol,price_toman,bid_toman,ask_toman,high_24h_toman,low_24h_toman)
 VALUES
  ('kifpool','A2Z',3.4838400000,3.4838400000,3.4838400000,3.5,3.4),
  ('kifpool','A8',906.5279999999,906.5,906.6,910,900),
  ('kifpool','AAVE',27837279.9999999960,27837279,27837280,28000000,27000000),
  ('kifpool','TINY',0.0000014078,0.0000014,0.0000015,0.000002,0.000001),
- ('kifpool','MAX',17213860160,17213860159,17213860161,17213860160,17213860159);
+ ('kifpool','MAX',17213860160,17213860159,17213860161,17213860160,17213860159),
+ ('kifpool','KIF21',0.1234567890,0.1234567890,0.1234567890,0.1234567890,0.1234567890);
 INSERT INTO public.market_toman_price_history(exchange,asset_symbol,price_toman,bid_toman,ask_toman)
 SELECT exchange,asset_symbol,price_toman,bid_toman,ask_toman FROM public.market_toman_prices;
