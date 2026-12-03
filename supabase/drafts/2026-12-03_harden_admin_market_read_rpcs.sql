@@ -103,7 +103,7 @@ AS $function$
     GROUP BY symbol
   )
   SELECT g.symbol,
-         pg_catalog.coalesce(g.name, g.symbol) AS name,
+         coalesce(g.name, g.symbol) AS name,
          mp.price AS current_price_usd,
          mp.updated_at AS last_updated,
          g.exchange_sources,
