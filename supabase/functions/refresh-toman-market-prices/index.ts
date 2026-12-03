@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -36,7 +36,7 @@ async function getJson(url: string, provider: string, extraHeaders: Record<strin
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error(provider + " HTTP " + response.status);
-  return await response.json();
+  return parseJsonNumericTokensAsStrings(await response.text());
 }
 
 function makeRow(
