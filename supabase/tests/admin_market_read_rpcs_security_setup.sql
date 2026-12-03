@@ -11,11 +11,15 @@ CREATE SCHEMA private;
 CREATE FUNCTION auth.uid() RETURNS uuid
 LANGUAGE sql STABLE
 AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+CREATE FUNCTION auth.jwt() RETURNS jsonb
+LANGUAGE sql STABLE
+AS $$ SELECT nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 CREATE FUNCTION private.is_super_admin() RETURNS boolean
 LANGUAGE sql STABLE
 AS $$ SELECT auth.uid() IS NOT NULL AND current_setting('test.is_admin', true) = 'true' $$;
 GRANT USAGE ON SCHEMA auth, private TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION private.is_super_admin() TO anon, authenticated, service_role;
 
 CREATE TABLE public.crypto_assets (
