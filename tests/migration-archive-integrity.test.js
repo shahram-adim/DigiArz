@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const archiveDir = path.join(root, 'supabase', 'recovered_migrations');
@@ -60,10 +61,36 @@ function normalizedSql(source) {
 }
 
 test('the evidence archive contains exactly the 55 applied ledger sources', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(archiveDir, 'ledger-manifest.json'), 'utf8'));
+  assert.equal(manifest.production_mutations, false);
+  assert.equal(manifest.count, 55);
+  assert.equal(manifest.entries.length, 55);
+  const manifestPaths = manifest.entries.map(entry => entry.archive_path);
+  assert.equal(new Set(manifestPaths).size, 55, 'manifest archive paths must be unique');
   const files = fs.readdirSync(archiveDir).filter(name => name.endsWith('.sql')).sort();
   const versions = files.map(name => name.slice(0, 14)).sort();
   assert.equal(files.length, 55);
   assert.deepEqual(versions, [...appliedVersions].sort());
+  assert.deepEqual(
+    manifestPaths.map(file => path.basename(file)).sort(),
+    files,
+    'manifest must describe every archived SQL file and no other file'
+  );
+  for (const entry of manifest.entries) {
+    assert.match(entry.version, /^\\d{14}$/);
+    assert.ok(entry.ledger_name, 'each ledger entry must retain its source name');
+    const archivePath = path.join(root, entry.archive_path);
+    assert.ok(fs.existsSync(archivePath), `missing manifest archive path: ${entry.archive_path}`);
+    const sql = fs.readFileSync(archivePath);
+    const gitBlobSha = crypto.createHash('sha1')
+      .update(`blob ${sql.length}\\0`)
+      .update(sql)
+      .digest('hex');
+    assert.equal(gitBlobSha, entry.git_blob_sha,
+      `recovered SQL blob differs from ledger evidence: ${entry.archive_path}`);
+    assert.equal(path.basename(entry.archive_path).slice(0, 14), entry.version,
+      'archive filename timestamp must match the applied ledger version');
+  }
   for (const file of files) {
     const sql = fs.readFileSync(path.join(archiveDir, file), 'utf8');
     assert.match(sql, /^-- RECOVERED /);
