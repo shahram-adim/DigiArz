@@ -169,7 +169,7 @@ test('canonical sell cutover remains blocked until legacy ticker balances and re
   ['placeStopLimitOrder','place_stop_limit_order']
  ]){
   const source=functionSource(fn);
-  assert.match(source,new RegExp("rpc\\\\(['\\\"]"+rpc+"['\\\"]"),fn+' must remain fail-closed before base-asset ledger cutover');
+  assert.match(source,new RegExp("rpc\\(['\\\"]"+rpc+"['\\\"]"),fn+' must remain fail-closed before base-asset ledger cutover');
   assert.doesNotMatch(source,/rpc\\(['"]place_canonical_|rpc\\(['"]cancel_canonical_/,fn+' must not activate canonical trading with unreconciled legacy base balances');
  }
 });
