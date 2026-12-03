@@ -464,3 +464,13 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - UI still uses ticker-keyed market, chart, order-entry, cancellation, wallet, open-order and history paths. The fail-closed UI guard remains required until the complete pair_id lifecycle and shared reservation cutover are implemented and independently reviewed.
 - Outstanding release blockers: exact source-faithful DDL/ACL/RLS/helper/trigger harness; canonical base-asset balance reconciliation; full canonical UI lifecycle; buy-side TP/SL and Stop-Limit parity; canonical quote refresh/worker source integration; 55-version replay-set rehearsal; independent security review; rollback rehearsal.
 - Production was queried read-only. No SQL writes, migrations, pair activations, order-engine/Cron/Worker changes, Auth/RLS/grant changes, merge, or deploy were performed.
+
+
+## 2026-12-03 — Production table catalog fixture and exact-head CI
+
+- Captured a fresh schema-only snapshot from PostgreSQL catalogs (no user/business rows) for 11 Production trading tables: profiles, wallets, orders, trades, asset_balances, order_reservations, conditional_orders, market_prices, demo_trading_pairs, transactions, and demo_trading_fees.
+- Snapshot file: `supabase/tests/fixtures/live_trading_table_catalog_2026-12-03.json`. It records columns/types/defaults, constraints, indexes, non-internal triggers, RLS flags, policies, and table ACLs. The capture confirms all listed user/financial tables have RLS enabled; legacy identity remains ticker-keyed (orders/trades.symbol, asset_balances.asset, order_reservations.asset, market_prices.symbol, demo_trading_pairs.pair_symbol).
+- Added `tests/live-trading-catalog-fixture.test.js` to guard the dated fixture, key identity columns, RLS coverage, and schema metadata. The test runs in the existing `node --test tests/*.test.js` CI step.
+- Exact commit `089bce3ac15afdbe4969cf1397eaf3f7a6755714` completed GitHub Actions run `47039115669` with **SUCCESS**; all 42 recorded steps succeeded, including the new fixture test, 56-asset identity matrix, canonical order/quote rehearsals, shared USDT cross-ledger integration and two-session entry race, plus existing Market/Limit/TP-SL/Stop-Limit race regressions.
+- This snapshot is schema evidence, not an executable production dump or a complete dependency harness. It does not include every referenced schema, extension, sequence, role, function, edge function, cron definition, or worker dependency. Continue source-faithful reconstruction and replay in disposable PostgreSQL only.
+- No Production object or data was changed; no migration, grant, Auth/RLS setting, Cron/Worker, pair activation, merge, or deployment was performed.
