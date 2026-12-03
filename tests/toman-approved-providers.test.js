@@ -1,0 +1,126 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+let providersPromise;
+const providers = () => providersPromise ??= import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
+
+test('decimal parsing preserves exact provider strings and rejects invalid or negative prices', async () => {
+  const { decimalStringOrNull } = await providers();
+  assert.equal(decimalStringOrNull('001234.56007800', { positive: true }), '1234.56007800');
+  assert.equal(decimalStringOrNull('0.00000001', { positive: true }), '0.00000001');
+  assert.equal(decimalStringOrNull('0', { positive: true }), null);
+  assert.equal(decimalStringOrNull('-1.25', { positive: true }), null);
+  assert.equal(decimalStringOrNull('1e-8', { positive: true }), null);
+});
+
+test('rial to toman scaling shifts the decimal point exactly without floating point conversion', async () => {
+  const { rialToTomanString } = await providers();
+  assert.equal(rialToTomanString('123456789012345678.9'), '12345678901234567.89');
+  assert.equal(rialToTomanString('12.34'), '1.234');
+  assert.equal(rialToTomanString('1'), '0.1');
+  assert.equal(rialToTomanString('0'), null);
+});
+
+test('Bit24 adapter accepts active IRT markets only and preserves exact each_price strings', async () => {
+  const { parseBit24Markets, parseBit24ActiveMarkets, parseBit24PublicMarkets } = await providers();
+  const activeMarkets = parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [
+    { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 },
+    { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', is_active: 0 },
+    { base_coin_symbol: 'ETH', quote_coin_symbol: 'USDT', is_active: 1 },
+  ] }] } });
+  const rows = parseBit24Markets({ success: true, data: { results: [
+    { base_coin: { symbol: 'BTC', fa_name: 'بیت‌کوین', name: 'Bitcoin' }, quote_coin: { symbol: 'IRT' }, each_price: '987654321.123456789', margin_order_status: { index: 0 }, bot_order_status: { index: 0 }, market_24h_information: { change_percent: '-1.25', quote_volume: '123456', max_price: '1000000000', min_price: '900000000' } },
+    { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, each_price: '3000' },
+    { base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, each_price: '20', margin_order_status: { index: 1 }, bot_order_status: { index: 1 } },
+  ] } }, '2026-12-01T00:00:00.000Z', activeMarkets);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].exchange, 'bit24');
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].price_toman, '987654321.123456789');
+  assert.equal(rows[0].change_24h_pct, '-1.25');
+  assert.equal(rows[0].volume_24h_toman, '123456');
+  assert.equal(rows[0].high_24h_toman, '1000000000');
+  assert.equal(rows[0].low_24h_toman, '900000000');
+  assert.equal(rows[0].asset_name_fa, 'بیت‌کوین');
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+  assert.throws(() => parseBit24Markets({ data: { results: [{ base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, each_price: '20' }] } }, 'now', new Set()), /no valid active IRT/);
+  assert.throws(() => parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 0 }] }] } }), /no active IRT markets/);
+  assert.throws(() => parseBit24ActiveMarkets({ success: true, asset: [{ markets: [{ base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 }] }] }), /missing data\.asset/);
+});
+
+
+test('Bit24 public market adapter needs no API key and preserves exact IRT ticker strings', async () => {
+  const { parseBit24PublicMarkets } = await providers();
+  const rows = parseBit24PublicMarkets({ data: { results: [
+    { base_coin: { symbol: 'BTC', fa_name: 'بیت‌کوین', name: 'Bitcoin' }, quote_coin: { symbol: 'IRT' }, is_active: 1, each_price: '987654321.123456789', market_24h_information: { change_percent: '-1.25', quote_volume: '123456', max_price: '1000000000', min_price: '900000000' } },
+    { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, is_active: 1, each_price: '3000' },
+    { base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, is_active: 0, each_price: '20' },
+    { base_coin: { symbol: 'DOGE' }, quote_coin: { symbol: 'IRT' }, is_active: 1, each_price: '0' },
+  ] } }, '2026-12-01T00:00:00.000Z');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].price_toman, '987654321.123456789');
+  assert.equal(rows[0].asset_name_fa, 'بیت‌کوین');
+  assert.equal(rows[0].change_24h_pct, '-1.25');
+  assert.equal(rows[0].volume_24h_toman, '123456');
+  assert.throws(() => parseBit24PublicMarkets({ data: { results: [] } }, 'now'), /missing data\.results/);
+});
+
+
+test('Kifpool adapter admits only unique matched CoinGecko catalog assets with positive priceSellIRT', async () => {
+  const { parseKifpoolCoins } = await providers();
+  const rows = parseKifpoolCoins({ data: { coinList: { coins: [
+    { symbol: 'BTC', priceSellIRT: '123456.123456789', priceChangePercent: '0.25', name: 'Bitcoin' },
+    { symbol: 'XYZ', priceSellIRT: '20' },
+    { symbol: 'DUP', priceSellIRT: '30' },
+    { symbol: 'ETH', priceSellIRT: '0' },
+  ] } } }, [
+    { base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched' },
+    { base_symbol: 'XYZ', coingecko_id: 'xyz-coin', match_status: 'pending' },
+    { base_symbol: 'DUP', coingecko_id: 'dup-one', match_status: 'matched' },
+    { base_symbol: 'DUP', coingecko_id: 'dup-two', match_status: 'matched' },
+    { base_symbol: 'ETH', coingecko_id: 'ethereum', match_status: 'matched' },
+  ], '2026-12-01T00:00:00.000Z');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].price_toman, '123456.123456789');
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+});
+
+test('Kifpool adapter rejects malformed GraphQL payloads and never falls back to symbol-only matching', async () => {
+  const { parseKifpoolCoins } = await providers();
+  assert.throws(() => parseKifpoolCoins({ errors: [{ message: 'bad query' }] }, [], 'now'), /invalid persisted GraphQL/);
+  assert.throws(() => parseKifpoolCoins({ data: { coinList: { coins: [{ symbol: 'BTC', priceSellIRT: '1' }] } } }, [], 'now'), /no valid prices/);
+});
+
+test('Edge Function queries only matched Kifpool assets and paginates the full mapping catalog', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /match_status", "eq\.matched"/);
+  assert.match(source, /coingecko_id", "not\.is\.null"/);
+  assert.match(source, /Range: `\$\{offset\}-\$\{offset \+ 999\}`/);
+  assert.ok(source.includes('fetchBit24(fetchedAt)'));
+  assert.ok(source.includes('https://pro.bit24.cash/api/v3/markets'));
+  assert.doesNotMatch(source, /BIT24_API_KEY|rest\.bit24\.cash\/asset\/capi/);
+  assert.ok(source.includes('endpoint + "?per_page=100&page=1"'));
+  assert.ok(source.includes("remainingPages.flat()"));
+  assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.match(source, /\["nobitex", "wallex", "bit24", "kifpool"\]/);
+  assert.doesNotMatch(source, /fetchBitpin|bitpin/);
+  assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
+});
+
+test('Toman market UI displays the four owner-approved providers and prioritizes their Persian asset names', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.ok(html.includes('منابع موردتأیید این بخش: نوبیتکس، والکس، بیت‌۲۴ و کیف پول من.'));
+  assert.ok(html.includes('const namePriority={nobitex:1,wallex:2,bit24:3,kifpool:4};'));
+  assert.ok(html.includes("const priority=namePriority[String(r.exchange||'').toLowerCase()]||0;"));
+  assert.doesNotMatch(html, /قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند/);
+  assert.doesNotMatch(html, /const priority=r\.exchange==='bitpin'/);
+});
