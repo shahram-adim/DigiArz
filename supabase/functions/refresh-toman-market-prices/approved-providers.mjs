@@ -1,5 +1,7 @@
 const DECIMAL = /^-?\d+(?:\.\d+)?$/;
 
+export const KIFPOOL_HEADER_COINS_QUERY = "query headerCoins($search: String, $offset: Int, $limit: Int) {\n  coinList(offset: $offset, limit: $limit, query: $search) {\n    coins {\n      ...CoinCardCore\n      name\n      priceSellIRT\n      __typename\n    }\n    total\n    __typename\n  }\n}\n\nfragment CoinCardCore on CoinDetailType {\n  faName\n  smallImage\n  price\n  priceChangePercent\n  slug\n  nameId\n  symbol\n  __typename\n}";
+
 export function parseJsonNumericTokensAsStrings(rawText) {
   if (typeof rawText !== "string") throw new TypeError("Provider response body must be text");
   let output = "";
