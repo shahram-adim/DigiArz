@@ -314,7 +314,7 @@ jobs:
             exit 1
           fi
           cat /tmp/digiarz-toman-precision-negative.log
-          if ! grep -Eiq 'exceed numeric\(38,20\) capacity' /tmp/digiarz-toman-precision-negative.log; then
+          if ! grep -Eiq 'exceed numeric\(40,22\) capacity' /tmp/digiarz-toman-precision-negative.log; then
             echo "Toman precision migration failed for an unexpected reason."
             exit 1
           fi
