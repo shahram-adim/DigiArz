@@ -238,3 +238,13 @@ This correction does not change the remaining release gates: atomic UI pair_id l
 - Re-inspected `index.html` and `tests/canonical-ui-cutover-guard.test.js`: the UI still uses legacy ticker-keyed order entry, wallet, open-order, cancellation and history paths; the guard explicitly prevents partial canonical RPC activation while the shared USDT/base-asset reservation lifecycle is incomplete.
 - This success does not close the UI cutover or shared-ledger gates and does not establish live tradability for candidate assets. The next safe engineering work remains an isolated, fully tested shared-ledger/identity lifecycle implementation, followed by source-faithful disposable-PostgreSQL replay and independent review.
 - No Production SQL write, migration, pair activation, Auth/RLS/grant change, Cron/Worker/order-engine change, merge, or deployment was performed.
+
+
+## Cross-ledger entry regression and live empty-ledger check — 2026-12-03
+
+- Added disposable PostgreSQL regressions proving canonical Market and Limit buy entry reject when a legacy order_reservations USDT hold leaves insufficient free wallet balance; rejected calls must leave no canonical order and no wallet delta.
+- Added a matching regression proving canonical buy Stop-Limit placement also rejects against the same legacy USDT hold and leaves no parent/stop rows or wallet delta.
+- Exact code head 56784333c10fd7a94a8771490bd07191248eaa5f passed both GitHub Actions events: Push run [47041912372](https://github.com/shahram-adim/DigiArz/actions/runs/47041912372) and Pull Request run [47041917485](https://github.com/shahram-adim/DigiArz/actions/runs/47041917485), both SUCCESS. The full workflow completed all 40 recorded steps, including PostgreSQL canonical Limit/Stop-Limit integrations and race regressions.
+- A fresh SELECT-only Production count found zero rows in asset_balances, orders, trades, order_reservations, and conditional_orders at capture time. This means there are currently no rows in those tables to backfill/quarantine in this snapshot; it does not remove the need for a future safe identity/reservation model or prove there are no balances represented elsewhere.
+- Production inspection was read-only. No schema, financial row, permission, Auth/RLS, Cron/Worker, order-engine, migration, pair activation, merge, or deployment change was made.
+- Remaining blockers are unchanged: full pair_id UI lifecycle, canonical base-balance model and historical identity contract, buy-side TP/SL semantics, complete source-faithful schema/dependency and 55-version replay reconciliation, full exchange ingestion/coverage, independent review, and rollback rehearsal.
