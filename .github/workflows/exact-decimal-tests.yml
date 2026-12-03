@@ -30,6 +30,14 @@ jobs:
           node-version: 20
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
+      - name: Verify live read-only Bit24 and Kifpool provider contracts
+        env:
+          BIT24_API_KEY: ${{ secrets.BIT24_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node tests/toman-provider-live-contract.cjs
+      - name: Audit live Gate.io and KuCoin order rules for enabled demo pairs
+        run: node tests/live-venue-order-rules-audit.cjs
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
           PGPASSWORD: postgres
