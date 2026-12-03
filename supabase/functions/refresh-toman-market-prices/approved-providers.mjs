@@ -1,4 +1,52 @@
-const DECIMAL = /^-?\d+(?:\.\d+)?$/;
+const DECIMAL = /^-?\\d+(?:\\.\\d+)?$/;
+
+export function parseKifpoolGraphQLText(rawText) {
+  if (typeof rawText !== "string") throw new TypeError("Kifpool response body must be text");
+  let output = "";
+  let index = 0;
+  while (index < rawText.length) {
+    if (rawText[index] !== '"') {
+      output += rawText[index++];
+      continue;
+    }
+
+    const start = index++;
+    let escaped = false;
+    while (index < rawText.length) {
+      const char = rawText[index++];
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\\\") {
+        escaped = true;
+      } else if (char === '"') {
+        break;
+      }
+    }
+    const stringToken = rawText.slice(start, index);
+    let decoded;
+    try { decoded = JSON.parse(stringToken); }
+    catch { throw new SyntaxError("Kifpool response contains an invalid JSON string token"); }
+
+    let cursor = index;
+    while (cursor < rawText.length && /\\s/.test(rawText[cursor])) cursor++;
+    if (decoded === "priceSellIRT" && rawText[cursor] === ":") {
+      cursor++;
+      while (cursor < rawText.length && /\\s/.test(rawText[cursor])) cursor++;
+      output += stringToken + rawText.slice(index, cursor);
+      if (rawText[cursor] === "-" || /[0-9]/.test(rawText[cursor] ?? "")) {
+        const numberMatch = /-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?/.exec(rawText.slice(cursor));
+        if (!numberMatch || numberMatch.index !== 0) throw new SyntaxError("Kifpool priceSellIRT is not a valid JSON number");
+        output += JSON.stringify(numberMatch[0]);
+        index = cursor + numberMatch[0].length;
+      } else {
+        index = cursor;
+      }
+    } else {
+      output += stringToken;
+    }
+  }
+  return JSON.parse(output);
+}
 
 export function decimalStringOrNull(value, { positive = false, nonNegative = false } = {}) {
   if (value === null || value === undefined || value === "") return null;
