@@ -13,7 +13,7 @@ BEGIN
 END $roles$;
 SQL
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
-  -f supabase/drafts/2026-12-03_toman_refresh_distributed_lease.sql
+  -f supabase/migrations/20261203121500_add_atomic_toman_refresh_lease.sql
 
 a="$(mktemp)"; b="$(mktemp)"; trap 'rm -f "$a" "$b"' EXIT
 token_a="11111111-1111-4111-8111-111111111111"
