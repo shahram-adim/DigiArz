@@ -1,13 +1,13 @@
 const assert = require("node:assert/strict");
 
-async function request(url, init, label) {
+async function request(url, init, label, parseBody = JSON.parse) {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
   const body = await response.text();
   if (!response.ok) {
     throw new Error(`${label} HTTP ${response.status}: ${body.slice(0, 500)}`);
   }
   let payload;
-  try { payload = JSON.parse(body); }
+  try { payload = parseBody(body); }
   catch { throw new Error(`${label} returned non-JSON response: ${body.slice(0, 300)}`); }
   return payload;
 }
@@ -54,6 +54,7 @@ async function request(url, init, label) {
     console.log("Bit24 authenticated account endpoint not configured; public market feed remains independently validated.");
   }
 
+  const { parseKifpoolGraphQLText } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
   const kifpool = await request(
     "https://kifpool.me/api/graphql",
     {
@@ -76,7 +77,8 @@ async function request(url, init, label) {
         }
       })
     },
-    "Kifpool headerCoins GraphQL"
+    "Kifpool headerCoins GraphQL",
+    parseKifpoolGraphQLText
   );
   assert.ok(!Array.isArray(kifpool?.errors) || kifpool.errors.length === 0,
     `Kifpool GraphQL errors: ${JSON.stringify(kifpool?.errors ?? []).slice(0, 500)}`);
