@@ -298,6 +298,90 @@ jobs:
             -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
             -f supabase/tests/toman_price_precision_widening_verify.sql
 
+      - name: Verify Toman precision widening rejects out-of-range values atomically
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_negative_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_negative_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_preflight_negative.sql
+          if psql -h localhost -U postgres -d digiarz_toman_price_precision_negative_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            > /tmp/digiarz-toman-precision-negative.log 2>&1; then
+            cat /tmp/digiarz-toman-precision-negative.log
+            echo "Expected numeric(38,20) capacity preflight rejection."
+            exit 1
+          fi
+          cat /tmp/digiarz-toman-precision-negative.log
+          if ! grep -Eiq 'exceed numeric\(38,20\) capacity' /tmp/digiarz-toman-precision-negative.log; then
+            echo "Toman precision migration failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_negative_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
+
+      - name: Verify Toman precision widening rolls back after dependent-object failure
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_atomic_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_atomic_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_atomic_blocker.sql
+          if psql -h localhost -U postgres -d digiarz_toman_price_precision_atomic_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            > /tmp/digiarz-toman-precision-atomic.log 2>&1; then
+            cat /tmp/digiarz-toman-precision-atomic.log
+            echo "Expected dependent-view DDL failure."
+            exit 1
+          fi
+          cat /tmp/digiarz-toman-precision-atomic.log
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_atomic_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
+
+      - name: Verify Toman precision widening honors lock timeout atomically
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_lock_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql
+          PGAPPNAME=digiarz_toman_precision_lock_blocker psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test \
+            -v ON_ERROR_STOP=1 -c "BEGIN; LOCK TABLE public.market_toman_prices IN ACCESS SHARE MODE; SELECT pg_sleep(8); COMMIT;" \
+            > /tmp/digiarz-toman-precision-lock-blocker.log 2>&1 &
+          LOCK_PID=$!
+          LOCK_READY=0
+          for attempt in $(seq 1 40); do
+            ACTIVE=$(psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -At \
+              -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='digiarz_toman_precision_lock_blocker' AND state='active' AND query LIKE '%pg_sleep(8)%';")
+            if [ "$ACTIVE" = "1" ]; then LOCK_READY=1; break; fi
+            sleep 0.25
+          done
+          if [ "$LOCK_READY" != "1" ]; then
+            cat /tmp/digiarz-toman-precision-lock-blocker.log
+            kill "$LOCK_PID" || true
+            echo "Timed out waiting for Toman precision lock blocker."
+            exit 1
+          fi
+          if psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            > /tmp/digiarz-toman-precision-lock.log 2>&1; then
+            cat /tmp/digiarz-toman-precision-lock.log
+            wait "$LOCK_PID"
+            echo "Expected Toman precision lock_timeout rejection."
+            exit 1
+          fi
+          cat /tmp/digiarz-toman-precision-lock.log
+          if ! grep -Eiq 'lock timeout|canceling statement due to lock timeout' /tmp/digiarz-toman-precision-lock.log; then
+            wait "$LOCK_PID"
+            echo "Toman precision migration failed for a reason other than lock timeout."
+            exit 1
+          fi
+          wait "$LOCK_PID"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
+
       - name: Run atomic Toman refresh lease two-session regression
         env:
           PGPASSWORD: postgres
