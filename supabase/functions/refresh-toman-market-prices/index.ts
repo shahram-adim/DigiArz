@@ -1,5 +1,4 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { isTomanRefreshSchedulerAuthorized } from "./scheduler-auth.mjs";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
 import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
@@ -216,20 +215,28 @@ Deno.serve(async (req: Request) => {
     return json({ success: false, error: "Server configuration is incomplete" }, 500);
   }
 
-  // Scheduled invocations use a dedicated high-entropy secret stored only in
-  // Edge Function secrets and GitHub Actions secrets. User-triggered invocations
-  // retain the existing session + canonical super-admin checks below.
-  const schedulerAuthorized = await isTomanRefreshSchedulerAuthorized(
-    req.headers.get("x-digiarz-scheduler-token"),
-    Deno.env.get("TOMAN_REFRESH_SCHEDULER_TOKEN") || "",
-  );
-  if (!schedulerAuthorized && !authorization.startsWith("Bearer ")) {
-    return json({ success: false, error: "Authentication required" }, 401);
-  }
-
-  let stage = schedulerAuthorized ? "scheduler_authorization" : "session_validation";
+  // The dedicated Cron job sends a Vault-backed token. Validate it through
+  // a service_role-only RPC; the raw token is never stored in Edge Function env
+  // or GitHub. User-triggered calls retain session + super-admin authorization.
+  const schedulerToken = req.headers.get("x-digiarz-scheduler-token");
+  const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
+  let stage = "scheduler_authorization";
   let leaseToken: string | null = null;
   try {
+    let schedulerAuthorized = false;
+    if (schedulerToken) {
+      const schedulerCheck = await fetch(supabaseUrl + "/rest/v1/rpc/is_toman_refresh_scheduler_token_valid", {
+        method: "POST",
+        headers: { ...serviceHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_token: schedulerToken }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!schedulerCheck.ok) throw new Error("Scheduler token validation failed closed: " + schedulerCheck.status);
+      schedulerAuthorized = (await schedulerCheck.json()) === true;
+    }
+    if (!schedulerAuthorized && !authorization.startsWith("Bearer ")) {
+      return json({ success: false, error: "Authentication required" }, 401);
+    }
     if (!schedulerAuthorized) {
       stage = "session_validation";
       const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
@@ -256,7 +263,6 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
     // A database-side singleton lease prevents concurrent Edge Function instances
     // from passing the cache check and fanning out to providers simultaneously.
     leaseToken = crypto.randomUUID();
