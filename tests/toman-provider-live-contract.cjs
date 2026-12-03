@@ -54,8 +54,18 @@ async function request(url, init, label, parseBody = JSON.parse) {
     console.log("Bit24 authenticated account endpoint not configured; public market feed remains independently validated.");
   }
 
-  const { parseKifpoolGraphQLText } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
-  const kifpool = await request(
+  const { KIFPOOL_HEADER_COINS_QUERY, parseKifpoolGraphQLText } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
+  const kifpoolBody = {
+    operationName: "headerCoins",
+    variables: { search: "", offset: 0, limit: 2000 },
+    extensions: {
+      persistedQuery: {
+        version: 1,
+        sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c"
+      }
+    }
+  };
+  const kifpoolRequest = body => request(
     "https://kifpool.me/api/graphql",
     {
       method: "POST",
@@ -66,22 +76,17 @@ async function request(url, init, label, parseBody = JSON.parse) {
         referer: "https://kifpool.me/markets",
         "user-agent": "DigiArz-readonly-contract-check/1.0"
       },
-      body: JSON.stringify({
-        operationName: "headerCoins",
-        variables: { search: "", offset: 0, limit: 2000 },
-        extensions: {
-          persistedQuery: {
-            version: 1,
-            sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c"
-          }
-        }
-      })
+      body: JSON.stringify(body)
     },
     "Kifpool headerCoins GraphQL",
     parseKifpoolGraphQLText
   );
+  let kifpool = await kifpoolRequest(kifpoolBody);
+  if ((kifpool?.errors ?? []).some(error => error?.extensions?.code === "PERSISTED_QUERY_NOT_FOUND")) {
+    kifpool = await kifpoolRequest({ ...kifpoolBody, query: KIFPOOL_HEADER_COINS_QUERY });
+  }
   assert.ok(!Array.isArray(kifpool?.errors) || kifpool.errors.length === 0,
-    `Kifpool GraphQL errors: ${JSON.stringify(kifpool?.errors ?? []).slice(0, 500)}`);
+    `Kifpool GraphQL errors after APQ retry: ${JSON.stringify(kifpool?.errors ?? []).slice(0, 500)}`);
   console.log("Kifpool live fields:", JSON.stringify({ topLevelKeys: Object.keys(kifpool || {}), dataKeys: Object.keys(kifpool?.data || {}), coinListKeys: Object.keys(kifpool?.data?.coinList || {}), errors: kifpool?.errors }));
   const coins = kifpool?.data?.coinList?.coins;
   assert.ok(Array.isArray(coins) && coins.length > 0, "Kifpool data.coinList.coins is missing or empty");
