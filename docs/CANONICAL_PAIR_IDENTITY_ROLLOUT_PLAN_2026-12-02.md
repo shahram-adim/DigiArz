@@ -452,3 +452,15 @@ Remaining hard blockers: buy-side conditional/Stop-Limit; complete integration a
 - این فقط تأیید branch و PostgreSQL دورریختنی است. بررسی UI همچنان مسیر ticker-keyed در `index.html` را نشان می‌دهد؛ canonical adapter بارگذاری شده اما فرم‌های فعلی، کیف‌پول، تاریخچه، لغو و بازار هنوز به آن cutover نشده‌اند.
 - Buy-side conditional و Stop-Limit هنوز در SQL Draft پشتیبانی نمی‌شوند. Migration ledger/source-faithful ACL/RLS/dependency audit و بازبینی مستقل نیز باقی‌اند.
 - PR #75 باز و Draft است؛ هیچ Production write، migration، pair activation، merge، deployment یا تغییر Cron/Worker/Auth انجام نشده است.
+
+
+## 2026-12-03 — latest branch and live Production gate verification (read-only)
+
+- PR #75 head `bc7b1d9576d1d5caaf8a2204c66cbe8bee2a03e5` completed both Push and Pull Request Exact decimal workflow runs successfully: `47037010632` and `47037018585`. Each exact-head job completed all 38 substantive test steps plus cleanup (42/42 recorded steps including setup/cleanup); no failed steps.
+- PR remains open and Draft; no merge or deployment occurred.
+- Fresh Supabase project metadata confirms `ACTIVE_HEALTHY`, PostgreSQL `17.11.0.018`, region `us-west-2`.
+- Fresh migration ledger still has 55 applied versions through `20261121050216`. A fresh table inventory reports 34 tables and no canonical pair/quote/order/balance relations. Production trading remains ticker-keyed.
+- Fresh issue checks: 2 public SECURITY DEFINER RPCs executable by `anon`, 23 authenticated-executable SECURITY DEFINER functions, leaked-password protection disabled, and 11 RLS init-plan performance findings. Catalog-only inspection confirms the two anon grants; no grants or Auth/RLS settings were changed. These require function-by-function intent review, not blanket revocation.
+- UI still uses ticker-keyed market, chart, order-entry, cancellation, wallet, open-order and history paths. The fail-closed UI guard remains required until the complete pair_id lifecycle and shared reservation cutover are implemented and independently reviewed.
+- Outstanding release blockers: exact source-faithful DDL/ACL/RLS/helper/trigger harness; canonical base-asset balance reconciliation; full canonical UI lifecycle; buy-side TP/SL and Stop-Limit parity; canonical quote refresh/worker source integration; 55-version replay-set rehearsal; independent security review; rollback rehearsal.
+- Production was queried read-only. No SQL writes, migrations, pair activations, order-engine/Cron/Worker changes, Auth/RLS/grant changes, merge, or deploy were performed.
