@@ -218,6 +218,50 @@ BEGIN
   IF NOT pg_catalog.has_function_privilege('service_role', v_function_oid, 'EXECUTE') THEN
     RAISE EXCEPTION 'service_role cannot execute the atomic history function';
   END IF;
+
+  -- Reject malformed batches atomically and preserve existing rows.
+  BEGIN
+    PERFORM public.record_toman_market_price_history(
+      '[{"exchange":"not-approved","asset_symbol":"BTC","price_toman":1}]'::jsonb,
+      '2026-11-30T12:00:00Z'::timestamptz
+    );
+    RAISE EXCEPTION 'unapproved exchange unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.record_toman_market_price_history(
+      '[{"exchange":"nobitex","asset_symbol":"BTC","price_toman":-1}]'::jsonb,
+      '2026-11-30T12:00:00Z'::timestamptz
+    );
+    RAISE EXCEPTION 'negative price unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.record_toman_market_price_history('{"not":"an array"}'::jsonb, NULL);
+    RAISE EXCEPTION 'non-array payload unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.record_toman_market_price_history(
+      pg_catalog.jsonb_build_array(
+        pg_catalog.jsonb_build_object('exchange','nobitex','asset_symbol','BTC','price_toman',1)
+      ) || pg_catalog.jsonb_build_array(
+        SELECT pg_catalog.jsonb_build_object('exchange','nobitex','asset_symbol','BTC','price_toman',1)
+        FROM pg_catalog.generate_series(1, 5000)
+      ),
+      NULL
+    );
+    RAISE EXCEPTION 'oversized payload unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  SELECT count(*) INTO v_count FROM public.market_toman_price_history;
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'invalid payload changed history rows; expected 3, found %', v_count;
+  END IF;
 END
 $verify$;
 
