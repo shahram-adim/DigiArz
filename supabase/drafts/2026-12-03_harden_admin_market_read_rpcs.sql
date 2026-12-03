@@ -1,7 +1,7 @@
 -- DRAFT ONLY — do not apply to Production until independently reviewed.
 -- Two SECURITY DEFINER read RPCs were callable by anon and lacked in-function
 -- admin authorization. Keep authenticated RPC compatibility for the admin UI,
--- but require the canonical super-admin predicate inside each function.
+-- and preserve trusted service_role access using its signed JWT role claim.
 BEGIN;
 
 CREATE OR REPLACE FUNCTION public.get_admin_market_listings()
@@ -46,8 +46,10 @@ AS $function$
   LEFT JOIN public.market_prices AS mp
     ON mp.symbol = pg_catalog.upper(ca.symbol) || 'USDT'
   WHERE ca.is_active IS TRUE
-    AND auth.uid() IS NOT NULL
-    AND private.is_super_admin()
+    AND (
+      (auth.uid() IS NOT NULL AND private.is_super_admin())
+      OR auth.jwt() ->> 'role' = 'service_role'
+    )
   ORDER BY l.created_at DESC, ca.market_cap_rank ASC NULLS LAST;
 $function$;
 
@@ -115,8 +117,10 @@ AS $function$
     ON mp.symbol = g.symbol || 'USDT'
    AND mp.price > 0
    AND mp.updated_at >= pg_catalog.now() - interval '2 minutes'
-  WHERE auth.uid() IS NOT NULL
-    AND private.is_super_admin()
+  WHERE (
+    (auth.uid() IS NOT NULL AND private.is_super_admin())
+    OR auth.jwt() ->> 'role' = 'service_role'
+  )
   ORDER BY g.observed_at DESC, g.symbol;
 $function$;
 
