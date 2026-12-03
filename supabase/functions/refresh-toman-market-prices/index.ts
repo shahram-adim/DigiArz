@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -199,7 +199,8 @@ async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeade
     signal: AbortSignal.timeout(15000),
   });
   if (!payload.ok) throw new Error("Kifpool HTTP " + payload.status);
-  return parseKifpoolCoins(await payload.json(), matchedCatalog, fetchedAt);
+  const rawBody = await payload.text();
+  return parseKifpoolCoins(parseKifpoolGraphQLText(rawBody), matchedCatalog, fetchedAt);
 }
 
 Deno.serve(async (req: Request) => {
