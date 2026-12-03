@@ -155,3 +155,9 @@ export function parseKifpoolCoins(payload, matchedCatalog, fetchedAt) {
   if (!rows.length) throw new Error("Kifpool returned no valid prices for uniquely matched catalog assets");
   return rows;
 }
+
+
+// Fail closed: the SECURITY DEFINER RPC returns a JSON boolean.
+export function isSuperAdminRpcResult(httpOk, payload) {
+  return httpOk === true && payload === true;
+}
