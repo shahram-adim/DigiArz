@@ -218,6 +218,7 @@ Deno.serve(async (req: Request) => {
   }
 
   let stage = "session_validation";
+  let leaseToken: string | null = null;
   try {
     stage = "session_validation";
     const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
@@ -244,6 +245,23 @@ Deno.serve(async (req: Request) => {
     }
 
     const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
+    // A database-side singleton lease prevents concurrent Edge Function instances
+    // from passing the cache check and fanning out to providers simultaneously.
+    leaseToken = crypto.randomUUID();
+    stage = "refresh_lease_acquire";
+    const leaseResponse = await fetch(supabaseUrl + "/rest/v1/rpc/try_acquire_toman_market_refresh_lease", {
+      method: "POST",
+      headers: { ...serviceHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_lease_token: leaseToken, p_lease_seconds: 300 }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!leaseResponse.ok) {
+      throw new Error("Refresh lease acquisition failed closed: " + leaseResponse.status);
+    }
+    const leaseAcquired = await leaseResponse.json();
+    if (leaseAcquired !== true) {
+      return json({ success: false, busy: true, error: "Market refresh is already running" }, 409);
+    }
     stage = "cache_read";
     const latestResponse = await fetch(
       supabaseUrl + "/rest/v1/market_toman_prices?select=fetched_at&order=fetched_at.desc&limit=1",
@@ -369,5 +387,22 @@ Deno.serve(async (req: Request) => {
       error_name: error instanceof Error ? error.name : "UnknownError",
     }));
     return json({ success: false, error: error instanceof Error ? error.message : String(error) }, 502);
+  } finally {
+    // Token-guarded release: an expired worker cannot release a newer worker's lease.
+    if (leaseToken !== null) {
+      try {
+        const releaseResponse = await fetch(supabaseUrl + "/rest/v1/rpc/release_toman_market_refresh_lease", {
+          method: "POST",
+          headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_lease_token: leaseToken }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!releaseResponse.ok) {
+          console.error(JSON.stringify({ event: "toman_market_refresh_lease_release_failed", http_status: releaseResponse.status }));
+        }
+      } catch (releaseError) {
+        console.error(JSON.stringify({ event: "toman_market_refresh_lease_release_failed", error_name: releaseError instanceof Error ? releaseError.name : "UnknownError" }));
+      }
+    }
   }
 });
