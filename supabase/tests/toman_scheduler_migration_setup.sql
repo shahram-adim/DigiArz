@@ -4,7 +4,7 @@ CREATE SCHEMA IF NOT EXISTS vault;
 CREATE SCHEMA IF NOT EXISTS cron;
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
-CREATE TABLE vault.secrets(id uuid PRIMARY KEY DEFAULT extensions.gen_random_uuid(),name text UNIQUE NOT NULL,secret text NOT NULL,description text);
+CREATE TABLE vault.secrets(id uuid PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),name text UNIQUE NOT NULL,secret text NOT NULL,description text);
 CREATE VIEW vault.decrypted_secrets AS SELECT name,secret AS decrypted_secret FROM vault.secrets;
 CREATE OR REPLACE FUNCTION vault.create_secret(new_secret text,new_name text DEFAULT NULL,new_description text DEFAULT '')
 RETURNS uuid LANGUAGE plpgsql AS $$
