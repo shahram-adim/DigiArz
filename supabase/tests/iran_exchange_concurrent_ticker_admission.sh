@@ -53,8 +53,7 @@ BEGIN
   END IF;
 
   IF (SELECT count(*) FROM public.exchange_asset_observations
-      WHERE exchange='kifpool'
-        AND ((exchange='kifpool' AND market_symbol='CONCURX') OR (exchange='bit24' AND market_symbol='CONCURXIRT'))
+      WHERE ((exchange='kifpool' AND market_symbol='CONCURX') OR (exchange='bit24' AND market_symbol='CONCURXIRT'))
         AND match_status='matched'
         AND coingecko_id IN ('concurrency-canonical-a','concurrency-canonical-b')) <> 2 THEN
     RAISE EXCEPTION 'Both concurrent observations must retain their matched canonical identities';
