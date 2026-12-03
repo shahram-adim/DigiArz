@@ -206,3 +206,14 @@ Remaining release blockers are unchanged: the main UI still uses legacy ticker-k
 - Reconfirmed that the conditional-exit SQL draft explicitly supports **sell exits only**; buy-side TP/SL is not enabled. The visible UI still uses ticker-keyed legacy order, wallet, reservation, cancellation and history paths.
 - PR #75 remains open / Draft / unmerged. The release gates remain: atomic UI pair_id lifecycle; shared base-asset balance and reservation semantics; buy-side TP/SL; source-pinned quote refresh; full migration/DDL/ACL/RLS/trigger/dependency reconciliation; exchange-source ingestion coverage; independent review; rollback rehearsal.
 - No Production DDL/DML, migration, order/balance write, pair activation, Cron/Worker/Auth/RLS change, merge, publish, or order-engine modification was performed.
+
+
+## Fresh Supabase read-only verification — 2026-12-03 (follow-up)
+
+- Project metadata: `ACTIVE_HEALTHY`, PostgreSQL `17.11.0.018`, region `us-west-2`.
+- Fresh `list_migrations`: exactly **55** applied versions; latest `20261121050216`. No canonical cutover migration is recorded.
+- Fresh `list_tables` across `public` and `private`: **34** listed tables; **zero** canonical relations. The live core remains ticker-keyed (`wallets`, `orders`, `trades`, `asset_balances`, `market_prices`, `demo_trading_pairs`, `order_reservations`, `conditional_orders`).
+- Supabase issue checks report security, performance and health checks complete. Warning findings include: two `SECURITY DEFINER` public functions executable by `anon` (`get_admin_market_listings()` and `get_exchange_discovered_market_assets()`); 23 authenticated-executable `SECURITY DEFINER` functions; leaked-password protection disabled; and 11 RLS init-plan performance findings.
+- Read-only `pg_proc` inspection confirms both anon-callable functions have `EXECUTE` granted to `anon`, `authenticated` and `service_role`. Their current result sets are curated/discovered asset and market metadata; this check does not establish that the grants are unintended. Preserve current behavior until an independent reviewer confirms the intended public/admin access contract and exact grants.
+- No Auth, RLS, function grant, DDL, DML, migration, pair activation, Cron/Worker, merge or deployment setting was changed. Do not treat these warnings as permission to alter Production security settings.
+- Release remains blocked by the atomic pair_id UI lifecycle, base-asset balance reconciliation, buy-side conditional semantics, source-pinned refresh and exchange coverage, migration replay-set reconciliation, independent review and rollback rehearsal.
