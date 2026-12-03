@@ -1,8 +1,8 @@
 -- DRAFT ONLY — DO NOT APPLY TO PRODUCTION.
--- Preserve provider decimal strings with up to 20 fractional digits.
+-- Preserve provider decimal strings with up to 22 fractional digits.
 -- Current Kifpool matched-catalog read-only audit found 244/1,120 prices
--- with >10 fractional digits and up to 20; numeric(30,10) silently rounds them.
--- numeric(38,20) supports 18 integer digits, while the audited maximum is 11.
+-- with >10 fractional digits; the live public feed reaches 21 fractional digits. numeric(30,10) silently rounds them.
+-- numeric(40,22) supports 18 integer digits and 22 fractional digits, leaving one digit of headroom over the live 21-digit observation; the audited maximum integer magnitude is 11 digits.
 -- Preconditions: disposable PostgreSQL rehearsal, immediate Production rescan,
 -- independent migration/security review, and explicit release approval.
 
@@ -48,11 +48,11 @@ BEGIN
       END IF;
 
       EXECUTE pg_catalog.format(
-        'SELECT EXISTS (SELECT 1 FROM public.%I WHERE %I IS NOT NULL AND (abs(%I) >= 1000000000000000000::numeric OR scale(%I) > 20))',
+        'SELECT EXISTS (SELECT 1 FROM public.%I WHERE %I IS NOT NULL AND (abs(%I) >= 1000000000000000000::numeric OR scale(%I) > 22))',
         v_table, v_column, v_column, v_column
       ) INTO v_invalid;
       IF v_invalid THEN
-        RAISE EXCEPTION 'Values in public.%.% exceed numeric(38,20) capacity', v_table, v_column;
+        RAISE EXCEPTION 'Values in public.%.% exceed numeric(40,22) capacity', v_table, v_column;
       END IF;
     END LOOP;
   END LOOP;
@@ -60,15 +60,15 @@ END
 $preflight$;
 
 ALTER TABLE public.market_toman_prices
-  ALTER COLUMN price_toman TYPE numeric(38,20) USING price_toman::numeric(38,20),
-  ALTER COLUMN bid_toman TYPE numeric(38,20) USING bid_toman::numeric(38,20),
-  ALTER COLUMN ask_toman TYPE numeric(38,20) USING ask_toman::numeric(38,20),
-  ALTER COLUMN high_24h_toman TYPE numeric(38,20) USING high_24h_toman::numeric(38,20),
-  ALTER COLUMN low_24h_toman TYPE numeric(38,20) USING low_24h_toman::numeric(38,20);
+  ALTER COLUMN price_toman TYPE numeric(40,22) USING price_toman::numeric(40,22),
+  ALTER COLUMN bid_toman TYPE numeric(40,22) USING bid_toman::numeric(40,22),
+  ALTER COLUMN ask_toman TYPE numeric(40,22) USING ask_toman::numeric(40,22),
+  ALTER COLUMN high_24h_toman TYPE numeric(40,22) USING high_24h_toman::numeric(40,22),
+  ALTER COLUMN low_24h_toman TYPE numeric(40,22) USING low_24h_toman::numeric(40,22);
 
 ALTER TABLE public.market_toman_price_history
-  ALTER COLUMN price_toman TYPE numeric(38,20) USING price_toman::numeric(38,20),
-  ALTER COLUMN bid_toman TYPE numeric(38,20) USING bid_toman::numeric(38,20),
-  ALTER COLUMN ask_toman TYPE numeric(38,20) USING ask_toman::numeric(38,20);
+  ALTER COLUMN price_toman TYPE numeric(40,22) USING price_toman::numeric(40,22),
+  ALTER COLUMN bid_toman TYPE numeric(40,22) USING bid_toman::numeric(40,22),
+  ALTER COLUMN ask_toman TYPE numeric(40,22) USING ask_toman::numeric(40,22);
 
 COMMIT;
