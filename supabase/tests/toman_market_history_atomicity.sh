@@ -157,6 +157,7 @@ DECLARE
   v_function_oid oid;
   v_security_definer boolean;
   v_owner text;
+  v_payload jsonb;
 BEGIN
   SELECT count(*), max(price_toman)
   INTO v_count, v_price
@@ -245,15 +246,11 @@ BEGIN
   END;
 
   BEGIN
-    PERFORM public.record_toman_market_price_history(
-      pg_catalog.jsonb_build_array(
-        pg_catalog.jsonb_build_object('exchange','nobitex','asset_symbol','BTC','price_toman',1)
-      ) || pg_catalog.jsonb_build_array(
-        SELECT pg_catalog.jsonb_build_object('exchange','nobitex','asset_symbol','BTC','price_toman',1)
-        FROM pg_catalog.generate_series(1, 5000)
-      ),
-      NULL
-    );
+    SELECT pg_catalog.jsonb_agg(
+      pg_catalog.jsonb_build_object('exchange','nobitex','asset_symbol','BTC','price_toman',1)
+    ) INTO v_payload
+    FROM pg_catalog.generate_series(1, 5001);
+    PERFORM public.record_toman_market_price_history(v_payload, NULL);
     RAISE EXCEPTION 'oversized payload unexpectedly accepted';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
   END;
