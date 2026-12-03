@@ -229,3 +229,12 @@ The earlier notes above that say all buy-side Stop-Limit behavior is unsupported
 - **Still unsupported:** buy-side TP/SL conditional exits. The existing conditional-exit draft is intentionally sell-side only for spot long-position exits. Do not silently add buy TP/SL without specifying whether it represents short-position cover, a new buy entry, or margin/futures behavior. If launch scope remains spot-only, explicitly exclude buy-side TP/SL from the release contract; otherwise define and test the position/reservation semantics first.
 
 This correction does not change the remaining release gates: atomic UI pair_id lifecycle, shared base-asset reconciliation, source-faithful schema/dependency harness, canonical quote/worker cutover, migration replay rehearsal, exchange coverage, independent review and rollback rehearsal.
+
+
+## Exact PR-head verification — 2026-12-03 (latest checkpoint)
+
+- PR #75 remains open, Draft, and unmerged. Verified head commit: `747ce5aa4594721d3630be4bbdad826be032e81d`.
+- GitHub Actions run [47039480365](https://github.com/shahram-adim/DigiArz/actions/runs/47039480365) for the exact head completed with **SUCCESS**.
+- Re-inspected `index.html` and `tests/canonical-ui-cutover-guard.test.js`: the UI still uses legacy ticker-keyed order entry, wallet, open-order, cancellation and history paths; the guard explicitly prevents partial canonical RPC activation while the shared USDT/base-asset reservation lifecycle is incomplete.
+- This success does not close the UI cutover or shared-ledger gates and does not establish live tradability for candidate assets. The next safe engineering work remains an isolated, fully tested shared-ledger/identity lifecycle implementation, followed by source-faithful disposable-PostgreSQL replay and independent review.
+- No Production SQL write, migration, pair activation, Auth/RLS/grant change, Cron/Worker/order-engine change, merge, or deployment was performed.
