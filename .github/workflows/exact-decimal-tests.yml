@@ -389,4 +389,14 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_refresh_lease_test;"
           DB_NAME=digiarz_toman_refresh_lease_test bash supabase/tests/toman_market_refresh_lease_atomicity.sh
 
+      - name: Rehearse admin market read RPC authorization and anonymous ACL hardening
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_admin_market_rpc_security_test;"
+          psql -h localhost -U postgres -d digiarz_admin_market_rpc_security_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/admin_market_read_rpcs_security_setup.sql \
+            -f supabase/drafts/2026-12-03_harden_admin_market_read_rpcs.sql \
+            -f supabase/tests/admin_market_read_rpcs_security_verify.sql
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
