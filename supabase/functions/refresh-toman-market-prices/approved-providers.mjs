@@ -1,4 +1,4 @@
-const DECIMAL = /^-?\\d+(?:\\.\\d+)?$/;
+const DECIMAL = /^-?\d+(?:\.\d+)?$/;
 
 export function parseJsonNumericTokensAsStrings(rawText) {
   if (typeof rawText !== "string") throw new TypeError("Provider response body must be text");
