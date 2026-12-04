@@ -2155,3 +2155,34 @@
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول، تراکنش یا سابقه مالی ایجاد/تغییر نشد؛ Worker، RPC مالی، Cron یا refresh اجرا نشد.
 - [x] هیچ Migration، DDL، Grant، Policy، Secret، Deploy، Merge یا Release انجام نشد.
 - [x] اقدام این نوبت: تکمیل این ممیزی قابل بازبینی در همین سند وضعیت، بدون تکرار اصلاح UI روز قبل.
+
+
+## ممیزی اصلاحی زنده Supabase و تطبیق PR تومانی — ۴ دسامبر ۲۰۲۶
+
+### یافته‌های قطعی Production — فقط خواندنی
+- [x] پروژه `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است.
+- [x] Migration ledger زنده دقیقاً دو نسخه `20261203213113 add_atomic_toman_market_history_writer` و `20261203213116 add_atomic_toman_refresh_lease` را ثبت می‌کند.
+- [x] هر سه RPC زنده `record_toman_market_price_history(jsonb,timestamptz)`، `try_acquire_toman_market_refresh_lease(uuid,integer)` و `release_toman_market_refresh_lease(uuid)` وجود دارند؛ مالک postgres، SECURITY DEFINER، `search_path=''` و ACL فقط postgres/service_role دارند.
+- [x] جدول تاریخچه و جدول lease موجودند؛ هیچ RPC نوشتنی در این ممیزی اجرا نشد.
+- [!] نام/نسخه دو migration زنده با فایل‌های PR فعلی یکی نیست: PR فایل‌های `20261203120000_add_atomic_toman_market_history_writer.sql` و `20261203121500_add_atomic_toman_refresh_lease.sql` دارد. فایل‌های دقیق متناظر با نسخه‌های ledger در GitHub tree فعلی پیدا نشدند؛ محتوای فایل‌های موجود را بدون تطبیق با تعریف زنده معادل فرض نکنید.
+- [x] Edge Function مستقر `refresh-toman-market-prices` هنوز version 3 با SHA-256 `bd85141a8dbe59329235b5266ee391c6953865e97e91253f3e3e3946b155b391` است؛ بدنه مستقر از REST مستقیم برای history استفاده می‌کند و هنوز lease/RPC اتمیک Candidate را اجرا نمی‌کند.
+- [!] تعداد قیمت‌های تومانی `373` و آخرین `fetched_at=2026-11-17T22:04:26.622Z` است؛ تاریخچه نیز `373` ردیف با همان آخرین زمان دارد. داده بازار قدیمی است؛ هیچ refresh برای آزمودن آن اجرا نشد.
+
+### زمان‌بندی و Vault
+- [x] تعداد Cronهای فعال Production برابر ۱۴ است؛ `digiarz-limit-orders`، `digiarz-stop-limit-orders` و سایر jobهای موجود دست‌نخورده‌اند.
+- [!] هیچ Cron با نام `digiarz-toman-provider-refresh` یا فرمان `refresh-toman-market-prices` وجود ندارد. job با نام `refresh-crypto-assets-toman` فقط `refresh_crypto_assets_toman()` را اجرا می‌کند و جایگزین refresh قیمت بازار نیست.
+- [x] نام Secretهای Vault مرتبط فقط `digiarz_toman_project_url` و `digiarz_toman_anon_key` دیده شد؛ مقدار هیچ Secret خوانده نشد.
+- [!] Secret توکن زمان‌بندی هنوز وجود ندارد؛ Migration Candidate مربوط به Vault باید فقط پس از تطبیق نسخه‌ها و CI ایزوله بررسی شود.
+
+### وضعیت Candidate و گام بعدی
+- [x] PR #76 روی شاخه `integration/toman-providers-rebased-2026-12-03`، commit قبلی `190895155bee3e985670379f579b210c042fad19`، Draft و CI شماره 3478 موفق بود.
+- [x] Candidate Edge Function از Nobitex، Wallex، Bit24 و Kifpool استفاده می‌کند؛ Bitpin در Candidate نیست. قرارداد زنده Kifpool برای APQ recovery در CI موفق شده است.
+- [!] Migration افزایش دقت قیمت و Migration زمان‌بندی Vault در PR، فایل Candidate هستند و با Production اجرا/تطبیق نشده‌اند.
+- [ ] گام بعد: برای هر دو نسخه ledger، فایل دقیق source را از commit/PR تاریخچه پیدا کن یا SQL definition زنده را با Candidate مقایسه کن؛ سپس فقط اختلاف واقعی را در migration افزایشی و آزمون ایزوله اصلاح کن.
+- [ ] آزمون Edge Candidate باید آزادسازی lease در تمام مسیرها، انقضای lease، دو اجرای هم‌زمان و عدم دست‌کاری داده در پاسخ‌های ناقص Provider را پوشش دهد.
+- [ ] پس از CI سبز و تأیید صریح مالک برای انتشار، ترتیب انتشار باید migration سازگار، Edge Function، سپس Cron باشد؛ تا آن زمان Production دست‌نخورده بماند.
+
+### مرز ایمنی این ممیزی
+- [x] فقط GitHub، migration ledger، فهرست Edge Functions، تعریف/ACL RPCها، نام Secretهای Vault، Cronها و aggregate count/timestamp خوانده شد.
+- [x] هیچ refresh، Worker، RPC نوشتنی، سفارش، معامله، رزرو، موجودی، کیف پول یا داده کاربر اجرا/تغییر نشد.
+- [x] هیچ Migration، DDL، Cron، Grant، Policy، Secret، Deploy، Merge یا Release انجام نشد.
