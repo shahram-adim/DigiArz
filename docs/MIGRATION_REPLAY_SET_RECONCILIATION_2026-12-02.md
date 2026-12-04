@@ -99,3 +99,20 @@
 ## Safety boundary
 
 PR #75 remains Draft and unmerged. No Production migration/write, pair activation, merge, publish, Cron/Worker/Auth permission change, or order-engine modification was performed.
+
+
+## Addendum — archive coverage recheck, 2026-12-04
+
+The recovered-migrations archive README now records **59 applied-ledger versions**. This supersedes the older 55-entry archive count in the audit snapshot above for archive coverage only.
+
+Four Toman-related source snapshots were added from PR #76:
+- `20261203120000_add_atomic_toman_market_history_writer.sql`
+- `20261203121500_add_atomic_toman_refresh_lease.sql`
+- `20261204103000_widen_toman_price_precision_preserve_view.sql`
+- `20261204110000_add_vault_backed_toman_refresh_scheduler.sql`
+
+Important provenance qualification: the Production migration ledger stores version/name metadata, not the original SQL bytes. The four added files were recovered from the PR #76 rollout branch; their byte-for-byte parity with the SQL actually applied in Production is **unverified**. They are archive evidence, not proof of deployed source.
+
+The 55-entry comparison above remains the result of its original read-only snapshot. Its 40-live-file / 38-logical-match / 17-missing-archive-name / 2-live-only figures must **not** be presented as a freshly recomputed 59-entry comparison. A new read-only ledger snapshot and complete path/hash comparison are still required to establish updated counts.
+
+Do not copy any recovered source into `supabase/migrations/`, rename migration versions, edit the Production ledger, or run `supabase db push`. Before any deployment proposal, perform a source-faithful, dependency-complete disposable PostgreSQL replay and rollback rehearsal, with independent review. No Production mutation was performed for this addendum.
