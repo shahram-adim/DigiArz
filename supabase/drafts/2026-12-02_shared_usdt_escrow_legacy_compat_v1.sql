@@ -869,9 +869,10 @@ BEGIN
   v_reserved := private.demo_usdt_outstanding_reservations(v_uid);
 
   RETURN jsonb_build_object(
-    'balance_usdt', v_balance,
-    'reserved_usdt', v_reserved,
-    'available_usdt', v_balance - v_reserved,
+    -- JSON strings preserve PostgreSQL numeric precision across JavaScript clients.
+    'balance_usdt', v_balance::text,
+    'reserved_usdt', v_reserved::text,
+    'available_usdt', (v_balance - v_reserved)::text,
     'over_reserved', v_reserved > v_balance
   );
 END;
