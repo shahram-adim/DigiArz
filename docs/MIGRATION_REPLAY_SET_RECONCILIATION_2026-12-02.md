@@ -213,3 +213,7 @@ This confirms the two source variants pass the stated fixture-based checks under
 - This specifically tests rollback of the differing REVOKE/CREATE statement ordering under the explicit transaction wrapper used by this CI harness. It does **not** establish Supabase's historical migration-runner transaction policy or prove Production schema parity.
 - The other reviewed differences remain classified as: `20261113162130` terminator-only around the same function body/row lock; `20261115135818` token-equivalent after whitespace normalization; and `20261115125926` still has a substantive DROP VIEW / transaction-wrapper difference already covered by separate positive/negative replay fixtures.
 - No Production access or mutation was performed for this test. No migration ledger edits, Cron/Worker/order-engine changes, merge, or deployment.
+
+### Follow-up source comparison — 2026-12-04
+
+A fresh readback of both sides confirms `20261113162130_lock_market_price_during_conditional_execution.sql` is byte-format-normalized equivalent after comment/whitespace normalization (including the same function body and row-lock clause). The Kifpool identity migration `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql` remains token-equivalent after whitespace removal; formatting/line-wrap is the only observed difference. These are source comparisons, not Production replay claims.
