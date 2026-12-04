@@ -454,3 +454,45 @@ jobs:
             -f supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
             -c "COMMIT;" \
             -f supabase/tests/migration_replay_conditional_verify.sql
+
+      - name: Verify recovered and current TP-SL migration rollback after injected failure
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_conditional_rollback;"
+          psql -h localhost -U postgres -d digiarz_recovered_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql
+          if psql -h localhost -U postgres -d digiarz_recovered_conditional_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/recovered_migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-recovered-conditional-rollback.log 2>&1; then
+            cat /tmp/digiarz-recovered-conditional-rollback.log
+            echo "Expected injected failure after recovered migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-recovered-conditional-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-recovered-conditional-rollback.log; then
+            echo "Recovered migration rollback test failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_recovered_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_rollback_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_conditional_rollback;"
+          psql -h localhost -U postgres -d digiarz_current_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql
+          if psql -h localhost -U postgres -d digiarz_current_conditional_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-current-conditional-rollback.log 2>&1; then
+            cat /tmp/digiarz-current-conditional-rollback.log
+            echo "Expected injected failure after current migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-current-conditional-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-current-conditional-rollback.log; then
+            echo "Current migration rollback test failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_current_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_rollback_verify.sql
