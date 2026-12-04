@@ -34,6 +34,25 @@ BEGIN
   SELECT v_user_a,v_order,t.id,'asset-alpha','trade',-0.25,'ledger:test-1'
   FROM public.canonical_demo_trades t WHERE t.idempotency_key='fill:test-1';
 
+  -- Reservation status must not contradict its consumed/released arithmetic.
+  BEGIN
+    INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status)
+    VALUES (v_order,v_user_a,v_pair_a,'conditional_exit','BASE','asset-alpha',1,0.1,0,'reserved');
+    RAISE EXCEPTION 'Reserved status with consumed funds unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+
+  BEGIN
+    INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status)
+    VALUES (v_order,v_user_a,v_pair_a,'conditional_exit','BASE','asset-alpha',1,0.5,0,'consumed');
+    RAISE EXCEPTION 'Consumed status with remaining funds unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+
+  BEGIN
+    INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status)
+    VALUES (v_order,v_user_a,v_pair_a,'conditional_exit','BASE','asset-alpha',1,0.5,0.25,'released');
+    RAISE EXCEPTION 'Released status with unaccounted remainder unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+
   -- Structural gates: all 10 relations have RLS; write privileges are not granted.
   SELECT count(*) INTO v_count
   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
