@@ -7,13 +7,13 @@ const crypto=require('node:crypto');
 const root=path.join(__dirname,'..');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'supabase','recovered_migrations','ledger-manifest.json'),'utf8'));
 
-test('recovered migration archive matches the read-only 55-version ledger manifest',()=>{
- assert.equal(manifest.count,55);
- assert.equal(manifest.entries.length,55);
+test('recovered migration archive matches the read-only 59-version ledger manifest',()=>{
+ assert.equal(manifest.count,59);
+ assert.equal(manifest.entries.length,59);
  assert.equal(manifest.production_mutations,false);
  assert.ok(manifest.warning.includes('supabase/migrations'));
  const versions=manifest.entries.map(x=>x.version);
- assert.equal(new Set(versions).size,55,'ledger versions must be unique');
+ assert.equal(new Set(versions).size,59,'ledger versions must be unique');
  assert.deepEqual(versions,[...versions].sort(),'ledger versions must be ordered');
  for(const entry of manifest.entries){
   assert.match(entry.version,/^\d{14}$/);
@@ -28,5 +28,5 @@ test('recovered migration archive matches the read-only 55-version ledger manife
  }
  const recoveredDir=path.join(root,'supabase','recovered_migrations');
  const sqlFiles=fs.readdirSync(recoveredDir).filter(x=>/^\d{14}_.*\.sql$/.test(x));
- assert.equal(sqlFiles.length,55,'archive must contain exactly the 55 captured applied SQL files');
+ assert.equal(sqlFiles.length,59,'archive must contain exactly the 59 archived applied-version SQL files');
 });
