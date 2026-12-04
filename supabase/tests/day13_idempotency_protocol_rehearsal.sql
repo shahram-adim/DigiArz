@@ -62,6 +62,26 @@ BEGIN
   SELECT outcome INTO result
   FROM day13_idempotency_rehearsal.submit(k,'{"pair":"BTC-USDT","qty":"0.0101","side":"buy"}');
   IF result <> 'conflict' THEN RAISE EXCEPTION 'changed payload did not conflict'; END IF;
+  -- Every execution-affecting field must participate in conflict detection.
+  FOR result IN
+    SELECT day13_idempotency_rehearsal.submit(k,payload)->>0
+    FROM (VALUES
+      ('{"pair":"ETH-USDT","qty":"0.0100","side":"buy"}'::jsonb),
+      ('{"pair":"BTC-USDT","qty":"0.0100","side":"sell"}'::jsonb),
+      ('{"pair":"BTC-USDT","qty":"0.0100","side":"buy","type":"limit"}'::jsonb),
+      ('{"pair":"BTC-USDT","qty":"0.0100","side":"buy","price":"65000"}'::jsonb),
+      ('{"pair":"BTC-USDT","qty":"0.0100","side":"buy","trigger":"64000"}'::jsonb)
+    ) AS changed(payload)
+  LOOP
+    IF result <> 'conflict' THEN
+      RAISE EXCEPTION 'changed pair/side/type/price/trigger did not conflict';
+    END IF;
+  END LOOP;
+  IF (SELECT canonical_request FROM day13_idempotency_rehearsal.requests
+      WHERE user_id=owner_a AND idempotency_key=k)
+      IS DISTINCT FROM '{"pair":"BTC-USDT","qty":"0.0100","side":"buy"}'::jsonb THEN
+    RAISE EXCEPTION 'conflicting replay mutated the original canonical request';
+  END IF;
   IF (SELECT count(*) FROM day13_idempotency_rehearsal.requests WHERE user_id=owner_a AND idempotency_key=k) <> 1 THEN
     RAISE EXCEPTION 'same-owner key created duplicate request';
   END IF;
