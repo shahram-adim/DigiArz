@@ -171,11 +171,11 @@ CREATE INDEX canonical_demo_ledger_owner_asset_idx
 -- Parent/child linkage is constrained to the same owner and market.
 ALTER TABLE public.canonical_conditional_orders
   ADD CONSTRAINT canonical_conditional_execution_order_fk
-  FOREIGN KEY (execution_order_id, user_id, pair_id)
+  FOREIGN KEY (execution_order_id, user_id, pair_id, base_coingecko_id)
   REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT;
 ALTER TABLE public.canonical_stop_limit_orders
   ADD CONSTRAINT canonical_stop_limit_child_order_fk
-  FOREIGN KEY (child_order_id, user_id, pair_id)
+  FOREIGN KEY (child_order_id, user_id, pair_id, base_coingecko_id)
   REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT;
 
 -- RLS is enabled on every exposed relation. Pair and quote reads are public to authenticated users;
