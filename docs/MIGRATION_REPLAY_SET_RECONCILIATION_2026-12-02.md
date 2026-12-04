@@ -116,3 +116,23 @@ Important provenance qualification: the Production migration ledger stores versi
 The 55-entry comparison above remains the result of its original read-only snapshot. Its 40-live-file / 38-logical-match / 17-missing-archive-name / 2-live-only figures must **not** be presented as a freshly recomputed 59-entry comparison. A new read-only ledger snapshot and complete path/hash comparison are still required to establish updated counts.
 
 Do not copy any recovered source into `supabase/migrations/`, rename migration versions, edit the Production ledger, or run `supabase db push`. Before any deployment proposal, perform a source-faithful, dependency-complete disposable PostgreSQL replay and rollback rehearsal, with independent review. No Production mutation was performed for this addendum.
+
+
+## Fresh 59-version reconciliation — 2026-12-04 (read-only)
+
+A new Production applied-ledger snapshot was retrieved with `list_migrations` and independently counted: **59 ledger rows**. The archive manifest contains **59 entries** and the recovered-migrations directory contains **59 SQL files**. The four Toman entries remain branch-recovered source snapshots whose exact deployed SQL parity is unverified.
+
+A fresh GitHub directory comparison was performed between the 59 archive SQL files on `audit/56-asset-reconciliation-clean-2026-12-02` and the current `main` `supabase/migrations/` directory:
+- Recovered archive SQL files: **59**
+- Current main migration SQL files: **40**
+- Exact filename overlaps: **18**
+- Exact Git blob SHA matches among overlaps: **0**
+- Same-filename files with differing Git blob SHAs: **18**
+- Archive filenames absent from current main: **41**
+- Current-main migration filenames absent from archive: **22**
+
+These are exact filename and Git blob comparisons, not normalized-SQL equivalence checks. A differing blob SHA proves byte-level Git object difference, but does not by itself establish semantic difference; likewise different filenames may encode equivalent migrations or version/name drift. The 18 overlaps must be reviewed by SQL diff, and the 41/22 unmatched sets must be reconciled by version, ledger name, content fingerprint, and dependency—not copied or renamed automatically.
+
+The earlier 55-entry / 38 logical-match figures above are historical results from their original snapshot and are superseded for current directory-coverage counts by this fresh comparison. The present comparison does not establish a safe replay order or a complete dependency graph.
+
+**Replay status: NOT RUN.** No source-faithful disposable PostgreSQL instance is available through the current connected tools without provisioning additional infrastructure; no Supabase branch or paid compute was created. Static inventory and provenance checks only. Next safe task is SQL-content normalization/diff for the 18 same-name overlaps, then dependency mapping and a user-cost-neutral disposable PostgreSQL CI harness. No Production migration, SQL write, ledger edit, Cron/Worker change, Auth/RLS/ACL change, order-engine change, merge, or deployment was performed.
