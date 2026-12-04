@@ -903,3 +903,13 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Day 5 initial progress: contract gap and acceptance matrix documented; implementation is gated pending test-first adapter/schema changes and explicit execution policy.
 - Current PR #77 head verified as `2cbfc96e0cbb24a1d67edbd85b70bdb7f7a5451c`, open Draft/unmerged. The latest commit is documentation-only; CI for this new head must be checked before claiming validation.
 - Next action: update dormant adapter + Node contract tests to require an owner-scoped idempotency request key, then add matching unique constraint to the draft schema and disposable PostgreSQL tests. Keep all work isolated and no Production changes.
+
+
+## Day 5 implementation checkpoint — 2026-12-04
+- Added required UUID `idempotency_key` validation to dormant adapter `placeMarketOrder`; RPC now sends `p_idempotency_key`. Missing or malformed keys fail before any RPC call.
+- Added owner-scoped `UNIQUE (user_id, idempotency_key)` to the draft canonical order schema. Nullable values preserve existing non-RPC fixtures; new adapter market requests require a valid UUID.
+- Extended Node RPC contract tests to verify exact key forwarding and reject missing/malformed keys before network calls.
+- Extended disposable PostgreSQL schema verification to prove same-owner duplicate request keys are rejected while different owners may independently use the same key.
+- Relevant commits: adapter `ffb19cf58a2ebb93cf15c716535c96e647bc3585`; Node tests `928a93b9ff7be4f602037e4fc0a9327bfe6cc7a7`; schema `f6c7afc4329ca672397131a3aa5bb0489a40b951`; SQL verification `b6717b7928d8d4e59d2c75bd955508d7a123d531`.
+- CI for intermediate commits is running; final validation must be against the final PR head. Do not mark this checkpoint complete until PostgreSQL and Node CI pass.
+- Still blocked: full RPC execution semantics (pending worker vs immediate fill), quote-age/slippage policy, fee and reservation rounding, atomic ledger implementation, and two-session concurrent duplicate/overspend tests. No Market RPC SQL implementation or adapter activation yet.
