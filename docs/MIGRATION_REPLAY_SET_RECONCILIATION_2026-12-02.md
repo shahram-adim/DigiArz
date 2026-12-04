@@ -154,3 +154,15 @@ All 18 same-filename archive/main pairs were fetched and compared after removing
   - `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql`
 
 This is a whitespace/comment-normalized textual comparison, not a SQL parser or semantic-equivalence proof. The four differing pairs may contain meaningful drift; do not overwrite either source. The 14 matching pairs have identical normalized text but still require provenance/dependency validation before any replay. No migration replay was run.
+
+
+### Manual triage of the four initially flagged pairs — 2026-12-04
+
+A token-level pass (remove full-line comments and whitespace; preserve SQL tokens and statement order) narrowed the four cases:
+
+1. `20261113162051_add_demo_take_profit_stop_loss_engine.sql`: same token count/length, but statement order differs around `deactivate_my_account()` versus the function privilege statements / cron scheduling. Treat as **ordering drift; manual dependency review required**, not a byte-equivalent replay candidate.
+2. `20261113162130_lock_market_price_during_conditional_execution.sql`: archive and main differ only by the final statement terminator in the recovered stored text; function body, including `FOR SHARE` on the market-price read, matches. This is **terminator-only textual variance**, not evidence of different function logic.
+3. `20261115125926_expand_market_price_precision_for_micro_assets.sql`: substantive wrapper differences: recovered source has explicit `BEGIN;` / `COMMIT;` and `DROP VIEW public.market_prices_with_toman;`; main uses `DROP VIEW IF EXISTS` and omits the explicit transaction wrapper. The ALTER/CREATE/GRANT body otherwise aligns. **Do not substitute one for the other** without validating migration-runner transaction behavior and whether the view exists.
+4. `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql`: token-level comparison after whitespace removal is equal; line-count and earlier normalized comparison discrepancies were formatting/line-wrap artifacts. Treat as **token-equivalent**, not a semantic or provenance proof.
+
+No migration was executed and no Production state was changed. The 14/18 normalized-equality tally remains the broad comparison result; this triage refines the four exceptions but does not authorize replay. CI run `47346563355` was still in progress at the last status poll.
