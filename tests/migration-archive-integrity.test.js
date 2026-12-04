@@ -67,7 +67,7 @@ test('the evidence archive contains the 55 recovered ledger sources plus four To
   assert.equal(manifest.count, 59);
   assert.equal(manifest.entries.length, 59);
   const manifestPaths = manifest.entries.map(entry => entry.archive_path);
-  assert.equal(new Set(manifestPaths).size, 55, 'manifest archive paths must be unique');
+  assert.equal(new Set(manifestPaths).size, 59, 'manifest archive paths must be unique');
   const files = fs.readdirSync(archiveDir).filter(name => name.endsWith('.sql')).sort();
   const versions = files.map(name => name.slice(0, 14)).sort();
   assert.equal(files.length, 59);
@@ -101,7 +101,7 @@ test('the evidence archive contains the 55 recovered ledger sources plus four To
     assert.match(sql, /DO NOT (?:PLACE|REPLAY)/);
   }
   const readme = fs.readFileSync(path.join(archiveDir, 'README.md'), 'utf8');
-  assert.match(readme, /55 SQL files/);
+  assert.match(readme, /59 applied ledger versions/);
   assert.match(readme, /never replay/i);
 });
 
