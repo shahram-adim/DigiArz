@@ -1,0 +1,32 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {create,validatePairId}=require('../src/canonical-pair-trading.js');
+const pair='11111111-1111-4111-8111-111111111111';
+const order='22222222-2222-4222-8222-222222222222';
+function client(){
+ const calls=[];
+ return {calls,from(){throw new Error('unexpected query')},auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async(name,args)=>{calls.push({name,args});return {data:{success:true,order_id:order},error:null}}};
+}
+test('canonical order adapter always sends pair_id, not a ticker',async()=>{
+ const c=client(),api=create(c);
+ await api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1.25'});
+ await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2',limit_price:'3.5'});
+ await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'4'});
+ await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'4',limit_price:'4.1'});
+ assert.deepEqual(c.calls.map(x=>x.name),['place_canonical_market_order','place_canonical_limit_order','place_canonical_conditional_exit','place_canonical_stop_limit_order']);
+ assert.ok(c.calls.every(x=>x.args.p_pair_id===pair));
+});
+test('symbol-only and malformed pair identity are rejected before RPC',()=>{
+ const api=create(client());
+ assert.throws(()=>api.placeMarketOrder({symbol:'ABCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
+ assert.throws(()=>api.placeLimitOrder({pair_id:'ABCUSDT',side:'buy',amount:'1',limit_price:'2'}),/pair_id UUID/);
+ assert.throws(()=>validatePairId('ABCUSDT'),/pair_id UUID/);
+});
+test('invalid decimal notation and unsupported order variants fail closed',()=>{
+ const api=create(client());
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
+ assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
+ assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'short',amount:'1',trigger_price:'2',limit_price:'1'}),/Stop-Limit side/);
+});
