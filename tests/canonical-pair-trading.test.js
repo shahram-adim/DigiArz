@@ -357,3 +357,24 @@ test('every canonical order-entry type rejects ticker-only identity before calli
  assert.throws(()=>api.placeStopLimitOrder({symbol:'AAAUSDT',side:'buy',amount:'1',trigger_price:'2',limit_price:'2.1'}),/pair_id UUID/);
  assert.throws(()=>api.cancelOrder({order_id:'AAAUSDT',order_type:'limit'}),/canonical order UUID/);
 });
+
+
+test('browser legacy order-entry paths fail closed when a canonical pair_id is present',()=>{
+ const root=path.resolve(__dirname,'..');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const sections=[
+  ['trade(side)','let orderBookTimer'],
+  ['placeLimitOrder()','placeConditionalExitOrder()'],
+  ['placeConditionalExitOrder()','loadConditionalOrders()'],
+  ['placeStopLimitOrder()','loadStopLimitOrders()']
+ ];
+ for(const [start,end] of sections){
+  const from=html.indexOf('async function '+start);
+  const to=html.indexOf(end,from+1);
+  assert.notEqual(from,-1,'missing '+start);
+  assert.notEqual(to,-1,'missing section boundary '+end);
+  const body=html.slice(from,to);
+  assert.match(body,/assertLegacyTickerOrderPath\(marketEntry\)/,'legacy order path must guard canonical pair identity: '+start);
+ }
+ assert.match(html,/function assertLegacyTickerOrderPath\(marketEntry\)/);
+});
