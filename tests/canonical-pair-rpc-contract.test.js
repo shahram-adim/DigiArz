@@ -5,6 +5,7 @@ const {create}=require('../src/canonical-pair-trading.js');
 
 const pair='11111111-1111-4111-8111-111111111111';
 const order='22222222-2222-4222-8222-222222222222';
+const request='33333333-3333-4333-8333-333333333333';
 
 function rpcClient(){
   const calls=[];
@@ -30,10 +31,10 @@ test('wallet summary RPC contract returns exact decimal strings and enforces con
 
 test('market and limit placement RPCs use canonical pair UUID and decimal-string arguments',async()=>{
   const client=rpcClient(),api=create(client);
-  await api.placeMarketOrder({pair_id:pair,side:'buy',amount:'0.000000000000000000000001'});
+  await api.placeMarketOrder({pair_id:pair,side:'buy',amount:'0.000000000000000000000001',idempotency_key:request});
   await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2.5',limit_price:'0.000000000000000000000003'});
   assert.deepEqual(client.calls,[
-    {name:'place_canonical_market_order',args:{p_pair_id:pair,p_side:'buy',p_amount:'0.000000000000000000000001'}},
+    {name:'place_canonical_market_order',args:{p_pair_id:pair,p_side:'buy',p_amount:'0.000000000000000000000001',p_idempotency_key:request}},
     {name:'place_canonical_limit_order',args:{p_pair_id:pair,p_side:'sell',p_amount:'2.5',p_limit_price:'0.000000000000000000000003'}}
   ]);
 });
@@ -64,7 +65,9 @@ test('each supported cancellation type maps to its own RPC and canonical order U
 
 test('RPC adapter rejects ticker identity, invalid decimals, unsupported sides and cancellation types before RPC',async()=>{
   const client=rpcClient(),api=create(client);
-  assert.throws(()=>api.placeMarketOrder({pair_id:'BTCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
+  assert.throws(()=>api.placeMarketOrder({pair_id:'BTCUSDT',side:'buy',amount:'1',idempotency_key:request}),/pair_id UUID/);
+  assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1'}),/idempotency_key/);
+  assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1',idempotency_key:'not-a-uuid'}),/idempotency_key/);
   assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal string/);
   assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'hold',amount:'1',limit_price:'2'}),/side/);
   assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'oco',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
