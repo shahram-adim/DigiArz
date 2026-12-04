@@ -107,6 +107,76 @@ BEGIN
   END IF;
 END $$;
 
+
+-- Bounded retry/dead-letter rehearsal: an exhausted job is never claimed again,
+-- and dead-lettering itself has no accounting side effects.
+DO $
+DECLARE
+  v_order uuid := '99999999-9999-4999-8999-999999999993';
+  v_user uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  v_pair uuid := '11111111-1111-4111-8111-111111111111';
+  v_job uuid;
+  v_claimed uuid;
+  v_status text;
+  v_attempts integer;
+  v_ledger_count integer;
+  v_wallet_count integer;
+BEGIN
+  INSERT INTO public.canonical_demo_orders(
+    id,user_id,pair_id,base_coingecko_id,side,order_type,amount,
+    remaining_amount,status,idempotency_key
+  ) VALUES (
+    v_order,v_user,v_pair,'asset-alpha','buy','market',1,1,'pending',
+    '99999999-9999-4999-8999-999999999994'
+  );
+  INSERT INTO public.canonical_order_outbox(
+    order_id,user_id,event_key,attempts,max_attempts
+  ) VALUES (
+    v_order,v_user,'canonical-market-order:dead-letter:'||v_order::text,8,8
+  ) RETURNING id INTO v_job;
+
+  -- Exhausted jobs must be excluded from claim selection.
+  WITH candidate AS (
+    SELECT id
+      FROM public.canonical_order_outbox
+     WHERE status='pending' AND available_at <= now()
+       AND attempts < max_attempts
+     ORDER BY available_at,created_at,id
+     FOR UPDATE SKIP LOCKED
+     LIMIT 1
+  )
+  UPDATE public.canonical_order_outbox q
+     SET status='leased',attempts=q.attempts+1,
+         lease_token=gen_random_uuid(),lease_until=now()+interval '30 seconds',
+         updated_at=now()
+    FROM candidate c
+   WHERE q.id=c.id
+  RETURNING q.id INTO v_claimed;
+  IF v_claimed IS NOT NULL THEN
+    RAISE EXCEPTION 'Exhausted retry job was unexpectedly claimable';
+  END IF;
+
+  UPDATE public.canonical_order_outbox
+     SET status='dead_letter',updated_at=now(),
+         last_error='retry budget exhausted in disposable rehearsal'
+   WHERE id=v_job AND status='pending' AND attempts >= max_attempts;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Exhausted job did not enter dead-letter state'; END IF;
+
+  SELECT status,attempts INTO v_status,v_attempts
+    FROM public.canonical_order_outbox WHERE id=v_job;
+  IF v_status <> 'dead_letter' OR v_attempts <> 8 THEN
+    RAISE EXCEPTION 'Dead-letter state or bounded attempt count was not preserved';
+  END IF;
+
+  SELECT count(*) INTO v_ledger_count
+    FROM public.canonical_demo_ledger_entries WHERE user_id=v_user;
+  SELECT count(*) INTO v_wallet_count
+    FROM public.canonical_demo_wallets WHERE user_id=v_user;
+  IF v_ledger_count <> 0 OR v_wallet_count <> 0 THEN
+    RAISE EXCEPTION 'Dead-letter transition unexpectedly changed wallet/accounting state';
+  END IF;
+END $;
+
 -- Invalid lifecycle combinations must fail closed.
 DO $$
 DECLARE
