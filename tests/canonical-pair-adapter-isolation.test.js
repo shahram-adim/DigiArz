@@ -188,7 +188,7 @@ test('canonical quote ingestion fails closed for stale, future, wrong-provider a
 
 test('canonical decimal transport preserves the full 24-digit precision contract',async()=>{
  const fixedNow=Date.parse('2026-12-04T10:00:00Z');
- const precise='0.12345678901234567890123454';
+ const precise='0.123456789012345678901234';
  const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
  const api=create(queryClient({
   canonical_demo_pairs:[pairRow],
@@ -205,7 +205,7 @@ test('canonical decimal transport preserves the full 24-digit precision contract
  assert.equal(summary.balance_usdt,precise);
  assert.equal(summary.available_usdt,precise);
  const invalid=create({...client(),rpc:async()=>({data:{
-  balance_usdt:'0.12345678901234567890123',reserved_usdt:'0',available_usdt:'0.12345678901234567890123',over_reserved:false
+  balance_usdt:'0.1234567890123456789012345',reserved_usdt:'0',available_usdt:'0.1234567890123456789012345',over_reserved:false
  },error:null})});
  await assert.rejects(invalid.getWalletSummary(),/Invalid canonical wallet balance decimal/);
 });
