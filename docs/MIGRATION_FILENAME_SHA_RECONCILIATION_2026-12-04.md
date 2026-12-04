@@ -48,3 +48,40 @@ Then separately map the 41 archive-only and 22 main-only names to the 59 applied
 ## Safety
 
 This is a read-only Git repository metadata comparison. It did not contact Supabase, run migrations, alter the migration ledger, change production schema/data/permissions, or touch Cron, workers, order-engine, wallets, or user data. PR #77 remains Draft and unmerged.
+
+
+## Content comparison of the 18 same-filename pairs
+
+All 18 archive/main pairs were fetched from their exact branch download URLs. The comparison used a deliberately conservative text normalization: remove full-line SQL comments and collapse whitespace. This is a screening heuristic, not a SQL parser or proof of semantic equivalence.
+
+| Classification after this normalization | Count |
+|---|---:|
+| Normalized text matches | 14 |
+| Normalized text still differs; manual SQL review required | 4 |
+| Byte-identical files | 0 |
+
+The 14 normalized matches are:
+- `20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql`
+- `20261113175312_allow_existing_pair_in_admin_asset_listing.sql`
+- `20261113181827_add_stop_limit_order_engine.sql`
+- `20261114143035_get_my_order_reservations_rpc.sql`
+- `20261115130430_fetch_coin_gecko_market_price_overflow_ids.sql`
+- `20261115140035_preserve_kifpool_exact_id_matches_in_unmatched_fallback.sql`
+- `20261115142131_allow_verified_kifpool_legacy_name_aliases.sql`
+- `20261115142357_allow_verified_kifpool_kishu_short_name_alias.sql`
+- `20261115143450_allow_verified_kifpool_legacy_coin_id_transition.sql`
+- `20261115143827_bound_stop_limit_invalid_reservation_retries.sql`
+- `20261116195749_fix_iran_exchange_sync_gzip_responses.sql`
+- `20261116195814_deduplicate_iran_exchange_sync_rows.sql`
+- `20261116200009_auto_list_unmatched_iran_exchange_assets.sql`
+- `20261116203709_limit_primary_coingecko_batch_to_515_ids.sql`
+
+The four unresolved normalized-text differences are:
+- `20261113162051_add_demo_take_profit_stop_loss_engine.sql`
+- `20261113162130_lock_market_price_during_conditional_execution.sql`
+- `20261115125926_expand_market_price_precision_for_micro_assets.sql`
+- `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql`
+
+These four are **not cleared** by this screening. They need line-level SQL review against the recovered ledger statements and dependency/behavior analysis before any replay or migration-history decision. In particular, preserve the already-recorded precision migration exception and the Kifpool substantive divergence for explicit review.
+
+The 14 normalized matches are candidates for content-equivalence confirmation, not evidence that they were deployed exactly as archived. The archive is a recovered applied-ledger evidence set; current-main files are source-tree candidates. No migration was replayed, renamed, copied, or altered.
