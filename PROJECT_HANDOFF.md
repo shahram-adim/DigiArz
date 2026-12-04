@@ -984,3 +984,12 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Remaining gates: define/approve Market execution timing, quote freshness/slippage, buy/sell reservation, fee and settlement rounding; then implement and test the server-side idempotency/replay contract and atomic ledger semantics in disposable PostgreSQL only. No assumptions or policy choices are to be made on the owner's behalf.
 - No Production SQL/migration/DML, Auth/RLS/ACL change, Cron/Worker/order-engine change, merge, deployment, wallet/balance/user-data change. Adapter remains dormant; PR #77 remains Draft.
 - Day 13 CI acceptance for the two required workflows: 100% green on exact head. Overall Day 13 readiness remains blocked by unimplemented write/cancel RPCs and unresolved accounting/execution decisions.
+
+
+## Day 13 — handoff correction after docs-only checkpoint — 2026-12-04
+- Correction to the preceding checkpoint: its statement that PR head remained `3ca4955fb191b6cc2920d754f19070429d6d086c` describes the tested code head, not the current PR head after the handoff documentation commit.
+- Current PR #77 head is `49b20e602c9d9d446d98da40d10f0702c5d76c3c`; that commit changes only `PROJECT_HANDOFF.md`. It is 128 commits ahead and 0 behind `main`; PR remains open, Draft, unmerged, and currently mergeable=true.
+- The two successful workflow runs [47405219042](https://github.com/shahram-adim/DigiArz/actions/runs/47405219042) and [47405219144](https://github.com/shahram-adim/DigiArz/actions/runs/47405219144) ran on code head `3ca4955fb191b6cc2920d754f19070429d6d086c`, immediately before the docs-only commit. They are not CI runs on `49b20e6...`. No workflow run or combined status is currently reported for the docs-only head; do not describe the new head as CI-green.
+- No review threads or submitted PR reviews were returned. No code change was made in this checkpoint.
+- The next implementation gate remains server-side idempotent replay and atomic ledger semantics in disposable PostgreSQL; do not proceed to financial write-RPC implementation until execution, quote/slippage, reservation, fee and settlement-rounding policies are explicitly resolved. The existing SQL draft still implements only the wallet-summary read RPC; eight write/cancel RPCs remain absent.
+- No Production or order-engine changes; no merge or deployment. Adapter remains dormant and PR #77 remains Draft.
