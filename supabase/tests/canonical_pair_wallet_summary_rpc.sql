@@ -19,6 +19,27 @@ VALUES
  ('66666666-6666-4666-8666-666666666666','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','order_funds','USDT',10.123456789012345678901234,1.123456789012345678901234,2,'partially_consumed'),
  ('77777777-7777-4777-8777-777777777777','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','55555555-5555-4555-8555-555555555555','order_funds','USDT',2,0,0,'reserved');
 
+DO $function_security$
+DECLARE
+  v_security_definer boolean;
+  v_config text[];
+  v_arg_count integer;
+BEGIN
+  SELECT p.prosecdef, p.proconfig, p.pronargs
+    INTO v_security_definer, v_config, v_arg_count
+    FROM pg_proc p
+   WHERE p.oid = 'public.get_my_demo_wallet_summary()'::regprocedure;
+  IF v_security_definer IS DISTINCT FROM true OR v_arg_count <> 0
+     OR NOT ('search_path=pg_catalog, public' = ANY(COALESCE(v_config, ARRAY[]::text[]))) THEN
+    RAISE EXCEPTION 'Wallet summary RPC security-definer/search_path/signature contract failed';
+  END IF;
+  IF has_function_privilege('anon','public.get_my_demo_wallet_summary()','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.get_my_demo_wallet_summary()','EXECUTE') THEN
+    RAISE EXCEPTION 'Wallet summary RPC execute grants are incorrect';
+  END IF;
+END;
+$function_security$;
+
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
 DO $wallet_test$
