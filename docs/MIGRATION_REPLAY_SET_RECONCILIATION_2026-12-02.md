@@ -204,3 +204,12 @@ The isolated replay harness completed successfully in GitHub Actions run `473475
 - `Replay recovered and current TP-SL migration sources in isolated PostgreSQL`
 
 This confirms the two source variants pass the stated fixture-based checks under the CI PostgreSQL 17 environment and explicit test setup. It does not establish historical production schema parity beyond the fixture, nor prove the exact transaction policy of the historical Supabase migration runner. No Production operation was performed.
+
+## 2026-12-04 — TP/SL migration failure-injection rollback coverage
+
+- The PR CI run for the preceding replay additions completed successfully: [47347962101 — SUCCESS](https://github.com/shahram-adim/DigiArz/actions/runs/47347962101), on commit `95b2c5c2e438dd5e67b20a603709fb9a20b33c8e`.
+- Added a follow-up CI step that replays both the recovered and current `20261113162051_add_demo_take_profit_stop_loss_engine.sql` sources inside an explicit disposable-PostgreSQL transaction, then injects a deliberate division-by-zero failure after the migration statements.
+- Each variant must fail specifically at the injected statement; the existing rollback verifier then asserts that `conditional_orders`, `deactivate_my_account()`, and the conditional placement RPC did not survive the rollback.
+- This specifically tests rollback of the differing REVOKE/CREATE statement ordering under the explicit transaction wrapper used by this CI harness. It does **not** establish Supabase's historical migration-runner transaction policy or prove Production schema parity.
+- The other reviewed differences remain classified as: `20261113162130` terminator-only around the same function body/row lock; `20261115135818` token-equivalent after whitespace normalization; and `20261115125926` still has a substantive DROP VIEW / transaction-wrapper difference already covered by separate positive/negative replay fixtures.
+- No Production access or mutation was performed for this test. No migration ledger edits, Cron/Worker/order-engine changes, merge, or deployment.
