@@ -45,3 +45,12 @@ The following sources were fetched from PR #77 branch `port/canonical-pair-mainl
 - PR #77 stays Draft/open/unmerged.
 - No Production SQL, migration, schema, data, grant, RLS, Auth, Cron, Worker, order-engine, or UI activation changes.
 - No deployment, publishing, paid service, or new infrastructure.
+
+
+## Isolated lock-scope differential added
+
+- Added `supabase/tests/day12_stop_limit_lock_scope_setup.sql` and `supabase/tests/day12_stop_limit_lock_scope_race.sh`, plus dedicated workflow `.github/workflows/day12-stop-limit-lock-differential.yml`.
+- The two-session test holds the parent and conditional row locks, then attempts a concurrent child update with a short lock timeout. It runs both query shapes: `FOR UPDATE OF c,parent SKIP LOCKED` and `FOR UPDATE OF c,parent,child SKIP LOCKED`.
+- Expected and intentionally different outcomes: the parent-only lock set permits the independent child update; including the child row blocks that update until the worker transaction releases it. This demonstrates the concrete concurrency effect; it does not declare either policy correct.
+- Dedicated CI for this new workflow is pending verification. Day 12 remains in progress until its exact-head run passes and the broader six-case worker matrix is adequately covered.
+- This test uses disposable PostgreSQL 17 tables only. It does not invoke either Production or draft worker, and makes no live changes.
