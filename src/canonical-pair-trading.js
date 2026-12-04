@@ -180,16 +180,16 @@
     return Object.freeze({
       listEnabledPairs,resolveTradablePair,getTradablePairById,getWalletSummary,listBalances,listOpenOrders,listAllOrders,listConditionalOrders,listStopLimitOrders,listHistory,
       placeMarketOrder:({pair_id,side:orderSide,amount,idempotency_key})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount'),p_idempotency_key:idempotencyKey(idempotency_key)}),
-      placeLimitOrder:({pair_id,side:orderSide,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
-      placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
+      placeLimitOrder:({pair_id,side:orderSide,amount,limit_price,idempotency_key})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price'),p_idempotency_key:idempotencyKey(idempotency_key)}),
+      placeConditionalExit:({pair_id,order_kind,amount,trigger_price,idempotency_key})=>{
         if(!['take_profit','stop_loss'].includes(order_kind))throw new TypeError('Unsupported conditional order kind');
-        return checkedRpc(client,'place_canonical_conditional_exit',{p_pair_id:pairId(pair_id),p_order_kind:order_kind,p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price')});
+        return checkedRpc(client,'place_canonical_conditional_exit',{p_pair_id:pairId(pair_id),p_order_kind:order_kind,p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price'),p_idempotency_key:idempotencyKey(idempotency_key)});
       },
-      placeStopLimitOrder:({pair_id,side,amount,trigger_price,limit_price})=>{
+      placeStopLimitOrder:({pair_id,side,amount,trigger_price,limit_price,idempotency_key})=>{
         if(!['buy','sell'].includes(side))throw new TypeError('Unsupported Stop-Limit side');
-        return checkedRpc(client,'place_canonical_stop_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price'),p_limit_price:positive(limit_price,'limit_price')});
+        return checkedRpc(client,'place_canonical_stop_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price'),p_limit_price:positive(limit_price,'limit_price'),p_idempotency_key:idempotencyKey(idempotency_key)});
       },
-      placeStopLimitSell:({pair_id,amount,trigger_price,limit_price})=>checkedRpc(client,'place_canonical_stop_limit_sell',{p_pair_id:pairId(pair_id),p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price'),p_limit_price:positive(limit_price,'limit_price')}),
+      placeStopLimitSell:({pair_id,amount,trigger_price,limit_price,idempotency_key})=>checkedRpc(client,'place_canonical_stop_limit_sell',{p_pair_id:pairId(pair_id),p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price'),p_limit_price:positive(limit_price,'limit_price'),p_idempotency_key:idempotencyKey(idempotency_key)}),
       cancelOrder:({order_id,order_type})=>{
         if(!UUID.test(String(order_id||'')))throw new TypeError('A canonical order UUID is required');
         const rpc={limit:'cancel_canonical_limit_order',conditional:'cancel_canonical_conditional_order',stop_limit:'cancel_canonical_stop_limit_order'}[order_type];
