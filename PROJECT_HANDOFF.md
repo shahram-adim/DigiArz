@@ -1060,3 +1060,23 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Day 12 Stop-Limit lock-scope differential run [47427391757](https://github.com/shahram-adim/DigiArz/actions/runs/47427391757) succeeded. The exact-decimal run failed at the generic outbox two-session assertion after the Market intake RPC test had passed; do not describe the overall run as green.
 - No merge, publish, Production SQL/migration/DML, Production Auth/RLS/ACL change, deployed Worker/Cron, existing order-engine change, or paid service/infrastructure was performed. The adapter remains dormant and PR #77 remains unmerged.
 - Next: verify CI on the corrected latest head; repair any further disposable-test failures. Then continue the owner-approved Market path with depth-aware quote/slippage guard and settlement/partial-fill test design. Keep all work isolated in PR/draft SQL and disposable PostgreSQL until separately approved.
+
+
+## Checkpoint «شهرام 390» — 2026-12-05 00:52 (+03:30)
+
+### Verified live state
+- PR #77: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; head `add510158651b60b8044fd118463a4e05793f7e1` at checkpoint time.
+- Exact-decimal workflow run: https://github.com/shahram-adim/DigiArz/actions/runs/47427805873 — was in progress at inspection; Stop-Limit two-session child execution was running.
+- Lock-scope differential run 47427805793: success.
+- In exact-decimal job 145372805292, JavaScript/browser tests and several exact-decimal, Market/Limit, Stop-Limit/TP-SL placement, Limit cancellation, and two-session Limit/TP-SL tests passed.
+- Canonical pair schema/RLS rehearsal failed. Consequently canonical Market two-session idempotency, Day 13 owner-scoped idempotency, provider-native asset mapping, and subsequent rehearsals were skipped in that run. Do not mark Day 13 complete.
+- Day 13 progress estimate communicated to user: approximately 30%, explicitly provisional and based on the unfinished Day 13 validation scope; not a measured whole-project completion percentage.
+
+### 14-day plan commitment and qualification
+- User expects the previously agreed 14-day accelerated completion target to remain the plan. Day 14 is intended for final validation, defect closure, and delivery preparation.
+- Do not claim that only Day 14 remains until Day 13 blockers are resolved and a full scope audit confirms all deliverables. The 14-day target is a plan, not evidence that the full web app, Android APK, assets, security, UI, and QA are complete.
+
+### Safety / next action
+- Continue from the exact latest PR head; inspect the canonical pair schema/RLS failure in workflow logs, fix only the test/draft issue on PR #77, and rerun CI on the resulting commit.
+- Keep PR #77 Draft and unmerged. No Production changes, migrations, deployment, permissions, cron/worker changes, or order-engine changes. No paid services or new infrastructure.
+- Recalculate progress only from verified current CI and scope evidence; never infer completion from elapsed days.
