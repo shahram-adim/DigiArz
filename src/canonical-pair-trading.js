@@ -109,7 +109,9 @@
       const balance=scaledDecimal(data.balance_usdt,'wallet balance');
       const reserved=scaledDecimal(data.reserved_usdt,'reserved USDT');
       const available=scaledDecimal(data.available_usdt,'available USDT');
-      if(reserved>balance||available!==balance-reserved||data.over_reserved!==false)
+      const overReserved=reserved>balance;
+      const expectedAvailable=overReserved?0n:balance-reserved;
+      if(available!==expectedAvailable||data.over_reserved!==overReserved)
         throw new Error('Shared USDT wallet summary violates the reservation invariant');
       return {...data,balance_usdt:decimalText(balance),reserved_usdt:decimalText(reserved),available_usdt:decimalText(available)};
     }
