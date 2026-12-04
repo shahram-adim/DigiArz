@@ -223,3 +223,16 @@ test('canonical UI bridge requires every lifecycle gate independently',()=>{
   );
  }
 });
+
+test('canonical UI bridge accepts 24 fractional digits and rejects excess precision',()=>{
+ const precise='0.123456789012345678901234';
+ const tooPrecise='0.1234567890123456789012345';
+ const rows=pairUI.attach([{symbol:'PRECISE24'},{symbol:'PRECISE25'}],[
+  {pair_id:pair,display_symbol:'PRECISE24',price:precise,quote_fresh:true,tradable:true},
+  {pair_id:order,display_symbol:'PRECISE25',price:tooPrecise,quote_fresh:true,tradable:true}
+ ]);
+ assert.equal(rows[0].canonical_tradable,true);
+ assert.equal(rows[0].canonical_quote_price,precise);
+ assert.equal(rows[1].canonical_tradable,false);
+ assert.equal(rows[1].canonical_quote_price,null);
+});
