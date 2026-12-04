@@ -47,6 +47,10 @@ for lock_child in 0 1; do
     echo "PASS: excluding child row permits concurrent child update."
   fi
   wait "$blocker_pid"
+  status=$(psql -h localhost -U postgres -d "$DB_NAME" -At -c "SELECT status FROM public.day12_child_orders WHERE id=1;")
+  if [ "$lock_child" = "0" ]; then
+    [ "$status" = "cancelled" ] || { echo "Expected child update to commit without child lock; got: $status"; exit 1; }
+  else
+    [ "$status" = "open" ] || { echo "Expected blocked child update to leave row open; got: $status"; exit 1; }
+  fi
 done
-status=$(psql -h localhost -U postgres -d "$DB_NAME" -At -c "SELECT status FROM public.day12_child_orders WHERE id=1;")
-[ "$status" = "cancelled" ] || { echo "Unexpected final child status: $status"; exit 1; }
