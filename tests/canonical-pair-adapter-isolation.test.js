@@ -40,7 +40,7 @@ test('RPC errors and unconfirmed responses never count as successful orders',asy
  const denied={from(){throw new Error('unexpected query')},auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
   rpc:async()=>({data:{success:false,message:'reservation rejected'},error:null})};
  const api=create(denied);
- await assert.rejects(api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1'}),/reservation rejected/);
+ await assert.rejects(api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1',idempotency_key:request}),/reservation rejected/);
  const transport={...denied,rpc:async()=>({data:null,error:new Error('network failure')})};
  await assert.rejects(create(transport).placeLimitOrder({pair_id:pair,side:'sell',amount:'1',limit_price:'2'}),/network failure/);
 });
