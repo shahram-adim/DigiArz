@@ -923,3 +923,24 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - The Limit rounding and Stop-Limit lock differences remain release-review items; passing arithmetic/concurrency fixtures does not authorize promotion of either draft behavior into Production.
 - No Production schema/function/migration/ACL/RLS/cron/auth/order-engine changes, no merge/deployment, and no live user/order/wallet data changes. PR #77 remains Draft/unmerged.
 - Next: extend the isolated Stop-Limit concurrency matrix for sibling-child contention and SKIP LOCKED progress/no-starvation, then review the intended lock policy before any rollout proposal.
+
+
+## 2026-12-04 — Day 12 verified; Day 13 next gate
+
+### Exact-head verification
+- PR #77 remains open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`.
+- Exact head: `cea190c2115bef82d3a7f47a8e7a2aaf3ed64b09`.
+- Exact-decimal + full isolated PostgreSQL 17 lifecycle/concurrency workflow: SUCCESS, run [47403290757](https://github.com/shahram-adim/DigiArz/actions/runs/47403290757).
+- Stop-Limit lock-scope differential workflow: SUCCESS, run [47403290928](https://github.com/shahram-adim/DigiArz/actions/runs/47403290928).
+- Verified live UI dormancy: current `index.html` contains no canonical adapter/bridge references; `tests/canonical-pair-adapter-isolation.test.js` explicitly guards that neither script nor global is loaded by the live page.
+- No merge, deploy, Production SQL, migration, Auth/RLS/ACL, Cron/Worker, order-engine, or asset-import changes.
+
+### Day 12 outcome
+- CI/rehearsal acceptance: 100% complete.
+- Product/rollout decisions remain blocked: Limit gross/fee intermediate rounding and Stop-Limit child-row lock scope. Both alternatives were tested; neither is selected or promoted.
+
+### Day 13 — next safe gate (design/source audit only)
+- Reconcile the Market-order adapter request contract against the draft schema and RPC design, with focus on mandatory owner-scoped idempotency, duplicate-key/different-payload behavior, pending-vs-immediate execution semantics, quote/slippage policy, and exact buy/sell reservation/fee treatment.
+- Produce explicit acceptance tests/contracts before any Market-order SQL implementation.
+- Use disposable PostgreSQL 17 only for rehearsals. Do not deploy, migrate, activate the UI adapter, or alter live order workers.
+- Do not infer unresolved execution/fee policies. Keep PR #77 Draft/unmerged and adapter dormant.
