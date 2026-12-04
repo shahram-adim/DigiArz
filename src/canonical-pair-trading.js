@@ -5,21 +5,21 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,22})?$/;
+  const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,24})?$/;
   function requiredClient(client){if(!client||typeof client.from!=='function'||typeof client.rpc!=='function')throw new TypeError('Supabase client is required');}
   function pairId(value){if(typeof value!=='string'||!UUID.test(value))throw new TypeError('A canonical pair_id UUID is required; ticker symbols are not accepted');return value;}
-  function positive(value,label){if(typeof value!=='string'||!DECIMAL.test(value)||!/[1-9]/.test(value))throw new TypeError(label+' must be a positive decimal string with at most 22 fractional digits');return value;}
+  function positive(value,label){if(typeof value!=='string'||!DECIMAL.test(value)||!/[1-9]/.test(value))throw new TypeError(label+' must be a positive decimal string with at most 24 fractional digits');return value;}
   function side(value){if(value!=='buy'&&value!=='sell')throw new TypeError('Order side must be buy or sell');return value;}
-  const SCALE=10n**22n;
+  const SCALE=10n**24n;
   function scaledDecimal(value,label){
     if(typeof value!=='string')throw new Error('Canonical '+label+' must be returned as an exact decimal string');
     const s=value;
-    if(!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,22})?$/.test(s))throw new Error('Invalid canonical '+label+' decimal');
+    if(!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,24})?$/.test(s))throw new Error('Invalid canonical '+label+' decimal');
     const [whole,fraction='']=s.split('.');
-    return BigInt(whole)*SCALE+BigInt((fraction+'0'.repeat(22)).slice(0,22));
+    return BigInt(whole)*SCALE+BigInt((fraction+'0'.repeat(24)).slice(0,22));
   }
   function decimalText(value){
-    const whole=value/SCALE,fraction=(value%SCALE).toString().padStart(22,'0').replace(/0+$/,'');
+    const whole=value/SCALE,fraction=(value%SCALE).toString().padStart(24,'0').replace(/0+$/,'');
     return fraction?whole.toString()+'.'+fraction:whole.toString();
   }
   async function currentUserId(client){const {data,error}=await client.auth.getUser();if(error)throw error;if(!data?.user?.id)throw new Error('Authentication required');return data.user.id;}
