@@ -22,14 +22,16 @@ VALUES
  ('66666666-6666-4666-8666-666666666666','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'pending'),
  ('77777777-7777-4777-8777-777777777777','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'pending'),
  ('99999999-9999-4999-8999-999999999999','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','88888888-8888-4888-8888-888888888888','rpc-test-asset-b','buy','limit',1,1,'pending'),
- ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'cancelled');
+ ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'cancelled'),
+ ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'pending');
 
 INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_amount,consumed_amount,released_amount,status)
 VALUES
  ('66666666-6666-4666-8666-666666666666','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','order_funds','USDT',10.123456789012345678901234,1.123456789012345678901234,2,'partially_consumed'),
  ('77777777-7777-4777-8777-777777777777','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','55555555-5555-4555-8555-555555555555','order_funds','USDT',2,0,0,'reserved'),
  ('99999999-9999-4999-8999-999999999999','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','88888888-8888-4888-8888-888888888888','order_funds','USDT',0.5,0,0,'reserved'),
- ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','order_funds','USDT',4,0,4,'released');
+ ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','order_funds','USDT',4,0,4,'released'),
+ ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','order_funds','USDT',5,1,1,'partially_consumed');
 
 DO $function_security$
 DECLARE
@@ -60,8 +62,8 @@ DECLARE
 BEGIN
   v_result := public.get_my_demo_wallet_summary();
   IF v_result->>'balance_usdt' <> '100.123456789012345678901234'
-     OR v_result->>'reserved_usdt' <> '7.500000000000000000000000'
-     OR v_result->>'available_usdt' <> '92.623456789012345678901234'
+     OR v_result->>'reserved_usdt' <> '10.500000000000000000000000'
+     OR v_result->>'available_usdt' <> '89.623456789012345678901234'
      OR v_result->>'over_reserved' <> 'false' THEN
     RAISE EXCEPTION 'Owner A shared cross-pair wallet summary mismatch: %', v_result;
   END IF;
