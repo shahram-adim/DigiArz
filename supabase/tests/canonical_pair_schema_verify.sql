@@ -16,6 +16,16 @@ BEGIN
   VALUES (v_pair_a,0.000000000000000000000001,'CoinGecko','asset-alpha',now()),
          (v_pair_b,12.5,'CoinGecko','asset-beta',now());
 
+  -- Current provider_asset_id is deliberately canonical CoinGecko identity,
+  -- not a provider-native identifier. A mismatched native ID must fail closed
+  -- until an explicit provider-asset mapping is designed and tested.
+  BEGIN
+    INSERT INTO public.canonical_market_quotes(pair_id,price,provider,provider_asset_id,observed_at)
+    VALUES (v_pair_a,1.25,'ExampleExchange','native-alpha-123',now());
+    RAISE EXCEPTION 'Mismatched provider-native asset ID unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+
   INSERT INTO public.canonical_demo_wallets(user_id,balance)
   VALUES (v_user_a,100),(v_user_b,50);
   INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
