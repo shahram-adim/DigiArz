@@ -993,3 +993,14 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - No review threads or submitted PR reviews were returned. No code change was made in this checkpoint.
 - The next implementation gate remains server-side idempotent replay and atomic ledger semantics in disposable PostgreSQL; do not proceed to financial write-RPC implementation until execution, quote/slippage, reservation, fee and settlement-rounding policies are explicitly resolved. The existing SQL draft still implements only the wallet-summary read RPC; eight write/cancel RPCs remain absent.
 - No Production or order-engine changes; no merge or deployment. Adapter remains dormant and PR #77 remains Draft.
+
+
+## 2026-12-04 — Day 13 idempotency design and exact-head verification
+- Live PR #77 rechecked: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; tested code head `3ce160e94d44a82c3bd534fde4dd9680c14da1fa`.
+- Added `docs/DAY13_SERVER_IDEMPOTENCY_PROTOCOL_DESIGN_2026-12-04.md`: owner-scoped request keys, same-payload replay, changed-payload conflict, concurrency serialization, atomic rollback, child/worker idempotency, cross-owner isolation, and a disposable PostgreSQL 17 acceptance matrix.
+- Hardened all five dormant adapter placement paths (Market, Limit, Conditional Exit, Stop-Limit buy, Stop-Limit sell) to require and forward UUID idempotency keys; updated Node contract tests and RPC matrix. Added missing UUID keys to five SQL test fixtures after exact-decimal CI exposed the NOT NULL violation.
+- Exact-head CI on `3ce160e94d44a82c3bd534fde4dd9680c14da1fa`: exact-decimal workflow [47410072974](https://github.com/shahram-adim/DigiArz/actions/runs/47410072974) SUCCESS; Stop-Limit lock-scope differential [47410072941](https://github.com/shahram-adim/DigiArz/actions/runs/47410072941) SUCCESS.
+- This verifies adapter key enforcement and the existing isolated suite; it does **not** implement server-side replay/conflict/concurrency behavior. Draft RPC SQL still implements only the wallet-summary read RPC; canonical write/cancel RPCs remain absent.
+- Unresolved gates remain: canonical decimal equivalence, stable replay response, Market execution timing, quote freshness/slippage, buy/sell reservation and fee buffer, settlement rounding, and legacy 8-place USDT behavior. Do not invent these policies or implement financial write RPCs until specified and approved.
+- No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. Adapter remains dormant; PR #77 remains Draft/unmerged.
+- Next safe action: obtain explicit accounting/execution contract decisions, then implement the server-side idempotency protocol and its full race/rollback/ledger tests only in disposable PostgreSQL 17.
