@@ -33,3 +33,18 @@ test('invalid decimal notation, non-string amounts and unsupported order variant
  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
  assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'short',amount:'1',trigger_price:'2',limit_price:'1'}),/Stop-Limit side/);
 });
+
+test('RPC errors and unconfirmed responses never count as successful orders',async()=>{
+ const denied={from(){throw new Error('unexpected query')},auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:{success:false,message:'reservation rejected'},error:null})};
+ const api=create(denied);
+ await assert.rejects(api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1'}),/reservation rejected/);
+ const transport={...denied,rpc:async()=>({data:null,error:new Error('network failure')})};
+ await assert.rejects(create(transport).placeLimitOrder({pair_id:pair,side:'sell',amount:'1',limit_price:'2'}),/network failure/);
+});
+test('cancellation rejects malformed IDs and unsupported order types before RPC',()=>{
+ const c=client(),api=create(c);
+ assert.throws(()=>api.cancelOrder({order_id:'not-a-uuid',order_type:'limit'}),/canonical order UUID/);
+ assert.throws(()=>api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
+ assert.equal(c.calls.length,0);
+});
