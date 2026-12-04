@@ -1022,3 +1022,11 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - The Day 13 idempotency fixture remains a protocol simulation, not implementation/proof of the canonical write/cancel RPCs. The SQL draft still implements only the wallet-summary read RPC. Financial execution/accounting decisions remain unresolved; do not infer them or build write RPCs until owner approval.
 - No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. PR #77 remains Draft/unmerged and adapter dormant.
 - Next safe work: continue contract/test audit without financial-policy assumptions; preserve the exact distinction between disposable test evidence and production readiness.
+
+
+## 2026-12-04 — wallet summary contract clarification
+- Updated `docs/CANONICAL_PAIR_RPC_CONTRACT_MATRIX_2026-12-04.md` to match the existing read-only SQL prototype and disposable regression fixture: when reserved funds exceed balance, `available_usdt` is clamped to zero and `over_reserved=true`; otherwise available equals balance minus reserved.
+- This is a read-response contract clarification only. It does not define or authorize financial write behavior, over-reservation repair, or any Production operation.
+- Commit: f8bc5ce5a21d81882aa4daada686330a471405a6. Documentation-only change; no CI result is claimed for this new head.
+- PR #77 remains Draft/unmerged; adapter remains dormant. No Production, migration, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, order or balance changes.
+- Next: verify current PR checks on this documentation head, then continue static RPC/security contract review without inventing unresolved financial policies.
