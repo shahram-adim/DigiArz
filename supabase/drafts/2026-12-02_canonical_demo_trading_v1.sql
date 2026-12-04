@@ -392,7 +392,7 @@ SELECT p.pair_id,
        ca.image_url AS asset_image_url,
        p.display_symbol,
        p.quote_asset,
-       q.price AS last_price,
+       q.price::text AS last_price,
        q.observed_at AS quote_observed_at,
        COALESCE(
          q.price > 0 AND q.observed_at >= now() - interval '1 minute',
