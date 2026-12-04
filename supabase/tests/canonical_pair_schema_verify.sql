@@ -34,6 +34,39 @@ BEGIN
   SELECT v_user_a,v_order,t.id,'asset-alpha','trade',-0.25,'ledger:test-1'
   FROM public.canonical_demo_trades t WHERE t.idempotency_key='fill:test-1';
 
+  -- Append-only ledger must reject every destructive mutation path.
+  BEGIN
+    UPDATE public.canonical_demo_ledger_entries
+       SET amount = -0.5
+     WHERE idempotency_key = 'ledger:test-1';
+    RAISE EXCEPTION 'Ledger UPDATE unexpectedly succeeded';
+  EXCEPTION WHEN SQLSTATE '55000' THEN NULL; END;
+
+  BEGIN
+    DELETE FROM public.canonical_demo_ledger_entries
+     WHERE idempotency_key = 'ledger:test-1';
+    RAISE EXCEPTION 'Ledger DELETE unexpectedly succeeded';
+  EXCEPTION WHEN SQLSTATE '55000' THEN NULL; END;
+
+  BEGIN
+    TRUNCATE TABLE public.canonical_demo_ledger_entries;
+    RAISE EXCEPTION 'Ledger TRUNCATE unexpectedly succeeded';
+  EXCEPTION WHEN SQLSTATE '55000' THEN NULL; END;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+     WHERE tgrelid = 'public.canonical_demo_ledger_entries'::regclass
+       AND tgname = 'canonical_demo_ledger_no_row_mutation'
+       AND NOT tgisinternal
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+     WHERE tgrelid = 'public.canonical_demo_ledger_entries'::regclass
+       AND tgname = 'canonical_demo_ledger_no_truncate'
+       AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Append-only ledger mutation guards are missing';
+  END IF;
+
   -- Reservation status must not contradict its consumed/released arithmetic.
   BEGIN
     INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status)
