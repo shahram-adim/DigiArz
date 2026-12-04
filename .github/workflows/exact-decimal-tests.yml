@@ -273,6 +273,15 @@ jobs:
             -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
             -f supabase/tests/exact_decimal_conditional_exit_integration.sql
 
+      - name: Rehearse canonical pair schema and RLS in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_pair_schema_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_pair_schema_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/canonical_pair_schema_setup.sql \\
+            -f supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql \\
+            -f supabase/tests/canonical_pair_schema_verify.sql
       - name: Run atomic Toman history writer concurrency regression
         env:
           PGPASSWORD: postgres
