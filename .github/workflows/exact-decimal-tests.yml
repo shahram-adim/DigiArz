@@ -292,6 +292,11 @@ jobs:
           psql -h localhost -U postgres -d digiarz_day13_idempotency_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/canonical_pair_schema_setup.sql \
             -f supabase/tests/day13_idempotency_protocol_rehearsal.sql
+      - name: Run real two-session owner-scoped idempotency races in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          bash supabase/tests/day13_idempotency_two_session_race.sh
       - name: Rehearse provider-native asset identity mappings in disposable PostgreSQL 17
         env:
           PGPASSWORD: postgres
