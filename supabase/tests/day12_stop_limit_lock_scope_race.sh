@@ -74,11 +74,11 @@ if [ "$ready" != "1" ]; then
   echo "Sibling blocker did not acquire its lock."
   exit 1
 fi
-picked=$(psql -h localhost -U postgres -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT ch.id FROM public.day12_conditional_orders c JOIN public.day12_parent_orders p ON p.id=c.parent_id JOIN public.day12_child_orders ch ON ch.id=c.child_id WHERE ch.status='open' ORDER BY ch.id FOR UPDATE OF c,p,ch SKIP LOCKED LIMIT 1; COMMIT;")
+picked=$(psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "BEGIN; SELECT ch.id FROM public.day12_conditional_orders c JOIN public.day12_parent_orders p ON p.id=c.parent_id JOIN public.day12_child_orders ch ON ch.id=c.child_id WHERE ch.status='open' ORDER BY ch.id FOR UPDATE OF c,p,ch SKIP LOCKED LIMIT 1; COMMIT;")
 [ "$picked" = "2" ] || { wait "$sibling_pid"; echo "Expected worker to skip locked child 1 and claim sibling 2; got: $picked"; exit 1; }
 echo "PASS: SKIP LOCKED worker progresses to independent sibling 2 while child 1 is locked."
 wait "$sibling_pid"
 # Once the earlier lock is released, the previously skipped child remains eligible.
-picked_after_release=$(psql -h localhost -U postgres -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT ch.id FROM public.day12_conditional_orders c JOIN public.day12_parent_orders p ON p.id=c.parent_id JOIN public.day12_child_orders ch ON ch.id=c.child_id WHERE ch.status='open' ORDER BY ch.id FOR UPDATE OF c,p,ch SKIP LOCKED LIMIT 1; COMMIT;")
+picked_after_release=$(psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "BEGIN; SELECT ch.id FROM public.day12_conditional_orders c JOIN public.day12_parent_orders p ON p.id=c.parent_id JOIN public.day12_child_orders ch ON ch.id=c.child_id WHERE ch.status='open' ORDER BY ch.id FOR UPDATE OF c,p,ch SKIP LOCKED LIMIT 1; COMMIT;")
 [ "$picked_after_release" = "1" ] || { echo "Expected previously skipped child 1 to remain eligible; got: $picked_after_release"; exit 1; }
 echo "PASS: previously skipped child 1 remains eligible after lock release (no permanent skip)."
