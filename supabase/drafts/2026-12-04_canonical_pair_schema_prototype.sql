@@ -186,6 +186,27 @@ CREATE TABLE public.canonical_demo_ledger_entries (
 CREATE INDEX canonical_demo_ledger_owner_asset_idx
   ON public.canonical_demo_ledger_entries(user_id, asset_key, created_at, id);
 
+-- Ledger rows are immutable accounting evidence: reject UPDATE, DELETE and TRUNCATE.
+CREATE OR REPLACE FUNCTION public.canonical_reject_ledger_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog, public
+AS $ledger_immutable$
+BEGIN
+  RAISE EXCEPTION 'Canonical demo ledger is append-only; % is forbidden', TG_OP
+    USING ERRCODE = '55000';
+END;
+$ledger_immutable$;
+
+REVOKE ALL ON FUNCTION public.canonical_reject_ledger_mutation() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER canonical_demo_ledger_no_row_mutation
+  BEFORE UPDATE OR DELETE ON public.canonical_demo_ledger_entries
+  FOR EACH ROW EXECUTE FUNCTION public.canonical_reject_ledger_mutation();
+CREATE TRIGGER canonical_demo_ledger_no_truncate
+  BEFORE TRUNCATE ON public.canonical_demo_ledger_entries
+  FOR EACH STATEMENT EXECUTE FUNCTION public.canonical_reject_ledger_mutation();
+
 -- Parent/child linkage is constrained to the same owner and market.
 ALTER TABLE public.canonical_conditional_orders
   ADD CONSTRAINT canonical_conditional_execution_order_fk
