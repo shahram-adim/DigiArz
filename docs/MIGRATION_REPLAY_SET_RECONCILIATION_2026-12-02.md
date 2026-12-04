@@ -166,3 +166,12 @@ A token-level pass (remove full-line comments and whitespace; preserve SQL token
 4. `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql`: token-level comparison after whitespace removal is equal; line-count and earlier normalized comparison discrepancies were formatting/line-wrap artifacts. Treat as **token-equivalent**, not a semantic or provenance proof.
 
 No migration was executed and no Production state was changed. The 14/18 normalized-equality tally remains the broad comparison result; this triage refines the four exceptions but does not authorize replay. CI run `47346563355` was still in progress at the last status poll.
+
+
+### Follow-up correction and CI status — 2026-12-04
+
+A line-position check refined item 1 above: in the recovered file, the three function privilege statements precede `deactivate_my_account()`; in current `main`, `deactivate_my_account()` precedes those privilege statements. In both versions, `cron.schedule('digiarz-conditional-orders', ...)` remains the final statement. No direct SQL dependency between the account-deactivation function definition and those grants/revokes was found. This is ordering drift, not a demonstrated behavior change; transaction/failure-atomicity behavior still needs a controlled replay to prove.
+
+The current-main precision migration's `DROP VIEW IF EXISTS` is more tolerant of an absent view than the recovered applied source's `DROP VIEW`. The available repository history does not establish whether the view existed immediately before this migration in the applied environment; therefore retain the precondition as **unverified**. The recovered file's explicit `BEGIN/COMMIT` and current-main file's lack of those statements are also not declared equivalent without confirming the actual migration execution wrapper.
+
+CI run `47346563355` for commit `a794f07783b49a00a0a661d670a9fb74de808ec0` completed **successfully**. A newer run `47346773656` for commit `bbed2cd6acd098f7bc21e6fcee48316f21ae7dc6` was **in progress** at the last poll. These workflow checks use disposable PostgreSQL 17 for their listed regression scripts; they do not, by themselves, prove replay of the recovered migration archive. No Production migration or data mutation was performed.
