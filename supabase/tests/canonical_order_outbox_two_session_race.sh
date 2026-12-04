@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "\${PGPASSWORD:?PGPASSWORD must be set}"
-DB_HOST="\${PGHOST:-localhost}"
-DB_PORT="\${PGPORT:-5432}"
-DB_USER="\${PGUSER:-postgres}"
-DB_NAME="\${PGDATABASE:-digiarz_canonical_pair_schema_test}"
+: "${PGPASSWORD:?PGPASSWORD must be set}"
+DB_HOST="${PGHOST:-localhost}"
+DB_PORT="${PGPORT:-5432}"
+DB_USER="${PGUSER:-postgres}"
+DB_NAME="${PGDATABASE:-digiarz_canonical_pair_schema_test}"
 export PGPASSWORD
 claim() {
   psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 <<'SQL'
