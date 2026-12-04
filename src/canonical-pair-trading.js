@@ -8,7 +8,8 @@
   const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/;
   function requiredClient(client){if(!client||typeof client.from!=='function'||typeof client.rpc!=='function')throw new TypeError('Supabase client is required');}
   function pairId(value){if(typeof value!=='string'||!UUID.test(value))throw new TypeError('A canonical pair_id UUID is required; ticker symbols are not accepted');return value;}
-  function positive(value,label){const s=String(value??'');if(!DECIMAL.test(s)||!/[1-9]/.test(s))throw new TypeError(label+' must be a positive decimal with at most 18 fractional digits');return s;}
+  function positive(value,label){if(typeof value!=='string'||!DECIMAL.test(value)||!/[1-9]/.test(value))throw new TypeError(label+' must be a positive decimal string with at most 18 fractional digits');return value;}
+  function side(value){if(value!=='buy'&&value!=='sell')throw new TypeError('Order side must be buy or sell');return value;}
   const SCALE=10n**18n;
   function scaledDecimal(value,label){
     const s=String(value??'');
@@ -175,8 +176,8 @@
     }
     return Object.freeze({
       listEnabledPairs,resolveTradablePair,getTradablePairById,getWalletSummary,listBalances,listOpenOrders,listAllOrders,listConditionalOrders,listStopLimitOrders,listHistory,
-      placeMarketOrder:({pair_id,side,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount')}),
-      placeLimitOrder:({pair_id,side,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side,p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
+      placeMarketOrder:({pair_id,side:orderSide,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount')}),
+      placeLimitOrder:({pair_id,side:orderSide,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
       placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
         if(!['take_profit','stop_loss'].includes(order_kind))throw new TypeError('Unsupported conditional order kind');
         return checkedRpc(client,'place_canonical_conditional_exit',{p_pair_id:pairId(pair_id),p_order_kind:order_kind,p_amount:positive(amount,'amount'),p_trigger_price:positive(trigger_price,'trigger_price')});
