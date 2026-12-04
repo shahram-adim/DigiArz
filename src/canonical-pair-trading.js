@@ -119,7 +119,7 @@
       const userId=await currentUserId(client);
       const [rows,reservationRows]=await Promise.all([
         readAllRows(()=>client.from('canonical_asset_balances').select('coingecko_id,balance,updated_at').eq('user_id',userId).order('coingecko_id'),500),
-        readAllRows(()=>client.from('canonical_order_reservations').select('reserved_coingecko_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status').eq('user_id',userId).eq('status','reserved').order('reserved_coingecko_id'),500)
+        readAllRows(()=>client.from('canonical_order_reservations').select('reserved_coingecko_id,reserved_asset,reserved_amount,consumed_amount,released_amount,status').eq('user_id',userId).in('status',['reserved','partially_consumed']).order('reserved_coingecko_id'),500)
       ]);
       const ids=[...new Set(rows.map(x=>x.coingecko_id).filter(Boolean))];
       const assetRows=ids.length?await readRowsForIds('crypto_assets','coingecko_id,symbol,name,image_url','coingecko_id',ids,'coingecko_id'): [];
