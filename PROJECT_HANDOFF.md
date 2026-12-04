@@ -952,3 +952,17 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - The RPC contract matrix omits the Market idempotency argument; the current draft RPC SQL implements only the wallet-summary read RPC, not the eight write/cancel RPCs expected by the adapter.
 - Market pending-vs-immediate execution, quote/slippage, reservation and fee/rounding policy remain unresolved. No policy was guessed or promoted.
 - Day 13 static audit is complete; contract correction and isolated idempotency/concurrency tests remain. PR stays Draft/unmerged; adapter remains dormant.
+
+
+## Day 13 verification checkpoint — 2026-12-04 (latest exact head)
+- Latest PR #77 head verified: `df8ac50a36f6d33e94e4cf2411b19780f341eda8`; PR remains open, Draft, unmerged, and mergeable. Branch is 122 commits ahead and 0 behind `main` at this check.
+- Exact-decimal workflow run [47404483576](https://github.com/shahram-adim/DigiArz/actions/runs/47404483576): SUCCESS on this exact head.
+- Day 12 Stop-Limit lock-scope differential run [47404483478](https://github.com/shahram-adim/DigiArz/actions/runs/47404483478): SUCCESS on this exact head.
+- The preceding exact-decimal run [47404396187](https://github.com/shahram-adim/DigiArz/actions/runs/47404396187) failed 5 of 127 Node tests; a subsequent head `df8ac50a...` has both required workflows green. Do not describe the earlier run as green.
+- Updated Day 13 contract fixtures require distinct UUID idempotency keys and assert exact forwarding for all five placement entrypoints (Market, Limit, conditional exit, Stop-Limit, Stop-Limit sell), plus missing-key rejection for the four non-Market entrypoints.
+- Corrected the Day 13 audit: the RPC matrix already includes `p_idempotency_key` for all five placement RPCs; the prior claim that it omitted the Market argument was inaccurate and is withdrawn.
+- Backend draft SQL still defines only `get_my_demo_wallet_summary()`; eight canonical write/cancel RPCs remain unimplemented. Client-side tests do not prove server-side idempotent replay, conflicting-payload rejection, concurrent duplicate serialization, atomic reservations, or ledger conservation.
+- Market pending-vs-immediate execution, quote freshness/slippage, buy/sell reservation, fee and settlement rounding remain unresolved product/accounting decisions. Do not infer them.
+- Day 13 CI acceptance for these two workflows: 100% green on latest exact head. Day 13 overall completion remains gated by backend contract and accounting/concurrency design; no unsupported overall-day percentage claimed.
+- No merge, deployment, Production SQL/migration, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance, permission, or user-data changes. Canonical adapter remains dormant and PR #77 stays Draft.
+- Next safe step: specify server idempotency/replay and atomic shared-ledger acceptance criteria, then implement and test only in disposable PostgreSQL 17 after unresolved execution/fee policies are approved.
