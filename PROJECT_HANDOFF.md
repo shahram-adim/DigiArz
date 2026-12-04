@@ -862,3 +862,14 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - PR #47 remains Draft/open/unmerged and mergeable. Physical Android installation, fingerprint enrollment, and login/logout/background-relock acceptance tests remain outstanding. APK is a debug review build, not production-signed.
 - No app code was merged to main; no release/deployment/publishing or Supabase/database/user-financial-data changes were made. This handoff entry is documentation-only.
 - Next: user installs the new APK and checks all three themes, password login, fingerprint enrollment/unlock, logout and relock. Fix only observed issues on PR #47; do not merge without explicit user approval.
+
+## 2026-12-04 — 14-day acceleration, Day 1 close and Day 2 source audit
+
+- Day 1 closed only after exact-head PR #77 workflow run #3624 (47391966257) completed SUCCESS: 28/28 steps, 119 Node/browser tests passed, zero failed. PostgreSQL 17 disposable CI reported exact-decimal type-widening rehearsal PASS, all 14 widened columns preserving exact 18-place values, Market/Limit entrypoint integration PASS, per-fill USDT rounding regression PASS, Stop-Limit and TP/SL lifecycle/race checks PASS, and Toman market-history race/ACL checks PASS.
+- Added exact-price and canonical-asset-ID wallet identity tests; the first wallet fixture failed because it omitted authenticated user_id, then was corrected in commit ad5c1f76ea2557cbc884fbb7a4996010cdf7bd18. The corrected exact-head CI run #3624 passed both tests.
+- Day 2 source audit reconfirmed two deliberate Production-vs-draft differences that must not be silently promoted:
+  1. Captured Production Limit worker snapshot supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql leaves quote gross/fee unquantized (v_gross := v_qty * v_market_price, v_fee := v_gross * v_fee_rate); the draft candidate explicitly rounds both to 8 USDT decimals.
+  2. Applied Stop-Limit migration and captured Production worker use FOR UPDATE OF c,parent SKIP LOCKED; the draft rollout candidate adds child to the lock list. This is a separate concurrency-semantic decision, not an automatic defect finding.
+- Added a Node source-contract regression in commit c935e9308f2680e18957217868fa137ca68c0e7e to pin the live-versus-draft Limit settlement difference. Its exact-head CI result has not yet been observed; do not mark Day 2 complete until it passes.
+- No Production schema/function/data/ACL/RLS/cron/auth/order-engine changes, no merge, no deployment, no APK publication, no paid infrastructure or cost. PR #77 remains Draft/open/unmerged.
+- Next: verify CI for c935e9308f2680e18957217868fa137ca68c0e7e; then continue the source-faithful PostgreSQL/ACL parity audit and explicitly decide the two divergences before any release proposal.
