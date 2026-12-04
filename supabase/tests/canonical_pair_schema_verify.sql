@@ -115,11 +115,11 @@ BEGIN
   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname='public'
     AND c.relname IN ('canonical_demo_pairs','canonical_market_quotes','canonical_demo_wallets',
-      'canonical_asset_balances','canonical_demo_orders','canonical_order_reservations',
+      'canonical_asset_balances','canonical_demo_orders','canonical_order_outbox','canonical_order_reservations',
       'canonical_conditional_orders','canonical_stop_limit_orders','canonical_demo_trades',
       'canonical_demo_ledger_entries')
     AND c.relrowsecurity;
-  IF v_count <> 10 THEN RAISE EXCEPTION 'Expected RLS on 10 canonical tables, got %',v_count; END IF;
+  IF v_count <> 11 THEN RAISE EXCEPTION 'Expected RLS on 11 canonical tables, got %',v_count; END IF;
   IF has_table_privilege('authenticated','public.canonical_demo_orders','INSERT')
      OR has_table_privilege('authenticated','public.canonical_demo_wallets','UPDATE')
      OR has_table_privilege('anon','public.canonical_demo_pairs','SELECT') THEN
