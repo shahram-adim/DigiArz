@@ -284,6 +284,7 @@ jobs:
             -f supabase/tests/canonical_pair_schema_verify.sql \
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
             -f supabase/tests/canonical_pair_wallet_summary_rpc.sql \
+            -f supabase/tests/canonical_market_order_intake_rpc.sql \
             -f supabase/tests/canonical_order_outbox_rehearsal.sql
           psql -h localhost -U postgres -d digiarz_canonical_pair_schema_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/canonical_order_outbox_two_session_setup.sql
