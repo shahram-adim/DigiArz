@@ -64,11 +64,11 @@ test('each supported cancellation type maps to its own RPC and canonical order U
 
 test('RPC adapter rejects ticker identity, invalid decimals, unsupported sides and cancellation types before RPC',async()=>{
   const client=rpcClient(),api=create(client);
-  await assert.rejects(api.placeMarketOrder({pair_id:'BTCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
-  await assert.rejects(api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal string/);
-  await assert.rejects(api.placeLimitOrder({pair_id:pair,side:'hold',amount:'1',limit_price:'2'}),/side/);
-  await assert.rejects(api.placeConditionalExit({pair_id:pair,order_kind:'oco',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
-  await assert.rejects(api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
+  assert.throws(()=>api.placeMarketOrder({pair_id:'BTCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
+  assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal string/);
+  assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'hold',amount:'1',limit_price:'2'}),/side/);
+  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'oco',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
+  assert.throws(()=>api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
   assert.equal(client.calls.length,0);
 });
 
