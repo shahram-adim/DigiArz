@@ -434,3 +434,23 @@ jobs:
           fi
           psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/migration_replay_market_prices_rollback_verify.sql
+
+      - name: Replay recovered and current TP-SL migration sources in isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_conditional_replay;"
+          psql -h localhost -U postgres -d digiarz_recovered_conditional_replay -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql \
+            -c "BEGIN;" \
+            -f supabase/recovered_migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "COMMIT;" \
+            -f supabase/tests/migration_replay_conditional_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_conditional_replay;"
+          psql -h localhost -U postgres -d digiarz_current_conditional_replay -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql \
+            -c "BEGIN;" \
+            -f supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "COMMIT;" \
+            -f supabase/tests/migration_replay_conditional_verify.sql
