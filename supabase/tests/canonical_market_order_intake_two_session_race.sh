@@ -13,8 +13,8 @@ PID_A=$!
 sleep 0.2
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -F '|' -v ON_ERROR_STOP=1 -c "$SQL_B" > /tmp/digiarz-market-race-b.log
 wait "$PID_A"
-A_RESULT="$(grep -E '^[0-9a-f-]{36}\|false$' /tmp/digiarz-market-race-a.log | tail -n 1 || true)"
-B_RESULT="$(grep -E '^[0-9a-f-]{36}\|true$' /tmp/digiarz-market-race-b.log | tail -n 1 || true)"
+A_RESULT="$(grep -E '^[0-9a-f-]{36}[|]false$' /tmp/digiarz-market-race-a.log | tail -n 1 || true)"
+B_RESULT="$(grep -E '^[0-9a-f-]{36}[|]true$' /tmp/digiarz-market-race-b.log | tail -n 1 || true)"
 if [[ -z "$A_RESULT" || -z "$B_RESULT" ]]; then
   cat /tmp/digiarz-market-race-a.log
   cat /tmp/digiarz-market-race-b.log
