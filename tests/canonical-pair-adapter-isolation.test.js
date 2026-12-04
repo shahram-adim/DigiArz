@@ -209,3 +209,17 @@ test('canonical decimal transport preserves the full 24-digit precision contract
  },error:null})});
  await assert.rejects(invalid.getWalletSummary(),/Invalid canonical wallet balance decimal/);
 });
+
+test('canonical UI bridge requires every lifecycle gate independently',()=>{
+ const entry={canonical_pair_id:pair,canonical_tradable:true,canonical_quote_fresh:true,canonical_identity_ambiguous:false};
+ const complete=Object.fromEntries(pairUI.requiredLifecycle.map(key=>[key,true]));
+ assert.equal(pairUI.assertOrderLifecycleReady(entry,complete),pair);
+ for(const missing of pairUI.requiredLifecycle){
+  const readiness={...complete,[missing]:false};
+  assert.throws(
+   ()=>pairUI.assertOrderLifecycleReady(entry,readiness),
+   error=>error.message.includes(missing),
+   'must reject when '+missing+' is not ready'
+  );
+ }
+});
