@@ -5,6 +5,7 @@ const {create,validatePairId}=require('../src/canonical-pair-trading.js');
 const pairUI=require('../src/canonical-pair-ui-bridge.js');
 const pair='11111111-1111-4111-8111-111111111111';
 const order='22222222-2222-4222-8222-222222222222';
+const request='33333333-3333-4333-8333-333333333333';
 function client(){
  const calls=[];
  return {calls,from(){throw new Error('unexpected query')},auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
@@ -12,7 +13,7 @@ function client(){
 }
 test('canonical order adapter always sends pair_id, not a ticker',async()=>{
  const c=client(),api=create(c);
- await api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1.25'});
+ await api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1.25',idempotency_key:request});
  await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2',limit_price:'3.5'});
  await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'4'});
  await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'4',limit_price:'4.1'});
@@ -273,12 +274,12 @@ test('canonical order RPCs preserve 24 fractional digits and reject excess preci
  const precise='0.123456789012345678901234';
  const tooPrecise='0.1234567890123456789012345';
  const c=client(),api=create(c);
- await api.placeMarketOrder({pair_id:pair,side:'buy',amount:precise});
+ await api.placeMarketOrder({pair_id:pair,side:'buy',amount:precise,idempotency_key:request});
  await api.placeLimitOrder({pair_id:pair,side:'sell',amount:precise,limit_price:precise});
  await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:precise,trigger_price:precise});
  await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:precise,trigger_price:precise,limit_price:precise});
  assert.deepEqual(c.calls.map(call=>call.args),[
-  {p_pair_id:pair,p_side:'buy',p_amount:precise},
+  {p_pair_id:pair,p_side:'buy',p_amount:precise,p_idempotency_key:request},
   {p_pair_id:pair,p_side:'sell',p_amount:precise,p_limit_price:precise},
   {p_pair_id:pair,p_order_kind:'take_profit',p_amount:precise,p_trigger_price:precise},
   {p_pair_id:pair,p_side:'buy',p_amount:precise,p_trigger_price:precise,p_limit_price:precise}
