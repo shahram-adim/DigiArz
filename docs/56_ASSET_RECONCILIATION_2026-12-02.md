@@ -516,3 +516,11 @@ Read-only source inspection of the current PR #75 `index.html` confirms the cano
 - Do not enable additional assets or claim all 1,183 eligible assets are tradable until market/chart/order entry, balances, reservations, workers, fills, cancellation and history all use the same canonical pair_id and shared base-asset ledger.
 
 This was source inspection only. No UI, order engine, RPC, Production schema, or data was changed.
+
+
+## UI fail-closed guard verification — 2026-12-04
+
+- The browser legacy Market, Limit, conditional-exit and Stop-Limit entrypoints now have a regression assertion that `assertLegacyTickerOrderPath(marketEntry)` executes before each corresponding legacy ticker-based Supabase RPC.
+- If a market entry carries `canonical_pair_id`, the legacy path rejects the request before reaching the RPC. This is a containment guard only; it does not implement the canonical `pair_id` order lifecycle.
+- The latest CI runs for the guard commits completed successfully: [#3489](https://github.com/shahram-adim/DigiArz/actions/runs/47294931373), [#3490](https://github.com/shahram-adim/DigiArz/actions/runs/47294937203), and [#3491](https://github.com/shahram-adim/DigiArz/actions/runs/47294941391).
+- No Production schema/data changes, migrations, pair activations, Cron/Worker changes, merge, or deployment were performed.
