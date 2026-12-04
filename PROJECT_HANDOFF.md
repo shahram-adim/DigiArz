@@ -1004,3 +1004,12 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Unresolved gates remain: canonical decimal equivalence, stable replay response, Market execution timing, quote freshness/slippage, buy/sell reservation and fee buffer, settlement rounding, and legacy 8-place USDT behavior. Do not invent these policies or implement financial write RPCs until specified and approved.
 - No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. Adapter remains dormant; PR #77 remains Draft/unmerged.
 - Next safe action: obtain explicit accounting/execution contract decisions, then implement the server-side idempotency protocol and its full race/rollback/ledger tests only in disposable PostgreSQL 17.
+
+## 2026-12-04 — Day 13 idempotency rehearsal CI checkpoint
+- Current PR #77 code head at this checkpoint: `60f5a0064f88bd9e8aa26c97b71d640cd06ca777`; PR remains open, Draft, unmerged.
+- Exact-decimal workflow [47412079674](https://github.com/shahram-adim/DigiArz/actions/runs/47412079674): SUCCESS on this exact head. The Day 13 owner-scoped idempotency protocol rehearsal step completed successfully in disposable PostgreSQL 17.
+- Stop-Limit lock-scope differential [47412080549](https://github.com/shahram-adim/DigiArz/actions/runs/47412080549): SUCCESS on this exact head.
+- The rehearsal is a protocol fixture/simulation only. It does not implement or prove real canonical write/cancel RPC replay, payload conflict handling, concurrency serialization, atomic reservations, or ledger conservation. Draft SQL still has only the wallet-summary read RPC; write/cancel RPCs remain unimplemented.
+- The Day 13 server-side design and financial policy gates remain open: canonical decimal equivalence, stable replay response, Market execution timing, quote freshness/slippage, buy/sell reservation and fee buffer, settlement rounding, and legacy 8-place USDT behavior.
+- No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. PR remains Draft/unmerged and adapter dormant.
+- Next safe step: continue static contract/test design without inventing financial policy; do not implement write RPCs until unresolved execution/accounting decisions are explicitly specified and approved.
