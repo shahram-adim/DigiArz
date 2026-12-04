@@ -85,7 +85,7 @@ BEGIN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
   END IF;
   IF p_pair_id IS NULL OR p_idempotency_key IS NULL
-     OR p_side NOT IN ('buy','sell')
+     OR p_side IS NULL OR p_side NOT IN ('buy','sell')
      OR p_amount IS NULL
      OR p_amount !~ '^(0|[1-9][0-9]*)(\.[0-9]{1,24})?$' THEN
     RAISE EXCEPTION 'Invalid Market order parameters' USING ERRCODE = '22023';
