@@ -285,6 +285,10 @@ jobs:
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
             -f supabase/tests/canonical_pair_wallet_summary_rpc.sql
             -f supabase/tests/canonical_order_outbox_rehearsal.sql
+          psql -h localhost -U postgres -d digiarz_canonical_pair_schema_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_order_outbox_two_session_setup.sql
+          PGPASSWORD=postgres PGDATABASE=digiarz_canonical_pair_schema_test \
+            bash supabase/tests/canonical_order_outbox_two_session_race.sh
       - name: Rehearse Day 13 owner-scoped idempotency protocol in disposable PostgreSQL 17
         env:
           PGPASSWORD: postgres
