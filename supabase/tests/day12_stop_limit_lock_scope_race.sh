@@ -54,3 +54,31 @@ for lock_child in 0 1; do
     [ "$status" = "open" ] || { echo "Expected blocked child update to leave row open; got: $status"; exit 1; }
   fi
 done
+
+
+# A locked child must not prevent a worker from claiming an independent sibling.
+psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "UPDATE public.day12_child_orders SET status='open' WHERE id IN (1,2,3);" >/dev/null
+PGAPPNAME="day12_sibling_blocker" psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 \
+  -c "BEGIN; SELECT id FROM public.day12_child_orders WHERE id=1 FOR UPDATE; SELECT pg_sleep(5); COMMIT;" \
+  > /tmp/day12-sibling-blocker.log 2>&1 &
+sibling_pid=$!
+ready=0
+for attempt in $(seq 1 40); do
+  active=$(psql -h localhost -U postgres -d "$DB_NAME" -At -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='day12_sibling_blocker' AND state='active' AND query LIKE '%pg_sleep(5)%';")
+  if [ "$active" = "1" ]; then ready=1; break; fi
+  sleep 0.2
+done
+if [ "$ready" != "1" ]; then
+  cat /tmp/day12-sibling-blocker.log
+  kill "$sibling_pid" 2>/dev/null || true
+  echo "Sibling blocker did not acquire its lock."
+  exit 1
+fi
+picked=$(psql -h localhost -U postgres -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT ch.id FROM public.day12_conditional_orders c JOIN public.day12_parent_orders p ON p.id=c.parent_id JOIN public.day12_child_orders ch ON ch.id=c.child_id WHERE ch.status='open' ORDER BY ch.id FOR UPDATE OF c,p,ch SKIP LOCKED LIMIT 1; COMMIT;")
+[ "$picked" = "2" ] || { wait "$sibling_pid"; echo "Expected worker to skip locked child 1 and claim sibling 2; got: $picked"; exit 1; }
+echo "PASS: SKIP LOCKED worker progresses to independent sibling 2 while child 1 is locked."
+wait "$sibling_pid"
+# Once the earlier lock is released, the previously skipped child remains eligible.
+picked_after_release=$(psql -h localhost -U postgres -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "BEGIN; SELECT ch.id FROM public.day12_conditional_orders c JOIN public.day12_parent_orders p ON p.id=c.parent_id JOIN public.day12_child_orders ch ON ch.id=c.child_id WHERE ch.status='open' ORDER BY ch.id FOR UPDATE OF c,p,ch SKIP LOCKED LIMIT 1; COMMIT;")
+[ "$picked_after_release" = "1" ] || { echo "Expected previously skipped child 1 to remain eligible; got: $picked_after_release"; exit 1; }
+echo "PASS: previously skipped child 1 remains eligible after lock release (no permanent skip)."
