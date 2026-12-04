@@ -14,12 +14,18 @@ race() {
   local a_sql b_sql
   a_sql="INSERT INTO day13_idempotency_race.requests(user_id,idempotency_key,canonical_request) VALUES ('$owner','$key','$payload_a'::jsonb) ON CONFLICT DO NOTHING RETURNING order_id;"
   b_sql="INSERT INTO day13_idempotency_race.requests(user_id,idempotency_key,canonical_request) VALUES ('$owner','$key','$payload_b'::jsonb) ON CONFLICT DO NOTHING RETURNING order_id;"
-  psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$a_sql" > /tmp/digiarz-idem-a.out &
+  psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$a_sql" > /tmp/digiarz-idem-a.out 2>/tmp/digiarz-idem-a.err &
   local pid_a=$!
-  psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$b_sql" > /tmp/digiarz-idem-b.out &
+  psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$b_sql" > /tmp/digiarz-idem-b.out 2>/tmp/digiarz-idem-b.err &
   local pid_b=$!
-  wait "$pid_a"
-  wait "$pid_b"
+  local status_a=0 status_b=0
+  wait "$pid_a" || status_a=$?
+  wait "$pid_b" || status_b=$?
+  if [[ "$status_a" -ne 0 || "$status_b" -ne 0 ]]; then
+    echo "Concurrent psql sessions failed (A=$status_a, B=$status_b)."
+    cat /tmp/digiarz-idem-a.err /tmp/digiarz-idem-b.err
+    return 1
+  fi
   local inserted_a inserted_b a b id_a id_b
   inserted_a="$(cat /tmp/digiarz-idem-a.out)"
   inserted_b="$(cat /tmp/digiarz-idem-b.out)"
