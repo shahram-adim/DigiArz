@@ -17,7 +17,8 @@ test('canonical order adapter always sends pair_id, not a ticker',async()=>{
  await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2',limit_price:'3.5',idempotency_key:'44444444-4444-4444-8444-444444444444'});
  await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'4',idempotency_key:'55555555-5555-4555-8555-555555555555'});
  await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'4',limit_price:'4.1',idempotency_key:'66666666-6666-4666-8666-666666666666'});
- assert.deepEqual(c.calls.map(x=>x.name),['place_canonical_market_order','place_canonical_limit_order','place_canonical_conditional_exit','place_canonical_stop_limit_order']);
+ await api.placeStopLimitSell({pair_id:pair,amount:'1',trigger_price:'4',limit_price:'3.9',idempotency_key:'77777777-7777-4777-8777-777777777777'});
+ assert.deepEqual(c.calls.map(x=>x.name),['place_canonical_market_order','place_canonical_limit_order','place_canonical_conditional_exit','place_canonical_stop_limit_order','place_canonical_stop_limit_sell']);
  assert.ok(c.calls.every(x=>x.args.p_pair_id===pair));
  assert.ok(c.calls.every(x=>typeof x.args.p_idempotency_key==='string'));
  assert.equal(new Set(c.calls.map(x=>x.args.p_idempotency_key)).size,c.calls.length);
