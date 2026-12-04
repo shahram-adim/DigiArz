@@ -14,9 +14,11 @@ race() {
   local a_sql b_sql
   a_sql="INSERT INTO day13_idempotency_race.requests(user_id,idempotency_key,canonical_request) VALUES ('$owner','$key','$payload_a'::jsonb) ON CONFLICT DO NOTHING RETURNING order_id;"
   b_sql="INSERT INTO day13_idempotency_race.requests(user_id,idempotency_key,canonical_request) VALUES ('$owner','$key','$payload_b'::jsonb) ON CONFLICT DO NOTHING RETURNING order_id;"
-  psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$a_sql" > /tmp/digiarz-idem-a.out 2>/tmp/digiarz-idem-a.err &
+  # -q suppresses psql command tags (e.g. "INSERT 0 0"), so empty output
+  # reliably means ON CONFLICT returned no row.
+  psql -q -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$a_sql" > /tmp/digiarz-idem-a.out 2>/tmp/digiarz-idem-a.err &
   local pid_a=$!
-  psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$b_sql" > /tmp/digiarz-idem-b.out 2>/tmp/digiarz-idem-b.err &
+  psql -q -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "$b_sql" > /tmp/digiarz-idem-b.out 2>/tmp/digiarz-idem-b.err &
   local pid_b=$!
   local status_a=0 status_b=0
   wait "$pid_a" || status_a=$?
@@ -32,12 +34,12 @@ race() {
   if [[ -n "$inserted_a" ]]; then
     a="created|$inserted_a"
   else
-    a="$(psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "SELECT CASE WHEN canonical_request='$payload_a'::jsonb THEN 'replay|' ELSE 'conflict|' END||order_id FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
+    a="$(psql -q -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "SELECT CASE WHEN canonical_request='$payload_a'::jsonb THEN 'replay|' ELSE 'conflict|' END||order_id FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
   fi
   if [[ -n "$inserted_b" ]]; then
     b="created|$inserted_b"
   else
-    b="$(psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "SELECT CASE WHEN canonical_request='$payload_b'::jsonb THEN 'replay|' ELSE 'conflict|' END||order_id FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
+    b="$(psql -q -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "SELECT CASE WHEN canonical_request='$payload_b'::jsonb THEN 'replay|' ELSE 'conflict|' END||order_id FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
   fi
   local status_a status_b
   status_a="${a%%|*}"
@@ -63,7 +65,7 @@ race() {
     return 1
   fi
   local count
-  count="$(psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -c "SELECT count(*) FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
+  count="$(psql -q -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -c "SELECT count(*) FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
   test "$count" = "1"
   echo "PASS $expected race: $a / $b"
 }
