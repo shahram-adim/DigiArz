@@ -93,14 +93,14 @@ BEGIN
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
 
-  -- Pair mismatch is rejected by the composite quote-to-mapping foreign key.
+  -- The BEFORE trigger rejects a pair mismatch before the composite FK is evaluated.
   BEGIN
     INSERT INTO provider_mapping_rehearsal.quotes
     VALUES ('12121212-1212-4212-8212-121212121212',
       'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       '22222222-2222-4222-8222-222222222222','exchange_a','native-42',12.5,now());
     RAISE EXCEPTION 'wrong-pair quote unexpectedly accepted';
-  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  EXCEPTION WHEN check_violation THEN NULL;
   END;
 
   -- Pending and disabled mappings cannot authorize quote ingestion.
