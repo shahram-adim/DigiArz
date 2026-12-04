@@ -166,6 +166,7 @@ CREATE TABLE public.canonical_demo_trades (
   fee numeric(50,24) NOT NULL DEFAULT 0 CHECK (fee >= 0),
   quote_amount numeric(50,24) NOT NULL CHECK (quote_amount > 0),
   idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
+  UNIQUE (id, user_id),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT
