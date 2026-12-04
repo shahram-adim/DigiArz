@@ -9,17 +9,20 @@ CREATE TABLE public.canonical_demo_pairs (
   display_symbol text NOT NULL CHECK (length(trim(display_symbol)) > 0),
   is_enabled boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (base_coingecko_id, quote_asset)
+  UNIQUE (base_coingecko_id, quote_asset),
+  UNIQUE (pair_id, base_coingecko_id)
 );
 
 CREATE TABLE public.canonical_market_quotes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  pair_id uuid NOT NULL REFERENCES public.canonical_demo_pairs(pair_id) ON DELETE RESTRICT,
+  pair_id uuid NOT NULL,
   price numeric(50,24) NOT NULL CHECK (price > 0),
   provider text NOT NULL CHECK (length(trim(provider)) > 0),
   provider_asset_id text NOT NULL CHECK (length(trim(provider_asset_id)) > 0),
   observed_at timestamptz NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (pair_id, provider_asset_id)
+    REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id) ON DELETE RESTRICT
 );
 CREATE INDEX canonical_market_quotes_pair_latest_idx
   ON public.canonical_market_quotes(pair_id, observed_at DESC, id DESC);
@@ -44,7 +47,7 @@ CREATE TABLE public.canonical_asset_balances (
 CREATE TABLE public.canonical_demo_orders (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,
-  pair_id uuid NOT NULL REFERENCES public.canonical_demo_pairs(pair_id) ON DELETE RESTRICT,
+  pair_id uuid NOT NULL,
   base_coingecko_id text NOT NULL,
   side text NOT NULL CHECK (side IN ('buy','sell')),
   order_type text NOT NULL CHECK (order_type IN ('market','limit','conditional','stop_limit')),
@@ -57,7 +60,10 @@ CREATE TABLE public.canonical_demo_orders (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (filled_amount <= amount),
   CHECK (remaining_amount >= 0 AND remaining_amount = amount - filled_amount),
-  UNIQUE (id, user_id, pair_id)
+  UNIQUE (id, user_id, pair_id),
+  UNIQUE (id, user_id, pair_id, base_coingecko_id),
+  FOREIGN KEY (pair_id, base_coingecko_id)
+    REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id) ON DELETE RESTRICT
 );
 CREATE INDEX canonical_demo_orders_owner_status_idx
   ON public.canonical_demo_orders(user_id, status, created_at DESC);
@@ -81,6 +87,8 @@ CREATE TABLE public.canonical_order_reservations (
   CHECK (consumed_amount + released_amount <= reserved_amount),
   CHECK ((reserved_asset = 'BASE' AND reserved_coingecko_id IS NOT NULL AND length(trim(reserved_coingecko_id)) > 0)
       OR (reserved_asset = 'USDT' AND reserved_coingecko_id IS NULL)),
+  FOREIGN KEY (pair_id, reserved_coingecko_id)
+    REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id) ON DELETE RESTRICT,
   UNIQUE (order_id, purpose)
 );
 CREATE INDEX canonical_order_reservations_owner_status_idx
@@ -103,8 +111,8 @@ CREATE TABLE public.canonical_conditional_orders (
   executed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (order_id, user_id, pair_id)
-    REFERENCES public.canonical_demo_orders(id, user_id, pair_id) ON DELETE RESTRICT
+  FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id)
+    REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE public.canonical_stop_limit_orders (
@@ -123,8 +131,8 @@ CREATE TABLE public.canonical_stop_limit_orders (
   triggered_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (parent_order_id, user_id, pair_id)
-    REFERENCES public.canonical_demo_orders(id, user_id, pair_id) ON DELETE RESTRICT
+  FOREIGN KEY (parent_order_id, user_id, pair_id, base_coingecko_id)
+    REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE public.canonical_demo_trades (
@@ -140,8 +148,8 @@ CREATE TABLE public.canonical_demo_trades (
   quote_amount numeric(50,24) NOT NULL CHECK (quote_amount > 0),
   idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (order_id, user_id, pair_id)
-    REFERENCES public.canonical_demo_orders(id, user_id, pair_id) ON DELETE RESTRICT
+  FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id)
+    REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT
 );
 
 -- Append-only accounting evidence. Amount is signed; asset_key is USDT or a canonical asset ID.
@@ -154,7 +162,8 @@ CREATE TABLE public.canonical_demo_ledger_entries (
   entry_type text NOT NULL CHECK (entry_type IN ('funding','reserve','release','consume','trade','fee','adjustment')),
   amount numeric(50,24) NOT NULL CHECK (amount <> 0),
   idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (order_id) REFERENCES public.canonical_demo_orders(id) ON DELETE RESTRICT
 );
 CREATE INDEX canonical_demo_ledger_owner_asset_idx
   ON public.canonical_demo_ledger_entries(user_id, asset_key, created_at, id);
@@ -163,11 +172,11 @@ CREATE INDEX canonical_demo_ledger_owner_asset_idx
 ALTER TABLE public.canonical_conditional_orders
   ADD CONSTRAINT canonical_conditional_execution_order_fk
   FOREIGN KEY (execution_order_id, user_id, pair_id)
-  REFERENCES public.canonical_demo_orders(id, user_id, pair_id) ON DELETE RESTRICT;
+  REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT;
 ALTER TABLE public.canonical_stop_limit_orders
   ADD CONSTRAINT canonical_stop_limit_child_order_fk
   FOREIGN KEY (child_order_id, user_id, pair_id)
-  REFERENCES public.canonical_demo_orders(id, user_id, pair_id) ON DELETE RESTRICT;
+  REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT;
 
 -- RLS is enabled on every exposed relation. Pair and quote reads are public to authenticated users;
 -- all user-owned financial rows are owner-scoped. No client-side write grants are made.
