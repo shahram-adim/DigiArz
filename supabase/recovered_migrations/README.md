@@ -2,9 +2,14 @@
 
 **Evidence archive only — never replay these files.**
 
-These 55 SQL files were recovered read-only on 2026-12-01 from the Production project's
-`supabase_migrations.schema_migrations` table, using each row's `statements[1]`
-payload. The archive covers all 55 applied ledger versions present in the snapshot.
+The archive now covers 59 applied ledger versions present in the read-only Production ledger snapshot on 2026-12-04.
+
+- The first 55 SQL files were recovered read-only on 2026-12-01 from the Production project's
+  `supabase_migrations.schema_migrations` table, using each row's `statements[1]` payload.
+- Four Toman migration source snapshots were added on 2026-12-04 from the PR #76 rollout branch:
+  the atomic history writer, refresh lease, price-precision widening, and Vault-backed scheduler.
+  The Production ledger records version/name but not SQL bytes, so exact deployed statement parity
+  for these four snapshots is **unverified**; see each manifest entry's `source_note`.
 
 Purpose:
 - preserve the exact SQL statement text recorded for each applied migration;
