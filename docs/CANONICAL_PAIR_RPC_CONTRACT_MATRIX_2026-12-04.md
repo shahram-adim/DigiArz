@@ -94,3 +94,18 @@ The existing schema rehearsal verifies the database uniqueness boundary: the sam
 Implementation must define a canonical payload comparison that is stable for exact decimal strings and all order-type-specific fields. Do not silently normalize distinct decimal inputs, omit meaningful fields, or infer a fee/execution policy. The database unique constraint is necessary but insufficient: the write RPC must atomically arbitrate the key, compare payload identity, and return a stable prior result on a legitimate retry.
 
 All tests remain confined to disposable PostgreSQL 17. No production SQL, migration, grants, RLS, worker or order-engine changes are authorized by this design note.
+
+
+## Owner-approved Market intake prototype — 2026-12-05
+
+The owner approved a server-side transactional intake plus durable outbox, with independent worker execution. A draft-only SQL implementation now defines `place_canonical_market_order(uuid,text,text,uuid)` using the existing adapter argument names.
+
+- `p_pair_id uuid`, `p_side text`, `p_amount text` (positive decimal text, up to 24 fractional digits), `p_idempotency_key uuid`.
+- Owner comes only from `auth.uid()`; caller-supplied owner IDs are not accepted.
+- The RPC requires an enabled pair and a latest quote aged 0–60 seconds (allowing at most 5 seconds of clock skew into the future).
+- Buy: reserves `amount × quote × 1.01` USDT; sell: reserves the exact base quantity. The 1% / 100 bps buy buffer is provisional for this demo rehearsal and is not an approved final slippage setting.
+- The same transaction inserts one pending order, one reservation, one append-only reserve ledger row, and one outbox job. Any validation/funds failure rolls the entire transaction back.
+- Same owner/key/equivalent payload returns the original order; changed payload conflicts. A successful response is `pending`, never a fill.
+- The worker, executable order-book depth checks, fill/fee settlement, cancellation RPC, and all live/Production behavior remain unimplemented and blocked.
+
+This is disposable-PostgreSQL evidence only. The function is not deployed, and the browser adapter remains dormant.
