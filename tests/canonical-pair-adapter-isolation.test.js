@@ -55,8 +55,8 @@ test('cancellation rejects malformed IDs and unsupported order types before RPC'
 test('live page keeps canonical adapter and bridge dormant until full cutover approval',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.doesNotMatch(html,/canonical-pair-trading\\.js/i);
- assert.doesNotMatch(html,/canonical-pair-ui-bridge\\.js/i);
+ assert.doesNotMatch(html,/canonical-pair-trading\.js/i);
+ assert.doesNotMatch(html,/canonical-pair-ui-bridge\.js/i);
  assert.doesNotMatch(html,/DigiArzCanonicalTrading|DigiArzCanonicalPairUI/);
 });
 test('canonical UI bridge maps only unique display symbols and preserves exact pair IDs',()=>{
