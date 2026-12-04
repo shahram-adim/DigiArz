@@ -68,3 +68,23 @@ test('wallet balances and reservations match by canonical asset ID, never by a c
  assert.equal(beta.reserved_balance,'0');
  assert.equal(beta.available_balance,'2');
 });
+
+
+test('wallet summary safely reports an over-reserved state with zero available balance',async()=>{
+ const client=queryClient({});
+ client.rpc=async(name)=>({
+  data:{
+   balance_usdt:'1',
+   reserved_usdt:'2',
+   available_usdt:'0',
+   over_reserved:true
+  },
+  error:null
+ });
+ const api=create(client);
+ const summary=await api.getWalletSummary();
+ assert.equal(summary.balance_usdt,'1');
+ assert.equal(summary.reserved_usdt,'2');
+ assert.equal(summary.available_usdt,'0');
+ assert.equal(summary.over_reserved,true);
+});
