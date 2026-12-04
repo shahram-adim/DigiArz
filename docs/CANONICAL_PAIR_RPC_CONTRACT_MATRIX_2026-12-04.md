@@ -9,16 +9,16 @@ Scope: parameter names and client-side expectations only. SQL types, database co
 | RPC | Exact argument keys sent by adapter | Client-side expectation |
 |---|---|---|
 | `get_my_demo_wallet_summary` | `{}` | Object with `balance_usdt`, `reserved_usdt`, `available_usdt` as exact decimal strings and `over_reserved === false`; must satisfy available = balance - reserved and reserved <= balance. |
-| `place_canonical_market_order` | `p_pair_id`, `p_side`, `p_amount` | `p_pair_id` is UUID; side is `buy` or `sell`; amount is positive decimal text (1–24 fractional digits). Response must explicitly include `success: true`. |
-| `place_canonical_limit_order` | `p_pair_id`, `p_side`, `p_amount`, `p_limit_price` | Same identity/side/amount rules; limit price is positive decimal text. Response must explicitly include `success: true`. |
-| `place_canonical_conditional_exit` | `p_pair_id`, `p_order_kind`, `p_amount`, `p_trigger_price` | Order kind is `take_profit` or `stop_loss`; pair UUID and positive decimal strings required. Response must explicitly include `success: true`. |
-| `place_canonical_stop_limit_order` | `p_pair_id`, `p_side`, `p_amount`, `p_trigger_price`, `p_limit_price` | Side is `buy` or `sell`; pair UUID and all positive decimal strings required. Response must explicitly include `success: true`. |
-| `place_canonical_stop_limit_sell` | `p_pair_id`, `p_amount`, `p_trigger_price`, `p_limit_price` | Dedicated sell entrypoint; pair UUID and all positive decimal strings required. Response must explicitly include `success: true`. |
+| `place_canonical_market_order` | `p_pair_id`, `p_side`, `p_amount`, `p_idempotency_key` | `p_pair_id` is UUID; side is `buy` or `sell`; amount is positive decimal text (1–24 fractional digits). Response must explicitly include `success: true`. |
+| `place_canonical_limit_order` | `p_pair_id`, `p_side`, `p_amount`, `p_limit_price`, `p_idempotency_key` | Same identity/side/amount rules; limit price is positive decimal text. Response must explicitly include `success: true`. |
+| `place_canonical_conditional_exit` | `p_pair_id`, `p_order_kind`, `p_amount`, `p_trigger_price`, `p_idempotency_key` | Order kind is `take_profit` or `stop_loss`; pair UUID and positive decimal strings required. Response must explicitly include `success: true`. |
+| `place_canonical_stop_limit_order` | `p_pair_id`, `p_side`, `p_amount`, `p_trigger_price`, `p_limit_price`, `p_idempotency_key` | Side is `buy` or `sell`; pair UUID and all positive decimal strings required. Response must explicitly include `success: true`. |
+| `place_canonical_stop_limit_sell` | `p_pair_id`, `p_amount`, `p_trigger_price`, `p_limit_price`, `p_idempotency_key` | Dedicated sell entrypoint; pair UUID and all positive decimal strings required. Response must explicitly include `success: true`. |
 | `cancel_canonical_limit_order` | `p_order_id` | Canonical order UUID required. Response must explicitly include `success: true`. |
 | `cancel_canonical_conditional_order` | `p_order_id` | Canonical order UUID required. Response must explicitly include `success: true`. |
 | `cancel_canonical_stop_limit_order` | `p_order_id` | Canonical order UUID required. Response must explicitly include `success: true`. |
 
-## Non-negotiable backend contract still to specify
+All five order-placement RPCs require a caller-generated UUID request key. The server must persist it in an owner-scoped unique constraint; same owner/key/same payload returns the original logical order, while same owner/key/different payload fails closed. Child execution/trigger idempotency remains a separate lifecycle requirement.\n\n## Non-negotiable backend contract still to specify
 
 1. **Identity:** every order, reservation, conditional child, stop-limit parent/child, trade and cancellation is bound to the same canonical `pair_id`; never resolve a ticker inside a financial write RPC.
 2. **Authorization:** derive user identity from the authenticated database session; do not accept a client-supplied user ID as authority. Define explicit EXECUTE grants and RLS/table privileges for each object.
