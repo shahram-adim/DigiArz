@@ -88,6 +88,18 @@ CREATE TABLE public.canonical_order_reservations (
   FOREIGN KEY (order_id, user_id, pair_id)
     REFERENCES public.canonical_demo_orders(id, user_id, pair_id) ON DELETE RESTRICT,
   CHECK (consumed_amount + released_amount <= reserved_amount),
+  -- Reservation lifecycle status must agree with the exact remaining amount.
+  CHECK (
+    (status = 'reserved' AND consumed_amount = 0 AND released_amount = 0)
+    OR (status = 'partially_consumed'
+        AND consumed_amount + released_amount > 0
+        AND consumed_amount + released_amount < reserved_amount)
+    OR (status = 'consumed'
+        AND consumed_amount = reserved_amount AND released_amount = 0)
+    OR (status = 'released'
+        AND consumed_amount + released_amount = reserved_amount
+        AND released_amount > 0)
+  ),
   CHECK ((reserved_asset = 'BASE' AND reserved_coingecko_id IS NOT NULL AND length(trim(reserved_coingecko_id)) > 0)
       OR (reserved_asset = 'USDT' AND reserved_coingecko_id IS NULL)),
   FOREIGN KEY (pair_id, reserved_coingecko_id)
