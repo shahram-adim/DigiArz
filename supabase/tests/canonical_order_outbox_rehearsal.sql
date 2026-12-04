@@ -11,6 +11,8 @@ DECLARE
   v_token2 uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02';
   v_attempts integer;
   v_status text;
+  v_rows integer;
+  v_current_token uuid;
 BEGIN
   INSERT INTO public.canonical_demo_orders(
     id,user_id,pair_id,base_coingecko_id,side,order_type,amount,
@@ -72,11 +74,28 @@ BEGIN
   RETURNING q.attempts INTO v_attempts;
   IF v_attempts <> 2 THEN RAISE EXCEPTION 'Expired lease was not safely reclaimed'; END IF;
 
-  -- Completion clears lease metadata and records a durable completion time.
+  -- Fencing: the previous worker's stale token must not complete the reclaimed job.
+  UPDATE public.canonical_order_outbox
+     SET status='completed',lease_token=NULL,lease_until=NULL,
+         completed_at=now(),updated_at=now()
+   WHERE id=v_job AND status='leased' AND lease_token=v_token;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN RAISE EXCEPTION 'Stale worker token unexpectedly completed a reclaimed job'; END IF;
+
+  SELECT status,lease_token INTO v_status,v_current_token
+    FROM public.canonical_order_outbox WHERE id=v_job;
+  IF v_status <> 'leased' OR v_current_token <> v_token2 THEN
+    RAISE EXCEPTION 'Stale worker attempt changed the current lease';
+  END IF;
+
+  -- Only the current lease token may complete the job.
   UPDATE public.canonical_order_outbox
      SET status='completed',lease_token=NULL,lease_until=NULL,
          completed_at=now(),updated_at=now()
    WHERE id=v_job AND status='leased' AND lease_token=v_token2;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 1 THEN RAISE EXCEPTION 'Current lease token could not complete its job'; END IF;
+
   SELECT status INTO v_status FROM public.canonical_order_outbox WHERE id=v_job;
   IF v_status <> 'completed' THEN RAISE EXCEPTION 'Worker completion did not persist'; END IF;
 
