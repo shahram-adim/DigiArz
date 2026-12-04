@@ -256,3 +256,15 @@ test('canonical catalog pagination and 500-ID quote chunks retain every enabled 
  assert.equal(c.calls.filter(x=>x.table==='crypto_assets').length,2);
  assert.deepEqual(c.calls.filter(x=>x.table==='canonical_demo_pairs').map(x=>[x.start,x.end]),[[0,499],[500,999]]);
 });
+
+
+test('Stop-Limit sell uses its dedicated canonical RPC and exact pair identity',async()=>{
+ const c=client(),api=create(c);
+ await api.placeStopLimitSell({pair_id:pair,amount:'1.25',trigger_price:'10.5',limit_price:'10.25'});
+ assert.deepEqual(c.calls,[{
+  name:'place_canonical_stop_limit_sell',
+  args:{p_pair_id:pair,p_amount:'1.25',p_trigger_price:'10.5',p_limit_price:'10.25'}
+ }]);
+ assert.throws(()=>api.placeStopLimitSell({pair_id:'BTCUSDT',amount:'1',trigger_price:'2',limit_price:'1.9'}),/pair_id UUID/);
+ assert.equal(c.calls.length,1);
+});
