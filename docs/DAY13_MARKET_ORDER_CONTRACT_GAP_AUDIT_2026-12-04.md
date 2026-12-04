@@ -50,12 +50,13 @@ These are product/accounting policy decisions. Do not infer them from UI behavio
 
 ## Day 13 result
 
-- Static audit completed; no code or database behavior changed.
-- Concrete contract gaps identified: idempotency coverage across all order-entry paths, stale Market RPC argument matrix, absent write/cancel RPC implementations, and unresolved Market execution/reservation semantics.
+- Static source audit completed; isolated Node contract fixtures were corrected to match the already-existing adapter idempotency contract for all five placement paths.
+- The matrix already lists `p_idempotency_key` on all five placement RPCs; the earlier claim that the matrix omitted the Market argument was withdrawn.
+- Remaining backend gaps: eight write/cancel RPC implementations are absent from the draft SQL, and server-side replay semantics, Market execution policy, quote/slippage, reservations and fee/rounding remain unresolved.
 - Do not implement order SQL until the contract and acceptance tests explicitly cover all placement paths, replay behavior, concurrency, rollback, ledger conservation and owner isolation.
 - PR #77 remains Draft/open/unmerged; canonical adapter remains absent from the live `index.html`.
 - No Production SQL, migration, schema, data, Auth/RLS/ACL, Cron, Worker, order-engine, wallet, balance or permission changes.
 
 ## Next safe action
 
-Revise the design contract and isolated tests so all placement requests have explicit idempotency behavior, then specify the pending-vs-immediate Market execution policy and reservation/fee rules. Keep all rehearsals on disposable PostgreSQL 17. Do not deploy or activate the adapter.
+Continue with backend contract design and disposable PostgreSQL acceptance tests for owner-scoped same-key replay, conflicting-payload rejection, concurrent duplicates, atomic reservation/ledger invariants and cancellation/child lifecycle. Product choices for Market execution, quote age/slippage and fee/reservation rounding require explicit owner approval; do not infer them. Do not deploy or activate the adapter.
