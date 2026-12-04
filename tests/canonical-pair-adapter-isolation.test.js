@@ -236,3 +236,23 @@ test('canonical UI bridge accepts 24 fractional digits and rejects excess precis
  assert.equal(rows[1].canonical_tradable,false);
  assert.equal(rows[1].canonical_quote_price,null);
 });
+
+
+test('canonical catalog pagination and 500-ID quote chunks retain every enabled pair',async()=>{
+ const fixedNow=Date.parse('2026-12-04T10:00:00Z');
+ const pairs=Array.from({length:501},(_,i)=>{
+  const n=String(i+1).padStart(12,'0');
+  return {pair_id:'11111111-1111-4111-8111-'+n,base_coingecko_id:'asset-'+n,quote_asset:'USDT',display_symbol:'A'+n,is_enabled:true};
+ });
+ const quotes=pairs.map(p=>({pair_id:p.pair_id,price:'1.000000000000000000000001',observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:p.base_coingecko_id}));
+ const assets=pairs.map(p=>({coingecko_id:p.base_coingecko_id,symbol:p.display_symbol,name:p.display_symbol}));
+ const c=queryClient({canonical_demo_pairs:pairs,canonical_market_quotes:quotes,crypto_assets:assets});
+ const api=create(c,{now:()=>fixedNow});
+ const rows=await api.listEnabledPairs();
+ assert.equal(rows.length,501);
+ assert.ok(rows.every(row=>row.tradable===true));
+ assert.equal(c.calls.filter(x=>x.table==='canonical_demo_pairs').length,2);
+ assert.equal(c.calls.filter(x=>x.table==='canonical_market_quotes').length,2);
+ assert.equal(c.calls.filter(x=>x.table==='crypto_assets').length,2);
+ assert.equal(c.calls.filter(x=>x.table==='canonical_demo_pairs').reduce((n,x)=>n+(x.end-x.start+1),0),501);
+});
