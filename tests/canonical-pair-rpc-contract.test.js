@@ -89,3 +89,23 @@ test('wallet summary RPC rejects a non-conserving reservation response',async()=
   const api=create(client);
   await assert.rejects(api.getWalletSummary(),/reservation invariant/);
 });
+
+
+test('cancellation rejects malformed canonical IDs and unsupported types before RPC',async()=>{
+  const client=rpcClient(),api=create(client);
+  for(const order_id of ['BTCUSDT','not-a-uuid','']) {
+    assert.throws(()=>api.cancelOrder({order_id,order_type:'limit'}),/canonical order UUID/);
+  }
+  assert.throws(()=>api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
+  assert.equal(client.calls.length,0);
+});
+
+test('write RPC responses that do not explicitly confirm success fail closed',async()=>{
+  const client=rpcClient();
+  client.rpc=async(name,args)=>({data:{success:false,message:'idempotency conflict'},error:null});
+  const api=create(client);
+  await assert.rejects(
+    api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1',idempotency_key:request}),
+    /idempotency conflict/
+  );
+});
