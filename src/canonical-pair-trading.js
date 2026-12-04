@@ -12,7 +12,8 @@
   function side(value){if(value!=='buy'&&value!=='sell')throw new TypeError('Order side must be buy or sell');return value;}
   const SCALE=10n**18n;
   function scaledDecimal(value,label){
-    const s=String(value??'');
+    if(typeof value!=='string')throw new Error('Canonical '+label+' must be returned as an exact decimal string');
+    const s=value;
     if(!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,18})?$/.test(s))throw new Error('Invalid canonical '+label+' decimal');
     const [whole,fraction='']=s.split('.');
     return BigInt(whole)*SCALE+BigInt((fraction+'0'.repeat(18)).slice(0,18));
