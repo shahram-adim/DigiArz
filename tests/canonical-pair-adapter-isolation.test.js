@@ -48,3 +48,12 @@ test('cancellation rejects malformed IDs and unsupported order types before RPC'
  assert.throws(()=>api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
  assert.equal(c.calls.length,0);
 });
+
+
+test('canonical pair adapter remains dormant and is not loaded by the live page',()=>{
+ const fs=require('node:fs');
+ const path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ assert.doesNotMatch(html,/canonical-pair-trading\\.js/i);
+ assert.doesNotMatch(html,/DigiArzCanonicalTrading/);
+});
