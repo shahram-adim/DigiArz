@@ -72,6 +72,43 @@ CREATE TABLE public.canonical_demo_orders (
 CREATE INDEX canonical_demo_orders_owner_status_idx
   ON public.canonical_demo_orders(user_id, status, created_at DESC);
 
+-- Durable outbox for isolated canonical demo order execution.
+-- No worker, scheduler, or client grants are created by this prototype.
+CREATE TABLE public.canonical_order_outbox (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  event_key text NOT NULL CHECK (length(trim(event_key)) > 0),
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','leased','completed','dead_letter')),
+  attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  max_attempts integer NOT NULL DEFAULT 8 CHECK (max_attempts > 0),
+  available_at timestamptz NOT NULL DEFAULT now(),
+  lease_token uuid,
+  lease_until timestamptz,
+  last_error text,
+  completed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (order_id,user_id)
+    REFERENCES public.canonical_demo_orders(id,user_id) ON DELETE RESTRICT,
+  UNIQUE (event_key),
+  UNIQUE (order_id),
+  CHECK (
+    (status = 'leased' AND lease_token IS NOT NULL AND lease_until IS NOT NULL)
+    OR (status <> 'leased' AND lease_token IS NULL AND lease_until IS NULL)
+  ),
+  CHECK ((status = 'completed' AND completed_at IS NOT NULL)
+      OR (status <> 'completed' AND completed_at IS NULL)),
+  CHECK (attempts <= max_attempts)
+);
+CREATE INDEX canonical_order_outbox_claim_idx
+  ON public.canonical_order_outbox(available_at,created_at,id)
+  WHERE status = 'pending';
+CREATE INDEX canonical_order_outbox_expired_lease_idx
+  ON public.canonical_order_outbox(lease_until,id)
+  WHERE status = 'leased';
+
 CREATE TABLE public.canonical_order_reservations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id uuid NOT NULL,
@@ -227,6 +264,7 @@ ALTER TABLE public.canonical_market_quotes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_demo_wallets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_asset_balances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_demo_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canonical_order_outbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_order_reservations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_conditional_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_stop_limit_orders ENABLE ROW LEVEL SECURITY;
@@ -261,6 +299,7 @@ REVOKE ALL ON TABLE
   public.canonical_demo_wallets,
   public.canonical_asset_balances,
   public.canonical_demo_orders,
+  public.canonical_order_outbox,
   public.canonical_order_reservations,
   public.canonical_conditional_orders,
   public.canonical_stop_limit_orders,
