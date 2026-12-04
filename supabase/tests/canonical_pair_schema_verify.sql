@@ -77,7 +77,7 @@ END $$;
 
 
 -- Adapter/schema contract: every selected lifecycle display/diagnostic column exists.
-DO $
+DO $contract$
 DECLARE
   v_missing text;
 BEGIN
@@ -98,7 +98,7 @@ BEGIN
   IF v_missing IS NOT NULL THEN
     RAISE EXCEPTION 'Canonical adapter/schema contract missing columns: %', v_missing;
   END IF;
-END $;
+END $contract$;
 
 -- RLS must expose only the authenticated user's wallet/balances/orders.
 SET ROLE authenticated;
