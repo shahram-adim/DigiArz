@@ -398,7 +398,7 @@ WHERE base_coingecko_id IN ('aero','aerodrome-finance');
 DO $quote_assert$
 DECLARE v_count integer; v_sum numeric;
 BEGIN
-  SELECT count(*),sum(last_price) INTO v_count,v_sum
+  SELECT count(*),sum(last_price::numeric) INTO v_count,v_sum
   FROM public.canonical_demo_market
   WHERE display_symbol='AEROUSDT';
   IF v_count<>2 OR v_sum<>10 THEN
