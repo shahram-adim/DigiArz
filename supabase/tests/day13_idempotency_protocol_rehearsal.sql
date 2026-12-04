@@ -51,6 +51,7 @@ DECLARE
   replay_id uuid;
   other_owner_id uuid;
   result text;
+  changed_payload jsonb;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub',owner_a::text,true);
   SELECT outcome,out_order_id INTO result,first_id
@@ -63,9 +64,8 @@ BEGIN
   FROM day13_idempotency_rehearsal.submit(k,'{"pair":"BTC-USDT","qty":"0.0101","side":"buy"}');
   IF result <> 'conflict' THEN RAISE EXCEPTION 'changed payload did not conflict'; END IF;
   -- Every execution-affecting field must participate in conflict detection.
-  FOR result IN
-    SELECT day13_idempotency_rehearsal.submit(k,payload)->>0
-    FROM (VALUES
+  FOR changed_payload IN
+    SELECT payload FROM (VALUES
       ('{"pair":"ETH-USDT","qty":"0.0100","side":"buy"}'::jsonb),
       ('{"pair":"BTC-USDT","qty":"0.0100","side":"sell"}'::jsonb),
       ('{"pair":"BTC-USDT","qty":"0.0100","side":"buy","type":"limit"}'::jsonb),
@@ -73,6 +73,8 @@ BEGIN
       ('{"pair":"BTC-USDT","qty":"0.0100","side":"buy","trigger":"64000"}'::jsonb)
     ) AS changed(payload)
   LOOP
+    SELECT outcome INTO result
+    FROM day13_idempotency_rehearsal.submit(k,changed_payload);
     IF result <> 'conflict' THEN
       RAISE EXCEPTION 'changed pair/side/type/price/trigger did not conflict';
     END IF;
