@@ -50,7 +50,8 @@ test('wallet balances and reservations match by canonical asset ID, never by a c
    {user_id:'u1',coingecko_id:'asset-beta',balance:'2',updated_at:'2026-12-04T09:00:00Z'}
   ],
   canonical_order_reservations:[
-   {user_id:'u1',reserved_coingecko_id:'asset-alpha',reserved_asset:'BASE',reserved_amount:'0.000000000000000000000001',consumed_amount:'0',released_amount:'0',status:'reserved'}
+   {user_id:'u1',reserved_coingecko_id:'asset-alpha',reserved_asset:'BASE',reserved_amount:'0.000000000000000000000001',consumed_amount:'0',released_amount:'0',status:'reserved'},
+   {user_id:'u1',reserved_coingecko_id:'asset-alpha',reserved_asset:'BASE',reserved_amount:'0.000000000000000000000002',consumed_amount:'0.000000000000000000000001',released_amount:'0',status:'partially_consumed'}
   ],
   crypto_assets:[
    {coingecko_id:'asset-alpha',symbol:'DUP',name:'Alpha Asset'},
