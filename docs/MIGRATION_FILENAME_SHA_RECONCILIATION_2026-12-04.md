@@ -85,3 +85,20 @@ The four unresolved normalized-text differences are:
 These four are **not cleared** by this screening. They need line-level SQL review against the recovered ledger statements and dependency/behavior analysis before any replay or migration-history decision. In particular, preserve the already-recorded precision migration exception and the Kifpool substantive divergence for explicit review.
 
 The 14 normalized matches are candidates for content-equivalence confirmation, not evidence that they were deployed exactly as archived. The archive is a recovered applied-ledger evidence set; current-main files are source-tree candidates. No migration was replayed, renamed, copied, or altered.
+
+
+## Manual review of the four normalized-difference candidates
+
+Read-only side-by-side review of the exact recovered-ledger SQL and current-main source files found:
+
+1. **20261113162051 — conditional/TP-SL engine:** The visible differences are primarily statement formatting/line wrapping and the archive's provenance comments. The table columns, indexes, policies, and function bodies appear substantially aligned in the inspected sections. This is not yet a formal parser-based semantic equivalence result; keep as formatting-only candidate pending a full SQL AST or disposable replay comparison.
+2. **20261113162130 — conditional execution price lock:** The function body appears identical in the line-level inspection; current main has a final semicolon where the recovered archive ends without one. This is a statement terminator difference, not evidence of changed function behavior.
+3. **20261115125926 — micro-asset price precision:** A material migration-shape difference exists. The recovered applied statement explicitly uses `BEGIN;`, drops `public.market_prices_with_toman` without `IF EXISTS`, alters the numeric precision, recreates the view, grants access, and commits. Current main uses `DROP VIEW IF EXISTS` and does not wrap the same operations in the explicit transaction shown in the archive. Do not treat these as equivalent; review exact deployed order/transaction semantics and dependencies.
+4. **20261115135818 — Kifpool exact CoinGecko matching:** This is a substantive function-body divergence, not formatting. The recovered applied statement includes additional matching/alias logic (including exact `nameId` + normalized asset-name matching and candidate-count handling) that is not present in the current-main copy shown by the comparison. Current main also has different/expanded ingestion handling in portions of the function. Do not replace either version or replay it without a dedicated behavior and dependency review.
+
+### Updated classification
+
+- 2 of the 4 earlier normalized-difference candidates now appear to be formatting/terminator-only candidates on manual inspection, but still need formal SQL equivalence validation.
+- 2 are confirmed material migration-shape/function-body divergences: the micro-asset precision migration and Kifpool matching function.
+- No SQL was executed. No files in `supabase/migrations/` or the recovered archive were changed. The recovered archive remains evidence-only, not a replay set.
+- Required next work: obtain a full SQL-aware diff for the two material divergences, verify dependent views/functions/grants, and test both candidate histories only in disposable PostgreSQL 17 before any Production consideration.
