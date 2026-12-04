@@ -913,3 +913,13 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Relevant commits: adapter `ffb19cf58a2ebb93cf15c716535c96e647bc3585`; Node tests `928a93b9ff7be4f602037e4fc0a9327bfe6cc7a7`; schema `f6c7afc4329ca672397131a3aa5bb0489a40b951`; SQL verification `b6717b7928d8d4e59d2c75bd955508d7a123d531`.
 - CI for intermediate commits is running; final validation must be against the final PR head. Do not mark this checkpoint complete until PostgreSQL and Node CI pass.
 - Still blocked: full RPC execution semantics (pending worker vs immediate fill), quote-age/slippage policy, fee and reservation rounding, atomic ledger implementation, and two-session concurrent duplicate/overspend tests. No Market RPC SQL implementation or adapter activation yet.
+
+
+## 2026-12-04 — Day 12 differential CI gates completed on PR #77
+- Current PR #77 head verified as `57027846b79ecce9741c5f2ce9b868aeb9257ef0`; PR remains open, Draft, unmerged.
+- Dedicated PostgreSQL 17 Stop-Limit lock-scope differential run `47402376327` completed SUCCESS on this exact head. It demonstrated both outcomes: parent/conditional-only row locks allow a concurrent child-row update; including the child row in the lock list blocks that update until lock release. This is behavioral evidence only; it does not select the correct Production policy.
+- Full exact-decimal workflow run `47402376266` completed SUCCESS on the same exact head: 29/29 steps, zero failures. It includes Node/browser tests, exact-decimal widening and rollback gates, Market/Limit/Stop-Limit/TP-SL lifecycle tests, real two-session Limit/TP-SL/Stop-Limit and trigger-vs-cancel races, canonical-pair schema/RLS rehearsal, Toman history concurrency, and Day 12 Limit rounding-boundary SQL.
+- Day 12's two current CI gates are green. The broader lock-policy acceptance matrix is not fully exhausted: sibling-child contention, explicit no-starvation/progress under sustained contention, and further parent/child transition permutations remain candidates for additional isolated tests. Keep the semantic decision open until these are reviewed against actual intended behavior.
+- The Limit rounding and Stop-Limit lock differences remain release-review items; passing arithmetic/concurrency fixtures does not authorize promotion of either draft behavior into Production.
+- No Production schema/function/migration/ACL/RLS/cron/auth/order-engine changes, no merge/deployment, and no live user/order/wallet data changes. PR #77 remains Draft/unmerged.
+- Next: extend the isolated Stop-Limit concurrency matrix for sibling-child contention and SKIP LOCKED progress/no-starvation, then review the intended lock policy before any rollout proposal.
