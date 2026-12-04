@@ -212,7 +212,7 @@ DECLARE
   v_pair uuid := '11111111-1111-4111-8111-111111111111';
   v_user_a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   v_user_b uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-  v_key text := 'day5-market-request-001';
+  v_key text := '55555555-5555-4555-8555-555555555555';
 BEGIN
   INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
   VALUES (v_user_a,v_pair,'asset-alpha','buy','market',0.1,0.1,'pending',v_key);
