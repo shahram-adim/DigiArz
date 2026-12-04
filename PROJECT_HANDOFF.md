@@ -894,3 +894,12 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - No Production SQL/migration, deploy, merge, Auth/RLS/ACL change, Cron/Worker change, order-engine change, or live balance/order mutation was performed.
 - Known blockers remain visible: review exact-decimal Limit gross/fee rounding and Stop-Limit lock scope differences before any rollout; canonical RPCs are still draft-only and adapter remains dormant. PR #77 description also explicitly requires no live UI cutover.
 - Next: Day 5 test-first isolated PostgreSQL implementation of the canonical Market-order RPC, starting with exact reservation/ledger invariants, owner isolation, idempotency, and concurrent duplicate submission. Do not write executable Production migrations or activate the adapter.
+
+
+## Day 5 started — Market-order safety contract (2026-12-04)
+- Added `docs/CANONICAL_MARKET_ORDER_RPC_DAY5_2026-12-04.md` at commit `2cbfc96e0cbb24a1d67edbd85b70bdb7f7a5451c`.
+- Contract review found the current adapter's Market RPC has no client request idempotency key and the order schema has no owner-scoped request-key uniqueness. Trade/ledger idempotency alone cannot prevent duplicate order creation before a trade exists.
+- Execution semantics are also unresolved (pending worker vs immediate fill), as are fee/reservation rounding and slippage policy. Therefore no executable Market-order SQL was authored; proceeding without these definitions would risk duplicate orders or incorrect reservations.
+- Day 5 initial progress: contract gap and acceptance matrix documented; implementation is gated pending test-first adapter/schema changes and explicit execution policy.
+- Current PR #77 head verified as `2cbfc96e0cbb24a1d67edbd85b70bdb7f7a5451c`, open Draft/unmerged. The latest commit is documentation-only; CI for this new head must be checked before claiming validation.
+- Next action: update dormant adapter + Node contract tests to require an owner-scoped idempotency request key, then add matching unique constraint to the draft schema and disposable PostgreSQL tests. Keep all work isolated and no Production changes.
