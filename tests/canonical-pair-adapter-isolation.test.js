@@ -50,10 +50,20 @@ test('cancellation rejects malformed IDs and unsupported order types before RPC'
 });
 
 
-test('canonical pair adapter remains dormant and is not loaded by the live page',()=>{
+test('live market bridge loads canonical pair identities and fails closed on legacy order paths',()=>{
  const fs=require('node:fs');
  const path=require('node:path');
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.doesNotMatch(html,/canonical-pair-trading\\.js/i);
- assert.doesNotMatch(html,/DigiArzCanonicalTrading/);
+ assert.match(html,/<script src="\\.\\/src\\/canonical-pair-trading\\.js"><\\/script>/i);
+ assert.match(html,/function attachCanonicalPairIdentity\\(/);
+ assert.match(html,/function assertCanonicalPairOrderPath\\(/);
+ assert.match(html,/DigiArzCanonicalTrading\\.create\\(supabaseClient\\)\\.listEnabledPairs\\(\\)/);
+ for(const fn of ['async function trade\\(side\\)','async function placeLimitOrder\\(\\)','async function placeConditionalExitOrder\\(\\)','async function placeStopLimitOrder\\(\\)']){
+  const start=html.search(new RegExp(fn));
+  assert.ok(start>=0,'missing entrypoint '+fn);
+  const next=html.indexOf('\\nasync function ',start+1);
+  const body=html.slice(start,next<0?undefined:next);
+  assert.match(body,/assertCanonicalPairOrderPath\\(marketEntry\\)/,'entrypoint lacks canonical pair guard: '+fn);
+ }
+ assert.match(html,/canonical_tradable===true/,'chart actions must require a fresh canonical tradable pair');
 });
