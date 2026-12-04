@@ -95,5 +95,6 @@ test('canonical UI bridge rejects invalid pair UUIDs, zero prices and explicitly
   {pair_id:pair,display_symbol:'AMBIG',price:'1',quote_fresh:true,tradable:true,identity_ambiguous:true}
  ]);
  for(const row of rows)assert.equal(row.canonical_tradable,false);
+ assert.equal(rows[0].canonical_pair_id,null);
  assert.equal(rows[2].canonical_identity_ambiguous,true);
 });
