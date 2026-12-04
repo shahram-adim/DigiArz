@@ -55,13 +55,15 @@ test('canonical pair reader keeps duplicate tickers isolated and fails closed on
   {pair_id:'11111111-1111-4111-8111-111111111111',base_coingecko_id:'asset-one',quote_asset:'USDT',display_symbol:'ABCUSDT',is_enabled:true},
   {pair_id:'22222222-2222-4222-8222-222222222222',base_coingecko_id:'asset-two',quote_asset:'USDT',display_symbol:'ABCUSDT',is_enabled:true},
   {pair_id:'33333333-3333-4333-8333-333333333333',base_coingecko_id:'asset-three',quote_asset:'USDT',display_symbol:'XYZUSDT',is_enabled:true},
-  {pair_id:'44444444-4444-4444-8444-444444444444',base_coingecko_id:'asset-four',quote_asset:'USDT',display_symbol:'ZEROUSDT',is_enabled:true}
+  {pair_id:'44444444-4444-4444-8444-444444444444',base_coingecko_id:'asset-four',quote_asset:'USDT',display_symbol:'ZEROUSDT',is_enabled:true},
+  {pair_id:'55555555-5555-4555-8555-555555555555',base_coingecko_id:'asset-five',quote_asset:'USDT',display_symbol:'EXPUSDT',is_enabled:true}
  ];
  const quotes=[
   {pair_id:pairs[0].pair_id,price:'1.25',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-one'},
   {pair_id:pairs[1].pair_id,price:'8.75',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-two'},
   {pair_id:pairs[2].pair_id,price:'3',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'wrong-id'},
-  {pair_id:pairs[3].pair_id,price:'0',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-four'}
+  {pair_id:pairs[3].pair_id,price:'0',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-four'},
+  {pair_id:pairs[4].pair_id,price:'1e-8',observed_at:new Date(now-1000).toISOString(),provider:'CoinGecko',provider_asset_id:'asset-five'}
  ];
  const assets=pairs.map((p,i)=>({coingecko_id:p.base_coingecko_id,symbol:'ABC',name:'Asset '+i,image_url:null}));
  const rows={canonical_demo_pairs:pairs,canonical_market_quotes:quotes,crypto_assets:assets};
@@ -78,7 +80,7 @@ test('canonical pair reader keeps duplicate tickers isolated and fails closed on
   rpc:async()=>({data:{success:true},error:null})
  };
  const result=await create(client,{now:()=>now}).listEnabledPairs();
- assert.equal(result.length,4);
+ assert.equal(result.length,5);
  assert.deepEqual(result.slice(0,2).map(x=>x.pair_id),[pairs[0].pair_id,pairs[1].pair_id]);
  assert.deepEqual(result.slice(0,2).map(x=>x.price),['1.25','8.75']);
  assert.deepEqual(result.slice(0,2).map(x=>x.tradable),[true,true]);
@@ -86,6 +88,8 @@ test('canonical pair reader keeps duplicate tickers isolated and fails closed on
  assert.equal(result[2].tradable,false);
  assert.equal(result[3].price,null);
  assert.equal(result[3].tradable,false);
+ assert.equal(result[4].price,null);
+ assert.equal(result[4].tradable,false);
 });
 
 
