@@ -34,6 +34,20 @@ BEGIN
   SELECT v_user_a,v_order,t.id,'asset-alpha','trade',-0.25,'ledger:test-1'
   FROM public.canonical_demo_trades t WHERE t.idempotency_key='fill:test-1';
 
+  -- A ledger entry cannot point to another owner's order or trade.
+  BEGIN
+    INSERT INTO public.canonical_demo_ledger_entries(user_id,order_id,asset_key,entry_type,amount,idempotency_key)
+    VALUES (v_user_b,v_order,'USDT','adjustment',-0.01,'ledger:wrong-order-owner');
+    RAISE EXCEPTION 'Cross-owner ledger/order link unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+
+  BEGIN
+    INSERT INTO public.canonical_demo_ledger_entries(user_id,trade_id,asset_key,entry_type,amount,idempotency_key)
+    SELECT v_user_b,id,'USDT','adjustment',-0.01,'ledger:wrong-trade-owner'
+      FROM public.canonical_demo_trades WHERE idempotency_key='fill:test-1';
+    RAISE EXCEPTION 'Cross-owner ledger/trade link unexpectedly accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+
   -- Append-only ledger must reject every destructive mutation path.
   BEGIN
     UPDATE public.canonical_demo_ledger_entries
