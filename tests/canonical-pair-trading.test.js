@@ -31,6 +31,13 @@ test('rejects symbol-only order requests and malformed pair ids',async()=>{
  assert.throws(()=>api.placeMarketOrder({symbol:'ABCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
  assert.throws(()=>api.placeLimitOrder({pair_id:'ABCUSDT',side:'buy',amount:'1',limit_price:'2'}),/pair_id UUID/);
 });
+test('order adapter rejects JSON numbers, over-scale decimals and invalid market/limit sides',()=>{
+ const api=create(fakeClient());
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:0.1}),/positive decimal string/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'0.1234567890123456789'}),/positive decimal string/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'short',amount:'1'}),/Order side must be buy or sell/);
+ assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'hold',amount:'1',limit_price:'2'}),/Order side must be buy or sell/);
+});
 test('rejects invalid quantities, unsafe numeric notation and unsupported exits',async()=>{
  const api=create(fakeClient());
  assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
