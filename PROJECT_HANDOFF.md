@@ -1030,3 +1030,12 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Commit: f8bc5ce5a21d81882aa4daada686330a471405a6. Documentation-only change; no CI result is claimed for this new head.
 - PR #77 remains Draft/unmerged; adapter remains dormant. No Production, migration, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, order or balance changes.
 - Next: verify current PR checks on this documentation head, then continue static RPC/security contract review without inventing unresolved financial policies.
+
+
+## 2026-12-04 — PR #77 CI verification on wallet-summary clarification head
+
+- Verified PR #77 remains open, Draft, and unmerged at commit `73b024737422dfd47f0617192a3687ecafe97faf`.
+- Exact decimal workflow run [47413464794](https://github.com/shahram-adim/DigiArz/actions/runs/47413464794) completed successfully; all 30 steps passed. Coverage included exact-decimal/browser integration, PostgreSQL arithmetic and Toman upsert regressions, disposable schema-widening/rollback rehearsals, Market/Limit/Stop-Limit/TP-SL lifecycle integrations, two-session worker/cancel/trigger race tests, canonical pair schema and RLS rehearsal, Day 13 owner-scoped idempotency rehearsal, and Limit quote-rounding boundaries.
+- Day 12 Stop-Limit lock-scope differential workflow run [47413464784](https://github.com/shahram-adim/DigiArz/actions/runs/47413464784) completed successfully; all job steps passed.
+- These are CI-only/disposable PostgreSQL results. They do not authorize or demonstrate Production migration/deployment, actual Production RPC availability, or financial write-RPC implementation.
+- No merge, publish, Production DDL/DML, migration, grants/RLS change, Cron/Worker/order-engine change, or paid infrastructure was performed.
