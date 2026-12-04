@@ -944,3 +944,11 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Produce explicit acceptance tests/contracts before any Market-order SQL implementation.
 - Use disposable PostgreSQL 17 only for rehearsals. Do not deploy, migrate, activate the UI adapter, or alter live order workers.
 - Do not infer unresolved execution/fee policies. Keep PR #77 Draft/unmerged and adapter dormant.
+
+
+### Day 13 static audit result — 2026-12-04
+- Added `docs/DAY13_MARKET_ORDER_CONTRACT_GAP_AUDIT_2026-12-04.md` (commit `fea88ab73ec8b00b7e3c35f9deed98537d8efbfd`).
+- Verified idempotency is currently asymmetric: Market placement sends a required `p_idempotency_key`; Limit, conditional-exit and both Stop-Limit placement paths do not.
+- The RPC contract matrix omits the Market idempotency argument; the current draft RPC SQL implements only the wallet-summary read RPC, not the eight write/cancel RPCs expected by the adapter.
+- Market pending-vs-immediate execution, quote/slippage, reservation and fee/rounding policy remain unresolved. No policy was guessed or promoted.
+- Day 13 static audit is complete; contract correction and isolated idempotency/concurrency tests remain. PR stays Draft/unmerged; adapter remains dormant.
