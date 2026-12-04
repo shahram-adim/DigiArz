@@ -44,3 +44,23 @@ All five order-placement RPCs require a caller-generated UUID request key. The s
 ## Evidence boundary
 
 This matrix records what the current browser adapter sends and expects. It does **not** claim that these RPCs exist in Production, that inferred SQL types are final, or that a backend implementation has passed security/accounting review.
+
+
+## Idempotency acceptance matrix — required before write RPC implementation
+
+The existing schema rehearsal verifies the database uniqueness boundary: the same request key may be used by two different owners, while a second order for the same owner/key is rejected even when its side and amount differ. This is only the storage constraint; it is not replay behavior.
+
+| Scenario | Required server behavior | Evidence required |
+|---|---|---|
+| First request for owner + key | Create one logical order and persist a stable request/payload identity | Disposable PostgreSQL integration test |
+| Retry with same owner + key + equivalent payload | Return the original logical order/result; do not create another order, reservation, ledger entry or child | Retry-after-commit test |
+| Same owner + key, changed pair/side/type/amount/price/trigger | Reject as an idempotency conflict; do not mutate the original request | Negative integration test |
+| Two concurrent requests with same owner + key + same payload | Serialize to one logical result; exactly one order and one reservation set | Independent-session race test |
+| Two concurrent requests with same owner + key + different payload | At most one payload wins; the other fails closed | Independent-session race test |
+| Different owners reuse the same key | Remain isolated; neither owner can read or receive the other's order | Owner-isolation test |
+| Retry after transaction rollback | A later valid retry may create the order once; no partial rows survive rollback | Forced-failure/rollback test |
+| Conditional/Stop-Limit child creation and worker retry | A logical trigger creates at most one child and one set of ledger effects | Duplicate-delivery and trigger/cancel race tests |
+
+Implementation must define a canonical payload comparison that is stable for exact decimal strings and all order-type-specific fields. Do not silently normalize distinct decimal inputs, omit meaningful fields, or infer a fee/execution policy. The database unique constraint is necessary but insufficient: the write RPC must atomically arbitrate the key, compare payload identity, and return a stable prior result on a legitimate retry.
+
+All tests remain confined to disposable PostgreSQL 17. No production SQL, migration, grants, RLS, worker or order-engine changes are authorized by this design note.
