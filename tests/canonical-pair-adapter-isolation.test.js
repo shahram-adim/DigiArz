@@ -87,3 +87,13 @@ test('order entry requires every shared-ledger and lifecycle integration gate',(
  assert.equal(pairUI.assertOrderLifecycleReady(entry,all),pair);
  assert.throws(()=>pairUI.assertOrderLifecycleReady({...entry,canonical_identity_ambiguous:true},all),/fresh, unambiguous/);
 });
+
+test('canonical UI bridge rejects invalid pair UUIDs, zero prices and explicitly ambiguous identities',()=>{
+ const rows=pairUI.attach([{symbol:'BADID'},{symbol:'ZERO'},{symbol:'AMBIG'}],[
+  {pair_id:'not-a-uuid',display_symbol:'BADID',price:'1',quote_fresh:true,tradable:true},
+  {pair_id:order,display_symbol:'ZERO',price:'0',quote_fresh:true,tradable:true},
+  {pair_id:pair,display_symbol:'AMBIG',price:'1',quote_fresh:true,tradable:true,identity_ambiguous:true}
+ ]);
+ for(const row of rows)assert.equal(row.canonical_tradable,false);
+ assert.equal(rows[2].canonical_identity_ambiguous,true);
+});
