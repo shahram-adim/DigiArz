@@ -184,6 +184,27 @@ END $$;
 RESET ROLE;
 
 
+-- Placement keys must be present and canonical UUIDs at the database boundary.
+DO $required_key$
+DECLARE
+  v_pair uuid := '11111111-1111-4111-8111-111111111111';
+  v_user uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+BEGIN
+  BEGIN
+    INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
+    VALUES (v_user,v_pair,'asset-alpha','buy','market',0.1,0.1,'pending',NULL);
+    RAISE EXCEPTION 'NULL idempotency key unexpectedly accepted';
+  EXCEPTION WHEN not_null_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
+    VALUES (v_user,v_pair,'asset-alpha','buy','market',0.1,0.1,'pending','not-a-uuid');
+    RAISE EXCEPTION 'Malformed idempotency key unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END;
+$required_key$;
+
 -- Request idempotency is scoped to the owner: same key may exist for another
 -- user, but one owner cannot create two distinct orders with the same key.
 DO $idempotency$
