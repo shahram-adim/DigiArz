@@ -1,11 +1,23 @@
 # Canonical Market Order Queue / Worker Design
 Date: 2026-12-05
-Status: design-only; no runtime implementation or deployment authorization.
+Status: owner-approved architecture; draft-only Market intake RPC prototype and disposable CI rehearsal in progress. No runtime activation or deployment authorization.
 
 ## Decision
 Use a transactional order-intake plus durable outbox/queue and an independently operated worker. The browser never executes a market order and never writes balances, reservations, trades, or ledger rows directly. A successful intake response means only that the request was durably accepted, not that it was filled.
 
 This decision is scoped to the isolated canonical demo path. It does not authorize Production changes, worker/Cron deployment, live UI activation, or changes to the existing order engine.
+
+## Owner-approved Market intake policy — prototype boundary
+
+The project owner approved the server-side intake + durable outbox approach. The first implementation slice is deliberately limited to accepting a demo Market request and reserving funds; it does not match orders or create fills.
+
+- The intake RPC derives ownership from `auth.uid()`; it accepts only canonical `pair_id`, side, decimal-string base amount, and UUID idempotency key.
+- The latest server-observed quote must be no older than 60 seconds and no more than 5 seconds in the future. Missing, stale, future-dated, disabled-pair, malformed, or insufficient-funds requests fail atomically.
+- Buy requests reserve quote notional plus a **provisional 100 bps buffer**; sell requests reserve the exact base quantity. The 100 bps value is a prototype default, not a final market-risk parameter, and must be confirmed before any worker implementation or live activation.
+- One transaction writes the pending order, reservation, append-only reserve ledger entry, and one outbox event. Same-owner/same-payload retries replay the original order; changed-payload retries conflict.
+- A successful response means `pending` / accepted only. It never means filled. The worker must re-check current quote freshness and enforce an approved slippage bound against executable order-book depth before any fill.
+- This slice does not implement order-book depth ingestion, fill/fee settlement, cancellation, worker credentials, worker execution, Cron, or any Production behavior.
+
 
 ## Request lifecycle
 1. The authenticated caller submits `pair_id`, side, positive decimal-string amount, and a client-generated UUID idempotency key.
