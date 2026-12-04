@@ -122,11 +122,10 @@ test('pair identity remains fail-closed for duplicate tickers and stale canonica
  assert.match(market,/canonical_tradable:fresh&&!ambiguous/,'stale quotes must fail closed');
  const chart=html.slice(html.indexOf('function openChart('),html.indexOf('\nasync function fetchBinanceResponse'));
  assert.match(chart,/function openChart\(symbol\)/,'the live chart is still ticker-addressed and must be included in the eventual atomic cutover');
- assert.match(chart,/chartPairRows.length===1/,'chart trade buttons must require exactly one market row for the ticker');
- assert.match(chart,/!chartPairRows\[0\]\.identity_ambiguous/,'chart trade buttons must stay disabled for ambiguous canonical identity');
- assert.doesNotMatch(chart,/pair_id/,'do not claim chart identity is migrated while it is still ticker-only');
  assert.match(chart,/atomicCanonicalTradingCutoverReady=false/,'chart order entry must remain disabled until the atomic wallet/order/history cutover is approved and complete');
  assert.match(chart,/atomicCanonicalTradingCutoverReady&&chartPairRows.length===1&&!!chartPairRows\[0\]\.canonical_pair_id/,'chart entry must require a unique canonical pair identity after cutover');
+ assert.match(chart,/canonical_tradable===true&&chartPairRows\[0\]\.canonical_quote_fresh===true/,'chart entry must require a tradable pair and a fresh canonical quote after cutover');
+
 });
 
 test('canonical adapter exposes pair_id-only trading and explicit canonical lifecycle reads',()=>{
