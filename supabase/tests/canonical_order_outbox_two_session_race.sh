@@ -11,7 +11,8 @@ claim() {
 BEGIN;
 WITH candidate AS (
   SELECT id FROM public.canonical_order_outbox
-   WHERE status='pending' AND available_at <= now()
+   WHERE id='88888888-8888-4888-8888-888888888881'::uuid
+     AND status='pending' AND available_at <= now()
    ORDER BY available_at,created_at,id
    FOR UPDATE SKIP LOCKED
    LIMIT 1
