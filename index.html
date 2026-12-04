@@ -2933,6 +2933,9 @@ function exportHistoryCsv(){
  document.body.appendChild(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function assertLegacyTickerOrderPath(marketEntry){
+ if(marketEntry?.canonical_pair_id)throw new Error('این دارایی شناسه جفت‌ارز یکتا دارد؛ تا اتصال کامل ثبت، موجودی، رزرو، اجرا و تاریخچه به pair_id، ثبت سفارش از مسیر نمادی متوقف است.');
+}
 async function trade(side){
  const buy=side==='buy',symbol=$(buy?'buySymbol':'sellSymbol').value.trim().toUpperCase(),btn=$(buy?'buyBtn':'sellBtn');
  btn.disabled=true;hideMessage(tradeMsg);
@@ -2942,6 +2945,7 @@ async function trade(side){
   if(marketRows.some(x=>String(x.symbol).toUpperCase()===symbol&&x.identity_ambiguous))throw new Error('این نماد به چند دارایی متفاوت تعلق دارد؛ تا اتصال pair_id یکتا، معامله برای جلوگیری از خریدوفروش دارایی اشتباه متوقف است.');
   if(!marketEntry)throw new Error('این جفت‌ارز هنوز توسط مدیر در فهرست مجاز معاملات آزمایشی فعال نشده است.');
   if(marketEntry.auto_discovered)throw new Error('این جفت‌ارز تازه شناسایی شده است؛ تا زمانی که در فهرست مجاز معاملات آزمایشی سرور ثبت نشود، خریدوفروش آن فعال نیست.');
+  assertLegacyTickerOrderPath(marketEntry);
   if(!/^[A-Z0-9]{2,20}USDT$/.test(symbol))throw new Error('نماد باید مانند BTCUSDT باشد.');
   const {data:row,error:pe}=await supabaseClient.from('market_prices').select('price,updated_at').eq('symbol',symbol).maybeSingle();
   if(pe)throw pe;if(!row)throw new Error('قیمت این نماد در بازار موجود نیست.');
@@ -3025,6 +3029,7 @@ async function placeLimitOrder(){
   const marketEntry=marketRows.find(x=>String(x.symbol).toUpperCase()===symbol);
   if(marketRows.some(x=>String(x.symbol).toUpperCase()===symbol&&x.identity_ambiguous))throw new Error('این نماد به چند دارایی متفاوت تعلق دارد؛ تا اتصال pair_id یکتا، معامله برای جلوگیری از خریدوفروش دارایی اشتباه متوقف است.');
   if(!marketEntry||marketEntry.auto_discovered)throw new Error('این جفت‌ارز در فهرست مجاز معاملات آزمایشی سرور تأیید نشده است.');
+  assertLegacyTickerOrderPath(marketEntry);
   const {data,error}=await supabaseClient.rpc('place_limit_order',{p_symbol:symbol,p_side:side,p_amount:amount,p_limit_price:price});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||data?.error||'سرور سفارش را تأیید نکرد.');
   showMessage($('limitOrderMsg'),`سفارش Limit ثبت شد. شناسه: ${data.order_id||'—'} · رزرو: ${formatNum(data.reserved_amount,18)} ${safeText(data.reserved_asset||'')}`,'ok');
@@ -3042,6 +3047,7 @@ async function placeConditionalExitOrder(){
   const marketEntry=marketRows.find(x=>String(x.symbol).toUpperCase()===symbol);
   if(marketRows.some(x=>String(x.symbol).toUpperCase()===symbol&&x.identity_ambiguous))throw new Error('این نماد به چند دارایی متفاوت تعلق دارد؛ تا اتصال pair_id یکتا، معامله برای جلوگیری از خریدوفروش دارایی اشتباه متوقف است.');
   if(!marketEntry||marketEntry.auto_discovered)throw new Error('این جفت‌ارز در فهرست مجاز معاملات آزمایشی سرور تأیید نشده است.');
+  assertLegacyTickerOrderPath(marketEntry);
   const {data,error}=await supabaseClient.rpc('place_conditional_exit_order',{p_symbol:symbol,p_order_kind:kind,p_amount:amount,p_trigger_price:trigger});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||data?.error||'سرور سفارش شرطی را تأیید نکرد.');
   showMessage($('conditionalOrderMsg'),(kind==='take_profit'?'حد سود':'حد ضرر')+' ثبت شد. مقدار رزروشده: '+formatNum(data.reserved_amount,18)+' '+safeText(data.reserved_asset||'')+' · شناسه: '+(data.order_id||'—'),'ok');
@@ -3117,6 +3123,7 @@ async function placeStopLimitOrder(){
   const marketEntry=marketRows.find(x=>String(x.symbol).toUpperCase()===symbol);
   if(marketRows.some(x=>String(x.symbol).toUpperCase()===symbol&&x.identity_ambiguous))throw new Error('این نماد به چند دارایی متفاوت تعلق دارد؛ تا اتصال pair_id یکتا، معامله برای جلوگیری از خریدوفروش دارایی اشتباه متوقف است.');
   if(!marketEntry||marketEntry.auto_discovered)throw new Error('این جفت‌ارز در فهرست مجاز معاملات آزمایشی سرور تأیید نشده است.');
+  assertLegacyTickerOrderPath(marketEntry);
   const {data,error}=await supabaseClient.rpc('place_stop_limit_order',{p_symbol:symbol,p_side:side,p_amount:amount,p_stop_price:stop,p_limit_price:limit});
   if(error)throw error;if(!data||data.success!==true)throw new Error(data?.message||data?.error||'سرور سفارش Stop-Limit را تأیید نکرد.');
   showMessage($('stopLimitMsg'),'سفارش Stop-Limit ثبت شد؛ رزرو: '+formatNum(data.reserved_amount,18)+' '+safeText(data.reserved_asset||'')+' · شناسه: '+(data.order_id||'—'),'ok');
