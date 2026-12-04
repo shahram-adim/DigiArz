@@ -39,7 +39,7 @@ BEGIN
   WITH candidate AS (
     SELECT id
       FROM public.canonical_order_outbox
-     WHERE status='pending' AND available_at <= now()
+     WHERE id=v_job AND status='pending' AND available_at <= now()
      ORDER BY available_at,created_at,id
      FOR UPDATE SKIP LOCKED
      LIMIT 1
@@ -61,7 +61,7 @@ BEGIN
   WITH candidate AS (
     SELECT id
       FROM public.canonical_order_outbox
-     WHERE status='leased' AND lease_until < now() AND attempts < max_attempts
+     WHERE id=v_job AND status='leased' AND lease_until < now() AND attempts < max_attempts
      ORDER BY lease_until,id
      FOR UPDATE SKIP LOCKED
      LIMIT 1
