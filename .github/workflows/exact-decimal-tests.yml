@@ -2,7 +2,7 @@ name: Exact decimal tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'audit/**']
   pull_request:
     branches: [main]
 
@@ -39,6 +39,106 @@ jobs:
           psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/exact_decimal_arithmetic.sql \
             -f supabase/tests/toman_market_upsert_idempotency.sql
+      - name: Verify canonical identity preserves 56 asset prices and user balances
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_56_asset_ticker_collision.sql
+      - name: Verify legacy base balances require explicit identity evidence or quarantine
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_base_balance_quarantine_contract.sql
+      - name: Verify canonical pair identity across demo trading lifecycle
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_pair_lifecycle_identity_contract.sql
+      - name: Verify canonical pair_id relational constraints across orders, reservations and exits
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_pair_identity_relational_constraints.sql
+      - name: Rehearse canonical demo-trading schema with all 56 exchange assets
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_demo_v1_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_demo_v1_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_demo_trading_v1_schema.sql \
+            -f supabase/drafts/2026-12-02_canonical_demo_order_entry_v1.sql \
+            -f supabase/drafts/2026-12-02_canonical_limit_worker_v1.sql \
+            -f supabase/drafts/2026-12-02_canonical_conditional_stoplimit_v1.sql \
+            -f supabase/drafts/2026-12-02_canonical_stop_limit_buy_v2.sql \
+            -f supabase/tests/canonical_limit_worker_v1_integration.sql \
+            -f supabase/tests/canonical_conditional_stoplimit_v1_integration.sql \
+            -f supabase/tests/canonical_stop_limit_buy_v2_integration.sql
+      - name: Rehearse exact 1,185-asset Production inventory snapshot in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_full_inventory_1182_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_full_inventory_1182_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_demo_trading_v1_schema.sql \
+            -f supabase/tests/canonical_full_inventory_production_snapshot.sql
+      - name: Verify canonical CoinGecko quote ingestion across all 56 assets
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_quote_writer_56_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_quote_writer_56_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_demo_trading_v1_schema.sql \
+            -f supabase/tests/canonical_quote_writer_56_asset_integration.sql
+      - name: Execute current Market RPC against duplicate-ticker canonical fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_market_rpc_collision_test;"
+          psql -h localhost -U postgres -d digiarz_market_rpc_collision_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/exact_decimal_stop_limit_setup.sql \
+            -f supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql \
+            -f supabase/tests/current_market_rpc_ticker_collision.sql
+      - name: Execute current TP-SL RPC against duplicate-ticker canonical fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_conditional_ticker_collision_test;"
+          psql -h localhost -U postgres -d digiarz_conditional_ticker_collision_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/exact_decimal_conditional_exit_setup.sql \
+            -f supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql \
+            -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
+            -f supabase/tests/current_conditional_rpc_ticker_collision.sql
+      - name: Execute live function snapshot collision harness in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_live_rpc_snapshot_test;"
+          psql -h localhost -U postgres -d digiarz_live_rpc_snapshot_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/run_live_function_snapshot_collision_harness.sql
+          psql -h localhost -U postgres -d digiarz_live_rpc_snapshot_test -v ON_ERROR_STOP=1 -f supabase/tests/production_active_account_guard_parity.sql
+      - name: Verify shared USDT escrow across legacy entry and worker
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_shared_usdt_escrow_test;"
+          psql -h localhost -U postgres -d digiarz_shared_usdt_escrow_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/shared_usdt_escrow_legacy_setup.sql \
+            -f supabase/tests/shared_usdt_escrow_legacy_integration.sql
+
+      - name: Race legacy and canonical entry against shared USDT escrow lock
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_shared_usdt_escrow_race_test;"
+          psql -h localhost -U postgres -d digiarz_shared_usdt_escrow_race_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_demo_trading_v1_schema.sql \
+            -f supabase/tests/shared_usdt_escrow_race_setup.sql
+          DB_NAME=digiarz_shared_usdt_escrow_race_test bash supabase/tests/shared_usdt_escrow_entry_race.sh
+
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
@@ -280,4 +380,164 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_history_race_test;"
           DB_NAME=digiarz_toman_history_race_test bash supabase/tests/toman_market_history_atomicity.sh
 
+      - name: Execute current Limit RPC against duplicate-ticker canonical fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_limit_collision_test;"
+          psql -h localhost -U postgres -d digiarz_current_limit_collision_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/exact_decimal_stop_limit_setup.sql \
+            -f supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql \
+            -f supabase/tests/current_limit_rpc_ticker_collision.sql
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
+
+      - name: Verify exact Kifpool legacy CoinGecko IDs resolve without ticker-only guesses
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/kifpool_verified_legacy_id_aliases_v1.sql
+
+      - name: Rehearse source-pinned refresh_market_prices canonical quote integration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_refresh_market_prices_canonical_test;"
+          psql -h localhost -U postgres -d digiarz_refresh_market_prices_canonical_test -v ON_ERROR_STOP=1 -f supabase/tests/canonical_refresh_market_prices_56_asset_integration.sql
+
+      - name: Replay recovered and current market-price migrations in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_market_view_test;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -c "CREATE VIEW public.market_prices_with_toman AS SELECT symbol FROM public.market_prices;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -f supabase/tests/migration_replay_market_prices_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_market_view_absent_test;"
+          psql -h localhost -U postgres -d digiarz_current_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -f supabase/migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -f supabase/tests/migration_replay_market_prices_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_market_view_absent_test;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql
+          if psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql; then
+            echo "Expected recovered source to reject a missing view, but it succeeded."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_rollback_verify.sql
+
+      - name: Verify recovered and current market-price migration rollback after injected failure
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_market_rollback;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -c "CREATE VIEW public.market_prices_with_toman AS SELECT symbol FROM public.market_prices;"
+          sed '/^COMMIT;/i SELECT 1/0;' supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql > /tmp/digiarz-recovered-market-precision-injected.sql
+          if psql -h localhost -U postgres -d digiarz_recovered_market_rollback -v ON_ERROR_STOP=1 \
+            -f /tmp/digiarz-recovered-market-precision-injected.sql > /tmp/digiarz-recovered-market-rollback.log 2>&1; then
+            cat /tmp/digiarz-recovered-market-rollback.log
+            echo "Expected injected failure inside recovered market-price migration, but it succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-recovered-market-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-recovered-market-rollback.log; then
+            echo "Recovered market-price rollback failed for an unexpected reason."
+            exit 1
+          fi
+          recovered_type=$(psql -h localhost -U postgres -d digiarz_recovered_market_rollback -Atc "SELECT format_type(a.atttypid,a.atttypmod) FROM pg_attribute a WHERE a.attrelid='public.market_prices'::regclass AND a.attname='price' AND NOT a.attisdropped;")
+          recovered_view=$(psql -h localhost -U postgres -d digiarz_recovered_market_rollback -Atc "SELECT to_regclass('public.market_prices_with_toman') IS NOT NULL;")
+          test "$recovered_type" = "numeric(28,8)" && test "$recovered_view" = "t"
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_market_rollback;"
+          psql -h localhost -U postgres -d digiarz_current_market_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -c "CREATE VIEW public.market_prices_with_toman AS SELECT symbol FROM public.market_prices;"
+          if psql -h localhost -U postgres -d digiarz_current_market_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-current-market-rollback.log 2>&1; then
+            cat /tmp/digiarz-current-market-rollback.log
+            echo "Expected injected failure after current market-price migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-current-market-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-current-market-rollback.log; then
+            echo "Current market-price rollback failed for an unexpected reason."
+            exit 1
+          fi
+          current_type=$(psql -h localhost -U postgres -d digiarz_current_market_rollback -Atc "SELECT format_type(a.atttypid,a.atttypmod) FROM pg_attribute a WHERE a.attrelid='public.market_prices'::regclass AND a.attname='price' AND NOT a.attisdropped;")
+          current_view=$(psql -h localhost -U postgres -d digiarz_current_market_rollback -Atc "SELECT to_regclass('public.market_prices_with_toman') IS NOT NULL;")
+          test "$current_type" = "numeric(28,8)" && test "$current_view" = "t"
+
+      - name: Replay recovered and current TP-SL migration sources in isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_conditional_replay;"
+          psql -h localhost -U postgres -d digiarz_recovered_conditional_replay -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql \
+            -c "BEGIN;" \
+            -f supabase/recovered_migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "COMMIT;" \
+            -f supabase/tests/migration_replay_conditional_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_conditional_replay;"
+          psql -h localhost -U postgres -d digiarz_current_conditional_replay -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql \
+            -c "BEGIN;" \
+            -f supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "COMMIT;" \
+            -f supabase/tests/migration_replay_conditional_verify.sql
+
+      - name: Verify recovered and current TP-SL migration rollback after injected failure
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_conditional_rollback;"
+          psql -h localhost -U postgres -d digiarz_recovered_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql
+          if psql -h localhost -U postgres -d digiarz_recovered_conditional_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/recovered_migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-recovered-conditional-rollback.log 2>&1; then
+            cat /tmp/digiarz-recovered-conditional-rollback.log
+            echo "Expected injected failure after recovered migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-recovered-conditional-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-recovered-conditional-rollback.log; then
+            echo "Recovered migration rollback test failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_recovered_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_rollback_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_conditional_rollback;"
+          psql -h localhost -U postgres -d digiarz_current_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_setup.sql
+          if psql -h localhost -U postgres -d digiarz_current_conditional_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-current-conditional-rollback.log 2>&1; then
+            cat /tmp/digiarz-current-conditional-rollback.log
+            echo "Expected injected failure after current migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-current-conditional-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-current-conditional-rollback.log; then
+            echo "Current migration rollback test failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_current_conditional_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_conditional_rollback_verify.sql
