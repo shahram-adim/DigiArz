@@ -1,10 +1,10 @@
 {
-  "snapshot_date": "2026-12-02",
+  "snapshot_date": "2026-12-04",
   "project_ref": "gfoaubfilhttnwjykaox",
-  "source": "Supabase supabase_migrations.schema_migrations via read-only list_migrations snapshot",
+  "source": "Supabase applied migration ledger read-only snapshot on 2026-12-04; first 55 SQL bodies recovered from ledger statements, last four Toman source snapshots copied from the rollout branch associated with the applied versions.",
   "production_mutations": false,
   "warning": "Evidence manifest only. Recovered SQL is not a replay set; do not move into supabase/migrations or run db push.",
-  "count": 55,
+  "count": 59,
   "entries": [
     {
       "version": "20261113153808",
@@ -335,6 +335,34 @@
       "ledger_name": "temporarily_throttle_exchange_asset_processors_20261121",
       "archive_path": "supabase/recovered_migrations/20261121050216_temporarily_throttle_exchange_asset_processors_20261121.sql",
       "git_blob_sha": "a6cd1c547e93ebbe4e6db8f720c161b95cf982e0"
+    },
+    {
+      "version": "20261203120000",
+      "ledger_name": "add_atomic_toman_market_history_writer",
+      "archive_path": "supabase/recovered_migrations/20261203120000_add_atomic_toman_market_history_writer.sql",
+      "git_blob_sha": "05487624f2cd556b4ca7e4d5520d90cc69f6d3bc",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    },
+    {
+      "version": "20261203121500",
+      "ledger_name": "add_atomic_toman_refresh_lease",
+      "archive_path": "supabase/recovered_migrations/20261203121500_add_atomic_toman_refresh_lease.sql",
+      "git_blob_sha": "ce3c1dadff3e645bfcc78e53da0b8750423fbeab",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    },
+    {
+      "version": "20261204103000",
+      "ledger_name": "widen_toman_price_precision_preserve_view",
+      "archive_path": "supabase/recovered_migrations/20261204103000_widen_toman_price_precision_preserve_view.sql",
+      "git_blob_sha": "f54f09e020b0d7acb3a5065f9ee9a0c135bef526",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    },
+    {
+      "version": "20261204110000",
+      "ledger_name": "add_vault_backed_toman_refresh_scheduler",
+      "archive_path": "supabase/recovered_migrations/20261204110000_add_vault_backed_toman_refresh_scheduler.sql",
+      "git_blob_sha": "48ec565bbd76cca6a739b05d8ef18ce931dbf629",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
     }
   ]
 }
