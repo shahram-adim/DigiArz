@@ -141,3 +141,16 @@ The earlier 55-entry / 38 logical-match figures above are historical results fro
 ### First content-level check of a same-filename overlap — 2026-12-04
 
 The highest-risk same-name overlap `20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql` was fetched from both the recovered archive and current `main`. The archive contains four leading provenance comments; after those four lines, its remaining **694 lines are byte-for-byte identical** to the complete 694-line current-main file. This explains one of the differing Git blob SHAs: the archive wrapper comments, not SQL body drift. This is a content-level result for **one file only**; it must not be generalized to the other 17 overlaps. The recovered file remains archival evidence and must not be replayed.
+
+
+### Content-level comparison of all 18 same-filename overlaps — 2026-12-04
+
+All 18 same-filename archive/main pairs were fetched and compared after removing full-line SQL comments and normalizing whitespace. Results:
+- **14/18** have equal normalized SQL text (including the previously documented first file).
+- **4/18** have normalized SQL differences and require manual review:
+  - `20261113162051_add_demo_take_profit_stop_loss_engine.sql`
+  - `20261113162130_lock_market_price_during_conditional_execution.sql`
+  - `20261115125926_expand_market_price_precision_for_micro_assets.sql`
+  - `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql`
+
+This is a whitespace/comment-normalized textual comparison, not a SQL parser or semantic-equivalence proof. The four differing pairs may contain meaningful drift; do not overwrite either source. The 14 matching pairs have identical normalized text but still require provenance/dependency validation before any replay. No migration replay was run.
