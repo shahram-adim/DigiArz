@@ -98,3 +98,16 @@ test('canonical UI bridge rejects invalid pair UUIDs, zero prices and explicitly
  assert.equal(rows[0].canonical_pair_id,null);
  assert.equal(rows[2].canonical_identity_ambiguous,true);
 });
+
+test('all supported cancellation lifecycles target canonical UUID RPCs only',async()=>{
+ const c=client(),api=create(c);
+ await api.cancelOrder({order_id:order,order_type:'limit'});
+ await api.cancelOrder({order_id:order,order_type:'conditional'});
+ await api.cancelOrder({order_id:order,order_type:'stop_limit'});
+ assert.deepEqual(c.calls.map(x=>x.name),[
+  'cancel_canonical_limit_order',
+  'cancel_canonical_conditional_order',
+  'cancel_canonical_stop_limit_order'
+ ]);
+ assert.ok(c.calls.every(x=>x.args.p_order_id===order));
+});
