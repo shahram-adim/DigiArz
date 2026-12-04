@@ -74,11 +74,11 @@
         // PostgreSQL numeric values must remain decimal strings here. Number()
         // can round tiny/large prices or accept exponent notation, which is not
         // part of the canonical decimal contract.
-        const quotePrice=String(q?.price??'');
-        const validPrice=DECIMAL.test(quotePrice)&&/[1-9]/.test(quotePrice);
+        const quotePrice=q?.price;
+        const validPrice=typeof quotePrice==='string'&&DECIMAL.test(quotePrice)&&/[1-9]/.test(quotePrice);
         const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&validPrice&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
         const symbol=String(p.display_symbol||'').trim().toUpperCase(),identityAmbiguous=!!symbol&&symbolCounts.get(symbol)>1;
-        return {...p,...(a||{}),price:fresh?String(q.price):null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,ticker_safe:!identityAmbiguous,tradable:fresh};
+        return {...p,...(a||{}),price:fresh?q.price:null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,ticker_safe:!identityAmbiguous,tradable:fresh};
       });
     }
     async function getTradablePairById(value){
