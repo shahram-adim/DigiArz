@@ -268,3 +268,24 @@ test('Stop-Limit sell uses its dedicated canonical RPC and exact pair identity',
  assert.throws(()=>api.placeStopLimitSell({pair_id:'BTCUSDT',amount:'1',trigger_price:'2',limit_price:'1.9'}),/pair_id UUID/);
  assert.equal(c.calls.length,1);
 });
+
+test('canonical order RPCs preserve 24 fractional digits and reject excess precision before RPC',async()=>{
+ const precise='0.123456789012345678901234';
+ const tooPrecise='0.1234567890123456789012345';
+ const c=client(),api=create(c);
+ await api.placeMarketOrder({pair_id:pair,side:'buy',amount:precise});
+ await api.placeLimitOrder({pair_id:pair,side:'sell',amount:precise,limit_price:precise});
+ await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:precise,trigger_price:precise});
+ await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:precise,trigger_price:precise,limit_price:precise});
+ assert.deepEqual(c.calls.map(call=>call.args),[
+  {p_pair_id:pair,p_side:'buy',p_amount:precise},
+  {p_pair_id:pair,p_side:'sell',p_amount:precise,p_limit_price:precise},
+  {p_pair_id:pair,p_order_kind:'take_profit',p_amount:precise,p_trigger_price:precise},
+  {p_pair_id:pair,p_side:'buy',p_amount:precise,p_trigger_price:precise,p_limit_price:precise}
+ ]);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:tooPrecise}),/positive decimal string/);
+ assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'buy',amount:precise,limit_price:tooPrecise}),/positive decimal string/);
+ assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'stop_loss',amount:precise,trigger_price:tooPrecise}),/positive decimal string/);
+ assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'sell',amount:precise,trigger_price:precise,limit_price:tooPrecise}),/positive decimal string/);
+ assert.equal(c.calls.length,4);
+});
