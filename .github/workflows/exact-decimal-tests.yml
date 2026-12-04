@@ -435,6 +435,48 @@ jobs:
           psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/migration_replay_market_prices_rollback_verify.sql
 
+      - name: Verify recovered and current market-price migration rollback after injected failure
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_market_rollback;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -c "CREATE VIEW public.market_prices_with_toman AS SELECT symbol FROM public.market_prices;"
+          if psql -h localhost -U postgres -d digiarz_recovered_market_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-recovered-market-rollback.log 2>&1; then
+            cat /tmp/digiarz-recovered-market-rollback.log
+            echo "Expected injected failure after recovered market-price migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-recovered-market-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-recovered-market-rollback.log; then
+            echo "Recovered market-price rollback test failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_recovered_market_rollback -v ON_ERROR_STOP=1 -c "DO \\$\\$ DECLARE t text; BEGIN SELECT format_type(a.atttypid,a.atttypmod) INTO t FROM pg_attribute a WHERE a.attrelid='public.market_prices'::regclass AND a.attname='price' AND NOT a.attisdropped; IF t <> 'numeric(28,8)' THEN RAISE EXCEPTION 'recovered migration did not roll back type: %',t; END IF; IF to_regclass('public.market_prices_with_toman') IS NULL THEN RAISE EXCEPTION 'recovered migration did not restore original view'; END IF; END \\$\\$;"
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_market_rollback;"
+          psql -h localhost -U postgres -d digiarz_current_market_rollback -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -c "CREATE VIEW public.market_prices_with_toman AS SELECT symbol FROM public.market_prices;"
+          if psql -h localhost -U postgres -d digiarz_current_market_rollback -v ON_ERROR_STOP=1 \
+            -c "BEGIN;" \
+            -f supabase/migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -c "SELECT 1/0;" > /tmp/digiarz-current-market-rollback.log 2>&1; then
+            cat /tmp/digiarz-current-market-rollback.log
+            echo "Expected injected failure after current market-price migration, but transaction succeeded."
+            exit 1
+          fi
+          cat /tmp/digiarz-current-market-rollback.log
+          if ! grep -Eiq 'division by zero' /tmp/digiarz-current-market-rollback.log; then
+            echo "Current market-price rollback test failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_current_market_rollback -v ON_ERROR_STOP=1 -c "DO \\$\\$ DECLARE t text; BEGIN SELECT format_type(a.atttypid,a.atttypmod) INTO t FROM pg_attribute a WHERE a.attrelid='public.market_prices'::regclass AND a.attname='price' AND NOT a.attisdropped; IF t <> 'numeric(28,8)' THEN RAISE EXCEPTION 'current migration did not roll back type: %',t; END IF; IF to_regclass('public.market_prices_with_toman') IS NULL THEN RAISE EXCEPTION 'current migration did not restore original view'; END IF; END \\$\\$;"
+
       - name: Replay recovered and current TP-SL migration sources in isolated PostgreSQL
         env:
           PGPASSWORD: postgres
