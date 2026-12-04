@@ -966,3 +966,11 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Day 13 CI acceptance for these two workflows: 100% green on latest exact head. Day 13 overall completion remains gated by backend contract and accounting/concurrency design; no unsupported overall-day percentage claimed.
 - No merge, deployment, Production SQL/migration, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance, permission, or user-data changes. Canonical adapter remains dormant and PR #77 stays Draft.
 - Next safe step: specify server idempotency/replay and atomic shared-ledger acceptance criteria, then implement and test only in disposable PostgreSQL 17 after unresolved execution/fee policies are approved.
+
+
+## Day 13 — idempotency acceptance test gate
+- Added a Node regression guard that checks the canonical draft schema's owner-scoped `UNIQUE (user_id, idempotency_key)` and the disposable PostgreSQL rehearsal proving same-key cross-owner isolation and same-owner duplicate rejection.
+- Expanded the canonical RPC matrix with required server-side acceptance cases: first request, same-payload replay, changed-payload conflict, same-key concurrency, owner isolation, rollback retry, and conditional/Stop-Limit child idempotency.
+- These are contract requirements, not implemented server RPC behavior. The write/cancel RPCs remain absent from draft SQL; do not claim server-side idempotent replay is implemented.
+- The added Node test is expected to run in the existing Exact decimal tests workflow on the PR head. Await exact-head CI before marking it green.
+- No Production, migration, auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance or user-data changes. PR #77 remains Draft/unmerged and adapter dormant.
