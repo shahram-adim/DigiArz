@@ -119,3 +119,68 @@ test('all supported cancellation lifecycles target canonical UUID RPCs only',asy
  ]);
  assert.ok(c.calls.every(x=>x.args.p_order_id===order));
 });
+
+
+function queryClient(tables){
+ const calls=[];
+ return {
+  calls,
+  auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:null,error:null}),
+  from(table){
+   const state={table,filters:[]};
+   const query={
+    select(){return query},
+    eq(column,value){state.filters.push(row=>row[column]===value);return query},
+    in(column,values){state.filters.push(row=>values.includes(row[column]));return query},
+    order(){return query},
+    range:async(start,end)=>{
+     calls.push({table,start,end});
+     let rows=(tables[table]||[]).filter(row=>state.filters.every(fn=>fn(row)));
+     return {data:rows.slice(start,end+1),error:null};
+    }
+   };
+   return query;
+  }
+ };
+}
+test('canonical quote ingestion rejects JSON numbers and preserves exact decimal strings',async()=>{
+ const fixedNow=Date.parse('2026-12-04T10:00:00Z');
+ const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
+ const baseTables={
+  canonical_demo_pairs:[pairRow],
+  crypto_assets:[{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}]
+ };
+ const numeric=create(queryClient({...baseTables,canonical_market_quotes:[{
+  pair_id:pair,price:65000.123456789,observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'bitcoin'
+ }]}),{now:()=>fixedNow});
+ const numericRows=await numeric.listEnabledPairs();
+ assert.equal(numericRows[0].price,null);
+ assert.equal(numericRows[0].tradable,false);
+ const exact=create(queryClient({...baseTables,canonical_market_quotes:[{
+  pair_id:pair,price:'65000.123456789012345678',observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'bitcoin'
+ }]}),{now:()=>fixedNow});
+ const exactRows=await exact.listEnabledPairs();
+ assert.equal(exactRows[0].price,'65000.123456789012345678');
+ assert.equal(exactRows[0].tradable,true);
+});
+test('canonical quote ingestion fails closed for stale, future, wrong-provider and mismatched-asset quotes',async()=>{
+ const fixedNow=Date.parse('2026-12-04T10:00:00Z');
+ const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
+ const cases=[
+  {observed_at:'2026-12-04T09:58:00Z',provider:'CoinGecko',provider_asset_id:'bitcoin'},
+  {observed_at:'2026-12-04T10:02:00Z',provider:'CoinGecko',provider_asset_id:'bitcoin'},
+  {observed_at:'2026-12-04T09:59:30Z',provider:'Other',provider_asset_id:'bitcoin'},
+  {observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'not-bitcoin'}
+ ];
+ for(const quote of cases){
+  const api=create(queryClient({
+   canonical_demo_pairs:[pairRow],
+   canonical_market_quotes:[{pair_id:pair,price:'12.5',...quote}],
+   crypto_assets:[{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}]
+  }),{now:()=>fixedNow,maxQuoteAgeMs:60000});
+  const rows=await api.listEnabledPairs();
+  assert.equal(rows[0].tradable,false);
+  assert.equal(rows[0].price,null);
+ }
+});
