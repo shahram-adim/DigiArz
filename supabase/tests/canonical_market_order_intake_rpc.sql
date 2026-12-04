@@ -128,7 +128,7 @@ BEGIN
   END;
   BEGIN
     PERFORM public.place_canonical_market_order(
-      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','6',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','9',
       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
     );
     RAISE EXCEPTION 'Insufficient USDT Market order unexpectedly accepted';
