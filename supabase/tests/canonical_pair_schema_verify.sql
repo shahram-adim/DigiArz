@@ -21,8 +21,8 @@ BEGIN
   INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
   VALUES (v_user_a,'asset-alpha',2),(v_user_b,'asset-alpha',3);
 
-  INSERT INTO public.canonical_demo_orders(id,user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status)
-  VALUES (v_order,v_user_a,v_pair_a,'asset-alpha','sell','limit',1,1,'pending');
+  INSERT INTO public.canonical_demo_orders(id,user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
+  VALUES (v_order,v_user_a,v_pair_a,'asset-alpha','sell','limit',1,1,'pending','33333333-3333-4333-8333-333333333334');
 
   INSERT INTO public.canonical_order_reservations(id,order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,status)
   VALUES (v_reservation,v_order,v_user_a,v_pair_a,'order_funds','BASE','asset-alpha',0.5,'reserved');
