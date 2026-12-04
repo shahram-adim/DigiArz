@@ -405,3 +405,32 @@ jobs:
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_refresh_market_prices_canonical_test;"
           psql -h localhost -U postgres -d digiarz_refresh_market_prices_canonical_test -v ON_ERROR_STOP=1 -f supabase/tests/canonical_refresh_market_prices_56_asset_integration.sql
+
+      - name: Replay recovered and current market-price migrations in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_market_view_test;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -c "CREATE VIEW public.market_prices_with_toman AS SELECT symbol FROM public.market_prices;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -f supabase/tests/migration_replay_market_prices_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_current_market_view_absent_test;"
+          psql -h localhost -U postgres -d digiarz_current_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql \
+            -f supabase/migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql \
+            -f supabase/tests/migration_replay_market_prices_verify.sql
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_recovered_market_view_absent_test;"
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_setup.sql
+          if psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql; then
+            echo "Expected recovered source to reject a missing view, but it succeeded."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_recovered_market_view_absent_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/migration_replay_market_prices_rollback_verify.sql
