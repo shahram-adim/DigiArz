@@ -8,3 +8,6 @@ CREATE TABLE public.day12_child_orders(id integer PRIMARY KEY, status text NOT N
 INSERT INTO public.day12_parent_orders VALUES (1,'triggered');
 INSERT INTO public.day12_child_orders VALUES (1,'open');
 INSERT INTO public.day12_conditional_orders VALUES (1,1,1);
+INSERT INTO public.day12_parent_orders VALUES (2,'triggered'), (3,'triggered');
+INSERT INTO public.day12_child_orders VALUES (2,'open'), (3,'open');
+INSERT INTO public.day12_conditional_orders VALUES (2,2,2), (3,3,3);
