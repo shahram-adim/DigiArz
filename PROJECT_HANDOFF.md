@@ -974,3 +974,13 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - These are contract requirements, not implemented server RPC behavior. The write/cancel RPCs remain absent from draft SQL; do not claim server-side idempotent replay is implemented.
 - The added Node test is expected to run in the existing Exact decimal tests workflow on the PR head. Await exact-head CI before marking it green.
 - No Production, migration, auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance or user-data changes. PR #77 remains Draft/unmerged and adapter dormant.
+
+
+## Day 13 — exact-head CI completion checkpoint — 2026-12-04
+- Rechecked live PR #77: open, Draft, unmerged; head remains `3ca4955fb191b6cc2920d754f19070429d6d086c`; GitHub currently reports mergeable=true. This does not authorize merge.
+- Exact-decimal workflow run [47405219042](https://github.com/shahram-adim/DigiArz/actions/runs/47405219042): SUCCESS on this exact head. All 26 substantive steps completed successfully, including isolated Market/Limit/Stop-Limit/TP-SL lifecycle integrations, two-session race rehearsals, canonical pair schema/RLS rehearsal in disposable PostgreSQL 17, and Toman history concurrency regression.
+- Stop-Limit lock-scope differential run [47405219144](https://github.com/shahram-adim/DigiArz/actions/runs/47405219144): SUCCESS on this exact head.
+- These runs verify the existing isolated candidate/test suite; they do not implement or prove canonical server-side idempotent replay. Draft RPC SQL still contains only the wallet-summary read RPC; eight canonical write/cancel RPCs remain unimplemented.
+- Remaining gates: define/approve Market execution timing, quote freshness/slippage, buy/sell reservation, fee and settlement rounding; then implement and test the server-side idempotency/replay contract and atomic ledger semantics in disposable PostgreSQL only. No assumptions or policy choices are to be made on the owner's behalf.
+- No Production SQL/migration/DML, Auth/RLS/ACL change, Cron/Worker/order-engine change, merge, deployment, wallet/balance/user-data change. Adapter remains dormant; PR #77 remains Draft.
+- Day 13 CI acceptance for the two required workflows: 100% green on exact head. Overall Day 13 readiness remains blocked by unimplemented write/cancel RPCs and unresolved accounting/execution decisions.
