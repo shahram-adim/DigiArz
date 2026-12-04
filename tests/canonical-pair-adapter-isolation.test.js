@@ -54,16 +54,16 @@ test('live market bridge loads canonical pair identities and fails closed on leg
  const fs=require('node:fs');
  const path=require('node:path');
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.match(html,/<script src="\\.\\/src\\/canonical-pair-trading\\.js"><\\/script>/i);
- assert.match(html,/function attachCanonicalPairIdentity\\(/);
- assert.match(html,/function assertCanonicalPairOrderPath\\(/);
- assert.match(html,/DigiArzCanonicalTrading\\.create\\(supabaseClient\\)\\.listEnabledPairs\\(\\)/);
- for(const fn of ['async function trade\\(side\\)','async function placeLimitOrder\\(\\)','async function placeConditionalExitOrder\\(\\)','async function placeStopLimitOrder\\(\\)']){
-  const start=html.search(new RegExp(fn));
-  assert.ok(start>=0,'missing entrypoint '+fn);
-  const next=html.indexOf('\\nasync function ',start+1);
+ assert.ok(html.includes('<script src="./src/canonical-pair-trading.js"></script>'));
+ assert.ok(html.includes('function attachCanonicalPairIdentity('));
+ assert.ok(html.includes('function assertCanonicalPairOrderPath('));
+ assert.ok(html.includes('DigiArzCanonicalTrading.create(supabaseClient).listEnabledPairs()'));
+ for(const marker of ['async function trade(side)','async function placeLimitOrder()','async function placeConditionalExitOrder()','async function placeStopLimitOrder()']){
+  const start=html.indexOf(marker);
+  assert.ok(start>=0,'missing entrypoint '+marker);
+  const next=html.indexOf(String.fromCharCode(10)+'async function ',start+1);
   const body=html.slice(start,next<0?undefined:next);
-  assert.match(body,/assertCanonicalPairOrderPath\\(marketEntry\\)/,'entrypoint lacks canonical pair guard: '+fn);
+  assert.ok(body.includes('assertCanonicalPairOrderPath(marketEntry)'), 'entrypoint lacks canonical pair guard: '+marker);
  }
- assert.match(html,/canonical_tradable===true/,'chart actions must require a fresh canonical tradable pair');
+ assert.ok(html.includes('canonical_tradable===true'),'chart actions must require a fresh canonical tradable pair');
 });
