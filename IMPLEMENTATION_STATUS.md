@@ -2194,3 +2194,33 @@
 2. بررسی کن تابع lease واقعاً در Edge Function Candidate فراخوانی می‌شود و در همه مسیرهای موفق/خطا با token خودش آزاد می‌شود؛ timeout/expiry و رقابت دو اجرا را فقط در PostgreSQL ایزوله تست کن.
 3. قرارداد Provider را به Nobitex، Wallex، Bit24 و Kifpool محدود و Fixtureهای مستقل هر چهار منبع را سبز کن؛ Bitpin را بدون تأیید جایگزین منابع مصوب نکن.
 4. پس از سازگاری migration، CI و تأیید صریح مالک برای انتشار، ابتدا اطمینان از وجود RPC/lease و سپس Edge Function و در آخر Cron انجام شود. تا آن زمان Production دست‌نخورده بماند.
+
+
+## ممیزی اجرایی مستقل — تطبیق واقعی فید تومانی و Stop-Limit — ۴ دسامبر ۲۰۲۶، ۱۴:۰۹ تهران
+
+### مبنای واقعی مخزن و CI
+- HEAD شاخه main در شروع اجرا: `0e16e40c2ab27a41522e902bad68eda939adc05f`، پیام `docs(qa): reconcile live Toman RPC and refresh lease state`.
+- Push workflow روی همین SHA: Run `47226014123`، شماره `3479`، وضعیت completed/success.
+- فایل `IMPLEMENTATION_STATUS.md` در main هنوز آخرین تاریخ‌گذاری قبلی را داشت؛ این یادداشت برای ثبت snapshot تازه افزوده شد.
+
+### اختلاف مهم main با Supabase مستقر
+- فایل main در `supabase/functions/refresh-toman-market-prices/index.ts` هنوز Providerهای Nobitex، Wallex و Bitpin را فراخوانی می‌کند؛ Bitpin با فهرست چهار منبع مصوب (Nobitex، Wallex، Bit24 و Kifpool) منطبق نیست.
+- Edge Function زنده `refresh-toman-market-prices` اکنون ACTIVE، نسخه ۴ و SHA-256 برابر `736004b2f894d7a3599dfeb79dbf7bf2e61f789e768bda689c2abb3afcbe1579` است. محتوای مستقر چهار Provider مصوب را فراخوانی می‌کند و lease را با `try_acquire_toman_market_refresh_lease` می‌گیرد و در finally با token همان اجرا آزاد می‌کند.
+- Cron زنده `digiarz-toman-provider-refresh` فعال و هر ۵ دقیقه است؛ درخواست با سه secret ذخیره‌شده در Vault ارسال می‌شود. بنابراین یادداشت قبلی مبنی بر نبود Cron اختصاصی اکنون منسوخ است.
+- Migration ledger زنده علاوه بر دو نسخه تاریخچه/lease، این دو نسخه را نیز دارد: `20261204085216` (`widen_toman_price_precision_preserve_view`) و `20261204085510` (`add_vault_backed_toman_refresh_scheduler`). تلاش برای بازیابی دو فایل با مسیر حدسی `supabase/migrations/<version>_<name>.sql`، 404 داد؛ مسیر واقعی فایل‌ها هنوز از GitHub تأیید نشده است. هیچ تاریخچه migration دستکاری نشد.
+- نتیجه: Production در این بخش از main جلوتر است؛ deploy مجدد فایل main فعلی می‌تواند Providerهای مصوب و رفتار lease نسخه ۴ را عقب‌گرد دهد. تا هم‌ترازی source انجام نشود، deploy ممنوع/متوقف بماند.
+
+### تازگی واقعی داده — SELECT فقط‌خواندنی
+- `market_toman_prices`: تعداد ۱,۶۳۴ ردیف؛ بیشترین `fetched_at=2026-12-04 10:40:04.458+00`.
+- `market_toman_price_history`: تعداد ۲,۰۰۲ ردیف؛ بیشترین `recorded_at=2026-12-04 08:55:28.952+00`.
+- این aggregateها نشان می‌دهند فید در روز جاری داده ثبت کرده؛ پوشش کامل هر دارایی/منبع یا کیفیت همه ردیف‌ها از این شمارش به‌تنهایی اثبات نمی‌شود.
+
+### وضعیت Stop-Limit و هشدارهای امنیتی
+- catalog فقط‌خواندنی: `process_stop_limit_orders()` از authenticated قابل اجرا نیست؛ `place_stop_limit_order` و `cancel_stop_limit_order` برای authenticated مجازند. این تفکیک با worker داخلی در برابر اقدام کاربر سازگار به‌نظر می‌رسد، اما آزمون چرخه سفارش روی Production انجام نشد.
+- Security Advisor: هشدار critical ندارد؛ ۲ تابع SECURITY DEFINER برای anon و ۲۳ تابع برای authenticated در lint گزارش شده‌اند؛ leaked-password protection غیرفعال است. این هشدارها نیازمند بررسی تابع‌به‌تابع و سیاست دسترسی‌اند، نه revoke گروهی.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول، تراکنش یا سابقه مالی ایجاد/تغییر نشد. هیچ Worker/RPC مالی اجرا نشد.
+
+### اقدام این اجرا و گام بعد
+- اقدام ملموس: ممیزی تطبیق source مستقر با main، وضعیت scheduler/lease، تازه‌بودن aggregate داده و دسترسی‌های Stop-Limit؛ نتیجه در همین سند ثبت شد.
+- تست CI موجود روی SHA مبنا موفق است؛ تغییر این نوبت صرفاً مستندسازی است و CI جدید برای commit مستندسازی هنوز نتیجه ندارد.
+- گام بعد: بازیابی فایل‌های migration واقعی از GitHub history/tree یا مسیر درست؛ سپس همگام‌سازی امن source نسخه ۴ با main (چهار Provider و lease)، افزودن fixture/regressionهای چهار منبع و آزمون lease دو نشست در PostgreSQL 17 ایزوله. تا آن زمان هیچ deploy، migration، cron، grant یا تغییر مالی Production انجام نشود.
