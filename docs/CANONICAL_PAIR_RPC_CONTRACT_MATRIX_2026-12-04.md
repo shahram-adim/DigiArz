@@ -27,6 +27,10 @@ The read-only wallet summary is a defensive view, not an authorization to create
 
 This resolves the read-response contract only. It does not choose how write RPCs prevent, repair, or account for an over-reserved state; those remain blocked on the approved transaction and accounting design.
 
+## Quote identity constraint found during static schema review
+
+The current draft schema declares `canonical_market_quotes.provider_asset_id` as part of a foreign key to `canonical_demo_pairs(pair_id, base_coingecko_id)`. Consequently, despite its name, `provider_asset_id` must currently equal the canonical CoinGecko asset ID for that pair; it cannot safely hold an exchange/provider-native asset identifier that differs from the CoinGecko ID. The schema fixture currently exercises only the CoinGecko-equals-canonical-ID case. Before adding any non-CoinGecko quote provider, either document and enforce that the field always stores the canonical CoinGecko ID (and keep provider-native identity elsewhere), or introduce an explicit provider-asset mapping and test mismatched provider IDs. No schema or runtime behavior was changed in this audit.
+
 ## Non-negotiable backend contract still to specify
 
 1. **Identity:** every order, reservation, conditional child, stop-limit parent/child, trade and cancellation is bound to the same canonical `pair_id`; never resolve a ticker inside a financial write RPC.
