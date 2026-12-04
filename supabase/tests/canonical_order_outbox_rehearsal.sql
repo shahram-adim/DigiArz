@@ -110,7 +110,7 @@ END $$;
 
 -- Bounded retry/dead-letter rehearsal: an exhausted job is never claimed again,
 -- and dead-lettering itself has no accounting side effects.
-DO $
+DO $$
 DECLARE
   v_order uuid := '99999999-9999-4999-8999-999999999993';
   v_user uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -175,7 +175,7 @@ BEGIN
   IF v_ledger_count <> 0 OR v_wallet_count <> 0 THEN
     RAISE EXCEPTION 'Dead-letter transition unexpectedly changed wallet/accounting state';
   END IF;
-END $;
+END $$;
 
 -- Invalid lifecycle combinations must fail closed.
 DO $$
