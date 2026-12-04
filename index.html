@@ -2934,7 +2934,9 @@ function exportHistoryCsv(){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function assertLegacyTickerOrderPath(marketEntry){
- if(marketEntry?.canonical_pair_id)throw new Error('این دارایی شناسه جفت‌ارز یکتا دارد؛ تا اتصال کامل ثبت، موجودی، رزرو، اجرا و تاریخچه به pair_id، ثبت سفارش از مسیر نمادی متوقف است.');
+ if(!marketEntry?.canonical_pair_id)throw new Error('شناسه canonical pair_id برای این دارایی تأیید نشده است؛ ثبت سفارش متوقف شد.');
+ if(marketEntry.canonical_tradable!==true||marketEntry.canonical_quote_fresh!==true)throw new Error('قیمت canonical تازه و معتبر نیست؛ ثبت سفارش متوقف شد.');
+ throw new Error('مسیر ثبت سفارش قدیمی فقط نماد می‌پذیرد و pair_id را به دفتر سفارش، رزرو و موجودی منتقل نمی‌کند؛ تا تکمیل مهاجرت اتمی چرخه معامله، ثبت سفارش متوقف است.');
 }
 async function trade(side){
  const buy=side==='buy',symbol=$(buy?'buySymbol':'sellSymbol').value.trim().toUpperCase(),btn=$(buy?'buyBtn':'sellBtn');
