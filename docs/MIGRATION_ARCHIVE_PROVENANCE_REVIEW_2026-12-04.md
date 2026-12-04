@@ -21,6 +21,19 @@ The manifest declares 59 applied ledger versions. The integrity test checks the 
 
 The current mainline inventory previously reported 21 applied versions without same-named local SQL sources. The archive supplies ledger-derived SQL for the 17 earlier missing-source entries among the first 55. The four later Toman entries are present only as rollout-branch snapshots and must remain unverified until their exact deployed statement bodies are independently recovered or fingerprinted. **Their archived filename versions (20261203120000, 20261203121500, 20261204103000, 20261204110000) do not match the four applied ledger versions in the latest 2026-12-04 reconciliation (20261203213113, 20261203213116, 20261204085216, 20261204085510).** Treat this as a version-mapping discrepancy, not as an exact ledger match.
 
+## Four Toman source snapshots — direct branch comparison
+
+The four archived Toman SQL bodies were fetched from the PR #76 branch at head `015e5aa3abc4c487f8d298c7d12782a17bf9a949`. After removing full-line SQL comments and collapsing whitespace, each archived body matched its corresponding PR #76 migration body. This confirms the archive snapshots reflect that branch's source, but it does not prove that the branch body is byte-for-byte identical to what Production executed.
+
+| Applied Production ledger version | Ledger name | Archived / PR #76 source filename version | Comparison |
+|---|---|---|---|
+| `20261203213113` | `add_atomic_toman_market_history_writer` | `20261203120000` | Normalized SQL body matches PR #76 |
+| `20261203213116` | `add_atomic_toman_refresh_lease` | `20261203121500` | Normalized SQL body matches PR #76 |
+| `20261204085216` | `widen_toman_price_precision_preserve_view` | `20261204103000` | Normalized SQL body matches PR #76 |
+| `20261204085510` | `add_vault_backed_toman_refresh_scheduler` | `20261204110000` | Normalized SQL body matches PR #76 |
+
+The version-prefix discrepancy remains unresolved. The Production migration ledger stores version/name, not the executed SQL bytes; therefore these four mappings remain **unverified against deployed statement text**. Do not repair the version mapping by renaming files or editing ledger rows.
+
 ## Timestamp and content reconciliation
 
 - The archive contains the applied-version filenames for all 20 timestamp-mismatch mappings.
