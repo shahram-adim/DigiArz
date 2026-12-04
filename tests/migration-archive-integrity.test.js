@@ -22,7 +22,8 @@ const appliedVersions = [
   '20261115142620','20261115143015','20261115143050','20261115143223',
   '20261115143450','20261115143827','20261116195749','20261116195814',
   '20261116200009','20261116201639','20261116203709','20261116205451',
-  '20261121045434','20261121045531','20261121050216'
+  '20261121045434','20261121045531','20261121050216',
+  '20261203120000','20261203121500','20261204103000','20261204110000'
 ];
 
 const timestampMappings = [
@@ -60,16 +61,16 @@ function normalizedSql(source) {
     .trim();
 }
 
-test('the evidence archive contains exactly the 55 applied ledger sources', () => {
+test('the evidence archive contains the 55 recovered ledger sources plus four Toman rollout source snapshots', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(archiveDir, 'ledger-manifest.json'), 'utf8'));
   assert.equal(manifest.production_mutations, false);
-  assert.equal(manifest.count, 55);
-  assert.equal(manifest.entries.length, 55);
+  assert.equal(manifest.count, 59);
+  assert.equal(manifest.entries.length, 59);
   const manifestPaths = manifest.entries.map(entry => entry.archive_path);
   assert.equal(new Set(manifestPaths).size, 55, 'manifest archive paths must be unique');
   const files = fs.readdirSync(archiveDir).filter(name => name.endsWith('.sql')).sort();
   const versions = files.map(name => name.slice(0, 14)).sort();
-  assert.equal(files.length, 55);
+  assert.equal(files.length, 59);
   assert.deepEqual(versions, [...appliedVersions].sort());
   assert.deepEqual(
     manifestPaths.map(file => path.basename(file)).sort(),
@@ -90,6 +91,9 @@ test('the evidence archive contains exactly the 55 applied ledger sources', () =
       `recovered SQL blob differs from ledger evidence: ${entry.archive_path}`);
     assert.equal(path.basename(entry.archive_path).slice(0, 14), entry.version,
       'archive filename timestamp must match the applied ledger version');
+  }
+  for (const entry of manifest.entries.filter(item => item.version >= '20261203120000')) {
+    assert.match(entry.source_note || '', /exact deployed statement parity is unverified/i);
   }
   for (const file of files) {
     const sql = fs.readFileSync(path.join(archiveDir, file), 'utf8');
