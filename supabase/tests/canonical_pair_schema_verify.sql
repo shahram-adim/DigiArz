@@ -117,4 +117,28 @@ BEGIN
 END $$;
 RESET ROLE;
 
+
+-- Request idempotency is scoped to the owner: same key may exist for another
+-- user, but one owner cannot create two distinct orders with the same key.
+DO $idempotency$
+DECLARE
+  v_pair uuid := '11111111-1111-4111-8111-111111111111';
+  v_user_a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  v_user_b uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  v_key text := 'day5-market-request-001';
+BEGIN
+  INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
+  VALUES (v_user_a,v_pair,'asset-alpha','buy','market',0.1,0.1,'pending',v_key);
+  INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
+  VALUES (v_user_b,v_pair,'asset-alpha','buy','market',0.1,0.1,'pending',v_key);
+
+  BEGIN
+    INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status,idempotency_key)
+    VALUES (v_user_a,v_pair,'asset-alpha','sell','market',0.2,0.2,'pending',v_key);
+    RAISE EXCEPTION 'Duplicate owner-scoped order request key unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+END;
+$idempotency$;
+
 SELECT 'canonical pair schema prototype: PASS' AS result;
