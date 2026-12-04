@@ -129,8 +129,8 @@ BEGIN
   EXCEPTION WHEN check_violation THEN NULL; END;
 
   BEGIN
-    INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,filled_amount,remaining_amount,status)
-    VALUES (v_user_a,v_pair_a,'asset-alpha','buy','market',1,0.5,0.6,'pending');
+    INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,filled_amount,remaining_amount,status,idempotency_key)
+    VALUES (v_user_a,v_pair_a,'asset-alpha','buy','market',1,0.5,0.6,'pending','33333333-3333-4333-8333-333333333335');
     RAISE EXCEPTION 'Inconsistent order remainder unexpectedly accepted';
   EXCEPTION WHEN check_violation THEN NULL; END;
 
