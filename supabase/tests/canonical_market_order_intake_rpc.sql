@@ -1,0 +1,164 @@
+\set ON_ERROR_STOP on
+-- Runs only against the disposable canonical schema rehearsal.
+INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,display_symbol,is_enabled)
+VALUES
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','asset-market-intake','MKTUSDT',true),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2','asset-market-stale','STALEUSDT',true),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','asset-market-disabled','OFFUSDT',false);
+INSERT INTO public.canonical_market_quotes(pair_id,price,provider,provider_asset_id,observed_at)
+VALUES
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1',10,'CoinGecko','asset-market-intake',clock_timestamp()),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2',10,'CoinGecko','asset-market-stale',clock_timestamp()-interval '2 minutes'),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3',10,'CoinGecko','asset-market-disabled',clock_timestamp());
+INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
+VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','asset-market-intake',2);
+
+DO $market_security$
+DECLARE
+  v_definer boolean;
+  v_config text[];
+BEGIN
+  SELECT p.prosecdef,p.proconfig INTO v_definer,v_config
+    FROM pg_proc p
+   WHERE p.oid='public.place_canonical_market_order(uuid,text,text,uuid)'::regprocedure;
+  IF v_definer IS DISTINCT FROM true
+     OR NOT ('search_path=pg_catalog, public'=ANY(COALESCE(v_config,ARRAY[]::text[]))) THEN
+    RAISE EXCEPTION 'Market RPC security-definer/search_path contract failed';
+  END IF;
+  IF has_function_privilege('anon','public.place_canonical_market_order(uuid,text,text,uuid)','EXECUTE')
+     OR NOT has_function_privilege('authenticated','public.place_canonical_market_order(uuid,text,text,uuid)','EXECUTE') THEN
+    RAISE EXCEPTION 'Market RPC execute grants are incorrect';
+  END IF;
+END;
+$market_security$;
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+DO $market_buy$
+DECLARE
+  v_first jsonb;
+  v_replay jsonb;
+  v_order uuid;
+  v_count integer;
+  v_reserved numeric(50,24);
+BEGIN
+  v_first:=public.place_canonical_market_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','2.0000',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11'
+  );
+  IF v_first->>'success'<>'true' OR v_first->>'status'<>'pending'
+     OR v_first->>'replayed'<>'false'
+     OR v_first->>'max_slippage_bps'<>'100'
+     OR v_first->>'reserved_asset'<>'USDT'
+     OR v_first->>'reserved_amount'<>'20.200000000000000000000000' THEN
+    RAISE EXCEPTION 'Market buy intake response mismatch: %',v_first;
+  END IF;
+  v_order:=(v_first->>'order_id')::uuid;
+
+  v_replay:=public.place_canonical_market_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','2.0000',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11'
+  );
+  IF v_replay->>'replayed'<>'true' OR (v_replay->>'order_id')::uuid<>v_order THEN
+    RAISE EXCEPTION 'Same-payload Market retry did not replay original order: %',v_replay;
+  END IF;
+
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','2.0001',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11'
+    );
+    RAISE EXCEPTION 'Changed-payload Market retry unexpectedly succeeded';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+
+  SELECT count(*) INTO v_count FROM public.canonical_demo_orders
+   WHERE user_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     AND idempotency_key='eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11';
+  IF v_count<>1 THEN RAISE EXCEPTION 'Market replay created duplicate orders: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_order_reservations WHERE order_id=v_order;
+  IF v_count<>1 THEN RAISE EXCEPTION 'Market buy must create exactly one reservation'; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_demo_ledger_entries
+   WHERE order_id=v_order AND entry_type='reserve';
+  IF v_count<>1 THEN RAISE EXCEPTION 'Market buy must create exactly one reserve ledger entry'; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_order_outbox WHERE order_id=v_order;
+  IF v_count<>1 THEN RAISE EXCEPTION 'Market buy must create exactly one outbox job'; END IF;
+  SELECT reserved_amount INTO v_reserved FROM public.canonical_order_reservations WHERE order_id=v_order;
+  IF v_reserved<>20.2 THEN RAISE EXCEPTION 'Market buy reserve amount mismatch: %',v_reserved; END IF;
+END;
+$market_buy$;
+
+DO $market_sell$
+DECLARE
+  v_result jsonb;
+  v_order uuid;
+  v_asset text;
+  v_amount numeric(50,24);
+BEGIN
+  v_result:=public.place_canonical_market_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','sell','0.5000',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee12'
+  );
+  v_order:=(v_result->>'order_id')::uuid;
+  SELECT reserved_asset,reserved_amount INTO v_asset,v_amount
+    FROM public.canonical_order_reservations WHERE order_id=v_order;
+  IF v_result->>'status'<>'pending' OR v_asset<>'BASE' OR v_amount<>0.5 THEN
+    RAISE EXCEPTION 'Market sell must reserve exact base quantity: %, %, %',v_result,v_asset,v_amount;
+  END IF;
+END;
+$market_sell$;
+
+DO $market_reject$
+BEGIN
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2','buy','1',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee13'
+    );
+    RAISE EXCEPTION 'Stale Market quote unexpectedly accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','buy','1',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee14'
+    );
+    RAISE EXCEPTION 'Disabled Market pair unexpectedly accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','6',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
+    );
+    RAISE EXCEPTION 'Insufficient USDT Market order unexpectedly accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF;
+  END;
+  IF EXISTS (
+    SELECT 1 FROM public.canonical_demo_orders
+     WHERE idempotency_key IN (
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee13',
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee14',
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
+     )
+  ) THEN
+    RAISE EXCEPTION 'Rejected Market intake left a durable order behind';
+  END IF;
+END;
+$market_reject$;
+
+SELECT set_config('request.jwt.claim.sub','',false);
+DO $market_unauthenticated$
+BEGIN
+  PERFORM public.place_canonical_market_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee16'
+  );
+  RAISE EXCEPTION 'Unauthenticated Market intake unexpectedly succeeded';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$market_unauthenticated$;
+RESET ROLE;
+
+SELECT 'canonical Market intake RPC: PASS' AS result;
