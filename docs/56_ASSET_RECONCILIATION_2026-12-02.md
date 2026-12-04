@@ -504,3 +504,15 @@ A separate live schema check confirms the pair_id implementation is still not in
 - Current `demo_trading_pairs` inventory is **445 rows / 445 enabled / 445 distinct base CoinGecko IDs**. Of the 1,186 active+matched IDs observed across Bit24/Kifpool/Tabdeal, 409 have at least one pair and 777 have none; 36 existing pair bases are outside that current three-exchange active+matched union.
 - The 777 missing-pair IDs split into 743 already present in `admin_market_listings` and 34 not listed. Thus listing them alone would still leave the main pair-identity gap unresolved.
 - No Production schema or data was changed. No pair was activated, and no order engine, Cron, worker, Auth, RLS, grant, or Edge Function was touched.
+
+
+## UI trading path audit — 2026-12-04
+
+Read-only source inspection of the current PR #75 `index.html` confirms the canonical adapter is not yet the order-entry identity:
+
+- `loadMarkets()` still reads `market_prices(symbol,price,updated_at)` and `demo_trading_pairs(pair_symbol,is_enabled,base_coingecko_id)`; it then decorates legacy market rows using `DigiArzCanonicalTrading.create(...).listEnabledPairs()`.
+- The current `trade()` handler still selects a row by ticker, reads the price from `market_prices` by `symbol`, derives base asset from the `USDT` suffix, and calls legacy RPC `execute_demo_trade({p_symbol,...})`. It does not submit `pair_id`.
+- Duplicate ticker rows are fail-closed in the UI, but unique tickers still follow the legacy symbol-based path. Therefore the adapter is currently a display/guard bridge, not an end-to-end pair_id cutover.
+- Do not enable additional assets or claim all 1,183 eligible assets are tradable until market/chart/order entry, balances, reservations, workers, fills, cancellation and history all use the same canonical pair_id and shared base-asset ledger.
+
+This was source inspection only. No UI, order engine, RPC, Production schema, or data was changed.
