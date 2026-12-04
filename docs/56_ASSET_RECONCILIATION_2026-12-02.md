@@ -493,3 +493,14 @@ A new read-only query against Production project `gfoaubfilhttnwjykaox` updates 
 -  (and excluding `USDT` as a base asset) gives **1,183 syntactically eligible IDs** and exactly **3 held out**: `mag7-ssi` (`MAG7.SSI`), `tether` (`USDT`, quote asset), and `well3` (`$WELL`). The earlier 1,182 eligible count is superseded by this current 1,183 result.
 - This was SELECT-only. No insert/update/delete, migration, pair activation, Cron/Worker invocation, Edge Function call, or Production trading change occurred.
 - Release priority remains: source-faithful canonical pair identity, quote mapping, pair_id through every UI/order/reservation/fill/cancel/history/conditional worker path, shared base-asset balance semantics, complete disposable PostgreSQL replay, independent review, and explicit rollout approval.
+
+
+## Fresh canonical cutover gate — 2026-12-04 (SELECT-only)
+
+A separate live schema check confirms the pair_id implementation is still not installed in Production:
+
+- `public.canonical_demo_pairs`, `public.canonical_market_quotes`, and `public.canonical_demo_orders` are all absent (`to_regclass` returned NULL).
+- `public.demo_trading_pairs` still has primary key `pair_symbol`; `public.market_prices` still has primary key `symbol`. Canonical pair identity in PR #75 remains Draft-only.
+- Current `demo_trading_pairs` inventory is **445 rows / 445 enabled / 445 distinct base CoinGecko IDs**. Of the 1,186 active+matched IDs observed across Bit24/Kifpool/Tabdeal, 409 have at least one pair and 777 have none; 36 existing pair bases are outside that current three-exchange active+matched union.
+- The 777 missing-pair IDs split into 743 already present in `admin_market_listings` and 34 not listed. Thus listing them alone would still leave the main pair-identity gap unresolved.
+- No Production schema or data was changed. No pair was activated, and no order engine, Cron, worker, Auth, RLS, grant, or Edge Function was touched.
