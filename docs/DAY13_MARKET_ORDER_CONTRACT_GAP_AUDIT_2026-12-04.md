@@ -16,23 +16,22 @@ Reviewed the exact PR #77 branch head after Day 12 CI, including:
 
 ## Findings
 
-### 1. Request idempotency is asymmetric
+### 1. Request idempotency — source/test mismatch corrected
 
-The adapter requires a UUID `idempotency_key` for `placeMarketOrder` and sends it as `p_idempotency_key`.
-
-The other placement entrypoints do not accept/send an idempotency key:
+At the reviewed source head, all five placement entrypoints already require a UUID `idempotency_key` and forward it as `p_idempotency_key`:
+- `placeMarketOrder`
 - `placeLimitOrder`
 - `placeConditionalExit`
 - `placeStopLimitOrder`
 - `placeStopLimitSell`
 
-The draft `canonical_demo_orders` relation has an owner-scoped unique `(user_id, idempotency_key)` constraint, but the key column is nullable and the browser adapter does not populate it for the other placement paths. Therefore the schema's uniqueness constraint does not currently establish duplicate-request protection for those paths.
+The draft order schema has an owner-scoped unique `(user_id, idempotency_key)` constraint. The gap was in `tests/canonical-pair-rpc-contract.test.js`: its Limit, conditional and Stop-Limit fixtures omitted keys and therefore no longer represented the adapter contract. Updated the fixtures to supply distinct UUID keys, assert exact forwarding for all five RPCs, and assert missing-key rejection for the four non-Market entrypoints.
 
-**Required gate:** every client-submitted order-creation request needs an owner-scoped request key (or a separately specified equivalent idempotency mechanism), with same-key/same-payload replay returning the original logical result and same-key/different-payload rejected. Conditional and Stop-Limit child creation must also be idempotent independently of request retries.
+This verifies only client contract behavior. It does not yet prove server-side same-key/same-payload replay, same-key/different-payload rejection, concurrent duplicate serialization, or idempotent child creation. Those remain backend acceptance gates.
 
-### 2. RPC contract matrix is stale/incomplete
+### 2. RPC contract matrix
 
-The source adapter sends `p_idempotency_key` to `place_canonical_market_order`, but the current RPC matrix omits that argument. The matrix must be corrected before any SQL implementation is treated as contract-conformant.
+The current matrix already lists `p_idempotency_key` for all five placement RPCs. The former audit statement that the matrix omitted the Market argument was stale and is withdrawn. The remaining requirement is to keep matrix, adapter, tests and eventual SQL signatures synchronized.
 
 ### 3. Backend RPC implementation is not present
 
