@@ -186,9 +186,9 @@ test('canonical quote ingestion fails closed for stale, future, wrong-provider a
 });
 
 
-test('canonical decimal transport preserves the full 22-digit precision contract',async()=>{
+test('canonical decimal transport preserves the full 24-digit precision contract',async()=>{
  const fixedNow=Date.parse('2026-12-04T10:00:00Z');
- const precise='0.1234567890123456789012';
+ const precise='0.12345678901234567890123454';
  const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
  const api=create(queryClient({
   canonical_demo_pairs:[pairRow],
