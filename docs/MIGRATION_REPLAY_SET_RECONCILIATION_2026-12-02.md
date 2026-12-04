@@ -175,3 +175,23 @@ A line-position check refined item 1 above: in the recovered file, the three fun
 The current-main precision migration's `DROP VIEW IF EXISTS` is more tolerant of an absent view than the recovered applied source's `DROP VIEW`. The available repository history does not establish whether the view existed immediately before this migration in the applied environment; therefore retain the precondition as **unverified**. The recovered file's explicit `BEGIN/COMMIT` and current-main file's lack of those statements are also not declared equivalent without confirming the actual migration execution wrapper.
 
 CI run `47346563355` for commit `a794f07783b49a00a0a661d670a9fb74de808ec0` completed **successfully**. A newer run `47346773656` for commit `bbed2cd6acd098f7bc21e6fcee48316f21ae7dc6` was **in progress** at the last poll. These workflow checks use disposable PostgreSQL 17 for their listed regression scripts; they do not, by themselves, prove replay of the recovered migration archive. No Production migration or data mutation was performed.
+
+
+## 2026-12-04 isolated replay harness extension
+
+Added disposable PostgreSQL 17 CI replay coverage for both sides of the two previously triaged migration comparisons:
+
+- The recovered and current `20261115125926_expand_market_price_precision_for_micro_assets.sql` sources are exercised with the View present (recovered source) and absent (current source). A negative case asserts that the recovered source fails when the View is absent and that the transaction leaves the original `numeric(28,8)` column and absent View unchanged.
+- The recovered and current `20261113162051_add_demo_take_profit_stop_loss_engine.sql` sources are each replayed against a minimal isolated dependency fixture inside an explicit transaction wrapper. Assertions verify the conditional-order table, expected RPC signatures, and client read-only grants.
+
+New fixture/assertion files:
+- `supabase/tests/migration_replay_market_prices_setup.sql`
+- `supabase/tests/migration_replay_market_prices_verify.sql`
+- `supabase/tests/migration_replay_market_prices_rollback_verify.sql`
+- `supabase/tests/migration_replay_conditional_setup.sql`
+- `supabase/tests/migration_replay_conditional_verify.sql`
+- `supabase/tests/migration_replay_conditional_rollback_verify.sql`
+
+Workflow changes are in `.github/workflows/exact-decimal-tests.yml`. Latest branch head at this note: `ddcdf5be62c8a4483e64bed0ed27c0b72381d27f`; CI run `47347585142` was observed in progress, so no replay result is claimed yet. The explicit transaction wrapper validates rollback behavior under that wrapper; it does not independently prove the exact transaction policy used by the historical Supabase migration runner. The ordering difference in the TP/SL migration is not yet a separately injected mid-file failure test.
+
+All execution targets are disposable CI PostgreSQL databases. No Supabase Production writes, migration replay, ledger edits, Cron/Worker changes, order-engine changes, merge, or deployment were performed.
