@@ -12,7 +12,7 @@ This decision is scoped to the isolated canonical demo path. It does not authori
 2. A single database transaction derives owner identity from `auth.uid()`; validates the enabled pair, order bounds, demo-account state, and a sufficiently fresh quote; and checks the owner-scoped idempotency key.
 3. For a new request, the transaction inserts the pending order, reserves the required quote/base funds, appends the reserve ledger entry, and inserts one outbox job. These writes commit or roll back together.
 4. The RPC returns the canonical order UUID and state `pending`. Same owner + same key + same normalized payload replays the original response. Same owner + same key + different payload returns a conflict. Another owner cannot discover or replay the first owner's request.
-5. A worker claims due jobs with a short lease using `FOR UPDATE SKIP LOCKED`, increments an attempt counter, and commits the claim before processing. Expired leases are reclaimable.
+5. A worker claims due jobs with a short lease using `FOR UPDATE SKIP LOCKED`, assigns a fresh opaque `lease_token`, increments an attempt counter, and commits the claim before processing. Expired leases are reclaimable only by replacing the token; completion/retry must match the current token so a stale worker cannot finalize a reclaimed job.
 6. The worker re-reads the order, current reservation, pair enablement, and latest quote. It rejects stale/missing quotes and applies configured demo slippage/price bounds. It must not infer a price from a ticker supplied by the browser.
 7. Fill, fee, trade, balance mutation, reservation consumption/release, ledger entries, order state, and outbox completion are committed in one database transaction with owner/order-scoped locks and unique idempotency constraints.
 8. Retryable failures return the job to a delayed retry state. Permanent validation failures reject the order and release the unconsumed reservation atomically. Exhausted retries enter a visible dead-letter state and require explicit operator review; they are never silently discarded.
@@ -31,7 +31,7 @@ This decision is scoped to the isolated canonical demo path. It does not authori
 ## Failure and concurrency handling
 - Duplicate intake: replay or payload conflict, never duplicate reserve/outbox rows.
 - Duplicate worker delivery: unique event key plus locked order state makes it a no-op after first commit.
-- Worker crash after claim: lease expiry permits safe retry.
+- Worker crash after claim: lease expiry permits safe retry; a reclaimed job receives a new token, fencing off the previous worker.
 - Worker crash during fill: transaction rollback leaves order and accounting unchanged.
 - Cancellation race: order row lock arbitrates; cancellation releases reservation only if no fill transaction has won.
 - Quote expires while queued: reject or requeue for a fresh quote according to a bounded policy; never fill using stale data.
@@ -42,7 +42,7 @@ This decision is scoped to the isolated canonical demo path. It does not authori
 - `place_canonical_market_order(..., p_idempotency_key uuid)`: authenticated, owner-scoped, transactional intake only.
 - `get_my_canonical_order(p_order_id uuid)`: owner-scoped status read.
 - `cancel_canonical_market_order(p_order_id uuid)`: serialized cancellation and reservation release.
-- Durable outbox/queue table with unique order/event key, attempts, available_at, lease_owner, lease_until, completed_at, and bounded error metadata.
+- Durable outbox/queue table with unique order/event key, attempts, available_at, opaque `lease_token`, `lease_until`, completed_at, and bounded error metadata. Claim, renewal, retry, and completion operations must fence on the current token.
 - Worker-only database role with least privilege; no browser exposure and no service-role secret in client code.
 - Quote source contract specifying provider, observed_at, freshness threshold, and bounded demo slippage policy.
 - Ledger and balance mutation contract shared by all order types; no market-only parallel accounting path.
@@ -53,7 +53,7 @@ This decision is scoped to the isolated canonical demo path. It does not authori
 3. Cross-owner key reuse cannot read or replay another owner's order.
 4. Concurrent duplicate worker delivery creates exactly one trade, fee, ledger effect, and balance mutation.
 5. Worker crash before commit leaves no partial accounting; retry succeeds once.
-6. Worker crash after claim is recovered after lease expiry.
+6. Worker crash after claim is recovered after lease expiry; the stale lease token cannot complete the reclaimed job.
 7. Stale quote, disabled pair, insufficient funds, and invalid amount reject without a fill and release any reservation atomically.
 8. Cancel-vs-fill race has exactly one terminal winner and conserved balances.
 9. Partial fill consumes only the filled portion; remainder stays reserved until later fill/cancel.
