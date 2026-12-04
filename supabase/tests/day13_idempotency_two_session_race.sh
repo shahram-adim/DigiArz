@@ -39,17 +39,29 @@ race() {
   else
     b="$(psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -v ON_ERROR_STOP=1 -c "SELECT CASE WHEN canonical_request='$payload_b'::jsonb THEN 'replay|' ELSE 'conflict|' END||order_id FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
   fi
+  local status_a status_b
+  status_a="${a%%|*}"
+  status_b="${b%%|*}"
   id_a="${a#*|}"
   id_b="${b#*|}"
-  test -n "$id_a" && test "$id_a" = "$id_b"
-  case "$expected" in
-    identical)
-      [[ "$a" == created\|* && "$b" == replay\|* || "$b" == created\|* && "$a" == replay\|* ]]
-      ;;
-    conflicting)
-      [[ "$a" == created\|* && "$b" == conflict\|* || "$b" == created\|* && "$a" == conflict\|* ]]
-      ;;
-  esac
+  if [[ -z "$id_a" || "$id_a" != "$id_b" ]]; then
+    echo "FAIL $expected race: order IDs differ (A=$a, B=$b)"
+    return 1
+  fi
+  if [[ "$expected" == "identical" ]]; then
+    if ! { [[ "$status_a" == "created" && "$status_b" == "replay" ]] || [[ "$status_b" == "created" && "$status_a" == "replay" ]]; }; then
+      echo "FAIL identical race: expected one created and one replay (A=$a, B=$b)"
+      return 1
+    fi
+  elif [[ "$expected" == "conflicting" ]]; then
+    if ! { [[ "$status_a" == "created" && "$status_b" == "conflict" ]] || [[ "$status_b" == "created" && "$status_a" == "conflict" ]]; }; then
+      echo "FAIL conflicting race: expected one created and one conflict (A=$a, B=$b)"
+      return 1
+    fi
+  else
+    echo "FAIL unknown expected race mode: $expected"
+    return 1
+  fi
   local count
   count="$(psql -h "$PGHOST" -U "$PGUSER" -d "$DB_NAME" -At -c "SELECT count(*) FROM day13_idempotency_race.requests WHERE user_id='$owner' AND idempotency_key='$key';")"
   test "$count" = "1"
