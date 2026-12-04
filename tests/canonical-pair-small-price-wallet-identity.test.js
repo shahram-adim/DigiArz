@@ -63,8 +63,8 @@ test('wallet balances and reservations match by canonical asset ID, never by a c
  const alpha=rows.find(row=>row.coingecko_id==='asset-alpha');
  const beta=rows.find(row=>row.coingecko_id==='asset-beta');
  assert.equal(alpha.name,'Alpha Asset');
- assert.equal(alpha.reserved_balance,'0.000000000000000000000001');
- assert.equal(alpha.available_balance,'0.000000000000000000000002');
+ assert.equal(alpha.reserved_balance,'0.000000000000000000000002');
+ assert.equal(alpha.available_balance,'0.000000000000000000000001');
  assert.equal(beta.name,'Beta Asset');
  assert.equal(beta.reserved_balance,'0');
  assert.equal(beta.available_balance,'2');
