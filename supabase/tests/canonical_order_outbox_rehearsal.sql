@@ -121,6 +121,8 @@ DECLARE
   v_attempts integer;
   v_ledger_count integer;
   v_wallet_count integer;
+  v_ledger_before integer;
+  v_wallet_before integer;
 BEGIN
   INSERT INTO public.canonical_demo_orders(
     id,user_id,pair_id,base_coingecko_id,side,order_type,amount,
@@ -156,6 +158,13 @@ BEGIN
     RAISE EXCEPTION 'Exhausted retry job was unexpectedly claimable';
   END IF;
 
+  -- Snapshot existing accounting rows for this fixture user before the transition;
+  -- other rehearsal fixtures may legitimately have already created wallet rows.
+  SELECT count(*) INTO v_ledger_before
+    FROM public.canonical_demo_ledger_entries WHERE user_id=v_user;
+  SELECT count(*) INTO v_wallet_before
+    FROM public.canonical_demo_wallets WHERE user_id=v_user;
+
   UPDATE public.canonical_order_outbox
      SET status='dead_letter',updated_at=now(),
          last_error='retry budget exhausted in disposable rehearsal'
@@ -172,7 +181,7 @@ BEGIN
     FROM public.canonical_demo_ledger_entries WHERE user_id=v_user;
   SELECT count(*) INTO v_wallet_count
     FROM public.canonical_demo_wallets WHERE user_id=v_user;
-  IF v_ledger_count <> 0 OR v_wallet_count <> 0 THEN
+  IF v_ledger_count <> v_ledger_before OR v_wallet_count <> v_wallet_before THEN
     RAISE EXCEPTION 'Dead-letter transition unexpectedly changed wallet/accounting state';
   END IF;
 END $$;
