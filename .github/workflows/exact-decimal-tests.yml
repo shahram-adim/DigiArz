@@ -284,6 +284,14 @@ jobs:
             -f supabase/tests/canonical_pair_schema_verify.sql \
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
             -f supabase/tests/canonical_pair_wallet_summary_rpc.sql
+      - name: Rehearse Day 13 owner-scoped idempotency protocol in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_day13_idempotency_test;"
+          psql -h localhost -U postgres -d digiarz_day13_idempotency_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/canonical_pair_schema_setup.sql \\
+            -f supabase/tests/day13_idempotency_protocol_rehearsal.sql
       - name: Run atomic Toman history writer concurrency regression
         env:
           PGPASSWORD: postgres
