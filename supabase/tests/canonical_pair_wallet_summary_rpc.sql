@@ -1,0 +1,64 @@
+\set ON_ERROR_STOP on
+-- Owner A has an exact 24-place balance and a partially consumed USDT reserve.
+-- Owner B deliberately has an over-reserved wallet; the RPC must not leak it to A.
+INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,display_symbol,is_enabled)
+VALUES ('55555555-5555-4555-8555-555555555555','rpc-test-asset','RPCTESTUSDT',true);
+
+INSERT INTO public.canonical_demo_wallets(user_id,balance)
+VALUES
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',100.123456789012345678901234),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',1);
+
+INSERT INTO public.canonical_demo_orders(id,user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status)
+VALUES
+ ('66666666-6666-4666-8666-666666666666','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'pending'),
+ ('77777777-7777-4777-8777-777777777777','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','55555555-5555-4555-8555-555555555555','rpc-test-asset','buy','limit',1,1,'pending');
+
+INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_amount,consumed_amount,released_amount,status)
+VALUES
+ ('66666666-6666-4666-8666-666666666666','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','order_funds','USDT',10.123456789012345678901234,1.123456789012345678901234,2,'partially_consumed'),
+ ('77777777-7777-4777-8777-777777777777','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','55555555-5555-4555-8555-555555555555','order_funds','USDT',2,0,0,'reserved');
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+DO $wallet_test$
+DECLARE
+  v_result jsonb;
+BEGIN
+  v_result := public.get_my_demo_wallet_summary();
+  IF v_result->>'balance_usdt' <> '100.123456789012345678901234'
+     OR v_result->>'reserved_usdt' <> '7.000000000000000000000000'
+     OR v_result->>'available_usdt' <> '93.123456789012345678901234'
+     OR v_result->>'over_reserved' <> 'false' THEN
+    RAISE EXCEPTION 'Owner A wallet summary mismatch: %', v_result;
+  END IF;
+END;
+$wallet_test$;
+
+SELECT set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+DO $over_reserved_test$
+DECLARE
+  v_result jsonb;
+BEGIN
+  v_result := public.get_my_demo_wallet_summary();
+  IF v_result->>'balance_usdt' <> '1.000000000000000000000000'
+     OR v_result->>'reserved_usdt' <> '2.000000000000000000000000'
+     OR v_result->>'available_usdt' <> '0.000000000000000000000000'
+     OR v_result->>'over_reserved' <> 'true' THEN
+    RAISE EXCEPTION 'Owner B over-reserved summary mismatch: %', v_result;
+  END IF;
+END;
+$over_reserved_test$;
+
+SELECT set_config('request.jwt.claim.sub','',false);
+DO $unauthenticated_test$
+BEGIN
+  PERFORM public.get_my_demo_wallet_summary();
+  RAISE EXCEPTION 'Unauthenticated wallet summary unexpectedly succeeded';
+EXCEPTION WHEN insufficient_privilege THEN
+  NULL;
+END;
+$unauthenticated_test$;
+RESET ROLE;
+
+SELECT 'canonical wallet summary RPC: PASS' AS result;
