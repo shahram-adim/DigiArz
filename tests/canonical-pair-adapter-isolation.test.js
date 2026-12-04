@@ -61,7 +61,7 @@ test('RPC errors and unconfirmed responses never count as successful orders',asy
  const api=create(denied);
  await assert.rejects(api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1',idempotency_key:request}),/reservation rejected/);
  const transport={...denied,rpc:async()=>({data:null,error:new Error('network failure')})};
- await assert.rejects(create(transport).placeLimitOrder({pair_id:pair,side:'sell',amount:'1',limit_price:'2'}),/network failure/);
+ await assert.rejects(create(transport).placeLimitOrder({pair_id:pair,side:'sell',amount:'1',limit_price:'2',idempotency_key:'44444444-4444-4444-8444-444444444444'}),/network failure/);
 });
 test('wallet summary refuses JSON numbers that may have lost PostgreSQL numeric precision',async()=>{
  const numericClient={...client(),rpc:async()=>({data:{balance_usdt:200.12345678901234,reserved_usdt:0,available_usdt:200.12345678901234,over_reserved:false},error:null})};
@@ -280,10 +280,10 @@ test('canonical catalog pagination and 500-ID quote chunks retain every enabled 
 
 test('Stop-Limit sell uses its dedicated canonical RPC and exact pair identity',async()=>{
  const c=client(),api=create(c);
- await api.placeStopLimitSell({pair_id:pair,amount:'1.25',trigger_price:'10.5',limit_price:'10.25'});
+ await api.placeStopLimitSell({pair_id:pair,amount:'1.25',trigger_price:'10.5',limit_price:'10.25',idempotency_key:request});
  assert.deepEqual(c.calls,[{
   name:'place_canonical_stop_limit_sell',
-  args:{p_pair_id:pair,p_amount:'1.25',p_trigger_price:'10.5',p_limit_price:'10.25'}
+  args:{p_pair_id:pair,p_amount:'1.25',p_trigger_price:'10.5',p_limit_price:'10.25',p_idempotency_key:request}
  }]);
  assert.throws(()=>api.placeStopLimitSell({pair_id:'BTCUSDT',amount:'1',trigger_price:'2',limit_price:'1.9'}),/pair_id UUID/);
  assert.equal(c.calls.length,1);
@@ -294,18 +294,18 @@ test('canonical order RPCs preserve 24 fractional digits and reject excess preci
  const tooPrecise='0.1234567890123456789012345';
  const c=client(),api=create(c);
  await api.placeMarketOrder({pair_id:pair,side:'buy',amount:precise,idempotency_key:request});
- await api.placeLimitOrder({pair_id:pair,side:'sell',amount:precise,limit_price:precise});
- await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:precise,trigger_price:precise});
- await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:precise,trigger_price:precise,limit_price:precise});
+ await api.placeLimitOrder({pair_id:pair,side:'sell',amount:precise,limit_price:precise,idempotency_key:'44444444-4444-4444-8444-444444444444'});
+ await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:precise,trigger_price:precise,idempotency_key:'55555555-5555-4555-8555-555555555555'});
+ await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:precise,trigger_price:precise,limit_price:precise,idempotency_key:'66666666-6666-4666-8666-666666666666'});
  assert.deepEqual(c.calls.map(call=>call.args),[
   {p_pair_id:pair,p_side:'buy',p_amount:precise,p_idempotency_key:request},
-  {p_pair_id:pair,p_side:'sell',p_amount:precise,p_limit_price:precise},
-  {p_pair_id:pair,p_order_kind:'take_profit',p_amount:precise,p_trigger_price:precise},
-  {p_pair_id:pair,p_side:'buy',p_amount:precise,p_trigger_price:precise,p_limit_price:precise}
+  {p_pair_id:pair,p_side:'sell',p_amount:precise,p_limit_price:precise,p_idempotency_key:'44444444-4444-4444-8444-444444444444'},
+  {p_pair_id:pair,p_order_kind:'take_profit',p_amount:precise,p_trigger_price:precise,p_idempotency_key:'55555555-5555-4555-8555-555555555555'},
+  {p_pair_id:pair,p_side:'buy',p_amount:precise,p_trigger_price:precise,p_limit_price:precise,p_idempotency_key:'66666666-6666-4666-8666-666666666666'}
  ]);
- assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:tooPrecise}),/positive decimal string/);
- assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'buy',amount:precise,limit_price:tooPrecise}),/positive decimal string/);
- assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'stop_loss',amount:precise,trigger_price:tooPrecise}),/positive decimal string/);
- assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'sell',amount:precise,trigger_price:precise,limit_price:tooPrecise}),/positive decimal string/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:tooPrecise,idempotency_key:request}),/positive decimal string/);
+ assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'buy',amount:precise,limit_price:tooPrecise,idempotency_key:'44444444-4444-4444-8444-444444444444'}),/positive decimal string/);
+ assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'stop_loss',amount:precise,trigger_price:tooPrecise,idempotency_key:'55555555-5555-4555-8555-555555555555'}),/positive decimal string/);
+ assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'sell',amount:precise,trigger_price:precise,limit_price:tooPrecise,idempotency_key:'66666666-6666-4666-8666-666666666666'}),/positive decimal string/);
  assert.equal(c.calls.length,4);
 });
