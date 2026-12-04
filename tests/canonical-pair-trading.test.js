@@ -363,18 +363,22 @@ test('browser legacy order-entry paths fail closed when a canonical pair_id is p
  const root=path.resolve(__dirname,'..');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const sections=[
-  ['trade(side)','let orderBookTimer'],
-  ['placeLimitOrder()','placeConditionalExitOrder()'],
-  ['placeConditionalExitOrder()','loadConditionalOrders()'],
-  ['placeStopLimitOrder()','loadStopLimitOrders()']
+  ['trade(side)','let orderBookTimer',"execute_demo_trade"],
+  ['placeLimitOrder()','placeConditionalExitOrder()',"place_limit_order"],
+  ['placeConditionalExitOrder()','loadConditionalOrders()',"place_conditional_exit_order"],
+  ['placeStopLimitOrder()','loadStopLimitOrders()',"place_stop_limit_order"]
  ];
- for(const [start,end] of sections){
+ for(const [start,end,rpcName] of sections){
   const from=html.indexOf('async function '+start);
   const to=html.indexOf(end,from+1);
   assert.notEqual(from,-1,'missing '+start);
   assert.notEqual(to,-1,'missing section boundary '+end);
   const body=html.slice(from,to);
-  assert.match(body,/assertLegacyTickerOrderPath\(marketEntry\)/,'legacy order path must guard canonical pair identity: '+start);
+  const guard=body.indexOf('assertLegacyTickerOrderPath(marketEntry)');
+  const rpc=body.indexOf("supabaseClient.rpc('"+rpcName+"'");
+  assert.notEqual(guard,-1,'legacy order path must guard canonical pair identity: '+start);
+  assert.notEqual(rpc,-1,'missing legacy RPC in '+start);
+  assert.ok(guard<rpc,'canonical pair guard must run before legacy RPC: '+start);
  }
  assert.match(html,/function assertLegacyTickerOrderPath\(marketEntry\)/);
 });
