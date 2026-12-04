@@ -1013,3 +1013,12 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - The Day 13 server-side design and financial policy gates remain open: canonical decimal equivalence, stable replay response, Market execution timing, quote freshness/slippage, buy/sell reservation and fee buffer, settlement rounding, and legacy 8-place USDT behavior.
 - No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. PR remains Draft/unmerged and adapter dormant.
 - Next safe step: continue static contract/test design without inventing financial policy; do not implement write RPCs until unresolved execution/accounting decisions are explicitly specified and approved.
+
+
+## 2026-12-04 — latest exact-head CI checkpoint (Day 13 continuation)
+- Rechecked PR #77: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; exact tested head `c7381e2f70aedc800e6d821ad57c30dad9d627d3`.
+- Exact-decimal workflow [47412400921](https://github.com/shahram-adim/DigiArz/actions/runs/47412400921): SUCCESS on this exact head. All 30 steps completed, including disposable PostgreSQL idempotency rehearsal, exact-decimal migration safety/rollback checks, Market/Limit/Stop-Limit/TP-SL lifecycle integrations, independent-session worker/cancel/trigger race tests, and Toman history writer concurrency regression.
+- Stop-Limit lock-scope differential [47412400588](https://github.com/shahram-adim/DigiArz/actions/runs/47412400588): SUCCESS on this exact head.
+- The Day 13 idempotency fixture remains a protocol simulation, not implementation/proof of the canonical write/cancel RPCs. The SQL draft still implements only the wallet-summary read RPC. Financial execution/accounting decisions remain unresolved; do not infer them or build write RPCs until owner approval.
+- No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. PR #77 remains Draft/unmerged and adapter dormant.
+- Next safe work: continue contract/test audit without financial-policy assumptions; preserve the exact distinction between disposable test evidence and production readiness.
