@@ -36,6 +36,11 @@ BEGIN
   ) VALUES(v_canonical_order,v_user,'USDT',80,0,0,'reserved');
 
   v_summary := public.get_my_demo_wallet_summary();
+  IF jsonb_typeof(v_summary->'balance_usdt') <> 'string'
+     OR jsonb_typeof(v_summary->'reserved_usdt') <> 'string'
+     OR jsonb_typeof(v_summary->'available_usdt') <> 'string' THEN
+    RAISE EXCEPTION 'Wallet numeric values must cross JSON as exact decimal strings: %', v_summary;
+  END IF;
   IF (v_summary->>'balance_usdt')::numeric <> 100
      OR (v_summary->>'reserved_usdt')::numeric <> 80
      OR (v_summary->>'available_usdt')::numeric <> 20
