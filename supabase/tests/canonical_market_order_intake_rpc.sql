@@ -81,8 +81,6 @@ BEGIN
   SELECT count(*) INTO v_count FROM public.canonical_demo_ledger_entries
    WHERE order_id=v_order AND entry_type='reserve';
   IF v_count<>1 THEN RAISE EXCEPTION 'Market buy must create exactly one reserve ledger entry'; END IF;
-  SELECT count(*) INTO v_count FROM public.canonical_order_outbox WHERE order_id=v_order;
-  IF v_count<>1 THEN RAISE EXCEPTION 'Market buy must create exactly one outbox job'; END IF;
   SELECT reserved_amount INTO v_reserved FROM public.canonical_order_reservations WHERE order_id=v_order;
   IF v_reserved<>20.2 THEN RAISE EXCEPTION 'Market buy reserve amount mismatch: %',v_reserved; END IF;
 END;
@@ -160,5 +158,20 @@ EXCEPTION WHEN insufficient_privilege THEN NULL;
 END;
 $market_unauthenticated$;
 RESET ROLE;
+
+-- Outbox is intentionally not readable by client roles; inspect it as the
+-- disposable database owner only after leaving authenticated role.
+DO $market_outbox_verify$
+DECLARE
+  v_order uuid;
+  v_count integer;
+BEGIN
+  SELECT id INTO v_order FROM public.canonical_demo_orders
+   WHERE user_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+     AND idempotency_key='eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11';
+  SELECT count(*) INTO v_count FROM public.canonical_order_outbox WHERE order_id=v_order;
+  IF v_count<>1 THEN RAISE EXCEPTION 'Market buy must create exactly one outbox job'; END IF;
+END;
+$market_outbox_verify$;
 
 SELECT 'canonical Market intake RPC: PASS' AS result;
