@@ -136,3 +136,8 @@ These are exact filename and Git blob comparisons, not normalized-SQL equivalenc
 The earlier 55-entry / 38 logical-match figures above are historical results from their original snapshot and are superseded for current directory-coverage counts by this fresh comparison. The present comparison does not establish a safe replay order or a complete dependency graph.
 
 **Replay status: NOT RUN.** No source-faithful disposable PostgreSQL instance is available through the current connected tools without provisioning additional infrastructure; no Supabase branch or paid compute was created. Static inventory and provenance checks only. Next safe task is SQL-content normalization/diff for the 18 same-name overlaps, then dependency mapping and a user-cost-neutral disposable PostgreSQL CI harness. No Production migration, SQL write, ledger edit, Cron/Worker change, Auth/RLS/ACL change, order-engine change, merge, or deployment was performed.
+
+
+### First content-level check of a same-filename overlap — 2026-12-04
+
+The highest-risk same-name overlap `20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql` was fetched from both the recovered archive and current `main`. The archive contains four leading provenance comments; after those four lines, its remaining **694 lines are byte-for-byte identical** to the complete 694-line current-main file. This explains one of the differing Git blob SHAs: the archive wrapper comments, not SQL body drift. This is a content-level result for **one file only**; it must not be generalized to the other 17 overlaps. The recovered file remains archival evidence and must not be replayed.
