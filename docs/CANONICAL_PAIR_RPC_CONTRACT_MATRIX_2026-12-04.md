@@ -31,6 +31,23 @@ This resolves the read-response contract only. It does not choose how write RPCs
 
 The current draft schema declares `canonical_market_quotes.provider_asset_id` as part of a foreign key to `canonical_demo_pairs(pair_id, base_coingecko_id)`. Consequently, despite its name, `provider_asset_id` must currently equal the canonical CoinGecko asset ID for that pair; it cannot safely hold an exchange/provider-native asset identifier that differs from the CoinGecko ID. The schema fixture currently exercises only the CoinGecko-equals-canonical-ID case. Before adding any non-CoinGecko quote provider, either document and enforce that the field always stores the canonical CoinGecko ID (and keep provider-native identity elsewhere), or introduce an explicit provider-asset mapping and test mismatched provider IDs. No schema or runtime behavior was changed in this audit.
 
+## Provider-native identity — safe mapping contract (design only)
+
+The schema fixture now proves that a provider-native identifier which differs from the canonical CoinGecko ID is rejected by the current composite foreign key. This is intentional fail-closed behavior, not support for exchange-native identifiers.
+
+Before accepting quotes from any exchange/provider whose asset ID differs from CoinGecko, use a separate mapping relation rather than overloading `canonical_market_quotes.provider_asset_id`. The candidate relation should carry at least:
+
+- A stable mapping row UUID and the canonical `pair_id`.
+- A normalized provider key (stable adapter identity, not a display label).
+- The provider-native asset identifier exactly as supplied by that provider.
+- An explicit mapping state (for example: pending, verified, disabled) and provenance/review metadata.
+- A uniqueness rule preventing one provider-native identifier from ambiguously mapping to multiple canonical assets within the provider's identifier namespace.
+- A quote-to-mapping reference that also proves the quote's `pair_id` is the mapped pair; do not rely on ticker/symbol equality.
+
+Mapping approval must be evidence-based: provider market metadata or official asset identifiers, chain/network where identifiers are chain-scoped, and a reviewed canonical CoinGecko association. Unknown, duplicate, stale, disabled or conflicting mappings must reject quote ingestion. Never auto-merge assets solely by ticker, Persian/English name, or logo. Preserve the raw provider payload/identifier for audit, but do not use it as canonical market identity.
+
+This is an architectural acceptance contract only. No mapping table, quote schema rewrite, ingestion adapter, production migration, or runtime behavior is introduced by this document. The next implementation step is a disposable PostgreSQL prototype with positive mapping, wrong-pair, duplicate-native-ID, disabled-mapping and cross-provider-collision tests; it must remain separate from Production.
+
 ## Non-negotiable backend contract still to specify
 
 1. **Identity:** every order, reservation, conditional child, stop-limit parent/child, trade and cancellation is bound to the same canonical `pair_id`; never resolve a ticker inside a financial write RPC.
