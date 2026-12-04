@@ -75,6 +75,31 @@ BEGIN
   EXCEPTION WHEN unique_violation THEN NULL; END;
 END $$;
 
+
+-- Adapter/schema contract: every selected lifecycle display/diagnostic column exists.
+DO $
+DECLARE
+  v_missing text;
+BEGIN
+  SELECT string_agg(required.table_name || '.' || required.column_name, ', ' ORDER BY required.table_name, required.column_name)
+    INTO v_missing
+  FROM (VALUES
+    ('canonical_demo_orders','display_symbol'),
+    ('canonical_demo_trades','display_symbol'),
+    ('canonical_conditional_orders','last_error'),
+    ('canonical_stop_limit_orders','last_error')
+  ) AS required(table_name,column_name)
+  WHERE NOT EXISTS (
+    SELECT 1 FROM information_schema.columns c
+    WHERE c.table_schema='public'
+      AND c.table_name=required.table_name
+      AND c.column_name=required.column_name
+  );
+  IF v_missing IS NOT NULL THEN
+    RAISE EXCEPTION 'Canonical adapter/schema contract missing columns: %', v_missing;
+  END IF;
+END $;
+
 -- RLS must expose only the authenticated user's wallet/balances/orders.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
