@@ -254,5 +254,5 @@ test('canonical catalog pagination and 500-ID quote chunks retain every enabled 
  assert.equal(c.calls.filter(x=>x.table==='canonical_demo_pairs').length,2);
  assert.equal(c.calls.filter(x=>x.table==='canonical_market_quotes').length,2);
  assert.equal(c.calls.filter(x=>x.table==='crypto_assets').length,2);
- assert.equal(c.calls.filter(x=>x.table==='canonical_demo_pairs').reduce((n,x)=>n+(x.end-x.start+1),0),501);
+ assert.deepEqual(c.calls.filter(x=>x.table==='canonical_demo_pairs').map(x=>[x.start,x.end]),[[0,499],[500,999]]);
 });
