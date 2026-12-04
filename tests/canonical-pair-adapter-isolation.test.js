@@ -24,9 +24,12 @@ test('symbol-only and malformed pair identity are rejected before RPC',()=>{
  assert.throws(()=>api.placeLimitOrder({pair_id:'ABCUSDT',side:'buy',amount:'1',limit_price:'2'}),/pair_id UUID/);
  assert.throws(()=>validatePairId('ABCUSDT'),/pair_id UUID/);
 });
-test('invalid decimal notation and unsupported order variants fail closed',()=>{
+test('invalid decimal notation, non-string amounts and unsupported order variants fail closed',()=>{
  const api=create(client());
- assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal string/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:0.1}),/positive decimal string/);
+ assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'short',amount:'1'}),/Order side must be buy or sell/);
+ assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'hold',amount:'1',limit_price:'2'}),/Order side must be buy or sell/);
  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'trailing',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
  assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'short',amount:'1',trigger_price:'2',limit_price:'1'}),/Stop-Limit side/);
 });
