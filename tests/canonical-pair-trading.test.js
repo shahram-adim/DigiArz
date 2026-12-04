@@ -193,6 +193,24 @@ test('shared wallet summary adapter fails closed on inconsistent or over-reserve
 });
 
 
+
+test('canonical decimal readers reject JSON numbers instead of silently stringifying rounded values',async()=>{
+ const walletApi=create({from(){throw new Error('No table query expected')},rpc:async()=>({
+  data:{balance_usdt:100,reserved_usdt:0,available_usdt:100,over_reserved:false},error:null
+ })});
+ await assert.rejects(walletApi.getWalletSummary(),/must be returned as an exact decimal string/);
+ const client={
+  auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+  rpc:async()=>({data:{success:true},error:null}),
+  from(table){
+   const data=table==='canonical_asset_balances'?[{coingecko_id:'coin-a',balance:1,updated_at:'2026-12-04T10:00:00Z'}]:[];
+   const q={select(){return q},eq(){return q},order(){return q},in(){return q},then(resolve,reject){return Promise.resolve({data,error:null}).then(resolve,reject)}};
+   return q;
+  }
+ };
+ await assert.rejects(create(client).listBalances(),/must be returned as an exact decimal string/);
+});
+
 test('canonical lifecycle readers return pair-linked orders, conditional exits and Stop-Limit parent/child state',async()=>{
  const parent='22222222-2222-4222-8222-222222222222';
  const child='33333333-3333-4333-8333-333333333333';
