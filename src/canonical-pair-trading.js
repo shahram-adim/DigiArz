@@ -8,6 +8,7 @@
   const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,24})?$/;
   function requiredClient(client){if(!client||typeof client.from!=='function'||typeof client.rpc!=='function')throw new TypeError('Supabase client is required');}
   function pairId(value){if(typeof value!=='string'||!UUID.test(value))throw new TypeError('A canonical pair_id UUID is required; ticker symbols are not accepted');return value;}
+  function idempotencyKey(value){if(typeof value!=='string'||!UUID.test(value))throw new TypeError('A UUID idempotency_key is required for every new order request');return value;}
   function positive(value,label){if(typeof value!=='string'||!DECIMAL.test(value)||!/[1-9]/.test(value))throw new TypeError(label+' must be a positive decimal string with at most 24 fractional digits');return value;}
   function side(value){if(value!=='buy'&&value!=='sell')throw new TypeError('Order side must be buy or sell');return value;}
   const SCALE=10n**24n;
@@ -178,7 +179,7 @@
     }
     return Object.freeze({
       listEnabledPairs,resolveTradablePair,getTradablePairById,getWalletSummary,listBalances,listOpenOrders,listAllOrders,listConditionalOrders,listStopLimitOrders,listHistory,
-      placeMarketOrder:({pair_id,side:orderSide,amount})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount')}),
+      placeMarketOrder:({pair_id,side:orderSide,amount,idempotency_key})=>checkedRpc(client,'place_canonical_market_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount'),p_idempotency_key:idempotencyKey(idempotency_key)}),
       placeLimitOrder:({pair_id,side:orderSide,amount,limit_price})=>checkedRpc(client,'place_canonical_limit_order',{p_pair_id:pairId(pair_id),p_side:side(orderSide),p_amount:positive(amount,'amount'),p_limit_price:positive(limit_price,'limit_price')}),
       placeConditionalExit:({pair_id,order_kind,amount,trigger_price})=>{
         if(!['take_profit','stop_loss'].includes(order_kind))throw new TypeError('Unsupported conditional order kind');
