@@ -141,7 +141,7 @@ BEGIN
   WITH candidate AS (
     SELECT id
       FROM public.canonical_order_outbox
-     WHERE status='pending' AND available_at <= now()
+     WHERE id=v_job AND status='pending' AND available_at <= now()
        AND attempts < max_attempts
      ORDER BY available_at,created_at,id
      FOR UPDATE SKIP LOCKED
