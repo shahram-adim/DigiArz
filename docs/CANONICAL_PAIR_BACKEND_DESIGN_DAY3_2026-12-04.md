@@ -19,11 +19,16 @@ The live read-only fingerprint found none of the 8 canonical relations or 9 cano
 
 ## 3. Logical relations and key invariants
 
+The disposable schema prototype contains ten relations: the eight core pair/order lifecycle relations below, plus `canonical_demo_wallets` and `canonical_demo_ledger_entries`.
+
 ### canonical_demo_pairs
 Primary key `pair_id`; immutable `base_coingecko_id`, `quote_asset`; display symbol and enablement metadata. Enforce one canonical identity per pair and prohibit changing base/quote identity after financial activity exists.
 
 ### canonical_market_quotes
 Append-only quote observations keyed by quote UUID, with `pair_id`, positive PostgreSQL `numeric` price, provider, provider asset ID and observation timestamp. Index latest quote by pair and observed time. A quote is eligible only when provider asset ID matches the pair's base identity and its age is within the configured maximum; reject future-dated, malformed, zero, negative and stale quotes.
+
+### canonical_demo_wallets
+One shared USDT wallet row per user, keyed by `user_id`. Do not split quote-currency balances by market pair. `available_usdt` is derived from balance minus active reservations, never trusted as a separately mutable value.
 
 ### canonical_asset_balances
 One row per (user, canonical base asset), with exact numeric balance constrained to nonnegative. Updates occur only through ledger-controlled RPC transactions, never client table writes.
@@ -43,9 +48,12 @@ Stop-Limit parent metadata and child order reference, all sharing owner and `pai
 ### canonical_demo_trades
 Append-only execution rows linked to order, owner and `pair_id`; include exact base amount, execution price, fee and quote amount. A unique idempotency key prevents duplicate fill insertion. Corrections use compensating ledger entries, never mutation/deletion of historical trades.
 
+### canonical_demo_ledger_entries
+Append-only signed accounting evidence keyed by a unique idempotency key, owner and canonical asset key (`USDT` or CoinGecko asset ID). Corrections use compensating entries; client roles receive no write privileges.
+
 ## 4. Shared USDT wallet and reservation accounting
 
-The wallet is one shared USDT balance per user, not one wallet per pair. Its invariant is:
+The wallet is one shared USDT balance per user, not one wallet per pair. The schema prototype stores it in `canonical_demo_wallets`; ledger evidence is recorded in `canonical_demo_ledger_entries`. Its invariant is:
 
 `available_usdt = balance_usdt - active_reserved_usdt`
 
@@ -61,7 +69,7 @@ Do not mix the legacy 8-place USDT settlement behavior with the new canonical le
 
 ## 5. RPC contract outline
 
-The browser contract currently expects these exact RPC names and argument keys. SQL types, return shapes and security properties are not yet approved.
+The browser contract currently expects these exact RPC names and argument keys. The first schema prototype adds 10 relations (including the shared USDT wallet and append-only ledger, which were omitted from the initial eight-relation outline). SQL RPC types, return shapes and security properties are not yet approved.
 
 | RPC | Arguments | Required transaction behavior |
 |---|---|---|
@@ -121,6 +129,8 @@ The legacy Stop-Limit lock difference (`c,parent` versus `c,parent,child`) remai
 - Keep adapter unloaded, PR #77 Draft/unmerged, and Production untouched until the owner explicitly approves a separate release action.
 
 ## 10. Day 3 completion criteria
+
+The schema prototype is draft-only and has no financial RPCs, triggers, workers, or UI integration. It must not be applied outside a disposable PostgreSQL 17 database.
 
 Day 3 design is complete only when this specification is reviewed against every adapter callsite and existing ledger invariant, and the next step can be a disposable-database implementation without guessing at user identity, asset identity, reservation ownership, settlement precision, idempotency or lock ordering.
 
