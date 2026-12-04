@@ -182,3 +182,68 @@ A fresh Production SELECT-only preflight of active+matched Bit24/Kifpool/Tabdeal
 The canonical draft seed previously excluded assets already present in admin_market_listings, which limited candidate admission to the unlisted subset. The draft seed now includes the entire active+matched inventory, whether already curated or not, and maps all eligible exchange observations to their canonical pair. This expands candidate admission from the 56 unlisted assets to the full 1,182 eligible IDs while preserving duplicate-ticker separation by CoinGecko ID. A regression fixture now marks one of its 56 assets as already present in admin_market_listings and asserts it still receives a canonical candidate.
 
 This is still Draft-only. All candidate pairs remain disabled. No quote is synthesized, no balance/order is created, and no Production table was written. It does not yet make the 1,182 assets tradable: the live price refresh, account/order lifecycle, conditional workers and UI still need the complete canonical pair_id rollout and source-faithful release gates. The three invalid-symbol assets remain excluded pending identity review.
+
+## Fresh live reconciliation — 2026-12-04 (SELECT-only)
+
+A new read-only query against Production project `gfoaubfilhttnwjykaox` updates the 2026-12-02 snapshot. The previous 56-ID unlisted set is a historical snapshot, not the current count.
+
+### Current three-exchange inventory
+
+| Exchange | All observations | Active + matched observations | Unique active + matched CoinGecko IDs |
+|---|---:|---:|---:|
+| Bit24 | 351 | 291 | 146 |
+| Kifpool | 1,272 | 1,122 | 1,121 |
+| Tabdeal | 1,140 | 334 | 181 |
+
+- Union: **1,186** unique active + matched canonical IDs.
+- Present in `admin_market_listings`: **1,152**; not present: **34**.
+- Have at least one row in `demo_trading_pairs`: **409**; have no pair: **777**.
+- The 34 currently unlisted IDs have **zero** pair rows; 9 are Kifpool-only, 24 Tabdeal-only, and 1 (Fuel) is shared by Kifpool + Tabdeal. None is Bit24-only or Bit24-shared in this current unlisted set.
+- Of the 777 IDs with no pair, **743 are already in admin_market_listings** and still lack a trading pair; the other 34 are unlisted and also lack a pair. Therefore the core blocker is not just listing admission: pair creation and complete pair_id trading cutover remain unfinished.
+- All 34 current unlisted candidates have ticker ambiguity in the active canonical catalog (multiple active CoinGecko IDs share the ticker; owner counts range from 2 to 11). Ticker-only identity is unsafe.
+
+### Current unlisted candidates (34)
+
+| Ticker | Name | CoinGecko ID | Source | Active IDs sharing ticker |
+|---|---|---|---|---:|
+| AERO | Aero | `aero` | Tabdeal | 2 |
+| ALT | ALT | `alt` | Tabdeal | 5 |
+| APE | Ape | `ape-3` | Tabdeal | 5 |
+| BANK | Bank | `bankercoin` | Tabdeal | 5 |
+| BB | BounceBit | `bouncebit` | Kifpool | 6 |
+| BERT | Bert | `bert` | Tabdeal | 2 |
+| C | C | `c` | Tabdeal | 2 |
+| C | Chainbase | `chainbase` | Kifpool | 2 |
+| COW | Cow | `cow` | Tabdeal | 4 |
+| DOT | Dot | `dot` | Tabdeal | 3 |
+| EDEN | EDEN | `eden` | Tabdeal | 3 |
+| EDGE | Definitive | `definitive` | Kifpool | 4 |
+| EDGE | edgeX | `edgex` | Kifpool | 4 |
+| F | F | `f` | Tabdeal | 4 |
+| F | SynFutures | `synfutures` | Kifpool | 4 |
+| FUEL | Fuel | `fuel-2` | Kifpool + Tabdeal | 2 |
+| GIGA | GIGA | `giga-2` | Tabdeal | 3 |
+| GOAT | GOAT | `goat-2` | Tabdeal | 9 |
+| LA | LA | `latoken` | Tabdeal | 2 |
+| MOG | MOG | `mog` | Tabdeal | 4 |
+| ONE | One | `one` | Tabdeal | 8 |
+| OPEN | OPEN | `open` | Tabdeal | 6 |
+| PNUT | Pnut | `pnut` | Tabdeal | 4 |
+| PUMP | Pump | `pump` | Tabdeal | 3 |
+| ROBO | ROBO | `robo` | Tabdeal | 3 |
+| RUNE | Rune | `rune-2` | Tabdeal | 2 |
+| RWA | Allo | `allo` | Kifpool | 5 |
+| RWA | RWA Inc. | `rwa-inc` | Kifpool | 5 |
+| UNI | Uni | `uni` | Tabdeal | 3 |
+| UP | Superform | `superform` | Kifpool | 9 |
+| UP | Unitas | `unitas` | Kifpool | 9 |
+| WOLF | WOLF | `wolf-2` | Tabdeal | 11 |
+| YFI | YFI | `yfi` | Tabdeal | 2 |
+| ZEN | ZEN | `zen-2` | Tabdeal | 6 |
+
+### Interpretation and safety
+
+- Kifpool's **1,272** is the number of observation rows, not 1,272 newly importable unique assets. Current live count is 1,121 unique active + matched CoinGecko IDs; many are already listed and/or overlap other exchanges.
+- The current union is 1,186, not the 1,182 eligible count in the earlier Draft snapshot. The earlier three invalid/unsupported display symbols remain a separate identity-review gate; do not infer that all 1,186 are immediately eligible for pair activation.
+- This was SELECT-only. No insert/update/delete, migration, pair activation, Cron/Worker invocation, Edge Function call, or Production trading change occurred.
+- Release priority remains: source-faithful canonical pair identity, quote mapping, pair_id through every UI/order/reservation/fill/cancel/history/conditional worker path, shared base-asset balance semantics, complete disposable PostgreSQL replay, independent review, and explicit rollout approval.
