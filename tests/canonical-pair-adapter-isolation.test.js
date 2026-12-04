@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {create,validatePairId}=require('../src/canonical-pair-trading.js');
+const pairUI=require('../src/canonical-pair-ui-bridge.js');
 const pair='11111111-1111-4111-8111-111111111111';
 const order='22222222-2222-4222-8222-222222222222';
 function client(){
@@ -50,20 +51,39 @@ test('cancellation rejects malformed IDs and unsupported order types before RPC'
 });
 
 
-test('live market bridge loads canonical pair identities and fails closed on legacy order paths',()=>{
- const fs=require('node:fs');
- const path=require('node:path');
+
+test('live page keeps canonical adapter and bridge dormant until full cutover approval',()=>{
+ const fs=require('node:fs'),path=require('node:path');
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.ok(html.includes('<script src="./src/canonical-pair-trading.js"></script>'));
- assert.ok(html.includes('function attachCanonicalPairIdentity('));
- assert.ok(html.includes('function assertCanonicalPairOrderPath('));
- assert.ok(html.includes('DigiArzCanonicalTrading.create(supabaseClient).listEnabledPairs()'));
- for(const marker of ['async function trade(side)','async function placeLimitOrder()','async function placeConditionalExitOrder()','async function placeStopLimitOrder()']){
-  const start=html.indexOf(marker);
-  assert.ok(start>=0,'missing entrypoint '+marker);
-  const next=html.indexOf(String.fromCharCode(10)+'async function ',start+1);
-  const body=html.slice(start,next<0?undefined:next);
-  assert.ok(body.includes('assertCanonicalPairOrderPath(marketEntry)'), 'entrypoint lacks canonical pair guard: '+marker);
- }
- assert.ok(html.includes('canonical_tradable===true'),'chart actions must require a fresh canonical tradable pair');
+ assert.doesNotMatch(html,/canonical-pair-trading\\.js/i);
+ assert.doesNotMatch(html,/canonical-pair-ui-bridge\\.js/i);
+ assert.doesNotMatch(html,/DigiArzCanonicalTrading|DigiArzCanonicalPairUI/);
+});
+test('canonical UI bridge maps only unique display symbols and preserves exact pair IDs',()=>{
+ const rows=pairUI.attach([{symbol:'BTCUSDT'},{symbol:'DUPUSDT'}],[
+  {pair_id:pair,display_symbol:'BTCUSDT',base_coingecko_id:'bitcoin',price:'65000.125',quote_fresh:true,tradable:true},
+  {pair_id:order,display_symbol:'DUPUSDT',price:'1',quote_fresh:true,tradable:true},
+  {pair_id:'33333333-3333-4333-8333-333333333333',display_symbol:'DUPUSDT',price:'1',quote_fresh:true,tradable:true}
+ ]);
+ assert.equal(rows[0].canonical_pair_id,pair);
+ assert.equal(rows[0].canonical_quote_price,'65000.125');
+ assert.equal(rows[0].canonical_tradable,true);
+ assert.equal(rows[1].canonical_pair_id,null);
+ assert.equal(rows[1].canonical_tradable,false);
+ assert.equal(rows[1].canonical_identity_ambiguous,true);
+});
+test('canonical UI bridge fails closed for stale, invalid or missing quotes',()=>{
+ const rows=pairUI.attach([{symbol:'STALE'},{symbol:'MISSING'}],[
+  {pair_id:pair,display_symbol:'STALE',price:'1',quote_fresh:false,tradable:false},
+  {pair_id:order,display_symbol:'MISSING',price:'1e-8',quote_fresh:true,tradable:true}
+ ]);
+ assert.equal(rows[0].canonical_tradable,false);
+ assert.equal(rows[1].canonical_tradable,false);
+});
+test('order entry requires every shared-ledger and lifecycle integration gate',()=>{
+ const entry={canonical_pair_id:pair,canonical_tradable:true,canonical_quote_fresh:true};
+ assert.throws(()=>pairUI.assertOrderLifecycleReady(entry,{}),/order lifecycle is not complete/);
+ const all=Object.fromEntries(pairUI.requiredLifecycle.map(key=>[key,true]));
+ assert.equal(pairUI.assertOrderLifecycleReady(entry,all),pair);
+ assert.throws(()=>pairUI.assertOrderLifecycleReady({...entry,canonical_identity_ambiguous:true},all),/fresh, unambiguous/);
 });
