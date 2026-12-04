@@ -123,3 +123,16 @@ test('exact-decimal rollout records the live Limit settlement divergence without
   assert.match(candidateFee[1], /round\s*\([\s\S]*,\s*8\s*\)/i,
     'draft worker must quantize quote fee to 8 places');
 });
+
+
+test('canonical order request keys are owner-scoped and rehearsed in disposable PostgreSQL', () => {
+  const canonicalSchema = read('supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql');
+  const canonicalVerify = read('supabase/tests/canonical_pair_schema_verify.sql');
+  assert.match(canonicalSchema, /UNIQUE \(user_id, idempotency_key\)/);
+  assert.match(canonicalVerify, /Request idempotency is scoped to the owner/);
+  assert.match(canonicalVerify, /VALUES \(v_user_a,v_pair,'asset-alpha','buy','market',0\.1,0\.1,'pending',v_key\)/);
+  assert.match(canonicalVerify, /VALUES \(v_user_b,v_pair,'asset-alpha','buy','market',0\.1,0\.1,'pending',v_key\)/);
+  assert.match(canonicalVerify, /Duplicate owner-scoped order request key unexpectedly accepted/);
+  assert.doesNotMatch(canonicalSchema, /CREATE TABLE public\.canonical_pair_idempotency/);
+  assert.ok(!require('node:fs').existsSync('supabase/migrations/20261204_canonical_pair_schema_prototype.sql'));
+});
