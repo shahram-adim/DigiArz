@@ -35,7 +35,7 @@ BEGIN
     RAISE EXCEPTION 'Database must store only the matching SHA-256 token digest';
   END IF;
 
-  SELECT p.prosecdef,p.proconfig,p.proacl
+  SELECT p.prosecdef,p.proconfig,p.proacl,p.proowner
   INTO v_function
   FROM pg_catalog.pg_proc p WHERE p.oid=v_rpc;
   IF v_function.prosecdef IS DISTINCT FROM true THEN
