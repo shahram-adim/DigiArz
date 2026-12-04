@@ -43,6 +43,14 @@ test('RPC errors and unconfirmed responses never count as successful orders',asy
  const transport={...denied,rpc:async()=>({data:null,error:new Error('network failure')})};
  await assert.rejects(create(transport).placeLimitOrder({pair_id:pair,side:'sell',amount:'1',limit_price:'2'}),/network failure/);
 });
+test('wallet summary refuses JSON numbers that may have lost PostgreSQL numeric precision',async()=>{
+ const numericClient={...client(),rpc:async()=>({data:{balance_usdt:200.12345678901234,reserved_usdt:0,available_usdt:200.12345678901234,over_reserved:false},error:null})};
+ await assert.rejects(create(numericClient).getWalletSummary(),/exact decimal string/);
+ const exactClient={...client(),rpc:async()=>({data:{balance_usdt:'200.123456789012345678',reserved_usdt:'0',available_usdt:'200.123456789012345678',over_reserved:false},error:null})};
+ const summary=await create(exactClient).getWalletSummary();
+ assert.equal(summary.balance_usdt,'200.123456789012345678');
+ assert.equal(summary.available_usdt,'200.123456789012345678');
+});
 test('cancellation rejects malformed IDs and unsupported order types before RPC',()=>{
  const c=client(),api=create(c);
  assert.throws(()=>api.cancelOrder({order_id:'not-a-uuid',order_type:'limit'}),/canonical order UUID/);
