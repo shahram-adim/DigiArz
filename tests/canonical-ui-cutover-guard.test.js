@@ -179,3 +179,13 @@ test('canonical sell cutover remains blocked until legacy ticker balances and re
   assert.doesNotMatch(source,/rpc\(['"]place_canonical_|rpc\(['"]cancel_canonical_/,fn+' must not activate canonical trading with unreconciled legacy base balances');
  }
 });
+
+test('legacy ticker order entry fails closed even when canonical schema is unavailable or a pair is valid',()=>{
+ const guard=html.slice(html.indexOf('function assertLegacyTickerOrderPath('),html.indexOf('\nasync function trade('));
+ assert.match(guard,/!marketEntry\?\.canonical_pair_id/,'missing canonical pair identity must block legacy order entry');
+ assert.match(guard,/canonical_tradable!==true\|\|marketEntry\.canonical_quote_fresh!==true/,'stale or invalid canonical quotes must block order entry');
+ assert.match(guard,/مسیر ثبت سفارش قدیمی فقط نماد می‌پذیرد/,'even a valid pair must not pass through a ticker-only legacy RPC');
+ for(const fn of ['trade','placeLimitOrder','placeConditionalExitOrder','placeStopLimitOrder']){
+  assert.match(functionSource(fn),/assertLegacyTickerOrderPath\(marketEntry\)/,fn+' must invoke the fail-closed guard');
+ }
+});
