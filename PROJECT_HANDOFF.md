@@ -1039,3 +1039,12 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Day 12 Stop-Limit lock-scope differential workflow run [47413464784](https://github.com/shahram-adim/DigiArz/actions/runs/47413464784) completed successfully; all job steps passed.
 - These are CI-only/disposable PostgreSQL results. They do not authorize or demonstrate Production migration/deployment, actual Production RPC availability, or financial write-RPC implementation.
 - No merge, publish, Production DDL/DML, migration, grants/RLS change, Cron/Worker/order-engine change, or paid infrastructure was performed.
+
+
+## 2026-12-04 — canonical quote identity static-audit finding
+
+- Reviewed the canonical wallet-summary RPC prototype, canonical schema prototype, schema verification fixture, wallet-summary fixture, RPC contract matrix and Day 13 idempotency design.
+- Static review found that `canonical_market_quotes.provider_asset_id` currently participates in a foreign key to `canonical_demo_pairs(pair_id, base_coingecko_id)`. Therefore it is constrained to equal the canonical CoinGecko ID; it cannot represent a differing provider-native asset ID. The existing schema fixture only tests the CoinGecko-equals-canonical-ID case.
+- Recorded the constraint and required decision in `docs/CANONICAL_PAIR_RPC_CONTRACT_MATRIX_2026-12-04.md`. Before onboarding any provider whose native asset ID differs, explicitly document the canonical-ID interpretation or design a provider-asset mapping and add mismatch tests. No SQL/schema/runtime change was made.
+- The wallet summary prototype remains read-only and owner-filtered via `auth.uid()`; its function has a fixed search_path, no caller-supplied owner argument, and explicit PUBLIC/anon revoke plus authenticated execute grant. This is static review, not a Production security certification.
+- PR #77 remains Draft/unmerged. No Production operation, migration, grants/RLS change, worker/Cron/order-engine change, or paid infrastructure was performed.
