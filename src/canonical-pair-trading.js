@@ -52,7 +52,8 @@
       for(let i=0;i<ids.length;i+=500)chunks.push(ids.slice(i,i+500));
       const pages=await Promise.all(chunks.map(chunk=>readAllRows(
         ()=>client.from(table).select(select).in(column,chunk).order(orderColumn),
-        500
+        500,
+        chunk.length
       )));
       return pages.flat();
     }
