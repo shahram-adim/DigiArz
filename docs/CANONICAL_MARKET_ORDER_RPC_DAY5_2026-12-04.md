@@ -14,7 +14,7 @@ Status: design/contract gate only; no executable order RPC and no Production cha
 
 ## Blocking safety decisions
 
-1. **Request idempotency:** add a required caller-generated request UUID/key to the market-order RPC and persist it under a unique owner-scoped constraint. Repeating the same request must return the original order/result and must not reserve funds twice. Reusing the key with different pair/side/amount must fail closed.
+1. **Request idempotency:** require a caller-generated request UUID/key on every order-placement RPC and persist it under a unique owner-scoped constraint. Repeating the same request must return the original order/result and must not reserve funds twice. Reusing the key with different pair/side/amount must fail closed.
 2. **Execution semantics:** choose and test one policy:
    - create a pending market order for a separately specified canonical worker; or
    - execute immediately against a server-locked fresh quote with an explicit maximum quote age and slippage policy.
