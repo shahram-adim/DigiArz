@@ -14,12 +14,30 @@ function client(){
 test('canonical order adapter always sends pair_id, not a ticker',async()=>{
  const c=client(),api=create(c);
  await api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1.25',idempotency_key:request});
- await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2',limit_price:'3.5'});
- await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'4'});
- await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'4',limit_price:'4.1'});
+ await api.placeLimitOrder({pair_id:pair,side:'sell',amount:'2',limit_price:'3.5',idempotency_key:'44444444-4444-4444-8444-444444444444'});
+ await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'4',idempotency_key:'55555555-5555-4555-8555-555555555555'});
+ await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'4',limit_price:'4.1',idempotency_key:'66666666-6666-4666-8666-666666666666'});
  assert.deepEqual(c.calls.map(x=>x.name),['place_canonical_market_order','place_canonical_limit_order','place_canonical_conditional_exit','place_canonical_stop_limit_order']);
  assert.ok(c.calls.every(x=>x.args.p_pair_id===pair));
+ assert.ok(c.calls.every(x=>typeof x.args.p_idempotency_key==='string'));
+ assert.equal(new Set(c.calls.map(x=>x.args.p_idempotency_key)).size,c.calls.length);
 });
+
+test('every canonical order placement requires a UUID idempotency key before RPC',()=>{
+ const c=client(),api=create(c);
+ const placements=[
+  ()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1'}),
+  ()=>api.placeLimitOrder({pair_id:pair,side:'buy',amount:'1',limit_price:'2'}),
+  ()=>api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'2'}),
+  ()=>api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'2',limit_price:'2.1'}),
+  ()=>api.placeStopLimitSell({pair_id:pair,amount:'1',trigger_price:'2',limit_price:'1.9'})
+ ];
+ for(const place of placements)assert.throws(place,/UUID idempotency_key/);
+ assert.equal(c.calls.length,0);
+ assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'buy',amount:'1',limit_price:'2',idempotency_key:'not-a-uuid'}),/UUID idempotency_key/);
+ assert.equal(c.calls.length,0);
+});
+
 test('symbol-only and malformed pair identity are rejected before RPC',()=>{
  const api=create(client());
  assert.throws(()=>api.placeMarketOrder({symbol:'ABCUSDT',side:'buy',amount:'1'}),/pair_id UUID/);
