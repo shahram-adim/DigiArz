@@ -217,3 +217,12 @@ This confirms the two source variants pass the stated fixture-based checks under
 ### Follow-up source comparison — 2026-12-04
 
 A fresh readback of both sides confirms `20261113162130_lock_market_price_during_conditional_execution.sql` is byte-format-normalized equivalent after comment/whitespace normalization (including the same function body and row-lock clause). The Kifpool identity migration `20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql` remains token-equivalent after whitespace removal; formatting/line-wrap is the only observed difference. These are source comparisons, not Production replay claims.
+
+### CI result confirmation — 2026-12-04
+
+The three relevant GitHub Actions runs completed successfully with no failed steps:
+- PR run `47348414266` on `1de7152d754d3d99de526dad06bbfa876a538610`
+- push run `47348402292` on `1de7152d754d3d99de526dad06bbfa876a538610`
+- push run `47348590048` on `430e2b32d96dc3559a3ae0d44e625b6c05289223`
+
+This confirms the CI workflow, including the isolated TP-SL replay and injected-failure rollback checks, passed. It does not establish historical Supabase migration-runner transaction policy or authorize Production changes.
