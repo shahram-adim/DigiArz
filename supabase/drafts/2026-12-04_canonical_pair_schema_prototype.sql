@@ -57,12 +57,14 @@ CREATE TABLE public.canonical_demo_orders (
   filled_amount numeric(50,24) NOT NULL DEFAULT 0 CHECK (filled_amount >= 0),
   remaining_amount numeric(50,24) NOT NULL,
   status text NOT NULL CHECK (status IN ('pending','partially_filled','triggered','filled','cancelled','rejected','expired')),
+  idempotency_key text CHECK (idempotency_key IS NULL OR length(trim(idempotency_key)) > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (filled_amount <= amount),
   CHECK (remaining_amount >= 0 AND remaining_amount = amount - filled_amount),
   UNIQUE (id, user_id, pair_id),
   UNIQUE (id, user_id, pair_id, base_coingecko_id),
+  UNIQUE (user_id, idempotency_key),
   FOREIGN KEY (pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id) ON DELETE RESTRICT
 );
