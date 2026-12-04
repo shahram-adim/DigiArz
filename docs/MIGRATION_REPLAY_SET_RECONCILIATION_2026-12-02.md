@@ -195,3 +195,12 @@ New fixture/assertion files:
 Workflow changes are in `.github/workflows/exact-decimal-tests.yml`. Latest branch head at this note: `ddcdf5be62c8a4483e64bed0ed27c0b72381d27f`; CI run `47347585142` was observed in progress, so no replay result is claimed yet. The explicit transaction wrapper validates rollback behavior under that wrapper; it does not independently prove the exact transaction policy used by the historical Supabase migration runner. The ordering difference in the TP/SL migration is not yet a separately injected mid-file failure test.
 
 All execution targets are disposable CI PostgreSQL databases. No Supabase Production writes, migration replay, ledger edits, Cron/Worker changes, order-engine changes, merge, or deployment were performed.
+
+
+### CI result — 2026-12-04
+
+The isolated replay harness completed successfully in GitHub Actions run `47347585142` (commit `ddcdf5be62c8a4483e64bed0ed27c0b72381d27f`): overall conclusion `success`. Both newly added replay steps passed:
+- `Replay recovered and current market-price migrations in disposable PostgreSQL`
+- `Replay recovered and current TP-SL migration sources in isolated PostgreSQL`
+
+This confirms the two source variants pass the stated fixture-based checks under the CI PostgreSQL 17 environment and explicit test setup. It does not establish historical production schema parity beyond the fixture, nor prove the exact transaction policy of the historical Supabase migration runner. No Production operation was performed.
