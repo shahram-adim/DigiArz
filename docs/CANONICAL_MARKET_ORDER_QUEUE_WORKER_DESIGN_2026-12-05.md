@@ -1,0 +1,68 @@
+# Canonical Market Order Queue / Worker Design
+Date: 2026-12-05
+Status: design-only; no runtime implementation or deployment authorization.
+
+## Decision
+Use a transactional order-intake plus durable outbox/queue and an independently operated worker. The browser never executes a market order and never writes balances, reservations, trades, or ledger rows directly. A successful intake response means only that the request was durably accepted, not that it was filled.
+
+This decision is scoped to the isolated canonical demo path. It does not authorize Production changes, worker/Cron deployment, live UI activation, or changes to the existing order engine.
+
+## Request lifecycle
+1. The authenticated caller submits `pair_id`, side, positive decimal-string amount, and a client-generated UUID idempotency key.
+2. A single database transaction derives owner identity from `auth.uid()`; validates the enabled pair, order bounds, demo-account state, and a sufficiently fresh quote; and checks the owner-scoped idempotency key.
+3. For a new request, the transaction inserts the pending order, reserves the required quote/base funds, appends the reserve ledger entry, and inserts one outbox job. These writes commit or roll back together.
+4. The RPC returns the canonical order UUID and state `pending`. Same owner + same key + same normalized payload replays the original response. Same owner + same key + different payload returns a conflict. Another owner cannot discover or replay the first owner's request.
+5. A worker claims due jobs with a short lease using `FOR UPDATE SKIP LOCKED`, increments an attempt counter, and commits the claim before processing. Expired leases are reclaimable.
+6. The worker re-reads the order, current reservation, pair enablement, and latest quote. It rejects stale/missing quotes and applies configured demo slippage/price bounds. It must not infer a price from a ticker supplied by the browser.
+7. Fill, fee, trade, balance mutation, reservation consumption/release, ledger entries, order state, and outbox completion are committed in one database transaction with owner/order-scoped locks and unique idempotency constraints.
+8. Retryable failures return the job to a delayed retry state. Permanent validation failures reject the order and release the unconsumed reservation atomically. Exhausted retries enter a visible dead-letter state and require explicit operator review; they are never silently discarded.
+
+## Invariants
+- At most one durable intake result per (owner, idempotency key).
+- At most one fill/ledger effect per worker event key; worker delivery is at-least-once, effects are idempotent.
+- No fill without an active reservation and a fresh server-observed quote.
+- `balance = available + outstanding reservations` within exact numeric precision; no floating-point arithmetic.
+- Every balance mutation has a matching append-only ledger record in the same transaction.
+- Cancellation and worker execution serialize on the same order lock; exactly one terminal outcome wins.
+- Owner identity comes only from authenticated server context, never a caller-supplied user ID.
+- Browser receives `pending` until the worker transaction commits a fill/reject result; UI must poll/subscribe to canonical order state.
+- The worker has no authority to alter auth, RLS, ACL, pair activation policy, or unrelated orders.
+
+## Failure and concurrency handling
+- Duplicate intake: replay or payload conflict, never duplicate reserve/outbox rows.
+- Duplicate worker delivery: unique event key plus locked order state makes it a no-op after first commit.
+- Worker crash after claim: lease expiry permits safe retry.
+- Worker crash during fill: transaction rollback leaves order and accounting unchanged.
+- Cancellation race: order row lock arbitrates; cancellation releases reservation only if no fill transaction has won.
+- Quote expires while queued: reject or requeue for a fresh quote according to a bounded policy; never fill using stale data.
+- Database unavailable: leave durable job pending; do not acknowledge a fill.
+- Poison job: bounded retries then dead-letter with diagnostics; no infinite hot loop.
+
+## Required RPC / schema surface before implementation
+- `place_canonical_market_order(..., p_idempotency_key uuid)`: authenticated, owner-scoped, transactional intake only.
+- `get_my_canonical_order(p_order_id uuid)`: owner-scoped status read.
+- `cancel_canonical_market_order(p_order_id uuid)`: serialized cancellation and reservation release.
+- Durable outbox/queue table with unique order/event key, attempts, available_at, lease_owner, lease_until, completed_at, and bounded error metadata.
+- Worker-only database role with least privilege; no browser exposure and no service-role secret in client code.
+- Quote source contract specifying provider, observed_at, freshness threshold, and bounded demo slippage policy.
+- Ledger and balance mutation contract shared by all order types; no market-only parallel accounting path.
+
+## Acceptance tests (disposable PostgreSQL only)
+1. Same-owner/same-key/same-payload concurrent intake creates exactly one order, reservation, ledger reserve, and outbox job; both callers receive the same order UUID.
+2. Same-owner/same-key/different-payload returns conflict and preserves the original request.
+3. Cross-owner key reuse cannot read or replay another owner's order.
+4. Concurrent duplicate worker delivery creates exactly one trade, fee, ledger effect, and balance mutation.
+5. Worker crash before commit leaves no partial accounting; retry succeeds once.
+6. Worker crash after claim is recovered after lease expiry.
+7. Stale quote, disabled pair, insufficient funds, and invalid amount reject without a fill and release any reservation atomically.
+8. Cancel-vs-fill race has exactly one terminal winner and conserved balances.
+9. Partial fill consumes only the filled portion; remainder stays reserved until later fill/cancel.
+10. Dead-letter transition is bounded, observable, and does not mutate balances.
+
+## Explicit non-goals / safety gate
+- No SQL migration or Production execution.
+- No deployed worker, Cron, Edge Function, or service-role credential.
+- No modification to the existing limit-order engine or any existing Cron/Worker.
+- No pair activation, browser/UI cutover, or enabling the dormant adapter.
+- No live-money execution; this remains demo-only.
+- No merge or publish. PR remains Draft until implementation, disposable-DB rehearsals, independent review, and explicit owner approval are complete.
