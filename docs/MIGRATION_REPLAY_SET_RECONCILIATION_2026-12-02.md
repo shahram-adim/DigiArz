@@ -226,3 +226,7 @@ The three relevant GitHub Actions runs completed successfully with no failed ste
 - push run `47348590048` on `430e2b32d96dc3559a3ae0d44e625b6c05289223`
 
 This confirms the CI workflow, including the isolated TP-SL replay and injected-failure rollback checks, passed. It does not establish historical Supabase migration-runner transaction policy or authorize Production changes.
+
+### Market-price precision migration rollback failure injection — 2026-12-04
+
+Added a disposable PostgreSQL CI step for both recovered and current `20261115125926_expand_market_price_precision_for_micro_assets.sql` sources. It starts with the original `numeric(28,8)` column and an existing view, injects a deliberate division-by-zero failure before the recovered source's explicit `COMMIT` (and after the current source inside an explicit test transaction), then asserts the original column type and view are restored. This specifically tests atomic rollback behavior for the observed source differences: recovered uses explicit `BEGIN/COMMIT` and `DROP VIEW`; current uses `DROP VIEW IF EXISTS` without an explicit wrapper. The CI test is isolated and does not establish historical Supabase runner policy.
