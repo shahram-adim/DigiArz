@@ -4,10 +4,15 @@
 INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,display_symbol,is_enabled)
 VALUES ('55555555-5555-4555-8555-555555555555','rpc-test-asset','RPCTESTUSDT',true);
 
-INSERT INTO public.canonical_demo_wallets(user_id,balance)
-VALUES
- ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',100.123456789012345678901234),
- ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',1);
+UPDATE public.canonical_demo_wallets
+   SET balance = CASE user_id
+     WHEN 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid THEN 100.123456789012345678901234
+     WHEN 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid THEN 1
+   END
+ WHERE user_id IN (
+   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+ );
 
 INSERT INTO public.canonical_demo_orders(id,user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status)
 VALUES
