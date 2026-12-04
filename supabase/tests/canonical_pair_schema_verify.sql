@@ -1,0 +1,95 @@
+\set ON_ERROR_STOP on
+DO $$
+DECLARE
+  v_pair_a uuid := '11111111-1111-4111-8111-111111111111';
+  v_pair_b uuid := '22222222-2222-4222-8222-222222222222';
+  v_user_a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  v_user_b uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  v_order uuid := '33333333-3333-4333-8333-333333333333';
+  v_reservation uuid := '44444444-4444-4444-8444-444444444444';
+  v_count integer;
+BEGIN
+  INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,display_symbol,is_enabled)
+  VALUES (v_pair_a,'asset-alpha','DUPUSDT',true),(v_pair_b,'asset-beta','DUPUSDT',true);
+
+  INSERT INTO public.canonical_market_quotes(pair_id,price,provider,provider_asset_id,observed_at)
+  VALUES (v_pair_a,0.000000000000000000000001,'CoinGecko','asset-alpha',now()),
+         (v_pair_b,12.5,'CoinGecko','asset-beta',now());
+
+  INSERT INTO public.canonical_demo_wallets(user_id,balance)
+  VALUES (v_user_a,100),(v_user_b,50);
+  INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
+  VALUES (v_user_a,'asset-alpha',2),(v_user_b,'asset-alpha',3);
+
+  INSERT INTO public.canonical_demo_orders(id,user_id,pair_id,base_coingecko_id,side,order_type,amount,remaining_amount,status)
+  VALUES (v_order,v_user_a,v_pair_a,'asset-alpha','sell','limit',1,1,'pending');
+
+  INSERT INTO public.canonical_order_reservations(id,order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,status)
+  VALUES (v_reservation,v_order,v_user_a,v_pair_a,'order_funds','BASE','asset-alpha',0.5,'reserved');
+
+  INSERT INTO public.canonical_demo_trades(order_id,user_id,pair_id,base_coingecko_id,side,amount,price,fee,quote_amount,idempotency_key)
+  VALUES (v_order,v_user_a,v_pair_a,'asset-alpha','sell',0.25,2,0.001,0.5,'fill:test-1');
+
+  INSERT INTO public.canonical_demo_ledger_entries(user_id,order_id,trade_id,asset_key,entry_type,amount,idempotency_key)
+  SELECT v_user_a,v_order,t.id,'asset-alpha','trade',-0.25,'ledger:test-1'
+  FROM public.canonical_demo_trades t WHERE t.idempotency_key='fill:test-1';
+
+  -- Structural gates: all 10 relations have RLS; write privileges are not granted.
+  SELECT count(*) INTO v_count
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public'
+    AND c.relname IN ('canonical_demo_pairs','canonical_market_quotes','canonical_demo_wallets',
+      'canonical_asset_balances','canonical_demo_orders','canonical_order_reservations',
+      'canonical_conditional_orders','canonical_stop_limit_orders','canonical_demo_trades',
+      'canonical_demo_ledger_entries')
+    AND c.relrowsecurity;
+  IF v_count <> 10 THEN RAISE EXCEPTION 'Expected RLS on 10 canonical tables, got %',v_count; END IF;
+  IF has_table_privilege('authenticated','public.canonical_demo_orders','INSERT')
+     OR has_table_privilege('authenticated','public.canonical_demo_wallets','UPDATE')
+     OR has_table_privilege('anon','public.canonical_demo_pairs','SELECT') THEN
+    RAISE EXCEPTION 'Unexpected client table privilege';
+  END IF;
+
+  -- Negative constraints must reject invalid accounting and lifecycle state.
+  BEGIN
+    INSERT INTO public.canonical_demo_wallets(user_id,balance) VALUES ('cccccccc-cccc-4ccc-8ccc-cccccccccccc',-1);
+    RAISE EXCEPTION 'Negative wallet balance unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+
+  BEGIN
+    INSERT INTO public.canonical_order_reservations(order_id,user_id,pair_id,purpose,reserved_asset,reserved_coingecko_id,reserved_amount,consumed_amount,released_amount,status)
+    VALUES (v_order,v_user_a,v_pair_a,'conditional_exit','BASE','asset-alpha',1,0.8,0.3,'reserved');
+    RAISE EXCEPTION 'Over-consumed reservation unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+
+  BEGIN
+    INSERT INTO public.canonical_demo_orders(user_id,pair_id,base_coingecko_id,side,order_type,amount,filled_amount,remaining_amount,status)
+    VALUES (v_user_a,v_pair_a,'asset-alpha','buy','market',1,0.5,0.6,'pending');
+    RAISE EXCEPTION 'Inconsistent order remainder unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+
+  BEGIN
+    INSERT INTO public.canonical_demo_trades(order_id,user_id,pair_id,base_coingecko_id,side,amount,price,fee,quote_amount,idempotency_key)
+    VALUES (v_order,v_user_a,v_pair_a,'asset-alpha','sell',0.25,2,0.001,0.5,'fill:test-1');
+    RAISE EXCEPTION 'Duplicate fill idempotency key unexpectedly accepted';
+  EXCEPTION WHEN unique_violation THEN NULL; END;
+END $$;
+
+-- RLS must expose only the authenticated user's wallet/balances/orders.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+DO $$
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.canonical_demo_wallets;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Wallet RLS leak or missing owner row: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_asset_balances;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Asset balance RLS leak or missing owner row: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_demo_orders;
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Order RLS leak or missing owner row: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_demo_pairs;
+  IF v_count <> 2 THEN RAISE EXCEPTION 'Authenticated pair catalog read failed: %',v_count; END IF;
+END $$;
+RESET ROLE;
+
+SELECT 'canonical pair schema prototype: PASS' AS result;
