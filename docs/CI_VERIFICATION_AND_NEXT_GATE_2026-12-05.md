@@ -98,3 +98,27 @@ No Production writes or business-row reads were performed. PR #77 remains Draft 
 4. Keep PR #77 Draft/unmerged and adapter dormant. No production policy or schema remediation was applied.
 
 No business-row contents were read; no Production SQL writes, migrations, policy/grant/Auth/RLS changes, Cron/Worker changes, merge, publish, or paid infrastructure were performed.
+
+
+## Checkpoint «شهرام ۴۱۴» — exact-head CI completion, 2026-12-05
+
+### Exact-head GitHub verification
+- PR #77 remains open, Draft, and unmerged on `port/canonical-pair-mainline-2026-12-04`.
+- Verified tested head: `8e988768af4c11d4926b3b9e4dad28f14153dc43`.
+- Exact Decimal workflow [47488664248](https://github.com/shahram-adim/DigiArz/actions/runs/47488664248): completed SUCCESS. All 36 reported job steps completed successfully; zero failed steps.
+- Day 12 Stop-Limit lock-scope differential [47488664528](https://github.com/shahram-adim/DigiArz/actions/runs/47488664528): completed SUCCESS.
+- Exact Decimal run includes disposable PostgreSQL schema-widening preflight/timeout/rollback rehearsals; isolated Market/Limit/Stop-Limit/TP-SL lifecycle tests; two-session worker/cancel/trigger races; captured-function Stop-Limit trigger-versus-cancel; canonical Market intake idempotency; quote freshness after wallet-lock wait; owner-scoped idempotency; provider-native mapping; Toman history concurrency; and synthetic lock-inversion detection.
+
+### Interpretation and remaining gap
+- These results establish that the listed tests passed on the exact tested head. They do not establish that a shared account/profile lock protocol is correct across every Production financial path.
+- The lock-inversion detector is still a synthetic two-row PostgreSQL probe, not a complete replay of the real worker/deactivation functions with all actual trigger dependencies. Do not interpret it as proof of a Production deadlock or as a validated fix.
+- The source-faithful disposable replay remains the next correctness gate. It must include the active-account guard trigger and profile `FOR SHARE` lock, actual function/trigger bodies, order/reservation/wallet locks, parent/child Stop-Limit synchronization, cancellation, and deactivation. Use synthetic data only.
+
+### Next actions
+1. Reconcile authoritative schema-only DDL and dependency provenance; do not read business rows or backup contents.
+2. Build the disposable PostgreSQL 17 replay from verified DDL and captured function/trigger bodies.
+3. Exercise both lock winners and mixed worker/placement/cancel/child-sync/deactivation races; assert bounded completion, no double fill, reservation conservation, and wallet/asset/ledger invariants.
+4. Keep any implementation in Draft-only review. Do not activate the canonical adapter pending the full acceptance gate.
+
+### Safety
+This checkpoint records CI evidence only. No Production SQL write, migration, business-row read, Auth/RLS/ACL/permission change, Cron/Worker/order-engine change, merge, publish, or paid service/infrastructure was performed. PR #77 remains Draft and unmerged.
