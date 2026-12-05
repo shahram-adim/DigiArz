@@ -37,7 +37,7 @@ SELECT public.deactivate_my_account();
 COMMIT;
 SQL
 DEACTIVATION_PID=$!
-wait_for "SELECT CASE WHEN count(*)=1 THEN 1 ELSE 0 END FROM pg_stat_activity WHERE application_name='digiarz_guard_cycle_deactivation' AND wait_event_type='Lock' AND query LIKE 'UPDATE public.order_reservations%';" "actual deactivation function holds profile lock and waits on reservation"
+wait_for "SELECT CASE WHEN count(*)=1 THEN 1 ELSE 0 END FROM pg_stat_activity WHERE application_name='digiarz_guard_cycle_deactivation' AND state='active' AND wait_event_type='Lock' AND query LIKE 'SELECT public.deactivate_my_account%';" "actual deactivation function holds profile lock and waits on reservation"
 WORKER_FAILED=0
 DEACTIVATION_FAILED=0
 wait "$WORKER_PID" || WORKER_FAILED=1
