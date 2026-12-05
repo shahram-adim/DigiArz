@@ -34,3 +34,8 @@ FROM public.market_prices p CROSS JOIN public.market_fx_rates fx
 WHERE fx.symbol='USD_IRT'::text;
 ALTER VIEW public.market_prices_with_toman OWNER TO postgres;
 GRANT SELECT ON public.market_prices_with_toman TO anon,authenticated,service_role;
+
+-- Model an existing dependent consumer: CREATE OR REPLACE must keep it valid.
+CREATE VIEW public.market_prices_with_toman_consumer AS
+SELECT symbol, price_toman FROM public.market_prices_with_toman;
+ALTER VIEW public.market_prices_with_toman_consumer OWNER TO postgres;
