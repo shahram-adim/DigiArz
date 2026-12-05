@@ -1,9 +1,8 @@
--- Generated schema-only bootstrap from archived catalog metadata.
+-- Generated schema-only bootstrap from archived Production catalog metadata.
 -- SOURCE: Production catalog snapshot 2026-12-03; helper functions 2026-12-02.
 -- Synthetic/disposable PostgreSQL 17 only. NEVER apply to Supabase Production.
 -- Excludes source ownership/default privileges and exact ACL replay; reconcile separately.
--- No business rows copied. auth.users is an empty synthetic dependency table.
-
+-- No business rows copied. auth.users and crypto_assets are minimal external FK stubs.
 DO $roles$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon; END IF;
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated; END IF;
@@ -12,10 +11,59 @@ END $roles$;
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS private;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
--- Minimal external FK dependency only; this is not the full crypto_assets table.
--- The captured trading-pair FK requires this referenced key for DDL replay.
 CREATE TABLE public.crypto_assets(coingecko_id text PRIMARY KEY);
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+
+-- public.profiles
+CREATE TABLE public.profiles (
+  "id" uuid NOT NULL,
+  "email" text,
+  "created_at" timestamp with time zone DEFAULT now(),
+  "is_active" boolean NOT NULL DEFAULT true,
+  "deactivated_at" timestamp with time zone,
+  CONSTRAINT "profiles_id_fkey" FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  CONSTRAINT "profiles_pkey" PRIMARY KEY (id)
+);
+
+-- public.orders
+CREATE TABLE public.orders (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "user_id" uuid NOT NULL,
+  "symbol" text NOT NULL,
+  "side" text NOT NULL,
+  "order_type" text NOT NULL DEFAULT 'market'::text,
+  "amount" numeric(24,8) NOT NULL,
+  "price" numeric(24,8),
+  "status" text NOT NULL DEFAULT 'pending'::text,
+  "created_at" timestamp with time zone DEFAULT now(),
+  "filled_amount" numeric NOT NULL DEFAULT 0,
+  "remaining_amount" numeric NOT NULL,
+  CONSTRAINT "orders_amount_accounting_chk" CHECK ((filled_amount + remaining_amount) = amount),
+  CONSTRAINT "orders_amount_positive" CHECK (amount > 0::numeric),
+  CONSTRAINT "orders_filled_amount_range_chk" CHECK (filled_amount >= 0::numeric AND filled_amount <= amount),
+  CONSTRAINT "orders_id_user_id_unique" UNIQUE (id, user_id),
+  CONSTRAINT "orders_limit_price_required_chk" CHECK (order_type <> 'limit'::text OR price IS NOT NULL),
+  CONSTRAINT "orders_pkey" PRIMARY KEY (id),
+  CONSTRAINT "orders_price_positive" CHECK (price IS NULL OR price > 0::numeric),
+  CONSTRAINT "orders_remaining_amount_range_chk" CHECK (remaining_amount >= 0::numeric AND remaining_amount <= amount),
+  CONSTRAINT "orders_side_check" CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text])),
+  CONSTRAINT "orders_status_valid" CHECK (status = ANY (ARRAY['pending'::text, 'partially_filled'::text, 'triggered'::text, 'filled'::text, 'cancelled'::text, 'rejected'::text])),
+  CONSTRAINT "orders_type_valid" CHECK (order_type = ANY (ARRAY['market'::text, 'limit'::text, 'conditional'::text])),
+  CONSTRAINT "orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+-- public.wallets
+CREATE TABLE public.wallets (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "user_id" uuid NOT NULL,
+  "balance_usdt" numeric(24,8) NOT NULL DEFAULT 200,
+  "balance_irr" numeric(24,0) NOT NULL DEFAULT 1000000000,
+  "created_at" timestamp with time zone DEFAULT now(),
+  CONSTRAINT "wallets_nonnegative_balance" CHECK (balance_usdt >= 0::numeric AND balance_irr >= 0::numeric),
+  CONSTRAINT "wallets_pkey" PRIMARY KEY (id),
+  CONSTRAINT "wallets_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  CONSTRAINT "wallets_user_id_key" UNIQUE (user_id)
+);
 
 -- public.asset_balances
 CREATE TABLE public.asset_balances (
@@ -30,6 +78,59 @@ CREATE TABLE public.asset_balances (
   CONSTRAINT "asset_balances_pkey" PRIMARY KEY (id),
   CONSTRAINT "asset_balances_user_asset_unique" UNIQUE (user_id, asset),
   CONSTRAINT "asset_balances_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+-- public.trades
+CREATE TABLE public.trades (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "user_id" uuid NOT NULL,
+  "symbol" text NOT NULL,
+  "side" text NOT NULL,
+  "amount" numeric(24,8) NOT NULL,
+  "price" numeric(24,8) NOT NULL,
+  "created_at" timestamp with time zone DEFAULT now(),
+  "order_id" uuid,
+  CONSTRAINT "trades_amount_positive" CHECK (amount > 0::numeric),
+  CONSTRAINT "trades_order_id_fk" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL,
+  CONSTRAINT "trades_pkey" PRIMARY KEY (id),
+  CONSTRAINT "trades_price_positive" CHECK (price > 0::numeric),
+  CONSTRAINT "trades_side_valid" CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text])),
+  CONSTRAINT "trades_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+-- public.transactions
+CREATE TABLE public.transactions (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "user_id" uuid NOT NULL,
+  "currency" text NOT NULL,
+  "amount" numeric(24,8) NOT NULL,
+  "transaction_type" text NOT NULL,
+  "description" text,
+  "created_at" timestamp with time zone DEFAULT now(),
+  CONSTRAINT "transactions_amount_nonzero" CHECK (amount <> 0::numeric),
+  CONSTRAINT "transactions_pkey" PRIMARY KEY (id),
+  CONSTRAINT "transactions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+-- public.order_reservations
+CREATE TABLE public.order_reservations (
+  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
+  "order_id" uuid NOT NULL,
+  "user_id" uuid NOT NULL,
+  "asset" text NOT NULL,
+  "reserved_amount" numeric NOT NULL,
+  "released_amount" numeric NOT NULL DEFAULT 0,
+  "status" text NOT NULL DEFAULT 'reserved'::text,
+  "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+  "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
+  "consumed_amount" numeric NOT NULL DEFAULT 0,
+  CONSTRAINT "order_reservations_accounting_check" CHECK (consumed_amount >= 0::numeric AND (consumed_amount + released_amount) <= reserved_amount),
+  CONSTRAINT "order_reservations_amount_check" CHECK (released_amount <= reserved_amount),
+  CONSTRAINT "order_reservations_order_user_fk" FOREIGN KEY (order_id, user_id) REFERENCES orders(id, user_id) ON DELETE CASCADE,
+  CONSTRAINT "order_reservations_pkey" PRIMARY KEY (id),
+  CONSTRAINT "order_reservations_released_amount_check" CHECK (released_amount >= 0::numeric),
+  CONSTRAINT "order_reservations_reserved_amount_check" CHECK (reserved_amount > 0::numeric),
+  CONSTRAINT "order_reservations_status_check" CHECK (status = ANY (ARRAY['reserved'::text, 'released'::text, 'consumed'::text]))
 );
 
 -- public.conditional_orders
@@ -68,19 +169,6 @@ CREATE TABLE public.conditional_orders (
   CONSTRAINT "conditional_orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 );
 
--- public.demo_trading_fees
-CREATE TABLE public.demo_trading_fees (
-  "quote_asset" text NOT NULL,
-  "maker_fee_rate" numeric(10,8) NOT NULL,
-  "taker_fee_rate" numeric(10,8) NOT NULL,
-  "is_enabled" boolean NOT NULL DEFAULT true,
-  "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT "demo_trading_fees_maker_fee_rate_check" CHECK (maker_fee_rate >= 0::numeric AND maker_fee_rate <= 0.05),
-  CONSTRAINT "demo_trading_fees_pkey" PRIMARY KEY (quote_asset),
-  CONSTRAINT "demo_trading_fees_quote_asset_check" CHECK (quote_asset ~ '^[A-Z0-9]{2,12}$'::text),
-  CONSTRAINT "demo_trading_fees_taker_fee_rate_check" CHECK (taker_fee_rate >= 0::numeric AND taker_fee_rate <= 0.05)
-);
-
 -- public.demo_trading_pairs
 CREATE TABLE public.demo_trading_pairs (
   "pair_symbol" text NOT NULL,
@@ -106,109 +194,26 @@ CREATE TABLE public.market_prices (
   CONSTRAINT "market_prices_price_check" CHECK (price > 0::numeric)
 );
 
--- public.order_reservations
-CREATE TABLE public.order_reservations (
-  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-  "order_id" uuid NOT NULL,
-  "user_id" uuid NOT NULL,
-  "asset" text NOT NULL,
-  "reserved_amount" numeric NOT NULL,
-  "released_amount" numeric NOT NULL DEFAULT 0,
-  "status" text NOT NULL DEFAULT 'reserved'::text,
-  "created_at" timestamp with time zone NOT NULL DEFAULT now(),
+-- public.demo_trading_fees
+CREATE TABLE public.demo_trading_fees (
+  "quote_asset" text NOT NULL,
+  "maker_fee_rate" numeric(10,8) NOT NULL,
+  "taker_fee_rate" numeric(10,8) NOT NULL,
+  "is_enabled" boolean NOT NULL DEFAULT true,
   "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
-  "consumed_amount" numeric NOT NULL DEFAULT 0,
-  CONSTRAINT "order_reservations_accounting_check" CHECK (consumed_amount >= 0::numeric AND (consumed_amount + released_amount) <= reserved_amount),
-  CONSTRAINT "order_reservations_amount_check" CHECK (released_amount <= reserved_amount),
-  CONSTRAINT "order_reservations_order_user_fk" FOREIGN KEY (order_id, user_id) REFERENCES orders(id, user_id) ON DELETE CASCADE,
-  CONSTRAINT "order_reservations_pkey" PRIMARY KEY (id),
-  CONSTRAINT "order_reservations_released_amount_check" CHECK (released_amount >= 0::numeric),
-  CONSTRAINT "order_reservations_reserved_amount_check" CHECK (reserved_amount > 0::numeric),
-  CONSTRAINT "order_reservations_status_check" CHECK (status = ANY (ARRAY['reserved'::text, 'released'::text, 'consumed'::text]))
+  CONSTRAINT "demo_trading_fees_maker_fee_rate_check" CHECK (maker_fee_rate >= 0::numeric AND maker_fee_rate <= 0.05),
+  CONSTRAINT "demo_trading_fees_pkey" PRIMARY KEY (quote_asset),
+  CONSTRAINT "demo_trading_fees_quote_asset_check" CHECK (quote_asset ~ '^[A-Z0-9]{2,12}$'::text),
+  CONSTRAINT "demo_trading_fees_taker_fee_rate_check" CHECK (taker_fee_rate >= 0::numeric AND taker_fee_rate <= 0.05)
 );
-
--- public.orders
-CREATE TABLE public.orders (
-  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-  "user_id" uuid NOT NULL,
-  "symbol" text NOT NULL,
-  "side" text NOT NULL,
-  "order_type" text NOT NULL DEFAULT 'market'::text,
-  "amount" numeric(24,8) NOT NULL,
-  "price" numeric(24,8),
-  "status" text NOT NULL DEFAULT 'pending'::text,
-  "created_at" timestamp with time zone DEFAULT now(),
-  "filled_amount" numeric NOT NULL DEFAULT 0,
-  "remaining_amount" numeric NOT NULL,
-  CONSTRAINT "orders_amount_accounting_chk" CHECK ((filled_amount + remaining_amount) = amount),
-  CONSTRAINT "orders_amount_positive" CHECK (amount > 0::numeric),
-  CONSTRAINT "orders_filled_amount_range_chk" CHECK (filled_amount >= 0::numeric AND filled_amount <= amount),
-  CONSTRAINT "orders_id_user_id_unique" UNIQUE (id, user_id),
-  CONSTRAINT "orders_limit_price_required_chk" CHECK (order_type <> 'limit'::text OR price IS NOT NULL),
-  CONSTRAINT "orders_pkey" PRIMARY KEY (id),
-  CONSTRAINT "orders_price_positive" CHECK (price IS NULL OR price > 0::numeric),
-  CONSTRAINT "orders_remaining_amount_range_chk" CHECK (remaining_amount >= 0::numeric AND remaining_amount <= amount),
-  CONSTRAINT "orders_side_check" CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text])),
-  CONSTRAINT "orders_status_valid" CHECK (status = ANY (ARRAY['pending'::text, 'partially_filled'::text, 'triggered'::text, 'filled'::text, 'cancelled'::text, 'rejected'::text])),
-  CONSTRAINT "orders_type_valid" CHECK (order_type = ANY (ARRAY['market'::text, 'limit'::text, 'conditional'::text])),
-  CONSTRAINT "orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
--- public.profiles
-CREATE TABLE public.profiles (
-  "id" uuid NOT NULL,
-  "email" text,
-  "created_at" timestamp with time zone DEFAULT now(),
-  "is_active" boolean NOT NULL DEFAULT true,
-  "deactivated_at" timestamp with time zone,
-  CONSTRAINT "profiles_id_fkey" FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT "profiles_pkey" PRIMARY KEY (id)
-);
-
--- public.trades
-CREATE TABLE public.trades (
-  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-  "user_id" uuid NOT NULL,
-  "symbol" text NOT NULL,
-  "side" text NOT NULL,
-  "amount" numeric(24,8) NOT NULL,
-  "price" numeric(24,8) NOT NULL,
-  "created_at" timestamp with time zone DEFAULT now(),
-  "order_id" uuid,
-  CONSTRAINT "trades_amount_positive" CHECK (amount > 0::numeric),
-  CONSTRAINT "trades_order_id_fk" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL,
-  CONSTRAINT "trades_pkey" PRIMARY KEY (id),
-  CONSTRAINT "trades_price_positive" CHECK (price > 0::numeric),
-  CONSTRAINT "trades_side_valid" CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text])),
-  CONSTRAINT "trades_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
--- public.transactions
-CREATE TABLE public.transactions (
-  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-  "user_id" uuid NOT NULL,
-  "currency" text NOT NULL,
-  "amount" numeric(24,8) NOT NULL,
-  "transaction_type" text NOT NULL,
-  "description" text,
-  "created_at" timestamp with time zone DEFAULT now(),
-  CONSTRAINT "transactions_amount_nonzero" CHECK (amount <> 0::numeric),
-  CONSTRAINT "transactions_pkey" PRIMARY KEY (id),
-  CONSTRAINT "transactions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
-);
-
--- public.wallets
-CREATE TABLE public.wallets (
-  "id" uuid NOT NULL DEFAULT gen_random_uuid(),
-  "user_id" uuid NOT NULL,
-  "balance_usdt" numeric(24,8) NOT NULL DEFAULT 200,
-  "balance_irr" numeric(24,0) NOT NULL DEFAULT 1000000000,
-  "created_at" timestamp with time zone DEFAULT now(),
-  CONSTRAINT "wallets_nonnegative_balance" CHECK (balance_usdt >= 0::numeric AND balance_irr >= 0::numeric),
-  CONSTRAINT "wallets_pkey" PRIMARY KEY (id),
-  CONSTRAINT "wallets_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT "wallets_user_id_key" UNIQUE (user_id)
-);
+CREATE INDEX orders_limit_active_created_at_idx ON public.orders USING btree (created_at) WHERE ((order_type = 'limit'::text) AND (status = ANY (ARRAY['pending'::text, 'partially_filled'::text])));
+CREATE INDEX trades_order_id_created_at_idx ON public.trades USING btree (order_id, created_at);
+CREATE UNIQUE INDEX order_reservations_order_unique ON public.order_reservations USING btree (order_id);
+CREATE INDEX order_reservations_user_status_idx ON public.order_reservations USING btree (user_id, status);
+CREATE INDEX conditional_orders_execution_order_id_idx ON public.conditional_orders USING btree (execution_order_id);
+CREATE INDEX conditional_orders_pending_created_idx ON public.conditional_orders USING btree (created_at) WHERE (status = 'pending'::text);
+CREATE INDEX conditional_orders_stop_limit_pending_idx ON public.conditional_orders USING btree (created_at) WHERE ((order_kind = 'stop_limit'::text) AND (status = 'pending'::text));
+CREATE INDEX conditional_orders_user_status_created_idx ON public.conditional_orders USING btree (user_id, status, created_at DESC);
 
 -- Captured helper function definitions (historical catalog snapshots).
 -- Exact live helper-function snapshot captured from Supabase catalog SELECT on 2026-12-02.
@@ -280,31 +285,31 @@ begin
 end;
 $function$;
 
-ALTER TABLE public.asset_balances ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Users can view own asset balances" ON public.asset_balances FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
-ALTER TABLE public.conditional_orders ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "conditional_orders_select_own" ON public.conditional_orders FOR SELECT TO "authenticated" USING ((( SELECT auth.uid() AS uid) = user_id));
-ALTER TABLE public.demo_trading_fees ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.demo_trading_pairs ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "demo_trading_pairs_public_read" ON public.demo_trading_pairs FOR SELECT TO "anon", "authenticated" USING (true);
-ALTER TABLE public.market_prices ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Authenticated users can view market prices" ON public.market_prices FOR SELECT TO "authenticated" USING (true);
-CREATE POLICY "market_prices_anon_public_read" ON public.market_prices FOR SELECT TO "anon" USING (true);
-ALTER TABLE public.order_reservations ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Users can view own order reservations" ON public.order_reservations FOR SELECT TO "authenticated" USING ((auth.uid() = user_id));
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "View own profile" ON public.profiles FOR SELECT TO PUBLIC USING ((auth.uid() = id));
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "View own orders" ON public.orders FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
 CREATE TRIGGER guard_active_account_orders BEFORE INSERT ON orders FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
-ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "View own profile" ON public.profiles FOR SELECT TO PUBLIC USING ((auth.uid() = id));
+ALTER TABLE public.wallets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "View own wallet" ON public.wallets FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
+ALTER TABLE public.asset_balances ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can view own asset balances" ON public.asset_balances FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
 ALTER TABLE public.trades ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "View own trades" ON public.trades FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
 CREATE TRIGGER guard_active_account_trades BEFORE INSERT ON trades FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "View own transactions" ON public.transactions FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
 CREATE TRIGGER guard_active_account_transactions BEFORE INSERT ON transactions FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
-ALTER TABLE public.wallets ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "View own wallet" ON public.wallets FOR SELECT TO "authenticated" USING (((auth.uid() = user_id) AND current_account_is_active()));
+ALTER TABLE public.order_reservations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can view own order reservations" ON public.order_reservations FOR SELECT TO "authenticated" USING ((auth.uid() = user_id));
+ALTER TABLE public.conditional_orders ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "conditional_orders_select_own" ON public.conditional_orders FOR SELECT TO "authenticated" USING ((( SELECT auth.uid() AS uid) = user_id));
+ALTER TABLE public.demo_trading_pairs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "demo_trading_pairs_public_read" ON public.demo_trading_pairs FOR SELECT TO "anon", "authenticated" USING (true);
+ALTER TABLE public.market_prices ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Authenticated users can view market prices" ON public.market_prices FOR SELECT TO "authenticated" USING (true);
+CREATE POLICY "market_prices_anon_public_read" ON public.market_prices FOR SELECT TO "anon" USING (true);
+ALTER TABLE public.demo_trading_fees ENABLE ROW LEVEL SECURITY;
 
 -- ACL strings are retained in the source JSON manifest; they are intentionally
 -- not replayed here because owners/default privileges and Supabase role context
