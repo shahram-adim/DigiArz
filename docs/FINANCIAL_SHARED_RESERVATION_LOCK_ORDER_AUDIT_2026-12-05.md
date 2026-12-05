@@ -336,3 +336,14 @@ Key lock/replay details:
 - The catalog output includes the full column/constraint/trigger/grant inventory for the listed relations; dependencies such as the referenced `crypto_assets`, auth schema, extension functions and remaining private-schema routines still need to be captured before a complete schema-only replay is claimed.
 
 No Production writes, migrations, grants, RLS/policy changes, Auth, Cron, Worker or order-engine actions were performed.
+
+
+## Follow-up: private guard, crypto asset FK, schemas and extensions — 2026-12-05
+
+Catalog-only capture added:
+- Exact `private.guard_active_account_writes()` definition: SECURITY DEFINER, empty search_path, postgres owner, execute ACL postgres only; it reads `profiles.is_active` for NEW.user_id using `FOR SHARE`, rejects inactive/missing profiles, then returns NEW.
+- `demo_trading_pairs.base_coingecko_id` references `public.crypto_assets(coingecko_id)`. The referenced table's captured columns, PK, owner and RLS flag are now recorded; no user/financial rows queried.
+- Schema owner/ACL snapshots captured for public, private, auth and extensions; extension/version inventory captured for pg_cron, pg_net, pg_stat_statements, pgcrypto, plpgsql, supabase_vault and uuid-ossp.
+- These catalog snapshots improve a source-faithful disposable replay but do not constitute a complete database backup or schema dump. Auth internals, extension-owned objects, remaining referenced tables/functions and full role memberships/default privileges still need controlled inventory before claiming replay completeness.
+
+No Production mutation, migration, grant, policy, Auth, Cron, Worker or order-engine operation was performed.
