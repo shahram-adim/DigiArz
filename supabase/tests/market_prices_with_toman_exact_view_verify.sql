@@ -80,7 +80,7 @@ RESET ROLE;
 -- query as the role, then remove it before the disposable test ends.
 RESET ROLE;
 CREATE POLICY market_prices_anon_deny_probe ON public.market_prices
-  FOR SELECT TO anon USING (false);
+  AS RESTRICTIVE FOR SELECT TO anon USING (false);
 SET ROLE anon;
 DO $anon_rls$
 DECLARE v_count integer;
@@ -97,7 +97,7 @@ RESET ROLE;
 DROP POLICY market_prices_anon_deny_probe ON public.market_prices;
 
 CREATE POLICY market_prices_authenticated_deny_probe ON public.market_prices
-  FOR SELECT TO authenticated USING (false);
+  AS RESTRICTIVE FOR SELECT TO authenticated USING (false);
 SET ROLE authenticated;
 DO $authenticated_rls$
 DECLARE v_count integer;
