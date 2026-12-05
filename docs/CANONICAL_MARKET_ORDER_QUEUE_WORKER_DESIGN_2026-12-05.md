@@ -89,39 +89,35 @@ not an independent database/security sign-off. No SQL or Production object was c
 
 ### Findings / blockers
 
-1. **Quote freshness can expire while intake waits on the funds row lock (high).**
-   The RPC selects and validates the quote before it executes `SELECT ... FOR UPDATE`
-   on the wallet or base-asset balance. A concurrent transaction can hold that funds
-   row long enough for the selected quote to cross the 60-second age limit; this RPC
-   can then continue using the earlier quote without a second freshness check.
-   Required correction before activation: acquire the relevant funds serialization
-   lock before the final quote selection, or re-read and revalidate the quote with
-   `clock_timestamp()` after the funds lock is obtained. Add a two-session regression
-   that deliberately holds the wallet/base row lock until the fixture quote becomes
-   stale and asserts that intake rejects with no order, reservation, ledger, or outbox
-   residue.
+1. **Quote freshness while waiting for the funds lock — code correction present; focused race proof remains.**
+   The current prototype now locks the owner's USDT wallet (buy) or canonical
+   base-asset balance (sell) before selecting the final quote. The quote is therefore
+   selected and checked for the 60-second age / 5-second future window only after
+   the funds serialization lock is held. This corrects the earlier lock-order defect.
+   However, the current CI race rehearsal covers same-key idempotency, not a deliberately
+   blocked funds lock followed by quote expiry. Add that two-session regression and
+   assert rejection leaves no order, reservation, ledger, or outbox rows.
 
-2. **Buy reservation arithmetic has implicit scale rounding (high).**
-   `v_amount * v_quote_price * 1.01` is assigned to `numeric(50,24)`. Both operands
-   can carry 24 fractional digits, so the intermediate product can have more than
-   24 fractional digits; assignment rounds to the target scale using PostgreSQL's
-   numeric rounding. The prototype does not define a conservative rounding direction
-   or quote-asset quantum. This can make the reserved amount slightly smaller than
-   the exact buffered notional. Before activation, define the supported USDT precision
-   and explicitly round reservations upward to that quantum (or reject values that
-   cannot be represented exactly); add boundary tests immediately below/above a
-   half-quantum and assert reservation never under-covers the buffered notional.
+2. **Buy reservation rounding — conservative code correction present; boundary proof remains.**
+   The current prototype computes the buffered notional without first assigning it to
+   a scale-limited variable, then applies `ceil(... * 10^24) / 10^24`. The schema
+   stores wallet and reservation amounts as `numeric(50,24)`, so the represented
+   quote quantum is `1e-24 USDT`; the current code rounds upward to that quantum.
+   This removes the previously identified implicit nearest-scale under-reservation
+   risk. Add exact boundary tests around the quantum and assert the stored reserve
+   is never below the mathematical buffered notional. The provisional 100 bps
+   buffer remains an unconfirmed product/risk parameter and must not be treated as
+   final policy.
 
-3. **Reservation serialization is only locally established for this RPC (medium).**
-   The prototype serializes buys by locking the single owner USDT wallet and sells
-   by locking the owner/base-asset balance row, then aggregates outstanding
-   reservations. That is a sound serialization anchor only if every future writer
-   (Limit, conditional/TP/SL, Stop-Limit, cancellation, adjustment) follows the same
-   lock order and updates reservation lifecycle under those same account/asset locks.
-   The current prototype and its intake race test do not prove that cross-RPC invariant.
-   Before sharing this ledger, publish one lock-order contract and add mixed-path
-   two-session races (Market-vs-Limit, Market-vs-cancel, and conditional/Stop-Limit
-   reserve-vs-reserve) with conservation assertions.
+3. **Reservation serialization across order paths remains unproven (medium / blocker).**
+   The prototype serializes Market buys on the owner's shared USDT wallet and sells
+   on the owner/base-asset balance row before aggregating outstanding reservations.
+   This is sound only if every future writer (Limit, conditional/TP/SL, Stop-Limit,
+   cancellation, adjustment) follows a compatible lock order and updates reservation
+   lifecycle under those same account/asset locks. Current Market and Stop-Limit
+   tests do not establish the cross-RPC invariant. Publish one shared lock-order
+   contract and add mixed-path two-session races (Market-vs-Limit, Market-vs-cancel,
+   and conditional/Stop-Limit reserve-vs-reserve) with conservation assertions.
 
 ### Verified strengths in the reviewed slice
 
