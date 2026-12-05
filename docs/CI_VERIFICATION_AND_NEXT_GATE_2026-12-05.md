@@ -168,3 +168,23 @@ This checkpoint records CI evidence only. No Production SQL write, migration, bu
 1. Keep the two successful CI runs tied to this exact head; do not generalize them into proof of Production parity.
 2. Obtain/verify the exact trigger body and complete schema-only dependency set, then build a fresh disposable PostgreSQL 17 bootstrap and deterministic two-session race harness.
 3. Keep PR #77 Draft/unmerged and adapter dormant. No Production SQL/data access or writes, migration, permission/Auth/RLS/ACL change, live Cron/Worker/order-engine change, merge, publish, deployment, or paid infrastructure was performed.
+
+## Checkpoint «شهرام ۴۵۸» — CI completion and source-provenance recheck, 2026-12-05
+
+### Completed CI runs
+- Exact Decimal workflow [47524088979](https://github.com/shahram-adim/DigiArz/actions/runs/47524088979), tested commit `ddb94de5fae32ec115f275250e6906c2a81f1007`: completed SUCCESS; job `exact-decimal` completed successfully.
+- Day 12 Stop-Limit lock-scope differential [47524088964](https://github.com/shahram-adim/DigiArz/actions/runs/47524088964): completed SUCCESS; job `lock-scope` completed successfully.
+- Both runs were re-fetched after completion; neither is still in progress.
+
+### Source provenance recheck
+- Repeated repository code search for authoritative base DDL of `profiles`, `orders`, `wallets`, `transactions`, and `order_reservations`. Search results continue to locate the reduced test fixtures and incremental migrations, not a complete authoritative base-schema source.
+- Existing source audit records that the Market/Limit, TP/SL, and Stop-Limit migrations define RPC bodies and incremental changes but do not constitute a complete dependency-ordered base-schema bootstrap. The Recovery-Test catalog remains a historical snapshot, not current Production parity.
+- No fixture was promoted to authoritative schema, no guessed DDL was introduced, and no new SQL replay was claimed.
+
+### State and next gate
+- PR #77 rechecked: open, Draft, unmerged. Keep the canonical adapter dormant.
+- Next gate remains an authorized schema-only DDL + trigger/function/grant provenance reconciliation, followed by a fresh disposable PostgreSQL 17 replay using only synthetic rows.
+- Exact Decimal CI success is limited to the tests that ran; it does not resolve the outstanding source-faithful schema/trigger parity gate.
+
+### Safety
+No Production or Recovery-Test business rows were read; no Production SQL, migration, Auth/RLS/ACL/permission, Cron/Worker/order-engine, merge, publish, deployment, or paid infrastructure action was performed.
