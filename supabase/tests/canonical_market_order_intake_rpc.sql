@@ -133,6 +133,17 @@ BEGIN
     RAISE EXCEPTION 'Disabled Market pair unexpectedly accepted';
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
   END;
+  UPDATE public.canonical_provider_asset_mappings
+     SET status='disabled', reviewed_at=NULL
+   WHERE mapping_id='aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee17'
+    );
+    RAISE EXCEPTION 'Market order used a quote after its mapping was disabled';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
   BEGIN
     PERFORM public.place_canonical_market_order(
       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','9',
@@ -147,7 +158,8 @@ BEGIN
      WHERE idempotency_key IN (
        'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee13',
        'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee14',
-       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15',
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee17'
      )
   ) THEN
     RAISE EXCEPTION 'Rejected Market intake left a durable order behind';
