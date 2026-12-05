@@ -38,6 +38,14 @@ jobs:
           psql -h localhost -U postgres -d digiarz_catalog_bootstrap_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/fixtures/production_catalog_bootstrap_2026-12-03.sql \
             -f supabase/tests/production_catalog_bootstrap_verify.sql
+      - name: Verify live dependency catalog contract and backup privilege isolation in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_dependency_catalog_test;"
+          psql -h localhost -U postgres -d digiarz_dependency_catalog_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/fixtures/dependency_catalog_rehearsal_2026-12-05.sql \\
+            -f supabase/tests/production_dependency_catalog_verify.sql
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
