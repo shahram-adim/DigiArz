@@ -3,6 +3,7 @@ DECLARE
   v_count integer;
   v_id text;
   v_price numeric;
+  v_options text[];
 BEGIN
   SELECT count(*),min(coingecko_id),min(price_toman_exact)
     INTO v_count,v_id,v_price
@@ -34,11 +35,14 @@ BEGIN
   END IF;
 
   SELECT pg_catalog.pg_get_userbyid(c.relowner),c.reloptions
-    INTO v_id
+    INTO v_id,v_options
   FROM pg_catalog.pg_class c
   WHERE c.oid='public.market_prices_with_toman_exact'::regclass;
   IF v_id <> 'postgres' THEN
     RAISE EXCEPTION 'Unexpected view owner: %',v_id;
+  END IF;
+  IF NOT ('security_invoker=true'=ANY(v_options)) THEN
+    RAISE EXCEPTION 'Expected security_invoker view option, got %',v_options;
   END IF;
 END
 $verify$;
