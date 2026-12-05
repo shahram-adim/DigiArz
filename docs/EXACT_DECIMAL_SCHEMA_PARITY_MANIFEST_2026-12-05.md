@@ -63,3 +63,55 @@ The file `supabase/tests/exact_decimal_type_widening_setup.sql` is not a complet
 ## Safety and release status
 
 This manifest is documentation only. No Production SQL, migration, schema, policy, grant, trigger, RPC, cron, worker, user data, or financial record was changed. No new project/branch/infrastructure was created. PR #77 remains Draft and unmerged. Exact-decimal rollout remains **BLOCKED** pending authoritative parity and explicit release approval.
+
+## Additional archived live-catalog evidence located — 2026-12-05
+
+A further source search located two pre-existing archival fixtures on PR #75 branch
+`audit/56-asset-reconciliation-clean-2026-12-02`:
+
+- `supabase/tests/fixtures/live_trading_table_catalog_2026-12-03.json`
+  (blob `29ee006816faab1e1202be669c3e82b22f74fa01`), captured
+  `2026-12-03T04:57:48.946091+00:00` from read-only PostgreSQL catalogs for project
+  `gfoaubfilhttnwjykaox`. It records 11 financial tables, 85 columns, 54
+  constraints, 23 indexes, 12 policies, per-table RLS flags, table ACL strings,
+  and trigger DDL where present. All 11 listed tables have RLS enabled and
+  `force_rls=false` in this snapshot.
+- `supabase/tests/fixtures/live_trading_helper_snapshot_2026-12-02.sql`
+  (blob `aa3c9fccfbb1853c66ae5a2dbdb8da15312f9eda`), captured from catalog
+  SELECT on 2026-12-02. It contains the captured helper definitions for
+  `current_account_is_active()`, `get_demo_trading_fee_rate(text,text)`,
+  and `private.guard_active_account_writes()`. The latter performs a profile
+  `FOR SHARE` lookup and rejects missing/inactive accounts.
+- `supabase/tests/fixtures/live_production_function_snapshot_2026-12-02.sql`
+  (blob `1581685692ca55c60b685dbc7b89c2e899a991f7`) contains captured live
+  financial RPC/worker function definitions for review and drift comparison.
+
+This materially improves the evidence set: unlike the 2026-11-21 Recovery-Test
+restore, these are explicitly documented as catalog-only snapshots from the
+Production project, and the table catalog includes ACL strings and trigger
+definitions. They are still **historical snapshots**, not a fresh 2026-12-05
+Production export and not a dependency-ordered DDL bootstrap. The table catalog
+contains table/column/constraint/index/policy/ACL metadata but does not by itself
+reconstruct every schema object, extension, role, owner, sequence, trigger
+dependency, or default privilege. The captured function files likewise require
+their exact dependent objects and role context before replay.
+
+### Immediate source-parity conclusions
+- The catalog fixture provides a concrete 2026-12-03 reference for the 11 core
+  financial tables; the helper/function fixtures provide captured definitions
+  from 2026-12-02. This supersedes the narrower statement that only the
+  Recovery-Test snapshot is available, but it does not supersede the requirement
+  for current authorized schema-only reconciliation.
+- The 2026-12-03 table catalog shows actual base definitions that differ
+  materially from reduced CI fixtures, including full `profiles`, `orders`,
+  `wallets`, `transactions`, and `order_reservations` structures.
+- The archived catalog and function snapshots are suitable inputs for a
+  reviewed disposable PostgreSQL bootstrap after missing dependencies and
+  provenance are reconciled. They have not yet been replayed here; no
+  source-faithful integration result is claimed.
+
+### Safety
+These files were fetched from an existing Draft PR branch for inspection only.
+No Production or Recovery-Test query/write was made in this step, no archival
+SQL was executed, no business rows were read, and no migration, permission,
+Cron/Worker/order-engine, merge, or publish action occurred.
