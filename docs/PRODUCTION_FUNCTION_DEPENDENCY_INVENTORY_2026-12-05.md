@@ -397,3 +397,46 @@ Only job metadata (name, username, schedule, active flag and a boolean/function-
 ### Safety and release status
 
 All live database checks in this checkpoint were catalog-only SELECTs. No business rows were read; no HTTP/network probe, queue operation, Production SQL write, grant/revoke, default-ACL change, schema change, migration, RLS/policy change, Cron/Worker/order-engine modification, merge, or deployment occurred. PR #77 remains open, Draft and unmerged; the canonical adapter remains dormant. Exact-decimal rollout remains BLOCKED by outstanding Production security hardening and source-faithful dependency/release gates.
+
+
+
+## Checkpoint «شهرام ۴۷۰» — pg_net platform event-trigger and worker-surface review — 2026-12-05
+
+### Exact-head CI for شهرام ۴۶۹ documentation commit
+
+Commit tested: `f7139e0768d2203820b45f1412393299078b75d3`.
+- Exact Decimal workflow run [47531637650](https://github.com/shahram-adim/DigiArz/actions/runs/47531637650): completed SUCCESS.
+- Stop-Limit lock-scope differential [47531637676](https://github.com/shahram-adim/DigiArz/actions/runs/47531637676): completed SUCCESS.
+- Both jobs were fetched after completion and report conclusion=success. This is CI evidence only; it does not clear the live pg_net security finding.
+
+### Live pg_net extension and event-trigger metadata — catalog-only
+
+- `pg_net` is installed at version `0.20.4`, schema `extensions`, owner `supabase_admin`; `pg_cron` is `1.6.4`, schema `pg_catalog`, owner `supabase_admin`.
+- Extension dependency catalog confirms pg_net owns the `net` namespace, HTTP routines, request queue, response relation, and queue sequence. This is extension-managed object ownership, not application-owned DDL.
+- The following enabled PostgreSQL event trigger is installed:
+  - event trigger: `issue_pg_net_access`
+  - event: `ddl_command_end`
+  - function: `extensions.grant_pg_net_access()`
+  - function owner: `supabase_admin`; SECURITY DEFINER=false; function EXECUTE ACL includes PUBLIC.
+- Read-only inspection of the helper's stored definition shows that when a DDL command creates the pg_net extension, it ensures role `supabase_functions_admin` exists, then grants USAGE on schema `net` to `supabase_functions_admin`, `postgres`, `anon`, `authenticated`, and `service_role`. Its legacy-version branch (versions 0.2 through 0.11.0) additionally changes SECURITY DEFINER/search_path and grants/revokes EXECUTE on the old `http_get/http_post` signatures. Current installed pg_net 0.20.4 is outside that legacy branch.
+- Therefore, the current broad `net` schema USAGE is consistent with an explicit Supabase-managed event-trigger policy. A remediation that only revokes schema USAGE may be non-durable across extension DDL/reinstallation, and editing or disabling this platform-managed event trigger is not an acceptable application-level quick fix.
+- The event-trigger function body was inspected as catalog text only; it was not executed. No DDL/event trigger fired as part of this review.
+
+### Routine surface and execution semantics
+
+- The `net` schema exposes additional extension routines beyond the four HTTP functions already reported: `net._await_response(bigint)`, `net._http_collect_response(bigint,boolean)`, `net._encode_url_with_params_array(text,text[])`, `net._urlencode_string(varchar)`, `net.check_worker_is_up()`, `net.wait_until_running()`, `net.wake()`, and `net.worker_restart()`.
+- These routines are owned by `supabase_admin`, are not SECURITY DEFINER, have default ACLs (NULL), and effective EXECUTE for anon/authenticated/service_role under the current PUBLIC default. This includes worker-control/status helpers; do not call them during this audit.
+- The extension's catalog ownership/dependency graph confirms its queue/response objects and routines are extension members. It does not expose the background worker's actual OS/database execution identity or internal privilege transition. Do not infer the worker role from extension object owner, Cron's postgres username, or the presence of `supabase_functions_admin`.
+- No `net` routine was invoked; no HTTP call, worker status call, wake/restart, queue insert, response read, or network probe was performed.
+
+### Updated remediation gate
+
+1. Treat `net` schema USAGE as a Supabase-managed grant that may be recreated by `issue_pg_net_access`; do not simply revoke it or alter the event trigger without platform-owner review.
+2. Prioritize object-level least privilege for API roles on the HTTP enqueue functions, queue/response relations and sequence, while preserving the postgres-owned Cron data-refresh path. But first establish whether the Supabase pg_net worker and extension routines require those grants under 0.20.4.
+3. Determine the actual extension worker privilege model from authoritative pg_net 0.20.4/Supabase platform source or a support-approved diagnostic; catalog-only SQL cannot prove the worker's internal role or safe ACL boundary.
+4. Rehearse candidate grants in disposable PostgreSQL 17 with an accurate pg_net 0.20.4 model. A simple stub that omits the background worker is not sufficient to claim operational parity.
+5. Keep API roles from direct queue/response access as a hardening target, but do not implement until extension-worker requirements, service_role wrappers, schema default ACLs, backup/restore access, and rollback are verified and owner-approved.
+
+### Safety and release status
+
+This checkpoint used only catalog SELECTs and retrieval of stored function/event-trigger definitions. No function or event trigger was executed. No Production write, grant/revoke, event-trigger change, extension update, migration, RLS/policy/default-ACL change, Cron/Worker/order-engine change, HTTP/network action, merge, or deployment occurred. PR #77 remains Draft/open/unmerged; canonical adapter dormant; release BLOCKED pending security hardening and dependency-complete rehearsal.
