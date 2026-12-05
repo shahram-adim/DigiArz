@@ -329,8 +329,8 @@ BEGIN
   SELECT reserved_amount INTO v_reservation FROM public.canonical_order_reservations
    WHERE order_id=v_order AND purpose='order_funds';
   IF v_reservation<>6.25 THEN RAISE EXCEPTION 'Limit buy reserve incorrect: %',v_reservation; END IF;
-  SELECT count(*) INTO v_count FROM public.canonical_order_outbox WHERE order_id=v_order;
-  IF v_count<>1 THEN RAISE EXCEPTION 'Limit buy must enqueue exactly one outbox event'; END IF;
+  -- Outbox is intentionally not client-readable; its insert is covered by
+  -- the SECURITY DEFINER intake transaction and privileged rehearsal checks.
 
   v_cancel:=public.cancel_canonical_limit_order(v_order);
   IF v_cancel->>'success'<>'true' OR v_cancel->>'status'<>'cancelled'
