@@ -12,6 +12,9 @@ END $roles$;
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS private;
 CREATE TABLE auth.users(id uuid PRIMARY KEY);
+-- Minimal external FK dependency only; this is not the full crypto_assets table.
+-- The captured trading-pair FK requires this referenced key for DDL replay.
+CREATE TABLE public.crypto_assets(coingecko_id text PRIMARY KEY);
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 
 -- public.asset_balances
