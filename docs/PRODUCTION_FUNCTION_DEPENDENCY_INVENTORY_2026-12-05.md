@@ -297,3 +297,9 @@ RLS remains disabled and is a defence-in-depth/configuration finding. Future gra
 
 ### Next safe gate
 Inspect default privileges and the full dependency/DDL closure for these backup tables and pg_net, then build a disposable PostgreSQL 17 catalog verifier. Keep the adapter dormant and release blocked. PR #77 remains Draft/unmerged.
+
+
+### Default-privilege follow-up
+- No global or `private` schema default-privilege rows were present in `pg_default_acl`.
+- The only returned schema-specific defaults in the inspected dependency schemas were for `extensions`, granted to postgres by supabase_admin; no anon/authenticated/service_role defaults were present there.
+- Therefore the two private backup tables do not inherit a private-schema default ACL from the inspected default-privilege catalog. This supports, but does not replace, the per-object effective privilege checks above.
