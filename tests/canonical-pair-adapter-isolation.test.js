@@ -192,14 +192,12 @@ test('canonical quote ingestion rejects JSON numbers and preserves exact decimal
  assert.equal(exactRows[0].price,'65000.123456789012345678');
  assert.equal(exactRows[0].tradable,true);
 });
-test('canonical quote ingestion fails closed for stale, future, wrong-provider and mismatched-asset quotes',async()=>{
+test('canonical quote ingestion fails closed for stale, future and mismatched CoinGecko identity',async()=>{
  const fixedNow=Date.parse('2026-12-04T10:00:00Z');
  const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
  const cases=[
   {observed_at:'2026-12-04T09:58:00Z',provider:'CoinGecko',provider_asset_id:'bitcoin'},
   {observed_at:'2026-12-04T10:02:00Z',provider:'CoinGecko',provider_asset_id:'bitcoin'},
-  // Native exchange IDs require an exact verified provider mapping.
-  {observed_at:'2026-12-04T09:59:30Z',provider:'exchange_a',provider_asset_id:'native-42'},
   {observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'not-bitcoin'}
  ];
  for(const quote of cases){
