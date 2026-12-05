@@ -94,3 +94,12 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - An unauthenticated HTTPS probe from the available execution environment could not resolve the Supabase host (DNS/network unavailable). No API key was sent and no REST response was obtained. This is an environment limitation, not evidence that the Supabase REST endpoint is down or inaccessible.
 - Therefore API reachability remains explicitly **unverified**. Do not claim that the REST endpoint is reachable or unreachable from these checks. The legacy-view compatibility gate remains open.
 - All Production SQL remained SELECT/catalog-only. No schema, data, grants, API configuration, Auth, Cron, Worker, Edge Function, or order-engine state was changed.
+
+
+## Disposable regression result — exact branch commit 2026-12-05
+
+- GitHub Actions run [47558208458](https://github.com/shahram-adim/DigiArz/actions/runs/47558208458) completed with conclusion `success` for the exact branch head `8a2e57f4efbd2ac389bb6f40593313af7db7b39c`; all 40/40 job steps completed successfully.
+- The dedicated disposable-PostgreSQL step **“Apply and verify fractional USD-to-Toman fallback view migration in disposable PostgreSQL”** completed successfully (step 27). The separate **“Rehearse additive versioned fractional Toman view without changing legacy contract”** step also completed successfully (step 28).
+- These are isolated CI rehearsals only. The legacy view migration and the additive `market_prices_with_toman_exact` candidate remain under `supabase/drafts/`; neither was applied to Production. The live legacy view, grants, RLS, API configuration, Auth, Cron/Worker, and order engine were not changed by this CI run.
+- CI success validates the checked-in disposable fixtures and scripts for this exact SHA; it does not resolve the unattributed historical 20-symbol statement, prove REST exposure/reachability, or close the external-consumer compatibility gate.
+- Keep PR #76 Draft and unmerged. Production change remains blocked pending owner review of the external-consumer contract and explicit approval.
