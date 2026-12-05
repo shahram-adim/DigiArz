@@ -39,7 +39,8 @@ test('distinguishes current-price success from history failure', async () => {
   assert.equal(result.history_saved, 0);
   assert.equal(result.history_status, 'failed');
   assert.equal(result.history_complete, false);
-  assert.equal(result.history_warning, 'history_write_failed');\n  assert.equal(JSON.stringify(result).includes('history RPC unavailable'), false);
+  assert.equal(result.history_warning, 'history_write_failed');
+  assert.equal(JSON.stringify(result).includes('history RPC unavailable'), false);
 });
 
 test('marks cache hits as skipped rather than implying a fresh history write', async () => {
