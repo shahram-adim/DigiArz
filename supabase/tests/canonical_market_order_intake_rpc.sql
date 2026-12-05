@@ -5,11 +5,20 @@ VALUES
  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','asset-market-intake','MKTUSDT',true),
  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2','asset-market-stale','STALEUSDT',true),
  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','asset-market-disabled','OFFUSDT',false);
-INSERT INTO public.canonical_market_quotes(pair_id,price,provider,provider_asset_id,observed_at)
+INSERT INTO public.canonical_provider_asset_mappings
+  (mapping_id,provider_key,provider_asset_id,network_key,pair_id,status,source_reference,reviewed_at)
 VALUES
- ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1',10,'CoinGecko','asset-market-intake',clock_timestamp()),
- ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2',10,'CoinGecko','asset-market-stale',clock_timestamp()-interval '2 minutes'),
- ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3',10,'CoinGecko','asset-market-disabled',clock_timestamp());
+ ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','coingecko','asset-market-intake','',
+  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','verified','fixture:asset-market-intake',clock_timestamp()),
+ ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2','coingecko','asset-market-stale','',
+  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2','verified','fixture:asset-market-stale',clock_timestamp()),
+ ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','coingecko','asset-market-disabled','',
+  'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','verified','fixture:asset-market-disabled',clock_timestamp());
+INSERT INTO public.canonical_market_quotes(mapping_id,pair_id,price,provider,provider_asset_id,observed_at)
+VALUES
+ ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1',10,'coingecko','asset-market-intake',clock_timestamp()),
+ ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee2',10,'coingecko','asset-market-stale',clock_timestamp()-interval '2 minutes'),
+ ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3',10,'coingecko','asset-market-disabled',clock_timestamp());
 INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
 VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','asset-market-intake',2);
 
