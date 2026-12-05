@@ -198,3 +198,33 @@ Next disposable-CI gates:
 4. Retain the authoritative schema/constraint/index/trigger/RLS/ACL/ownership parity gate. Until all gates pass, exact-decimal accounting remains BLOCKED for Production.
 
 No Production writes, migrations, scheduler statements, worker/Cron actions, Auth/RLS/ACL changes, merge, deployment or paid resource were used. PR #77 remains Draft and unmerged.
+
+
+### Candidate exact-decimal worker race and schema-parity follow-up — 2026-12-05
+
+PR-head commit `c016174536941208e3802df38e5d6a8315e88a20` completed Exact Decimal workflow run [47523021659](https://github.com/shahram-adim/DigiArz/actions/runs/47523021659): SUCCESS. The new step, “Race draft exact-decimal worker advisory lock across two PostgreSQL sessions,” passed alongside the candidate worker settlement lifecycle integration.
+
+The two-session test holds advisory transaction lock `739201126` in session A. Session B invokes the candidate worker and verifies `processed=0` while the lock is held. After A commits, B invokes the worker again and verifies exactly one fill, one trade row, one transaction row, and matching wallet debit, ledger amount and reservation consumption. This proves the candidate's global advisory-lock exclusion and the controlled post-release single-fill invariants. It does **not** claim overlapping worker-body execution: the global lock is specifically designed to prevent that overlap.
+
+#### Reduced-fixture schema audit
+
+The candidate integration and race tests both use `supabase/tests/exact_decimal_limit_worker_setup.sql`. Direct comparison with the migration fragments and the existing parity findings confirms that this fixture is intentionally reduced, not a complete schema reconstruction:
+
+- `profiles` models only `id` and `is_active`; it omits the complete profile definition, foreign-key relationships, account-guard trigger and associated function dependencies.
+- `orders` models the columns read/written by the candidate worker but omits production foreign keys, CHECK constraints, indexes, other columns, RLS/policies, triggers and ownership/ACL metadata.
+- `order_reservations` has a minimal unique order reference but omits the authoritative FK/check/index/trigger and policy definitions.
+- `wallets`, `asset_balances`, `trades` and `transactions` use selected columns/types only; ledger/ownership references and their production constraints, indexes, triggers, RLS and grants are not reproduced.
+- `demo_trading_pairs` and `market_prices` likewise model only the fields needed by this worker test; freshness/index and provider/source metadata parity is not established.
+- The fixture does not establish production function owner, SECURITY DEFINER metadata, search_path, execute grants, role behavior, extensions, or the full transitive dependency closure.
+
+These are deliberate fixture limitations, not newly discovered defects in Production. The CI result is valid for the tested candidate logic and synthetic schema only.
+
+#### Next safe gate
+
+1. Keep the passing two-session exclusion regression unchanged.
+2. Obtain/reconcile an authoritative schema-only baseline for the full financial dependency closure; do not infer missing DDL from these reduced fixtures.
+3. Replay the authoritative DDL in disposable PostgreSQL 17 with scheduler statements excluded, then assert columns/typmods, constraints, indexes, foreign keys, triggers, RLS/policies, owners and grants against the approved metadata manifest.
+4. Re-run the candidate lifecycle and race tests against that reconciled schema; retain captured Production worker tests as a separately labeled control.
+5. Keep exact-decimal rollout BLOCKED until schema parity and accounting quantization policy are both accepted.
+
+PR #77 remains open, Draft and unmerged. No Production or Recovery-Test operation, migration, scheduler invocation, worker/Cron action, Auth/RLS/ACL change, merge, deployment or paid resource was used.
