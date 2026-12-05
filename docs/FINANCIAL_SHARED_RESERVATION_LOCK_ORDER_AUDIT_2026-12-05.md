@@ -172,3 +172,16 @@ Added `supabase/tests/financial_lock_inversion_probe_setup.sql` and `supabase/te
 The harness requires PostgreSQL to report `deadlock detected` and one session to be aborted. It is intentionally labelled a **synthetic lock-order primitive test**, not a replay of `process_conditional_orders()` or `deactivate_my_account()`, and does not close the source-faithful RPC/schema parity gate. It establishes that PostgreSQL detects the exact two-row inversion pattern inferred from the migration source; it does not establish occurrence frequency or impact in Production.
 
 The workflow YAML and file contents were re-read after commit. CI run discovery for the latest head returned no associated run yet; result is pending/unverified. All changes remain on the existing Draft PR branch. No merge, Production, Recovery-Test, migration, live Cron/Worker, permissions, or deployment action was performed.
+
+
+## Limit-worker/deactivation source trace — 2026-12-05
+
+A second direct read of the checked-in source bodies confirms that the same inversion is present in the Limit path, independently of the conditional path:
+
+- `process_limit_orders()` selects each pending Limit parent from `public.orders` with `FOR UPDATE SKIP LOCKED`; it then selects the matching `order_reservations` row `FOR UPDATE`; only after that does it lock the owner's `wallets` row `FOR UPDATE`. For sell settlement it subsequently updates `asset_balances`.
+- `deactivate_my_account()` in migration `20261113162051_add_demo_take_profit_stop_loss_engine.sql` updates matching Limit `order_reservations` first, then updates open Limit `orders`.
+- Therefore the concrete shared-row cycle is Limit worker `orders → order_reservations` versus deactivation `order_reservations → orders`. The wallet lock acquired later by the worker is not needed for this cycle.
+- The conditional worker has the analogous parent-order/reservation ordering, while deactivation updates conditional reservations before parent orders and conditional rows.
+- The exact source files inspected are `supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql` (Limit worker) and `supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql` (deactivation and conditional worker). This is a source-derived deadlock possibility, not evidence of an observed Production incident.
+
+The newly wired synthetic two-session probe validates PostgreSQL's deadlock detection for the two-row inversion primitive. It does not execute either financial RPC and must not be described as a full Limit/conditional worker-versus-deactivation regression. The source-faithful test remains blocked on authoritative base-schema, trigger, and dependency provenance. No live SQL, migration, worker, Cron, Production data, or permission was changed.
