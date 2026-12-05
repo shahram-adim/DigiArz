@@ -322,3 +322,17 @@ Catalog-only read confirmed:
 - These policy expressions are important for an exact replay but are not themselves evidence of an exposure or defect. No user/financial records were read.
 
 Remaining replay work: capture authoritative DDL and complete trigger/function/policy inventory for every transitive relation, plus extension/auth dependencies and exact schema ownership/grants; then assemble and test only in disposable PostgreSQL. No Production writes, permissions, RLS, Auth, Cron, Worker, order-engine, merge or deployment changes were made.
+
+
+## Follow-up: financial table DDL, constraints, RLS and trigger inventory — 2026-12-05
+
+A read-only catalog extraction captured column types/defaults, nullability, constraints/FKs, table owners, RLS flags, table grants and user-defined triggers for profiles, orders, order_reservations, conditional_orders, wallets, asset_balances, trades, transactions, market_prices, demo_trading_pairs and demo_trading_fees.
+
+Key lock/replay details:
+- `orders`, `trades` and `transactions` have enabled BEFORE INSERT triggers invoking `private.guard_active_account_writes()`; the other listed tables had no user-defined trigger returned by this inventory.
+- All eleven listed tables have RLS enabled and FORCE RLS disabled; owners are postgres. Authenticated table grants observed are SELECT-only on the user-facing financial tables; service_role has table DML/maintenance privileges; anon/authenticated SELECT is present on public market/pair metadata. This is catalog evidence only, not a security conclusion.
+- The reservation table has a composite FK to `orders(id,user_id)`, accounting checks enforcing consumed+released not above reserved, and status checks; the order table has amount accounting checks and a unique (id,user_id) key. These are important exact replay invariants.
+- `wallets.balance_irr` currently has catalog default `1000000000` (1,000,000,000 IRR = 100,000,000 toman), while the approved product requirement recorded for DigiArz is a 50,000,000 toman initial IRR balance. This is a schema-default discrepancy worth reconciling in a future approved change; no data was read and no schema/default was changed.
+- The catalog output includes the full column/constraint/trigger/grant inventory for the listed relations; dependencies such as the referenced `crypto_assets`, auth schema, extension functions and remaining private-schema routines still need to be captured before a complete schema-only replay is claimed.
+
+No Production writes, migrations, grants, RLS/policy changes, Auth, Cron, Worker or order-engine actions were performed.
