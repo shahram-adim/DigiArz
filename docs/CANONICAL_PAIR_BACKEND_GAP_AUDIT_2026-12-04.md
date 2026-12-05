@@ -60,3 +60,23 @@ The adapter also requires authenticated `auth.getUser()` and expects RPC success
 - Keep adapter unloaded and PR #77 Draft/unmerged until every gate passes and the owner separately authorizes any deployment.
 
 No database, migration ledger, cron, worker, order engine, wallet, balance, user data, or Production permission was changed by this checkpoint.
+
+
+## Refreshed checkpoint — 2026-12-05 (PR head ad1baba3)
+
+- Exact-decimal workflow run 47477854702: completed successfully, 34/34 steps, 0 failed.
+- Stop-Limit lock-scope workflow run 47477854736: completed successfully, 8/8 steps, 0 failed.
+- The latest regression fixture explicitly rejects a fresh-looking quote whose provider-native ID is not yet joined to a verified canonical mapping. This is the intended fail-closed behavior, not proof that exchange-native quotes are already supported.
+- The disposable mapping rehearsal validates namespace-scoped provider IDs, uniqueness, pair binding, and rejection of pending/disabled mappings. It remains a separate rehearsal schema and is not yet wired into the browser adapter's quote query.
+- Current adapter quote eligibility remains CoinGecko-only: provider must be `CoinGecko`, and `provider_asset_id` must equal the pair's `base_coingecko_id`.
+- Therefore Iranian exchange-native quote ingestion and automatic provider-native price routing remain incomplete. Do not mark an asset tradable based only on ticker/name matches or the existence of a mapping fixture.
+
+## Exact next implementation slice
+
+1. Add a draft-only canonical provider mapping relation with unique (provider, native asset ID, network) identity, verified status and reviewed-at invariant, and an exact mapping-to-pair composite key.
+2. Bind every canonical quote row to that mapping ID and enforce matching pair/provider/native ID with a composite foreign key.
+3. Change the adapter quote read to consume only the exact related mapping row in verified state; keep stale, ambiguous, missing, pending and disabled mappings non-tradable.
+4. Add adapter tests for a valid Iranian-exchange-native mapping, wrong pair, duplicate identity, provider namespace collision, pending/disabled mapping, and stale quote.
+5. Rehearse all changes only in disposable PostgreSQL and CI. Do not add a production migration or enable the adapter in the live page.
+
+The successful CI results above are limited to their named test suites. PR #77 remains Draft/unmerged. No Production database, migration history, cron, worker, order engine, wallet, balance, user data or permissions were changed.
