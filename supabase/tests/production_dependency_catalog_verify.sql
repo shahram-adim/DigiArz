@@ -114,9 +114,18 @@ BEGIN
   END IF;
   IF NOT has_function_privilege('anon','net.http_get(text,jsonb,jsonb,integer)','EXECUTE')
     OR NOT has_function_privilege('authenticated','net.http_get(text,jsonb,jsonb,integer)','EXECUTE')
-    OR NOT has_function_privilege('service_role','net.http_get(text,jsonb,jsonb,integer)','EXECUTE') THEN
+    OR NOT has_function_privilege('service_role','net.http_get(text,jsonb,jsonb,integer)','EXECUTE')
+    OR NOT has_function_privilege('anon','net.http_post(text,jsonb,jsonb,jsonb,integer)','EXECUTE')
+    OR NOT has_function_privilege('authenticated','net.http_post(text,jsonb,jsonb,jsonb,integer)','EXECUTE')
+    OR NOT has_function_privilege('anon','net.http_delete(text,jsonb,jsonb,integer,jsonb)','EXECUTE')
+    OR NOT has_function_privilege('authenticated','net.http_delete(text,jsonb,jsonb,integer,jsonb)','EXECUTE') THEN
     RAISE EXCEPTION 'pg_net current effective EXECUTE ACL observation mismatch';
   END IF;
+
+  -- This warning is intentional: the fixture reproduces a live Production exposure.
+  -- Passing this parity test does NOT mean the privileges are safe or approved.
+  RAISE WARNING 'SECURITY RELEASE BLOCKER: anon/authenticated have net schema USAGE and pg_net HTTP EXECUTE; pg_net queue/response relations grant PUBLIC DML. Do not deploy until owner-approved least-privilege remediation is verified.';
+  RAISE WARNING 'SECURITY FOLLOW-UP: postgres/public default ACL grants future tables, sequences and functions to anon, authenticated and service_role.';
   IF (SELECT count(*) FROM pg_indexes WHERE schemaname='net'
     AND indexname='_http_response_created_idx')<>1 THEN
     RAISE EXCEPTION 'pg_net response retention index missing';
@@ -134,6 +143,11 @@ BEGIN
     AND d.defaclnamespace='public'::regnamespace AND d.defaclobjtype='f'
     AND d.defaclacl::text LIKE '%anon=X%' AND d.defaclacl::text LIKE '%authenticated=X%') THEN
     RAISE EXCEPTION 'public function default ACL drift';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_default_acl d WHERE d.defaclrole='postgres'::regrole
+    AND d.defaclnamespace='public'::regnamespace AND d.defaclobjtype='S'
+    AND d.defaclacl::text LIKE '%anon=rwU%' AND d.defaclacl::text LIKE '%authenticated=rwU%') THEN
+    RAISE EXCEPTION 'public sequence default ACL drift';
   END IF;
 
   RAISE NOTICE 'PASS: source-catalog-shaped dependencies, triggers, effective ACLs and inert pg_net API verified';
