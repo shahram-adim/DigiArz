@@ -279,3 +279,21 @@ These statements alone create no policies; access will be denied to roles subjec
 - Remaining parity work: full DDL constraints/indexes/triggers/policies/ACLs for all transitive objects, role memberships/default privileges/schema USAGE, exact pg_net object signatures/ACLs, and reproducible export provenance.
 - Critical backup-table RLS finding remains open pending explicit owner decision.
 - Exact-decimal rollout remains BLOCKED; PR #77 remains Draft/unmerged. No Production changes, migration, merge, deployment, Cron/Worker/order-engine modification, or paid infrastructure was performed.
+
+
+## Checkpoint «شهرام ۴۶۶» — effective privilege verification of backup tables — 2026-12-05
+
+Follow-up catalog-only checks evaluated effective privileges, not only table ACL text:
+- For both backup tables, `anon` has no `private` schema USAGE and no SELECT/INSERT/UPDATE/DELETE.
+- `authenticated` has `private` schema USAGE but no SELECT/INSERT/UPDATE/DELETE on either backup table.
+- `service_role` has neither `private` schema USAGE nor table DML privileges on these backups.
+- `postgres` and `supabase_admin` have table DML as expected for ownership/administration.
+- Role membership query showed the expected `authenticator` and `supabase_realtime_admin` memberships in API roles; it did not show anon/authenticated/service_role inheriting a role that grants access to these two backup tables.
+
+### Corrected exposure assessment
+The earlier advisor warning that these tables are exposed to anon/authenticated is **not corroborated by current effective privilege checks**: anon cannot use the private schema, and authenticated has schema USAGE but no table DML grants. Therefore do not describe the tables as currently readable/writable by those API roles based solely on the RLS-disabled advisor warning.
+
+RLS remains disabled and is a defence-in-depth/configuration finding. Future grants or privilege changes could make that materially dangerous, so it remains a release-gate item. No ACL, schema grant, role membership, RLS, policy, or table setting was changed. Do not run the proposed ENABLE RLS statements until the intended backup access/restore path is verified; enabling RLS without policies could disrupt legitimate access.
+
+### Next safe gate
+Inspect default privileges and the full dependency/DDL closure for these backup tables and pg_net, then build a disposable PostgreSQL 17 catalog verifier. Keep the adapter dormant and release blocked. PR #77 remains Draft/unmerged.
