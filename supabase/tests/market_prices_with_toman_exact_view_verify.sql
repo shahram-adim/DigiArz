@@ -74,3 +74,43 @@ BEGIN
 END
 $authenticated_access$;
 RESET ROLE;
+
+-- Prove that RLS is actually evaluated under each API role, not bypassed by
+-- the table/view owner or a BYPASSRLS role. Add a deny policy temporarily,
+-- query as the role, then remove it before the disposable test ends.
+RESET ROLE;
+CREATE POLICY market_prices_anon_deny_probe ON public.market_prices
+  FOR SELECT TO anon USING (false);
+SET ROLE anon;
+DO $anon_rls$
+DECLARE v_count integer;
+BEGIN
+  IF current_user <> 'anon' THEN RAISE EXCEPTION 'anon probe did not SET ROLE'; END IF;
+  SELECT count(*) INTO v_count FROM public.market_prices_with_toman_exact
+  WHERE symbol='MICROUSDT';
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'anon RLS deny policy was bypassed; rows=%',v_count;
+  END IF;
+END
+$anon_rls$;
+RESET ROLE;
+DROP POLICY market_prices_anon_deny_probe ON public.market_prices;
+
+CREATE POLICY market_prices_authenticated_deny_probe ON public.market_prices
+  FOR SELECT TO authenticated USING (false);
+SET ROLE authenticated;
+DO $authenticated_rls$
+DECLARE v_count integer;
+BEGIN
+  IF current_user <> 'authenticated' THEN
+    RAISE EXCEPTION 'authenticated probe did not SET ROLE';
+  END IF;
+  SELECT count(*) INTO v_count FROM public.market_prices_with_toman_exact
+  WHERE symbol='MICROUSDT';
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'authenticated RLS deny policy was bypassed; rows=%',v_count;
+  END IF;
+END
+$authenticated_rls$;
+RESET ROLE;
+DROP POLICY market_prices_authenticated_deny_probe ON public.market_prices;
