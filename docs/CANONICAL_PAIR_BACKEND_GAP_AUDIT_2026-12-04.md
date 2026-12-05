@@ -80,3 +80,17 @@ No database, migration ledger, cron, worker, order engine, wallet, balance, user
 5. Rehearse all changes only in disposable PostgreSQL and CI. Do not add a production migration or enable the adapter in the live page.
 
 The successful CI results above are limited to their named test suites. PR #77 remains Draft/unmerged. No Production database, migration history, cron, worker, order engine, wallet, balance, user data or permissions were changed.
+
+
+## Provider mapping contract implementation — 2026-12-05
+
+- Added `canonical_provider_asset_mappings` to the draft-only schema prototype. Identity is unique by normalized provider key, provider-native asset ID and network key; mapping rows bind to one canonical `pair_id`.
+- Mapping lifecycle is constrained to pending/verified/disabled. Verified rows require `reviewed_at`; non-verified rows must not carry it.
+- Canonical quote rows now carry `mapping_id` and use a composite FK to the exact mapping/pair/provider/native-ID tuple. A database trigger rejects quote ingestion unless that exact mapping is verified.
+- RLS is enabled on the mapping relation; authenticated users can read verified mappings only. Client writes remain revoked.
+- Expanded the canonical schema rehearsal to cover CoinGecko identity through the same mapping contract, a provider-native exchange ID, a same-provider ID on a different network, wrong-pair rejection, and pending/disabled rejection.
+- Expanded the standalone provider mapping rehearsal to cover network-scoped identity uniqueness and cross-provider namespace separation.
+- These are draft SQL/rehearsal changes only. The browser adapter is deliberately still CoinGecko-only and has NOT yet been changed to join the mapping relation. Native exchange quotes therefore remain non-tradable until the adapter join and its tests are implemented.
+- CI triggered on this PR head: Exact Decimal run 47478222660 and Lock Scope run 47478222764. At the time of this note both were in progress; no conclusion is claimed.
+
+Next: resolve any disposable PostgreSQL CI failures, then implement the adapter's verified mapping join and matching positive/negative adapter fixtures. No Production migration or runtime change is authorized by this work.
