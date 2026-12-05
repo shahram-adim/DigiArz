@@ -33,3 +33,12 @@ All database operations for this report were SELECT-only. No quote, catalog, pai
 - This is a strict direct-symbol check, not a claim that no CoinGecko-ID or verified alias mapping could ever provide coverage. Such mappings must be separately validated for uniqueness, canonical pair identity, quote currency, and freshness before they can be used.
 - Engineering decision: do not implement or enable a fallback for these 47 symbols from the current market_prices table. First identify a verified upstream USD quote source and explicit canonical mapping; otherwise keep these symbols unavailable for Toman pricing rather than fabricate values.
 - Query was SELECT-only. No quote, asset, pair, order, balance, wallet, history, schema, permission, Auth, Edge Function, Cron, Worker, or Production state was changed.
+
+
+## CoinGecko canonical-ID cross-check — 2026-12-05 (Production read-only)
+
+- Cross-checked all 47 remaining Kifpool symbols by their recorded CoinGecko IDs against public.crypto_assets (joined by coingecko_id, not ticker text).
+- Identity coverage: 47/47 have a CoinGecko ID and a matching catalog row.
+- Freshness/eligibility: 0/47 have an active positive USD quote updated within 15 minutes; 0/47 have an active positive Toman quote updated within 15 minutes. All 47 matched catalog rows are stale under that freshness threshold.
+- Conclusion: canonical identity is present, but the catalog prices are stale and cannot safely close the quote gap. Do not copy stale values or mark these assets price-ready/tradable based on identity alone. The next safe fix is to restore/verify the existing free catalog price refresh path and then re-evaluate freshness; no new paid API or Production write is authorized.
+- This supplements the direct market_prices symbol check above; it does not establish that CoinGecko's upstream public API is currently reachable.
