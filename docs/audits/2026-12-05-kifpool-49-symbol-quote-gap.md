@@ -25,3 +25,11 @@ Treat this as a source-coverage gap for those specific symbols, not a scheduler 
 
 ## Safety
 All database operations for this report were SELECT-only. No quote, catalog, pair, order, balance, wallet, history, schema, permission, Auth, Edge Function, Cron, Worker, or Production state was changed. No migration, deploy, merge, or release was performed.
+
+## Canonical USD fallback coverage check — 2026-12-05 (Production read-only)
+
+- Rechecked the 47 Kifpool active/matched symbols that had no fresh Toman quote across the four existing providers. Joined each observation base_symbol directly to public.market_prices.symbol; only positive USD prices updated within the same 15-minute freshness window were eligible.
+- Result: **47/47 had no matching fresh USD price row**; **0/47** qualified for a USD × fresh USD/IRT fallback. The query also found no stale positive USD row under that exact symbol join.
+- This is a strict direct-symbol check, not a claim that no CoinGecko-ID or verified alias mapping could ever provide coverage. Such mappings must be separately validated for uniqueness, canonical pair identity, quote currency, and freshness before they can be used.
+- Engineering decision: do not implement or enable a fallback for these 47 symbols from the current market_prices table. First identify a verified upstream USD quote source and explicit canonical mapping; otherwise keep these symbols unavailable for Toman pricing rather than fabricate values.
+- Query was SELECT-only. No quote, asset, pair, order, balance, wallet, history, schema, permission, Auth, Edge Function, Cron, Worker, or Production state was changed.
