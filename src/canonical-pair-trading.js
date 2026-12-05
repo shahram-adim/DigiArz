@@ -48,13 +48,13 @@
       }
       return rows;
     }
-    async function readRowsForIds(table,select,column,ids,orderColumn){
+    async function readRowsForIds(table,select,column,ids,orderColumn,maxRowsPerChunk=Infinity){
       const chunks=[];
       for(let i=0;i<ids.length;i+=500)chunks.push(ids.slice(i,i+500));
       const pages=await Promise.all(chunks.map(chunk=>readAllRows(
         ()=>client.from(table).select(select).in(column,chunk).order(orderColumn),
         500,
-        chunk.length
+        maxRowsPerChunk===Infinity?Infinity:Math.max(chunk.length,maxRowsPerChunk)
       )));
       return pages.flat();
     }
@@ -66,7 +66,7 @@
       const ids=[...new Set(rows.map(x=>x.base_coingecko_id).filter(Boolean))],pairIds=rows.map(x=>x.pair_id);
       const [mappingRows,quoteRows,assetRows]=await Promise.all([
         pairIds.length?readRowsForIds('canonical_provider_asset_mappings','mapping_id,pair_id,provider_key,provider_asset_id,network_key,status,reviewed_at','pair_id',pairIds,'pair_id'):Promise.resolve([]),
-        pairIds.length?readRowsForIds('canonical_market_quotes','mapping_id,pair_id,price,observed_at,provider,provider_asset_id','pair_id',pairIds,'pair_id'):Promise.resolve([]),
+        pairIds.length?readRowsForIds('canonical_market_quotes','mapping_id,pair_id,price,observed_at,provider,provider_asset_id','pair_id',pairIds,'pair_id',Infinity):Promise.resolve([]),
         ids.length?readRowsForIds('crypto_assets','coingecko_id,symbol,name,image_url','coingecko_id',ids,'coingecko_id'):Promise.resolve([])
       ]);
       const verifiedMappings=new Map(mappingRows
