@@ -228,3 +228,27 @@ These are deliberate fixture limitations, not newly discovered defects in Produc
 5. Keep exact-decimal rollout BLOCKED until schema parity and accounting quantization policy are both accepted.
 
 PR #77 remains open, Draft and unmerged. No Production or Recovery-Test operation, migration, scheduler invocation, worker/Cron action, Auth/RLS/ACL change, merge, deployment or paid resource was used.
+
+
+### Focused widening-fixture source audit — 2026-12-05
+
+A direct read of `supabase/tests/exact_decimal_type_widening_setup.sql` and its schema verifier sharpens the parity blockers. This fixture is materially broader than the tiny Limit-worker fixture, but its own header describes it as a fixture mirroring only the relevant Production catalog; it is not an authoritative schema-only dump.
+
+Observed fixture contents and concrete gaps:
+
+| Area | Fixture evidence | Parity status |
+|---|---|---|
+| Core order tables | Defines orders, trades, asset_balances, order_reservations and conditional_orders with selected checks/FKs/indexes | Partial; hand-authored definitions, not authoritative baseline |
+| Wallet and ledger | Defines wallets with only balance_usdt and transactions with only amount | Incomplete; missing full columns, keys, constraints, indexes, triggers and policies |
+| Profiles / market | No full profiles, demo_trading_pairs or market_prices definitions in this setup | Missing from this fixture |
+| Account guard | `current_account_is_active()` returns constant true; `private.guard_active_account_writes()` is a no-op | Explicit test stubs; cannot validate account-state behavior |
+| Triggers | Only INSERT guards on orders and trades are installed | Missing the captured INSERT guard on transactions; no full trigger inventory |
+| RLS | Enabled on orders, trades, asset_balances, order_reservations and conditional_orders | Partial; wallets/transactions and other dependency relations absent |
+| Policies / grants | Hand-authored policies and table grants are captured by the fixture snapshot | Not authoritative; conditional_orders grants/policy must be reconciled against the source migration, and function ACLs are not represented |
+| Ownership / function security | Snapshot table records table-object metadata, not a complete role/owner/function-security manifest | Missing owner, SECURITY DEFINER, search_path and EXECUTE ACL parity assertions |
+
+The existing `exact_decimal_type_widening_schema_verify.sql` checks that the selected fixture catalog objects do not change during the widening rehearsal. It compares the live test catalog to `widening_schema_snapshot`, which is created from that same synthetic setup. This is a useful before/after preservation assertion; it does **not** compare the fixture to an independent authoritative Production manifest.
+
+The source audit therefore does not justify upgrading the schema-parity status. It identifies specific next inputs needed: authoritative schema-only DDL or migration-history baseline for profiles, wallets, transactions, market_prices and demo_trading_pairs; complete trigger/function definitions including the transactions guard; table and function grants/owners; RLS and policies for every dependency relation; and the final migration ordering for those objects.
+
+No code or fixture was promoted as authoritative, and no schema test was described as Production parity. The next action remains source-baseline recovery, followed by a separately versioned manifest and disposable PostgreSQL 17 comparison. Exact-decimal rollout remains BLOCKED.
