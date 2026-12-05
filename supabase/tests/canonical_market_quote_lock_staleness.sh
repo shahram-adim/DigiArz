@@ -2,8 +2,8 @@
 set -euo pipefail
 : "${PGPASSWORD:?PGPASSWORD must be set}"
 DB_NAME="${DB_NAME:-digiarz_market_quote_lock_test}"
-OWNER="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
-PAIR="eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1"
+OWNER="ffffffff-ffff-4fff-8fff-fffffffffff2"
+PAIR="ffffffff-ffff-4fff-8fff-fffffffffff1"
 KEY="eeeeeeee-eeee-4eee-8eee-eeeeeeeeee21"
 export PGPASSWORD
 
