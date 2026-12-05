@@ -191,6 +191,15 @@ jobs:
             -f supabase/tests/exact_decimal_limit_worker_setup.sql \
             -f supabase/drafts/2026-11-15_exact_decimal_process_limit_orders.sql \
             -f supabase/tests/exact_decimal_limit_worker_integration.sql
+      - name: Execute captured Production Limit worker in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_production_worker_snapshot_test;"
+          psql -h localhost -U postgres -d digiarz_production_worker_snapshot_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/exact_decimal_limit_worker_setup.sql \\
+            -f supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql \\
+            -f supabase/tests/stop_limit_production_limit_worker_accounting.sql
       - name: Compile and run isolated Limit cancellation lifecycle integration
         env:
           PGPASSWORD: postgres
