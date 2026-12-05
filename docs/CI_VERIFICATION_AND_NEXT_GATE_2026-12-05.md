@@ -147,3 +147,24 @@ This checkpoint records CI evidence only. No Production SQL write, migration, bu
 ### Safety / branch state
 - PR #77 was rechecked as open and Draft; keep it unmerged and the adapter dormant.
 - No Production SQL/data access, migration, Auth/RLS/ACL/permission change, Cron/Worker/order-engine change, merge, publish, deployment, or paid infrastructure was performed.
+
+
+## Checkpoint «شهرام ۴۱۶» — exact-head CI completion and lock-target correction, 2026-12-05
+
+### Exact-head CI
+- PR #77 head: `5a4ca505709b7dc6d139264d71a57f8d7798f4fd`; open, Draft, unmerged.
+- Exact Decimal run [47489194735](https://github.com/shahram-adim/DigiArz/actions/runs/47489194735): completed SUCCESS; 37 job steps, zero failed steps.
+- Day 12 Stop-Limit Lock Scope run [47489194740](https://github.com/shahram-adim/DigiArz/actions/runs/47489194740): completed SUCCESS; 8 job steps, zero failed steps.
+
+### Focused migration-source correction
+- Re-read the exact checked-in migration bodies for Market/Limit, conditional execution, and Stop-Limit.
+- In `20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql`, the explicit `FOR SHARE` clauses lock the enabled `demo_trading_pairs` row and the fresh `market_prices` row. They do not lock `profiles`.
+- In the conditional and Stop-Limit worker queries, `profiles` is joined/checked with `p.is_active IS TRUE`, while the explicit `FOR UPDATE OF c,o SKIP LOCKED` locks the conditional/order rows. Their `FOR SHARE` clause is on `market_prices`, not profiles.
+- The Limit worker similarly filters through `EXISTS (SELECT ... profiles ... is_active)` and locks candidate orders with `FOR UPDATE SKIP LOCKED`; the migration source does not show a profile-row lock there.
+- This is a source-level observation only. Earlier read-only catalog notes describe a live account-guard trigger that takes a profile `FOR SHARE` lock, but its authoritative function body is not present in the repository source archive and must not be inferred from the no-op test fixture or stale recovery-snapshot fingerprint. Preserve that as separate live-catalog evidence with unresolved source parity.
+- The potential lock-order/deactivation race remains unproven either way until the exact trigger body and dependency-complete schema are replayed in fresh disposable PostgreSQL 17 with synthetic data.
+
+### Next gate and safety
+1. Keep the two successful CI runs tied to this exact head; do not generalize them into proof of Production parity.
+2. Obtain/verify the exact trigger body and complete schema-only dependency set, then build a fresh disposable PostgreSQL 17 bootstrap and deterministic two-session race harness.
+3. Keep PR #77 Draft/unmerged and adapter dormant. No Production SQL/data access or writes, migration, permission/Auth/RLS/ACL change, live Cron/Worker/order-engine change, merge, publish, deployment, or paid infrastructure was performed.
