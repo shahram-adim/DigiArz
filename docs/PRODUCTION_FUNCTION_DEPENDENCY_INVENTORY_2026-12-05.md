@@ -440,3 +440,39 @@ Commit tested: `f7139e0768d2203820b45f1412393299078b75d3`.
 ### Safety and release status
 
 This checkpoint used only catalog SELECTs and retrieval of stored function/event-trigger definitions. No function or event trigger was executed. No Production write, grant/revoke, event-trigger change, extension update, migration, RLS/policy/default-ACL change, Cron/Worker/order-engine change, HTTP/network action, merge, or deployment occurred. PR #77 remains Draft/open/unmerged; canonical adapter dormant; release BLOCKED pending security hardening and dependency-complete rehearsal.
+
+
+## Checkpoint «شهرام ۴۷۱» — pg_net 0.20.4 worker identity resolved — 2026-12-05
+
+### Exact-head CI
+- Commit `b7b5d398fcfaec696b14268efb47786ce626bcb6` was checked after both workflow jobs completed.
+- Exact Decimal run [47532106778](https://github.com/shahram-adim/DigiArz/actions/runs/47532106778): completed SUCCESS.
+- Stop-Limit lock-scope run [47532106771](https://github.com/shahram-adim/DigiArz/actions/runs/47532106771): completed SUCCESS.
+- A commit-scoped workflow-run listing returned these same two runs and no additional run for this head.
+
+### Production worker identity — live read-only setting
+A single catalog/configuration-only SELECT against project `gfoaubfilhttnwjykaox` returned:
+- `pg_net.username = postgres`, source `configuration file`, `pending_restart=false`.
+- `pg_net.database_name = postgres`, source `default`.
+- `pg_net.batch_size = 200`, source `default`.
+- `pg_net.ttl = 6 hours`, source `default`.
+
+This closes the previously open worker database-role question for the current configuration: the pg_net background worker is configured to connect to database `postgres` as role `postgres`. This is not inferred from Cron metadata; it is the live `pg_settings` value.
+
+### Exact upstream pg_net v0.20.4 source verification
+The GitHub app fetched the tagged upstream files at tag `v0.20.4`:
+- `src/worker.c`, blob `c014c30227664eae3b591b67b7813128f48fbe6a`: `pg_net_worker()` calls `BackgroundWorkerInitializeConnection(guc_database_name, guc_username, 0)` (line 258), then deletes expired response rows, consumes/deletes request-queue rows, and inserts completed/rejected responses (lines 316, 320, 376).
+- `sql/pg_net.sql`, blob `b0acd86a9f35e42d63688a080e25c27067a7e9e7`: install SQL grants USAGE on schema `net`, ALL on all sequences in `net`, and ALL on all tables in `net` to PUBLIC (lines 355–357).
+- `README.md`, blob `dc01a0e6f3625c851985bb8943d61e771c76f143`: documents that `pg_net.username` chooses the worker connection role and that NULL selects the bootstrap user.
+
+The live setting and exact-version source now agree: the worker runs its SQL queue/response operations as `postgres` on this project. Because the current worker role is `postgres`, the broad PUBLIC table/sequence grants are currently one route by which it obtains the required privileges. The eight active pg_cron jobs also execute as postgres, and their seven application callers use pg_net from that role. The extension install SQL's PUBLIC grants explain the observed catalog ACL shape; they do not prove that every API role needs those grants.
+
+### Security interpretation and safe remediation boundary
+- The earlier claim that the worker identity was unknown is superseded by the live setting evidence above.
+- A blanket revoke of PUBLIC table/sequence privileges without first restoring the required privileges to `postgres` would break the current worker and/or scheduled request functions. Do not apply such a revoke.
+- The finding remains real: anon/authenticated/service_role inherit direct object-level privileges from PUBLIC, while the worker and scheduled application callers are configured as postgres. The minimum viable ACL design must preserve the postgres worker/Cron path while removing unnecessary API-role access, and must be tested against the exact v0.20.4 worker behavior plus response collection and extension reinstallation/upgrade behavior.
+- The source proves the worker connection role and its SQL operations; it does not prove Supabase's full platform provisioning lifecycle, hidden role transitions outside the extension, or that a customer-side ACL change will survive every managed upgrade. Those remain platform-specific verification items.
+- Do not change `pg_net.username`, grants, event triggers, extension objects, Cron jobs, or worker settings as part of this checkpoint. No pg_net function was invoked, no HTTP request/network probe was made, and no queue/response/business rows were read or written.
+
+### Release status
+PR #77 remains Draft/open/unmerged; the canonical adapter remains dormant; exact-decimal rollout remains BLOCKED pending a reviewed least-privilege design, exact-version worker rehearsal, and explicit owner approval. No Production write, migration, grant/revoke, role/configuration change, Cron/Worker/order-engine change, merge, deployment, or paid infrastructure occurred.
