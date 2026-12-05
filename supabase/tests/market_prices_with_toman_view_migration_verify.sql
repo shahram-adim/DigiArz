@@ -5,6 +5,7 @@ DECLARE
   v_options text[];
   v_acl text;
   v_type text;
+  v_consumer_price numeric;
 BEGIN
   SELECT price_toman INTO v_price
   FROM public.market_prices_with_toman WHERE symbol='MICROUSDT';
@@ -25,5 +26,10 @@ BEGIN
   WHERE a.attrelid='public.market_prices_with_toman'::regclass
     AND a.attname='price_toman' AND NOT a.attisdropped;
   IF v_type NOT LIKE 'numeric%' THEN RAISE EXCEPTION 'Unexpected price_toman type: %',v_type; END IF;
+  SELECT price_toman INTO v_consumer_price
+  FROM public.market_prices_with_toman_consumer WHERE symbol='MICROUSDT';
+  IF v_consumer_price IS DISTINCT FROM 0.000000001::numeric THEN
+    RAISE EXCEPTION 'Existing dependent consumer was invalidated or lost fractional value: %',v_consumer_price;
+  END IF;
 END
 $verify$;
