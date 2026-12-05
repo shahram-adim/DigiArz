@@ -36,7 +36,7 @@ BEGIN
  IF v_rls<>11 THEN RAISE EXCEPTION 'Expected RLS enabled and not forced on 11 tables, got %',v_rls; END IF;
  IF NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname='private' AND p.proname='guard_active_account_writes'
-  AND pg_get_functiondef(p.oid) LIKE '%FOR SHARE%') THEN
+  AND pg_get_functiondef(p.oid) ILIKE '%FOR SHARE%') THEN
   RAISE EXCEPTION 'Captured active-account guard with FOR SHARE is missing';
  END IF;
 END
