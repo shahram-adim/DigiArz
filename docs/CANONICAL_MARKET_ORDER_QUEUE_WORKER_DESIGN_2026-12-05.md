@@ -89,25 +89,27 @@ not an independent database/security sign-off. No SQL or Production object was c
 
 ### Findings / blockers
 
-1. **Quote freshness while waiting for the funds lock — code correction present; focused race proof remains.**
-   The current prototype now locks the owner's USDT wallet (buy) or canonical
-   base-asset balance (sell) before selecting the final quote. The quote is therefore
-   selected and checked for the 60-second age / 5-second future window only after
-   the funds serialization lock is held. This corrects the earlier lock-order defect.
-   However, the current CI race rehearsal covers same-key idempotency, not a deliberately
-   blocked funds lock followed by quote expiry. Add that two-session regression and
-   assert rejection leaves no order, reservation, ledger, or outbox rows.
+1. **Quote freshness after waiting for the funds lock — verified in disposable CI.**
+   The prototype locks the owner's USDT wallet (buy) or canonical base-asset
+   balance (sell) before selecting and validating the final quote. The focused
+   two-session regression deliberately holds the wallet lock while the quote ages
+   past the allowed window, then verifies that intake rejects it and leaves zero
+   order, reservation, ledger, or outbox rows. This ran successfully in Exact Decimal
+   workflow run [47490134471](https://github.com/shahram-adim/DigiArz/actions/runs/47490134471),
+   step "Verify Market quote freshness after wallet-lock wait in disposable PostgreSQL 17".
+   This closes the focused stale-quote-after-lock-wait test gap for the current prototype;
+   it is not a worker execution test or Production certification.
 
-2. **Buy reservation rounding — conservative code correction present; boundary proof remains.**
-   The current prototype computes the buffered notional without first assigning it to
-   a scale-limited variable, then applies `ceil(... * 10^24) / 10^24`. The schema
-   stores wallet and reservation amounts as `numeric(50,24)`, so the represented
-   quote quantum is `1e-24 USDT`; the current code rounds upward to that quantum.
-   This removes the previously identified implicit nearest-scale under-reservation
-   risk. Add exact boundary tests around the quantum and assert the stored reserve
-   is never below the mathematical buffered notional. The provisional 100 bps
-   buffer remains an unconfirmed product/risk parameter and must not be treated as
-   final policy.
+2. **Buy reservation rounding — quantum boundary rehearsal passed; policy remains provisional.**
+   The prototype rounds buffered notional upward to the schema's `1e-24 USDT`
+   storage quantum. The dedicated disposable PostgreSQL test
+   `supabase/tests/canonical_market_reservation_quantum.sql` passed in Exact Decimal
+   workflow run [47490134471](https://github.com/shahram-adim/DigiArz/actions/runs/47490134471),
+   step "Verify canonical Market reservation ceiling at 1e-24 in disposable PostgreSQL 17".
+   This verifies the current prototype's conservative representable-quantum behavior.
+   It does not approve the provisional 100 bps buffer as final product/risk policy;
+   that parameter still requires owner confirmation before worker implementation or
+   live activation.
 
 3. **Reservation serialization across order paths remains unproven (medium / blocker).**
    The prototype serializes Market buys on the owner's shared USDT wallet and sells
@@ -132,8 +134,12 @@ not an independent database/security sign-off. No SQL or Production object was c
 
 ### Gate
 
-Do not implement the worker, choose the final 100 bps buffer, activate the adapter,
-or run this prototype outside disposable PostgreSQL until findings 1 and 2 are fixed,
-finding 3 is covered by the shared-ledger lock contract, and independent accounting /
-security review is complete. Existing order engine, Cron, Auth, RLS/ACL, Production,
-and deployment remain out of scope.
+Findings 1 and 2 are now covered by focused disposable PostgreSQL CI regressions
+on the verified PR head; they do not authorize worker execution or settle the
+provisional 100 bps product/risk parameter. Finding 3 remains open: define and test
+one shared account/asset lock order across Market-vs-Limit, Market-vs-cancel, and
+conditional/Stop-Limit reservation paths, with balance/reservation conservation
+assertions. Do not implement the worker or activate the adapter until that shared
+lock contract is validated, the 100 bps policy is explicitly confirmed, and
+independent accounting/security review is complete. Existing order engine, Cron,
+Auth, RLS/ACL, Production, and deployment remain out of scope.
