@@ -86,3 +86,11 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - Because public-role SELECT privileges exist, an API exposure path is plausible if `public` is included in the gateway's exposed schemas. The exact API reachability and external-client inventory remain unverified.
 - Compatibility decision remains blocked: do not replace or alter the legacy view in Production. Prefer the separately named `market_prices_with_toman_exact` candidate for consumers that explicitly opt into fractional values, after its API exposure/grants contract is reviewed.
 - Query was SELECT/catalog-only; no Production DDL/DML, ACL, Auth, API configuration, Cron/Worker, or order-engine state was changed.
+
+## Schema-usage and REST probe boundary — 2026-12-05 (read-only)
+
+- Rechecked the view's effective PostgreSQL prerequisites: `anon`, `authenticated`, and `service_role` each have `USAGE` on schema `public` and `SELECT` on `public.market_prices_with_toman`.
+- The view remains owned by `postgres` with `security_invoker=true`. These grants make the view eligible for access by those roles if the PostgREST gateway exposes the `public` schema; they still do not prove the gateway's active exposed-schema list or a successful HTTP request.
+- An unauthenticated HTTPS probe from the available execution environment could not resolve the Supabase host (DNS/network unavailable). No API key was sent and no REST response was obtained. This is an environment limitation, not evidence that the Supabase REST endpoint is down or inaccessible.
+- Therefore API reachability remains explicitly **unverified**. Do not claim that the REST endpoint is reachable or unreachable from these checks. The legacy-view compatibility gate remains open.
+- All Production SQL remained SELECT/catalog-only. No schema, data, grants, API configuration, Auth, Cron, Worker, Edge Function, or order-engine state was changed.
