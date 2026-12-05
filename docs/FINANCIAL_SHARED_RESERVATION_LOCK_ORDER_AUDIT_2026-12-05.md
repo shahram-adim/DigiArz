@@ -309,3 +309,16 @@ No user or financial rows were queried; only function definitions and schema/cat
 
 - Exact Decimal run [47498107470](https://github.com/shahram-adim/DigiArz/actions/runs/47498107470): in progress at step 11; prior completed steps 1–10 succeeded. The two account-guard replay steps (34–35) had not yet run at capture time.
 - Stop-Limit lock-scope run [47498107471](https://github.com/shahram-adim/DigiArz/actions/runs/47498107471): completed SUCCESS, all 8 substantive steps succeeded.
+
+
+## Follow-up: active-account, fee and RLS policy dependencies — 2026-12-05
+
+Catalog-only read confirmed:
+
+- `public.current_account_is_active()` is SQL STABLE SECURITY DEFINER, empty search_path, owned by postgres; it reads `public.profiles.is_active` for `auth.uid()`. Execute ACL: postgres, authenticated, service_role.
+- `public.get_demo_trading_fee_rate(text,text)` is PL/pgSQL STABLE SECURITY DEFINER, empty search_path, owned by postgres; it accepts maker/taker only and reads enabled `demo_trading_fees`. Execute ACL: postgres, authenticated, service_role.
+- Captured existing RLS policies for the target financial relations. Orders, trades, transactions, wallets and asset_balances own-row reads call `current_account_is_active()`; profile own-row reads use auth.uid(); reservations and conditional-order own-row reads use auth.uid(); market prices and enabled pair metadata have public/anon/authenticated read policies.
+- Role flags observed: authenticated and anon do not BYPASSRLS; service_role does BYPASSRLS; postgres is not marked superuser in this catalog but does BYPASSRLS and can create roles/databases. This is an inventory only; no role or policy mutation.
+- These policy expressions are important for an exact replay but are not themselves evidence of an exposure or defect. No user/financial records were read.
+
+Remaining replay work: capture authoritative DDL and complete trigger/function/policy inventory for every transitive relation, plus extension/auth dependencies and exact schema ownership/grants; then assemble and test only in disposable PostgreSQL. No Production writes, permissions, RLS, Auth, Cron, Worker, order-engine, merge or deployment changes were made.
