@@ -142,9 +142,14 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF;
   END;
+  -- Mapping administration is deliberately owner-only. Simulate an
+  -- operator disabling the mapping, then return to the authenticated caller
+  -- before proving that the Market RPC rejects the now-unverified quote.
+  RESET ROLE;
   UPDATE public.canonical_provider_asset_mappings
      SET status='disabled', reviewed_at=NULL
    WHERE mapping_id='aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
+  SET ROLE authenticated;
   BEGIN
     PERFORM public.place_canonical_market_order(
       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1',
