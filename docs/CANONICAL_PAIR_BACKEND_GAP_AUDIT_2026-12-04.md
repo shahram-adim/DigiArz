@@ -94,3 +94,15 @@ The successful CI results above are limited to their named test suites. PR #77 r
 - CI triggered on this PR head: Exact Decimal run 47478222660 and Lock Scope run 47478222764. At the time of this note both were in progress; no conclusion is claimed.
 
 Next: resolve any disposable PostgreSQL CI failures, then implement the adapter's verified mapping join and matching positive/negative adapter fixtures. No Production migration or runtime change is authorized by this work.
+
+
+## Adapter mapping join — 2026-12-05
+
+- `src/canonical-pair-trading.js` now reads the verified provider mapping relation and quote rows in bounded 500-ID chunks. A quote is eligible only when its mapping ID resolves to a verified, reviewed mapping with the exact same pair, normalized provider key and provider-native asset ID.
+- CoinGecko retains the additional canonical identity check: its mapped asset ID must equal the pair's `base_coingecko_id`. Other providers can supply native IDs only through an explicitly verified mapping.
+- If the mapping is missing, pending, disabled, stale, future-dated, mismatched by pair/provider/native ID, or the price is not an exact decimal string, the pair remains non-tradable. When multiple verified quotes exist for a pair, the adapter chooses the most recently observed matching quote.
+- Added adapter fixtures for valid provider-native mapping, missing/unverified mapping, wrong pair, wrong provider and wrong native ID. The test query fixture supplies explicit test-only mappings for legacy quote fixtures.
+- Updated canonical Market intake and two-session race SQL fixtures to seed verified mappings before quote insertion. A preceding CI run exposed the first missing fixture at `canonical_market_order_intake_rpc.sql`; the failure was a rehearsal seed omission, not a Production/runtime issue.
+- Current PR-head CI after the fixture corrections: Exact Decimal run 47478513193 and Lock Scope run 47478513237 are in progress. No result is claimed until completion.
+
+The browser page remains gated/dormant pending the separate cutover authorization. No Production database, migration, order engine, cron, worker, wallet, balance or permission was changed.
