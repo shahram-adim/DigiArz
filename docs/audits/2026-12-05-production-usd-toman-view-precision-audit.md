@@ -60,3 +60,11 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - A simultaneous `pg_stat_activity` read found no currently active query referencing the view. This is only a point-in-time observation and does not establish absence of intermittent clients.
 - No client identity, external dashboard, dynamic SQL caller, or cached prepared-statement owner can be established from these available read-only records. The external-consumer gate remains open; do not apply the view migration in Production until the owner confirms whether any external clients depend on the current whole-Toman semantics.
 - All checks were SELECT-only. No database state, ACL, Auth, Cron, Worker, or order-engine state was modified.
+
+
+## Statement role attribution cross-check — read-only, 2026-12-05
+- Re-read the three matching normalized entries in `extensions.pg_stat_statements` and joined their `userid` to `pg_roles` and `dbid` to `pg_database`.
+- All three entries are attributed to database role `postgres` in database `postgres`; each still has exactly one recorded call. This is consistent with privileged SQL-editor/administrative diagnostics, but it does not prove their origin: a backend or external service can also connect using that role.
+- `pg_stat_activity` again showed no currently active statement containing the view name. No matching PostgreSQL log event was found in the available recent log window; statement logging is not sufficient to establish historical client identity here.
+- No client address or application identity can be recovered for these historical statements from the available statistics. The direct 20-symbol query therefore remains unattributed, not confirmed external and not proven internal.
+- No production state was changed; all database checks remained read-only.
