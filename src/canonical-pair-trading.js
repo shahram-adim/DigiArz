@@ -75,7 +75,9 @@
       const quotes=new Map();
       for(const q of quoteRows){
         const mapping=verifiedMappings.get(q.mapping_id);
-        if(!mapping||mapping.pair_id!==q.pair_id||mapping.provider_key!==String(q.provider||'').trim().toLowerCase()||mapping.provider_asset_id!==q.provider_asset_id)continue;
+        const canonicalPair=rows.find(p=>p.pair_id===q.pair_id);
+        if(!mapping||!canonicalPair||mapping.pair_id!==q.pair_id||mapping.provider_key!==String(q.provider||'').trim().toLowerCase()||mapping.provider_asset_id!==q.provider_asset_id)continue;
+        if(mapping.provider_key==='coingecko'&&mapping.provider_asset_id!==canonicalPair.base_coingecko_id)continue;
         const previous=quotes.get(q.pair_id);
         if(!previous||Date.parse(q.observed_at)>Date.parse(previous.observed_at))quotes.set(q.pair_id,q);
       }
