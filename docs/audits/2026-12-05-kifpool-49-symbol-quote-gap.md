@@ -42,3 +42,12 @@ All database operations for this report were SELECT-only. No quote, catalog, pai
 - Freshness/eligibility: 0/47 have an active positive USD quote updated within 15 minutes; 0/47 have an active positive Toman quote updated within 15 minutes. All 47 matched catalog rows are stale under that freshness threshold.
 - Conclusion: canonical identity is present, but the catalog prices are stale and cannot safely close the quote gap. Do not copy stale values or mark these assets price-ready/tradable based on identity alone. The next safe fix is to restore/verify the existing free catalog price refresh path and then re-evaluate freshness; no new paid API or Production write is authorized.
 - This supplements the direct market_prices symbol check above; it does not establish that CoinGecko's upstream public API is currently reachable.
+
+
+## Existing catalog refresh scheduler root-cause — 2026-12-05 (Production read-only)
+
+- The existing free CoinGecko catalog jobs are present and active: refresh-crypto-assets runs every 10 minutes; refresh-crypto-assets-toman runs every 10 minutes; stale-request recovery runs every 5 minutes. Recent executions of all three reported succeeded.
+- The private sync state currently reports scan_complete=true, next_page=69, and last_full_sync_at=2026-12-05 01:56:00 UTC; there are no pending private sync request rows.
+- Inspection of the deployed refresh_crypto_assets() function shows that, after a completed scan, it starts a new CoinGecko page only when last_full_sync_at is NULL or older than 1 day. Thus the 10-minute Cron invocation does not mean the catalog prices are refreshed every 10 minutes; while scan_complete remains true, the catalog can age for nearly a day. This explains why all 47 CoinGecko rows fail a 15-minute freshness gate despite successful Cron runs.
+- The Toman refresh function only recalculates price_toman from the existing current_price_usd and a fresh USD_IRT rate; it does not fetch new USD quotes. Therefore it cannot restore quote freshness by itself.
+- This is a verified scheduler cadence/contract mismatch, not evidence that CoinGecko is unreachable. Proposed safe remediation belongs in a Draft-only code/test change: decouple incremental quote refresh cadence from the full catalog pagination scan, preserving request serialization, rate limits, stale-request recovery, and existing order Cron jobs. No Production function, Cron schedule, data, schema, or permission was changed.
