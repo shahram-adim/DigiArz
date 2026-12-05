@@ -149,3 +149,15 @@ Both contain the conditional-plus-parent `FOR UPDATE OF c,o SKIP LOCKED` selecti
 The existing race shell script invokes `process_conditional_orders()` against the fixture and `cancel_conditional_exit_order()` implemented locally in its setup; it does not invoke `deactivate_my_account()`. Consequently, neither the successful conditional worker/cancel race nor the newly successful Lock Scope workflow covers worker-vs-deactivation.
 
 No new race test was added: the current base fixture also omits migration-required profile metadata such as `deactivated_at`, and the repository does not contain authoritative base-schema provenance for a complete faithful bootstrap. Adding a local deactivation stub or silently substituting the 2026-11-15 pinned worker would produce a misleading green result. The next safe action remains to obtain and reconcile source-authoritative schema DDL, trigger definitions, and the exact migration/worker bodies before constructing synthetic-only two-session tests.
+
+
+## Concrete lock-inversion graph from checked-in migration bodies — 2026-12-05
+
+A focused source-level lock-order trace of migration `20261113162051_add_demo_take_profit_stop_loss_engine.sql` establishes a concrete potential cycle for conditional orders (and the same ordering pattern exists in the limit worker/deactivation path):
+
+- Conditional worker: its cursor uses `FOR UPDATE OF c,o SKIP LOCKED`, retaining locks on the conditional row and parent order; it then selects the matching `order_reservations` row `FOR UPDATE`.
+- Account deactivation: it updates the matching reservation rows first; afterward it updates the parent `orders` rows, and then the `conditional_orders` rows.
+- If the worker owns the parent order and waits for the reservation while deactivation owns the reservation and waits for the parent order, the wait-for graph is cyclic: worker `orders → reservation`; deactivation `reservation → orders`. PostgreSQL may detect and abort one transaction as a deadlock victim. This is a source-derived risk, not an observed Production incident.
+- The worker's initial profile join is a read, not a row lock; it does not by itself serialize the worker against deactivation's profile update. The account-active check inside `execute_demo_trade()` also cannot be assumed to provide that serialization without a matching lock protocol.
+
+This makes the outstanding worker-vs-deactivation test a high-priority correctness gate, not merely a fixture-maintenance task. Do not patch live SQL or change the scheduled worker. Before proposing a fix, obtain authoritative base schema/trigger provenance and test alternative consistent lock orders in disposable PostgreSQL. Candidate approaches must be checked for all paths (limit and conditional, cancellation, placement, worker, and deactivation), not just this single pair. No Production change was made.
