@@ -237,3 +237,50 @@ Both workflows associated with PR #77 head `30818ae2968060e414a1200b73929fff2f9c
 A fresh default-branch code search for `guard_active_account_writes`, `CREATE TABLE public.profiles`, and `deactivate_my_account` found only the existing audit/handoff documents, incremental engine migrations, and test fixtures. The only checked-in definition of `private.guard_active_account_writes()` remains the no-op test fixture; no authoritative base-schema DDL or Production account-guard function body was located. Historical Recovery-Test fingerprints are not a substitute and were not used as source.
 
 These CI results do not close the source-faithful worker-versus-deactivation gate and are not Production safety certification. PR #77 remains open, Draft, and unmerged. No Production or Recovery-Test data, migration, live Cron/Worker, order-engine, permission, or deployment action was performed.
+
+
+## Live Production catalog verification — 2026-12-05
+
+A read-only catalog-only inspection of the configured Supabase Production project succeeded. No business-table rows, wallet balances, orders, trades, transactions, backup contents, or user records were queried. The inspection returned table definitions/constraints/indexes/RLS metadata and the exact relevant function/trigger definitions.
+
+### Production definitions verified
+
+- `private.guard_active_account_writes()` is **not** the no-op fixture. Its live body selects `public.profiles.is_active` for `NEW.user_id` **FOR SHARE**, then rejects writes unless the account is active.
+- Three live BEFORE INSERT triggers invoke that function:
+  - `guard_active_account_orders` on `public.orders`;
+  - `guard_active_account_trades` on `public.trades`;
+  - `guard_active_account_transactions` on `public.transactions`.
+- Live `public.deactivate_my_account()` first updates the caller's `profiles` row to inactive, then releases Limit reservations, then cancels Limit orders; it next releases conditional reservations, cancels conditional orders, and updates Stop-Limit parent/conditional state.
+- Live `public.process_limit_orders()` locks a candidate `orders` row with `FOR UPDATE SKIP LOCKED`, then its `order_reservations` row `FOR UPDATE`, then the wallet; after settlement it inserts a `trades` row and a `transactions` row, invoking the account guard trigger.
+- Live `public.process_conditional_orders()` locks conditional + parent order rows, then the reservation, and on execution inserts a trade via `execute_demo_trade()`; the trade insert invokes the same account guard.
+- Live `public.process_stop_limit_orders()` locks conditional + parent rows before reservation and calls `place_limit_order()` when triggering a child.
+
+### Stronger, live-source deadlock cycle
+
+The exact Production guard body supplies the missing edge in the wait-for graph:
+
+1. A Limit worker can hold its parent order and reservation locks, then attempt to insert a trade/transaction. The BEFORE INSERT guard requests a **share lock on the user's profile row**.
+2. Account deactivation first updates that same profile row, retaining its row lock, and then attempts to update the reservation/order rows.
+3. If deactivation owns the profile row and waits on a reservation/order held by the worker, while the worker owns that reservation/order and waits for the profile row through the trigger, the wait-for graph is cyclic. PostgreSQL can detect a deadlock and abort one transaction.
+4. The conditional path has the same potential shape: worker holds conditional/parent and reservation, then its trade insert guard waits for profile; deactivation holds profile and updates reservation/parent/conditional rows.
+
+This is now a **Production-source-confirmed potential deadlock**, not merely an inference from repository fixtures. It is still **not evidence that a deadlock has actually occurred** in Production: no live worker was invoked, no lock wait/deadlock logs were queried, and no business rows were read.
+
+### Production catalog schema snapshot scope and limitations
+
+The read-only catalog inspection confirmed current columns, constraints, indexes, RLS flags/policies, and trigger definitions for the relevant financial tables. It is sufficient to replace the previous claim that the live account-guard body was unavailable. It is **not yet a complete portable bootstrap**: role grants/ownership, all dependent functions and extension/auth dependencies, and the complete schema dependency graph still need a separate schema-only capture before a disposable PostgreSQL replay can be called source-faithful.
+
+### Separate Supabase security advisory
+
+The same read-only table inventory returned a **CRITICAL RLS-disabled advisory** for:
+- `private.digiarz_pg_net_queue_backup_20261121`
+- `private.digiarz_pg_net_response_backup_20261121`
+
+Both were reported with RLS disabled. The tool's advisory states that these tables may be exposed to `anon`/`authenticated` roles. Because they are in the `private` schema, actual Data API exposure depends on schema exposure and grants; this inventory alone does not prove public reachability. This must be reviewed by the owner/security reviewer. **No automatic remediation was applied**: enabling RLS without an access-policy decision could break legitimate internal access. No rows or backup contents were read.
+
+### Updated next gate
+
+- Preserve the confirmed lock cycle as a high-priority correctness/security issue.
+- Build a disposable PostgreSQL 17 replay from the newly captured live schema metadata plus complete role/function/trigger dependencies; seed only synthetic identities and balances.
+- Reproduce both Limit-worker/deactivation and conditional-worker/deactivation races using the exact live function/trigger bodies, then test a common profile-first serialization protocol across every writer/lifecycle path.
+- Do not modify Production, live RPCs, triggers, RLS, grants, Cron, workers, or order-engine until a source-faithful test passes and the owner explicitly authorizes a separate change.
