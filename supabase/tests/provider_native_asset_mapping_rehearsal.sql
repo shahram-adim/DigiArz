@@ -68,7 +68,8 @@ INSERT INTO provider_mapping_rehearsal.asset_mappings VALUES
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','exchange_a','native-42','', '11111111-1111-4111-8111-111111111111','verified','https://example.invalid/a','2026-12-04T00:00:00Z'),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','exchange_b','native-42','', '22222222-2222-4222-8222-222222222222','verified','https://example.invalid/b','2026-12-04T00:00:00Z'),
  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','exchange_a','pending-9','', '22222222-2222-4222-8222-222222222222','pending','https://example.invalid/pending',NULL),
- ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','exchange_a','disabled-7','', '11111111-1111-4111-8111-111111111111','disabled','https://example.invalid/disabled',NULL);
+ ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','exchange_a','disabled-7','', '11111111-1111-4111-8111-111111111111','disabled','https://example.invalid/disabled',NULL),
+ ('abababab-abab-4bab-8bab-abababababab','exchange_a','native-42','network-b', '22222222-2222-4222-8222-222222222222','verified','https://example.invalid/a-network-b','2026-12-04T00:00:00Z');
 
 DO $positive$
 BEGIN
