@@ -316,6 +316,13 @@ Deno.serve(async (req: Request) => {
       stage,
       error_name: error instanceof Error ? error.name : "UnknownError",
     }));
-    return json({ success: false, error: error instanceof Error ? error.message : String(error) }, 502);
+    const safeError = stage === "cache_read"
+      ? "market_cache_read_failed"
+      : stage === "current_price_upsert"
+      ? "current_price_write_failed"
+      : stage === "provider_fetch"
+      ? "provider_fetch_failed"
+      : "market_refresh_failed";
+    return json({ success: false, error: safeError }, 502);
   }
 });
