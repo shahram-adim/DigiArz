@@ -26,3 +26,27 @@ The canonical adapter/UI bridge remains dormant. The PR description explicitly g
 ## Safety boundary
 
 This entry records CI evidence and the next validation gate only. No merge, publish, Production SQL/migration/DML, Production permissions/Auth/RLS/ACL change, live Cron/Worker/order-engine change, or paid service/infrastructure was performed. Keep PR #77 Draft and unmerged; do not activate the adapter.
+
+
+## Checkpoint «شهرام ۴۱۱» — live exact-head recheck, 2026-12-05
+
+### GitHub verification
+- Rechecked PR #77 directly: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; exact head `e0884f66225dec47e0bb5663a18bbf87fd74e406`; 272 commits, 46 changed files; mergeable=true. Mergeability is metadata only and is not approval to merge.
+- Exact-head Exact Decimal workflow [47486210087](https://github.com/shahram-adim/DigiArz/actions/runs/47486210087): completed SUCCESS.
+- Exact-head Day 12 Stop-Limit lock-scope differential [47486210107](https://github.com/shahram-adim/DigiArz/actions/runs/47486210107): completed SUCCESS.
+- Both runs were fetched for the exact current PR head, not inferred from an earlier commit.
+
+### Focused source audit
+- Re-read the checked-in Limit worker, conditional/TP-SL migration, and Stop-Limit migration.
+- Confirmed the source-level lock-order concern remains: Limit and conditional workers lock order/conditional rows before reservation rows, while account deactivation updates reservation rows before the related order rows. Stop-Limit has additional parent/child lock paths that must be included in any common protocol.
+- The profile-row serialization idea remains a candidate only. This source review does not prove it safe across placement, execution, cancellation, child synchronization, and deactivation; no SQL fix was applied.
+- The repository still lacks an authoritative base-schema bootstrap and complete trigger/dependent-function provenance needed for a source-faithful disposable replay. Existing minimal fixtures and synthetic deadlock probe are not substitutes.
+
+### Next safe gate
+1. Obtain authorized, secret-safe schema-only DDL plus trigger and dependent-function definitions and reconcile them with migration history.
+2. Build the disposable PostgreSQL replay from that verified schema and exact function bodies.
+3. Test both lock winners across Limit/conditional/Stop-Limit worker versus deactivation, then mixed placement/cancel/child-sync contention; assert bounded completion, no double fill, reservation conservation, and ledger/wallet invariants.
+4. Only after those tests pass, consider a separately reviewed draft-only common account-lock implementation.
+
+### Safety
+No Production/Recovery-Test data, SQL, migration, Auth/RLS/ACL, live Cron/Worker/order engine, merge, publish, or paid infrastructure was touched. PR #77 remains Draft and unmerged; adapter remains dormant.
