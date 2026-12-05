@@ -115,3 +115,12 @@ CI for documentation head `ae5254a9fa094b40150672f7d95472b2a6f6de1a` is running:
 - [Day 12 Stop-Limit lock scope differential, run 47483852678](https://github.com/shahram-adim/DigiArz/actions/runs/47483852678): in progress; 4 of 7 steps completed at this check, no failures observed.
 
 No new race harness was added because the historical fingerprints are not a substitute for the actual DDL/function bodies. No Production/Recovery-Test data, migration, Cron, Worker, ACL, or deployment was changed.
+
+
+## Repository-wide base-schema provenance search — 2026-12-05
+
+A complete recursive Git tree inspection was performed against both the current PR head tree and `main` (same tree SHA `7f8935901d7944f3818c471aefc626401d1e2d66`). The tracked SQL files include the engine migrations, test fixtures, draft rollout SQL and read-only audit queries; no base-schema dump, initial financial-table creation migration, or schema-only bootstrap artifact is present in that tree. The migration-path history endpoint returned 44 commits; its earliest returned migration-path commit is `71e162128844551b2a801a1df15c6215a8688040` on 2026-11-13 16:16 UTC, titled “Track active-account enforcement database migration”. The checked-in migration chain therefore begins with incremental engine/security changes rather than the original definitions of profiles, orders, wallets, asset_balances, order_reservations, helper functions, and all triggers.
+
+This is a bounded repository finding, not proof that no authoritative schema exists elsewhere (e.g. a safely supplied schema-only export or controlled database catalog capture). GitHub code search also found no checked-in `CREATE TABLE public.profiles`, `CREATE TABLE public.orders`, or definition of `private.guard_active_account_writes()` outside test scaffolding/docs. The next valid gate remains obtaining authoritative schema-only DDL and trigger/function definitions through an approved secret-safe route, then reconstructing only synthetic data in disposable PostgreSQL 17. The encrypted backup remains unusable here without its separately managed decryption key; do not ask for or print that key.
+
+Current PR-head CI at the time of this repository search: Exact Decimal run `47483940948` and Lock Scope run `47483940961` were still in progress (10/34 and 4/7 steps respectively at the latest poll; no failures observed). These runs belong to head `323026d3c28b4e8adef2c2e794a3cea378749fb8`; no test result is inferred from progress.
