@@ -111,3 +111,29 @@ test('history writer expands JSON arrays with PostgreSQL-compatible ordinality s
   assert.ok(candidate.includes('item.ordinality'));
   assert.equal(candidate.includes('jsonb_to_recordset(p_rows) WITH ORDINALITY'), false);
 });
+
+
+test('Toman refresh response distinguishes full success, history failure, cache skip, and price-write failure', async () => {
+  const { buildTomanRefreshStatus } = await persistence();
+  assert.deepEqual(buildTomanRefreshStatus({ pricesSaved: 4, historySaved: 4 }), {
+    success: true, prices_saved: 4, history_saved: 4, history_status: 'saved', history_complete: true,
+  });
+  assert.deepEqual(buildTomanRefreshStatus({ pricesSaved: 4, historySaved: 0, historyWarning: 'RPC unavailable' }), {
+    success: true, prices_saved: 4, history_saved: 0, history_status: 'failed', history_complete: false,
+  });
+  assert.deepEqual(buildTomanRefreshStatus({ cached: true }), {
+    success: true, prices_saved: 0, history_saved: 0, history_status: 'skipped_cached', history_complete: false, cached: true,
+  });
+  assert.deepEqual(buildTomanRefreshStatus({ priceWriteFailed: true }), {
+    success: false, prices_saved: 0, history_saved: 0, history_status: 'not_attempted', history_complete: false,
+  });
+});
+
+test('the live handler emits explicit price/history completion fields without breaking legacy fields', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /buildTomanRefreshStatus/);
+  assert.match(source, /saved: rows\.length/);
+  assert.match(source, /history_warning/);
+  assert.match(source, /stage === "price_upsert"/);
+  assert.match(source, /history_status/);
+});
