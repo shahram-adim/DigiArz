@@ -66,3 +66,13 @@ test('Edge Function uses the explicit contract and keeps current-price upsert fa
   assert.ok(source.includes('if (!writeResponse.ok)'));
   assert.ok(source.includes('return json({ success: false, error:'));
 });
+
+
+test('market UI reports history failure and cache skips instead of claiming a complete save', () => {
+  const page = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.match(page, /data\.history_status\s*\|\|\s*'unknown'/);
+  assert.match(page, /historyStatus\s*===\s*'failed'/);
+  assert.match(page, /historyStatus\s*===\s*'skipped_cached'/);
+  assert.match(page, /data\.prices_saved/);
+  assert.match(page, /data\.history_warning/);
+});
