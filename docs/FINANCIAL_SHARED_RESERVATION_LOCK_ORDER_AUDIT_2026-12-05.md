@@ -124,3 +124,17 @@ A complete recursive Git tree inspection was performed against both the current 
 This is a bounded repository finding, not proof that no authoritative schema exists elsewhere (e.g. a safely supplied schema-only export or controlled database catalog capture). GitHub code search also found no checked-in `CREATE TABLE public.profiles`, `CREATE TABLE public.orders`, or definition of `private.guard_active_account_writes()` outside test scaffolding/docs. The next valid gate remains obtaining authoritative schema-only DDL and trigger/function definitions through an approved secret-safe route, then reconstructing only synthetic data in disposable PostgreSQL 17. The encrypted backup remains unusable here without its separately managed decryption key; do not ask for or print that key.
 
 Current PR-head CI at the time of this repository search: Exact Decimal run `47483940948` and Lock Scope run `47483940961` were still in progress (10/34 and 4/7 steps respectively at the latest poll; no failures observed). These runs belong to head `323026d3c28b4e8adef2c2e794a3cea378749fb8`; no test result is inferred from progress.
+
+
+## PR-head CI and artifact inventory follow-up — 2026-12-05
+
+For PR #77 head `eba479c4896fe5eabcbb52c2292b5aa18e8fbe11`, both currently associated checks have now completed successfully:
+
+- [Exact Decimal workflow run 47484074814 (run 3809)](https://github.com/shahram-adim/DigiArz/actions/runs/47484074814): success, 35/35 steps. The two-session owner-scoped idempotency race step completed successfully.
+- [Lock Scope workflow run 47484074784 (run 141)](https://github.com/shahram-adim/DigiArz/actions/runs/47484074784): success, 8/8 steps. The parent-only and parent-plus-child row-lock rehearsal completed successfully.
+
+These are positive results for the exact-decimal and lock-scope checks that ran. They do not execute or prove the outstanding source-faithful financial-worker-vs-account-deactivation matrix, and they do not prove absence of a Production deadlock.
+
+A read-only inventory of the repository's GitHub Actions artifact listing covered all 615 artifact records (pagination at 100 records/page). No artifact name indicated a schema-only export, PostgreSQL schema bootstrap, recovery schema, or database dump. This is only an artifact-name inventory: it does not inspect artifact contents or prove that no usable schema source exists under another name or location. The historical encrypted database-backup artifact referenced above is expired; its decryption key remains separately managed and was neither requested nor accessed.
+
+The base-schema provenance gate therefore remains open. Do not construct a parity claim from existing test fixtures, historical fingerprints, artifact names, or the data-bearing Recovery-Test project. Continue only after a separately authorized, secret-safe source of authoritative schema-only DDL and trigger/function definitions is available. PR #77 remains Draft and unmerged; no Production, Recovery-Test, migration, live Cron/Worker, permission, or deployment action was performed.
