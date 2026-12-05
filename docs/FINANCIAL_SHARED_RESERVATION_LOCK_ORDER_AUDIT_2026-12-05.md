@@ -225,3 +225,15 @@ Both workflows associated with PR #77 head `b7fbd1fcd747af70dc3999d9f68c0b38de8b
 The lock-inversion detector remains a synthetic PostgreSQL two-row primitive test; it is not a source-faithful replay of the financial RPCs or account-deactivation trigger/function stack. Authoritative base-schema DDL and account-guard trigger/function definitions remain unavailable in the checked-in repository, so the worker-versus-deactivation correctness gate remains open. Do not interpret these CI successes as Production safety certification.
 
 PR #77 was rechecked as open, Draft, and unmerged. No Production or Recovery-Test data, migration, live Cron/Worker, order-engine, permission, or deployment action was performed.
+
+
+## PR-head CI completion — 2026-12-05 (head 30818ae)
+
+Both workflows associated with PR #77 head `30818ae2968060e414a1200b73929fff2f9cb7a8` have now completed successfully:
+
+- [Exact Decimal run 47489882853](https://github.com/shahram-adim/DigiArz/actions/runs/47489882853): success, 37/37 steps completed, zero failed steps. This includes the configured disposable PostgreSQL arithmetic, schema-widening, lifecycle, two-session cancellation/worker races, Toman-history concurrency, provider-native identity rehearsal, and synthetic lock-inversion checks.
+- [Day 12 Stop-Limit lock scope run 47489882868](https://github.com/shahram-adim/DigiArz/actions/runs/47489882868): success, 8/8 steps completed, zero failed steps.
+
+A fresh default-branch code search for `guard_active_account_writes`, `CREATE TABLE public.profiles`, and `deactivate_my_account` found only the existing audit/handoff documents, incremental engine migrations, and test fixtures. The only checked-in definition of `private.guard_active_account_writes()` remains the no-op test fixture; no authoritative base-schema DDL or Production account-guard function body was located. Historical Recovery-Test fingerprints are not a substitute and were not used as source.
+
+These CI results do not close the source-faithful worker-versus-deactivation gate and are not Production safety certification. PR #77 remains open, Draft, and unmerged. No Production or Recovery-Test data, migration, live Cron/Worker, order-engine, permission, or deployment action was performed.
