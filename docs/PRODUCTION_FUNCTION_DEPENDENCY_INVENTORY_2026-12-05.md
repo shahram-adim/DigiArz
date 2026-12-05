@@ -341,3 +341,59 @@ Live public.admin_market_listings has RLS enabled, force_rls=false, owner postgr
 - PR #77 remains Draft/unmerged; canonical pair adapter remains dormant. Exact-decimal rollout remains BLOCKED.
 
 No Production data rows were read or modified. This checkpoint used catalog-only SELECTs. No Production SQL writes, migrations, grants, role changes, extension changes, Cron/Worker/order-engine changes, merge, or deployment occurred.
+
+
+
+## Checkpoint «شهرام ۴۶۹» — pg_net caller and Cron execution closure — 2026-12-05
+
+### Exact-head CI status
+
+On PR #77 head `35f9f8fd411fe3033c68f0f1d359f8193e16eabd`:
+- Exact Decimal workflow run [47530742962](https://github.com/shahram-adim/DigiArz/actions/runs/47530742962) completed SUCCESS. The exact-decimal job's 42 substantive numbered steps all completed successfully, including the real two-session Limit worker/cancellation race, TP-SL conditional execution/cancellation races, Stop-Limit trigger/cancel races, canonical Market idempotency and shared-wallet races, and lock-cycle regressions.
+- Stop-Limit lock-scope differential [47530742980](https://github.com/shahram-adim/DigiArz/actions/runs/47530742980) completed SUCCESS (8/8 steps).
+- Both run records and latest-attempt job records were fetched after completion. This is exact-head CI evidence, not Production security approval.
+
+### Live catalog-only pg_net caller inventory
+
+A read-only catalog query searched function definitions in `public` and `private` for literal pg_net HTTP API references. Seven functions were found:
+
+| Function | Owner | SECURITY DEFINER | search_path | anon EXECUTE | authenticated EXECUTE | service_role EXECUTE |
+|---|---|---:|---|---:|---:|---:|
+| `private.request_market_price_overflow()` | postgres | yes | empty | no | no | no |
+| `public.recover_stale_crypto_assets_sync()` | postgres | yes | empty | no | no | yes |
+| `public.refresh_crypto_assets()` | postgres | yes | empty | no | no | yes |
+| `public.refresh_market_fx_rate()` | postgres | yes | pg_catalog | no | no | yes |
+| `public.refresh_market_prices()` | postgres | yes | pg_catalog | no | no | no |
+| `public.request_bit24_exchange_sync()` | postgres | yes | empty | no | no | yes |
+| `public.request_iran_exchange_asset_sync()` | postgres | yes | empty | no | no | yes |
+
+The function-level results narrow the exposure interpretation: the application functions discovered in this pass are not directly executable by anon/authenticated, while five are executable by service_role. This does **not** mitigate the separate direct pg_net privilege finding: anon/authenticated/service_role still have schema USAGE, direct EXECUTE on the pg_net HTTP functions via default PUBLIC EXECUTE, and effective queue/response relation privileges as recorded in شهرام ۴۶۸.
+
+### Scheduled caller and execution identity
+
+The live `cron.job` catalog contains 15 jobs total; eight active jobs reference the seven discovered pg_net-calling functions. All eight report `username=postgres`:
+
+| Job | Scheduled function | Schedule | Active | Database execution role |
+|---|---|---|---:|---|
+| `digiarz-bit24-request` | `request_bit24_exchange_sync()` | `*/30 * * * *` | yes | postgres |
+| `digiarz-crypto-assets-stale-request-recovery` | `recover_stale_crypto_assets_sync()` | `3-59/5 * * * *` | yes | postgres |
+| `digiarz-fx-rate-refresh` | `refresh_market_fx_rate()` | `* * * * *` | yes | postgres |
+| `digiarz-iran-exchange-request` | `request_iran_exchange_asset_sync()` | `*/10 * * * *` | yes | postgres |
+| `digiarz-market-price-overflow` | `request_market_price_overflow()` | `5-59/10 * * * *` | yes | postgres |
+| `digiarz-market-price-refresh` | `refresh_market_prices()` | `* * * * *` | yes | postgres |
+| `refresh-crypto-assets` | `refresh_crypto_assets()` | `6-59/10 * * * *` | yes | postgres |
+| `refresh-crypto-assets-toman` | `refresh_crypto_assets()` | `7-59/10 * * * *` | yes | postgres |
+
+Only job metadata (name, username, schedule, active flag and a boolean/function-name classification) was returned; raw Cron command text was not exposed in the result. No job was invoked, paused, rescheduled, edited, or deleted. Existing market-data and asset-refresh schedules remain untouched.
+
+### Remediation implications — design only
+
+- The current scheduled callers execute as postgres, and their target functions are owned by postgres. Their current execution path does not require anon/authenticated direct EXECUTE on pg_net.
+- The service_role EXECUTE grants on five application wrappers are a separate API-surface question. Before changing them, verify which wrappers are intended to be callable from Edge Functions/service clients and whether any exposed RPC route depends on them.
+- The catalog evidence does not yet establish the pg_net background worker's effective execution identity, how it accesses the queue/response tables, or whether any non-Cron worker uses the same API. Do not infer that revoking PUBLIC grants is safe solely from the Cron usernames.
+- A least-privilege proposal should preserve the postgres-owned scheduled data-refresh path while removing unnecessary direct pg_net access from API roles. It must explicitly account for extension worker internals, service_role callers, response collection, sequence usage, schema USAGE, default ACL inheritance, and rollback.
+- Do not run HTTP calls, queue inserts, response reads, or any Cron/Worker action to validate this design. Keep the next proof in disposable PostgreSQL 17 with a source-faithful extension/worker model or a clearly labelled stub.
+
+### Safety and release status
+
+All live database checks in this checkpoint were catalog-only SELECTs. No business rows were read; no HTTP/network probe, queue operation, Production SQL write, grant/revoke, default-ACL change, schema change, migration, RLS/policy change, Cron/Worker/order-engine modification, merge, or deployment occurred. PR #77 remains open, Draft and unmerged; the canonical adapter remains dormant. Exact-decimal rollout remains BLOCKED by outstanding Production security hardening and source-faithful dependency/release gates.
