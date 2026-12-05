@@ -42,3 +42,12 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - Combined with the current-branch UI trace, no current primary-UI, dependent-view, or routine consumer was found. This is a catalog/source inventory, not proof against dynamic SQL, external clients, cached queries, or consumers outside this repository.
 - One attempted combined diagnostic query initially errored because it evaluated `pg_get_functiondef` on aggregate entries; it was narrowed to supported routine kinds and rerun successfully. No database state was changed.
 - Production remains read-only and unchanged. Do not alter the view until external/dynamic consumers and the intended display-versus-calculation contract are independently reviewed.
+
+
+## Expanded live consumer scan — 2026-12-05 follow-up
+- Repeated a read-only Production scan across view/materialized-view definitions, function source, non-internal trigger definitions, policy expressions, and rule definitions for the exact identifier `market_prices_with_toman`.
+- The only textual match was the view's own automatically generated `_RETURN` rule; no other object matched.
+- Queried `cron.job` command text separately; no scheduled job references this view.
+- Reconfirmed the live view still uses whole-Toman `round(..., 0)`; the directly recorded dependent-object count is zero apart from the view's own rule machinery.
+- This reduces the known in-database consumer risk but cannot rule out dynamic SQL assembled at runtime, external application clients, cached prepared statements, dashboards, or consumers outside the repository/project. No production change is justified by this scan alone.
+- All queries were SELECT/catalog-only; no schema, data, ACL, Auth, Cron, Worker, or order-engine state was modified.
