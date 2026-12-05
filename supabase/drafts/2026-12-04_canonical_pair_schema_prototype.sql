@@ -353,7 +353,6 @@ CREATE POLICY canonical_ledger_owner_read ON public.canonical_demo_ledger_entrie
 REVOKE ALL ON TABLE
   public.canonical_demo_pairs,
   public.canonical_provider_asset_mappings,
-  public.canonical_provider_asset_mappings,
   public.canonical_market_quotes,
   public.canonical_demo_wallets,
   public.canonical_asset_balances,
@@ -368,6 +367,7 @@ FROM PUBLIC, anon, authenticated;
 
 GRANT SELECT ON
   public.canonical_demo_pairs,
+  public.canonical_provider_asset_mappings,
   public.canonical_market_quotes,
   public.canonical_demo_wallets,
   public.canonical_asset_balances,
