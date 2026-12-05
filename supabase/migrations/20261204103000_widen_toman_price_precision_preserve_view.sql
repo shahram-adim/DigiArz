@@ -28,7 +28,7 @@ BEGIN
       SELECT c.numeric_precision,c.numeric_scale INTO v_precision,v_scale
       FROM information_schema.columns c
       WHERE c.table_schema='public' AND c.table_name=v_table AND c.column_name=v_column AND c.data_type='numeric';
-      IF NOT FOUND OR v_precision <> 30 OR v_scale <> 10 THEN
+      IF NOT FOUND OR NOT ((v_precision = 30 AND v_scale = 10) OR (v_precision = 40 AND v_scale = 22)) THEN
         RAISE EXCEPTION 'Unexpected numeric type for public.%.% (%,%)',v_table,v_column,v_precision,v_scale;
       END IF;
       EXECUTE pg_catalog.format(
@@ -48,17 +48,40 @@ $preflight$;
 -- with its original owner, security_invoker option, and grants after widening.
 DROP VIEW public.market_toman_performance;
 
-ALTER TABLE public.market_toman_prices
-  ALTER COLUMN price_toman TYPE numeric(40,22) USING price_toman::numeric(40,22),
-  ALTER COLUMN bid_toman TYPE numeric(40,22) USING bid_toman::numeric(40,22),
-  ALTER COLUMN ask_toman TYPE numeric(40,22) USING ask_toman::numeric(40,22),
-  ALTER COLUMN high_24h_toman TYPE numeric(40,22) USING high_24h_toman::numeric(40,22),
-  ALTER COLUMN low_24h_toman TYPE numeric(40,22) USING low_24h_toman::numeric(40,22);
-
-ALTER TABLE public.market_toman_price_history
-  ALTER COLUMN price_toman TYPE numeric(40,22) USING price_toman::numeric(40,22),
-  ALTER COLUMN bid_toman TYPE numeric(40,22) USING bid_toman::numeric(40,22),
-  ALTER COLUMN ask_toman TYPE numeric(40,22) USING ask_toman::numeric(40,22);
+-- Reconcile both a clean numeric(30,10) installation and a Production
+-- schema that was already widened out-of-band to numeric(40,22).
+DO $widen$
+DECLARE
+  v_table text;
+  v_column text;
+  v_columns text[];
+  v_precision integer;
+  v_scale integer;
+BEGIN
+  FOREACH v_table IN ARRAY ARRAY['market_toman_prices','market_toman_price_history'] LOOP
+    IF v_table = 'market_toman_prices' THEN
+      v_columns := ARRAY['price_toman','bid_toman','ask_toman','high_24h_toman','low_24h_toman'];
+    ELSE
+      v_columns := ARRAY['price_toman','bid_toman','ask_toman'];
+    END IF;
+    FOREACH v_column IN ARRAY v_columns LOOP
+      SELECT c.numeric_precision,c.numeric_scale INTO v_precision,v_scale
+      FROM information_schema.columns c
+      WHERE c.table_schema='public' AND c.table_name=v_table AND c.column_name=v_column AND c.data_type='numeric';
+      IF v_precision = 30 AND v_scale = 10 THEN
+        EXECUTE pg_catalog.format(
+          'ALTER TABLE public.%I ALTER COLUMN %I TYPE numeric(40,22) USING %I::numeric(40,22)',
+          v_table,v_column,v_column
+        );
+      ELSIF v_precision = 40 AND v_scale = 22 THEN
+        NULL; -- already at the target type; do not rewrite the column
+      ELSE
+        RAISE EXCEPTION 'Unexpected numeric type during widening for public.%.% (%,%)',v_table,v_column,v_precision,v_scale;
+      END IF;
+    END LOOP;
+  END LOOP;
+END
+$widen$;
 
 CREATE VIEW public.market_toman_performance WITH (security_invoker=true) AS
 WITH latest AS (
