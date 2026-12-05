@@ -143,3 +143,15 @@ assertions. Do not implement the worker or activate the adapter until that share
 lock contract is validated, the 100 bps policy is explicitly confirmed, and
 independent accounting/security review is complete. Existing order engine, Cron,
 Auth, RLS/ACL, Production, and deployment remain out of scope.
+
+
+## Follow-up CI evidence — 2026-12-05
+
+The current PR head `2c604d0a26a98c95560b9df0143c0b7fa85d464b` completed both focused workflows successfully:
+
+- Exact Decimal workflow [47490518582](https://github.com/shahram-adim/DigiArz/actions/runs/47490518582): success. Its disposable PostgreSQL stages include two-session Limit worker/cancel, TP-SL conditional execution/cancel, Stop-Limit child execution/cancel, and trigger-vs-cancel using captured Production function definitions; it also passes the captured Production Stop-Limit invalid-reservation retry regression, canonical Market schema/RLS rehearsal, Market idempotency race, stale-quote-after-wallet-lock test, and reservation quantum test. These are isolated rehearsals; candidate-based tests and captured-function fixtures are not a complete authoritative Production schema replay.
+- Lock Scope workflow [47490518490](https://github.com/shahram-adim/DigiArz/actions/runs/47490518490): success. The parent-only versus parent-plus-child row-lock rehearsal passed in disposable PostgreSQL.
+
+The passing two-session lifecycle tests strengthen evidence for their specific paths, but they do **not** close the cross-RPC shared account/asset reservation serialization gate. In particular, Market-vs-Limit, Market-vs-cancel, and mixed conditional/Stop-Limit reserve-vs-reserve interleavings still need source-faithful tests against a complete authoritative schema, with conservation assertions. The separate worker/deactivation lock-cycle detector is a synthetic lock-inversion rehearsal, not proof that the actual Production RPC set is free of the race.
+
+No Production SQL, schema, Auth/RLS/ACL, Cron, worker, or order-engine changes were made. PR remains Draft and unmerged. The provisional 100 bps Market buffer and independent accounting/security review remain release gates.
