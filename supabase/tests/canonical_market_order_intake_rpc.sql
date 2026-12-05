@@ -142,14 +142,27 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF;
   END;
-  -- Mapping administration is deliberately owner-only. Simulate an
-  -- operator disabling the mapping, then return to the authenticated caller
-  -- before proving that the Market RPC rejects the now-unverified quote.
-  RESET ROLE;
-  UPDATE public.canonical_provider_asset_mappings
-     SET status='disabled', reviewed_at=NULL
-   WHERE mapping_id='aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
-  SET ROLE authenticated;
+  IF EXISTS (
+    SELECT 1 FROM public.canonical_demo_orders
+     WHERE idempotency_key IN (
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee13',
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee14',
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
+     )
+  ) THEN
+    RAISE EXCEPTION 'Rejected Market intake left a durable order behind';
+  END IF;
+END;
+$market_reject$;
+
+-- Change provider mapping as the disposable database owner, outside PL/pgSQL.
+RESET ROLE;
+UPDATE public.canonical_provider_asset_mappings
+   SET status='disabled', reviewed_at=NULL
+ WHERE mapping_id='aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
+SET ROLE authenticated;
+DO $market_disabled_mapping_reject$
+BEGIN
   BEGIN
     PERFORM public.place_canonical_market_order(
       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1',
@@ -160,17 +173,12 @@ BEGIN
   END;
   IF EXISTS (
     SELECT 1 FROM public.canonical_demo_orders
-     WHERE idempotency_key IN (
-       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee13',
-       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee14',
-       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15',
-       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee17'
-     )
+     WHERE idempotency_key='eeeeeeee-eeee-4eee-8eee-eeeeeeeeee17'
   ) THEN
-    RAISE EXCEPTION 'Rejected Market intake left a durable order behind';
+    RAISE EXCEPTION 'Disabled mapping Market intake left a durable order behind';
   END IF;
 END;
-$market_reject$;
+$market_disabled_mapping_reject$;
 
 SELECT set_config('request.jwt.claim.sub','',false);
 DO $market_unauthenticated$
