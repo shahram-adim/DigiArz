@@ -199,7 +199,6 @@ jobs:
             -f supabase/tests/exact_decimal_limit_worker_setup.sql \
             -f supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql \
             -f supabase/tests/stop_limit_production_limit_worker_accounting.sql
-            -f supabase/tests/stop_limit_production_limit_worker_accounting.sql
       - name: Compile and run isolated Limit cancellation lifecycle integration
         env:
           PGPASSWORD: postgres
