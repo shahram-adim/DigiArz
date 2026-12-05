@@ -131,6 +131,25 @@ BEGIN
     RAISE EXCEPTION 'Market pair is missing or disabled' USING ERRCODE = '22023';
   END IF;
 
+  -- Serialize on the funds row BEFORE selecting the quote. Otherwise a
+  -- transaction waiting behind another reservation can proceed with a quote
+  -- that was fresh at selection time but stale by the time funds are locked.
+  IF p_side = 'buy' THEN
+    PERFORM 1 FROM public.canonical_demo_wallets AS w
+     WHERE w.user_id = v_owner
+     FOR UPDATE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Demo USDT wallet not found' USING ERRCODE = 'P0001';
+    END IF;
+  ELSE
+    PERFORM 1 FROM public.canonical_asset_balances AS b
+     WHERE b.user_id = v_owner AND b.coingecko_id = v_base_id
+     FOR UPDATE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Demo base-asset balance not found' USING ERRCODE = 'P0001';
+    END IF;
+  END IF;
+
   -- Hold the verified mapping row stable through order reservation/commit.
   -- A concurrent disable/re-pair update must wait, rather than invalidating
   -- the authorization decision between quote selection and order intake.
@@ -189,8 +208,14 @@ BEGIN
     -- Reserve the quote notional plus a fixed 100 bps safety buffer. The worker
     -- must independently enforce the same-or-tighter slippage ceiling.
     v_reserved_asset := 'USDT';
-    v_reserve_amount := v_amount * v_quote_price
-      * (1 + v_max_slippage_bps::numeric / 10000);
+    -- The schema's supported quote quantum is 1e-24 USDT. Round UP
+    -- explicitly so scale conversion can never under-reserve the buffered
+    -- notional. Keep the intermediate as unconstrained numeric until ceil.
+    v_reserve_amount := ceil(
+      v_amount * v_quote_price
+      * (1 + v_max_slippage_bps::numeric / 10000)
+      * 1000000000000000000000000
+    ) / 1000000000000000000000000;
     SELECT w.balance INTO v_wallet_balance
       FROM public.canonical_demo_wallets AS w
      WHERE w.user_id = v_owner
