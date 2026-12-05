@@ -128,3 +128,21 @@ This report is an inventory and safety analysis only. It changes no database obj
 - [!] این داده‌ها نشانهٔ پایداری بهتر worker در پنجرهٔ اخیرند، اما علت ریشه‌ای شکست‌های قبلی یا اثر مستقل هر Migration را اثبات نمی‌کنند. زمان اجرای job 14 همچنان حدود ۲۰ تا ۲۸ ثانیه است و باید در محیط ایزوله تحلیل شود.
 - [x] هیچ cron، Migration، تابع، schema، grant، queue، سفارش، معامله، رزرو، کیف پول، موجودی یا سابقهٔ مالی در Production تغییر نکرد.
 - [ ] اقدام بعدی: SQL سه Migration جدید را از deployment artifact/backup معتبر بازیابی کن؛ با محتوای live function و schedule تطبیق بده؛ سپس مجموعهٔ بازسازی‌شده را در PostgreSQL 17 دورریختنی replay کن. تا آن زمان `supabase db push` ممنوع بماند.
+
+## بازیابی منبع اصلی از migration ledger — ۱ دسامبر ۲۰۲۶
+
+### بازیابی SQL
+- [x] مشخص شد هر ۵۵ ردیف `supabase_migrations.schema_migrations` دارای دقیقاً یک متن SQL در `statements[1]` است.
+- [x] هر ۵۵ متن SQL به‌صورت read-only از Production خوانده و در `supabase/recovered_migrations/` ثبت شد؛ شامل ۱۷ منبعی که فایل محلی نداشتند، ۲۰ منبع با timestamp متفاوت، و ۱۸ منبعی که timestamp محلی‌شان ظاهراً دقیق بود.
+- [x] فایل‌های بازیابی‌شده بیرون از `supabase/migrations/` قرار دارند و header/README صریحاً می‌گوید فقط آرشیو شواهد هستند و نباید replay شوند.
+
+### مقایسهٔ محتوایی
+- ۲۰ فایل دارای timestamp متفاوت با متن ledger مقایسه شدند: ۱۶ مورد byte-identical، سه مورد فقط اختلاف قالب‌بندی/پایان فایل، و یک مورد اختلاف محتوایی در `add_kifpool_to_scheduled_exchange_asset_sync` است. در نسخهٔ اعمال‌شدهٔ `20261115134357` منطق قدیمی‌تر از فایل محلی `20261115134500` وجود دارد؛ فایل محلی نباید به‌عنوان منبع همان migration اعمال‌شده تلقی شود.
+- ۱۸ فایل دارای timestamp دقیق نیز با ledger مقایسه شدند؛ همه byte-identical نیستند. مورد مهم `20261115125926_expand_market_price_precision_for_micro_assets.sql` است: نسخهٔ ledger دارای `BEGIN/COMMIT` و `DROP VIEW` است، درحالی‌که فایل محلی نسخهٔ متفاوتی با `DROP VIEW IF EXISTS` و بدون همان wrapper دارد. چند اختلاف دیگر صرفاً newline، terminator، comment یا formatting هستند.
+- بنابراین timestamp و نام فایل به‌تنهایی منبع SQL اعمال‌شده را اثبات نمی‌کنند؛ در هر مورد، متن recovered از ledger مرجع مقایسه است.
+
+### وضعیت ایمنی و کار باقی‌مانده
+- [x] CI #2999 / `46731711393` روی commit `b8b92238b4e96e17b83a42d4da8d0361ffecc508` با نتیجهٔ SUCCESS تمام شد؛ تست UI، تست canonical catalog PostgreSQL 17 و تمام مراحل workflow موفق بودند. تغییرات README/مستندسازی بعد از آن commit صرفاً docs هستند.
+- [ ] ۵۵ فایل recovered هنوز به‌عنوان source of truth به `supabase/migrations/` منتقل/بازسازی نشده‌اند؛ دو فایل local-only `20261116203000_add_kucoin_to_scheduled_market_price_refresh.sql` و `20261116203100_add_gateio_to_scheduled_market_price_refresh.sql` نیز همچنان نباید replay شوند.
+- [ ] گام بعدی: ساخت یک migration set canonical با ۵۵ نسخهٔ ledger و exact statement text، انتقال/آرشیو فایل‌های timestamp/content-mismatched و دو local-only، سپس replay کامل در PostgreSQL 17 دورریختنی و مقایسهٔ نهایی function definitions، cron schedules، grants و RLS.
+- [!] هیچ Migration، db push، schema/function/cron change یا Production write اجرا نشده است. PR #73 باید Draft بماند تا replay و بررسی امنیتی کامل شود.
