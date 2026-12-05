@@ -3394,7 +3394,15 @@ async function refreshTomanMarket(){
    const summary=Object.entries(data.sources||{}).map(([k,v])=>`${tomanExchangeNames[k]||k}: ${v.ok?'OK ('+v.count+')':'ناموفق'}`).join(' | ');
    const loaded=await loadTomanMarket();
    if(loaded===false){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما بازخوانی جدول ناموفق بود. ${summary}`,'err');return;}
-   showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد. ${summary}`, 'ok');
+   const pricesSaved=Number.isFinite(data.prices_saved)?data.prices_saved:data.saved;
+   const historyStatus=data.history_status||'unknown';
+   if(historyStatus==='failed'){
+     showTomanStatus(`ذخیره ${pricesSaved} قیمت انجام شد، اما تاریخچه ذخیره نشد: ${data.history_warning||'خطای نامشخص'}. ${summary}`,'err');return;
+   }
+   if(historyStatus==='skipped_cached'||data.cached){
+     showTomanStatus(`قیمت‌ها از حافظهٔ موقت ارائه شدند؛ ذخیرهٔ تازهٔ تاریخچه انجام نشد. ${summary}`,'ok');return;
+   }
+   showTomanStatus(`ذخیره ${pricesSaved} قیمت انجام شد؛ تاریخچه: ${data.history_saved??'نامشخص'} ردیف. ${summary}`, 'ok');
  }catch(e){showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err')}
  finally{btn.disabled=false}
 }
