@@ -21,6 +21,8 @@ VALUES
  ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3',10,'coingecko','asset-market-disabled',clock_timestamp());
 INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
 VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','asset-market-intake',2);
+INSERT INTO public.canonical_demo_wallets(user_id,balance)
+VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',100);
 
 DO $market_security$
 DECLARE
@@ -94,6 +96,38 @@ BEGIN
   IF v_reserved<>20.2 THEN RAISE EXCEPTION 'Market buy reserve amount mismatch: %',v_reserved; END IF;
 END;
 $market_buy$;
+
+-- Reusing another owner's key must create an independent request, not replay
+-- or disclose the first owner's order. The second owner has its own quote wallet.
+DO $market_cross_owner_key$
+DECLARE
+  v_result jsonb;
+  v_order uuid;
+  v_owner uuid;
+  v_count integer;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
+  v_result:=public.place_canonical_market_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','2.0000',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11'
+  );
+  IF v_result->>'success'<>'true' OR v_result->>'status'<>'pending'
+     OR v_result->>'replayed'<>'false' THEN
+    RAISE EXCEPTION 'Cross-owner key reuse must create a separate Market order: %',v_result;
+  END IF;
+  v_order:=(v_result->>'order_id')::uuid;
+  SELECT user_id INTO v_owner FROM public.canonical_demo_orders WHERE id=v_order;
+  IF v_owner IS DISTINCT FROM 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid THEN
+    RAISE EXCEPTION 'Cross-owner Market order has wrong owner: %',v_owner;
+  END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_demo_orders
+   WHERE idempotency_key='eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11';
+  IF v_count<>2 THEN
+    RAISE EXCEPTION 'Same idempotency key should be isolated to two owner-scoped orders; found %',v_count;
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+END;
+$market_cross_owner_key$;
 
 DO $market_sell$
 DECLARE
