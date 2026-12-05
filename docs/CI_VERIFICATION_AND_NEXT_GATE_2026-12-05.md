@@ -129,3 +129,21 @@ This checkpoint records CI evidence only. No Production SQL write, migration, bu
 - The archive is expressly labelled **evidence archive only — never replay these files** and sits outside `supabase/migrations/`. It is not a disposable bootstrap and must not be copied into the live migration path or passed to `supabase db push`.
 - This improves provenance for specific incremental migration bodies (including the Limit, conditional, and Stop-Limit engine migrations), but it does not supply the missing original base-table DDL, complete schema bootstrap, grants/ownership, or a complete dependency-ordered replay. The source-faithful test gate therefore remains open.
 - No archive SQL was executed or copied. No Production or Recovery-Test data was read or modified. No migration, live worker/Cron/order engine, permission, merge, or publish action was performed.
+
+
+## Checkpoint «شهرام ۴۱۵» — exact-head CI recheck, 2026-12-05
+
+### Verified CI on commit `c898141feec069fb083069132d3a27f33d422a04`
+- Exact Decimal workflow [47488924033](https://github.com/shahram-adim/DigiArz/actions/runs/47488924033): completed `success`; job `exact-decimal` reports 37 steps and zero failed steps.
+- Stop-Limit Lock Scope workflow [47488924123](https://github.com/shahram-adim/DigiArz/actions/runs/47488924123): completed `success`; job `lock-scope` reports 8 steps and zero failed steps.
+- These are disposable GitHub Actions PostgreSQL/CI results. They do not prove complete Production schema/ACL parity or resolve account-deactivation lock ordering.
+
+### Source-faithful replay gate remains open
+- Reconfirmed that the checked-in widening fixture defines `private.guard_active_account_writes()` as a no-op; it is not the authoritative Production trigger body.
+- Existing audit evidence identifies the active-account guard as a critical lock participant and records a recovery-snapshot fingerprint, but that fingerprint is not a verified current Production definition and recovery ACLs were not preserved.
+- Do not use the synthetic two-table lock-inversion probe or reduced Stop-Limit fixtures as proof of the complete Production worker/deactivation interleaving.
+- Next technical gate: assemble a fresh disposable PostgreSQL 17 bootstrap from authoritative schema-only DDL and verified function/trigger bodies, including profile `FOR SHARE`, then exercise both lock winners with synthetic rows only. If any dependency cannot be sourced authoritatively, document the exact gap rather than stubbing it and claiming parity.
+
+### Safety / branch state
+- PR #77 was rechecked as open and Draft; keep it unmerged and the adapter dormant.
+- No Production SQL/data access, migration, Auth/RLS/ACL/permission change, Cron/Worker/order-engine change, merge, publish, deployment, or paid infrastructure was performed.
