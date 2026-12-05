@@ -148,3 +148,21 @@ Cron/Worker/order-engine, merge, or publish action occurred.
   `supabase/tests/production_catalog_bootstrap_verify.sql`.
 - The corrected exact-head CI run has not yet been observed. Keep this rehearsal
   unverified until the rerun passes.
+
+### Corrected catalog-bootstrap CI result — 2026-12-05
+- Exact-head workflow run: `47525567155` — **SUCCESS**.
+- PostgreSQL 17 disposable bootstrap and verifier: **SUCCESS**.
+- All remaining exact-decimal, captured worker, settlement, migration-safety,
+  canonical-pair, two-session race, and account-guard lock-cycle steps in that
+  workflow: **SUCCESS**.
+- Independent Day 12 Stop-Limit lock-scope workflow run: `47525566973` —
+  **SUCCESS**.
+- Verified archived catalog counts from the JSON itself: 11 tables, 85 columns,
+  64 constraints, 24 index definitions, 11 policies, and 3 triggers. These are
+  the snapshot's actual counts; earlier shorthand figures of 54/23 should not
+  be reused.
+- This proves the archived catalog-derived bootstrap can be created and its
+  listed invariants verified in disposable PostgreSQL 17. It does **not** prove
+  full Production parity: ownership, grants/ACLs, default privileges, external
+  dependencies, complete Supabase role context, and current live schema drift
+  remain outside this fixture. Exact-decimal rollout therefore remains blocked.
