@@ -2295,3 +2295,39 @@
 1. جست‌وجوی همه مصرف‌کنندگان `refresh-toman-market-prices` و مستندسازی فرض‌هایشان درباره `success`, `cached`, `history_saved`.
 2. افزودن تست‌های واحد قرارداد پاسخ برای چهار حالت بالا و سازگاری با cache.
 3. اعمال اصلاح فقط در branch آزمایشی/CI و پس از موفقیت تست، آماده‌سازی PR؛ هیچ Deploy روی Production بدون تأیید صریح انجام نشود.
+
+
+## ممیزی شبانه مستقل — پوشش قیمت جاری در برابر تاریخچه — ۶ دسامبر ۲۰۲۶، ۰۲:۳۹ تهران
+
+### مبنای تازه و جلوگیری از دوباره‌کاری
+- HEAD مشاهده‌شده در main: `d4090afbbf7bf7893ef466f564a5b40f446ff791`؛ آخرین commit قبلی صریحاً partial-success تاریخچه را ثبت کرده بود، بنابراین همان یافته تکرار یا به‌عنوان اصلاح‌شده تلقی نشد.
+- `IMPLEMENTATION_STATUS.md` پیش از این ثبت با blob SHA `4de0b2719314b10eceb9387e94abe84d4c119bb3` دریافت شد.
+- Push workflow روی HEAD فعلی: Run `47511891083`، شماره `3861`، completed/success.
+- فایل `supabase/functions/refresh-toman-market-prices/index.ts` در main هنوز مسیر قدیمی Nobitex/Wallex/Bitpin را دارد؛ فایل `persistence.mjs` نیز فقط helperهای upsert/dedupe/provider summary را دارد. فایل `approved-providers.mjs` در مسیر حدسی main پیدا نشد (404). این یعنی سورس main هنوز Candidate قابل‌استقرار معادل نسخه Production نیست.
+
+### وضعیت زنده Supabase — فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`.
+- Migration ledger اکنون ۵۷ نسخه دارد؛ آخرین نسخه `20261204085510 add_vault_backed_toman_refresh_scheduler`.
+- Edge Function `refresh-toman-market-prices`: ACTIVE، نسخه ۴، SHA-256 `736004b2f894d7a3599dfeb79dbf7bf2e61f789e768bda689c2abb3afcbe1579`.
+- Cron `digiarz-toman-provider-refresh` فعال، هر پنج دقیقه؛ شش اجرای اخیر در ۲۲:۴۵ تا ۲۳:۱۰ UTC همگی `succeeded`.
+- کد مستقر از چهار Provider مصوب استفاده می‌کند، scheduler token را با RPC اعتبارسنجی می‌کند و lease را در finally به‌صورت token-guarded آزاد می‌کند.
+- Query تجمیعی: ۱,۶۳۷ قیمت جاری، ۱,۶۳۲ تازه در ۱۰ دقیقه؛ ۱۱,۸۰۰ ردیف تاریخچه. بیشترین زمان قیمت جاری و تاریخچه در Query اولیه هر دو `2026-12-05 23:05:03.255+00` بودند.
+
+### شکاف تازه: پوشش زمانی تاریخچه با قیمت جاری هم‌گام نیست
+- تفکیک فعلی قیمت جاری: Bit24=172/172 تازه؛ Kifpool=1,073/1,073؛ Nobitex=226/226؛ Wallex=166 کل و 160 تازه، ۶ stale بیش از ۱۰ دقیقه.
+- تفکیک تاریخچه: Bit24=1,204، Kifpool=7,511، Nobitex=1,803، Wallex=1,282 ردیف.
+- بیشترین `recorded_at` برای Bit24، Kifpool و Nobitex برابر `2026-12-05 21:15:03.482+00` بود؛ در حالی که قیمت جاری این منابع تا `23:10:05.903+00` تازه شده بود. Wallex تاریخچه جدیدتر تا `23:05:03.255+00` داشت.
+- بنابراین Cron موفق و قیمت‌های جاری تازه، به‌تنهایی ثبت منظم تاریخچه برای هر چهار Provider را اثبات نمی‌کنند. علت می‌تواند سیاست dedupe/cadence تابع تاریخچه یا رفتار پاسخ جزئی باشد؛ بدون خواندن تعریف RPC و توزیع زمانی رکوردها علت قطعی اعلام نمی‌شود.
+- خطای Query لاگ اولیه: ستون `metadata` در نمای `logs` وجود ندارد؛ هیچ تغییری رخ نداد. بررسی لاگ با ستون‌های صحیح در این اجرا تکمیل نشد.
+
+### اقدام و محدودیت
+- این نوبت Queryهای Supabase فقط‌خواندنی و خواندن سورس/CI بود؛ هیچ Edge Function، RPC نوشتنی، Worker، Migration، Cron، Secret، Grant، Policy یا داده مالی اجرا/تغییر نشد.
+- هیچ تست جدیدی اجرا نشد؛ فقط Push workflow موفق موجود روی HEAD ثبت شد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد.
+
+### گام بعدی دقیق
+1. تعریف واقعی `record_toman_market_price_history` و قیود/dedupe آن را فقط‌خواندنی استخراج کن؛ رفتار cadence را با نیاز نمودار و سیاست retention تطبیق بده.
+2. برای هر exchange، تعداد تاریخچه در بازه‌های ۵/۱۵/۶۰ دقیقه و زمان آخرین رکورد هر asset را محاسبه کن؛ اختلاف سطح provider و asset را جدا کن.
+3. شش ردیف Wallex stale را با symbol و `fetched_at` بررسی کن و مشخص کن بازار حذف/غیرفعال شده یا parser/feed آن را جا انداخته است.
+4. سورس main را با چهار Provider، decimal-safe parsing، scheduler authorization و lease نسخه ۴ هم‌تراز کن؛ ابتدا در branch/CI و با fixtureها. تا هم‌ترازی و تست کامل، deploy انجام نشود.
+5. قرارداد partial-success قبلاً ثبت‌شده را همراه cache-hit و retry در تست قرارداد پوشش بده؛ هیچ تغییر Production بدون تأیید صریح مالک انجام نشود.
