@@ -99,3 +99,19 @@ The exact-decimal workflow associated with head `568472b03a9e3699333923eb503d538
 - Independent lock-scope run: [47483648647](https://github.com/shahram-adim/DigiArz/actions/runs/47483648647) — conclusion `success`.
 
 These successful CI checks validate the workflows and disposable fixtures actually executed; they do not establish that the separate account-deactivation-vs-financial-entrypoint race has a source-faithful base-schema fixture. That gate remains open until authoritative DDL and dependency provenance are recovered. No Production database, migration, live Cron/Worker, permission, or deployment action was performed. PR #77 remains Draft and unmerged.
+
+
+## Additional schema-provenance evidence and current CI — 2026-12-05 follow-up
+
+A targeted re-read of the existing bootstrap plan and Stop-Limit QA record refines the earlier source-recovery status:
+
+- A prior catalog-only inspection in the data-bearing Recovery-Test restore recorded 32 tables, 239 columns, 116 constraints, 63 indexes, five non-system triggers and 21 policies across public/private schemas. It also recorded three account-guard triggers on INSERT for `orders`, `trades`, and `transactions`, all invoking `private.guard_active_account_writes()`.
+- Snapshot fingerprints recorded there: `current_account_is_active()` = `d932cd1d0da21bb96bdc0a381f7dcbc3`; `get_demo_trading_fee_rate(text,text)` = `546d80d7105228ed97da26c5ed0c7b7f`; `deactivate_my_account()` = `2081e024a2b815aa2c6ebf6470fa2bce`; `private.guard_active_account_writes()` = `29b8e23c1de8eb4762a8cf1a9c9343ce`. These are snapshot fingerprints, not current Production proof and not function definitions suitable for installation.
+- Recovery-Test was restored from a backup containing user data. The earlier inspection read metadata only; it is expressly not an authorized financial test harness. Do not query business rows, run races, or derive a test database from it. Its restore also omitted ACLs via `pg_restore --no-owner --no-acl`.
+- This evidence narrows the uncertainty: account-guard trigger names and object fingerprints were observed in a historical restored snapshot, but the exact trigger/function definitions, complete source DDL, ACLs and applied-migration ledger still require safe, source-backed reconciliation. Do not treat fingerprints as source parity.
+
+CI for documentation head `ae5254a9fa094b40150672f7d95472b2a6f6de1a` is running:
+- [Exact decimal tests, run 47483852706](https://github.com/shahram-adim/DigiArz/actions/runs/47483852706): in progress; 8 of 34 steps completed at this check, no failures observed.
+- [Day 12 Stop-Limit lock scope differential, run 47483852678](https://github.com/shahram-adim/DigiArz/actions/runs/47483852678): in progress; 4 of 7 steps completed at this check, no failures observed.
+
+No new race harness was added because the historical fingerprints are not a substitute for the actual DDL/function bodies. No Production/Recovery-Test data, migration, Cron, Worker, ACL, or deployment was changed.
