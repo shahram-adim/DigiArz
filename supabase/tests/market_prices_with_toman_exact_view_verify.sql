@@ -45,3 +45,32 @@ BEGIN
   END IF;
 END
 $verify$;
+
+
+-- Exercise the view as real API roles. This catches missing grants on the
+-- underlying RLS-protected tables, not just ACL metadata on the view itself.
+SET ROLE anon;
+DO $anon_access$
+DECLARE v_exact numeric;
+BEGIN
+  SELECT price_toman_exact INTO v_exact
+  FROM public.market_prices_with_toman_exact WHERE symbol='MICROUSDT';
+  IF v_exact IS DISTINCT FROM 0.000000001::numeric THEN
+    RAISE EXCEPTION 'anon cannot read exact Toman view through base-table RLS: %',v_exact;
+  END IF;
+END
+$anon_access$;
+RESET ROLE;
+
+SET ROLE authenticated;
+DO $authenticated_access$
+DECLARE v_exact numeric;
+BEGIN
+  SELECT price_toman_exact INTO v_exact
+  FROM public.market_prices_with_toman_exact WHERE symbol='MICROUSDT';
+  IF v_exact IS DISTINCT FROM 0.000000001::numeric THEN
+    RAISE EXCEPTION 'authenticated cannot read exact Toman view through base-table RLS: %',v_exact;
+  END IF;
+END
+$authenticated_access$;
+RESET ROLE;
