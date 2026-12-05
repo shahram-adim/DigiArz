@@ -21,8 +21,7 @@ VALUES
  ('aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee3',10,'coingecko','asset-market-disabled',clock_timestamp());
 INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
 VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','asset-market-intake',2);
-INSERT INTO public.canonical_demo_wallets(user_id,balance)
-VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',100);
+-- The schema/RLS rehearsal already seeded this owner's wallet (balance 50).
 
 DO $market_security$
 DECLARE
