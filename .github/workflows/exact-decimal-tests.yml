@@ -321,6 +321,18 @@ jobs:
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
             -f supabase/tests/canonical_market_order_intake_race_setup.sql
           bash supabase/tests/canonical_market_quote_lock_staleness.sh
+      - name: Run real two-session canonical Market/Limit shared-wallet races in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_canonical_market_limit_race_test
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_canonical_market_limit_race_test;"
+          psql -h localhost -U postgres -d digiarz_canonical_market_limit_race_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_pair_schema_setup.sql \
+            -f supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql \
+            -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
+            -f supabase/tests/canonical_market_limit_shared_wallet_race_setup.sql
+          bash supabase/tests/canonical_market_limit_shared_wallet_two_session_race.sh
       - name: Rehearse Day 13 owner-scoped idempotency protocol in disposable PostgreSQL 17
         env:
           PGPASSWORD: postgres
