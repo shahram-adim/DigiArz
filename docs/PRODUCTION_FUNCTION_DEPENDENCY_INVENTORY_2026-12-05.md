@@ -303,3 +303,41 @@ Inspect default privileges and the full dependency/DDL closure for these backup 
 - No global or `private` schema default-privilege rows were present in `pg_default_acl`.
 - The only returned schema-specific defaults in the inspected dependency schemas were for `extensions`, granted to postgres by supabase_admin; no anon/authenticated/service_role defaults were present there.
 - Therefore the two private backup tables do not inherit a private-schema default ACL from the inspected default-privilege catalog. This supports, but does not replace, the per-object effective privilege checks above.
+
+
+## Checkpoint شهرام ۴۶۸ — live pg_net privilege exposure and default-ACL closure — 2026-12-05
+
+### New high-priority live Production finding (catalog-only)
+
+The current catalog proves that the API roles have a direct PostgreSQL privilege path to pg_net's outbound HTTP API. This is separate from the retained backup-table RLS warning.
+
+- net schema: USAGE=true for anon, authenticated, and service_role; CREATE=false for all three.
+- net.http_get(text,jsonb,jsonb,integer), net.http_post(text,jsonb,jsonb,jsonb,integer), net.http_delete(text,jsonb,jsonb,integer,jsonb), and net.http_collect_response(bigint,boolean) are owned by supabase_admin, have proacl IS NULL (default PUBLIC EXECUTE), and has_function_privilege(...,'EXECUTE')=true for anon/authenticated/service_role.
+- Current net.http_request_queue and net._http_response relations are owned by supabase_admin; their ACLs include PUBLIC all table privileges. Effective SELECT and INSERT are true for anon/authenticated/service_role on both relations.
+- net.http_request_queue_id_seq has PUBLIC rwU; effective SELECT is true for anon/authenticated/service_role.
+- pg_net is installed as version 0.20.4 in schema extensions; pg_cron is version 1.6.4 in pg_catalog.
+- This establishes a database-level privilege path to enqueue HTTP requests from API roles; it does not by itself prove exploitability through a specific exposed PostgREST endpoint or establish what URLs/headers an attacker could reach. Nevertheless, direct API-role EXECUTE on outbound HTTP request functions plus PUBLIC queue-table DML is a high-priority security exposure and release blocker. Assess SSRF, internal-network reachability, request-header/body control, response-read access, abuse/rate limits, and any existing application-level exposure before proposing a change.
+
+### Live default privileges (catalog-only)
+
+pg_default_acl is not empty. For objects created by role postgres in schema public, current default ACL rows grant:
+- tables: ALL to anon, authenticated, service_role;
+- sequences: ALL to anon, authenticated, service_role;
+- functions: EXECUTE to anon, authenticated, service_role.
+
+Additional broad schema-specific default ACLs are present for role supabase_admin in public, graphql, and graphql_public; Supabase-managed defaults are also present for cron, extensions, realtime, and auth. These rows are current default-privilege configuration, not proof that every existing object has those grants. They are a forward-looking least-privilege concern: future objects created by the affected owner(s) may inherit broad API-role grants unless explicit object-level revokes are applied. No default ACL was modified.
+
+### Curated-listing trigger dependency
+
+Live public.admin_market_listings has RLS enabled, force_rls=false, owner postgres, and current ACL {postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}. Its trigger admin_market_listing_unique_ticker is present and invokes private.enforce_unique_admin_market_listing_symbol(). The trigger function is SECURITY DEFINER, uses an empty search_path, and the archived migration 20261113184000_prevent_curated_ticker_collisions.sql explicitly revokes all EXECUTE from PUBLIC/anon/authenticated/service_role. The function reads public.crypto_assets and public.demo_trading_pairs; it is not directly executable by API roles by design.
+
+### Interpretation and immediate containment boundary
+
+- Do not call net.http_get, net.http_post, net.http_delete, net.http_collect_response, net.wake, or any pg_net worker function as part of this audit.
+- Do not attempt an HTTP request, internal-network probe, queue insert, or response read to prove exploitability.
+- Do not change Production grants, schema USAGE, queue ACLs, function ACLs, default privileges, RLS, or policies without owner approval and a complete dependency/worker-impact review.
+- Preserve the existing refresh_market_prices() service boundary and scheduled worker. Before any least-privilege remediation, inventory every scheduled/worker caller and verify whether the worker runs as postgres, service_role, or another role, plus any extension-owned worker requirements.
+- The current PostgreSQL 17 CI fixture intentionally reproduces the observed broad pg_net privileges and public-schema default ACLs. Its PASS means catalog-shape/effective-privilege observations were reproduced in a disposable fixture; it does not mean those privileges are safe. A separate hardening acceptance test must require API roles to lose direct pg_net enqueue/response privileges and must run only after an owner-approved remediation design.
+- PR #77 remains Draft/unmerged; canonical pair adapter remains dormant. Exact-decimal rollout remains BLOCKED.
+
+No Production data rows were read or modified. This checkpoint used catalog-only SELECTs. No Production SQL writes, migrations, grants, role changes, extension changes, Cron/Worker/order-engine changes, merge, or deployment occurred.
