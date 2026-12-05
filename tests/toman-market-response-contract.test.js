@@ -63,6 +63,6 @@ test('Edge Function uses the explicit contract and keeps current-price upsert fa
   assert.match(source, /historyWarning/);
   assert.match(contract, /history_status/);
   assert.match(contract, /history_complete/);
-  assert.match(source, /if \\(!writeResponse\\.ok\\)/);
-  assert.match(source, /return json\\(\\{ success: false, error:/);
+  assert.ok(source.includes('if (!writeResponse.ok)'));
+  assert.ok(source.includes('return json({ success: false, error:'));
 });
