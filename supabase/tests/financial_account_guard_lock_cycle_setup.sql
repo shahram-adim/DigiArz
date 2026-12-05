@@ -13,6 +13,8 @@ INSERT INTO public.orders VALUES ('22222222-2222-4222-8222-222222222222','111111
 INSERT INTO public.order_reservations VALUES ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','reserved');
  
 
+CREATE SCHEMA IF NOT EXISTS private;
+
 -- Exact guard function body/lock target captured read-only from Production.
 CREATE OR REPLACE FUNCTION private.guard_active_account_writes()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $function$
@@ -31,4 +33,4 @@ $function$;
 CREATE TRIGGER guard_active_account_trades
 BEFORE INSERT ON public.trades
 FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
-CREATE SCHEMA IF NOT EXISTS private;
+
