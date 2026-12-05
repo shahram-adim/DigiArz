@@ -296,7 +296,7 @@ Deno.serve(async (req: Request) => {
       }
       historySaved = historyInserted;
     } catch (error) {
-      historyWarning = String(error).slice(0, 220);
+      historyWarning = error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")\n        ? "history_write_timeout"\n        : "history_write_failed";
     }
 
     stage = "complete";
