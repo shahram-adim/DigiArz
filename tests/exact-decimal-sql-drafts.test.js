@@ -10,6 +10,7 @@ const widening = read('supabase/drafts/2026-11-15_exact_decimal_type_widening.sq
 const stopLimitSync = read('supabase/drafts/2026-11-16_exact_decimal_process_stop_limit_orders.sql');
 const rollout = read('supabase/drafts/2026-11-16_exact_decimal_rollout_candidate.sql');
 const livePreflight = read('supabase/drafts/2026-11-16_exact_decimal_live_preflight.sql');
+const productionLimitWorker = read('supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql');
 
 test('candidate SQL remains explicitly draft-only and outside migrations', () => {
   for (const sql of [worker, entrypoints, widening, stopLimitSync, rollout]) {
@@ -97,4 +98,41 @@ test('schema candidate widens base precision but retains 8-place quote ledgers',
   assert.match(widening, /SET LOCAL lock_timeout/);
   assert.match(widening, /DO \$preflight\$/);
   assert.match(widening, /LOCK TABLE public\.orders[\s\S]*DO \$preflight\$/);
+});
+
+
+test('exact-decimal rollout records the live Limit settlement divergence without hiding it', () => {
+  const grossAssignment = /v_gross\s*:=\s*([^;]+);/;
+  const feeAssignment = /v_fee\s*:=\s*([^;]+);/;
+  const liveGross = productionLimitWorker.match(grossAssignment);
+  const liveFee = productionLimitWorker.match(feeAssignment);
+  const candidateGross = worker.match(grossAssignment);
+  const candidateFee = worker.match(feeAssignment);
+
+  assert.ok(liveGross, 'captured Production Limit worker gross assignment is missing');
+  assert.ok(liveFee, 'captured Production Limit worker fee assignment is missing');
+  assert.ok(candidateGross, 'draft Limit worker gross assignment is missing');
+  assert.ok(candidateFee, 'draft Limit worker fee assignment is missing');
+
+  assert.doesNotMatch(liveGross[1], /round\s*\(/i,
+    'captured Production gross remains unquantized and must stay a visible release blocker');
+  assert.doesNotMatch(liveFee[1], /round\s*\(/i,
+    'captured Production fee remains unquantized and must stay a visible release blocker');
+  assert.match(candidateGross[1], /round\s*\([\s\S]*,\s*8\s*\)/i,
+    'draft worker must quantize quote gross to 8 places');
+  assert.match(candidateFee[1], /round\s*\([\s\S]*,\s*8\s*\)/i,
+    'draft worker must quantize quote fee to 8 places');
+});
+
+
+test('canonical order request keys are owner-scoped and rehearsed in disposable PostgreSQL', () => {
+  const canonicalSchema = read('supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql');
+  const canonicalVerify = read('supabase/tests/canonical_pair_schema_verify.sql');
+  assert.match(canonicalSchema, /UNIQUE \(user_id, idempotency_key\)/);
+  assert.match(canonicalVerify, /Request idempotency is scoped to the owner/);
+  assert.match(canonicalVerify, /VALUES \(v_user_a,v_pair,'asset-alpha','buy','market',0\.1,0\.1,'pending',v_key\)/);
+  assert.match(canonicalVerify, /VALUES \(v_user_b,v_pair,'asset-alpha','buy','market',0\.1,0\.1,'pending',v_key\)/);
+  assert.match(canonicalVerify, /Duplicate owner-scoped order request key unexpectedly accepted/);
+  assert.doesNotMatch(canonicalSchema, /CREATE TABLE public\.canonical_pair_idempotency/);
+  assert.ok(!require('node:fs').existsSync('supabase/migrations/20261204_canonical_pair_schema_prototype.sql'));
 });
