@@ -46,7 +46,8 @@ jobs:
           sudo apt-get install -y postgresql-client
           psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/exact_decimal_arithmetic.sql \
-            -f supabase/tests/toman_market_upsert_idempotency.sql
+            -f supabase/tests/toman_market_upsert_idempotency.sql \
+            -f supabase/tests/market_prices_with_toman_micro_price_precision.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
