@@ -273,6 +273,13 @@ jobs:
             -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
             -f supabase/tests/exact_decimal_conditional_exit_integration.sql
 
+      - name: Verify canonical Market reservation ceiling at 1e-24 in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_market_reservation_quantum_test;"
+          psql -h localhost -U postgres -d digiarz_market_reservation_quantum_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_market_reservation_quantum.sql
       - name: Rehearse canonical pair schema and RLS in disposable PostgreSQL 17
         env:
           PGPASSWORD: postgres
