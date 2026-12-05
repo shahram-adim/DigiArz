@@ -168,3 +168,33 @@ A deterministic arithmetic review of the captured worker body identifies a concr
 This is an arithmetic consequence of the captured assignments and the fixture's 8-place settlement columns; it is **not** a new live database observation and has not yet been executed as a SQL regression. The passing 8-place CI scenario does not cover it. Therefore the captured-worker accounting check is green only for its exact 8-place scenario; accounting parity at higher precision remains **blocked**. Before any rollout, add a disposable PostgreSQL regression using this boundary and define one explicit settlement quantization policy so wallet delta, reservation consumption and transaction ledger amount reconcile exactly. Do not edit the captured Production snapshot to make the test pass; any corrected candidate must be tested and reported separately.
 
 No Production operation, migration, shared Supabase action, merge or deployment was performed.
+
+
+### Captured Production worker precision-boundary execution — CI confirmation — 2026-12-05
+
+PR #77 head `f5cfa25f3ca6b81a0103ce53aa35c8919bde66f3` now executes the captured Production `process_limit_orders()` body in disposable PostgreSQL 17 with the precision-boundary case. This supersedes the earlier statement above that the discrepancy was arithmetic-only and not yet executed as a SQL regression.
+
+- Exact Decimal workflow run [47519799049](https://github.com/shahram-adim/DigiArz/actions/runs/47519799049): SUCCESS.
+- Stop-Limit lock-scope workflow run [47519799003](https://github.com/shahram-adim/DigiArz/actions/runs/47519799003): SUCCESS.
+- Captured worker 8-place buy/sell accounting regression: PASS for the controlled 8-place scenarios.
+- Captured worker precision-boundary regression: PASS as a diagnostic; the expected mismatch was reproduced.
+
+Observed in the disposable fixture for four partial fills:
+- Reservation consumption: `10.133580245789000000`
+- Wallet debit: `10.13358024`
+- Transaction ledger: `10.13358024`
+- Unreconciled difference: `0.000000005789000000`
+
+The test's PASS means that the known discrepancy was successfully detected, **not** that accounting reconciles. This is an execution against the captured function and a reduced synthetic schema; it is not a live Production observation or full schema-parity proof.
+
+#### Required accounting policy before any rollout
+
+The candidate direction is a single per-fill quote-settlement quantization boundary at the wallet/ledger scale: quantize gross and fee consistently to 8 decimal places, derive the settled total from those quantized components, and use that exact settled total for wallet delta, reservation consumption and transaction ledger. Keep base-asset quantity precision separate and preserve the invariant that no positive base quantity is filled for a zero-quantized quote amount. Recompute remaining reserve/release from the same quantized policy. This is a proposed policy to validate, not an approved or deployed change.
+
+Next disposable-CI gates:
+1. Run the same non-terminating gross/fee cases against the candidate worker and prove wallet delta = reservation consumed = ledger amount after every partial fill and at final completion.
+2. Cover buy and sell, one fill and multiple partial fills, tiny positive amounts, fee rounding boundaries, insufficient reservation, and concurrent workers.
+3. Compare candidate and captured function outputs separately; never edit the captured snapshot.
+4. Retain the authoritative schema/constraint/index/trigger/RLS/ACL/ownership parity gate. Until all gates pass, exact-decimal accounting remains BLOCKED for Production.
+
+No Production writes, migrations, scheduler statements, worker/Cron actions, Auth/RLS/ACL changes, merge, deployment or paid resource were used. PR #77 remains Draft and unmerged.
