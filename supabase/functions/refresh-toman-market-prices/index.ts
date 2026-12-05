@@ -408,7 +408,7 @@ Deno.serve(async (req: Request) => {
       error_name: error instanceof Error ? error.name : "UnknownError",
     }));
     return json({
-      ...buildTomanRefreshStatus({ priceWriteFailed: stage === "price_upsert" }),
+      ...buildTomanRefreshStatus({ priceWriteFailed: stage !== "history_write" && stage !== "complete" }),
       success: false,
       error: error instanceof Error ? error.message : String(error),
     }, 502);
