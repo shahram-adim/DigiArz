@@ -60,3 +60,31 @@ Every test must use independent PostgreSQL sessions and the exact captured SQL b
 - Do not apply migrations, alter Production, invoke or reschedule any live worker/Cron, or touch live order/account data.
 - Keep PR #77 Draft and unmerged.
 - Do not implement or activate the canonical order worker until the cross-path locking, accounting policies, and independent review gates are closed.
+
+
+## Fixture-fidelity inspection — 2026-12-05 follow-up
+
+The existing CI race fixtures were inspected by blob SHA on this branch before deciding whether they can safely be extended into the deactivation matrix:
+
+| Fixture/source | Inspected blob SHA | What it actually provides | Limitation for the proposed deactivation race |
+|---|---|---|---|
+| `supabase/tests/exact_decimal_conditional_exit_setup.sql` | `8e2b8a8cda3f77c4bbebd18b444c1acbd9c99b95` | Hand-built minimal tables for profiles, orders, wallets, asset balances, reservations, trades, transactions and conditional orders; local auth.uid/current_account_is_active helpers | This is a purpose-built test schema, not a replay of the full production schema, constraints, triggers, grants or RLS policies |
+| `supabase/tests/exact_decimal_conditional_cancel_race_setup.sql` | `c268533c5629acd3a6e1e0e3afc2e87536501d4f` | Inserts two conditional orders/reservations and replaces `cancel_conditional_exit_order` with a fixture-local body; installs a sleep trigger on trade insert | The cancellation body is a copied test implementation and the sleep trigger deliberately pauses a fill; neither reproduces account deactivation |
+| `supabase/tests/exact_decimal_limit_worker_setup.sql` | `d4ee3de4500047ad73b387228d5f170e7e8ca9a5` | Minimal Limit worker tables and a fee helper | No account-deactivation function or canonical schema provenance |
+| `supabase/tests/exact_decimal_cancel_setup.sql` | `755c88f49e575231bd2a35df5563b40f81249e1a` | Fixture-local `cancel_limit_order` function | The function is test-defined; it is not itself proof of byte-for-byte migration parity |
+| `supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql` | `3360c21a69b7fae83a7f2494428367d1b7658e81` | Contains the checked-in `deactivate_my_account()` implementation and conditional worker/cancellation bodies | It alters an assumed pre-existing schema and references Supabase auth/cron objects; this migration alone is not a self-contained schema bootstrap |
+
+The migration's deactivation function first changes the profile to inactive, then updates Limit reservations before Limit order rows; it next updates conditional reservations before conditional order rows and finally conditional rows. The conditional worker, in contrast, locks conditional and parent order rows before it locks the reservation. This supports the source-level inversion hypothesis, but it does not prove a live deadlock.
+
+The existing conditional race test deliberately tests worker-vs-cancel in both winners; it does not test worker-vs-deactivation. Reusing its local cancellation function or its delayed-trade trigger as a deactivation substitute would not test the identified lock inversion.
+
+### Safe next implementation gate
+
+Before adding a worker/deactivation race script, build a disposable fixture that:
+1. starts from the same base DDL and constraints used by the captured migration chain (including the exact profile, order, reservation and conditional-order relationships);
+2. installs the exact checked-in `deactivate_my_account()` and worker function bodies from the migration/candidate under test, without replacing them with no-op stubs;
+3. runs both lock winners in independent PostgreSQL sessions and explicitly waits until each transaction owns its intended first lock before starting the opposing transaction;
+4. records SQLSTATE/deadlock victim and verifies full rollback, terminal parent/conditional/order states, reservation consumed-plus-released conservation, and wallet/asset/ledger/trade invariants;
+5. labels any test against draft candidate functions separately from tests against the captured migration functions.
+
+Until the base-schema provenance is established, do not claim a source-faithful end-to-end deactivation race and do not manufacture a green test from a partial schema. This follow-up remains documentation-only and does not change Production, migrations, live Cron, workers, order-engine behavior, or permissions.
