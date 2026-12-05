@@ -12,18 +12,44 @@ BEGIN
   INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,display_symbol,is_enabled)
   VALUES (v_pair_a,'asset-alpha','DUPUSDT',true),(v_pair_b,'asset-beta','DUPUSDT',true);
 
-  INSERT INTO public.canonical_market_quotes(pair_id,price,provider,provider_asset_id,observed_at)
-  VALUES (v_pair_a,0.000000000000000000000001,'CoinGecko','asset-alpha',now()),
-         (v_pair_b,12.5,'CoinGecko','asset-beta',now());
+  INSERT INTO public.canonical_provider_asset_mappings
+    (mapping_id,provider_key,provider_asset_id,network_key,pair_id,status,source_reference,reviewed_at)
+  VALUES
+    ('aaaaaaaa-1111-4111-8111-111111111111','coingecko','asset-alpha','',v_pair_a,'verified','fixture:coingecko/asset-alpha',now()),
+    ('bbbbbbbb-2222-4222-8222-222222222222','coingecko','asset-beta','',v_pair_b,'verified','fixture:coingecko/asset-beta',now()),
+    ('cccccccc-3333-4333-8333-333333333333','exampleexchange','native-alpha-123','network-a',v_pair_a,'verified','fixture:exampleexchange/native-alpha-123',now()),
+    ('dddddddd-4444-4444-8444-444444444444','exampleexchange','native-alpha-123','network-b',v_pair_b,'verified','fixture:exampleexchange/native-alpha-123/network-b',now());
 
-  -- Current provider_asset_id is deliberately canonical CoinGecko identity,
-  -- not a provider-native identifier. A mismatched native ID must fail closed
-  -- until an explicit provider-asset mapping is designed and tested.
+  INSERT INTO public.canonical_market_quotes(mapping_id,pair_id,price,provider,provider_asset_id,observed_at)
+  VALUES ('aaaaaaaa-1111-4111-8111-111111111111',v_pair_a,0.000000000000000000000001,'coingecko','asset-alpha',now()),
+         ('bbbbbbbb-2222-4222-8222-222222222222',v_pair_b,12.5,'coingecko','asset-beta',now()),
+         ('cccccccc-3333-4333-8333-333333333333',v_pair_a,1.25,'exampleexchange','native-alpha-123',now());
+
+  -- A mapping's exact pair/provider/native ID tuple is mandatory.
   BEGIN
-    INSERT INTO public.canonical_market_quotes(pair_id,price,provider,provider_asset_id,observed_at)
-    VALUES (v_pair_a,1.25,'ExampleExchange','native-alpha-123',now());
-    RAISE EXCEPTION 'Mismatched provider-native asset ID unexpectedly accepted';
-  EXCEPTION WHEN foreign_key_violation THEN NULL;
+    INSERT INTO public.canonical_market_quotes(mapping_id,pair_id,price,provider,provider_asset_id,observed_at)
+    VALUES ('cccccccc-3333-4333-8333-333333333333',v_pair_b,1.25,'exampleexchange','native-alpha-123',now());
+    RAISE EXCEPTION 'Wrong-pair provider-native quote unexpectedly accepted';
+  EXCEPTION WHEN check_violation OR foreign_key_violation THEN NULL;
+  END;
+
+  -- Unverified and disabled mappings must never authorize quote ingestion.
+  INSERT INTO public.canonical_provider_asset_mappings
+    (mapping_id,provider_key,provider_asset_id,network_key,pair_id,status,source_reference)
+  VALUES
+    ('eeeeeeee-5555-4555-8555-555555555555','exampleexchange','pending-native','',v_pair_a,'pending','fixture:pending'),
+    ('ffffffff-6666-4666-8666-666666666666','exampleexchange','disabled-native','',v_pair_a,'disabled','fixture:disabled');
+  BEGIN
+    INSERT INTO public.canonical_market_quotes(mapping_id,pair_id,price,provider,provider_asset_id,observed_at)
+    VALUES ('eeeeeeee-5555-4555-8555-555555555555',v_pair_a,1,'exampleexchange','pending-native',now());
+    RAISE EXCEPTION 'Pending mapping unexpectedly authorized a quote';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.canonical_market_quotes(mapping_id,pair_id,price,provider,provider_asset_id,observed_at)
+    VALUES ('ffffffff-6666-4666-8666-666666666666',v_pair_a,1,'exampleexchange','disabled-native',now());
+    RAISE EXCEPTION 'Disabled mapping unexpectedly authorized a quote';
+  EXCEPTION WHEN check_violation THEN NULL;
   END;
 
   INSERT INTO public.canonical_demo_wallets(user_id,balance)
@@ -114,12 +140,12 @@ BEGIN
   SELECT count(*) INTO v_count
   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname='public'
-    AND c.relname IN ('canonical_demo_pairs','canonical_market_quotes','canonical_demo_wallets',
+    AND c.relname IN ('canonical_demo_pairs','canonical_provider_asset_mappings','canonical_market_quotes','canonical_demo_wallets',
       'canonical_asset_balances','canonical_demo_orders','canonical_order_outbox','canonical_order_reservations',
       'canonical_conditional_orders','canonical_stop_limit_orders','canonical_demo_trades',
       'canonical_demo_ledger_entries')
     AND c.relrowsecurity;
-  IF v_count <> 11 THEN RAISE EXCEPTION 'Expected RLS on 11 canonical tables, got %',v_count; END IF;
+  IF v_count <> 12 THEN RAISE EXCEPTION 'Expected RLS on 12 canonical tables, got %',v_count; END IF;
   IF has_table_privilege('authenticated','public.canonical_demo_orders','INSERT')
      OR has_table_privilege('authenticated','public.canonical_demo_wallets','UPDATE')
      OR has_table_privilege('anon','public.canonical_demo_pairs','SELECT') THEN
@@ -190,6 +216,8 @@ BEGIN
   IF v_count <> 1 THEN RAISE EXCEPTION 'Order RLS leak or missing owner row: %',v_count; END IF;
   SELECT count(*) INTO v_count FROM public.canonical_demo_pairs;
   IF v_count <> 2 THEN RAISE EXCEPTION 'Authenticated pair catalog read failed: %',v_count; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_provider_asset_mappings;
+  IF v_count <> 4 THEN RAISE EXCEPTION 'Only verified provider mappings should be visible: %',v_count; END IF;
 END $$;
 RESET ROLE;
 
