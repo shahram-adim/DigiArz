@@ -33,7 +33,7 @@ export function buildTomanRefreshSuccessResponse({
     history_complete: !historyFailed,
     updated_at: updatedAt,
     sources,
-    ...(historyFailed ? { history_warning: String(historyWarning).slice(0, 220) } : {}),
+    ...(historyFailed ? { history_warning: "history_write_failed" } : {}),
     note,
   };
 }
