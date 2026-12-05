@@ -234,3 +234,48 @@ Tested commit: `dbf838f33058dd2096ead82e11b6d609cad0eb88`.
 
 ### Safety
 No Production or Recovery-Test business rows were read or changed. No Production SQL, migration, ACL/RLS/Auth/permission change, Cron/Worker/order-engine change, merge, deployment, or paid infrastructure was used. Exact-decimal rollout remains BLOCKED.
+
+
+## Checkpoint «شهرام ۴۶۵» — authorized live catalog-only evidence — 2026-12-05
+
+### Live project and database
+- Supabase project `gfoaubfilhttnwjykaox` (DigiArz) responds `ACTIVE_HEALTHY`.
+- PostgreSQL engine/version reported by project metadata: 17 / `17.11.0.018`.
+- All database operations in this checkpoint were catalog-only SELECTs plus metadata listing. No business rows were selected or changed.
+
+### External dependency closure now captured from live catalogs
+- `public.crypto_assets` exists with the worker-required `coingecko_id`, `symbol`, `name`, and `is_active` columns, plus price/market metadata. RLS is enabled; observed SELECT policy `crypto_assets_public_read` is permissive for anon/authenticated with `USING (true)`. ACL grants SELECT to anon/authenticated and full table privileges to service_role.
+- `public.admin_market_listings` exists with `coingecko_id` PK candidate, nullable `added_by uuid`, and `created_at timestamptz NOT NULL DEFAULT now()`. RLS is enabled; observed policy `admin_market_listings_public_read` is permissive for anon/authenticated with `USING (true)`. Current ACL: postgres and service_role only. This resolves the old dated ACL ambiguity in favor of the live catalog at this checkpoint.
+- `private.market_price_sync_requests` exists with `request_id bigint NOT NULL`, `queued_at timestamptz NOT NULL DEFAULT now()`, and `provider text NOT NULL DEFAULT 'CoinGecko'`. RLS is enabled, owner postgres, ACL postgres-only, and no policies were returned.
+- `net.http_request_queue` and `net._http_response` are present, owned by supabase_admin. pg_net is installed at `0.20.4` in schema `extensions`; pg_cron is `1.6.4` in `pg_catalog`. No queue/worker jobs were changed.
+- Current live function owner/SECURITY DEFINER/EXECUTE ACL observations:
+  - `public.current_account_is_active()`: postgres owner, SECURITY DEFINER; EXECUTE postgres/authenticated/service_role.
+  - `public.execute_demo_trade(text,text,numeric,numeric)`: postgres owner, SECURITY DEFINER; EXECUTE postgres/authenticated/service_role.
+  - `public.get_demo_trading_fee_rate(text,text)`: postgres owner, SECURITY DEFINER; EXECUTE postgres/authenticated/service_role.
+  - `public.place_limit_order(text,text,numeric,numeric)`: postgres owner, SECURITY DEFINER; EXECUTE postgres/authenticated/service_role.
+  - `public.process_limit_orders()`: postgres owner, SECURITY DEFINER; EXECUTE postgres/service_role only.
+  - `public.refresh_market_prices()`: postgres owner, SECURITY DEFINER; EXECUTE postgres only.
+- Live applied migration metadata was listed and now includes the December 3–4 Toman atomic history/lease and precision migrations; this is current migration-history evidence, not a complete schema dump or proof every historical migration file is present.
+
+### Critical RLS finding — explicitly NOT remediated
+The live catalog and Supabase advisor report RLS disabled on exactly these two private backup tables:
+- `private.digiarz_pg_net_queue_backup_20261121`
+- `private.digiarz_pg_net_response_backup_20261121`
+
+Both have `relrowsecurity=false`, `relforcerowsecurity=false`, owner postgres, default ACL (no explicit relacl), and no policies were returned. The Supabase advisor flags this as critical and states the tables may be exposed to anon/authenticated roles. Their location in `private` is not treated as sufficient remediation.
+
+**Owner decision required:** do not apply this automatically. Candidate containment SQL, if the owner chooses to enable RLS, is:
+
+```sql
+ALTER TABLE private.digiarz_pg_net_queue_backup_20261121 ENABLE ROW LEVEL SECURITY;
+ALTER TABLE private.digiarz_pg_net_response_backup_20261121 ENABLE ROW LEVEL SECURITY;
+```
+
+These statements alone create no policies; access will be denied to roles subject to RLS unless appropriate policies are subsequently defined. First confirm intended retention/restore access and inspect effective grants/role memberships. No policy was invented and no change was made.
+
+### Revised status and next gate
+- The previously missing crypto_assets/admin_market_listings/market_price_sync_requests column closure is now directly evidenced by the live catalog.
+- Function owner and EXECUTE ACL gaps listed above are closed for the six named functions at this snapshot.
+- Remaining parity work: full DDL constraints/indexes/triggers/policies/ACLs for all transitive objects, role memberships/default privileges/schema USAGE, exact pg_net object signatures/ACLs, and reproducible export provenance.
+- Critical backup-table RLS finding remains open pending explicit owner decision.
+- Exact-decimal rollout remains BLOCKED; PR #77 remains Draft/unmerged. No Production changes, migration, merge, deployment, Cron/Worker/order-engine modification, or paid infrastructure was performed.
