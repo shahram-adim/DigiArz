@@ -153,3 +153,18 @@ The PR-head workflow was updated to create a dedicated disposable PostgreSQL dat
 The accounting fixture verifies the exact 8-place buy/sell scenario encoded in the test: buy wallet 989.99 and BTC 1; sell wallet 9.99 and BTC 1; reservation consumption 10.01 and 1; eight trade rows and matching transaction sums 10.01 and 9.99. This is evidence for those controlled values only. It does not test non-terminating gross/fee values or prove full Production schema/ACL/RLS parity.
 
 The workflow's disposable database creation and captured-worker execution both passed. The broader authoritative-schema reconciliation and precision-boundary accounting gates described above remain open. PR #77 remains Draft and unmerged; no Production operation was performed.
+
+
+### Precision-boundary accounting discrepancy identified — 2026-12-05
+
+A deterministic arithmetic review of the captured worker body identifies a concrete untested boundary mismatch. The function keeps `v_gross`, `v_fee`, `v_total` and reservation `consumed_amount` at unconstrained PostgreSQL `numeric` precision, but writes the wallet and transaction amounts into `numeric(24,8)` columns. For a controlled buy fill with quantity `0.25`, market price `10.123456789` and fee rate `0.001`:
+
+- Gross: `2.53086419725` USDT.
+- Fee: `0.00253086419725` USDT.
+- Worker total / reservation consumption: `2.53339506144725` USDT.
+- Wallet debit and transaction row after 8-place typmod rounding: `2.53339506` USDT.
+- Per-fill discrepancy: `0.00000000144725` USDT; four identical fills accumulate `0.00000000578900` USDT between reservation consumption and the 8-place wallet/ledger amounts.
+
+This is an arithmetic consequence of the captured assignments and the fixture's 8-place settlement columns; it is **not** a new live database observation and has not yet been executed as a SQL regression. The passing 8-place CI scenario does not cover it. Therefore the captured-worker accounting check is green only for its exact 8-place scenario; accounting parity at higher precision remains **blocked**. Before any rollout, add a disposable PostgreSQL regression using this boundary and define one explicit settlement quantization policy so wallet delta, reservation consumption and transaction ledger amount reconcile exactly. Do not edit the captured Production snapshot to make the test pass; any corrected candidate must be tested and reported separately.
+
+No Production operation, migration, shared Supabase action, merge or deployment was performed.
