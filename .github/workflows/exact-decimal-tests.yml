@@ -49,6 +49,12 @@ jobs:
             -f supabase/drafts/2026-11-15_exact_decimal_type_widening.sql \
             -f supabase/tests/exact_decimal_type_widening_integration.sql \
             -f supabase/tests/exact_decimal_type_widening_schema_verify.sql
+      - name: Characterize high-precision reservation versus 8-place USDT settlement
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/exact_decimal_rounding_boundary_characterization.sql
       - name: Verify widening preflight rejects invalid data atomically
         env:
           PGPASSWORD: postgres
