@@ -155,3 +155,18 @@ The current PR head `2c604d0a26a98c95560b9df0143c0b7fa85d464b` completed both fo
 The passing two-session lifecycle tests strengthen evidence for their specific paths, but they do **not** close the cross-RPC shared account/asset reservation serialization gate. In particular, Market-vs-Limit, Market-vs-cancel, and mixed conditional/Stop-Limit reserve-vs-reserve interleavings still need source-faithful tests against a complete authoritative schema, with conservation assertions. The separate worker/deactivation lock-cycle detector is a synthetic lock-inversion rehearsal, not proof that the actual Production RPC set is free of the race.
 
 No Production SQL, schema, Auth/RLS/ACL, Cron, worker, or order-engine changes were made. PR remains Draft and unmerged. The provisional 100 bps Market buffer and independent accounting/security review remain release gates.
+
+
+## Cross-ledger serialization audit — 2026-12-05
+
+A source-level comparison of the current draft schema and intake RPC identifies a prerequisite that must be resolved before writing a meaningful Market-vs-Limit concurrency test:
+
+- The canonical prototype creates its own `canonical_demo_wallets`, `canonical_asset_balances`, `canonical_demo_orders`, and `canonical_order_reservations`. Its Market intake locks the canonical wallet row for buys or canonical base-balance row for sells before calculating canonical reservations.
+- The schema file explicitly defines no RPCs, workers, migrations, triggers, or order-engine hooks. The inspected canonical RPC prototype currently defines wallet summary and Market intake; it does not yet provide canonical Limit placement, cancellation, TP/SL, or Stop-Limit write paths.
+- Existing Limit/conditional/Stop-Limit lifecycle tests exercise the legacy `orders` / `order_reservations` family and its existing wallet/balance paths. They do not prove mutual exclusion with the separate `canonical_demo_*` ledger.
+
+Therefore a synthetic Market-vs-Limit test that writes one row in each ledger would not test shared-funds safety; it could pass while the two paths still spend independently maintained balances. Do not claim a cross-RPC shared lock contract exists, and do not implement a worker that treats the two ledgers as one balance source.
+
+**Required architectural gate:** decide and owner-review one authoritative demo balance/reservation ledger for both canonical Market and all other order types, then implement the remaining canonical write/cancel RPCs against that same ledger (or explicitly define a safe, atomic bridge). Only after that, add two-session mixed-path tests that contend on the exact same owner/asset lock rows and assert total available + reserved + consumed/released conservation. This gate is independent of the passing legacy lifecycle races and the canonical Market intake-only tests.
+
+No existing order engine or legacy ledger was modified. No bridge, data migration, Production write, worker, Cron, or adapter activation was attempted. The 100 bps buffer remains provisional and independent accounting/security review remains required.
