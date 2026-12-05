@@ -1080,3 +1080,30 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - Continue from the exact latest PR head; inspect the canonical pair schema/RLS failure in workflow logs, fix only the test/draft issue on PR #77, and rerun CI on the resulting commit.
 - Keep PR #77 Draft and unmerged. No Production changes, migrations, deployment, permissions, cron/worker changes, or order-engine changes. No paid services or new infrastructure.
 - Recalculate progress only from verified current CI and scope evidence; never infer completion from elapsed days.
+
+
+## Live checkpoint «شهرام ۳۹۸» — 2026-12-05
+
+### Verified GitHub state
+- PR #77: https://github.com/shahram-adim/DigiArz/pull/77 — open, Draft, unmerged, mergeable.
+- Branch: `port/canonical-pair-mainline-2026-12-04`.
+- Exact head: `c3ecf8e4edac2400d28fa37de6abbff4662aad72`; base `main` at `7f8935901d7944f3818c471aefc626401d1e2d66`.
+- Compare: 241 commits ahead, 0 behind; 40 changed files.
+- Exact-head workflow **Exact decimal tests** run [47480583102](https://github.com/shahram-adim/DigiArz/actions/runs/47480583102): SUCCESS. All job steps passed, including decimal/browser integration, disposable PostgreSQL schema/RLS and rollback rehearsals, Market intake, outbox, owner-scoped idempotency, provider-native mapping, and two-session race suites.
+- Exact-head workflow **Day 12 Stop-Limit lock scope differential** run [47480583163](https://github.com/shahram-adim/DigiArz/actions/runs/47480583163): SUCCESS.
+- The two exact-head check-runs are green. GitHub combined commit status endpoint still reports `pending` with no legacy statuses; do not describe it as a third failed test or infer branch protection requirements without inspecting repository rules.
+
+### Scope boundary / remaining gates
+- The canonical adapter and UI bridge remain dormant; live `index.html` has not been cut over.
+- The draft Market intake RPC and durable outbox are prototype-only. The worker itself, depth-aware executable quote validation, fill/fee settlement, partial-fill lifecycle, cancellation RPC, and remaining canonical order-write RPCs are not complete.
+- The 100 bps buy-side reservation/slippage buffer is explicitly provisional; do not silently treat it as final policy or build worker execution around it without owner confirmation.
+- The last read-only Production fingerprint documented 2026-12-04 found canonical relations/RPCs absent. This is historical evidence and must be refreshed read-only before any future rollout proposal.
+- Earlier source audit still identifies semantic review gates for legacy Limit gross/fee rounding and Stop-Limit lock scope; differential tests describe behavior but do not choose the product/accounting policy.
+- Migration provenance/replay, full shared-ledger lifecycle, independent security/accounting review, and full web/Android/device QA remain separate gates. Green CI does not equal project completion or release readiness.
+
+### Safety
+- No merge, publish, Production SQL/migration/DML, Production permission/Auth/RLS/ACL change, worker/Cron deployment, existing order-engine change, or paid infrastructure was performed in this checkpoint.
+- Keep PR #77 Draft/unmerged and adapter dormant. Continue only with draft files and disposable PostgreSQL rehearsals; do not modify Production or the existing order engine.
+
+### Single next action
+- Continue a test-first, disposable-only implementation/review of the Market worker acceptance contract, beginning with depth-aware quote/slippage inputs and deterministic fill/fee/reservation accounting. Stop before implementing execution behavior where the provisional 100 bps policy or unresolved rounding semantics would require an owner decision.
