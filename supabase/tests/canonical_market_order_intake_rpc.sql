@@ -22,6 +22,20 @@ VALUES
 INSERT INTO public.canonical_asset_balances(user_id,coingecko_id,balance)
 VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','asset-market-intake',2);
 -- The schema/RLS rehearsal already seeded this owner's wallet (balance 50).
+-- Give the independent second-owner request a deterministic quote budget; this
+-- test verifies owner-scoped idempotency, not the separate insufficient-funds path.
+DO $market_second_owner_wallet_fixture$
+DECLARE v_rows integer;
+BEGIN
+  UPDATE public.canonical_demo_wallets
+     SET balance=100
+   WHERE user_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  GET DIAGNOSTICS v_rows=ROW_COUNT;
+  IF v_rows<>1 THEN
+    RAISE EXCEPTION 'Expected exactly one second-owner demo wallet fixture, updated %',v_rows;
+  END IF;
+END;
+$market_second_owner_wallet_fixture$;
 
 DO $market_security$
 DECLARE
