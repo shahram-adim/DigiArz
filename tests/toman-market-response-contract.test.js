@@ -56,11 +56,13 @@ test('marks cache hits as skipped rather than implying a fresh history write', a
   assert.equal(result.history_complete, false);
 });
 
-test('Edge Function uses the explicit contract for cache and post-upsert responses', () => {
+test('Edge Function uses the explicit contract and keeps current-price upsert fail-closed', () => {
   const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  const contract = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/response.mjs'), 'utf8');
   assert.match(source, /buildTomanRefreshSuccessResponse/);
-  assert.match(source, /history_status/);
-  assert.match(source, /history_complete/);
-  assert.match(source, /if \(!writeResponse\.ok\)/);
-  assert.match(source, /return json\(\{ success: false, error:/);
+  assert.match(source, /historyWarning/);
+  assert.match(contract, /history_status/);
+  assert.match(contract, /history_complete/);
+  assert.match(source, /if \\(!writeResponse\\.ok\\)/);
+  assert.match(source, /return json\\(\\{ success: false, error:/);
 });
