@@ -299,6 +299,16 @@ jobs:
             -f supabase/migrations/20261205120000_preserve_fractional_toman_in_usd_fallback_view.sql \
             -f supabase/tests/market_prices_with_toman_view_migration_verify.sql
 
+      - name: Rehearse additive versioned fractional Toman view without changing legacy contract
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_usd_toman_exact_view_test;"
+          psql -h localhost -U postgres -d digiarz_usd_toman_exact_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/market_prices_with_toman_view_migration_setup.sql \
+            -f supabase/drafts/2026-12-05_add_versioned_fractional_toman_view.sql \
+            -f supabase/tests/market_prices_with_toman_exact_view_verify.sql
+
       - name: Rehearse exact Toman provider price precision widening
         env:
           PGPASSWORD: postgres
