@@ -161,3 +161,14 @@ A focused source-level lock-order trace of migration `20261113162051_add_demo_ta
 - The worker's initial profile join is a read, not a row lock; it does not by itself serialize the worker against deactivation's profile update. The account-active check inside `execute_demo_trade()` also cannot be assumed to provide that serialization without a matching lock protocol.
 
 This makes the outstanding worker-vs-deactivation test a high-priority correctness gate, not merely a fixture-maintenance task. Do not patch live SQL or change the scheduled worker. Before proposing a fix, obtain authoritative base schema/trigger provenance and test alternative consistent lock orders in disposable PostgreSQL. Candidate approaches must be checked for all paths (limit and conditional, cancellation, placement, worker, and deactivation), not just this single pair. No Production change was made.
+
+
+## Synthetic two-session deadlock detector added to CI — 2026-12-05
+
+Added `supabase/tests/financial_lock_inversion_probe_setup.sql` and `supabase/tests/financial_lock_inversion_probe.sh`, and wired them into the PostgreSQL 17 Exact Decimal workflow. The probe creates two disposable synthetic rows and starts two independent PostgreSQL sessions:
+- worker-shaped session: lock parent order, then request reservation;
+- deactivation-shaped session: lock reservation, then request parent order.
+
+The harness requires PostgreSQL to report `deadlock detected` and one session to be aborted. It is intentionally labelled a **synthetic lock-order primitive test**, not a replay of `process_conditional_orders()` or `deactivate_my_account()`, and does not close the source-faithful RPC/schema parity gate. It establishes that PostgreSQL detects the exact two-row inversion pattern inferred from the migration source; it does not establish occurrence frequency or impact in Production.
+
+The workflow YAML and file contents were re-read after commit. CI run discovery for the latest head returned no associated run yet; result is pending/unverified. All changes remain on the existing Draft PR branch. No merge, Production, Recovery-Test, migration, live Cron/Worker, permissions, or deployment action was performed.
