@@ -252,3 +252,19 @@ The existing `exact_decimal_type_widening_schema_verify.sql` checks that the sel
 The source audit therefore does not justify upgrading the schema-parity status. It identifies specific next inputs needed: authoritative schema-only DDL or migration-history baseline for profiles, wallets, transactions, market_prices and demo_trading_pairs; complete trigger/function definitions including the transactions guard; table and function grants/owners; RLS and policies for every dependency relation; and the final migration ordering for those objects.
 
 No code or fixture was promoted as authoritative, and no schema test was described as Production parity. The next action remains source-baseline recovery, followed by a separately versioned manifest and disposable PostgreSQL 17 comparison. Exact-decimal rollout remains BLOCKED.
+
+
+### Recovery-catalog evidence update — 2026-12-05
+
+A schema-only catalog pass was completed against the existing `DigiArz-Recovery-Test` project (`zrriqwyolcjhbappocuw`, PostgreSQL 17.11.0.019). Project metadata confirmed ACTIVE_HEALTHY. The pass used verbose table metadata and read-only `pg_catalog` queries; no application rows or financial records were selected, and the recovery project was not modified.
+
+This newly recovered snapshot identifies three BEFORE INSERT triggers:
+- `guard_active_account_orders` on `public.orders`
+- `guard_active_account_trades` on `public.trades`
+- `guard_active_account_transactions` on `public.transactions`
+
+All call `private.guard_active_account_writes()`. Its recovered body selects the target user's `profiles.is_active` with `FOR SHARE` and rejects missing/inactive profiles. The snapshot also contains the real `current_account_is_active()` profile lookup and `get_demo_trading_fee_rate()` table-backed helper. This supersedes the earlier repository-search-only observation that the trigger name was found only in a no-op fixture. It does **not** establish current Production parity: the recovery restore is historical (handoff records 2026-11-21), and its workflow used `--no-owner --no-acl`; restored ownership/ACLs are not authoritative.
+
+The catalog also exposes concrete widening-fixture gaps: recovered `wallets` includes id, user_id, USDT and IRR balances, timestamp, unique user key and nonnegative-balance check; recovered `transactions` includes id, user_id, currency, amount, transaction_type, description, timestamp and nonzero-amount check. The current widening fixture models each as a single-column table. The manifest `docs/EXACT_DECIMAL_SCHEMA_PARITY_MANIFEST_2026-12-05.md` records the broader core-table, index, constraint, RLS, policy, trigger and helper evidence with explicit provenance limits.
+
+Next: reconcile these recovered definitions against current authoritative migrations or an approved current Production schema-only export, then build the disposable PostgreSQL 17 bootstrap. Do not copy this historical snapshot into a supposedly authoritative fixture until source parity is confirmed. Exact-decimal rollout remains BLOCKED.
