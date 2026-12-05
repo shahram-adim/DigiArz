@@ -27,4 +27,7 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+CREATE TRIGGER guard_active_account_trades
+BEFORE INSERT ON public.trades
+FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes();
 CREATE SCHEMA IF NOT EXISTS private;
