@@ -29,3 +29,10 @@ This is a source-faithful replay of the captured deactivation function and guard
 ## Safety
 
 PR #77 remains Draft/open/unmerged. No Production SQL write, migration, deploy, merge, Auth/RLS/ACL/grant, Cron/Worker, order-engine, or asset import changes. No paid services.
+
+## CI feedback and correction
+
+- Expanded replay run `47497204217` produced the intended PostgreSQL deadlock, with the trace showing the trade INSERT's `guard_active_account_writes()` waiting on the profile row while `deactivate_my_account()` was the opposing transaction.
+- That run failed because the test's wait predicate incorrectly searched `pg_stat_activity.query` for an inner UPDATE statement; PostgreSQL reports the outer `SELECT public.deactivate_my_account()` call for a PL/pgSQL function. This was a test-observation bug, not evidence against the deadlock reproduction.
+- Corrected the predicate to wait for the deactivation application session with `state='active'`, `wait_event_type='Lock'`, and the outer function-call query. Correction commit: `8b96eacc855de9fe80b151b388b153521a17f2dd`.
+- Exact Decimal rerun `47497421861` and Stop-Limit differential rerun `47497421877` were queued/in progress after this correction. The corrected replay remains unverified until the run finishes SUCCESS.
