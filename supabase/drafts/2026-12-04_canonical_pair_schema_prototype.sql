@@ -13,17 +13,70 @@ CREATE TABLE public.canonical_demo_pairs (
   UNIQUE (pair_id, base_coingecko_id)
 );
 
+-- Provider-native identities are namespaced; a ticker or native ID alone
+-- never establishes canonical identity. A mapping must be reviewed explicitly.
+CREATE TABLE public.canonical_provider_asset_mappings (
+  mapping_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_key text NOT NULL
+    CHECK (provider_key = lower(trim(provider_key)) AND provider_key <> ''),
+  provider_asset_id text NOT NULL CHECK (length(trim(provider_asset_id)) > 0),
+  network_key text NOT NULL DEFAULT ''
+    CHECK (network_key = lower(trim(network_key))),
+  pair_id uuid NOT NULL,
+  status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','verified','disabled')),
+  source_reference text NOT NULL CHECK (length(trim(source_reference)) > 0),
+  reviewed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (provider_key, provider_asset_id, network_key),
+  UNIQUE (mapping_id, pair_id, provider_key, provider_asset_id),
+  FOREIGN KEY (pair_id) REFERENCES public.canonical_demo_pairs(pair_id) ON DELETE RESTRICT,
+  CHECK ((status = 'verified' AND reviewed_at IS NOT NULL)
+      OR (status <> 'verified' AND reviewed_at IS NULL))
+);
+
 CREATE TABLE public.canonical_market_quotes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   pair_id uuid NOT NULL,
+  mapping_id uuid NOT NULL,
   price numeric(50,24) NOT NULL CHECK (price > 0),
-  provider text NOT NULL CHECK (length(trim(provider)) > 0),
+  provider text NOT NULL CHECK (provider = lower(trim(provider)) AND provider <> ''),
   provider_asset_id text NOT NULL CHECK (length(trim(provider_asset_id)) > 0),
   observed_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (pair_id, provider_asset_id)
-    REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id) ON DELETE RESTRICT
+  FOREIGN KEY (mapping_id, pair_id, provider, provider_asset_id)
+    REFERENCES public.canonical_provider_asset_mappings
+      (mapping_id, pair_id, provider_key, provider_asset_id) ON DELETE RESTRICT
 );
+
+CREATE FUNCTION public.canonical_require_verified_quote_mapping()
+RETURNS trigger LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = pg_catalog, public
+AS $verified_mapping$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.canonical_provider_asset_mappings m
+    WHERE m.mapping_id = NEW.mapping_id
+      AND m.pair_id = NEW.pair_id
+      AND m.provider_key = NEW.provider
+      AND m.provider_asset_id = NEW.provider_asset_id
+      AND m.status = 'verified'
+      AND m.reviewed_at IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'quote requires an exact verified provider-asset mapping'
+      USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$verified_mapping$;
+
+REVOKE ALL ON FUNCTION public.canonical_require_verified_quote_mapping()
+  FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER canonical_quotes_require_verified_mapping
+  BEFORE INSERT OR UPDATE ON public.canonical_market_quotes
+  FOR EACH ROW EXECUTE FUNCTION public.canonical_require_verified_quote_mapping();
 CREATE INDEX canonical_market_quotes_pair_latest_idx
   ON public.canonical_market_quotes(pair_id, observed_at DESC, id DESC);
 
@@ -261,6 +314,7 @@ ALTER TABLE public.canonical_stop_limit_orders
 -- RLS is enabled on every exposed relation. Pair and quote reads are public to authenticated users;
 -- all user-owned financial rows are owner-scoped. No client-side write grants are made.
 ALTER TABLE public.canonical_demo_pairs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.canonical_provider_asset_mappings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_market_quotes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_demo_wallets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.canonical_asset_balances ENABLE ROW LEVEL SECURITY;
@@ -274,6 +328,8 @@ ALTER TABLE public.canonical_demo_ledger_entries ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY canonical_pairs_authenticated_read ON public.canonical_demo_pairs
   FOR SELECT TO authenticated USING (true);
+CREATE POLICY canonical_provider_mappings_authenticated_read ON public.canonical_provider_asset_mappings
+  FOR SELECT TO authenticated USING (status = 'verified');
 CREATE POLICY canonical_quotes_authenticated_read ON public.canonical_market_quotes
   FOR SELECT TO authenticated USING (true);
 
@@ -296,6 +352,8 @@ CREATE POLICY canonical_ledger_owner_read ON public.canonical_demo_ledger_entrie
 
 REVOKE ALL ON TABLE
   public.canonical_demo_pairs,
+  public.canonical_provider_asset_mappings,
+  public.canonical_provider_asset_mappings,
   public.canonical_market_quotes,
   public.canonical_demo_wallets,
   public.canonical_asset_balances,
