@@ -155,6 +155,40 @@ BEGIN
 END;
 $market_reject$;
 
+DO $market_input_and_base_boundary$
+BEGIN
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1e2',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee18'
+    );
+    RAISE EXCEPTION 'Scientific-notation Market amount unexpectedly accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL;
+  END;
+
+  BEGIN
+    -- The prior sell reserved 0.5 BASE from a balance of 2; only 1.5 remains.
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','sell','1.5001',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee19'
+    );
+    RAISE EXCEPTION 'Market sell exceeding available base unexpectedly accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF;
+  END;
+
+  IF EXISTS (
+    SELECT 1 FROM public.canonical_demo_orders
+     WHERE idempotency_key IN (
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee18',
+       'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee19'
+     )
+  ) THEN
+    RAISE EXCEPTION 'Rejected Market boundary request left a durable order behind';
+  END IF;
+END;
+$market_input_and_base_boundary$;
+
 -- Change provider mapping as the disposable database owner, outside PL/pgSQL.
 RESET ROLE;
 UPDATE public.canonical_provider_asset_mappings
