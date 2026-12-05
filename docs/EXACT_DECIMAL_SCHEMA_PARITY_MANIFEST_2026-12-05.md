@@ -115,3 +115,26 @@ These files were fetched from an existing Draft PR branch for inspection only.
 No Production or Recovery-Test query/write was made in this step, no archival
 SQL was executed, no business rows were read, and no migration, permission,
 Cron/Worker/order-engine, merge, or publish action occurred.
+
+## Disposable catalog bootstrap added — 2026-12-05
+
+- Added `supabase/tests/fixtures/production_catalog_bootstrap_2026-12-03.sql`.
+  It reconstructs the 11 captured financial tables in FK dependency order from
+  the archived column/default/nullability/constraint metadata; then restores
+  the captured secondary indexes, helper functions, RLS flags, policies, and
+  three active-account triggers. It uses empty synthetic `auth.users` and a
+  minimal `crypto_assets(coingecko_id text)` external-FK stub only.
+- Added `supabase/tests/production_catalog_bootstrap_verify.sql` to assert
+  11 tables, 85 columns, 64 constraints, 11 policies, 11 enabled/non-forced
+  RLS flags, three triggers, and the captured `FOR SHARE` account guard.
+- Added a PostgreSQL 17 disposable CI step to run this bootstrap and verifier.
+  CI run for the latest bootstrap commit is pending/in progress; no success
+  is claimed until the exact-head run completes.
+- Important limitation: this is a **catalog-derived structural rehearsal**,
+  not a complete Production-equivalent database. It deliberately does not
+  replay source owners, ACLs, default privileges, all Supabase roles/extensions,
+  the full `crypto_assets` table, or every external dependency. The stub is
+  only to satisfy the captured FK during table creation. Do not use this
+  bootstrap as a migration or as proof of complete grants/RLS execution parity.
+- No application rows or financial records were copied. All SQL is intended
+  only for the disposable PostgreSQL 17 CI database.
