@@ -207,3 +207,30 @@ The base CREATE TABLE for `private.market_price_sync_requests` and the base
 CREATE TABLE for `public.crypto_assets` remain unlocated in the checked-in
 migration search. The queue migration found only adds a `provider` column.
 No schema has been invented to fill these gaps.
+
+
+
+## Checkpoint «شهرام ۴۶۳» — exact-head CI and dependency-closure recheck — 2026-12-05
+
+### Exact PR-head CI verification
+Tested commit: `dbf838f33058dd2096ead82e11b6d609cad0eb88`.
+
+- Exact Decimal workflow [47526794259](https://github.com/shahram-adim/DigiArz/actions/runs/47526794259): completed SUCCESS. The job completed all 41 numbered substantive steps, including captured Production Limit worker execution, real two-session worker/cancel and idempotency races, provider-native asset identity rehearsal, Toman history concurrency, and the two synthetic account-guard lock-cycle checks.
+- Stop-Limit lock-scope workflow [47526794264](https://github.com/shahram-adim/DigiArz/actions/runs/47526794264): completed SUCCESS. The PostgreSQL parent-only versus parent-plus-child lock differential passed.
+- Both workflow jobs were fetched after completion and report status=completed, conclusion=success. This evidence is tied to the exact commit above.
+
+### Dependency-closure recheck
+- Static repository search for base `CREATE TABLE` definitions of `public.profiles`, `public.orders`, `public.wallets`, and `public.order_reservations` continues to return incremental migrations and reduced test fixtures, not an authoritative complete base-schema bootstrap.
+- The test fixtures remain explicitly reduced and must not be promoted to Production DDL. The historical Recovery-Test catalog remains a snapshot, not current Production parity.
+- ACL gaps remain: final EXECUTE ACLs for `execute_demo_trade()`, `place_limit_order()`, and `process_limit_orders()` are not proven by the checked-in migration evidence; the `admin_market_listings` migration/catalog discrepancy remains unresolved.
+- External dependencies `public.crypto_assets` and `private.market_price_sync_requests` still lack authoritative base DDL in the searched migration archive. The exact `net` extension/runtime dependencies also require catalog/version/owner/grant evidence.
+- No schema was invented, no fixture was relabeled authoritative, and no Production catalog was queried in this pass.
+
+### Next safe gate
+1. Obtain an authorized, secret-safe schema-only export or current catalog-only manifest covering all transitive relations, triggers, functions, policies, grants, owners, extensions and migration provenance.
+2. Reconcile it against the archived migration evidence and record each discrepancy explicitly.
+3. Build the dependency-complete PostgreSQL 17 replay only in disposable CI, with synthetic data and outbound HTTP neutralized; add catalog parity assertions before claiming source-faithful worker/deactivation race coverage.
+4. Keep the canonical adapter dormant and PR #77 Draft/unmerged until all parity and financial-policy gates are independently reviewed.
+
+### Safety
+No Production or Recovery-Test business rows were read or changed. No Production SQL, migration, ACL/RLS/Auth/permission change, Cron/Worker/order-engine change, merge, deployment, or paid infrastructure was used. Exact-decimal rollout remains BLOCKED.
