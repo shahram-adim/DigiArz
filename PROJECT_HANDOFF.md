@@ -862,3 +862,15 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - PR #47 remains Draft/open/unmerged and mergeable. Physical Android installation, fingerprint enrollment, and login/logout/background-relock acceptance tests remain outstanding. APK is a debug review build, not production-signed.
 - No app code was merged to main; no release/deployment/publishing or Supabase/database/user-financial-data changes were made. This handoff entry is documentation-only.
 - Next: user installs the new APK and checks all three themes, password login, fingerprint enrollment/unlock, logout and relock. Fix only observed issues on PR #47; do not merge without explicit user approval.
+
+
+## 2026-12-05 — شهرام ۵۷۶: live crypto catalog refresh source recovered
+
+- Latest PR #76 remains open, Draft, unmerged. Current head before this handoff note: `d722b4d408cb64c9f353875c074dd14a18b81e78`.
+- CI for prior head `4c1bc69e8ea94aea15aad4bfc4111767861e99d6` completed successfully; the two previously running CI jobs also completed successfully.
+- Recovered the exact current Production `public.refresh_crypto_assets()` definition via read-only `pg_catalog.pg_get_functiondef()` (8,885 bytes). Preserved verbatim in `supabase/drafts/2026-12-05_captured_live_refresh_crypto_assets.sql`; explicitly evidence-only, not a migration, not to be applied.
+- Confirmed code-level cadence: after `scan_complete=true`, the function waits until `last_full_sync_at` is older than one day before resetting to page 1. It submits one 250-item CoinGecko page per invocation while a scan is incomplete, under advisory transaction lock `(20261108,500)`, HTTP timeout 20 seconds. Successful page responses update `current_price_usd`; Toman is derived only when USD_IRT is fresh within 30 minutes.
+- Updated `docs/audits/2026-12-05-kifpool-49-symbol-quote-gap.md` with the exact source findings and the remaining migration-provenance boundary.
+- Added `tests/crypto-assets-refresh-source-contract.test.js`; it is included automatically by the existing `node --test tests/*.test.js` workflow. Local source-pattern checks passed (11/11). New CI for commit `d722b4d...` is still in progress at handoff; do not claim it passed until completed.
+- Next safe task: use disposable PostgreSQL to characterize the captured function's page scheduling and response/error behavior, then design a distinct bounded fresh-quote path for verified exchange assets. Do not modify Production, Cron, permissions, order workers, or market-price cap; do not deploy the captured source. Preserve free-only constraints.
+- No Production schema/data/function/Cron/permissions, orders, trades, wallets, or balances were changed.
