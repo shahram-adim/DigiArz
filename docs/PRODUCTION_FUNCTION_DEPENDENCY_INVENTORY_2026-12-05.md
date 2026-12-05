@@ -138,3 +138,35 @@ make Production ACL/RLS/Auth changes.
 - Exact-decimal rollout remains **BLOCKED** pending source-faithful parity and
   explicit owner approval.
 - PR #77 must remain Draft/open/unmerged.
+
+
+## Follow-up: repository migration evidence recovered — 2026-12-05
+
+Static repository search on the PR #75 archive branch found additional migration
+evidence relevant to the external dependency closure:
+
+- `supabase/migrations/20261113171000_add_admin_curated_market_assets.sql`
+  defines `public.admin_market_listings` as:
+  - `coingecko_id text PRIMARY KEY`, FK to
+    `public.crypto_assets(coingecko_id) ON DELETE RESTRICT`;
+  - `added_by uuid`, FK to `auth.users(id) ON DELETE SET NULL`;
+  - `created_at timestamptz NOT NULL DEFAULT now()`;
+  - RLS enabled with an unconditional SELECT policy for anon/authenticated;
+    migration explicitly revokes all then grants SELECT to anon/authenticated.
+- `supabase/migrations/20261116203000_add_kucoin_to_scheduled_market_price_refresh.sql`
+  proves that `provider text NOT NULL DEFAULT 'CoinGecko'` was added to
+  `private.market_price_sync_requests`, but the checked-in migration search
+  did not locate the base CREATE TABLE definition. The queue's complete source
+  DDL and ACL therefore remain unresolved.
+- `public.crypto_assets` base CREATE TABLE was not located in the searched
+  migration archive. Existing migration references and a historical Recovery
+  snapshot are not substitutes for the exact current catalog definition.
+- The catalog ACL snapshot for `admin_market_listings` records read grants
+  for anon/authenticated plus service_role privileges. Treat the archived
+  migration and the 2026-12-03 catalog as distinct dated evidence; reconcile
+  their difference against a current authorized schema-only export rather
+  than silently choosing either source.
+
+These findings narrow the unknowns but do not close the external dependency
+set. Do not use the migration archive as a replay chain: its base provenance,
+applied ordering, and Production parity remain incomplete.
