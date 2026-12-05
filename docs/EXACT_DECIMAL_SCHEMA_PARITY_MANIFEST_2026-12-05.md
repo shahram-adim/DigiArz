@@ -1,0 +1,65 @@
+# Exact-decimal schema parity manifest — 2026-12-05
+
+## Purpose and evidence boundary
+
+This is a **recovery-snapshot manifest**, not a declaration of current Production parity and not a migration. It records catalog-only metadata recovered from the existing `DigiArz-Recovery-Test` project (`zrriqwyolcjhbappocuw`, PostgreSQL 17.11.0.019). The repository handoff records successful restore run `44298621534` and a schema inventory on 2026-11-21. The recovery workflow restored with `--no-owner --no-acl`; therefore restored ownership and ACL/grant metadata are not authoritative. The snapshot may also be older than the current Production schema.
+
+The inspection used table/catalog metadata (`list_tables` verbose and read-only `pg_catalog` queries) only. No table rows, account records, balances, orders, trades, reservations, transactions, or secrets were queried or used. The recovery database was not modified. No Production database was queried or modified in this step.
+
+## Recovered table structure — core financial dependency set
+
+| Table | Recovered structure / types | Constraints and indexes observed | Evidence state |
+|---|---|---|---|
+| `profiles` | `id uuid`, `email text NULL`, `created_at timestamptz NULL DEFAULT now()`, `is_active boolean NOT NULL DEFAULT true`, `deactivated_at timestamptz NULL` | PK `id` | Recovery catalog only; base migration source still not found |
+| `orders` | `id uuid`, `user_id uuid`, `symbol text`, `side text`, `order_type text DEFAULT 'market'`, `amount numeric(24,8)`, `price numeric(24,8) NULL`, `status text DEFAULT 'pending'`, `created_at timestamptz NULL DEFAULT now()`, `filled_amount numeric DEFAULT 0`, `remaining_amount numeric` | PK `id`; unique `(id,user_id)`; checks for amount/filled/remaining accounting, positive amount/price, side/type/status, limit price required; partial index for active Limit orders | Recovery catalog only; source migrations contain later constraints/alterations but not complete base DDL |
+| `order_reservations` | `id uuid`, `order_id uuid`, `user_id uuid`, `asset text`, `reserved_amount numeric`, `released_amount numeric DEFAULT 0`, `status text DEFAULT 'reserved'`, timestamps, `consumed_amount numeric DEFAULT 0` | PK `id`; composite FK `(order_id,user_id) -> orders(id,user_id)` ON DELETE CASCADE; accounting/amount/status checks; unique order index; user/status index | Recovery catalog only; base migration source still not found |
+| `wallets` | `id uuid`, `user_id uuid`, `balance_usdt numeric(24,8) DEFAULT 200`, `balance_irr numeric(24,0) DEFAULT 1000000000`, `created_at timestamptz NULL DEFAULT now()` | PK `id`; unique `user_id`; nonnegative balances check | Recovery catalog only; widening fixture is materially incomplete (only a single balance column) |
+| `asset_balances` | `id uuid`, `user_id uuid`, `asset text`, `balance numeric(28,8) DEFAULT 0`, timestamps | PK `id`; unique `(user_id,asset)`; uppercase asset and nonnegative balance checks | Recovery catalog only; fixture covers only selected structure |
+| `trades` | `id uuid`, `user_id uuid`, `symbol text`, `side text`, `amount numeric(24,8)`, `price numeric(24,8)`, `created_at timestamptz NULL DEFAULT now()`, `order_id uuid NULL` | PK `id`; FK `order_id -> orders(id)` ON DELETE SET NULL; positive amount/price and valid side checks; order/created index | Recovery catalog only; fixture is not full base DDL |
+| `transactions` | `id uuid`, `user_id uuid`, `currency text`, `amount numeric(24,8)`, `transaction_type text`, `description text NULL`, `created_at timestamptz NULL DEFAULT now()` | PK `id`; non-zero amount check | Recovery catalog only; widening fixture is materially incomplete (only amount column) |
+| `conditional_orders` | UUID keys; symbol/side/order_kind; unconstrained numeric trigger/amount/executed/limit fields; lifecycle timestamps/status/attempt fields | PK; unique parent order; FKs to parent/child orders; status/kind/side/symbol/amount/price/attempt checks; pending/child/user indexes | DDL, RLS and some grants are also present in TP/SL and Stop-Limit migrations |
+| `demo_trading_pairs` | `pair_symbol text`, `base_coingecko_id text`, `quote_asset text DEFAULT 'USDT'`, `is_enabled boolean DEFAULT true`, timestamps | PK pair symbol; unique base id; FK to `crypto_assets(coingecko_id)`; symbol/quote checks | Recovery catalog only for full definition |
+| `market_prices` | `symbol text`, `price numeric(38,18)`, `source text`, `updated_at timestamptz DEFAULT now()` | PK symbol; positive price check | Precision migration `20261115125926_expand_market_price_precision_for_micro_assets.sql` is a checked-in source for widening price precision |
+| `demo_trading_fees` | `quote_asset text`, `maker_fee_rate numeric(10,8)`, `taker_fee_rate numeric(10,8)`, enabled flag, timestamp | PK quote asset; symbol and 0..0.05 fee checks | Recovery catalog only for full definition |
+
+## Recovered account guard and helper definitions
+
+The recovery catalog reports exactly three non-system account-guard triggers in this financial set:
+
+- `guard_active_account_orders`: BEFORE INSERT on `public.orders`
+- `guard_active_account_trades`: BEFORE INSERT on `public.trades`
+- `guard_active_account_transactions`: BEFORE INSERT on `public.transactions`
+
+All execute `private.guard_active_account_writes()`. The recovered function body selects `profiles.is_active` for `NEW.user_id` with `FOR SHARE`, raises an exception if the account is not active, and returns `NEW`. The recovered definition is SECURITY DEFINER with an empty search_path. This is important new evidence versus the earlier repository-only search, which found only the no-op fixture stub.
+
+The recovered `public.current_account_is_active()` reads the caller's profile using `auth.uid()`, returns false when no active profile exists, and is SECURITY DEFINER with an empty search_path.
+
+The recovered `public.get_demo_trading_fee_rate(text,text)` validates maker/taker, reads the enabled row from `public.demo_trading_fees`, and raises when no fee configuration exists. It is SECURITY DEFINER with an empty search_path.
+
+**Caveat:** these are catalog definitions from the restored recovery project, not a fresh Production catalog read. Their bodies are strong leads for source reconciliation, but they must be compared with current migration history and a current authorized Production schema-only export before they are copied into a source-faithful test. The recovery restore omitted owner/ACL; the reported restored owner `postgres` is not a Production ownership assertion.
+
+## RLS and policy observations
+
+RLS was enabled (not forced) on all eleven financial tables listed above. Recovered policies included owner-scoped SELECT policies for orders, trades, asset balances, transactions, wallets, profile, and reservations; public/anonymous read policy for enabled demo trading pairs; and an authenticated owner-read policy for conditional orders. Policy expressions are preserved in the catalog evidence, but the recovery snapshot is not a source-of-truth for current grants or policy parity.
+
+## Direct implications for the current widening fixture
+
+The file `supabase/tests/exact_decimal_type_widening_setup.sql` is not a complete financial schema bootstrap:
+
+1. Its `wallets` and `transactions` tables each contain only a single column; recovered schema has complete identity, ownership, currency/type, timestamps, and balance fields plus constraints.
+2. Its `profiles` table omits email and deactivation metadata.
+3. It uses `current_account_is_active() RETURNS true` and a no-op `private.guard_active_account_writes()`, whereas the recovered snapshot contains real active-profile lookup and a row-share guard.
+4. It has no transactions guard trigger, whereas the recovered snapshot has one.
+5. Its catalog snapshot is generated from the same synthetic fixture and therefore proves only that the widening operation preserves that fixture's selected objects; it does not prove Production parity.
+
+## Remaining parity gates
+
+- Recover authoritative base DDL and migration provenance for `profiles`, `orders`, `order_reservations`, `wallets`, `asset_balances`, `trades`, `transactions`, `demo_trading_pairs`, `market_prices`, and `demo_trading_fees`.
+- Reconcile the three recovered trigger definitions and helper function bodies against the current Production catalog through an approved schema-only channel; do not inspect user rows.
+- Reconcile all function/table owners, SECURITY DEFINER/search_path, EXECUTE/table ACLs and default privileges from authoritative migrations/current Production metadata. Recovery ownership/ACLs are excluded.
+- Compare every constraint, index, trigger, policy, RLS flag, column type/default/nullability and FK in the disposable PostgreSQL 17 bootstrap against the reconciled source manifest.
+- Keep the widening fixture and worker integration fixtures explicitly labelled partial until those checks pass. Do not run candidate financial lifecycle tests against a guessed or incomplete schema.
+
+## Safety and release status
+
+This manifest is documentation only. No Production SQL, migration, schema, policy, grant, trigger, RPC, cron, worker, user data, or financial record was changed. No new project/branch/infrastructure was created. PR #77 remains Draft and unmerged. Exact-decimal rollout remains **BLOCKED** pending authoritative parity and explicit release approval.
