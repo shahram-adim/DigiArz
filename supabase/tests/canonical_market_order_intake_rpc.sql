@@ -294,3 +294,69 @@ END;
 $market_outbox_verify$;
 
 SELECT 'canonical Market intake RPC: PASS' AS result;
+
+
+-- Canonical Limit intake shares the same funds mutex and reservation ledger as
+-- Market. These fixtures run only in the disposable PostgreSQL rehearsal.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
+DO $canonical_limit_lifecycle$
+DECLARE
+  v_first jsonb;
+  v_replay jsonb;
+  v_cancel jsonb;
+  v_order uuid;
+  v_reservation numeric(50,24);
+  v_released numeric(50,24);
+  v_count integer;
+BEGIN
+  v_first:=public.place_canonical_limit_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1.25','5.00',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee21');
+  IF v_first->>'success'<>'true' OR v_first->>'status'<>'pending'
+     OR v_first->>'reserved_asset'<>'USDT'
+     OR v_first->>'reserved_amount'<>'6.250000000000000000000000'
+     OR v_first->>'replayed'<>'false' THEN
+    RAISE EXCEPTION 'Limit buy intake mismatch: %',v_first;
+  END IF;
+  v_order:=(v_first->>'order_id')::uuid;
+  v_replay:=public.place_canonical_limit_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','1.250','5.000',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee21');
+  IF v_replay->>'replayed'<>'true' OR (v_replay->>'order_id')::uuid<>v_order THEN
+    RAISE EXCEPTION 'Limit idempotent retry did not replay: %',v_replay;
+  END IF;
+  SELECT reserved_amount INTO v_reservation FROM public.canonical_order_reservations
+   WHERE order_id=v_order AND purpose='order_funds';
+  IF v_reservation<>6.25 THEN RAISE EXCEPTION 'Limit buy reserve incorrect: %',v_reservation; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_order_outbox WHERE order_id=v_order;
+  IF v_count<>1 THEN RAISE EXCEPTION 'Limit buy must enqueue exactly one outbox event'; END IF;
+
+  v_cancel:=public.cancel_canonical_limit_order(v_order);
+  IF v_cancel->>'success'<>'true' OR v_cancel->>'status'<>'cancelled'
+     OR v_cancel->>'released_amount'<>'6.250000000000000000000000' THEN
+    RAISE EXCEPTION 'Limit cancellation mismatch: %',v_cancel;
+  END IF;
+  SELECT released_amount INTO v_released FROM public.canonical_order_reservations
+   WHERE order_id=v_order;
+  IF v_released<>6.25 THEN RAISE EXCEPTION 'Limit cancellation did not release funds: %',v_released; END IF;
+  SELECT count(*) INTO v_count FROM public.canonical_demo_ledger_entries
+   WHERE order_id=v_order AND entry_type='release' AND amount=6.25;
+  IF v_count<>1 THEN RAISE EXCEPTION 'Limit cancellation must append exactly one release entry'; END IF;
+
+  v_first:=public.place_canonical_limit_order(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','sell','0.25','4.5',
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee22');
+  IF v_first->>'success'<>'true' OR v_first->>'reserved_asset'<>'BASE'
+     OR v_first->>'reserved_amount'<>'0.250000000000000000000000' THEN
+    RAISE EXCEPTION 'Limit sell intake mismatch: %',v_first;
+  END IF;
+  v_order:=(v_first->>'order_id')::uuid;
+  PERFORM public.cancel_canonical_limit_order(v_order);
+  SELECT released_amount INTO v_released FROM public.canonical_order_reservations
+   WHERE order_id=v_order;
+  IF v_released<>0.25 THEN RAISE EXCEPTION 'Limit sell cancellation did not release base: %',v_released; END IF;
+END;
+$canonical_limit_lifecycle$;
+RESET ROLE;
+SELECT 'canonical Limit intake/cancel lifecycle: PASS' AS result;
