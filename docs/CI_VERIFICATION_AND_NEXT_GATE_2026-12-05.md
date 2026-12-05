@@ -122,3 +122,10 @@ No business-row contents were read; no Production SQL writes, migrations, policy
 
 ### Safety
 This checkpoint records CI evidence only. No Production SQL write, migration, business-row read, Auth/RLS/ACL/permission change, Cron/Worker/order-engine change, merge, publish, or paid service/infrastructure was performed. PR #77 remains Draft and unmerged.
+
+
+### Source-archive refinement — «شهرام ۴۱۴» follow-up
+- Located the existing 59-entry applied-migration evidence archive on PR #75 branch `audit/56-asset-reconciliation-clean-2026-12-02`, with manifest and README. The archive states that its first 55 SQL bodies were recovered read-only from the applied migration ledger; four later Toman files are rollout-branch snapshots whose exact deployed SQL parity is explicitly unverified.
+- The archive is expressly labelled **evidence archive only — never replay these files** and sits outside `supabase/migrations/`. It is not a disposable bootstrap and must not be copied into the live migration path or passed to `supabase db push`.
+- This improves provenance for specific incremental migration bodies (including the Limit, conditional, and Stop-Limit engine migrations), but it does not supply the missing original base-table DDL, complete schema bootstrap, grants/ownership, or a complete dependency-ordered replay. The source-faithful test gate therefore remains open.
+- No archive SQL was executed or copied. No Production or Recovery-Test data was read or modified. No migration, live worker/Cron/order engine, permission, merge, or publish action was performed.
