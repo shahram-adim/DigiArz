@@ -141,3 +141,15 @@ The captured Production worker also performs `v_gross := v_qty * v_market_price`
 4. Retain the full-schema/ACL/trigger/RLS parity gate described above. Do not run any scheduler statements or touch shared Supabase projects.
 
 No workflow was dispatched by this documentation-only pass. No Production or Recovery-Test SQL was executed.
+
+
+### Captured Production Limit worker disposable execution — CI rerun 2026-12-05
+
+The PR-head workflow was updated to create a dedicated disposable PostgreSQL database, install the reduced synthetic worker fixture, then install the captured function from `supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql` and execute `supabase/tests/stop_limit_production_limit_worker_accounting.sql`. The captured function is therefore actually invoked by this step; the separate exact-decimal candidate integration remains a distinct test.
+
+- Exact Decimal workflow run [47518447761](https://github.com/shahram-adim/DigiArz/actions/runs/47518447761): SUCCESS; all 37 numbered substantive steps completed successfully. This includes the captured Production Limit worker disposable execution, quote freshness after wallet-lock wait, shared-wallet Market/Limit races, owner-scoped idempotency races, provider-native asset identity rehearsal, atomic Toman history concurrency, and both synthetic account-guard lock-cycle checks.
+- Stop-Limit lock-scope workflow run [47518447744](https://github.com/shahram-adim/DigiArz/actions/runs/47518447744): SUCCESS; all 6 numbered substantive steps completed successfully.
+
+The accounting fixture verifies the exact 8-place buy/sell scenario encoded in the test: buy wallet 989.99 and BTC 1; sell wallet 9.99 and BTC 1; reservation consumption 10.01 and 1; eight trade rows and matching transaction sums 10.01 and 9.99. This is evidence for those controlled values only. It does not test non-terminating gross/fee values or prove full Production schema/ACL/RLS parity.
+
+The workflow's disposable database creation and captured-worker execution both passed. The broader authoritative-schema reconciliation and precision-boundary accounting gates described above remain open. PR #77 remains Draft and unmerged; no Production operation was performed.
