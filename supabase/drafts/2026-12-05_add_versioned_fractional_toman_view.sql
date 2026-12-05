@@ -1,6 +1,8 @@
 -- Additive compatibility path: exact, freshness-gated USD-to-Toman fallback.
--- Only explicitly CoinGecko-ID-mapped enabled demo pairs and active admin listings
--- are eligible. Conflicting ticker mappings are excluded rather than guessed.
+-- This public security-invoker view deliberately uses ONLY enabled demo pairs,
+-- whose table is already readable under the current anon/authenticated grants.
+-- Admin-only listings are not treated as tradable pairs and are not exposed here.
+-- Conflicting market-symbol mappings are excluded rather than guessed.
 -- Legacy public.market_prices_with_toman remains unchanged.
 -- Draft-only candidate. Do not apply to Production without explicit owner approval.
 
@@ -15,21 +17,12 @@ WITH mapped AS (
   FROM public.demo_trading_pairs dp
   WHERE dp.is_enabled IS TRUE
     AND dp.base_coingecko_id IS NOT NULL
-
-  UNION
-
-  SELECT ca.coingecko_id,
-         pg_catalog.upper(ca.symbol) || 'USDT' AS market_symbol
-  FROM public.admin_market_listings l
-  JOIN public.crypto_assets ca ON ca.coingecko_id = l.coingecko_id
-  WHERE ca.is_active IS TRUE
+    AND dp.pair_symbol IS NOT NULL
 ),
 unambiguous AS (
   SELECT market_symbol,
          pg_catalog.min(coingecko_id) AS coingecko_id
   FROM mapped
-  WHERE market_symbol IS NOT NULL
-    AND coingecko_id IS NOT NULL
   GROUP BY market_symbol
   HAVING pg_catalog.count(DISTINCT coingecko_id) = 1
 )
