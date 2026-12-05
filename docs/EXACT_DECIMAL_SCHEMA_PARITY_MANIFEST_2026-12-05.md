@@ -138,3 +138,13 @@ Cron/Worker/order-engine, merge, or publish action occurred.
   bootstrap as a migration or as proof of complete grants/RLS execution parity.
 - No application rows or financial records were copied. All SQL is intended
   only for the disposable PostgreSQL 17 CI database.
+
+### First PostgreSQL 17 bootstrap CI finding
+- The first rehearsal successfully created all captured tables, indexes, helper functions,
+  RLS policies, and three triggers. The verifier then failed only because its textual
+  assertion searched for uppercase `FOR SHARE`, while the captured function body is
+  lowercase. This was a verifier case-sensitivity defect, not a DDL/bootstrap failure.
+- Corrected the assertion to use case-insensitive matching in
+  `supabase/tests/production_catalog_bootstrap_verify.sql`.
+- The corrected exact-head CI run has not yet been observed. Keep this rehearsal
+  unverified until the rerun passes.
