@@ -68,3 +68,12 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - `pg_stat_activity` again showed no currently active statement containing the view name. No matching PostgreSQL log event was found in the available recent log window; statement logging is not sufficient to establish historical client identity here.
 - No client address or application identity can be recovered for these historical statements from the available statistics. The direct 20-symbol query therefore remains unattributed, not confirmed external and not proven internal.
 - No production state was changed; all database checks remained read-only.
+
+## Follow-up attribution check — 2026-12-05 (read-only)
+
+- Re-read the current PR branch source, including `index.html`, `supabase/functions/refresh-toman-market-prices/index.ts`, and `supabase/functions/sync-iran-exchange-assets/index.ts`. The primary frontend market loader reads `market_prices` and `market_fx_rates) separately; the inspected frontend and these Edge Function entrypoints contain no direct reference to `market_prices_with_toman`.
+- Repository code search for the exact view name returned only the historical migration definition; it did not identify an application consumer. This search is not proof about external clients, generated SQL, other branches, or dynamically assembled requests.
+- Re-read the three retained `pg_stat_statements` rows. The direct 20-symbol SELECT and both 49-symbol CTE statements each have one call and are attributed by PostgreSQL statistics to role `postgres` in database `postgres`. The statistics do not expose a client identity, API key, application name, HTTP request, or caller origin. Therefore the 20-symbol statement remains unattributed; the role attribution cannot establish that it was an internal audit query.
+- No matching request was found in the already-reviewed 24-hour log window; this is not historical or complete API access logging.
+- Conclusion: repository-local direct consumers were not found in the inspected current branch, but the 20-symbol statement and any external/dynamic consumers remain unresolved. Keep the fractional-value migration unapplied in Production until the owner accepts the compatibility risk or a separately versioned API contract is adopted.
+- No Production schema/data/permissions, Auth settings, Cron/Worker, Edge Function, or order-engine changes were made.
