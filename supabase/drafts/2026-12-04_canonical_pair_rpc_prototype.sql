@@ -134,6 +134,13 @@ BEGIN
   SELECT q.price, q.observed_at
     INTO v_quote_price, v_quote_observed_at
     FROM public.canonical_market_quotes AS q
+    JOIN public.canonical_provider_asset_mappings AS m
+      ON m.mapping_id = q.mapping_id
+     AND m.pair_id = q.pair_id
+     AND m.provider_key = q.provider
+     AND m.provider_asset_id = q.provider_asset_id
+     AND m.status = 'verified'
+     AND m.reviewed_at IS NOT NULL
    WHERE q.pair_id = p_pair_id
    ORDER BY q.observed_at DESC, q.id DESC
    LIMIT 1;
