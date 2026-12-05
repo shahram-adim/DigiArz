@@ -11,6 +11,7 @@ CREATE TABLE public.trades(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, o
 INSERT INTO public.profiles VALUES ('11111111-1111-4111-8111-111111111111', true);
 INSERT INTO public.orders VALUES ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','partially_filled');
 INSERT INTO public.order_reservations VALUES ('22222222-2222-4222-8222-222222222222','11111111-1111-4111-8111-111111111111','reserved');
+ 
 
 -- Exact guard function body/lock target captured read-only from Production.
 CREATE OR REPLACE FUNCTION private.guard_active_account_writes()
