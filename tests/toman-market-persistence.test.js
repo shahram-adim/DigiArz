@@ -134,6 +134,6 @@ test('the live handler emits explicit price/history completion fields without br
   assert.match(source, /buildTomanRefreshStatus/);
   assert.match(source, /saved: rows\.length/);
   assert.match(source, /history_warning/);
-  assert.match(source, /stage === "price_upsert"/);
+  assert.match(source, /stage !== "history_write" && stage !== "complete"/);
   assert.match(source, /history_status/);
 });
