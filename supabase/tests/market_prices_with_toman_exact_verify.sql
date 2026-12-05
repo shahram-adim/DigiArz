@@ -1,3 +1,31 @@
+
+
+SET ROLE anon;
+DO $anon_read$
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.market_prices_with_toman_exact;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'anon must read only the one fresh enabled-pair fallback row; got %',v_count;
+  END IF;
+END
+$anon_read$;
+RESET ROLE;
+
+SET ROLE authenticated;
+DO $authenticated_read$
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.market_prices_with_toman_exact;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'authenticated must read only the one fresh enabled-pair fallback row; got %',v_count;
+  END IF;
+END
+$authenticated_read$;
+RESET ROLE;
+
 DO $verify$
 DECLARE
   v_count integer;
