@@ -133,10 +133,14 @@ BEGIN
   IF v_owner IS DISTINCT FROM 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid THEN
     RAISE EXCEPTION 'Cross-owner Market order has wrong owner: %',v_owner;
   END IF;
+  -- Authenticated RLS intentionally hides the first owner's row here.
+  -- Verify the second owner's row within this session; the schema rehearsal
+  -- separately proves the unique key is scoped by (user_id, idempotency_key).
   SELECT count(*) INTO v_count FROM public.canonical_demo_orders
-   WHERE idempotency_key='eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11';
-  IF v_count<>2 THEN
-    RAISE EXCEPTION 'Same idempotency key should be isolated to two owner-scoped orders; found %',v_count;
+   WHERE user_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+     AND idempotency_key='eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11';
+  IF v_count<>1 THEN
+    RAISE EXCEPTION 'Second owner should see exactly its own idempotent order; found %',v_count;
   END IF;
   PERFORM set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
 END;
