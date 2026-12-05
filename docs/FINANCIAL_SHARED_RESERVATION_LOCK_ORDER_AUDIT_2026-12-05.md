@@ -185,3 +185,21 @@ A second direct read of the checked-in source bodies confirms that the same inve
 - The exact source files inspected are `supabase/migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql` (Limit worker) and `supabase/migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql` (deactivation and conditional worker). This is a source-derived deadlock possibility, not evidence of an observed Production incident.
 
 The newly wired synthetic two-session probe validates PostgreSQL's deadlock detection for the two-row inversion primitive. It does not execute either financial RPC and must not be described as a full Limit/conditional worker-versus-deactivation regression. The source-faithful test remains blocked on authoritative base-schema, trigger, and dependency provenance. No live SQL, migration, worker, Cron, Production data, or permission was changed.
+
+
+## Final CI verification and remediation design gate — 2026-12-05
+
+The latest head `88895e9194ef9dfef6caf2c6eb5582aa12296d8b` completed both associated GitHub Actions checks successfully:
+
+- Exact Decimal run 3817, [run 47485025279](https://github.com/shahram-adim/DigiArz/actions/runs/47485025279): success. All 35 steps completed, including disposable PostgreSQL 17 exact-decimal widening/rollback checks, isolated entrypoint and lifecycle integrations, two-session Limit/TP-SL/Stop-Limit races, canonical-pair intake idempotency, owner-scoped idempotency, atomic Toman-history concurrency, and the synthetic two-session lock-inversion detector.
+- Lock Scope run 149, [run 47485025430](https://github.com/shahram-adim/DigiArz/actions/runs/47485025430): success. The parent-only and parent-plus-child row-lock rehearsal passed.
+
+These results validate the tests that actually ran. In particular, the lock-inversion detector is a synthetic two-row PostgreSQL primitive test; it is not a replay of the financial RPCs and does not establish a Production deadlock occurrence or resolve the worker/deactivation lock-order risk.
+
+### Remediation candidate to validate before any SQL change
+
+The checked-in source shows that account deactivation already updates the account's `profiles` row first, thereby taking a transaction-held row lock on that profile before touching reservations and orders. A plausible common serialization point is therefore the account profile row: each worker would have to identify candidate `user_id` values without taking financial row locks, lock/revalidate the corresponding active profile row first, and only then lock and process that account's order/conditional/reservation rows. Deactivation would continue to take the same profile lock first. This could serialize deactivation against workers without requiring deactivation to invert the worker's financial-row order.
+
+This is a design candidate, not an approved or proven patch. It must be checked against every writer and lifecycle path (Market/Limit placement and execution, conditional and Stop-Limit workers, cancellation, reservation release, and deactivation), account-state revalidation, `SKIP LOCKED` behavior, fairness/throughput, and transaction scope. Any worker that takes an order, conditional, or reservation lock before acquiring the profile mutex would reintroduce a possible inversion. The existing source and fixture provenance gaps prevent a trustworthy end-to-end proof at this point.
+
+Next gate: obtain authorized, secret-safe, schema-only DDL plus trigger and dependent-function definitions; compare them with the checked-in migrations; then implement and test the common account-lock protocol only in disposable PostgreSQL. Do not patch migrations, live workers, Cron, Production permissions, or Production data before that proof and explicit owner approval. PR #77 remains Draft and unmerged.
