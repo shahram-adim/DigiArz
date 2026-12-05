@@ -170,3 +170,40 @@ evidence relevant to the external dependency closure:
 These findings narrow the unknowns but do not close the external dependency
 set. Do not use the migration archive as a replay chain: its base provenance,
 applied ordering, and Production parity remain incomplete.
+
+
+## Follow-up: archived migration ACL evidence — 2026-12-05
+
+The following grant/revoke statements were located in the checked-in migration
+archive (these are migration-intent evidence, not proof of the final current
+Production ACL after every later migration):
+
+| Object | Archived migration evidence |
+|---|---|
+| `public.get_admin_market_listings()` | Migration `20261113171000` revokes PUBLIC and grants EXECUTE to anon/authenticated; `20261113172000` repeats that function ACL. |
+| `public.admin_add_market_listing(text)`, `public.admin_remove_market_listing(text)` | `20261113171000` revokes PUBLIC/anon and grants EXECUTE to authenticated. |
+| `public.admin_search_market_assets(text,integer)` | `20261113172000` revokes PUBLIC/anon and grants EXECUTE to authenticated. |
+| `public.place_conditional_exit_order(text,text,numeric,numeric)` | `20261113162051` revokes PUBLIC/anon and grants EXECUTE to authenticated. |
+| `public.process_conditional_orders()` | `20261113162051` revokes PUBLIC/anon/authenticated and grants EXECUTE to service_role. |
+| `public.place_stop_limit_order(text,text,numeric,numeric,numeric)` | `20261113181827` revokes PUBLIC/anon and grants EXECUTE to authenticated. |
+| `public.process_stop_limit_orders()` | `20261113181827` revokes PUBLIC/anon/authenticated and grants EXECUTE to service_role. |
+| `public.refresh_market_prices()` | `20261116203709` revokes PUBLIC, anon and authenticated; grants EXECUTE to postgres only. |
+
+Important ACL discrepancy: migration `20261113171000` initially grants
+anon/authenticated SELECT on `admin_market_listings`, while
+`20261113172000` later revokes all table privileges from those roles. The
+2026-12-03 catalog ACL snapshot records anon/authenticated read privileges
+again. The final grant state cannot be inferred from a single migration;
+current schema-only catalog evidence is needed.
+
+The checked-in migrations searched so far do not establish the final function
+EXECUTE ACLs for `execute_demo_trade()`, `place_limit_order()`, or
+`process_limit_orders()`. A rollout candidate explicitly warns that
+CREATE OR REPLACE preserves existing grants and that those grants must be
+verified during rehearsal. Do not copy candidate comments or assumptions into
+the source-parity fixture as ACL facts.
+
+The base CREATE TABLE for `private.market_price_sync_requests` and the base
+CREATE TABLE for `public.crypto_assets` remain unlocated in the checked-in
+migration search. The queue migration found only adds a `provider` column.
+No schema has been invented to fill these gaps.
