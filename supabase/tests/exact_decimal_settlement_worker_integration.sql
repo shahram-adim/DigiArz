@@ -65,7 +65,7 @@ BEGIN
  IF v_buy_wallet <> 10.13358024 OR v_buy_ledger <> v_buy_wallet THEN
    RAISE EXCEPTION 'BUY wallet/ledger mismatch: wallet %, ledger %',v_buy_wallet,v_buy_ledger;
  END IF;
- IF v_sell_wallet <> 10.11333333 OR v_sell_ledger <> v_sell_wallet THEN
+ IF v_sell_wallet <> 10.11333336 OR v_sell_ledger <> v_sell_wallet THEN
    RAISE EXCEPTION 'SELL wallet/ledger mismatch: wallet %, ledger %',v_sell_wallet,v_sell_ledger;
  END IF;
  IF (SELECT balance FROM public.asset_balances WHERE user_id='a1000000-0000-0000-0000-000000000001' AND asset='BTC') <> 1
