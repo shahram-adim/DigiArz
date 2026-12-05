@@ -143,6 +143,14 @@ test('all supported cancellation lifecycles target canonical UUID RPCs only',asy
 
 function queryClient(tables){
  const calls=[];
+ if(!Object.prototype.hasOwnProperty.call(tables,'canonical_provider_asset_mappings')){
+  const quotes=tables.canonical_market_quotes||[];
+  tables.canonical_provider_asset_mappings=quotes.map((q,i)=>{
+   q.mapping_id=q.mapping_id||'fixture-mapping-'+i;
+   return {mapping_id:q.mapping_id,pair_id:q.pair_id,provider_key:String(q.provider||'').trim().toLowerCase(),
+    provider_asset_id:q.provider_asset_id,network_key:'',status:'verified',reviewed_at:'2026-12-04T00:00:00Z'};
+  });
+ }
  return {
   calls,
   auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
@@ -208,6 +216,29 @@ test('canonical quote ingestion fails closed for stale, future, wrong-provider a
  }
 });
 
+
+test('canonical quotes require an exact verified provider mapping and support exchange-native IDs',async()=>{
+ const fixedNow=Date.parse('2026-12-04T10:00:00Z');
+ const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
+ const quote={mapping_id:'verified-native',pair_id:pair,price:'123.456',observed_at:'2026-12-04T09:59:30Z',provider:'exchange_a',provider_asset_id:'native-42'};
+ const mapping={mapping_id:'verified-native',pair_id:pair,provider_key:'exchange_a',provider_asset_id:'native-42',network_key:'network-a',status:'verified',reviewed_at:'2026-12-04T09:00:00Z'};
+ const valid=create(queryClient({canonical_demo_pairs:[pairRow],canonical_market_quotes:[quote],canonical_provider_asset_mappings:[mapping],crypto_assets:[{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}]}),{now:()=>fixedNow});
+ const rows=await valid.listEnabledPairs();
+ assert.equal(rows[0].tradable,true);
+ assert.equal(rows[0].price,'123.456');
+ for(const bad of [
+  [],
+  [{...mapping,status:'pending',reviewed_at:null}],
+  [{...mapping,pair_id:order}],
+  [{...mapping,provider_key:'exchange_b'}],
+  [{...mapping,provider_asset_id:'other-native'}]
+ ]){
+  const api=create(queryClient({canonical_demo_pairs:[pairRow],canonical_market_quotes:[quote],canonical_provider_asset_mappings:bad,crypto_assets:[]}),{now:()=>fixedNow});
+  const result=await api.listEnabledPairs();
+  assert.equal(result[0].tradable,false);
+  assert.equal(result[0].price,null);
+ }
+});
 
 test('canonical decimal transport preserves the full 24-digit precision contract',async()=>{
  const fixedNow=Date.parse('2026-12-04T10:00:00Z');
@@ -276,6 +307,7 @@ test('canonical catalog pagination and 500-ID quote chunks retain every enabled 
  assert.ok(rows.every(row=>row.tradable===true));
  assert.equal(c.calls.filter(x=>x.table==='canonical_demo_pairs').length,2);
  assert.equal(c.calls.filter(x=>x.table==='canonical_market_quotes').length,2);
+ assert.equal(c.calls.filter(x=>x.table==='canonical_provider_asset_mappings').length,2);
  assert.equal(c.calls.filter(x=>x.table==='crypto_assets').length,2);
  assert.deepEqual(c.calls.filter(x=>x.table==='canonical_demo_pairs').map(x=>[x.start,x.end]),[[0,499],[500,999]]);
 });
