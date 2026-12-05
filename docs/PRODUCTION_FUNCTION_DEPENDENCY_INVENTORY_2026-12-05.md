@@ -1,0 +1,140 @@
+# Production function dependency inventory — 2026-12-05
+
+## Scope and provenance
+
+Static dependency inventory of the archived, catalog-captured SQL snapshot
+`supabase/tests/fixtures/live_production_function_snapshot_2026-12-02.sql`
+(blob `1581685692ca55c60b685dbc7b89c2e899a991f7`) and table catalog
+`supabase/tests/fixtures/live_trading_table_catalog_2026-12-03.json`
+(blob `29ee006816faab1e1202be669c3e82b22f74fa01`), both on the existing
+PR #75 branch `audit/56-asset-reconciliation-clean-2026-12-02`.
+
+This is a source-reference inventory, **not** a complete replay script, current
+Production export, migration, or proof of source-faithful execution. Analysis
+was static only. No archived SQL was executed; no Production/Recovery database
+was queried or modified; no business rows were read.
+
+## Captured function set
+
+Seven function definitions are present in the 2026-12-02 snapshot:
+
+| Captured function | Direct internal table dependencies | Other direct dependencies |
+|---|---|---|
+| `public.execute_demo_trade(text,text,numeric,numeric)` | `asset_balances`, `demo_trading_pairs`, `market_prices`, `order_reservations`, `orders`, `trades`, `transactions`, `wallets` | `auth.uid()`, `current_account_is_active()`, `get_demo_trading_fee_rate()` |
+| `public.place_limit_order(text,text,numeric,numeric)` | `asset_balances`, `demo_trading_pairs`, `order_reservations`, `orders`, `wallets` | `auth.uid()`, `current_account_is_active()`, `get_demo_trading_fee_rate()` |
+| `public.process_limit_orders()` | `asset_balances`, `demo_trading_pairs`, `market_prices`, `order_reservations`, `orders`, `profiles`, `trades`, `transactions`, `wallets` | `get_demo_trading_fee_rate()`; PostgreSQL advisory-lock built-in |
+| `public.place_conditional_exit_order(text,text,numeric,numeric)` | `asset_balances`, `conditional_orders`, `demo_trading_pairs`, `order_reservations`, `orders`, `wallets` | `auth.uid()`, `current_account_is_active()` |
+| `public.process_conditional_orders()` | `conditional_orders`, `market_prices`, `order_reservations`, `orders`, `profiles` | `execute_demo_trade()`; PostgreSQL advisory-lock built-in |
+| `public.refresh_market_prices()` | `demo_trading_pairs`, `market_prices`, `private.market_price_sync_requests`, `public.admin_market_listings`, `public.crypto_assets` | `net._http_response`, `net.http_request_queue`, `net.http_get()`; JSON/HTTP response processing; advisory lock |
+| `private.guard_active_account_writes()` | `profiles` | trigger context and `NEW.user_id`; row lock `FOR SHARE` |
+
+The helper snapshot adds the definitions of
+`public.current_account_is_active()`,
+`public.get_demo_trading_fee_rate(text,text)`, and
+`private.guard_active_account_writes()`. The first two depend on
+`public.profiles`, `public.demo_trading_fees`, and `auth.uid()`; the
+guard depends on `public.profiles`.
+
+## External dependency closure — not reconstructed by the 11-table bootstrap
+
+The following objects are referenced by the captured functions but are not
+among the 11 tables in the current catalog-derived bootstrap:
+
+1. `public.crypto_assets` — referenced by `refresh_market_prices()` and
+   by the FK from `demo_trading_pairs.base_coingecko_id`. The bootstrap's
+   one-column stub (`coingecko_id text`) is intentionally insufficient for
+   worker replay: the captured worker also reads `symbol` and `is_active`.
+2. `public.admin_market_listings` — joined by `refresh_market_prices()`
+   to discover active market assets. Its exact columns, constraints, indexes,
+   RLS, grants, owner, triggers, and policies are not in the 11-table snapshot.
+3. `private.market_price_sync_requests` — queue-tracking relation read,
+   inserted, and deleted by `refresh_market_prices()`. Its schema, keys,
+   indexes, grants, owner, and policies are not reconstructed.
+4. `net._http_response` and `net.http_request_queue` — provider response
+   and queue relations consumed by `refresh_market_prices()`. Their exact
+   schema and execution environment are external to the bootstrap.
+5. `net.http_get()` — invoked for CoinGecko, KuCoin, and Gate.io requests.
+   This establishes a dependency on the HTTP extension/API surface in schema
+   `net` (commonly supplied by pg_net), but the exact installed extension
+   version, function signature, owner, grants, and runtime configuration must
+   be captured rather than assumed.
+6. `auth.uid()` and `auth.users` — Supabase authentication context. The
+   bootstrap's synthetic auth shim is adequate only for selected DDL creation;
+   it does not reproduce JWT/session behavior or Supabase role switching.
+
+The archived function bodies also rely on PostgreSQL built-ins including
+`gen_random_uuid()`, JSONB operators/functions, `pg_try_advisory_xact_lock`,
+`string_agg`, and standard numeric/date operations. Their availability and
+version should be recorded in the disposable server inventory. Do not assume
+that a plain PostgreSQL container reproduces Supabase extension configuration.
+
+## ACL evidence from the 2026-12-03 table catalog
+
+The archived JSON records these table ACL strings (they are evidence of
+captured grants, not a complete ownership/default-privilege export):
+
+| Table | Captured ACL |
+|---|---|
+| `asset_balances` | `{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}` |
+| `conditional_orders` | `{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}` |
+| `demo_trading_fees` | `{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}` |
+| `demo_trading_pairs` | `{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres,anon=r/postgres}` |
+| `market_prices` | `{postgres=arwdDxtm/postgres,anon=r/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}` |
+| `order_reservations` | `{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}` |
+| `orders` | `{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}` |
+| `profiles` | `{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}` |
+| `trades` | `{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}` |
+| `transactions` | `{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}` |
+| `wallets` | `{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}` |
+
+The table catalog shows RLS enabled and `force_rls=false` for all 11
+captured tables. This does not establish function EXECUTE grants, schema
+USAGE grants, function owners, default privileges, role memberships, or
+privileges on the external dependencies above. The function snapshot marks
+the captured financial functions SECURITY DEFINER with an empty search_path
+(except `refresh_market_prices()`, whose captured search_path is
+`pg_catalog`). The effective owner and exact EXECUTE ACL for each function
+remain unverified.
+
+## Safe replay plan and explicit exclusions
+
+Before claiming source-faithful parity, build a separate disposable-only
+dependency closure in this order:
+
+1. Record PostgreSQL version, installed extensions and versions, schemas,
+   roles, role memberships, and relevant configuration.
+2. Capture exact catalog DDL/ACL/owner/policy/trigger metadata for
+   `crypto_assets`, `admin_market_listings`,
+   `private.market_price_sync_requests`, and the required `net` objects.
+3. Capture function owner, SECURITY DEFINER, search_path, EXECUTE ACL,
+   schema USAGE, table ACL, sequence ACL, and default privileges separately.
+4. Reconstruct only the minimum required dependency structures in a
+   disposable PostgreSQL 17 database using synthetic rows and clearly named
+   stubs. Keep HTTP calls stubbed; do not send external requests.
+5. Add verifier assertions that compare each dependency's columns, types,
+   nullability, defaults, keys, indexes, triggers, RLS, policies and grants
+   against the archived source evidence. Label any intentionally stubbed
+   behavior as non-parity.
+6. Only then replay captured worker functions in a synthetic harness. Keep
+   financial policy decisions (rounding, reservation consumption, fees,
+   cancellation and lock scope) as separate approval gates.
+
+**Do not invoke or execute the captured `refresh_market_prices()` function**
+as part of the rehearsal. It contains real outbound HTTP request creation
+through `net.http_get()` and mutates provider queue and market-price tables.
+Any rehearsal must replace that boundary with a deterministic local stub.
+
+No SQL in this document is intended for Production. Do not apply the archive
+as migrations, run `db push`, alter the live Cron/Worker/order engine, or
+make Production ACL/RLS/Auth changes.
+
+## Current status
+
+- This is a documentation-only dependency inventory.
+- The 11-table catalog bootstrap remains a structural rehearsal, not full
+  Production parity.
+- The external market-data/HTTP dependency closure and function ACL/owner
+  metadata remain open.
+- Exact-decimal rollout remains **BLOCKED** pending source-faithful parity and
+  explicit owner approval.
+- PR #77 must remain Draft/open/unmerged.
