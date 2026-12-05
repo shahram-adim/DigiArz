@@ -34,7 +34,8 @@ test('canonical quote keeps the smallest supported positive price tradable witho
  const tiny='0.000000000000000000000001';
  const api=create(queryClient({
   canonical_demo_pairs:[{pair_id:pair,base_coingecko_id:'tiny-coin',quote_asset:'USDT',display_symbol:'TINYUSDT',is_enabled:true}],
-  canonical_market_quotes:[{pair_id:pair,price:tiny,observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'tiny-coin'}],
+  canonical_provider_asset_mappings:[{mapping_id:'tiny-verified-map',pair_id:pair,provider_key:'coingecko',provider_asset_id:'tiny-coin',network_key:'',status:'verified',reviewed_at:'2026-12-04T09:00:00Z'}],
+  canonical_market_quotes:[{mapping_id:'tiny-verified-map',pair_id:pair,price:tiny,observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'tiny-coin'}],
   crypto_assets:[{coingecko_id:'tiny-coin',symbol:'TINY',name:'Tiny Coin'}]
  }),{now:()=>fixedNow,maxQuoteAgeMs:60000});
  const [row]=await api.listEnabledPairs();
