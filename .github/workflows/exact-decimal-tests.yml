@@ -349,4 +349,15 @@ jobs:
           psql -h localhost -U postgres -d digiarz_day12_rounding_test -v ON_ERROR_STOP=1 -f supabase/tests/day12_limit_rounding_differential.sql
 
 
+      - name: Detect the financial worker/deactivation lock-order cycle with two PostgreSQL sessions
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_lock_inversion_test
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_lock_inversion_test;"
+          psql -h localhost -U postgres -d digiarz_lock_inversion_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/financial_lock_inversion_probe_setup.sql
+          bash supabase/tests/financial_lock_inversion_probe.sh
+
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
