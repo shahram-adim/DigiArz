@@ -78,6 +78,8 @@ test('market UI reports history failure and cache skips instead of claiming a co
   assert.match(page, /data\.history_status\s*\|\|\s*'unknown'/);
   assert.match(page, /historyStatus\s*===\s*'failed'/);
   assert.match(page, /historyStatus\s*===\s*'skipped_cached'/);
+  assert.match(page, /historyStatus\s*!==\s*'saved'/);
+  assert.match(page, /موفقیت کامل تأیید نیست/);
   assert.match(page, /data\.prices_saved/);
   assert.match(page, /data\.history_warning/);
 });
