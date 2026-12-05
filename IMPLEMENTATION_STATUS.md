@@ -2224,3 +2224,45 @@
 - اقدام ملموس: ممیزی تطبیق source مستقر با main، وضعیت scheduler/lease، تازه‌بودن aggregate داده و دسترسی‌های Stop-Limit؛ نتیجه در همین سند ثبت شد.
 - تست CI موجود روی SHA مبنا موفق است؛ تغییر این نوبت صرفاً مستندسازی است و CI جدید برای commit مستندسازی هنوز نتیجه ندارد.
 - گام بعد: بازیابی فایل‌های migration واقعی از GitHub history/tree یا مسیر درست؛ سپس همگام‌سازی امن source نسخه ۴ با main (چهار Provider و lease)، افزودن fixture/regressionهای چهار منبع و آزمون lease دو نشست در PostgreSQL 17 ایزوله. تا آن زمان هیچ deploy، migration، cron، grant یا تغییر مالی Production انجام نشود.
+
+
+## ممیزی شبانه مستقل — فید تومانی، زمان‌بندی و رفتار خطای تاریخچه — ۵ دسامبر ۲۰۲۶، ۰۲:۱۰ تهران
+
+### مبنای تازه GitHub و CI
+- آخرین HEAD مشاهده‌شده main پیش از این ثبت: `bd7f26454cdd988133dbf908ec553a4b404d8f4a`؛ آخرین کامیت با پیام `docs(qa): reconcile deployed Toman feed and Stop-Limit snapshot`.
+- Push workflow برای همین SHA: Run `47318318310`، شماره `3544`، وضعیت `completed/success`.
+- فایل وضعیت پیش از ویرایش با blob SHA `18c2051173155a3a39da8b0002f606c4e647280d` دریافت شد؛ فایل Edge Function main نیز با SHA `3bc012c1eb59df11a17267d589ddc126a3b5f961` خوانده شد.
+
+### وضعیت واقعی Supabase در زمان اجرا — فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است.
+- Migration ledger شامل ۵۵ نسخه است؛ آخرین نسخه `20261204085510 add_vault_backed_toman_refresh_scheduler`.
+- تابع Edge زنده `refresh-toman-market-prices` فعال، نسخه ۴، SHA-256 برابر `736004b2f894d7a3599dfeb79dbf7bf2e61f789e768bda689c2abb3afcbe1579` است؛ چهار منبع Nobitex، Wallex، Bit24 و Kifpool را فراخوانی می‌کند و lease را در finally با token همان اجرا آزاد می‌کند.
+- Cron `digiarz-toman-provider-refresh` (job 19) فعال و هر پنج دقیقه اجرا می‌شود. هشت اجرای اخیر از ۲۲:۰۵ تا ۲۲:۴۰ UTC همگی `succeeded` بوده‌اند. این موفقیت فقط موفقیت فراخوانی زمان‌بندی‌شده را ثابت می‌کند، نه موفقیت همه Providerها یا ثبت تاریخچه.
+- RPC تاریخچه `record_toman_market_price_history(jsonb,timestamptz)` در Production موجود است.
+
+### پوشش و تازگی داده
+- `market_toman_prices`: مجموع ۱,۶۳۵ ردیف؛ بیشترین `fetched_at=2026-12-04 22:40:03.788+00`.
+- تفکیک منبع: Bit24=172، Kifpool=1,073، Nobitex=226، Wallex=164.
+- در پنجره ۱۰ دقیقه‌ای: Bit24=172، Kifpool=1,073، Nobitex=226 و Wallex=157؛ بنابراین ۷ ردیف Wallex در این آستانه تازه نیستند و باید به‌صورت asset-level بررسی شوند، نه اینکه کل منبع سالم فرض شود.
+- `market_toman_price_history`: تعداد ۵,۲۶۱ ردیف؛ آخرین `recorded_at=2026-12-04 22:30:03.887+00`. اختلاف ده‌دقیقه‌ای با قیمت جاری نیازمند تطبیق cadence/سیاست نمونه‌برداری تاریخچه است؛ صرفاً با شمارش، خرابی یا کامل بودن تاریخچه اثبات نمی‌شود.
+
+### شکاف اولویت‌دار جدید در قرارداد پاسخ Edge Function
+- در کد مستقر نسخه ۴، خطاهای RPC تاریخچه در بلوک `catch` به `history_warning` تبدیل می‌شوند، اما پاسخ نهایی همچنان `success: true` برمی‌گرداند و قیمت جاری را موفق اعلام می‌کند.
+- این رفتار ممکن است برای مصرف‌کننده‌ای که فقط فیلد `success` را بررسی می‌کند، وضعیت partial-success را به‌اشتباه موفقیت کامل جلوه دهد. در عین حال، تغییر ساده به HTTP 5xx نیز می‌تواند با cache کوتاه ۴۵ ثانیه‌ای باعث retryای شود که تاریخچه را دوباره امتحان نمی‌کند.
+- اقدام فوری امن، تغییر Production نبود؛ گام بعد باید قرارداد پاسخ را صریح کند (مثلاً `prices_saved`, `history_saved`, `history_complete` و وضعیت partial مستقل) و رفتار retry/cache را با تست‌های واحد و fixture شبیه‌سازی کند. هر تغییر باید با مصرف‌کنندگان فعلی پاسخ سازگار باشد.
+
+### اختلاف source و حفاظت انتشار
+- فایل main هنوز با سه Provider قدیمی‌تر در شاخه اصلی قرار دارد، در حالی که Production نسخه ۴ چهار Provider مصوب و lease را اجرا می‌کند. استقرار مجدد فایل فعلی main خطر عقب‌گرد دارد؛ تا هم‌ترازی کامل source و فایل‌های وابسته، deploy ممنوع بماند.
+- Security/Health critical issues در پاسخ Issues برابر صفر بود؛ این به معنی رفع هشدارهای warning قبلی یا ممیزی کامل همه SECURITY DEFINERها نیست.
+
+### اقدام، تست و محدودیت
+- اقدام این نوبت: تطبیق مجدد HEAD/CI، فایل main، تابع مستقر، Migration ledger، Cron و run history، شمارش/تازگی هر Provider و زمان آخرین تاریخچه.
+- تست CI واقعی: Run `47318318310` روی SHA مبنا موفق؛ هیچ تست جدیدی روی کامیت مستنداتی این نوبت ادعا نمی‌شود.
+- همه Queryهای Supabase فقط SELECT/فهرست‌خوانی بودند. هیچ RPC نوشتنی، Edge Function، Worker مالی یا چرخه سفارش روی کاربران واقعی اجرا نشد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Migration، DDL، Cron، Secret، Grant، Policy، Deploy، Merge یا Release انجام نشد.
+
+### گام بعدی دقیق
+1. قرارداد پاسخ `refresh-toman-market-prices` و مصرف‌کنندگان آن را در GitHub جست‌وجو کن؛ برای خطای RPC تاریخچه، partial-success را صریح و قابل‌تشخیص کن بدون آنکه retry بی‌اثر ناشی از cache ایجاد شود.
+2. برای ۷ ردیف Wallex خارج از پنجره ۱۰ دقیقه، نماد و timestamp را فقط‌خواندنی استخراج و علت را با منطق merge/عدم حضور در فید تطبیق بده.
+3. cadence ثبت تاریخچه (۱۰ دقیقه) را با نیاز نمودارها و مصرف‌کنندگان مقایسه و پوشش asset/source را جداگانه اندازه‌گیری کن.
+4. Candidate main را با فایل‌ها و وابستگی‌های نسخه ۴ Production هم‌تراز و fixtureهای چهار Provider را در CI اجرا کن؛ تا آن زمان هیچ deploy انجام نشود.
