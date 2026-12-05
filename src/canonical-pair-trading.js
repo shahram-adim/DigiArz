@@ -64,11 +64,22 @@
         500
       );
       const ids=[...new Set(rows.map(x=>x.base_coingecko_id).filter(Boolean))],pairIds=rows.map(x=>x.pair_id);
-      const [quoteRows,assetRows]=await Promise.all([
-        pairIds.length?readRowsForIds('canonical_market_quotes','pair_id,price,observed_at,provider,provider_asset_id','pair_id',pairIds,'pair_id'):Promise.resolve([]),
+      const [mappingRows,quoteRows,assetRows]=await Promise.all([
+        pairIds.length?readRowsForIds('canonical_provider_asset_mappings','mapping_id,pair_id,provider_key,provider_asset_id,network_key,status,reviewed_at','pair_id',pairIds,'pair_id'):Promise.resolve([]),
+        pairIds.length?readRowsForIds('canonical_market_quotes','mapping_id,pair_id,price,observed_at,provider,provider_asset_id','pair_id',pairIds,'pair_id'):Promise.resolve([]),
         ids.length?readRowsForIds('crypto_assets','coingecko_id,symbol,name,image_url','coingecko_id',ids,'coingecko_id'):Promise.resolve([])
       ]);
-      const quotes=new Map(quoteRows.map(q=>[q.pair_id,q])),assets=new Map(assetRows.map(a=>[a.coingecko_id,a]));
+      const verifiedMappings=new Map(mappingRows
+        .filter(m=>m.status==='verified'&&!!m.reviewed_at)
+        .map(m=>[m.mapping_id,m]));
+      const quotes=new Map();
+      for(const q of quoteRows){
+        const mapping=verifiedMappings.get(q.mapping_id);
+        if(!mapping||mapping.pair_id!==q.pair_id||mapping.provider_key!==String(q.provider||'').trim().toLowerCase()||mapping.provider_asset_id!==q.provider_asset_id)continue;
+        const previous=quotes.get(q.pair_id);
+        if(!previous||Date.parse(q.observed_at)>Date.parse(previous.observed_at))quotes.set(q.pair_id,q);
+      }
+      const assets=new Map(assetRows.map(a=>[a.coingecko_id,a]));
       const symbolCounts=new Map();
       for(const pair of rows){const symbol=String(pair.display_symbol||'').trim().toUpperCase();if(symbol)symbolCounts.set(symbol,(symbolCounts.get(symbol)||0)+1)}
       return rows.map(p=>{
@@ -78,7 +89,7 @@
         // part of the canonical decimal contract.
         const quotePrice=q?.price;
         const validPrice=typeof quotePrice==='string'&&DECIMAL.test(quotePrice)&&/[1-9]/.test(quotePrice);
-        const fresh=!!q&&q.provider==='CoinGecko'&&q.provider_asset_id===p.base_coingecko_id&&validPrice&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
+        const fresh=!!q&&validPrice&&Number.isFinite(age)&&age>=-60000&&age<=maxQuoteAgeMs;
         const symbol=String(p.display_symbol||'').trim().toUpperCase(),identityAmbiguous=!!symbol&&symbolCounts.get(symbol)>1;
         return {...p,...(a||{}),price:fresh?q.price:null,quote_observed_at:q?.observed_at||null,quote_fresh:fresh,identity_ambiguous:identityAmbiguous,ticker_safe:!identityAmbiguous,tradable:fresh};
       });
