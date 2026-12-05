@@ -284,3 +284,28 @@ Both were reported with RLS disabled. The tool's advisory states that these tabl
 - Build a disposable PostgreSQL 17 replay from the newly captured live schema metadata plus complete role/function/trigger dependencies; seed only synthetic identities and balances.
 - Reproduce both Limit-worker/deactivation and conditional-worker/deactivation races using the exact live function/trigger bodies, then test a common profile-first serialization protocol across every writer/lifecycle path.
 - Do not modify Production, live RPCs, triggers, RLS, grants, Cron, workers, or order-engine until a source-faithful test passes and the owner explicitly authorizes a separate change.
+
+
+## Focused Production worker dependency capture — 2026-12-05 (catalog-only)
+
+A second read-only catalog query captured current definitions of `process_limit_orders()`, `process_conditional_orders()`, `execute_demo_trade(text,text,numeric,numeric)`, and `place_limit_order(text,text,numeric,numeric)`, plus the exact fee-table shape and routine ACL.
+
+### Confirmed transitive dependencies
+
+- `get_demo_trading_fee_rate(text,text)` is SECURITY DEFINER, STABLE, owned by `postgres`, with an empty search_path. Its execute ACL includes `postgres`, `service_role`, and `authenticated`. It reads `public.demo_trading_fees`.
+- `public.demo_trading_fees`: owner `postgres`; RLS enabled (FORCE RLS false); columns `quote_asset text NOT NULL`, `maker_fee_rate numeric(10,8) NOT NULL`, `taker_fee_rate numeric(10,8) NOT NULL`, `is_enabled boolean NOT NULL DEFAULT true`, `updated_at timestamptz NOT NULL DEFAULT now()`; primary key on quote_asset; fee-rate range checks 0..0.05 and uppercase-symbol format check. Table grants observed: postgres full owner privileges; service_role CRUD plus reference/trigger-related table privileges; no authenticated table grant was returned.
+- `execute_demo_trade()` reads enabled `demo_trading_pairs`, fresh `market_prices`, fee configuration, wallet, `order_reservations`, and `asset_balances`; it writes wallets, asset balances, orders, trades, and transactions. It calls `current_account_is_active()` and `get_demo_trading_fee_rate()`.
+- `place_limit_order()` reads enabled pairs and fee config; locks wallet and, for sells, asset balance; reads reservations; writes orders and order_reservations.
+- `process_conditional_orders()` reads profiles, conditional/order rows, market prices and reservations; it invokes `execute_demo_trade()`, then updates reservation, parent order and conditional order lifecycle state.
+- `process_limit_orders()` locks order → reservation → wallet, reads pair/market/fee data, updates wallet or asset balance, order and reservation, and inserts trade and transaction rows. The guard triggers on the ledger inserts add the profile `FOR SHARE` lock edge described in the source replay report.
+
+### Replay boundary
+
+This narrows the dependency inventory but does not yet constitute a complete transitive schema bootstrap. In particular, the full definitions/ACLs and all trigger/policy dependencies of `current_account_is_active()`, `demo_trading_pairs`, `market_prices`, `wallets`, `asset_balances`, `order_reservations`, `orders`, `conditional_orders`, `trades`, and `transactions` still need reconciliation with authoritative schema DDL. Catalog dependency rows do not reliably expose every PL/pgSQL body reference. Do not claim a complete source-faithful replay until those objects and referenced auth/extension dependencies are captured and reconciled.
+
+No user or financial rows were queried; only function definitions and schema/catalog metadata were read. No Production changes, permission changes, live worker/Cron actions, merge, or deployment were performed.
+
+### CI status at this capture
+
+- Exact Decimal run [47498107470](https://github.com/shahram-adim/DigiArz/actions/runs/47498107470): in progress at step 11; prior completed steps 1–10 succeeded. The two account-guard replay steps (34–35) had not yet run at capture time.
+- Stop-Limit lock-scope run [47498107471](https://github.com/shahram-adim/DigiArz/actions/runs/47498107471): completed SUCCESS, all 8 substantive steps succeeded.
