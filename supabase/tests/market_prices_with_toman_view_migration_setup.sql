@@ -24,6 +24,15 @@ VALUES ('MICROUSDT',0.000000000000000001,'fixture');
 INSERT INTO public.market_fx_rates(symbol,price_toman,is_stale)
 VALUES ('USD_IRT',1000000000,false);
 
+-- Model the exposed-table access contract used by security-invoker views.
+ALTER TABLE public.market_prices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.market_fx_rates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY market_prices_public_read ON public.market_prices
+  FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY market_fx_rates_public_read ON public.market_fx_rates
+  FOR SELECT TO anon, authenticated USING (true);
+GRANT SELECT ON public.market_prices, public.market_fx_rates TO anon, authenticated, service_role;
+
 CREATE VIEW public.market_prices_with_toman
 WITH (security_invoker=true) AS
 SELECT p.symbol,p.price AS price_usd,
