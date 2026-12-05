@@ -75,3 +75,26 @@ No Production/Recovery-Test data, SQL, migration, Auth/RLS/ACL, live Cron/Worker
 
 ### Safety
 No Production writes or business-row reads were performed. PR #77 remains Draft and unmerged; no publish, paid service, live Cron/Worker/order-engine change, or permission/security change was made.
+
+
+## Checkpoint «شهرام ۴۱۳» — expanded schema/RLS inventory, 2026-12-05
+
+### Exact-head verification
+- PR #77 head before this documentation commit: `ac71acb9eb4575a343c6fc2f508cc8b41b5286c1`; PR remains Draft and unmerged.
+- Exact Decimal run [47488575013](https://github.com/shahram-adim/DigiArz/actions/runs/47488575013): still running at last poll; 8 steps succeeded, no failures; active step was atomic lock-timeout rehearsal for widening migration.
+- Day 12 Stop-Limit lock scope differential [47488575004](https://github.com/shahram-adim/DigiArz/actions/runs/47488575004): still running at last poll; 4 steps succeeded, no failures; active step was parent-only vs parent-plus-child row-lock behavior.
+- Do not report either run as passed until GitHub reports completed/success.
+
+### Additional read-only catalog inventory
+- Read-only Supabase catalog review expanded to all non-system schemas for table/column metadata, keys and constraints; generated current TypeScript database types for `public` and `private`; inspected installed extensions, public/private RLS policies and RLS/force-RLS flags.
+- Public/private policy inventory currently shows RLS enabled on all listed application tables except two legacy private backup tables named `digiarz_pg_net_queue_backup_20261121` and `digiarz_pg_net_response_backup_20261121`; these two have RLS disabled. Their contents were NOT queried. Record as a separate access-boundary review item; do not alter policy or inspect backup data without explicit authorization.
+- The active-account guard remains a critical concurrency participant: its trigger function reads the profile row `FOR SHARE`. Any test model must include this profile lock alongside the order/reservation/wallet locks.
+- Generated TypeScript types and catalog metadata are useful inventories, not a portable authoritative DDL export: they do not fully encode function bodies, triggers, grants, ownership, extension configuration, all dependency ordering, or every PostgreSQL object needed for a faithful bootstrap.
+
+### Remaining work / safety
+1. Reconcile complete schema-only DDL and dependency provenance from migrations plus catalog definitions, including indexes, policies, grants, trigger/function dependencies and extension requirements.
+2. Build the disposable PostgreSQL 17 schema from verified source and exact function/trigger bodies, without copying any Production business rows or backup contents.
+3. Rehearse both lock winners for worker/deactivation and mixed placement/cancel/child-sync contention; include profile `FOR SHARE`, wallet locks, row-lock scopes, SKIP LOCKED, bounded retries and financial invariants.
+4. Keep PR #77 Draft/unmerged and adapter dormant. No production policy or schema remediation was applied.
+
+No business-row contents were read; no Production SQL writes, migrations, policy/grant/Auth/RLS changes, Cron/Worker changes, merge, publish, or paid infrastructure were performed.
