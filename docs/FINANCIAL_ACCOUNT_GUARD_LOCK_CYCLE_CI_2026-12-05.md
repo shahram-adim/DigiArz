@@ -123,3 +123,21 @@ Repository inspection of the current PR branch and matching migrations/tests est
 The repository now provides enough evidence to define the intended typmod transition and the required migration ordering, but not enough to claim a source-faithful, production-equivalent database. The next safe engineering step is a disposable PostgreSQL 17 harness built from an authoritative schema-only manifest (or a fully recovered migration baseline), followed by ordered DDL replay with scheduler statements excluded, exact worker/deactivation body capture, and parity assertions for constraints, indexes, triggers, RLS policies, ownership and grants. Until then, exact-decimal rollout and lock-cycle safety remain **not approved for Production**.
 
 No migration, scheduler statement, worker, Production SQL, Recovery-Test row access, merge, deployment or paid resource was executed in this reconciliation.
+
+
+### Captured worker source availability and CI coverage check — 2026-12-05
+
+A further branch inspection located `supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql` (333 lines). It is explicitly marked TEST FIXTURE ONLY and records the captured Production function definition and fingerprint `00ab429596fb99392666632967cde9c0`, with metadata owner=`postgres`, SECURITY DEFINER, empty search_path, EXECUTE denied to anon/authenticated and granted to service_role. This resolves the earlier uncertainty about whether the worker body itself is available as a captured source artifact.
+
+However, the current `.github/workflows/exact-decimal-tests.yml` Limit-worker integration step installs `exact_decimal_limit_worker_setup.sql` followed by the **draft exact-decimal worker candidate** `supabase/drafts/2026-11-15_exact_decimal_process_limit_orders.sql`, then runs `exact_decimal_limit_worker_integration.sql`. It does not install the captured Production snapshot. The captured snapshot is therefore source evidence, not yet proof that the existing integration suite executes that exact Production body.
+
+The captured Production worker also performs `v_gross := v_qty * v_market_price` and `v_fee := v_gross * v_fee_rate` directly before settlement accounting. It does not visibly quantize those values to the 8-decimal wallet/transaction precision at those assignments. This is a separate accounting correctness gate; do not silently alter the captured snapshot or mark exact-decimal accounting approved.
+
+#### Updated next test gate
+
+1. In a new disposable PostgreSQL 17 database, install the existing synthetic worker fixture, then install the captured Production worker snapshot (not the draft candidate) and execute controlled synthetic buy/sell cases. This is a bounded source-execution test, not a claim of full production-schema parity.
+2. Assert wallet, asset balance, reservation, trade and transaction arithmetic, including values whose gross/fee are not exactly representable at 8 decimals. Record whether database typmod rounding creates a mismatch between consumed reservation, wallet delta and ledger amount.
+3. Separately compare the candidate worker and captured Production worker; keep their evidence labeled independently.
+4. Retain the full-schema/ACL/trigger/RLS parity gate described above. Do not run any scheduler statements or touch shared Supabase projects.
+
+No workflow was dispatched by this documentation-only pass. No Production or Recovery-Test SQL was executed.
