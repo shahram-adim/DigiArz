@@ -93,3 +93,33 @@ The first four agree with the earlier Recovery-Test catalog inventory; the Limit
 4. Install the captured `process_limit_orders()` and deactivation/guard bodies without business-logic edits, verify body digests and role/security properties, then run both lock winners and all required invariants.
 
 No Recovery-Test rows were read or modified. No Production SQL, Migration, Auth/RLS/ACL change, Cron/Worker invocation, order-engine modification, merge, deployment or paid resource was used.
+
+
+### Exact-decimal schema dependency reconciliation — 2026-12-05
+
+Repository inspection of the current PR branch and matching migrations/tests establishes the following dependency map. This is a source review, not a claim that the ordered migration chain has been replayed.
+
+| Object / property | Recovered catalog snapshot | Existing source / candidate evidence | Reconciliation status |
+|---|---|---|---|
+| `orders` amount, price, filled, remaining | `numeric(24,8)` for amount/price; catalog snapshot includes the current columns/constraints | Exact-decimal candidate widens all four to `numeric(34,18)`; worker fixture defines only a reduced set of columns and omits the production constraints | Target typmod is explicit; full table DDL and dependencies still unproven |
+| `trades` amount, price | `numeric(24,8)` | Candidate widens to `numeric(34,18)`; worker fixture omits production FK/check/index/RLS details | Target typmod explicit; full relation parity unproven |
+| `asset_balances.balance` | `numeric(28,8)` | Candidate widens to `numeric(38,18)`; worker fixture keeps only key and balance fields | Target typmod explicit; full relation parity unproven |
+| `order_reservations` amounts | Snapshot uses the pre-rollout definitions | Candidate widens reserved/released/consumed to `numeric(38,18)`; type-widening fixture contains accounting check, composite order/user FK and unique order index, while worker fixture is reduced | Constraints are evidenced in one fixture, not established as complete source schema |
+| `conditional_orders` prices/amount | Snapshot contains Stop-Limit relation and metadata | Candidate widens amount/trigger/limit/executed prices to `numeric(34,18)`; source migrations add conditional exits and later Stop-Limit columns/checks | Requires ordered application of both feature migrations before candidate; no complete base schema replay yet |
+| `market_prices.price` | Recovery-Test catalog snapshot was older than the precision expansion | Migration `20261115125926_expand_market_price_precision_for_micro_assets.sql` changes price to `numeric(38,18)`; exact-decimal candidate assumes this already exists and does not widen it | Explicit prerequisite migration identified; verify its view/dependent-object effects in disposable replay |
+| `wallets.balance_usdt`, `transactions.amount` | `numeric(24,8)` | Candidate postflight preserves both at `numeric(24,8)`; worker fixture uses the same settlement precision | Intentional 8-place quote/ledger boundary |
+| Account guard, worker and deactivation functions | Recovery-Test fingerprints match the previously captured snapshot only | Source migration `20261113161641...` contains `process_limit_orders()`; later conditional and Stop-Limit migrations replace deactivation/worker functions; candidate contains updated worker bodies and explicit grants | Must capture exact final ordered function bodies and compare digests in a disposable schema; no Production parity claim |
+
+#### Findings that change the test plan
+
+1. The exact-decimal candidate is not standalone. It depends on the earlier market-price precision migration and on conditional/Stop-Limit schema evolution. Rehearsal order must include the relevant preceding migrations before applying the candidate.
+2. `exact_decimal_type_widening_setup.sql` is a hand-authored test snapshot. It inserts synthetic rows and models selected constraints, indexes, RLS policies and grants; it is not an authoritative dump of all ten relations.
+3. `exact_decimal_limit_worker_setup.sql` and `exact_decimal_stop_limit_setup.sql` are narrower worker fixtures. Their reduced table definitions do not reproduce every production constraint, trigger, policy, index, ownership or ACL.
+4. GitHub code search on this branch found no complete base `CREATE TABLE public.orders`, `wallets` or `order_reservations` migration in the indexed results. Feature migrations alter existing relations, but do not supply their full original definitions.
+5. The source feature migrations contain `cron.schedule` / `cron.unschedule` statements. They must not be executed as part of any test setup that might touch a shared Supabase project. Disposable PostgreSQL replay must neutralize/exclude scheduler statements while preserving the function/table DDL under review.
+
+#### Current gate
+
+The repository now provides enough evidence to define the intended typmod transition and the required migration ordering, but not enough to claim a source-faithful, production-equivalent database. The next safe engineering step is a disposable PostgreSQL 17 harness built from an authoritative schema-only manifest (or a fully recovered migration baseline), followed by ordered DDL replay with scheduler statements excluded, exact worker/deactivation body capture, and parity assertions for constraints, indexes, triggers, RLS policies, ownership and grants. Until then, exact-decimal rollout and lock-cycle safety remain **not approved for Production**.
+
+No migration, scheduler statement, worker, Production SQL, Recovery-Test row access, merge, deployment or paid resource was executed in this reconciliation.
