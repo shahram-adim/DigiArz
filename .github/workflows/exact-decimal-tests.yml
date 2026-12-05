@@ -32,9 +32,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_catalog_bootstrap_test;"
-          psql -h localhost -U postgres -d digiarz_catalog_bootstrap_test -v ON_ERROR_STOP=1 \\
-            -f supabase/tests/fixtures/production_catalog_bootstrap_2026-12-03.sql \\
+          psql -h localhost -U postgres -d digiarz_catalog_bootstrap_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/fixtures/production_catalog_bootstrap_2026-12-03.sql \
             -f supabase/tests/production_catalog_bootstrap_verify.sql
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
