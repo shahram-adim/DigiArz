@@ -131,6 +131,9 @@ BEGIN
     RAISE EXCEPTION 'Market pair is missing or disabled' USING ERRCODE = '22023';
   END IF;
 
+  -- Hold the verified mapping row stable through order reservation/commit.
+  -- A concurrent disable/re-pair update must wait, rather than invalidating
+  -- the authorization decision between quote selection and order intake.
   SELECT q.price, q.observed_at
     INTO v_quote_price, v_quote_observed_at
     FROM public.canonical_market_quotes AS q
@@ -143,7 +146,8 @@ BEGIN
      AND m.reviewed_at IS NOT NULL
    WHERE q.pair_id = p_pair_id
    ORDER BY q.observed_at DESC, q.id DESC
-   LIMIT 1;
+   LIMIT 1
+   FOR SHARE OF m;
   IF NOT FOUND OR v_quote_price <= 0
      OR v_quote_observed_at < clock_timestamp() - interval '60 seconds'
      OR v_quote_observed_at > clock_timestamp() + interval '5 seconds' THEN
