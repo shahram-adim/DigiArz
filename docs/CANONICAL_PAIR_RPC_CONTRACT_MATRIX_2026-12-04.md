@@ -109,3 +109,16 @@ The owner approved a server-side transactional intake plus durable outbox, with 
 - The worker, executable order-book depth checks, fill/fee settlement, cancellation RPC, and all live/Production behavior remain unimplemented and blocked.
 
 This is disposable-PostgreSQL evidence only. The function is not deployed, and the browser adapter remains dormant.
+
+
+## Explicit exchange-native quote integration blocker — 2026-12-05
+
+A source-level cross-check of the adapter and the isolated mapping rehearsal found a remaining integration gap:
+
+- `listEnabledPairs()` currently accepts a fresh quote only when `provider === 'CoinGecko'` and `provider_asset_id === base_coingecko_id`.
+- The provider-native mapping rehearsal proves a separate mapping model can distinguish equal native IDs across provider namespaces and reject duplicate, wrong-pair, pending and disabled mappings.
+- The browser adapter does not query that mapping relation, and the canonical quote prototype still constrains `provider_asset_id` to equal the canonical CoinGecko ID. Therefore the isolated mapping rehearsal does **not** yet enable Iranian-exchange-native quote ingestion.
+
+A regression case now explicitly supplies `provider='exchange_a'` with `provider_asset_id='native-42'` and requires the adapter to fail closed. This is intentional until the backend quote contract is revised to join a verified mapping row and prove that its mapped `pair_id` is the requested canonical pair.
+
+Next implementation gate: on disposable PostgreSQL only, connect quote rows to verified mapping IDs (including a composite constraint proving quote/mapping pair equality), then add adapter contract tests for valid native mapping, wrong pair, duplicate mapping, pending/disabled mapping, and provider namespace collisions. Do not loosen the current CoinGecko-only guard or accept ticker-based fallback as a shortcut. No Production or order-engine changes are authorized by this work.
