@@ -51,3 +51,12 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - Reconfirmed the live view still uses whole-Toman `round(..., 0)`; the directly recorded dependent-object count is zero apart from the view's own rule machinery.
 - This reduces the known in-database consumer risk but cannot rule out dynamic SQL assembled at runtime, external application clients, cached prepared statements, dashboards, or consumers outside the repository/project. No production change is justified by this scan alone.
 - All queries were SELECT/catalog-only; no schema, data, ACL, Auth, Cron, Worker, or order-engine state was modified.
+
+
+## PostgreSQL statement-history cross-check — read-only, 2026-12-05
+- Confirmed the `pg_stat_statements` extension is installed in schema `extensions`; its statistics have been accumulating since `2026-11-21 05:15:55+00`.
+- A read-only search of `extensions.pg_stat_statements` returned three normalized statement shapes containing `market_prices_with_toman`, each with one recorded call. They include (a) a 20-symbol direct select of the view, and (b) two 49-symbol CTE/aggregate-style lookups joining the view.
+- These statement shapes demonstrate that the view has been queried during the statistics window, but the extension does not attribute historical statements to a client address or reliably identify the originating application. The two CTE shapes resemble the diagnostic inventory queries used during this audit; the direct 20-symbol lookup cannot be safely attributed from the available statistics alone. Therefore none of the three is classified as a confirmed external application consumer.
+- A simultaneous `pg_stat_activity` read found no currently active query referencing the view. This is only a point-in-time observation and does not establish absence of intermittent clients.
+- No client identity, external dashboard, dynamic SQL caller, or cached prepared-statement owner can be established from these available read-only records. The external-consumer gate remains open; do not apply the view migration in Production until the owner confirms whether any external clients depend on the current whole-Toman semantics.
+- All checks were SELECT-only. No database state, ACL, Auth, Cron, Worker, or order-engine state was modified.
