@@ -23,3 +23,11 @@ A count based on `scale(price_toman) > 10` against the fixed-scale `numeric(40,2
 
 ## Release gate
 No Production migration or view replacement is authorized by this audit. PR remains Draft and unmerged.
+
+
+## Consumer trace and regression fixture — 2026-12-05 follow-up
+- Read the current branch's index.html: the primary market loader reads market_prices and market_fx_rates separately; it does not query market_prices_with_toman. The Toman market panel reads market_toman_performance instead.
+- The current branch's migration definition for market_prices_with_toman confirms the exact loss point: round((p.price * fx.price_toman), 0) AS price_toman.
+- Repository code search also surfaced references in a legacy/archived HTML snapshot and the migration that defines the view. Those results are not evidence that the current primary UI consumes this view. A complete database-side RPC/routine dependency inventory remains a separate verification item.
+- Added supabase/tests/market_prices_with_toman_micro_price_precision.sql: a disposable PostgreSQL arithmetic regression showing a positive USD micro-price converts to a positive fractional Toman value, while the legacy whole-Toman round expression converts the same fixture to zero.
+- This is a regression fixture only; the view definition and all Production objects remain unchanged. Run the new SQL test in the disposable PostgreSQL CI workflow and inspect the exact commit's result before treating it as validated.
