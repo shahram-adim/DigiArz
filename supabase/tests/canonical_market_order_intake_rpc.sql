@@ -133,6 +133,15 @@ BEGIN
     RAISE EXCEPTION 'Disabled Market pair unexpectedly accepted';
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
   END;
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','9',
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
+    );
+    RAISE EXCEPTION 'Insufficient USDT Market order unexpectedly accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF;
+  END;
   UPDATE public.canonical_provider_asset_mappings
      SET status='disabled', reviewed_at=NULL
    WHERE mapping_id='aeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
@@ -143,15 +152,6 @@ BEGIN
     );
     RAISE EXCEPTION 'Market order used a quote after its mapping was disabled';
   EXCEPTION WHEN invalid_parameter_value THEN NULL;
-  END;
-  BEGIN
-    PERFORM public.place_canonical_market_order(
-      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1','buy','9',
-      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeee15'
-    );
-    RAISE EXCEPTION 'Insufficient USDT Market order unexpectedly accepted';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF;
   END;
   IF EXISTS (
     SELECT 1 FROM public.canonical_demo_orders
