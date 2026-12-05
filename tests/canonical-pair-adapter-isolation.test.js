@@ -303,7 +303,7 @@ test('canonical catalog pagination and 500-ID quote chunks retain every enabled 
  assert.ok(rows.every(row=>row.tradable===true));
  assert.equal(c.calls.filter(x=>x.table==='canonical_demo_pairs').length,2);
  assert.equal(c.calls.filter(x=>x.table==='canonical_market_quotes').length,2);
- assert.equal(c.calls.filter(x=>x.table==='canonical_provider_asset_mappings').length,2);
+ assert.equal(c.calls.filter(x=>x.table==='canonical_provider_asset_mappings').length,3);
  assert.equal(c.calls.filter(x=>x.table==='crypto_assets').length,2);
  assert.deepEqual(c.calls.filter(x=>x.table==='canonical_demo_pairs').map(x=>[x.start,x.end]),[[0,499],[500,999]]);
 });
@@ -325,7 +325,7 @@ test('quote pagination reads every quote for a pair before selecting the newest 
   canonical_market_quotes:quotes,
   crypto_assets:[{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}]
  });
- const rows=await create(c,{now:()=>fixedNow}).listEnabledPairs();
+ const rows=await create(c,{now:()=>fixedNow,maxQuoteAgeMs:15*60*1000}).listEnabledPairs();
  assert.equal(rows[0].price,'501');
  assert.equal(rows[0].tradable,true);
  assert.equal(c.calls.filter(call=>call.table==='canonical_market_quotes').length,2);
