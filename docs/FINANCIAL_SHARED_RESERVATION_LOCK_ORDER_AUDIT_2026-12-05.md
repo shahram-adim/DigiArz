@@ -213,3 +213,15 @@ The two GitHub Actions workflows associated with PR #77 head `690bbe1c7a8b3ac9b6
 - [Day 12 Stop-Limit lock scope run 47489449525](https://github.com/shahram-adim/DigiArz/actions/runs/47489449525): success, 8/8 steps, zero failed steps.
 
 These results apply to the exact PR head above. They do not close the separate source-faithful worker-versus-account-deactivation gate: the synthetic lock-inversion test is not a replay of the actual financial RPCs, and authoritative base-schema plus account-guard trigger/function definitions remain unavailable in the repository. No Production or Recovery-Test data, migration, live Cron/Worker, permission, or deployment action was performed. PR #77 remains Draft and unmerged.
+
+
+## PR-head CI completion — 2026-12-05 (head b7fbd1f)
+
+Both workflows associated with PR #77 head `b7fbd1fcd747af70dc3999d9f68c0b38de8b635a` have now completed successfully:
+
+- [Exact Decimal run 47489668421](https://github.com/shahram-adim/DigiArz/actions/runs/47489668421): success, 37/37 steps completed, zero failed steps. This includes the PostgreSQL arithmetic/Toman regressions, atomic schema-widening rehearsals, isolated Market/Limit/Stop-Limit/TP-SL lifecycle integrations, two-session worker/cancel races, owner-scoped idempotency races, and the synthetic two-session financial worker/deactivation lock-inversion detector.
+- [Lock Scope run 47489668194](https://github.com/shahram-adim/DigiArz/actions/runs/47489668194): success, 8/8 steps completed, zero failed steps. Parent-only and parent-plus-child row-lock behavior rehearsal passed.
+
+The lock-inversion detector remains a synthetic PostgreSQL two-row primitive test; it is not a source-faithful replay of the financial RPCs or account-deactivation trigger/function stack. Authoritative base-schema DDL and account-guard trigger/function definitions remain unavailable in the checked-in repository, so the worker-versus-deactivation correctness gate remains open. Do not interpret these CI successes as Production safety certification.
+
+PR #77 was rechecked as open, Draft, and unmerged. No Production or Recovery-Test data, migration, live Cron/Worker, order-engine, permission, or deployment action was performed.
