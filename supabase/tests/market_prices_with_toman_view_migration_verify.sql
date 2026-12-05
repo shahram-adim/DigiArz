@@ -6,6 +6,7 @@ DECLARE
   v_acl text;
   v_type text;
   v_consumer_price numeric;
+  v_columns text[];
 BEGIN
   SELECT price_toman INTO v_price
   FROM public.market_prices_with_toman WHERE symbol='MICROUSDT';
@@ -26,6 +27,17 @@ BEGIN
   WHERE a.attrelid='public.market_prices_with_toman'::regclass
     AND a.attname='price_toman' AND NOT a.attisdropped;
   IF v_type NOT LIKE 'numeric%' THEN RAISE EXCEPTION 'Unexpected price_toman type: %',v_type; END IF;
+  SELECT array_agg(a.attname::text ORDER BY a.attnum)
+    INTO v_columns
+  FROM pg_catalog.pg_attribute a
+  WHERE a.attrelid='public.market_prices_with_toman'::regclass
+    AND a.attnum > 0 AND NOT a.attisdropped;
+  IF v_columns IS DISTINCT FROM ARRAY[
+    'symbol','price_usd','price_toman','usd_rate_toman',
+    'source','updated_at','fx_updated_at','fx_is_stale'
+  ]::text[] THEN
+    RAISE EXCEPTION 'View column contract changed: %',v_columns;
+  END IF;
   SELECT price_toman INTO v_consumer_price
   FROM public.market_prices_with_toman_consumer WHERE symbol='MICROUSDT';
   IF v_consumer_price IS DISTINCT FROM 0.000000001::numeric THEN
