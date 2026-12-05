@@ -31,3 +31,14 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - Repository code search also surfaced references in a legacy/archived HTML snapshot and the migration that defines the view. Those results are not evidence that the current primary UI consumes this view. A complete database-side RPC/routine dependency inventory remains a separate verification item.
 - Added supabase/tests/market_prices_with_toman_micro_price_precision.sql: a disposable PostgreSQL arithmetic regression showing a positive USD micro-price converts to a positive fractional Toman value, while the legacy whole-Toman round expression converts the same fixture to zero.
 - This is a regression fixture only; the view definition and all Production objects remain unchanged. Run the new SQL test in the disposable PostgreSQL CI workflow and inspect the exact commit's result before treating it as validated.
+
+## Production database-side consumer inventory — read-only, 2026-12-05
+- Confirmed the existing Production project is `ACTIVE_HEALTHY` (PostgreSQL 17.11).
+- `pg_depend` lookup for `public.market_prices_with_toman` returned only the view's own rewrite rule and its automatically associated row type; no external dependent object was recorded.
+- Independent scans of `pg_views` and `pg_matviews` definitions found no other view/materialized-view definition containing this view name.
+- Routine scan using `pg_get_functiondef` across ordinary functions, procedures, and window functions found no routine definition containing this view name. A separate `prosrc` scan also returned no matches.
+- The live view definition still applies `round(p.price * fx.price_toman, 0)`; this remains the confirmed fractional-Toman precision-loss point.
+- The view has `security_invoker=true`. Its ACL currently lists `anon`, `authenticated`, and `service_role` in addition to owner; this inventory does not establish that those roles can read underlying rows, because invoker privileges and underlying table grants/RLS also apply. No ACL or policy change was made.
+- Combined with the current-branch UI trace, no current primary-UI, dependent-view, or routine consumer was found. This is a catalog/source inventory, not proof against dynamic SQL, external clients, cached queries, or consumers outside this repository.
+- One attempted combined diagnostic query initially errored because it evaluated `pg_get_functiondef` on aggregate entries; it was narrowed to supported routine kinds and rerun successfully. No database state was changed.
+- Production remains read-only and unchanged. Do not alter the view until external/dynamic consumers and the intended display-versus-calculation contract are independently reviewed.
