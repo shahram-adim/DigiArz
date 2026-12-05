@@ -103,3 +103,10 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - These are isolated CI rehearsals only. The legacy view migration and the additive `market_prices_with_toman_exact` candidate remain under `supabase/drafts/`; neither was applied to Production. The live legacy view, grants, RLS, API configuration, Auth, Cron/Worker, and order engine were not changed by this CI run.
 - CI success validates the checked-in disposable fixtures and scripts for this exact SHA; it does not resolve the unattributed historical 20-symbol statement, prove REST exposure/reachability, or close the external-consumer compatibility gate.
 - Keep PR #76 Draft and unmerged. Production change remains blocked pending owner review of the external-consumer contract and explicit approval.
+
+## Follow-up CI verification — exact branch head 2026-12-05
+
+- GitHub Actions run [47558531045](https://github.com/shahram-adim/DigiArz/actions/runs/47558531045) completed with conclusion `success` for exact head `835d863ba50742e547ac4d3e568d672f3eac01f3`.
+- The `exact-decimal` job completed successfully; all 40/40 reported job steps completed and no step reported failure.
+- This verifies the checked-in disposable regression and rehearsal workflow for this exact commit only. It does not validate or modify Production, resolve the unattributed historical view query, or close the external-consumer/API compatibility gate.
+- PR #76 remains open, Draft, and unmerged. No Production schema/data/permission, Auth, Cron/Worker, Edge Function, or order-engine changes were made.
