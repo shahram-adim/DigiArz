@@ -110,3 +110,14 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - The `exact-decimal` job completed successfully; all 40/40 reported job steps completed and no step reported failure.
 - This verifies the checked-in disposable regression and rehearsal workflow for this exact commit only. It does not validate or modify Production, resolve the unattributed historical view query, or close the external-consumer/API compatibility gate.
 - PR #76 remains open, Draft, and unmerged. No Production schema/data/permission, Auth, Cron/Worker, Edge Function, or order-engine changes were made.
+
+
+## Final migration rehearsal and effective access recheck — 2026-12-05
+
+- Exact branch head `68641c2cb83e998e42f2a9c692d7a8777de4e5bc`, GitHub Actions run [47559225593](https://github.com/shahram-adim/DigiArz/actions/runs/47559225593), completed with conclusion `success`; the `exact-decimal` job completed all 41/41 steps.
+- The exact-head run includes the dedicated disposable-PostgreSQL rehearsal **“Reconcile already-widened Production Toman schema without rewriting numeric columns”**; that step passed. It verifies the migration's no-op path when target Toman columns are already `numeric(40,22)`, rather than attempting another rewrite.
+- A fresh read-only privilege check confirmed `anon` and `authenticated` have `USAGE` on schema `public` and effective `SELECT` on the legacy `public.market_prices_with_toman` view. This reinforces that an external REST consumer is plausible if the gateway exposes `public`; it does not prove REST exposure or identify a client.
+- The proposed `public.market_prices_with_toman_exact` relation is absent in Production, as expected: it remains a Draft-only candidate and has not been applied. The failed read-only existence probe made no database change; a follow-up query confirmed the legacy view privileges above.
+- The three historical matching `pg_stat_statements` entries remain attributed to role `postgres`, one call each, with no client identity. The direct 20-symbol query remains unattributed; do not classify it as internal or external without evidence.
+- Conclusion: disposable migration rehearsal is green, but external/dynamic consumer attribution and effective PostgREST schema exposure remain unresolved. Keep both view changes unapplied in Production; use the separately named exact view only after an explicit API contract and owner approval.
+- No Production DDL/DML, grant/ACL, Auth, API configuration, Cron/Worker, Edge Function, or order-engine change was made.
