@@ -28,6 +28,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Bootstrap archived Production trading catalog in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_catalog_bootstrap_test;"
+          psql -h localhost -U postgres -d digiarz_catalog_bootstrap_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/fixtures/production_catalog_bootstrap_2026-12-03.sql \\
+            -f supabase/tests/production_catalog_bootstrap_verify.sql
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
