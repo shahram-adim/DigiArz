@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { buildTomanPriceUpsertRequest, buildTomanRefreshStatus, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
 import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
@@ -290,7 +290,8 @@ Deno.serve(async (req: Request) => {
     const latestAt = latestRows?.[0]?.fetched_at ? new Date(latestRows[0].fetched_at).getTime() : 0;
     if (latestAt > 0 && Date.now() - latestAt < 45000) {
       return json({
-        success: true, saved: 0, history_saved: 0, cached: true,
+        ...buildTomanRefreshStatus({ cached: true }),
+        saved: 0,
         updated_at: latestRows[0].fetched_at,
         sources: { cache: { ok: true, count: 0 } },
       });
@@ -393,7 +394,9 @@ Deno.serve(async (req: Request) => {
 
     stage = "complete";
     return json({
-      success: true, saved: rows.length, duplicate_rows_dropped: duplicateCount, history_saved: historySaved,
+      ...buildTomanRefreshStatus({ pricesSaved: rows.length, historySaved, historyWarning }),
+      saved: rows.length,
+      duplicate_rows_dropped: duplicateCount,
       updated_at: fetchedAt, sources,
       ...(historyWarning ? { history_warning: historyWarning } : {}),
       note: "Prices are read-only market references in Toman. They are not used to execute demo trades.",
@@ -404,7 +407,11 @@ Deno.serve(async (req: Request) => {
       stage,
       error_name: error instanceof Error ? error.name : "UnknownError",
     }));
-    return json({ success: false, error: error instanceof Error ? error.message : String(error) }, 502);
+    return json({
+      ...buildTomanRefreshStatus({ priceWriteFailed: stage === "price_upsert" }),
+      success: false,
+      error: error instanceof Error ? error.message : String(error),
+    }, 502);
   } finally {
     // Token-guarded release: an expired worker cannot release a newer worker's lease.
     if (leaseToken !== null) {
