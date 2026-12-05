@@ -88,3 +88,14 @@ Before adding a worker/deactivation race script, build a disposable fixture that
 5. labels any test against draft candidate functions separately from tests against the captured migration functions.
 
 Until the base-schema provenance is established, do not claim a source-faithful end-to-end deactivation race and do not manufacture a green test from a partial schema. This follow-up remains documentation-only and does not change Production, migrations, live Cron, workers, order-engine behavior, or permissions.
+
+
+## CI verification follow-up — 2026-12-05
+
+The exact-decimal workflow associated with head `568472b03a9e3699333923eb503d5380e69e0bfa` completed successfully:
+
+- Workflow run: [47483648717](https://github.com/shahram-adim/DigiArz/actions/runs/47483648717) — job `exact-decimal`, conclusion `success`.
+- The run completed the disposable PostgreSQL 17 exact-decimal rollout rehearsal, atomic preflight/lock-timeout/rollback checks, isolated Market/Limit/Stop-Limit/TP-SL lifecycle integrations, two-session worker/cancel and conditional execution races, canonical pair/RLS rehearsal, Market idempotency races, quote-freshness-after-wallet-lock check, provider-native identity mapping rehearsal, and Toman history concurrency regression.
+- Independent lock-scope run: [47483648647](https://github.com/shahram-adim/DigiArz/actions/runs/47483648647) — conclusion `success`.
+
+These successful CI checks validate the workflows and disposable fixtures actually executed; they do not establish that the separate account-deactivation-vs-financial-entrypoint race has a source-faithful base-schema fixture. That gate remains open until authoritative DDL and dependency provenance are recovered. No Production database, migration, live Cron/Worker, permission, or deployment action was performed. PR #77 remains Draft and unmerged.
