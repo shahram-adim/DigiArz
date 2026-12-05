@@ -40,14 +40,23 @@ The adapter also requires authenticated `auth.getUser()` and expects RPC success
 1. PR #77 itself supplies none of the SQL/backend objects above. Its green CI proves isolated adapter/test behavior, not compatibility with deployed Supabase.
 2. The checked-in migration inventory and reconciliation report document material source/ledger drift: 55 applied entries were reported in the 2026-11-22 snapshot, 40 local migration files, and 17 applied migrations without local SQL source at that time. The inventory explicitly warns against `supabase db push` or speculative migration-history repair.
 3. Existing legacy financial RPCs and tables are not evidence that the canonical `pair_id` contract exists. Do not infer compatibility by similar purpose or names.
-4. This repository-only review does not prove whether any canonical objects exist in the live database today. That requires a separately approved, read-only schema/RPC fingerprint against Supabase.
+4. The 2026-12-04 read-only live fingerprint found 0 of 8 canonical relations and 0 of 9 canonical RPCs. The remote migration ledger contained 59 applied entries; no applied migration name contained `canonical` or `pair_id`.
+
+## CI checkpoint — 2026-12-05
+
+- PR head: `d56a6ae8b137b717be732cf2c9ae493b4bd808b2`.
+- Exact-decimal / integration workflow run 47477504305: completed successfully, 34/34 steps, 0 failed.
+- Lock-scope workflow run 47477504286: completed successfully.
+- The Outbox two-session test now selects the fixture by its unique `event_key`, rather than treating an order identifier as the outbox row identifier.
+- The workflow includes disposable PostgreSQL rehearsals for canonical schema/RLS, Outbox claiming, Market intake idempotency, owner-scoped idempotency, provider-native identity mapping, and Toman history concurrency.
+- These green checks validate the isolated CI fixtures and adapter contract only. They do not deploy or validate canonical backend objects in Supabase Production.
 
 ## Required next gates (no Production execution)
 
-- Recover/reconcile authoritative migration sources and applied-version history.
-- Produce a canonical schema/RPC contract with exact signatures, return shapes, constraints, indexes, RLS and grants.
-- Rehearse the full candidate on disposable PostgreSQL 17, including ledger invariants, concurrent order/cancel/trigger paths and rollback.
-- Perform an approved read-only Production fingerprint and compare it with the rehearsed contract.
-- Keep adapter unloaded and PR Draft until every gate passes and the owner separately authorizes any deployment.
+- Reconcile authoritative migration sources and applied-version history before any deployment proposal.
+- Specify exact canonical table/RPC contracts, return shapes, constraints, indexes, RLS and grants.
+- Expand disposable PostgreSQL rehearsals to cover full ledger invariants, order/cancel/trigger races, rollback and mapping conflict handling.
+- Perform an explicitly approved read-only Production fingerprint and compare it with the rehearsed contract.
+- Keep adapter unloaded and PR #77 Draft/unmerged until every gate passes and the owner separately authorizes any deployment.
 
-No database, migration ledger, cron, worker, order engine, wallet, balance, user data, or Production permission was changed by this audit.
+No database, migration ledger, cron, worker, order engine, wallet, balance, user data, or Production permission was changed by this checkpoint.
