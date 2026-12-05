@@ -379,4 +379,15 @@ jobs:
           bash supabase/tests/financial_lock_inversion_probe.sh
 
 
+
+      - name: Reproduce the Production account-guard lock cycle with synthetic PostgreSQL rows
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_account_guard_lock_cycle_test
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_account_guard_lock_cycle_test;"
+          psql -h localhost -U postgres -d digiarz_account_guard_lock_cycle_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/financial_account_guard_lock_cycle_setup.sql
+          bash supabase/tests/financial_account_guard_lock_cycle.sh
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
