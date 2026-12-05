@@ -309,6 +309,28 @@ test('canonical catalog pagination and 500-ID quote chunks retain every enabled 
 });
 
 
+
+test('quote pagination reads every quote for a pair before selecting the newest verified quote',async()=>{
+ const fixedNow=Date.parse('2026-12-04T10:00:00Z');
+ const pairRow={pair_id:pair,base_coingecko_id:'bitcoin',quote_asset:'USDT',display_symbol:'BTCUSDT',is_enabled:true};
+ const mapping={mapping_id:'single-map',pair_id:pair,provider_key:'exchange_a',provider_asset_id:'native-btc',network_key:'',status:'verified',reviewed_at:'2026-12-04T09:00:00Z'};
+ const quotes=Array.from({length:501},(_,i)=>({
+  mapping_id:'single-map',pair_id:pair,price:String(i+1),
+  observed_at:new Date(Date.parse('2026-12-04T09:50:00Z')+i*1000).toISOString(),
+  provider:'exchange_a',provider_asset_id:'native-btc'
+ }));
+ const c=queryClient({
+  canonical_demo_pairs:[pairRow],
+  canonical_provider_asset_mappings:[mapping],
+  canonical_market_quotes:quotes,
+  crypto_assets:[{coingecko_id:'bitcoin',symbol:'BTC',name:'Bitcoin'}]
+ });
+ const rows=await create(c,{now:()=>fixedNow}).listEnabledPairs();
+ assert.equal(rows[0].price,'501');
+ assert.equal(rows[0].tradable,true);
+ assert.equal(c.calls.filter(call=>call.table==='canonical_market_quotes').length,2);
+});
+
 test('Stop-Limit sell uses its dedicated canonical RPC and exact pair identity',async()=>{
  const c=client(),api=create(c);
  await api.placeStopLimitSell({pair_id:pair,amount:'1.25',trigger_price:'10.5',limit_price:'10.25',idempotency_key:request});
