@@ -42,3 +42,54 @@ Therefore:
 4. Assert bounded completion, SQLSTATE/deadlock victim, whole-transaction rollback, order/conditional terminal states, reservation conservation, wallet/asset balances and ledger/trade counts.
 
 No Production writes, migration, permission/RLS/Auth change, Cron/Worker invocation or reschedule, order-engine change, merge or deployment was performed. Keep PR #77 Draft and unmerged.
+
+
+## Read-only Recovery-Test catalog extraction — 2026-12-05
+
+A bounded catalog-only extraction was performed against the isolated Recovery-Test project `zrriqwyolcjhbappocuw`. No application rows, balances, orders, trades, transactions, reservations, user records or other table data were selected. No DDL or writes were issued. This is recovery-snapshot evidence only, **not current Production evidence**, and the restored project is not being used as a financial test environment.
+
+### Recovered financial dependency metadata
+
+The ten core public relations inspected were:
+
+- `profiles`, `wallets`, `asset_balances`
+- `orders`, `order_reservations`
+- `trades`, `transactions`
+- `conditional_orders`
+- `demo_trading_pairs`, `market_prices`
+
+The catalog returned column names/types/defaults/nullability, constraints, indexes, non-system triggers, policies and RLS flags for these relations. All ten had RLS enabled and FORCE RLS disabled in this snapshot. The three account guard triggers are present on INSERT to `orders`, `trades` and `transactions`, each calling `private.guard_active_account_writes()`.
+
+Important recovered constraints include:
+- `orders`: amount positive; filled and remaining ranges; `filled_amount + remaining_amount = amount`; valid side/type/status; Limit requires price; unique `(id,user_id)`.
+- `order_reservations`: positive reserved amount; nonnegative released/consumed; `consumed_amount + released_amount <= reserved_amount`; composite FK `(order_id,user_id) -> orders(id,user_id)`; one reservation per order.
+- `conditional_orders`: unique parent order; parent FK cascade; execution-order FK set-null; allowed kinds/statuses/sides; positive amount/trigger; Stop-Limit-only positive `limit_price` invariant.
+- `asset_balances`: unique `(user_id,asset)`, uppercase asset and nonnegative balance.
+- `wallets`: unique user and nonnegative USDT/IRR balances.
+
+### Function-source fingerprints recovered
+
+The snapshot's function bodies and MD5 fingerprints match the previously recorded Recovery-Test snapshot values for:
+- `private.guard_active_account_writes()`: `29b8e23c1de8eb4762a8cf1a9c9343ce`
+- `public.current_account_is_active()`: `d932cd1d0da21bb96bdc0a381f7dcbc3`
+- `public.get_demo_trading_fee_rate(text,text)`: `546d80d7105228ed97da26c5ed0c7b7f`
+- `public.deactivate_my_account()`: `2081e024a2b815aa2c6ebf6470fa2bce`
+- `public.process_limit_orders()`: `00ab429596fb99392666632967cde9c0`
+
+The first four agree with the earlier Recovery-Test catalog inventory; the Limit worker fingerprint agrees with the captured worker fingerprint already documented in the Stop-Limit QA evidence. These matches establish internal consistency of the snapshot/captured artifacts, **not freshness or parity with today's Production**.
+
+### Blocking discrepancies and ACL caveat
+
+- The Recovery-Test snapshot reports `orders.amount/price` and `trades.amount/price` as `numeric(24,8)`, `asset_balances.balance` as `numeric(28,8)`, and `wallets.balance_usdt` as `numeric(24,8)`. The exact-decimal test candidate widens selected financial values (for example order/trade values to `numeric(34,18)`, reservation and market values to wider precision). The snapshot therefore represents an earlier schema state and must **not** be blindly installed as the PR's final target schema.
+- `conditional_orders` and Stop-Limit metadata are present in the snapshot, but the authoritative base DDL for every core relation is still not recovered from a complete ordered migration chain in this branch.
+- Recovery restore used `pg_restore --no-owner --no-acl`; function `proacl` values are NULL here. They cannot establish Production EXECUTE grants, ownership or role boundaries. Restore ACLs from authoritative migration/catalog evidence only.
+- The snapshot's schema inventory is useful for dependency discovery, but it is not a substitute for a fresh schema-only dump or a current Production catalog comparison. The encrypted backup artifact remains inaccessible without the pre-existing secure decryption environment/key; no secret was requested or exposed.
+
+### Revised next gate
+
+1. Obtain an authorized, unencrypted schema-only export from the existing secure backup/operations environment, or a current Production catalog-only manifest through an approved read-only path. Do not expose secrets in chat, repository files or CI logs.
+2. Reconcile the schema snapshot with the exact migration order and exact-decimal candidate state, explicitly documenting each changed typmod, constraint, index, trigger, function and role grant.
+3. Build a fresh PostgreSQL 17 disposable database from the reconciled schema-only manifest; seed synthetic rows only.
+4. Install the captured `process_limit_orders()` and deactivation/guard bodies without business-logic edits, verify body digests and role/security properties, then run both lock winners and all required invariants.
+
+No Recovery-Test rows were read or modified. No Production SQL, Migration, Auth/RLS/ACL change, Cron/Worker invocation, order-engine modification, merge, deployment or paid resource was used.
