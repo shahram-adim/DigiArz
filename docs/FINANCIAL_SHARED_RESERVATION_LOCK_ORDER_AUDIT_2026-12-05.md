@@ -347,3 +347,15 @@ Catalog-only capture added:
 - These catalog snapshots improve a source-faithful disposable replay but do not constitute a complete database backup or schema dump. Auth internals, extension-owned objects, remaining referenced tables/functions and full role memberships/default privileges still need controlled inventory before claiming replay completeness.
 
 No Production mutation, migration, grant, policy, Auth, Cron, Worker or order-engine operation was performed.
+
+
+## Follow-up: FK closure and callable routine inventory — 2026-12-05
+
+Read-only catalog inspection expanded the dependency closure:
+- Financial user-owned rows reference `auth.users(id)`; `profiles` also references auth.users. The replay must model this identity dependency without copying production identities or auth records.
+- `conditional_orders` references `orders` for parent and execution order; `order_reservations` references the composite `orders(id,user_id)`; trades reference orders; asset and pair metadata reference `crypto_assets`.
+- Additional callable SECURITY DEFINER routines found in the dependency scan include admin market listing controls, conditional/limit/Stop-Limit placement and cancellation, exchange sync workers, price/asset refresh and recovery functions. Their names, signatures, owners and execute ACLs have been inventoried. No function was invoked; in particular no sync worker, refresh routine, trading entrypoint, cron or order engine was run.
+- No matching views/materialized views were returned by this targeted scan.
+- The FK closure is now clearer, but a complete replay still requires exact DDL/policies/grants for referenced `auth.users` (or a safe disposable stub), `admin_market_listings`, `exchange_asset_observations`, plus full definitions and dependency closure of all listed SECURITY DEFINER routines and extension-owned objects. Catalog-only capture is not a full schema dump.
+
+No production data rows were selected, and no Production state or permissions were changed.
