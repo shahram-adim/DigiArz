@@ -77,3 +77,12 @@ No Production migration or view replacement is authorized by this audit. PR rema
 - No matching request was found in the already-reviewed 24-hour log window; this is not historical or complete API access logging.
 - Conclusion: repository-local direct consumers were not found in the inspected current branch, but the 20-symbol statement and any external/dynamic consumers remain unresolved. Keep the fractional-value migration unapplied in Production until the owner accepts the compatibility risk or a separately versioned API contract is adopted.
 - No Production schema/data/permissions, Auth settings, Cron/Worker, Edge Function, or order-engine changes were made.
+
+
+## API privilege and exposure follow-up — 2026-12-05 (read-only)
+
+- Rechecked effective table privileges in Production: `anon` and `authenticated` both have SELECT on `public.market_prices_with_toman`, `public.market_prices`, and `public.market_fx_rates`. `service_role` also has SELECT on the view.
+- The database session returned NULL for `current_setting('pgrst.db_schemas', true)` and `current_setting('pgrst.db_extra_search_path', true)`; no matching PostgREST GUCs were present in `pg_settings`. This does not reveal the gateway's effective exposed-schema configuration, so it is not proof that the view is currently reachable over the REST API.
+- Because public-role SELECT privileges exist, an API exposure path is plausible if `public` is included in the gateway's exposed schemas. The exact API reachability and external-client inventory remain unverified.
+- Compatibility decision remains blocked: do not replace or alter the legacy view in Production. Prefer the separately named `market_prices_with_toman_exact` candidate for consumers that explicitly opt into fractional values, after its API exposure/grants contract is reviewed.
+- Query was SELECT/catalog-only; no Production DDL/DML, ACL, Auth, API configuration, Cron/Worker, or order-engine state was changed.
