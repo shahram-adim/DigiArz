@@ -122,7 +122,7 @@ grep -q '"status": "pending"' /tmp/digiarz-market-after-cancel.log
 # It must fail closed; the subsequent cancellation releases exactly 6 USDT.
 ORDER_MARKET_FIRST=$(psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c \
   "BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$OWNER_MARKET_FIRST'; SELECT public.place_canonical_limit_order('$PAIR','buy','1','6','$LIMIT_MARKET_FIRST_KEY')->>'order_id'; COMMIT;")
-SQL_MARKET_FIRST_BLOCKED="BEGIN; SELECT 1 FROM public.canonical_demo_wallets WHERE user_id='$OWNER_MARKET_FIRST' FOR UPDATE; SET ROLE authenticated; SET request.jwt.claim.sub='$OWNER_MARKET_FIRST'; DO \\$race\\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','buy','0.8','$MARKET_FIRST_KEY'); RAISE EXCEPTION 'Market unexpectedly spent funds reserved by Limit'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \\$race\\$; SELECT pg_sleep(2); COMMIT;"
+SQL_MARKET_FIRST_BLOCKED="BEGIN; SELECT 1 FROM public.canonical_demo_wallets WHERE user_id='$OWNER_MARKET_FIRST' FOR UPDATE; SET ROLE authenticated; SET request.jwt.claim.sub='$OWNER_MARKET_FIRST'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','buy','0.8','$MARKET_FIRST_KEY'); RAISE EXCEPTION 'Market unexpectedly spent funds reserved by Limit'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available USDT%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; SELECT pg_sleep(2); COMMIT;"
 SQL_CANCEL_AFTER_MARKET="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$OWNER_MARKET_FIRST'; SELECT public.cancel_canonical_limit_order('$ORDER_MARKET_FIRST'); COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_MARKET_FIRST_BLOCKED" > /tmp/digiarz-market-first-blocked.log 2>&1 &
 PID=$!
@@ -135,7 +135,7 @@ grep -q '"cancelled": true' /tmp/digiarz-cancel-after-market.log
 # Verify exact cancellation conservation and that the Market-after-cancel order
 # is the only accepted Market request for these two owners.
 psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 <<SQL
-DO \\$cancel_race_verify\\$
+DO \$cancel_race_verify\$
 DECLARE
   v_status text;
   v_released numeric(50,24);
@@ -175,7 +175,7 @@ BEGIN
       v_status,v_released,v_release_entries,v_market_orders,v_active_reserved;
   END IF;
 END
-\\$cancel_race_verify\\$;
+\$cancel_race_verify\$;
 SQL
 
 echo "canonical Limit cancellation vs Market intake: PASS (both mutex orders; exact release conservation)"
