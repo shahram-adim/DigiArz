@@ -195,6 +195,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_production_worker_snapshot_test;"
           psql -h localhost -U postgres -d digiarz_production_worker_snapshot_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/exact_decimal_limit_worker_setup.sql \
             -f supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql \
