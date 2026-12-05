@@ -191,6 +191,9 @@ test('canonical quote ingestion fails closed for stale, future, wrong-provider a
   {observed_at:'2026-12-04T09:58:00Z',provider:'CoinGecko',provider_asset_id:'bitcoin'},
   {observed_at:'2026-12-04T10:02:00Z',provider:'CoinGecko',provider_asset_id:'bitcoin'},
   {observed_at:'2026-12-04T09:59:30Z',provider:'Other',provider_asset_id:'bitcoin'},
+  // Native exchange IDs are not canonical CoinGecko IDs and remain blocked until
+  // the verified provider-mapping relation is joined by the backend contract.
+  {observed_at:'2026-12-04T09:59:30Z',provider:'exchange_a',provider_asset_id:'native-42'},
   {observed_at:'2026-12-04T09:59:30Z',provider:'CoinGecko',provider_asset_id:'not-bitcoin'}
  ];
  for(const quote of cases){
