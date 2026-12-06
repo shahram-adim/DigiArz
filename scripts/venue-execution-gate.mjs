@@ -69,7 +69,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     if (spreadNumerator * 2n > spreadLimit * spreadDenominator) return fail("spread_limit_exceeded");
     const selected = request.side === "buy" ? askLevels : bidLevels;
     const best = selected[0].price;
-    let remaining = quantity, filled = 0n, worst = best, funds = 0n;
+    let remaining = quantity, worst = best, funds = 0n, levelsConsumed = 0;\n    const consumedPrices = [];
     for (const level of selected) {
       if (remaining <= 0n) break;
       const take = level.size < remaining ? level.size : remaining;
@@ -83,7 +83,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     if (adverse < 0n || adverse * BPS > best * slippageLimit) return fail("slippage_limit_exceeded");
     if (minFunds != null && funds < minFunds) return fail("below_minimum_order_funds");
     const priceStep = rules.priceStep == null ? null : units(rules.priceStep, "priceStep");
-    if (priceStep != null && (priceStep <= 0n || selected.some(level => level.price % priceStep !== 0n))) {
+    if (priceStep != null && (priceStep <= 0n || consumedPrices.some(price => price % priceStep !== 0n))) {
       return fail("price_increment_violation");
     }
     return {
@@ -94,7 +94,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
       quantity: request.quantity,
       bestExecutablePrice: request.side === "buy" ? (best / SCALE).toString() : (best / SCALE).toString(),
       worstConsumedPrice: (worst / SCALE).toString(),
-      levelsConsumed: selected.filter((_, i) => i === 0 || true).length,
+      levelsConsumed,
       quoteFundsUnits: funds.toString(),
     };
   } catch (error) {
