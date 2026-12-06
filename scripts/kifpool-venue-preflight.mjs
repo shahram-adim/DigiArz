@@ -56,6 +56,7 @@ async function mapLimit(items, limit, fn) {
 function candidateIndex(input) {
   if (!Array.isArray(input)) throw new TypeError("stdin must be a JSON array of candidate objects");
   const groups = new Map();
+  const idSymbols = new Map();
   const invalid = [];
   for (const row of input) {
     const base = symbolKey(row?.base_symbol);
@@ -66,13 +67,24 @@ function candidateIndex(input) {
     }
     if (!groups.has(base)) groups.set(base, []);
     groups.get(base).push(id);
+    if (!idSymbols.has(id)) idSymbols.set(id, new Set());
+    idSymbols.get(id).add(base);
   }
   const unique = [];
   const rejected = [...invalid];
   for (const [base_symbol, ids] of groups) {
     const distinct = [...new Set(ids)];
-    if (distinct.length !== 1) rejected.push({ base_symbol, reason: "ambiguous_base_symbol", coingecko_ids: distinct });
-    else unique.push({ base_symbol, coingecko_id: distinct[0] });
+    if (distinct.length !== 1) {
+      rejected.push({ base_symbol, reason: "ambiguous_base_symbol", coingecko_ids: distinct });
+      continue;
+    }
+    const coingecko_id = distinct[0];
+    const symbols = [...(idSymbols.get(coingecko_id) ?? [])];
+    if (symbols.length !== 1) {
+      rejected.push({ base_symbol, coingecko_id, reason: "ambiguous_canonical_id_symbols", base_symbols: symbols });
+      continue;
+    }
+    unique.push({ base_symbol, coingecko_id });
   }
   return { unique, rejected };
 }
