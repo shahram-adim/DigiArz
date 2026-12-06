@@ -115,3 +115,36 @@ A source-level review of the exact PR #76 head confirms that `parseKifpoolCoins`
 Therefore the current Kifpool adapter provides a freshly fetched **single reference/side price**, not a verified two-sided executable quote with spread. A recent collector timestamp alone cannot satisfy the execution gate. Do not treat `priceSellIRT` as a validated USDT execution quote or enable Kifpool-only pairs from this feed.
 
 Required next engineering work is a separately reviewed adapter contract that can prove the exact trading market and quote denomination, preserve provider timestamps where available, expose bid and ask (or explicitly classify one-sided markets as non-executable), and verify that the demo order path consumes the same freshness-gated price source. Keep catalog discovery and price display separate from tradability.
+
+
+## Live execution-path and market-price coverage check (2026-12-06)
+
+A second read-only Production query joined the same 726 Kifpool candidates to `market_prices` using the proposed `BASEUSDT` symbol:
+
+| Coverage | Count |
+|---|---:|
+| Candidate assets | 726 |
+| Any matching `market_prices` row | 545 |
+| Positive price rows | 545 |
+| Positive rows updated within 1 minute | 283 |
+| Positive rows updated within 5 minutes | 283 |
+| Positive rows updated within 30 minutes | 283 |
+| Invalid/non-positive matching rows | 0 |
+
+Source breakdown for the 545 matches:
+- CoinGecko: 544 rows, 282 updated within 1 minute.
+- Gate.io: 1 row, 1 updated within 1 minute.
+
+**Interpretation:** 283 rows meet the timestamp/positive-number preflight only. The 282 CoinGecko rows are aggregate/reference prices, not proof of a live order book or a specific `BASE/USDT` venue market. The single Gate.io row is not sufficient evidence for the remaining candidates. No candidate is approved for activation from this count alone.
+
+A source review of the demo execution RPC confirms `public.execute_demo_trade` reads `market_prices.price` for the enabled pair symbol and rejects a row older than one minute. It does not read `market_toman_prices`, nor does this RPC itself validate source identity, bid/ask, spread, market status, or order-book depth. Therefore:
+- Kifpool IRT reference prices cannot directly serve the engine's USDT pair price.
+- The existing Toman feed is a display/reference feed, not the demo execution feed.
+- CoinGecko freshness is necessary for the current generic market-price row but is not enough to prove an executable exchange market.
+- A safe activation process must verify an exact venue's active `BASE/USDT` market and live quote/book, then confirm the chosen price source is the one the demo engine consumes. Do not broaden the RPC or change the order engine as part of this audit.
+
+Public-source research indicates that some Iranian exchanges expose public order books: Wallex and Nobitex publish bid/ask ticker data; Bitpin, Tabdeal, Exir and Bit24 require a separate order-book lookup for bid/ask; broker-style Kifpool has no public order book in the reviewed exchange matrix. These are discovery leads, not validated DigiArz provider contracts. See:
+- https://github.com/sepehr071/iran-crypto-mcp
+- https://github.com/nobitex/docs-api/
+
+The immediate safe candidate source is therefore exact-market coverage from existing no-cost venue feeds (starting with Gate.io/KuCoin and the Iranian exchange order-book APIs), not a blanket promotion of all 283 fresh CoinGecko marks.
