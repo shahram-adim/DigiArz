@@ -17,6 +17,18 @@ function positive(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+function minimumRuleMetadataKnown(record, fields) {
+  // Explicit null (or zero) means the venue reports no minimum for that rule.
+  // Missing, blank, negative, or non-numeric metadata remains unknown.
+  return fields.every(field => {
+    if (!Object.prototype.hasOwnProperty.call(record, field)) return false;
+    const value = record[field];
+    if (value === null || value === 0 || value === "0") return true;
+    if (typeof value === "string" && value.trim() === "") return false;
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0;
+  });
+}
 function unixMs(value) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return null;
@@ -97,6 +109,7 @@ async function gateMarkets(fetchImpl, timeoutMs) {
       active: String(pair.trade_status ?? "").toLowerCase() === "tradable",
       min_base_amount: positive(pair.min_base_amount),
       min_quote_amount: positive(pair.min_quote_amount),
+      minimum_rules_known: minimumRuleMetadataKnown(pair, ["min_base_amount", "min_quote_amount"]),
       amount_precision: pair.amount_precision ?? null,
       price_precision: pair.precision ?? null,
       ticker_bid: positive(ticker.highest_bid), ticker_ask: positive(ticker.lowest_ask),
@@ -121,6 +134,7 @@ async function kucoinMarkets(fetchImpl, timeoutMs) {
       active: s.enableTrading === true,
       min_base_amount: positive(s.baseMinSize),
       min_quote_amount: positive(s.quoteMinSize),
+      minimum_rules_known: minimumRuleMetadataKnown(s, ["baseMinSize", "quoteMinSize", "minFunds"]),
       base_increment: s.baseIncrement ?? null,
       quote_increment: s.priceIncrement ?? null,
       min_funds: positive(s.minFunds),
@@ -180,7 +194,7 @@ export async function buildVenuePreflight(candidates, {
       active_market: market.active,
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
-      positive_minimum_constraints: Boolean(market.min_base_amount || market.min_quote_amount || market.min_funds),
+      minimum_rules_known: market.minimum_rules_known === true,
     };
     return {
       coingecko_id: market.coingecko_id, base_symbol: market.base_symbol,
@@ -191,6 +205,7 @@ export async function buildVenuePreflight(candidates, {
         min_base_amount: market.min_base_amount ?? null,
         min_quote_amount: market.min_quote_amount ?? null,
         min_funds: market.min_funds ?? null,
+        minimum_rules_known: market.minimum_rules_known,
         amount_precision: market.amount_precision ?? null,
         price_precision: market.price_precision ?? null,
         base_increment: market.base_increment ?? null,
@@ -206,6 +221,7 @@ export async function buildVenuePreflight(candidates, {
     exact_active_usdt_markets: rows.filter(x => x.checks.active_market).length,
     two_sided_books: rows.filter(x => x.checks.positive_two_sided_orderbook).length,
     timestamp_known_fresh_books: rows.filter(x => x.checks.provider_timestamp_known_and_fresh).length,
+    minimum_rules_known: rows.filter(x => x.checks.minimum_rules_known).length,
     preflight_passes: rows.filter(x => x.tradability_preflight_pass).length,
   };
   return {
