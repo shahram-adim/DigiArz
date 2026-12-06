@@ -273,6 +273,13 @@ jobs:
             -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
             -f supabase/tests/exact_decimal_conditional_exit_integration.sql
 
+      - name: Run 30-minute Toman market-history sampling regression
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_history_30m_test;"
+          DB_NAME=digiarz_toman_history_30m_test bash supabase/tests/toman_market_history_30m.sh
+
       - name: Run atomic Toman history writer concurrency regression
         env:
           PGPASSWORD: postgres
