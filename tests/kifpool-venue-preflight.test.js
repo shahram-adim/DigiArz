@@ -70,3 +70,32 @@ test("uses KuCoin public Level-2 endpoint and provider event time", async () => 
   assert.equal(report.counts.preflight_passes, 1);
   assert.equal(report.markets[0].provider, "KuCoin");
 });
+
+test("accepts explicitly reported no-minimum rules but rejects missing rule metadata", async () => {
+  const makeFetch = pair => async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([pair]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      update: Math.floor(Date.now() / 1000),
+      bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const candidate = [{ coingecko_id: "no-minimum-id", base_symbol: "NOMIN" }];
+  const noMinimum = await buildVenuePreflight(candidate, { fetchImpl: makeFetch({
+    id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
+    min_base_amount: null, min_quote_amount: null,
+  }) });
+  assert.equal(noMinimum.markets[0].checks.minimum_rules_known, true);
+  assert.equal(noMinimum.markets[0].market_rules.min_base_amount, null);
+  assert.equal(noMinimum.counts.preflight_passes, 1);
+
+  const missingRules = await buildVenuePreflight(candidate, { fetchImpl: makeFetch({
+    id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
+  }) });
+  assert.equal(missingRules.markets[0].checks.minimum_rules_known, false);
+  assert.equal(missingRules.counts.preflight_passes, 0);
+});
