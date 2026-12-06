@@ -106,3 +106,12 @@ This implementation is present in the Draft branch only. It is not evidence that
 PR #81 is intentionally based on the provider integration branch so its diff remains documentation-only. The repository's existing `exact-decimal-tests.yml` pull-request trigger is restricted to PRs targeting `main`; therefore GitHub reports zero workflow runs and zero check runs for PR #81's current head. This is an expected trigger-scope limitation, not a passing test result. PR #76's exact current head `d9948a4f2457cece7b780547d967daa7f18972ff` received fresh GitHub Actions run #3969 (ID `47561621109`) on 2026-12-05: **SUCCESS**, with the single `exact-decimal` job and all listed steps completed successfully, including deterministic tests, live read-only Bit24/Kifpool provider contracts, PostgreSQL regressions, and disposable-PostgreSQL rollout rehearsals. This validates the tested branch head only; it is not Production deployment, live freshness proof for all 726 candidates, or approval to enable pairs.
 
 Next safe gate: obtain a fresh CI result for PR #76's exact head, then separately verify provider quote freshness and order-path compatibility. No Production deployment, pair activation, migration, Cron change, or order-engine change is authorized by this audit.
+
+
+## Kifpool quote semantics — execution blocker confirmed
+
+A source-level review of the exact PR #76 head confirms that `parseKifpoolCoins` reads Kifpool's `priceSellIRT` field and writes it as a positive Toman reference price. The normalized row explicitly sets both `bid_toman` and `ask_toman` to `null`. The provider adapter does not preserve a provider event timestamp or a Kifpool bid/ask book in this normalized row; `fetched_at` is the collector's fetch time.
+
+Therefore the current Kifpool adapter provides a freshly fetched **single reference/side price**, not a verified two-sided executable quote with spread. A recent collector timestamp alone cannot satisfy the execution gate. Do not treat `priceSellIRT` as a validated USDT execution quote or enable Kifpool-only pairs from this feed.
+
+Required next engineering work is a separately reviewed adapter contract that can prove the exact trading market and quote denomination, preserve provider timestamps where available, expose bid and ask (or explicitly classify one-sided markets as non-executable), and verify that the demo order path consumes the same freshness-gated price source. Keep catalog discovery and price display separate from tradability.
