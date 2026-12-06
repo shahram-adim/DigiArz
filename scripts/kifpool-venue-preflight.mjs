@@ -96,9 +96,15 @@ function quoteAssessment({ bid, ask, bids, asks, providerTime, capturedAt }) {
   const spreadPct = bestBid && bestAsk && bestAsk >= bestBid
     ? ((bestAsk - bestBid) / ((bestAsk + bestBid) / 2)) * 100 : null;
   const ageMs = providerTime == null ? null : capturedAt - providerTime;
+  const normalizeLevels = levels => (Array.isArray(levels) ? levels : []).map(level => [
+    String(level?.[0] ?? ""), String(level?.[1] ?? ""),
+  ]);
   return {
     best_bid: bestBid, best_ask: bestAsk,
     top_bid_size: bidSize, top_ask_size: askSize,
+    // Preserve provider-native decimal strings for a later isolated depth check.
+    // Never use this report as an execution quote or persist it to the live engine.
+    bids: normalizeLevels(bids), asks: normalizeLevels(asks),
     spread_pct: spreadPct,
     provider_timestamp: providerTime == null ? null : new Date(providerTime).toISOString(),
     quote_age_ms: ageMs,
