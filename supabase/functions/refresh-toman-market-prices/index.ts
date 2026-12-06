@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { buildTomanPriceUpsertRequest, buildWallexQuoteOnlyUpdateRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
 import { readWallexObservation } from "./wallex-observation.mjs";
 
 const cors = {
@@ -67,6 +67,9 @@ function makeRow(
     asset_name_fa: values.nameFa || faNames[asset] || asset,
     asset_name_en: values.nameEn || asset,
     fetched_at: fetchedAt,
+    last_trade_at: fetchedAt,
+    quote_fetched_at: fetchedAt,
+    trade_status: "last_trade_available",
   };
 }
 
@@ -105,7 +108,8 @@ async function fetchWallex(fetchedAt: string) {
   if (payload?.success !== true || !markets || typeof markets !== "object") {
     throw new Error("Wallex returned an invalid markets response");
   }
-  const rows = [];
+  const rows: any[] = [];
+  const quoteOnlyObservations: Array<{ asset: string; observation: ReturnType<typeof readWallexObservation> }> = [];
   for (const [market, item] of Object.entries(markets as Record<string, any>)) {
     const symbol = String(item?.symbol || market).toUpperCase();
     const match = /^([A-Z0-9]{2,20})(?:TMN|IRT)$/.exec(symbol);
@@ -125,8 +129,12 @@ async function fetchWallex(fetchedAt: string) {
       nameEn: item.baseAsset || null,
     }, fetchedAt);
     if (row) rows.push(row);
+    else if (validAsset(match[1]) && observation.tradeStatus === "no_recent_trade" && (observation.bid !== null || observation.ask !== null)) {
+      quoteOnlyObservations.push({ asset: match[1], observation });
+    }
   }
-  if (!rows.length) throw new Error("Wallex returned no TMN/IRT-quoted crypto markets");
+  if (!rows.length && quoteOnlyObservations.length === 0) throw new Error("Wallex returned no TMN/IRT-quoted crypto markets");
+  (rows as any).quoteOnlyObservations = quoteOnlyObservations;
   return rows;
 }
 
@@ -218,6 +226,7 @@ Deno.serve(async (req: Request) => {
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];
+    const wallexQuoteOnlyObservations: Array<{ asset: string; observation: ReturnType<typeof readWallexObservation> }> = [];
     sourceResults.forEach((result, index) => {
       const summary = providerSummary[index];
       const key = sourceNames[index];
@@ -226,7 +235,10 @@ Deno.serve(async (req: Request) => {
         count: summary.count,
         ...(!summary.ok ? { error: summary.error_code } : {}),
       };
-      if (result.status === "fulfilled") collectedRows.push(...result.value);
+      if (result.status === "fulfilled") {
+        collectedRows.push(...result.value);
+        if (key === "wallex") wallexQuoteOnlyObservations.push(...((result.value as any).quoteOnlyObservations || []));
+      }
     });
     const { rows, duplicateCount } = dedupeTomanPriceRows(collectedRows);
     console.info(JSON.stringify({
@@ -264,6 +276,20 @@ Deno.serve(async (req: Request) => {
     // Retain omitted rows: market_toman_performance marks old fetched_at values as stale.
     // Automatic pruning is intentionally disabled to avoid deleting valid rows after
     // a partial or truncated upstream response.
+
+    stage = "wallex_quote_only_updates";
+    const quoteOnlyResults = await Promise.allSettled(wallexQuoteOnlyObservations.map(async ({ asset, observation }) => {
+      const request = buildWallexQuoteOnlyUpdateRequest(supabaseUrl, asset, observation, fetchedAt);
+      const response = await fetch(request.url, {
+        method: request.method,
+        headers: { ...serviceHeaders, ...request.headers },
+        body: request.body,
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw new Error("Wallex quote-only PATCH failed: " + response.status);
+    }));
+    const quoteOnlySucceeded = quoteOnlyResults.filter(result => result.status === "fulfilled").length;
+    const quoteOnlyFailed = quoteOnlyResults.length - quoteOnlySucceeded;
 
     stage = "history_write";
     let historySaved = 0;
@@ -304,6 +330,9 @@ Deno.serve(async (req: Request) => {
     stage = "complete";
     return json({
       success: true, saved: rows.length, duplicate_rows_dropped: duplicateCount, history_saved: historySaved,
+      wallex_quote_only_requests: wallexQuoteOnlyObservations.length,
+      wallex_quote_only_succeeded: quoteOnlySucceeded,
+      ...(quoteOnlyFailed ? { wallex_quote_only_warning: `${quoteOnlyFailed} quote-only updates failed` } : {}),
       updated_at: fetchedAt, sources,
       ...(historyWarning ? { history_warning: historyWarning } : {}),
       note: "Prices are read-only market references in Toman. They are not used to execute demo trades.",
