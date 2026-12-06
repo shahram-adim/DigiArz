@@ -148,3 +148,38 @@ Public-source research indicates that some Iranian exchanges expose public order
 - https://github.com/nobitex/docs-api/
 
 The immediate safe candidate source is therefore exact-market coverage from existing no-cost venue feeds (starting with Gate.io/KuCoin and the Iranian exchange order-book APIs), not a blanket promotion of all 283 fresh CoinGecko marks.
+
+
+
+## Existing venue-price refresh cannot preflight new candidate pairs — 2026-12-06
+
+A fresh read-only Production inspection of `pg_get_functiondef('public.refresh_market_prices()')` confirms a circular dependency in the current discovery-to-trading path:
+
+- The scheduled refresh requests the public KuCoin `/api/v1/market/allTickers` and Gate.io `/api/v4/spot/tickers` feeds.
+- When processing either exchange response, it writes a row to `market_prices` only if the exact symbol already exists as an enabled row in `demo_trading_pairs`.
+- Consequently, those two existing scheduled feeds cannot populate execution-price rows for the 726 not-yet-enabled Kifpool candidates. Absence of a KuCoin/Gate.io row in `market_prices` is therefore not evidence that the venue lacks the market; it may simply be excluded by the current enabled-pair gate.
+- The same live function's CoinGecko branch maps enabled demo pairs and active admin-curated listings. It does not independently prove a venue order book for a discovery candidate.
+
+A repeated read-only join of the 726 candidates to `market_prices` returned:
+- CoinGecko: 544 rows, 282 positive rows updated within 60 seconds.
+- Gate.io: 1 row, 1 positive row updated within 60 seconds.
+- No row: 181 candidates.
+- KuCoin: 0 rows in this candidate join.
+These are stored-row coverage counts, not complete venue-market coverage. The 282 fresh CoinGecko rows remain reference marks, not verified venue execution quotes.
+
+### Safe next design
+
+Do not remove the enabled-pair filter from the Production refresh function and do not temporarily enable pairs to discover markets. Instead, build a separate, read-only candidate preflight outside the order-price write path:
+
+1. Read the 726 candidate base symbols and canonical IDs without changing Production.
+2. Query public venue market metadata to establish exact active `BASE/USDT` listings. Gate.io documents public `GET /spot/tickers`, `GET /spot/currency_pairs`, and `GET /spot/order_book`; KuCoin documents public market-list, Level-1 best-bid/ask ticker, and Level-2 order-book endpoints.
+3. Record provider, exact venue symbol, quote currency, active/tradable status, provider event timestamp or response time, best bid/ask, and available depth. Reject stale, one-sided, zero-depth, halted, or ambiguous markets.
+4. Compare bid/ask spread and venue minimum quantity/notional and increments against the demo engine's constraints.
+5. Keep this report-only. Any future executable feed integration or pair activation requires separate code review, isolated tests, and explicit release approval.
+
+Official public API references reviewed:
+- Gate.io Spot API: https://www.gate.com/docs/developers/apiv4/en/spot/
+- KuCoin public market API: https://www.kucoin.com/docs-new/api-3470160
+- KuCoin market list: https://www.kucoin.com/docs-new/rest/spot-trading/market-data/get-market-list
+
+No Production function, data, pair, Cron, migration, worker, secret, permission, or order-engine setting was changed. This addendum is an audit finding and does not authorize market activation.
