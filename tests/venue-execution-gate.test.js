@@ -20,7 +20,9 @@ test("allows buy only against same-venue fresh asks with sufficient depth", () =
   const result = evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "4.5" }, policy);
   assert.equal(result.pass, true);
   assert.equal(result.provider, "Gate.io");
-  assert.equal(result.worstConsumedPrice, "10");
+  assert.equal(result.worstConsumedPrice, "10.01");
+  assert.equal(result.bestExecutablePrice, "10.01");
+  assert.equal(result.levelsConsumed, 1);
 });
 test("rejects venue or symbol identity mismatch", () => {
   const s = fixture({ book: { ...fixture().book, provider: "KuCoin" } });
@@ -62,4 +64,14 @@ test("uses bid side for sells and rejects malformed decimal input", () => {
   assert.equal(result.pass, true);
   assert.equal(result.worstConsumedPrice, "10");
   assert.equal(evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "1e-8" }, policy).pass, false);
+});
+test("rejects unsorted books and preserves fractional prices without truncation", () => {
+  const unsorted = fixture({ book: { ...fixture().book, asks: [["10.02", "1"], ["10.01", "5"]] } });
+  assert.equal(evaluateVenueExecutionGate(unsorted, { side: "buy", quantity: "1" }, policy).reason, "unordered_ask_book");
+  const fractional = fixture({ book: { ...fixture().book, bids: [["10.005", "5"]], asks: [["10.015", "5"]] },
+    rules: { known: true, minQuantity: "0.1", quantityStep: "0.1", priceStep: "0.001", minFunds: "1" } });
+  const result = evaluateVenueExecutionGate(fractional, { side: "buy", quantity: "1" }, policy);
+  assert.equal(result.pass, true);
+  assert.equal(result.bestExecutablePrice, "10.015");
+  assert.equal(result.quoteFunds, "10.015");
 });
