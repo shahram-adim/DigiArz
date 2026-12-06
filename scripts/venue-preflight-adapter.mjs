@@ -8,8 +8,36 @@ function decimalStepFromPrecision(value) {
 }
 function decimalOrNull(value) {
   if (value == null) return null;
-  const text = String(value);
-  return /^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(text) ? text : null;
+  const match = /^(0|[1-9]\\d*)(?:\\.(\\d+))?(?:[eE]([+-]?\\d+))?$/.exec(String(value));
+  if (!match) return null;
+  const exponent = match[3] == null ? 0 : Number(match[3]);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100) return null;
+  const fraction = match[2] ?? "";
+  const digits = match[1] + fraction;
+  const scale = fraction.length - exponent;
+  if (scale > 18) return null;
+  let integerPart, fractionPart;
+  if (scale <= 0) {
+    integerPart = digits + "0".repeat(-scale);
+    fractionPart = "";
+  } else if (digits.length <= scale) {
+    integerPart = "0";
+    fractionPart = "0".repeat(scale - digits.length) + digits;
+  } else {
+    integerPart = digits.slice(0, digits.length - scale);
+    fractionPart = digits.slice(digits.length - scale);
+  }
+  integerPart = integerPart.replace(/^0+(?=\\d)/, "");
+  fractionPart = fractionPart.replace(/0+$/, "");
+  return fractionPart ? integerPart + "." + fractionPart : integerPart;
+}
+function compareDecimals(left, right) {
+  const [li, lf = ""] = left.split(".");
+  const [ri, rf = ""] = right.split(".");
+  const scale = Math.max(lf.length, rf.length);
+  const a = BigInt(li + lf.padEnd(scale, "0"));
+  const b = BigInt(ri + rf.padEnd(scale, "0"));
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 export function adaptVenuePreflightRow(row) {
   if (!row || typeof row !== "object") throw new TypeError("preflight row must be an object");
@@ -32,11 +60,29 @@ export function adaptVenuePreflightRow(row) {
   }
   if (rules.minimum_rules_known !== true) return { ok: false, reason: "venue_rules_unknown" };
   const minQuantity = decimalOrNull(rules.min_base_amount);
-  const minFunds = decimalOrNull(rules.min_funds ?? rules.min_quote_amount);
-  const quantityStep = decimalOrNull(rules.base_increment) ??
-    decimalStepFromPrecision(rules.amount_precision);
-  const priceStep = decimalOrNull(rules.quote_increment) ??
-    decimalStepFromPrecision(rules.price_precision);
+  const quoteMinimumRaw = rules.min_quote_amount;
+  const fundsMinimumRaw = rules.min_funds;
+  const minQuoteAmount = decimalOrNull(quoteMinimumRaw);
+  const minFundsAmount = decimalOrNull(fundsMinimumRaw);
+  if ((rules.min_base_amount != null && minQuantity == null) ||
+      (quoteMinimumRaw != null && minQuoteAmount == null) ||
+      (fundsMinimumRaw != null && minFundsAmount == null)) {
+    return { ok: false, reason: "invalid_market_minimum_decimal" };
+  }
+  const minFunds = minQuoteAmount == null ? minFundsAmount
+    : minFundsAmount == null || compareDecimals(minQuoteAmount, minFundsAmount) >= 0
+      ? minQuoteAmount : minFundsAmount;
+  const quantityIncrement = decimalOrNull(rules.base_increment);
+  const priceIncrement = decimalOrNull(rules.quote_increment);
+  if ((rules.base_increment != null && quantityIncrement == null) ||
+      (rules.quote_increment != null && priceIncrement == null)) {
+    return { ok: false, reason: "invalid_market_increment_decimal" };
+  }
+  const quantityStep = quantityIncrement ?? decimalStepFromPrecision(rules.amount_precision);
+  const priceStep = priceIncrement ?? decimalStepFromPrecision(rules.price_precision);
+  if (quantityStep == null || priceStep == null) {
+    return { ok: false, reason: "market_increment_or_precision_unknown" };
+  }
   return {
     ok: true,
     snapshot: {
