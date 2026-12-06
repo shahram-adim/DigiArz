@@ -119,3 +119,26 @@ test("rejects one canonical asset mapped to multiple base symbols", async () => 
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
   assert.equal(report.rejected.every(x => x.reason === "ambiguous_canonical_id_symbols"), true);
 });
+
+test("preserves exact tiny venue minimum decimals without Number precision loss", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "TINY_USDT", base: "TINY", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "0.0000000000000000000000000000000000007",
+      min_quote_amount: "0e-30", amount_precision: 18, precision: 8,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      update: Math.floor(Date.now() / 1000),
+      bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{ coingecko_id: "tiny-id", base_symbol: "TINY" }], { fetchImpl });
+  assert.equal(report.markets[0].checks.minimum_rules_known, true);
+  assert.equal(report.markets[0].market_rules.min_base_amount, "0.0000000000000000000000000000000000007");
+  assert.equal(report.markets[0].market_rules.min_quote_amount, null);
+});
