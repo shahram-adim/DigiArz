@@ -245,3 +245,11 @@ test('trade execution time is never fabricated from the market refresh timestamp
   assert.doesNotMatch(migration, /update public\\.market_toman_prices[\\s\\S]*?set last_trade_at\\s*=\\s*fetched_at/i);
   assert.doesNotMatch(draft, /update public\\.market_toman_prices[\\s\\S]*?set last_trade_at\\s*=\\s*fetched_at/i);
 });
+
+
+test('Toman market UI surfaces failed Wallex quote-only refreshes instead of reporting full success', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.match(source, /wallex_quote_only_failed/);
+  assert.match(source, /به‌روزرسانی مظنهٔ بدون معامله/);
+  assert.match(source, /به‌روزرسانی مظنهٔ والکس ناموفق بود/);
+});
