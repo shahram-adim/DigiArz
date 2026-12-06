@@ -341,7 +341,7 @@ Deno.serve(async (req: Request) => {
       wallex_quote_only_succeeded: quoteOnlySucceeded,
       wallex_quote_only_failed: quoteOnlyFailed,
       wallex_quote_only_no_existing_row: quoteOnlyNoExistingRow,
-      ...(quoteOnlyFailed ? { wallex_quote_only_warning: `${quoteOnlyFailed} quote-only updates failed; `${quoteOnlyNoExistingRow}'} had no existing row` } : {}),
+      ...(quoteOnlyFailed ? { wallex_quote_only_warning: quoteOnlyFailed + " quote-only updates failed; " + quoteOnlyNoExistingRow + " had no existing row" } : {}),
       updated_at: fetchedAt, sources,
       ...(historyWarning ? { history_warning: historyWarning } : {}),
       note: "Prices are read-only market references in Toman. They are not used to execute demo trades.",
