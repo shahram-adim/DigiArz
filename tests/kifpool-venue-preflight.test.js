@@ -26,6 +26,8 @@ test("matches exact active USDT markets and requires fresh two-sided order books
   assert.equal(report.counts.preflight_passes, 1);
   assert.equal(report.markets[0].venue_symbol, "ABC_USDT");
   assert.equal(report.markets[0].orderbook.spread_pct > 0, true);
+  assert.deepEqual(report.markets[0].orderbook.bids, [["1.00", "10"]]);
+  assert.deepEqual(report.markets[0].orderbook.asks, [["1.01", "12"]]);
 });
 
 test("rejects ambiguous base symbols and refuses to call ticker freshness an order-book timestamp", async () => {
