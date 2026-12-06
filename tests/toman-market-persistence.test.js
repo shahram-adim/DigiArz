@@ -190,3 +190,14 @@ test('Wallex quote-only update request is a filtered PATCH with a strict quote-o
     ask: 101,
   }, '2026-12-06T13:00:00.000Z'), /no-recent-trade/);
 });
+
+
+test('Wallex quote-only status is rendered separately from last-trade freshness in the Toman market UI', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  assert.match(source, /from\('market_toman_prices'\)\.select\('exchange,asset_symbol,trade_status,last_trade_at,quote_fetched_at'\)/);
+  assert.match(source, /معامله تازه ثبت نشده/);
+  assert.match(source, /آخرین معامله:/);
+  assert.match(source, /به‌روزرسانی Bid\/Ask:/);
+  assert.match(source, /وضعیت آخرین معامله \/ قیمت‌های خریدوفروش/);
+  assert.match(source, /tradeStatus==='no-trade'/);
+});
