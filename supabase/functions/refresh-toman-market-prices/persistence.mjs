@@ -88,7 +88,13 @@ export function buildWallexQuoteOnlyUpdateRequest(supabaseUrl, assetSymbol, obse
 }
 
 export function assertWallexQuoteOnlyPatchResult(rows) {
-  if (!Array.isArray(rows) || rows.length !== 1) {
+  if (!Array.isArray(rows)) {
+    throw new TypeError("Wallex quote-only PATCH returned an invalid representation");
+  }
+  if (rows.length === 0) {
+    throw new Error("Wallex quote-only PATCH matched no existing market row");
+  }
+  if (rows.length !== 1) {
     throw new Error("Wallex quote-only PATCH must update exactly one existing market row");
   }
   return rows[0];
