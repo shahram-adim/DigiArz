@@ -31,6 +31,24 @@ test("adapts provider event time, exact venue identity, increments and full dept
   assert.deepEqual(adapted.snapshot.book.asks, [["10.01", "10"], ["10.02", "20"]]);
 });
 
+test("normalizes scientific-notation minima and enforces the stricter quote minimum", () => {
+  const adapted = adaptVenuePreflightRow(row({ market_rules: {
+    ...row().market_rules, min_base_amount: 1e-8, min_quote_amount: 8, min_funds: 5,
+  } }));
+  assert.equal(adapted.ok, true);
+  assert.equal(adapted.snapshot.rules.minQuantity, "0.00000001");
+  assert.equal(adapted.snapshot.rules.minFunds, "8");
+});
+
+test("fails closed when a reported minimum or increment cannot be represented exactly", () => {
+  const badMinimum = row({ market_rules: { ...row().market_rules, min_base_amount: 1e-19 } });
+  assert.equal(adaptVenuePreflightRow(badMinimum).reason, "invalid_market_minimum_decimal");
+  const badIncrement = row({ market_rules: { ...row().market_rules, base_increment: "1e-19" } });
+  assert.equal(adaptVenuePreflightRow(badIncrement).reason, "invalid_market_increment_decimal");
+  const missingTick = row({ market_rules: { ...row().market_rules, price_precision: null, quote_increment: null } });
+  assert.equal(adaptVenuePreflightRow(missingTick).reason, "market_increment_or_precision_unknown");
+});
+
 test("does not substitute local collection time for a missing provider event timestamp", () => {
   const source = row();
   source.orderbook.provider_timestamp = null;
