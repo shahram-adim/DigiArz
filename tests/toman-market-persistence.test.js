@@ -236,7 +236,7 @@ test('Wallex quote-only outcome summary separates success, failures, and missing
 
 test('trade execution time is never fabricated from the market refresh timestamp', () => {
   const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
-  const migration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261206180000_wallex_quote_only_trade_status.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261206171426_wallex_quote_only_trade_status_corrective.sql'), 'utf8');
   const draft = fs.readFileSync(path.join(__dirname, '../supabase/drafts/2026-12-06_wallex_quote_only_trade_status.sql'), 'utf8');
   assert.doesNotMatch(source, /last_trade_at:\\s*fetchedAt/);
   assert.ok(source.includes('fetched_at: fetchedAt,'));
