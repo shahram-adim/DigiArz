@@ -1,0 +1,94 @@
+# Kifpool catalog → demo tradability gate (2026-12-06)
+
+## Decision
+
+Do **not** bulk-enable Kifpool observations in `public.demo_trading_pairs` yet.
+
+The live, read-only Production audit found a large catalog gap, but no fresh quote evidence for the missing assets. A catalog match or a non-null USD/Toman reference price is not proof that the demo market has a usable, current execution price.
+
+## Observed Production counts
+
+Snapshot queried on 2026-12-06 (read-only):
+
+| Check | Result |
+|---|---:|
+| Active Kifpool IRT market observations | 1,122 |
+| Distinct matched canonical IDs | 1,121 |
+| Already enabled in demo pairs | 395 |
+| Matched canonical IDs missing from enabled demo pairs | 726 |
+| Missing candidates with a positive USD reference price | 726 |
+| Missing candidates with a positive Toman reference price | 716 |
+| Missing candidates updated in the last 30 minutes | 0 |
+| Missing candidates updated in the last 5 minutes | 0 |
+| Candidate symbols passing `^[A-Z0-9]{2,15}$` | 714 |
+| Candidate symbols failing that format | 12 |
+| Existing pair-symbol collisions among candidates | 1 |
+| Symbol-format-valid candidates without a pair-symbol collision | 713 |
+
+The 713 figure is a **symbol/catalog preflight count only**. It is not an approved tradable count. All 726 candidates had stale `crypto_assets.last_updated` timestamps (>30 minutes at audit time), so none passed the freshness gate.
+
+## Why automatic insertion is unsafe
+
+- `demo_trading_pairs.quote_asset` is constrained to `USDT`.
+- `demo_trading_pairs.pair_symbol` must match `^[A-Z0-9]{2,15}USDT$`.
+- `pair_symbol` is the primary key and `base_coingecko_id` is unique.
+- Kifpool observations are IRT-quoted. A Kifpool IRT listing does not itself provide a fresh USDT execution quote for the demo pair.
+- `crypto_assets.current_price_usd` and `price_toman` are reference fields, not by themselves an execution-price feed. In this snapshot, all candidate rows were stale.
+- Do not invent symbols for the 12 one-character bases or silently resolve the BB pair-symbol collision.
+
+## Required gate before any pair is enabled
+
+A candidate may be proposed for enablement only when all checks pass:
+
+1. Exactly one active Kifpool observation maps to a canonical `coingecko_id`.
+2. The canonical asset row exists and is active.
+3. The selected pair symbol is valid, unique, and has no collision.
+4. A supported provider supplies a positive, independently verified quote for the exact base/quote market.
+5. The execution quote is fresh (target ≤ 60 seconds), with provider timestamp and source recorded.
+6. Spread, minimum notional, quantity/price increments, and market status are validated.
+7. The demo order path reads that same validated quote and fails closed when stale or absent.
+8. Unit, provider-contract, and disposable-PostgreSQL tests pass before a separately approved migration.
+
+Until then, keep these 726 assets in discovery/reconciliation state, not enabled trading pairs.
+
+## Reproducible read-only SQL
+
+```sql
+with candidates as (
+  select distinct on (o.coingecko_id)
+    o.coingecko_id,
+    upper(o.base_symbol) as symbol
+  from public.exchange_asset_observations o
+  where o.exchange = 'kifpool'
+    and o.match_status = 'matched'
+    and o.is_active
+    and o.quote_symbol = 'IRT'
+    and o.coingecko_id is not null
+    and not exists (
+      select 1
+      from public.demo_trading_pairs p
+      where p.base_coingecko_id = o.coingecko_id
+        and p.is_enabled
+    )
+  order by o.coingecko_id, o.last_seen_at desc
+)
+select
+  count(*) as candidates,
+  count(*) filter (where a.current_price_usd > 0) as has_usd_reference,
+  count(*) filter (where a.price_toman > 0) as has_toman_reference,
+  count(*) filter (
+    where a.last_updated >= now() - interval '30 minutes'
+  ) as fresh_within_30m,
+  count(*) filter (where c.symbol ~ '^[A-Z0-9]{2,15}$') as valid_symbol,
+  count(*) filter (
+    where c.symbol ~ '^[A-Z0-9]{2,15}$'
+      and not exists (
+        select 1 from public.demo_trading_pairs p
+        where p.pair_symbol = c.symbol || 'USDT'
+      )
+  ) as no_pair_symbol_collision
+from candidates c
+join public.crypto_assets a on a.coingecko_id = c.coingecko_id;
+```
+
+This file is an audit/design artifact only. It performs no writes and is not a Production migration. No Cron, order engine, Supabase permissions, or Production data were changed.
