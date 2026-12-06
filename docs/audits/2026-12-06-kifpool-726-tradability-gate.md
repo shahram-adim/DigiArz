@@ -92,3 +92,17 @@ join public.crypto_assets a on a.coingecko_id = c.coingecko_id;
 ```
 
 This file is an audit/design artifact only. It performs no writes and is not a Production migration. No Cron, order engine, Supabase permissions, or Production data were changed.
+
+
+## Provider implementation and CI dependency (2026-12-06)
+
+A read-only GitHub source review confirmed that the open Draft PR #76, based on `main`, contains:
+- `supabase/functions/refresh-toman-market-prices/index.ts`: a Kifpool GraphQL fetch requesting up to 2,000 coins, loading the active uniquely matched Kifpool catalog in paginated reads, and passing the result through the exact-decimal parser.
+- `supabase/functions/refresh-toman-market-prices/approved-providers.mjs`: the Kifpool adapter, which accepts only uniquely matched canonical symbols and positive `priceSellIRT` values.
+- `tests/toman-approved-providers.test.js`: deterministic tests for exact decimal handling, matched-only Kifpool mapping, malformed payload rejection, and refresh authorization order.
+
+This implementation is present in the Draft branch only. It is not evidence that the same code is deployed to Supabase Production, and it does not prove a fresh quote for the 726 stale candidates. Do not deploy or activate pairs based on source presence alone.
+
+PR #81 is intentionally based on the provider integration branch so its diff remains documentation-only. The repository's existing `exact-decimal-tests.yml` pull-request trigger is restricted to PRs targeting `main`; therefore GitHub reports zero workflow runs and zero check runs for PR #81's current head. This is an expected trigger-scope limitation, not a passing test result. PR #76 targets `main`, but its latest head must receive a fresh CI run before its code can be treated as validated.
+
+Next safe gate: obtain a fresh CI result for PR #76's exact head, then separately verify provider quote freshness and order-path compatibility. No Production deployment, pair activation, migration, Cron change, or order-engine change is authorized by this audit.
