@@ -71,14 +71,14 @@ function quoteAssessment({ bid, ask, bids, asks, providerTime, capturedAt }) {
   const askSize = positive(asks?.[0]?.[1]);
   const spreadPct = bestBid && bestAsk && bestAsk >= bestBid
     ? ((bestAsk - bestBid) / ((bestAsk + bestBid) / 2)) * 100 : null;
-  const ageMs = providerTime == null ? null : Math.max(0, capturedAt - providerTime);
+  const ageMs = providerTime == null ? null : capturedAt - providerTime;
   return {
     best_bid: bestBid, best_ask: bestAsk,
     top_bid_size: bidSize, top_ask_size: askSize,
     spread_pct: spreadPct,
     provider_timestamp: providerTime == null ? null : new Date(providerTime).toISOString(),
     quote_age_ms: ageMs,
-    timestamp_fresh_within_60s: ageMs != null && ageMs <= MAX_AGE_MS,
+    timestamp_fresh_within_60s: ageMs != null && ageMs >= 0 && ageMs <= MAX_AGE_MS,
     two_sided_depth: Boolean(bestBid && bestAsk && bidSize && askSize),
   };
 }
@@ -137,7 +137,7 @@ async function gateBook(market, fetchImpl, timeoutMs) {
   return { ...quoteAssessment({ bids: data.bids, asks: data.asks, providerTime, capturedAt }), depth_levels: Math.min(data.bids?.length ?? 0, data.asks?.length ?? 0) };
 }
 async function kucoinBook(market, fetchImpl, timeoutMs) {
-  const payload = await getJson(`${KUCOIN}/api/v3/market/orderbook/level2_20?symbol=${encodeURIComponent(market.venue_symbol)}`, fetchImpl, timeoutMs);
+  const payload = await getJson(`${KUCOIN}/api/v1/market/orderbook/level2_20?symbol=${encodeURIComponent(market.venue_symbol)}`, fetchImpl, timeoutMs);
   if (payload?.code !== "200000") throw new Error("KuCoin order-book API returned a non-success code");
   const data = payload.data ?? {};
   const capturedAt = Date.now();
