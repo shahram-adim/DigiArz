@@ -209,3 +209,26 @@ test('Wallex quote-only PATCH requires exactly one updated row and rejects zero-
   assert.throws(() => assertWallexQuoteOnlyPatchResult([]), /matched no existing market row/);
   assert.throws(() => assertWallexQuoteOnlyPatchResult([row, row]), /exactly one existing market row/);
 });
+
+
+test('Wallex quote-only outcome summary separates success, failures, and missing existing rows', async () => {
+  const { summarizeWallexQuoteOnlyResults } = await persistence();
+  const summary = summarizeWallexQuoteOnlyResults([
+    { status: 'fulfilled', value: undefined },
+    { status: 'rejected', reason: new Error('Wallex quote-only PATCH matched no existing market row') },
+    { status: 'rejected', reason: new Error('Wallex quote-only PATCH must update exactly one existing market row') },
+  ]);
+  assert.deepEqual(summary, {
+    requests: 3,
+    succeeded: 1,
+    failed: 2,
+    noExistingRow: 1,
+  });
+  assert.deepEqual(summarizeWallexQuoteOnlyResults([]), {
+    requests: 0,
+    succeeded: 0,
+    failed: 0,
+    noExistingRow: 0,
+  });
+  assert.throws(() => summarizeWallexQuoteOnlyResults(null), /must be an array/);
+});
