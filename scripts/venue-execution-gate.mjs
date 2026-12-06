@@ -12,8 +12,12 @@ function units(value, label) {
   const [whole, fraction = ""] = value.split(".");
   return BigInt(whole) * SCALE + BigInt((fraction + "0".repeat(18)).slice(0, 18));
 }
+function decimal(value) {
+  const whole = value / SCALE;
+  const fraction = (value % SCALE).toString().padStart(18, "0").replace(/0+$/, "");
+  return fraction ? whole.toString() + "." + fraction : whole.toString();
+}
 function add(a, b) { return a + b; }
-function mulFloor(a, b) { return (a * b) / SCALE; }
 function divCeil(a, b) { return (a + b - 1n) / b; }
 function mulCeil(a, b) { return divCeil(a * b, SCALE); }
 function sameMarket(a, b) {
@@ -26,7 +30,7 @@ function fail(reason) { return { pass: false, reason }; }
  * snapshot: {provider, symbol, active, eventTimestamp, rules:{...},
  *            book:{provider,symbol,bids:[[price,size]],asks:[[price,size]]}}
  * request: {side:"buy"|"sell", quantity:"decimal"}
- * policy: {maxAgeMs, maxSpreadBps, maxSlippageBps}
+ * policy: {now?, maxAgeMs, maxSpreadBps, maxSlippageBps}
  */
 export function evaluateVenueExecutionGate(snapshot, request, {
   now = Date.now(), maxAgeMs = 60_000, maxSpreadBps, maxSlippageBps,
@@ -41,6 +45,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     const quantity = units(request.quantity, "quantity");
     if (quantity <= 0n) return fail("quantity_must_be_positive");
     if (!snapshot.rules.known) return fail("venue_rules_unknown");
+
     const rules = snapshot.rules;
     const minQty = rules.minQuantity == null ? null : units(rules.minQuantity, "minQuantity");
     const maxQty = rules.maxQuantity == null ? null : units(rules.maxQuantity, "maxQuantity");
@@ -50,6 +55,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     if (maxQty != null && quantity > maxQty) return fail("above_maximum_quantity");
     if (qtyStep != null && (qtyStep <= 0n || quantity % qtyStep !== 0n)) return fail("quantity_increment_violation");
     if (maxSpreadBps == null || maxSlippageBps == null) return fail("spread_or_slippage_policy_missing");
+    if (!Number.isSafeInteger(maxSpreadBps) || !Number.isSafeInteger(maxSlippageBps)) return fail("invalid_spread_or_slippage_policy");
     const spreadLimit = BigInt(maxSpreadBps), slippageLimit = BigInt(maxSlippageBps);
     if (spreadLimit < 0n || slippageLimit < 0n) return fail("invalid_spread_or_slippage_policy");
 
@@ -62,23 +68,33 @@ export function evaluateVenueExecutionGate(snapshot, request, {
       return { price, size };
     });
     const bidLevels = parseLevels(bids, "bid"), askLevels = parseLevels(asks, "ask");
+    for (let i = 1; i < bidLevels.length; i++) {
+      if (bidLevels[i].price > bidLevels[i - 1].price) return fail("unordered_bid_book");
+    }
+    for (let i = 1; i < askLevels.length; i++) {
+      if (askLevels[i].price < askLevels[i - 1].price) return fail("unordered_ask_book");
+    }
     const bestBid = bidLevels[0].price, bestAsk = askLevels[0].price;
     if (bestBid >= bestAsk) return fail("crossed_or_locked_order_book");
     const spreadNumerator = (bestAsk - bestBid) * BPS;
     const spreadDenominator = bestAsk + bestBid;
     if (spreadNumerator * 2n > spreadLimit * spreadDenominator) return fail("spread_limit_exceeded");
+
     const selected = request.side === "buy" ? askLevels : bidLevels;
     const best = selected[0].price;
-    let remaining = quantity, worst = best, funds = 0n, levelsConsumed = 0;\n    const consumedPrices = [];
+    let remaining = quantity, worst = best, funds = 0n, levelsConsumed = 0;
+    const consumedPrices = [];
     for (const level of selected) {
       if (remaining <= 0n) break;
       const take = level.size < remaining ? level.size : remaining;
       funds = add(funds, mulCeil(level.price, take));
-      filled = add(filled, take);
       remaining -= take;
       worst = level.price;
+      levelsConsumed += 1;
+      consumedPrices.push(level.price);
     }
     if (remaining > 0n) return fail("insufficient_order_book_depth");
+
     const adverse = request.side === "buy" ? worst - best : best - worst;
     if (adverse < 0n || adverse * BPS > best * slippageLimit) return fail("slippage_limit_exceeded");
     if (minFunds != null && funds < minFunds) return fail("below_minimum_order_funds");
@@ -92,10 +108,10 @@ export function evaluateVenueExecutionGate(snapshot, request, {
       symbol: snapshot.symbol,
       side: request.side,
       quantity: request.quantity,
-      bestExecutablePrice: request.side === "buy" ? (best / SCALE).toString() : (best / SCALE).toString(),
-      worstConsumedPrice: (worst / SCALE).toString(),
+      bestExecutablePrice: decimal(best),
+      worstConsumedPrice: decimal(worst),
       levelsConsumed,
-      quoteFundsUnits: funds.toString(),
+      quoteFunds: decimal(funds),
     };
   } catch (error) {
     return fail("invalid_snapshot_or_decimal: " + String(error?.message ?? error));
