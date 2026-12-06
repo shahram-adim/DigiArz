@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { readWallexObservation } from "./wallex-observation.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -111,10 +112,11 @@ async function fetchWallex(fetchedAt: string) {
     const quote = String(item?.quoteAsset || (symbol.endsWith("TMN") ? "TMN" : symbol.endsWith("IRT") ? "IRT" : "")).toUpperCase();
     if (!match || !["TMN", "IRT"].includes(quote)) continue;
     const stats = item?.stats || {};
+    const observation = readWallexObservation(stats);
     const row = makeRow("wallex", match[1], {
-      price: numberOrNull(stats.lastPrice),
-      bid: numberOrNull(stats.bidPrice),
-      ask: numberOrNull(stats.askPrice),
+      price: observation.lastTradePrice,
+      bid: observation.bid,
+      ask: observation.ask,
       high: numberOrNull(stats["24h_highPrice"]),
       low: numberOrNull(stats["24h_lowPrice"]),
       change: numberOrNull(stats["24h_ch"]),
