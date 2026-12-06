@@ -17,17 +17,25 @@ function positive(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+function decimalRuleState(value) {
+  if (value === null) return "none";
+  if (typeof value !== "string" && typeof value !== "number") return "unknown";
+  const raw = String(value).trim();
+  if (!raw || !/^\\+?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(raw)) return "unknown";
+  const mantissa = raw.split(/[eE]/, 1)[0].replace(/^\\+/, "");
+  return /[1-9]/.test(mantissa) ? "positive" : "none";
+}
+function positiveDecimalString(value) {
+  return decimalRuleState(value) === "positive" ? String(value).trim() : null;
+}
 function minimumRuleMetadataKnown(record, fields) {
-  // Explicit null (or zero) means the venue reports no minimum for that rule.
-  // Missing, blank, negative, or non-numeric metadata remains unknown.
-  return fields.every(field => {
-    if (!Object.prototype.hasOwnProperty.call(record, field)) return false;
-    const value = record[field];
-    if (value === null || value === 0 || value === "0") return true;
-    if (typeof value === "string" && value.trim() === "") return false;
-    const n = Number(value);
-    return Number.isFinite(n) && n > 0;
-  });
+  // Explicit null or exact decimal zero means no minimum; preserve all positive
+  // provider decimals as strings so tiny values never pass through IEEE-754.
+  // Missing, blank, negative, or malformed metadata remains unknown.
+  return fields.every(field =>
+    Object.prototype.hasOwnProperty.call(record, field) &&
+    decimalRuleState(record[field]) !== "unknown"
+  );
 }
 function unixMs(value) {
   const n = Number(value);
@@ -125,8 +133,8 @@ async function gateMarkets(fetchImpl, timeoutMs) {
       provider: "Gate.io", venue_symbol: id,
       base_symbol: symbolKey(pair.base), quote_symbol: symbolKey(pair.quote),
       active: String(pair.trade_status ?? "").toLowerCase() === "tradable",
-      min_base_amount: positive(pair.min_base_amount),
-      min_quote_amount: positive(pair.min_quote_amount),
+      min_base_amount: positiveDecimalString(pair.min_base_amount),
+      min_quote_amount: positiveDecimalString(pair.min_quote_amount),
       minimum_rules_known: minimumRuleMetadataKnown(pair, ["min_base_amount", "min_quote_amount"]),
       amount_precision: pair.amount_precision ?? null,
       price_precision: pair.precision ?? null,
@@ -150,12 +158,12 @@ async function kucoinMarkets(fetchImpl, timeoutMs) {
       provider: "KuCoin", venue_symbol: id,
       base_symbol: symbolKey(s.baseCurrency), quote_symbol: symbolKey(s.quoteCurrency),
       active: s.enableTrading === true,
-      min_base_amount: positive(s.baseMinSize),
-      min_quote_amount: positive(s.quoteMinSize),
+      min_base_amount: positiveDecimalString(s.baseMinSize),
+      min_quote_amount: positiveDecimalString(s.quoteMinSize),
       minimum_rules_known: minimumRuleMetadataKnown(s, ["baseMinSize", "quoteMinSize", "minFunds"]),
       base_increment: s.baseIncrement ?? null,
       quote_increment: s.priceIncrement ?? null,
-      min_funds: positive(s.minFunds),
+      min_funds: positiveDecimalString(s.minFunds),
       ticker_bid: positive(ticker.buy), ticker_ask: positive(ticker.sell),
       ticker_last: positive(ticker.last),
       ticker_provider_timestamp: unixMs(ticker.time),
