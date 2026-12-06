@@ -1,0 +1,39 @@
+name: Kifpool venue preflight (read-only)
+
+on:
+  push:
+    branches:
+      - feat/kifpool-venue-readonly-preflight-2026-12-06
+    paths:
+      - assets/kifpool-candidates-2026-12-06.json
+      - scripts/kifpool-venue-preflight.mjs
+      - .github/workflows/kifpool-venue-preflight.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kifpool-venue-preflight
+  cancel-in-progress: true
+
+jobs:
+  public-venue-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run read-only public venue checks
+        run: |
+          node scripts/kifpool-venue-preflight.mjs < assets/kifpool-candidates-2026-12-06.json > kifpool-venue-preflight-report.json
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-venue-preflight-report
+          path: kifpool-venue-preflight-report.json
+          if-no-files-found: error
+          retention-days: 7
