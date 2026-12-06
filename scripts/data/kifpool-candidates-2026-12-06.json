@@ -1,0 +1,2910 @@
+[
+  {
+    "coingecko_id": "vaulta",
+    "base_symbol": "A"
+  },
+  {
+    "coingecko_id": "arena-z",
+    "base_symbol": "A2Z"
+  },
+  {
+    "coingecko_id": "agenda-47",
+    "base_symbol": "A47"
+  },
+  {
+    "coingecko_id": "ancient8",
+    "base_symbol": "A8"
+  },
+  {
+    "coingecko_id": "american-airlines-group-ondo-tokenized-stocks",
+    "base_symbol": "AALON"
+  },
+  {
+    "coingecko_id": "all-art",
+    "base_symbol": "AART"
+  },
+  {
+    "coingecko_id": "newton-project",
+    "base_symbol": "AB"
+  },
+  {
+    "coingecko_id": "arcblock",
+    "base_symbol": "ABT"
+  },
+  {
+    "coingecko_id": "abbott-ondo-tokenized-stock",
+    "base_symbol": "ABTON"
+  },
+  {
+    "coingecko_id": "acala",
+    "base_symbol": "ACA"
+  },
+  {
+    "coingecko_id": "endurance",
+    "base_symbol": "ACE"
+  },
+  {
+    "coingecko_id": "archer-aviation-ondo-tokenized-stocks",
+    "base_symbol": "ACHRON"
+  },
+  {
+    "coingecko_id": "accenture-ondo-tokenized-stock",
+    "base_symbol": "ACNON"
+  },
+  {
+    "coingecko_id": "arena-of-faith",
+    "base_symbol": "ACP"
+  },
+  {
+    "coingecko_id": "acryptos-2",
+    "base_symbol": "ACS"
+  },
+  {
+    "coingecko_id": "act-i-the-ai-prophecy",
+    "base_symbol": "ACT"
+  },
+  {
+    "coingecko_id": "adapad",
+    "base_symbol": "ADAPAD"
+  },
+  {
+    "coingecko_id": "adappter-token",
+    "base_symbol": "ADP"
+  },
+  {
+    "coingecko_id": "adex",
+    "base_symbol": "ADX"
+  },
+  {
+    "coingecko_id": "aeternity",
+    "base_symbol": "AE"
+  },
+  {
+    "coingecko_id": "arsenal-fan-token",
+    "base_symbol": "AFC"
+  },
+  {
+    "coingecko_id": "ishares-core-us-aggregate-bond-etf-ondo-tokenized-etf",
+    "base_symbol": "AGGON"
+  },
+  {
+    "coingecko_id": "delysium",
+    "base_symbol": "AGI"
+  },
+  {
+    "coingecko_id": "adventure-gold",
+    "base_symbol": "AGLD"
+  },
+  {
+    "coingecko_id": "sleepless-ai",
+    "base_symbol": "AI"
+  },
+  {
+    "coingecko_id": "ai-companions",
+    "base_symbol": "AIC"
+  },
+  {
+    "coingecko_id": "arbdoge-ai",
+    "base_symbol": "AIDOGE"
+  },
+  {
+    "coingecko_id": "infinity-ground",
+    "base_symbol": "AIN"
+  },
+  {
+    "coingecko_id": "olaxbt",
+    "base_symbol": "AIO"
+  },
+  {
+    "coingecko_id": "aiville-governance-token",
+    "base_symbol": "AIV"
+  },
+  {
+    "coingecko_id": "akash-network",
+    "base_symbol": "AKT"
+  },
+  {
+    "coingecko_id": "alanyaspor-fan-token",
+    "base_symbol": "ALA"
+  },
+  {
+    "coingecko_id": "alchemix",
+    "base_symbol": "ALCX"
+  },
+  {
+    "coingecko_id": "aleo",
+    "base_symbol": "ALEO"
+  },
+  {
+    "coingecko_id": "alexgo",
+    "base_symbol": "ALEX"
+  },
+  {
+    "coingecko_id": "algorand",
+    "base_symbol": "ALGO"
+  },
+  {
+    "coingecko_id": "alethea-artificial-liquid-intelligence-token",
+    "base_symbol": "ALI"
+  },
+  {
+    "coingecko_id": "my-neighbor-alice",
+    "base_symbol": "ALICE"
+  },
+  {
+    "coingecko_id": "alkimi-2",
+    "base_symbol": "ALKIMI"
+  },
+  {
+    "coingecko_id": "alpaca",
+    "base_symbol": "ALPA"
+  },
+  {
+    "coingecko_id": "alephium",
+    "base_symbol": "ALPH"
+  },
+  {
+    "coingecko_id": "applied-materials-ondo-tokenized-stocks",
+    "base_symbol": "AMATON"
+  },
+  {
+    "coingecko_id": "andy",
+    "base_symbol": "ANDYETH"
+  },
+  {
+    "coingecko_id": "arista-networks-ondo-tokenized-stocks",
+    "base_symbol": "ANETON"
+  },
+  {
+    "coingecko_id": "anime",
+    "base_symbol": "ANIME"
+  },
+  {
+    "coingecko_id": "heyanon",
+    "base_symbol": "ANON"
+  },
+  {
+    "coingecko_id": "the-black-bull",
+    "base_symbol": "ANSEM"
+  },
+  {
+    "coingecko_id": "ageofgods",
+    "base_symbol": "AOG"
+  },
+  {
+    "coingecko_id": "arbitrum",
+    "base_symbol": "ARB"
+  },
+  {
+    "coingecko_id": "ai-rig-complex",
+    "base_symbol": "ARC"
+  },
+  {
+    "coingecko_id": "argentine-football-association-fan-token",
+    "base_symbol": "ARG"
+  },
+  {
+    "coingecko_id": "aria-ai",
+    "base_symbol": "ARIA"
+  },
+  {
+    "coingecko_id": "arm-holdings-plc-ondo-tokenized-stock",
+    "base_symbol": "ARMON"
+  },
+  {
+    "coingecko_id": "pirate-chain",
+    "base_symbol": "ARRR"
+  },
+  {
+    "coingecko_id": "artfi",
+    "base_symbol": "ARTFI"
+  },
+  {
+    "coingecko_id": "arowana",
+    "base_symbol": "ARW"
+  },
+  {
+    "coingecko_id": "arcium",
+    "base_symbol": "ARX"
+  },
+  {
+    "coingecko_id": "permission-coin",
+    "base_symbol": "ASK"
+  },
+  {
+    "coingecko_id": "assemble-protocol",
+    "base_symbol": "ASM"
+  },
+  {
+    "coingecko_id": "ast-spacemobile-ondo-tokenized",
+    "base_symbol": "ASTSON"
+  },
+  {
+    "coingecko_id": "automata",
+    "base_symbol": "ATA"
+  },
+  {
+    "coingecko_id": "aethir",
+    "base_symbol": "ATH"
+  },
+  {
+    "coingecko_id": "alltoscan",
+    "base_symbol": "ATS"
+  },
+  {
+    "coingecko_id": "auction",
+    "base_symbol": "AUCTION"
+  },
+  {
+    "coingecko_id": "aura-network",
+    "base_symbol": "AURA"
+  },
+  {
+    "coingecko_id": "avalon-2",
+    "base_symbol": "AVL"
+  },
+  {
+    "coingecko_id": "aventus",
+    "base_symbol": "AVT"
+  },
+  {
+    "coingecko_id": "azuro-protocol",
+    "base_symbol": "AZUR"
+  },
+  {
+    "coingecko_id": "build-on",
+    "base_symbol": "B"
+  },
+  {
+    "coingecko_id": "alibaba-ondo-tokenized-stock",
+    "base_symbol": "BABAON"
+  },
+  {
+    "coingecko_id": "babylon",
+    "base_symbol": "BABY"
+  },
+  {
+    "coingecko_id": "banana-gun",
+    "base_symbol": "BANANA"
+  },
+  {
+    "coingecko_id": "band-protocol",
+    "base_symbol": "BAND"
+  },
+  {
+    "coingecko_id": "boeing-ondo-tokenized-stock",
+    "base_symbol": "BAON"
+  },
+  {
+    "coingecko_id": "fc-barcelona-fan-token",
+    "base_symbol": "BAR"
+  },
+  {
+    "coingecko_id": "basis-cash",
+    "base_symbol": "BASISCASH"
+  },
+  {
+    "coingecko_id": "basic-attention-token",
+    "base_symbol": "BAT"
+  },
+  {
+    "coingecko_id": "batching-ai",
+    "base_symbol": "BATCH"
+  },
+  {
+    "coingecko_id": "bouncebit",
+    "base_symbol": "BB"
+  },
+  {
+    "coingecko_id": "blackcardcoin",
+    "base_symbol": "BCCOIN"
+  },
+  {
+    "coingecko_id": "bitscrunch-token",
+    "base_symbol": "BCUT"
+  },
+  {
+    "coingecko_id": "beyond-gaming",
+    "base_symbol": "BDG"
+  },
+  {
+    "coingecko_id": "beldex",
+    "base_symbol": "BDX"
+  },
+  {
+    "coingecko_id": "bondex",
+    "base_symbol": "BDXN"
+  },
+  {
+    "coingecko_id": "audiera",
+    "base_symbol": "BEAT"
+  },
+  {
+    "coingecko_id": "bella-protocol",
+    "base_symbol": "BEL"
+  },
+  {
+    "coingecko_id": "ben-pasternak",
+    "base_symbol": "BELIEVE"
+  },
+  {
+    "coingecko_id": "bellscoin",
+    "base_symbol": "BELLS"
+  },
+  {
+    "coingecko_id": "belong",
+    "base_symbol": "BELONG"
+  },
+  {
+    "coingecko_id": "basenji",
+    "base_symbol": "BENJI"
+  },
+  {
+    "coingecko_id": "creatorbid",
+    "base_symbol": "BID"
+  },
+  {
+    "coingecko_id": "billions-network",
+    "base_symbol": "BILL"
+  },
+  {
+    "coingecko_id": "bio-protocol",
+    "base_symbol": "BIO"
+  },
+  {
+    "coingecko_id": "moonbirds",
+    "base_symbol": "BIRB"
+  },
+  {
+    "coingecko_id": "bluefin",
+    "base_symbol": "BLUE"
+  },
+  {
+    "coingecko_id": "bubblemaps",
+    "base_symbol": "BMT"
+  },
+  {
+    "coingecko_id": "bifrost-native-coin",
+    "base_symbol": "BNC"
+  },
+  {
+    "coingecko_id": "bob-build-on-bitcoin",
+    "base_symbol": "BOB"
+  },
+  {
+    "coingecko_id": "boba-network",
+    "base_symbol": "BOBA"
+  },
+  {
+    "coingecko_id": "bone-shibaswap",
+    "base_symbol": "BONE"
+  },
+  {
+    "coingecko_id": "bonk",
+    "base_symbol": "BONK"
+  },
+  {
+    "coingecko_id": "boop",
+    "base_symbol": "BOOP"
+  },
+  {
+    "coingecko_id": "bitcoinos",
+    "base_symbol": "BOS"
+  },
+  {
+    "coingecko_id": "boson-protocol",
+    "base_symbol": "BOSON"
+  },
+  {
+    "coingecko_id": "best-patent-token",
+    "base_symbol": "BPT"
+  },
+  {
+    "coingecko_id": "brett",
+    "base_symbol": "BRETT"
+  },
+  {
+    "coingecko_id": "redbrick",
+    "base_symbol": "BRIC"
+  },
+  {
+    "coingecko_id": "bitrise-token",
+    "base_symbol": "BRISE"
+  },
+  {
+    "coingecko_id": "brokoli",
+    "base_symbol": "BRKL"
+  },
+  {
+    "coingecko_id": "brn-metaverse",
+    "base_symbol": "BRN"
+  },
+  {
+    "coingecko_id": "czs-dog",
+    "base_symbol": "BROCCOLI"
+  },
+  {
+    "coingecko_id": "block-street",
+    "base_symbol": "BSB"
+  },
+  {
+    "coingecko_id": "blocksquare",
+    "base_symbol": "BST"
+  },
+  {
+    "coingecko_id": "braintrust",
+    "base_symbol": "BTRST"
+  },
+  {
+    "coingecko_id": "bitway",
+    "base_symbol": "BTW"
+  },
+  {
+    "coingecko_id": "imaginary-ones",
+    "base_symbol": "BUBBLE"
+  },
+  {
+    "coingecko_id": "busy-dao",
+    "base_symbol": "BUSY"
+  },
+  {
+    "coingecko_id": "buying",
+    "base_symbol": "BUY"
+  },
+  {
+    "coingecko_id": "swarm-bzz",
+    "base_symbol": "BZZ"
+  },
+  {
+    "coingecko_id": "chainbase",
+    "base_symbol": "C"
+  },
+  {
+    "coingecko_id": "crypto-asset-governance-alliance",
+    "base_symbol": "CAGA"
+  },
+  {
+    "coingecko_id": "alaska-gold-rush",
+    "base_symbol": "CARAT"
+  },
+  {
+    "coingecko_id": "simon-s-cat",
+    "base_symbol": "CAT"
+  },
+  {
+    "coingecko_id": "catecoin",
+    "base_symbol": "CATE"
+  },
+  {
+    "coingecko_id": "catecoin",
+    "base_symbol": "CATECOIN"
+  },
+  {
+    "coingecko_id": "canton-network",
+    "base_symbol": "CC"
+  },
+  {
+    "coingecko_id": "concordium",
+    "base_symbol": "CCD"
+  },
+  {
+    "coingecko_id": "constellation-energy-ondo-tokenized-stock",
+    "base_symbol": "CEGON"
+  },
+  {
+    "coingecko_id": "celsius-degree-token",
+    "base_symbol": "CEL"
+  },
+  {
+    "coingecko_id": "cellframe",
+    "base_symbol": "CELL"
+  },
+  {
+    "coingecko_id": "cere-network",
+    "base_symbol": "CERE"
+  },
+  {
+    "coingecko_id": "cumulus-encrypted-storage-system",
+    "base_symbol": "CESS"
+  },
+  {
+    "coingecko_id": "centrifuge",
+    "base_symbol": "CFG"
+  },
+  {
+    "coingecko_id": "conflux-token",
+    "base_symbol": "CFX"
+  },
+  {
+    "coingecko_id": "cygnus-2",
+    "base_symbol": "CGN"
+  },
+  {
+    "coingecko_id": "cheelee",
+    "base_symbol": "CHEEL"
+  },
+  {
+    "coingecko_id": "cheems-token",
+    "base_symbol": "CHEEMS"
+  },
+  {
+    "coingecko_id": "cheqd-network",
+    "base_symbol": "CHEQ"
+  },
+  {
+    "coingecko_id": "chex-token",
+    "base_symbol": "CHEX"
+  },
+  {
+    "coingecko_id": "chill-guy",
+    "base_symbol": "CHILLGUY"
+  },
+  {
+    "coingecko_id": "chip-2",
+    "base_symbol": "CHIP"
+  },
+  {
+    "coingecko_id": "chromaway",
+    "base_symbol": "CHR"
+  },
+  {
+    "coingecko_id": "manchester-city-fan-token",
+    "base_symbol": "CITY"
+  },
+  {
+    "coingecko_id": "tokenbot-2",
+    "base_symbol": "CLANKER"
+  },
+  {
+    "coingecko_id": "clearpool-2",
+    "base_symbol": "CLEAR"
+  },
+  {
+    "coingecko_id": "colend",
+    "base_symbol": "CLND"
+  },
+  {
+    "coingecko_id": "clore-ai",
+    "base_symbol": "CLORE"
+  },
+  {
+    "coingecko_id": "canopy",
+    "base_symbol": "CNPY"
+  },
+  {
+    "coingecko_id": "common-2",
+    "base_symbol": "COMMON"
+  },
+  {
+    "coingecko_id": "conocophillips-ondo-tokenized-stocks",
+    "base_symbol": "COPON"
+  },
+  {
+    "coingecko_id": "global-x-copper-miners-etf-ondo-tokenized-etf",
+    "base_symbol": "COPXON"
+  },
+  {
+    "coingecko_id": "credefi",
+    "base_symbol": "CREDI"
+  },
+  {
+    "coingecko_id": "creo-engine",
+    "base_symbol": "CREO"
+  },
+  {
+    "coingecko_id": "crafting-finance",
+    "base_symbol": "CRF"
+  },
+  {
+    "coingecko_id": "cratos",
+    "base_symbol": "CRTS"
+  },
+  {
+    "coingecko_id": "crust-network",
+    "base_symbol": "CRU"
+  },
+  {
+    "coingecko_id": "crown-by-third-time-games",
+    "base_symbol": "CRWN"
+  },
+  {
+    "coingecko_id": "coreweave-ondo-tokenized",
+    "base_symbol": "CRWVON"
+  },
+  {
+    "coingecko_id": "cisco-systems-ondo-tokenized-stock",
+    "base_symbol": "CSCOON"
+  },
+  {
+    "coingecko_id": "concrete",
+    "base_symbol": "CT"
+  },
+  {
+    "coingecko_id": "certik",
+    "base_symbol": "CTK"
+  },
+  {
+    "coingecko_id": "ctomorrow-platform",
+    "base_symbol": "CTP"
+  },
+  {
+    "coingecko_id": "citrea",
+    "base_symbol": "CTR"
+  },
+  {
+    "coingecko_id": "convex-finance",
+    "base_symbol": "CVX"
+  },
+  {
+    "coingecko_id": "cryowar-token",
+    "base_symbol": "CWAR"
+  },
+  {
+    "coingecko_id": "coinweb",
+    "base_symbol": "CWEB"
+  },
+  {
+    "coingecko_id": "catwifhat",
+    "base_symbol": "CWIF"
+  },
+  {
+    "coingecko_id": "covalent-x-token",
+    "base_symbol": "CXT"
+  },
+  {
+    "coingecko_id": "cyberconnect",
+    "base_symbol": "CYBER"
+  },
+  {
+    "coingecko_id": "cyrus",
+    "base_symbol": "CYRUS"
+  },
+  {
+    "coingecko_id": "dash-2-trade",
+    "base_symbol": "D2T"
+  },
+  {
+    "coingecko_id": "constellation-labs",
+    "base_symbol": "DAG"
+  },
+  {
+    "coingecko_id": "dash",
+    "base_symbol": "DASH"
+  },
+  {
+    "coingecko_id": "story-2",
+    "base_symbol": "DATA"
+  },
+  {
+    "coingecko_id": "deepbrain-chain",
+    "base_symbol": "DBC"
+  },
+  {
+    "coingecko_id": "debridge",
+    "base_symbol": "DBR"
+  },
+  {
+    "coingecko_id": "deep",
+    "base_symbol": "DEEP"
+  },
+  {
+    "coingecko_id": "degen-base",
+    "base_symbol": "DEGEN"
+  },
+  {
+    "coingecko_id": "delabs-games",
+    "base_symbol": "DELABS"
+  },
+  {
+    "coingecko_id": "dent",
+    "base_symbol": "DENT"
+  },
+  {
+    "coingecko_id": "deso",
+    "base_symbol": "DESO"
+  },
+  {
+    "coingecko_id": "dfdv-xstock",
+    "base_symbol": "DFDVX"
+  },
+  {
+    "coingecko_id": "dehive",
+    "base_symbol": "DHV"
+  },
+  {
+    "coingecko_id": "dia-data",
+    "base_symbol": "DIA"
+  },
+  {
+    "coingecko_id": "dimo",
+    "base_symbol": "DIMO"
+  },
+  {
+    "coingecko_id": "din",
+    "base_symbol": "DIN"
+  },
+  {
+    "coingecko_id": "disney-ondo-tokenized-stock",
+    "base_symbol": "DISON"
+  },
+  {
+    "coingecko_id": "dill",
+    "base_symbol": "DL"
+  },
+  {
+    "coingecko_id": "delorean",
+    "base_symbol": "DMC"
+  },
+  {
+    "coingecko_id": "dimitra",
+    "base_symbol": "DMTR"
+  },
+  {
+    "coingecko_id": "neosoul",
+    "base_symbol": "DNA"
+  },
+  {
+    "coingecko_id": "dynex",
+    "base_symbol": "DNX"
+  },
+  {
+    "coingecko_id": "dodo",
+    "base_symbol": "DODO"
+  },
+  {
+    "coingecko_id": "dog-4",
+    "base_symbol": "DOG"
+  },
+  {
+    "coingecko_id": "dogs-2",
+    "base_symbol": "DOGS"
+  },
+  {
+    "coingecko_id": "everdome",
+    "base_symbol": "DOME"
+  },
+  {
+    "coingecko_id": "deeper-network",
+    "base_symbol": "DPR"
+  },
+  {
+    "coingecko_id": "destra-network",
+    "base_symbol": "DSYNC"
+  },
+  {
+    "coingecko_id": "dtec-token",
+    "base_symbol": "DTEC"
+  },
+  {
+    "coingecko_id": "duckchain-token",
+    "base_symbol": "DUCK"
+  },
+  {
+    "coingecko_id": "povel-durev",
+    "base_symbol": "DUREV"
+  },
+  {
+    "coingecko_id": "dyor",
+    "base_symbol": "DYOR"
+  },
+  {
+    "coingecko_id": "definitive",
+    "base_symbol": "EDGE"
+  },
+  {
+    "coingecko_id": "edgex",
+    "base_symbol": "EDGEX"
+  },
+  {
+    "coingecko_id": "every-game",
+    "base_symbol": "EGAME"
+  },
+  {
+    "coingecko_id": "elysia",
+    "base_symbol": "EL"
+  },
+  {
+    "coingecko_id": "elastos",
+    "base_symbol": "ELA"
+  },
+  {
+    "coingecko_id": "aelf",
+    "base_symbol": "ELF"
+  },
+  {
+    "coingecko_id": "dogelon-mars",
+    "base_symbol": "ELON"
+  },
+  {
+    "coingecko_id": "edge-matrix-computing",
+    "base_symbol": "EMC"
+  },
+  {
+    "coingecko_id": "enphase-energy-ondo-tokenized",
+    "base_symbol": "ENPHON"
+  },
+  {
+    "coingecko_id": "epic-chain",
+    "base_symbol": "EPIC"
+  },
+  {
+    "coingecko_id": "lto-network",
+    "base_symbol": "EQTY"
+  },
+  {
+    "coingecko_id": "caldera",
+    "base_symbol": "ERA"
+  },
+  {
+    "coingecko_id": "ergo",
+    "base_symbol": "ERG"
+  },
+  {
+    "coingecko_id": "eclipse-3",
+    "base_symbol": "ES"
+  },
+  {
+    "coingecko_id": "eesee",
+    "base_symbol": "ESE"
+  },
+  {
+    "coingecko_id": "espresso",
+    "base_symbol": "ESP"
+  },
+  {
+    "coingecko_id": "yooldo-games",
+    "base_symbol": "ESPORTS"
+  },
+  {
+    "coingecko_id": "electroneum",
+    "base_symbol": "ETN"
+  },
+  {
+    "coingecko_id": "everscale",
+    "base_symbol": "EVER"
+  },
+  {
+    "coingecko_id": "ishares-msci-south-korea-etf-ondo-tokenized",
+    "base_symbol": "EWYON"
+  },
+  {
+    "coingecko_id": "ezswap-protocol",
+    "base_symbol": "EZSWAP"
+  },
+  {
+    "coingecko_id": "synfutures",
+    "base_symbol": "F"
+  },
+  {
+    "coingecko_id": "farcana",
+    "base_symbol": "FAR"
+  },
+  {
+    "coingecko_id": "harvest-finance",
+    "base_symbol": "FARM"
+  },
+  {
+    "coingecko_id": "fartcoin",
+    "base_symbol": "FARTCOIN"
+  },
+  {
+    "coingecko_id": "fractal-bitcoin",
+    "base_symbol": "FB"
+  },
+  {
+    "coingecko_id": "falcon-finance-ff",
+    "base_symbol": "FF"
+  },
+  {
+    "coingecko_id": "fight",
+    "base_symbol": "FIGHT"
+  },
+  {
+    "coingecko_id": "fio-protocol",
+    "base_symbol": "FIO"
+  },
+  {
+    "coingecko_id": "fire-protocol",
+    "base_symbol": "FIRE"
+  },
+  {
+    "coingecko_id": "stafi",
+    "base_symbol": "FIS"
+  },
+  {
+    "coingecko_id": "chainflip",
+    "base_symbol": "FLIP"
+  },
+  {
+    "coingecko_id": "flock-2",
+    "base_symbol": "FLOCK"
+  },
+  {
+    "coingecko_id": "flow",
+    "base_symbol": "FLOW"
+  },
+  {
+    "coingecko_id": "flare-networks",
+    "base_symbol": "FLR"
+  },
+  {
+    "coingecko_id": "fluence-2",
+    "base_symbol": "FLT"
+  },
+  {
+    "coingecko_id": "zelcash",
+    "base_symbol": "FLUX"
+  },
+  {
+    "coingecko_id": "apeonfone",
+    "base_symbol": "FONE"
+  },
+  {
+    "coingecko_id": "forest-protocol",
+    "base_symbol": "FOREST"
+  },
+  {
+    "coingecko_id": "handle-fi",
+    "base_symbol": "FOREX"
+  },
+  {
+    "coingecko_id": "frax",
+    "base_symbol": "FRAX"
+  },
+  {
+    "coingecko_id": "faith-tribe",
+    "base_symbol": "FTRB"
+  },
+  {
+    "coingecko_id": "fuel-2",
+    "base_symbol": "FUEL"
+  },
+  {
+    "coingecko_id": "football-fun",
+    "base_symbol": "FUN"
+  },
+  {
+    "coingecko_id": "futu-holdings-ondo-tokenized-stock",
+    "base_symbol": "FUTUON"
+  },
+  {
+    "coingecko_id": "affyn",
+    "base_symbol": "FYN"
+  },
+  {
+    "coingecko_id": "g-token",
+    "base_symbol": "G"
+  },
+  {
+    "coingecko_id": "gamefi",
+    "base_symbol": "GAFI"
+  },
+  {
+    "coingecko_id": "galatasaray-fan-token",
+    "base_symbol": "GALFAN"
+  },
+  {
+    "coingecko_id": "game-of-bitcoin-rune",
+    "base_symbol": "GAMES"
+  },
+  {
+    "coingecko_id": "gas",
+    "base_symbol": "GAS"
+  },
+  {
+    "coingecko_id": "gather-2",
+    "base_symbol": "GAT"
+  },
+  {
+    "coingecko_id": "gata",
+    "base_symbol": "GATA"
+  },
+  {
+    "coingecko_id": "ge-vernova-ondo-tokenized",
+    "base_symbol": "GEVON"
+  },
+  {
+    "coingecko_id": "goldfinch",
+    "base_symbol": "GFI"
+  },
+  {
+    "coingecko_id": "goldfish-gold",
+    "base_symbol": "GGBR"
+  },
+  {
+    "coingecko_id": "aavegotchi",
+    "base_symbol": "GHST"
+  },
+  {
+    "coingecko_id": "gamercoin",
+    "base_symbol": "GHX"
+  },
+  {
+    "coingecko_id": "gme",
+    "base_symbol": "GME"
+  },
+  {
+    "coingecko_id": "gamee",
+    "base_symbol": "GMEE"
+  },
+  {
+    "coingecko_id": "gaimin",
+    "base_symbol": "GMRX"
+  },
+  {
+    "coingecko_id": "gameonforge",
+    "base_symbol": "GO4"
+  },
+  {
+    "coingecko_id": "goats-2",
+    "base_symbol": "GOATS"
+  },
+  {
+    "coingecko_id": "guild-of-guardians",
+    "base_symbol": "GOG"
+  },
+  {
+    "coingecko_id": "gohome",
+    "base_symbol": "GOHOME"
+  },
+  {
+    "coingecko_id": "grass",
+    "base_symbol": "GRASS"
+  },
+  {
+    "coingecko_id": "grin",
+    "base_symbol": "GRIN"
+  },
+  {
+    "coingecko_id": "superwalk",
+    "base_symbol": "GRND"
+  },
+  {
+    "coingecko_id": "gt-protocol",
+    "base_symbol": "GTAI"
+  },
+  {
+    "coingecko_id": "gitcoin",
+    "base_symbol": "GTC"
+  },
+  {
+    "coingecko_id": "project-xeno",
+    "base_symbol": "GXE"
+  },
+  {
+    "coingecko_id": "humanity",
+    "base_symbol": "H"
+  },
+  {
+    "coingecko_id": "haha",
+    "base_symbol": "HAHA"
+  },
+  {
+    "coingecko_id": "hackenai",
+    "base_symbol": "HAI"
+  },
+  {
+    "coingecko_id": "hamster-2",
+    "base_symbol": "HAMSTER"
+  },
+  {
+    "coingecko_id": "metahero",
+    "base_symbol": "HERO"
+  },
+  {
+    "coingecko_id": "hedget",
+    "base_symbol": "HGET"
+  },
+  {
+    "coingecko_id": "hypergpt",
+    "base_symbol": "HGPT"
+  },
+  {
+    "coingecko_id": "hiblocks",
+    "base_symbol": "HIBS"
+  },
+  {
+    "coingecko_id": "hive-intelligence",
+    "base_symbol": "HINT"
+  },
+  {
+    "coingecko_id": "hive",
+    "base_symbol": "HIVE"
+  },
+  {
+    "coingecko_id": "enosys",
+    "base_symbol": "HLN"
+  },
+  {
+    "coingecko_id": "hnb-protocol",
+    "base_symbol": "HNB"
+  },
+  {
+    "coingecko_id": "hodooi-com",
+    "base_symbol": "HOD"
+  },
+  {
+    "coingecko_id": "holdcoin",
+    "base_symbol": "HOLD"
+  },
+  {
+    "coingecko_id": "holoworld",
+    "base_symbol": "HOLO"
+  },
+  {
+    "coingecko_id": "hord",
+    "base_symbol": "HORD"
+  },
+  {
+    "coingecko_id": "aergo-2",
+    "base_symbol": "HPP"
+  },
+  {
+    "coingecko_id": "hashkey-ecopoints",
+    "base_symbol": "HSK"
+  },
+  {
+    "coingecko_id": "huobi-token",
+    "base_symbol": "HT"
+  },
+  {
+    "coingecko_id": "hatom",
+    "base_symbol": "HTM"
+  },
+  {
+    "coingecko_id": "hathor",
+    "base_symbol": "HTR"
+  },
+  {
+    "coingecko_id": "hivello",
+    "base_symbol": "HVLO"
+  },
+  {
+    "coingecko_id": "hyperliquid",
+    "base_symbol": "HYPE"
+  },
+  {
+    "coingecko_id": "hyperlane",
+    "base_symbol": "HYPER"
+  },
+  {
+    "coingecko_id": "iagon",
+    "base_symbol": "IAG"
+  },
+  {
+    "coingecko_id": "ishares-gold-trust-ondo-tokenized-stock",
+    "base_symbol": "IAUON"
+  },
+  {
+    "coingecko_id": "space-id",
+    "base_symbol": "ID"
+  },
+  {
+    "coingecko_id": "aurora-dao",
+    "base_symbol": "IDEX"
+  },
+  {
+    "coingecko_id": "ishares-core-msci-eafe-etf-ondo-tokenized-etf",
+    "base_symbol": "IEFAON"
+  },
+  {
+    "coingecko_id": "imo",
+    "base_symbol": "IMO"
+  },
+  {
+    "coingecko_id": "infinit",
+    "base_symbol": "IN"
+  },
+  {
+    "coingecko_id": "inter-milan-fan-token",
+    "base_symbol": "INTER"
+  },
+  {
+    "coingecko_id": "infinex-2",
+    "base_symbol": "INX"
+  },
+  {
+    "coingecko_id": "everipedia",
+    "base_symbol": "IQ"
+  },
+  {
+    "coingecko_id": "iron-fish",
+    "base_symbol": "IRON"
+  },
+  {
+    "coingecko_id": "iskra-token",
+    "base_symbol": "ISK"
+  },
+  {
+    "coingecko_id": "ithaca-protocol",
+    "base_symbol": "ITHACA"
+  },
+  {
+    "coingecko_id": "izumi-finance",
+    "base_symbol": "IZI"
+  },
+  {
+    "coingecko_id": "janet",
+    "base_symbol": "JANET"
+  },
+  {
+    "coingecko_id": "jackpool-finance",
+    "base_symbol": "JFI"
+  },
+  {
+    "coingecko_id": "japan-open-chain",
+    "base_symbol": "JOC"
+  },
+  {
+    "coingecko_id": "joe",
+    "base_symbol": "JOE"
+  },
+  {
+    "coingecko_id": "jpmorgan-chase-ondo-tokenized-stock",
+    "base_symbol": "JPMON"
+  },
+  {
+    "coingecko_id": "juice-2",
+    "base_symbol": "JUC"
+  },
+  {
+    "coingecko_id": "jupiter",
+    "base_symbol": "JUP"
+  },
+  {
+    "coingecko_id": "kaia",
+    "base_symbol": "KAIA"
+  },
+  {
+    "coingecko_id": "kaio",
+    "base_symbol": "KAIO"
+  },
+  {
+    "coingecko_id": "katana-network-token",
+    "base_symbol": "KAT"
+  },
+  {
+    "coingecko_id": "konnect",
+    "base_symbol": "KCT"
+  },
+  {
+    "coingecko_id": "kadena",
+    "base_symbol": "KDA"
+  },
+  {
+    "coingecko_id": "kekius-maximus",
+    "base_symbol": "KEKIUS"
+  },
+  {
+    "coingecko_id": "kiloex",
+    "base_symbol": "KILO"
+  },
+  {
+    "coingecko_id": "kishu-inu",
+    "base_symbol": "KISHU"
+  },
+  {
+    "coingecko_id": "kite",
+    "base_symbol": "KITE"
+  },
+  {
+    "coingecko_id": "kiteai",
+    "base_symbol": "KITEAI"
+  },
+  {
+    "coingecko_id": "klever",
+    "base_symbol": "KLV"
+  },
+  {
+    "coingecko_id": "konet",
+    "base_symbol": "KONET"
+  },
+  {
+    "coingecko_id": "kryll",
+    "base_symbol": "KRL"
+  },
+  {
+    "coingecko_id": "kingdomx",
+    "base_symbol": "KT"
+  },
+  {
+    "coingecko_id": "bitkub-coin",
+    "base_symbol": "KUB"
+  },
+  {
+    "coingecko_id": "kyve-network",
+    "base_symbol": "KYVE"
+  },
+  {
+    "coingecko_id": "kaizen",
+    "base_symbol": "KZEN"
+  },
+  {
+    "coingecko_id": "lab",
+    "base_symbol": "LAB"
+  },
+  {
+    "coingecko_id": "milady-meme-coin",
+    "base_symbol": "LADYS"
+  },
+  {
+    "coingecko_id": "lava-network",
+    "base_symbol": "LAVA"
+  },
+  {
+    "coingecko_id": "solayer",
+    "base_symbol": "LAYER"
+  },
+  {
+    "coingecko_id": "ime-lab",
+    "base_symbol": "LIME"
+  },
+  {
+    "coingecko_id": "lingo",
+    "base_symbol": "LINGO"
+  },
+  {
+    "coingecko_id": "lighter",
+    "base_symbol": "LIT"
+  },
+  {
+    "coingecko_id": "lightlink",
+    "base_symbol": "LL"
+  },
+  {
+    "coingecko_id": "lockheed-ondo-tokenized-stock",
+    "base_symbol": "LMTON"
+  },
+  {
+    "coingecko_id": "limewire-token",
+    "base_symbol": "LMWR"
+  },
+  {
+    "coingecko_id": "league-of-ancients",
+    "base_symbol": "LOA"
+  },
+  {
+    "coingecko_id": "lobo-the-wolf-pup-runes",
+    "base_symbol": "LOBO"
+  },
+  {
+    "coingecko_id": "lofi-2",
+    "base_symbol": "LOFI"
+  },
+  {
+    "coingecko_id": "lord-of-dragons",
+    "base_symbol": "LOGT"
+  },
+  {
+    "coingecko_id": "league-of-traders",
+    "base_symbol": "LOT"
+  },
+  {
+    "coingecko_id": "loulou",
+    "base_symbol": "LOULOU"
+  },
+  {
+    "coingecko_id": "lam-research-ondo-tokenized",
+    "base_symbol": "LRCXON"
+  },
+  {
+    "coingecko_id": "blocklords",
+    "base_symbol": "LRDS"
+  },
+  {
+    "coingecko_id": "terra-luna-2",
+    "base_symbol": "LUNA"
+  },
+  {
+    "coingecko_id": "intuitive-machines-ondo-tokenized",
+    "base_symbol": "LUNRON"
+  },
+  {
+    "coingecko_id": "lyvely",
+    "base_symbol": "LVLY"
+  },
+  {
+    "coingecko_id": "lumiwave-protocol",
+    "base_symbol": "LWP"
+  },
+  {
+    "coingecko_id": "everlyn",
+    "base_symbol": "LYN"
+  },
+  {
+    "coingecko_id": "lympid",
+    "base_symbol": "LYP"
+  },
+  {
+    "coingecko_id": "memecore",
+    "base_symbol": "M"
+  },
+  {
+    "coingecko_id": "mag7-ssi",
+    "base_symbol": "MAG7SSI"
+  },
+  {
+    "coingecko_id": "metacene",
+    "base_symbol": "MAK"
+  },
+  {
+    "coingecko_id": "matrix-ai-network",
+    "base_symbol": "MAN"
+  },
+  {
+    "coingecko_id": "decentraland",
+    "base_symbol": "MANA"
+  },
+  {
+    "coingecko_id": "manyu-2",
+    "base_symbol": "MANYU"
+  },
+  {
+    "coingecko_id": "mastercard-ondo-tokenized-stock",
+    "base_symbol": "MAON"
+  },
+  {
+    "coingecko_id": "mask-network",
+    "base_symbol": "MASK"
+  },
+  {
+    "coingecko_id": "matchday",
+    "base_symbol": "MATCH"
+  },
+  {
+    "coingecko_id": "math",
+    "base_symbol": "MATH"
+  },
+  {
+    "coingecko_id": "heroes-of-mavia",
+    "base_symbol": "MAVIA"
+  },
+  {
+    "coingecko_id": "marblex",
+    "base_symbol": "MBX"
+  },
+  {
+    "coingecko_id": "marscat-token",
+    "base_symbol": "MCAT"
+  },
+  {
+    "coingecko_id": "mumubit-token",
+    "base_symbol": "MCTP"
+  },
+  {
+    "coingecko_id": "matrixetf",
+    "base_symbol": "MDF"
+  },
+  {
+    "coingecko_id": "magic-eden",
+    "base_symbol": "ME"
+  },
+  {
+    "coingecko_id": "megaeth",
+    "base_symbol": "MEGA"
+  },
+  {
+    "coingecko_id": "memepad",
+    "base_symbol": "MEPAD"
+  },
+  {
+    "coingecko_id": "meteora",
+    "base_symbol": "MET"
+  },
+  {
+    "coingecko_id": "metafluence",
+    "base_symbol": "METO"
+  },
+  {
+    "coingecko_id": "mezo",
+    "base_symbol": "MEZO"
+  },
+  {
+    "coingecko_id": "magikal-ai",
+    "base_symbol": "MGKL"
+  },
+  {
+    "coingecko_id": "mango-network",
+    "base_symbol": "MGO"
+  },
+  {
+    "coingecko_id": "milo-inu",
+    "base_symbol": "MILO"
+  },
+  {
+    "coingecko_id": "melon",
+    "base_symbol": "MLN"
+  },
+  {
+    "coingecko_id": "market-making-pro",
+    "base_symbol": "MMPRO"
+  },
+  {
+    "coingecko_id": "marinade",
+    "base_symbol": "MNDE"
+  },
+  {
+    "coingecko_id": "mobilecoin",
+    "base_symbol": "MOB"
+  },
+  {
+    "coingecko_id": "mode",
+    "base_symbol": "MODE"
+  },
+  {
+    "coingecko_id": "monad",
+    "base_symbol": "MON"
+  },
+  {
+    "coingecko_id": "moo-deng",
+    "base_symbol": "MOODENG"
+  },
+  {
+    "coingecko_id": "dotmoovs",
+    "base_symbol": "MOOV"
+  },
+  {
+    "coingecko_id": "movement",
+    "base_symbol": "MOVE"
+  },
+  {
+    "coingecko_id": "mp-materials-ondo-tokenized",
+    "base_symbol": "MPON"
+  },
+  {
+    "coingecko_id": "msquare-global",
+    "base_symbol": "MSQ"
+  },
+  {
+    "coingecko_id": "metal",
+    "base_symbol": "MTL"
+  },
+  {
+    "coingecko_id": "multivac",
+    "base_symbol": "MTV"
+  },
+  {
+    "coingecko_id": "mubarak",
+    "base_symbol": "MUBARAK"
+  },
+  {
+    "coingecko_id": "micron-technology-ondo-tokenized-stock",
+    "base_symbol": "MUON"
+  },
+  {
+    "coingecko_id": "mass-vehicle-ledger",
+    "base_symbol": "MVL"
+  },
+  {
+    "coingecko_id": "mavryk-network",
+    "base_symbol": "MVRK"
+  },
+  {
+    "coingecko_id": "myro",
+    "base_symbol": "MYRO"
+  },
+  {
+    "coingecko_id": "nafter",
+    "base_symbol": "NAFT"
+  },
+  {
+    "coingecko_id": "napoli-fan-token",
+    "base_symbol": "NAP"
+  },
+  {
+    "coingecko_id": "natix-network",
+    "base_symbol": "NATIX"
+  },
+  {
+    "coingecko_id": "navi",
+    "base_symbol": "NAVX"
+  },
+  {
+    "coingecko_id": "naws-ai",
+    "base_symbol": "NAWS"
+  },
+  {
+    "coingecko_id": "nanobyte",
+    "base_symbol": "NBT"
+  },
+  {
+    "coingecko_id": "nodecoin",
+    "base_symbol": "NC"
+  },
+  {
+    "coingecko_id": "neurochainai",
+    "base_symbol": "NCN"
+  },
+  {
+    "coingecko_id": "neiro",
+    "base_symbol": "NEIRO"
+  },
+  {
+    "coingecko_id": "neon-neko",
+    "base_symbol": "NEKO"
+  },
+  {
+    "coingecko_id": "netswap",
+    "base_symbol": "NETT"
+  },
+  {
+    "coingecko_id": "netx",
+    "base_symbol": "NETX"
+  },
+  {
+    "coingecko_id": "neurowebai",
+    "base_symbol": "NEURO"
+  },
+  {
+    "coingecko_id": "edu3labs",
+    "base_symbol": "NFE"
+  },
+  {
+    "coingecko_id": "apenft",
+    "base_symbol": "NFT"
+  },
+  {
+    "coingecko_id": "nikolai",
+    "base_symbol": "NIKO"
+  },
+  {
+    "coingecko_id": "nimiq-2",
+    "base_symbol": "NIM"
+  },
+  {
+    "coingecko_id": "niza-global-2",
+    "base_symbol": "NIZA"
+  },
+  {
+    "coingecko_id": "nkn",
+    "base_symbol": "NKN"
+  },
+  {
+    "coingecko_id": "node-2",
+    "base_symbol": "NODE"
+  },
+  {
+    "coingecko_id": "nodle-network",
+    "base_symbol": "NODL"
+  },
+  {
+    "coingecko_id": "nomina",
+    "base_symbol": "NOM"
+  },
+  {
+    "coingecko_id": "noot-noot",
+    "base_symbol": "NOOT"
+  },
+  {
+    "coingecko_id": "nosana",
+    "base_symbol": "NOS"
+  },
+  {
+    "coingecko_id": "notcoin",
+    "base_symbol": "NOT"
+  },
+  {
+    "coingecko_id": "servicenow-ondo-tokenized-stock",
+    "base_symbol": "NOWON"
+  },
+  {
+    "coingecko_id": "non-playable-coin",
+    "base_symbol": "NPC"
+  },
+  {
+    "coingecko_id": "nasdex-token",
+    "base_symbol": "NSDX"
+  },
+  {
+    "coingecko_id": "thetanuts-finance",
+    "base_symbol": "NUTS"
+  },
+  {
+    "coingecko_id": "peanut",
+    "base_symbol": "NUX"
+  },
+  {
+    "coingecko_id": "novo-nordisk-ondo-tokenized-stock",
+    "base_symbol": "NVOON"
+  },
+  {
+    "coingecko_id": "nyan",
+    "base_symbol": "NYAN"
+  },
+  {
+    "coingecko_id": "o1-exchange",
+    "base_symbol": "O"
+  },
+  {
+    "coingecko_id": "orangedx",
+    "base_symbol": "O4DX"
+  },
+  {
+    "coingecko_id": "oasys",
+    "base_symbol": "OAS"
+  },
+  {
+    "coingecko_id": "octaspace",
+    "base_symbol": "OCTA"
+  },
+  {
+    "coingecko_id": "onefootball-club",
+    "base_symbol": "OFC"
+  },
+  {
+    "coingecko_id": "og-fan-token",
+    "base_symbol": "OG"
+  },
+  {
+    "coingecko_id": "open-gpu",
+    "base_symbol": "OGPU"
+  },
+  {
+    "coingecko_id": "open-loot",
+    "base_symbol": "OL"
+  },
+  {
+    "coingecko_id": "openleverage",
+    "base_symbol": "OLE"
+  },
+  {
+    "coingecko_id": "orochi-network",
+    "base_symbol": "ON"
+  },
+  {
+    "coingecko_id": "ong",
+    "base_symbol": "ONG"
+  },
+  {
+    "coingecko_id": "oort",
+    "base_symbol": "OORT"
+  },
+  {
+    "coingecko_id": "optimism",
+    "base_symbol": "OP"
+  },
+  {
+    "coingecko_id": "opinion",
+    "base_symbol": "OPN"
+  },
+  {
+    "coingecko_id": "oraichain-token",
+    "base_symbol": "ORAI"
+  },
+  {
+    "coingecko_id": "orbler",
+    "base_symbol": "ORBR"
+  },
+  {
+    "coingecko_id": "orbs",
+    "base_symbol": "ORBS"
+  },
+  {
+    "coingecko_id": "orion-money",
+    "base_symbol": "ORION"
+  },
+  {
+    "coingecko_id": "operon-origins",
+    "base_symbol": "ORO"
+  },
+  {
+    "coingecko_id": "xreators",
+    "base_symbol": "ORT"
+  },
+  {
+    "coingecko_id": "ovr",
+    "base_symbol": "OVR"
+  },
+  {
+    "coingecko_id": "otherworld",
+    "base_symbol": "OWN"
+  },
+  {
+    "coingecko_id": "paal-ai",
+    "base_symbol": "PAAL"
+  },
+  {
+    "coingecko_id": "3space-art",
+    "base_symbol": "PACE"
+  },
+  {
+    "coingecko_id": "hashpack",
+    "base_symbol": "PACK"
+  },
+  {
+    "coingecko_id": "pando",
+    "base_symbol": "PANDO"
+  },
+  {
+    "coingecko_id": "pdd-holdings-ondo-tokenized",
+    "base_symbol": "PDDON"
+  },
+  {
+    "coingecko_id": "pepe",
+    "base_symbol": "PEPE"
+  },
+  {
+    "coingecko_id": "pepecoin-2",
+    "base_symbol": "PEPECOIN"
+  },
+  {
+    "coingecko_id": "pepsico-ondo-tokenized-stock",
+    "base_symbol": "PEPON"
+  },
+  {
+    "coingecko_id": "procter-gamble-ondo-tokenized-stock",
+    "base_symbol": "PGON"
+  },
+  {
+    "coingecko_id": "pi-network",
+    "base_symbol": "PI"
+  },
+  {
+    "coingecko_id": "pinlink",
+    "base_symbol": "PIN"
+  },
+  {
+    "coingecko_id": "pine",
+    "base_symbol": "PINE"
+  },
+  {
+    "coingecko_id": "pingo",
+    "base_symbol": "PINGO"
+  },
+  {
+    "coingecko_id": "pipe-network",
+    "base_symbol": "PIPE"
+  },
+  {
+    "coingecko_id": "pitbull",
+    "base_symbol": "PIT"
+  },
+  {
+    "coingecko_id": "pixels",
+    "base_symbol": "PIXEL"
+  },
+  {
+    "coingecko_id": "planet-token",
+    "base_symbol": "PLANET"
+  },
+  {
+    "coingecko_id": "pulsepad",
+    "base_symbol": "PLSPAD"
+  },
+  {
+    "coingecko_id": "plug-power-ondo-tokenized",
+    "base_symbol": "PLUGON"
+  },
+  {
+    "coingecko_id": "polkastarter",
+    "base_symbol": "POLS"
+  },
+  {
+    "coingecko_id": "polymesh",
+    "base_symbol": "POLYX"
+  },
+  {
+    "coingecko_id": "pooltogether",
+    "base_symbol": "POOL"
+  },
+  {
+    "coingecko_id": "portugal-national-team-fan-token",
+    "base_symbol": "POR"
+  },
+  {
+    "coingecko_id": "power-protocol",
+    "base_symbol": "POWER"
+  },
+  {
+    "coingecko_id": "power-ledger",
+    "base_symbol": "POWR"
+  },
+  {
+    "coingecko_id": "privasea-ai",
+    "base_symbol": "PRAI"
+  },
+  {
+    "coingecko_id": "echelon-prime",
+    "base_symbol": "PRIME"
+  },
+  {
+    "coingecko_id": "perle",
+    "base_symbol": "PRL"
+  },
+  {
+    "coingecko_id": "wayfinder",
+    "base_symbol": "PROMPT"
+  },
+  {
+    "coingecko_id": "propchain",
+    "base_symbol": "PROPC"
+  },
+  {
+    "coingecko_id": "propbase",
+    "base_symbol": "PROPS"
+  },
+  {
+    "coingecko_id": "pharos-network",
+    "base_symbol": "PROS"
+  },
+  {
+    "coingecko_id": "tridentdao",
+    "base_symbol": "PSI"
+  },
+  {
+    "coingecko_id": "portal-to-bitcoin",
+    "base_symbol": "PTB"
+  },
+  {
+    "coingecko_id": "puffer-finance",
+    "base_symbol": "PUFFER"
+  },
+  {
+    "coingecko_id": "playermon",
+    "base_symbol": "PYM"
+  },
+  {
+    "coingecko_id": "paypal-ondo-tokenized-stock",
+    "base_symbol": "PYPLON"
+  },
+  {
+    "coingecko_id": "vulcan-forged",
+    "base_symbol": "PYR"
+  },
+  {
+    "coingecko_id": "quack-ai",
+    "base_symbol": "Q"
+  },
+  {
+    "coingecko_id": "d-wave-quantum-ondo-tokenized-stock",
+    "base_symbol": "QBTSON"
+  },
+  {
+    "coingecko_id": "qkacoin",
+    "base_symbol": "QKA"
+  },
+  {
+    "coingecko_id": "quark-chain",
+    "base_symbol": "QKC"
+  },
+  {
+    "coingecko_id": "quickswap",
+    "base_symbol": "QUICK"
+  },
+  {
+    "coingecko_id": "radio-caca",
+    "base_symbol": "RACA"
+  },
+  {
+    "coingecko_id": "rai",
+    "base_symbol": "RAI"
+  },
+  {
+    "coingecko_id": "superrare",
+    "base_symbol": "RARE"
+  },
+  {
+    "coingecko_id": "rats",
+    "base_symbol": "RATS"
+  },
+  {
+    "coingecko_id": "rubic",
+    "base_symbol": "RBC"
+  },
+  {
+    "coingecko_id": "redbelly-network-token",
+    "base_symbol": "RBNT"
+  },
+  {
+    "coingecko_id": "reddit-ondo-tokenized-stock",
+    "base_symbol": "RDDTON"
+  },
+  {
+    "coingecko_id": "redwire-ondo-tokenized",
+    "base_symbol": "RDWON"
+  },
+  {
+    "coingecko_id": "ready",
+    "base_symbol": "READY"
+  },
+  {
+    "coingecko_id": "reflectionai",
+    "base_symbol": "RECT"
+  },
+  {
+    "coingecko_id": "redstone-oracles",
+    "base_symbol": "RED"
+  },
+  {
+    "coingecko_id": "reef",
+    "base_symbol": "REEF"
+  },
+  {
+    "coingecko_id": "reign-of-terror",
+    "base_symbol": "REIGN"
+  },
+  {
+    "coingecko_id": "rektcoin",
+    "base_symbol": "REKTCOIN"
+  },
+  {
+    "coingecko_id": "republic-protocol",
+    "base_symbol": "REN"
+  },
+  {
+    "coingecko_id": "revuto",
+    "base_symbol": "REVU"
+  },
+  {
+    "coingecko_id": "retard-finder-coin",
+    "base_symbol": "RFC"
+  },
+  {
+    "coingecko_id": "reform-dao",
+    "base_symbol": "RFRM"
+  },
+  {
+    "coingecko_id": "rigetti-computing-ondo-tokenized",
+    "base_symbol": "RGTION"
+  },
+  {
+    "coingecko_id": "hyperion-2",
+    "base_symbol": "RION"
+  },
+  {
+    "coingecko_id": "rivalz-network",
+    "base_symbol": "RIZ"
+  },
+  {
+    "coingecko_id": "rocket-lab-ondo-tokenized",
+    "base_symbol": "RKLBON"
+  },
+  {
+    "coingecko_id": "rainbow-3-2",
+    "base_symbol": "RNBW"
+  },
+  {
+    "coingecko_id": "roaland-core",
+    "base_symbol": "ROA"
+  },
+  {
+    "coingecko_id": "ronin",
+    "base_symbol": "RON"
+  },
+  {
+    "coingecko_id": "roobee",
+    "base_symbol": "ROOBEE"
+  },
+  {
+    "coingecko_id": "oasis-network",
+    "base_symbol": "ROSE"
+  },
+  {
+    "coingecko_id": "rocket-pool",
+    "base_symbol": "RPL"
+  },
+  {
+    "coingecko_id": "researchcoin",
+    "base_symbol": "RSC"
+  },
+  {
+    "coingecko_id": "rss3",
+    "base_symbol": "RSS3"
+  },
+  {
+    "coingecko_id": "ready-to-fight",
+    "base_symbol": "RTF"
+  },
+  {
+    "coingecko_id": "ravencoin",
+    "base_symbol": "RVN"
+  },
+  {
+    "coingecko_id": "astra-nova",
+    "base_symbol": "RVV"
+  },
+  {
+    "coingecko_id": "allo",
+    "base_symbol": "RWA"
+  },
+  {
+    "coingecko_id": "rwa-inc",
+    "base_symbol": "RWAINC"
+  },
+  {
+    "coingecko_id": "rizznet",
+    "base_symbol": "RZTO"
+  },
+  {
+    "coingecko_id": "sonic-3",
+    "base_symbol": "S"
+  },
+  {
+    "coingecko_id": "safe",
+    "base_symbol": "SAFE"
+  },
+  {
+    "coingecko_id": "saffron-finance",
+    "base_symbol": "SAFFRONFI"
+  },
+  {
+    "coingecko_id": "saga-2",
+    "base_symbol": "SAGA"
+  },
+  {
+    "coingecko_id": "sharpe-ai",
+    "base_symbol": "SAI"
+  },
+  {
+    "coingecko_id": "saito",
+    "base_symbol": "SAITO"
+  },
+  {
+    "coingecko_id": "santos-fc-fan-token",
+    "base_symbol": "SANTOS"
+  },
+  {
+    "coingecko_id": "satoshis-vision",
+    "base_symbol": "SATS"
+  },
+  {
+    "coingecko_id": "alfa-romeo-racing-orlen-fan-token",
+    "base_symbol": "SAUBER"
+  },
+  {
+    "coingecko_id": "saucerswap",
+    "base_symbol": "SAUCE"
+  },
+  {
+    "coingecko_id": "sharplink-gaming-inc-ondo-tokenized-stock",
+    "base_symbol": "SBETON"
+  },
+  {
+    "coingecko_id": "starbucks-ondo-tokenized-stock",
+    "base_symbol": "SBUXON"
+  },
+  {
+    "coingecko_id": "siacoin",
+    "base_symbol": "SC"
+  },
+  {
+    "coingecko_id": "scarcity-2",
+    "base_symbol": "SCARCITY"
+  },
+  {
+    "coingecko_id": "sci-hub",
+    "base_symbol": "SCIHUB"
+  },
+  {
+    "coingecko_id": "senso",
+    "base_symbol": "SENSO"
+  },
+  {
+    "coingecko_id": "sentient",
+    "base_symbol": "SENT"
+  },
+  {
+    "coingecko_id": "safepal",
+    "base_symbol": "SFP"
+  },
+  {
+    "coingecko_id": "schrodinger-2",
+    "base_symbol": "SGR"
+  },
+  {
+    "coingecko_id": "myshell",
+    "base_symbol": "SHELL"
+  },
+  {
+    "coingecko_id": "shyft-network-2",
+    "base_symbol": "SHFT"
+  },
+  {
+    "coingecko_id": "shiba-inu",
+    "base_symbol": "SHIB"
+  },
+  {
+    "coingecko_id": "shib2",
+    "base_symbol": "SHIB2"
+  },
+  {
+    "coingecko_id": "shardeum-2",
+    "base_symbol": "SHM"
+  },
+  {
+    "coingecko_id": "shopify-ondo-tokenized-stock",
+    "base_symbol": "SHOPON"
+  },
+  {
+    "coingecko_id": "shping",
+    "base_symbol": "SHPING"
+  },
+  {
+    "coingecko_id": "super-inu",
+    "base_symbol": "SI"
+  },
+  {
+    "coingecko_id": "sin-city",
+    "base_symbol": "SIN"
+  },
+  {
+    "coingecko_id": "symbiosis-finance",
+    "base_symbol": "SIS"
+  },
+  {
+    "coingecko_id": "six-network",
+    "base_symbol": "SIX"
+  },
+  {
+    "coingecko_id": "skate",
+    "base_symbol": "SKATE"
+  },
+  {
+    "coingecko_id": "skull-of-pepe-token",
+    "base_symbol": "SKOP"
+  },
+  {
+    "coingecko_id": "seeker",
+    "base_symbol": "SKR"
+  },
+  {
+    "coingecko_id": "sky",
+    "base_symbol": "SKY"
+  },
+  {
+    "coingecko_id": "sekuya-2",
+    "base_symbol": "SKYA"
+  },
+  {
+    "coingecko_id": "silencio",
+    "base_symbol": "SLC"
+  },
+  {
+    "coingecko_id": "solrise-finance",
+    "base_symbol": "SLRS"
+  },
+  {
+    "coingecko_id": "solstice",
+    "base_symbol": "SLX"
+  },
+  {
+    "coingecko_id": "super-micro-computer-ondo-tokenized-stock",
+    "base_symbol": "SMCION"
+  },
+  {
+    "coingecko_id": "snapmuse-io",
+    "base_symbol": "SMX"
+  },
+  {
+    "coingecko_id": "sandisk-ondo-tokenized",
+    "base_symbol": "SNDKON"
+  },
+  {
+    "coingecko_id": "snek",
+    "base_symbol": "SNEK"
+  },
+  {
+    "coingecko_id": "snowflake-ondo-tokenized-stock",
+    "base_symbol": "SNOWON"
+  },
+  {
+    "coingecko_id": "sofi-technologies-ondo-tokenized-stock",
+    "base_symbol": "SOFION"
+  },
+  {
+    "coingecko_id": "sonic-svm",
+    "base_symbol": "SONIC"
+  },
+  {
+    "coingecko_id": "soon-2",
+    "base_symbol": "SOON"
+  },
+  {
+    "coingecko_id": "sophon",
+    "base_symbol": "SOPH"
+  },
+  {
+    "coingecko_id": "phantasma",
+    "base_symbol": "SOUL"
+  },
+  {
+    "coingecko_id": "soundhound-ai-ondo-tokenized",
+    "base_symbol": "SOUNON"
+  },
+  {
+    "coingecko_id": "sperax",
+    "base_symbol": "SPA"
+  },
+  {
+    "coingecko_id": "spacecoin-2",
+    "base_symbol": "SPACE"
+  },
+  {
+    "coingecko_id": "upland",
+    "base_symbol": "SPARKLET"
+  },
+  {
+    "coingecko_id": "spellfire",
+    "base_symbol": "SPELLFIRE"
+  },
+  {
+    "coingecko_id": "spores-network",
+    "base_symbol": "SPO"
+  },
+  {
+    "coingecko_id": "spotify-ondo-tokenized-stock",
+    "base_symbol": "SPOTON"
+  },
+  {
+    "coingecko_id": "splinterlands",
+    "base_symbol": "SPS"
+  },
+  {
+    "coingecko_id": "tottenham-hotspur-fc-fan-token",
+    "base_symbol": "SPURS"
+  },
+  {
+    "coingecko_id": "spx6900",
+    "base_symbol": "SPX"
+  },
+  {
+    "coingecko_id": "magic-square",
+    "base_symbol": "SQR"
+  },
+  {
+    "coingecko_id": "somesing",
+    "base_symbol": "SSG"
+  },
+  {
+    "coingecko_id": "sentio",
+    "base_symbol": "ST"
+  },
+  {
+    "coingecko_id": "starpower",
+    "base_symbol": "STAR"
+  },
+  {
+    "coingecko_id": "stbl",
+    "base_symbol": "STBL"
+  },
+  {
+    "coingecko_id": "staika",
+    "base_symbol": "STIK"
+  },
+  {
+    "coingecko_id": "stix",
+    "base_symbol": "STIX"
+  },
+  {
+    "coingecko_id": "storm-trade",
+    "base_symbol": "STORM"
+  },
+  {
+    "coingecko_id": "streamflow",
+    "base_symbol": "STREAM"
+  },
+  {
+    "coingecko_id": "strikebit-ai",
+    "base_symbol": "STRIKE"
+  },
+  {
+    "coingecko_id": "starknet",
+    "base_symbol": "STRK"
+  },
+  {
+    "coingecko_id": "streamcoin",
+    "base_symbol": "STRM"
+  },
+  {
+    "coingecko_id": "statter-network",
+    "base_symbol": "STT"
+  },
+  {
+    "coingecko_id": "seagate-ondo-tokenized",
+    "base_symbol": "STXON"
+  },
+  {
+    "coingecko_id": "suku",
+    "base_symbol": "SUKU"
+  },
+  {
+    "coingecko_id": "superfarm",
+    "base_symbol": "SUPER"
+  },
+  {
+    "coingecko_id": "superform",
+    "base_symbol": "SUPERFORM"
+  },
+  {
+    "coingecko_id": "supra",
+    "base_symbol": "SUPRA"
+  },
+  {
+    "coingecko_id": "super-trust",
+    "base_symbol": "SUT"
+  },
+  {
+    "coingecko_id": "slash-vision-labs",
+    "base_symbol": "SVL"
+  },
+  {
+    "coingecko_id": "swan-chain",
+    "base_symbol": "SWAN"
+  },
+  {
+    "coingecko_id": "swash",
+    "base_symbol": "SWASH"
+  },
+  {
+    "coingecko_id": "swisscheese",
+    "base_symbol": "SWCH"
+  },
+  {
+    "coingecko_id": "swell-network",
+    "base_symbol": "SWELL"
+  },
+  {
+    "coingecko_id": "smartworld-global",
+    "base_symbol": "SWGT"
+  },
+  {
+    "coingecko_id": "threshold-network-token",
+    "base_symbol": "T"
+  },
+  {
+    "coingecko_id": "trusta-ai",
+    "base_symbol": "TA"
+  },
+  {
+    "coingecko_id": "overtake",
+    "base_symbol": "TAKE"
+  },
+  {
+    "coingecko_id": "talent-protocol",
+    "base_symbol": "TALENT"
+  },
+  {
+    "coingecko_id": "bittensor",
+    "base_symbol": "TAO"
+  },
+  {
+    "coingecko_id": "marnotaur",
+    "base_symbol": "TAUR"
+  },
+  {
+    "coingecko_id": "tcom-global",
+    "base_symbol": "TCOM"
+  },
+  {
+    "coingecko_id": "thetadrop",
+    "base_symbol": "TDROP"
+  },
+  {
+    "coingecko_id": "tectum",
+    "base_symbol": "TET"
+  },
+  {
+    "coingecko_id": "tevaera",
+    "base_symbol": "TEVA"
+  },
+  {
+    "coingecko_id": "thena",
+    "base_symbol": "THE"
+  },
+  {
+    "coingecko_id": "celestia",
+    "base_symbol": "TIA"
+  },
+  {
+    "coingecko_id": "thor-wallet",
+    "base_symbol": "TITN"
+  },
+  {
+    "coingecko_id": "telos",
+    "base_symbol": "TLOS"
+  },
+  {
+    "coingecko_id": "trac-network",
+    "base_symbol": "TNK"
+  },
+  {
+    "coingecko_id": "tokenfi",
+    "base_symbol": "TOKEN"
+  },
+  {
+    "coingecko_id": "toshi",
+    "base_symbol": "TOSHI"
+  },
+  {
+    "coingecko_id": "towns",
+    "base_symbol": "TOWNS"
+  },
+  {
+    "coingecko_id": "trabzonspor-fan-token",
+    "base_symbol": "TRA"
+  },
+  {
+    "coingecko_id": "origintrail",
+    "base_symbol": "TRAC"
+  },
+  {
+    "coingecko_id": "polytrade",
+    "base_symbol": "TRADE"
+  },
+  {
+    "coingecko_id": "tradoor",
+    "base_symbol": "TRADOOR"
+  },
+  {
+    "coingecko_id": "treecle",
+    "base_symbol": "TRCL"
+  },
+  {
+    "coingecko_id": "official-trump",
+    "base_symbol": "TRUMP"
+  },
+  {
+    "coingecko_id": "intuition",
+    "base_symbol": "TRUST"
+  },
+  {
+    "coingecko_id": "dtravel",
+    "base_symbol": "TRVL"
+  },
+  {
+    "coingecko_id": "tharwa",
+    "base_symbol": "TRWA"
+  },
+  {
+    "coingecko_id": "thunder-token",
+    "base_symbol": "TT"
+  },
+  {
+    "coingecko_id": "turbo",
+    "base_symbol": "TURBO"
+  },
+  {
+    "coingecko_id": "turbos-finance",
+    "base_symbol": "TURBOS"
+  },
+  {
+    "coingecko_id": "turtsat",
+    "base_symbol": "TURT"
+  },
+  {
+    "coingecko_id": "tx",
+    "base_symbol": "TX"
+  },
+  {
+    "coingecko_id": "dino-tycoon",
+    "base_symbol": "TYCOON"
+  },
+  {
+    "coingecko_id": "unifai-network",
+    "base_symbol": "UAI"
+  },
+  {
+    "coingecko_id": "udao",
+    "base_symbol": "UDAO"
+  },
+  {
+    "coingecko_id": "unitedhealth-ondo-tokenized-stock",
+    "base_symbol": "UNHON"
+  },
+  {
+    "coingecko_id": "ultra",
+    "base_symbol": "UOS"
+  },
+  {
+    "coingecko_id": "unitas",
+    "base_symbol": "UP"
+  },
+  {
+    "coingecko_id": "global-x-uranium-etf-ondo-tokenized",
+    "base_symbol": "URAON"
+  },
+  {
+    "coingecko_id": "usd-coin",
+    "base_symbol": "USDC"
+  },
+  {
+    "coingecko_id": "usds",
+    "base_symbol": "USDS"
+  },
+  {
+    "coingecko_id": "tether",
+    "base_symbol": "USDT"
+  },
+  {
+    "coingecko_id": "vaiot",
+    "base_symbol": "VAI"
+  },
+  {
+    "coingecko_id": "vara-network",
+    "base_symbol": "VARA"
+  },
+  {
+    "coingecko_id": "velo",
+    "base_symbol": "VELO"
+  },
+  {
+    "coingecko_id": "verona",
+    "base_symbol": "VERONA"
+  },
+  {
+    "coingecko_id": "vertus",
+    "base_symbol": "VERT"
+  },
+  {
+    "coingecko_id": "tomochain",
+    "base_symbol": "VIC"
+  },
+  {
+    "coingecko_id": "vine",
+    "base_symbol": "VINE"
+  },
+  {
+    "coingecko_id": "vita-inu",
+    "base_symbol": "VINU"
+  },
+  {
+    "coingecko_id": "vemate",
+    "base_symbol": "VMT"
+  },
+  {
+    "coingecko_id": "nothing-4",
+    "base_symbol": "VOID"
+  },
+  {
+    "coingecko_id": "vapor-wallet",
+    "base_symbol": "VPR"
+  },
+  {
+    "coingecko_id": "vertiv-ondo-tokenized",
+    "base_symbol": "VRTON"
+  },
+  {
+    "coingecko_id": "vistra-ondo-tokenized",
+    "base_symbol": "VSTON"
+  },
+  {
+    "coingecko_id": "vvs-finance",
+    "base_symbol": "VVS"
+  },
+  {
+    "coingecko_id": "voxto",
+    "base_symbol": "VXT"
+  },
+  {
+    "coingecko_id": "wormhole",
+    "base_symbol": "W"
+  },
+  {
+    "coingecko_id": "world3",
+    "base_symbol": "WAI"
+  },
+  {
+    "coingecko_id": "ambire-wallet",
+    "base_symbol": "WALLET"
+  },
+  {
+    "coingecko_id": "wam",
+    "base_symbol": "WAM"
+  },
+  {
+    "coingecko_id": "wanchain",
+    "base_symbol": "WAN"
+  },
+  {
+    "coingecko_id": "warden-2",
+    "base_symbol": "WARD"
+  },
+  {
+    "coingecko_id": "wax",
+    "base_symbol": "WAXP"
+  },
+  {
+    "coingecko_id": "western-digital-ondo-tokenized",
+    "base_symbol": "WDCON"
+  },
+  {
+    "coingecko_id": "well3",
+    "base_symbol": "WELL3"
+  },
+  {
+    "coingecko_id": "wemix-token",
+    "base_symbol": "WEMIX"
+  },
+  {
+    "coingecko_id": "wilder-world",
+    "base_symbol": "WILD"
+  },
+  {
+    "coingecko_id": "wink",
+    "base_symbol": "WIN"
+  },
+  {
+    "coingecko_id": "wiki-cat",
+    "base_symbol": "WKC"
+  },
+  {
+    "coingecko_id": "world-liberty-financial",
+    "base_symbol": "WLFI"
+  },
+  {
+    "coingecko_id": "world-mobile-token",
+    "base_symbol": "WMTX"
+  },
+  {
+    "coingecko_id": "wazirx",
+    "base_symbol": "WRX"
+  },
+  {
+    "coingecko_id": "wall-street-baby",
+    "base_symbol": "WSB"
+  },
+  {
+    "coingecko_id": "wizardia",
+    "base_symbol": "WZRD"
+  },
+  {
+    "coingecko_id": "xai-blockchain",
+    "base_symbol": "XAI"
+  },
+  {
+    "coingecko_id": "avalaunch",
+    "base_symbol": "XAVA"
+  },
+  {
+    "coingecko_id": "xcarnival",
+    "base_symbol": "XCV"
+  },
+  {
+    "coingecko_id": "digitalbits",
+    "base_symbol": "XDB"
+  },
+  {
+    "coingecko_id": "xels",
+    "base_symbol": "XELS"
+  },
+  {
+    "coingecko_id": "nem",
+    "base_symbol": "XEM"
+  },
+  {
+    "coingecko_id": "0xgen",
+    "base_symbol": "XGN"
+  },
+  {
+    "coingecko_id": "goldzip-gold",
+    "base_symbol": "XGZ"
+  },
+  {
+    "coingecko_id": "xl1",
+    "base_symbol": "XL1"
+  },
+  {
+    "coingecko_id": "neurai",
+    "base_symbol": "XNA"
+  },
+  {
+    "coingecko_id": "novas",
+    "base_symbol": "XNL"
+  },
+  {
+    "coingecko_id": "exxon-mobil-ondo-tokenized-stocks",
+    "base_symbol": "XOMON"
+  },
+  {
+    "coingecko_id": "xphere",
+    "base_symbol": "XP"
+  },
+  {
+    "coingecko_id": "plasma",
+    "base_symbol": "XPL"
+  },
+  {
+    "coingecko_id": "persistence",
+    "base_symbol": "XPRT"
+  },
+  {
+    "coingecko_id": "xraders",
+    "base_symbol": "XR"
+  },
+  {
+    "coingecko_id": "radix",
+    "base_symbol": "XRD"
+  },
+  {
+    "coingecko_id": "mxs-games",
+    "base_symbol": "XSEED"
+  },
+  {
+    "coingecko_id": "xswap-2",
+    "base_symbol": "XSWAP"
+  },
+  {
+    "coingecko_id": "xhashtag",
+    "base_symbol": "XTAG"
+  },
+  {
+    "coingecko_id": "xterio",
+    "base_symbol": "XTER"
+  },
+  {
+    "coingecko_id": "uranium",
+    "base_symbol": "XU3O8"
+  },
+  {
+    "coingecko_id": "verge",
+    "base_symbol": "XVG"
+  },
+  {
+    "coingecko_id": "symbol",
+    "base_symbol": "XYM"
+  },
+  {
+    "coingecko_id": "youclout",
+    "base_symbol": "YCT"
+  },
+  {
+    "coingecko_id": "yfii-finance",
+    "base_symbol": "YFII"
+  },
+  {
+    "coingecko_id": "polyhedra-network",
+    "base_symbol": "ZKJ"
+  },
+  {
+    "coingecko_id": "zklink",
+    "base_symbol": "ZKL"
+  },
+  {
+    "coingecko_id": "zkpass",
+    "base_symbol": "ZKP"
+  },
+  {
+    "coingecko_id": "zelwin",
+    "base_symbol": "ZLW"
+  },
+  {
+    "coingecko_id": "cryptozoon",
+    "base_symbol": "ZOON"
+  },
+  {
+    "coingecko_id": "zircuit",
+    "base_symbol": "ZRC"
+  },
+  {
+    "coingecko_id": "zeusshield",
+    "base_symbol": "ZSC"
+  },
+  {
+    "coingecko_id": "zulu-network",
+    "base_symbol": "ZULU"
+  },
+  {
+    "coingecko_id": "bitcoinzk-zyra",
+    "base_symbol": "ZYRA"
+  }
+]
