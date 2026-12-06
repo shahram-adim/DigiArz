@@ -9,7 +9,7 @@ function decimalStepFromPrecision(value) {
 function decimalOrNull(value) {
   if (value == null) return null;
   const text = String(value);
-  return /^(?:0|[1-9]\\d*)(?:\\.\\d{1,18})?$/.test(text) ? text : null;
+  return /^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(text) ? text : null;
 }
 export function adaptVenuePreflightRow(row) {
   if (!row || typeof row !== "object") throw new TypeError("preflight row must be an object");
@@ -41,12 +41,8 @@ export function adaptVenuePreflightRow(row) {
     ok: true,
     snapshot: {
       provider, symbol, active: row.checks?.active_market === true, eventTimestamp,
-      rules: {
-        known: true, minQuantity, maxQuantity: null, quantityStep, minFunds, priceStep,
-      },
-      book: {
-        provider, symbol, bids: book.bids, asks: book.asks,
-      },
+      rules: { known: true, minQuantity, maxQuantity: null, quantityStep, minFunds, priceStep },
+      book: { provider, symbol, bids: book.bids, asks: book.asks },
     },
   };
 }
