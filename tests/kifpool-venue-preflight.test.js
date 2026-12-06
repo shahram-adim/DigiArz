@@ -99,3 +99,21 @@ test("accepts explicitly reported no-minimum rules but rejects missing rule meta
   assert.equal(missingRules.markets[0].checks.minimum_rules_known, false);
   assert.equal(missingRules.counts.preflight_passes, 0);
 });
+
+test("rejects one canonical asset mapped to multiple base symbols", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { coingecko_id: "same-canonical-id", base_symbol: "CATE" },
+    { coingecko_id: "same-canonical-id", base_symbol: "CATECOIN" },
+  ], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 0);
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
+  assert.equal(report.rejected.every(x => x.reason === "ambiguous_canonical_id_symbols"), true);
+});
