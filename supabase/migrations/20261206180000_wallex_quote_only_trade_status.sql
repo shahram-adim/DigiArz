@@ -16,3 +16,11 @@ alter table public.market_toman_prices
 alter table public.market_toman_prices
   add constraint market_toman_prices_trade_status_check
   check (trade_status in ('last_trade_available', 'no_recent_trade', 'unknown')) not valid;
+
+-- The live read-only audit found every existing last_trade_at exactly equal to
+-- fetched_at. Those values are observation timestamps, not verified execution times.
+-- Clear only that exact synthetic pattern; preserve any distinct provider timestamp.
+update public.market_toman_prices
+set last_trade_at = null
+where last_trade_at is not null
+  and last_trade_at = fetched_at;
