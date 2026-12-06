@@ -67,7 +67,6 @@ function makeRow(
     asset_name_fa: values.nameFa || faNames[asset] || asset,
     asset_name_en: values.nameEn || asset,
     fetched_at: fetchedAt,
-    last_trade_at: fetchedAt,
     quote_fetched_at: fetchedAt,
     trade_status: "last_trade_available",
   };
