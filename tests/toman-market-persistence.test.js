@@ -206,6 +206,6 @@ test('Wallex quote-only PATCH requires exactly one updated row and rejects zero-
   const { assertWallexQuoteOnlyPatchResult } = await persistence();
   const row = { exchange: 'wallex', asset_symbol: 'AEVO' };
   assert.equal(assertWallexQuoteOnlyPatchResult([row]), row);
-  assert.throws(() => assertWallexQuoteOnlyPatchResult([]), /exactly one existing market row/);
+  assert.throws(() => assertWallexQuoteOnlyPatchResult([]), /matched no existing market row/);
   assert.throws(() => assertWallexQuoteOnlyPatchResult([row, row]), /exactly one existing market row/);
 });
