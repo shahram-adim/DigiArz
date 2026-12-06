@@ -7,7 +7,7 @@ Wallex can report an active TMN market with `stats.lastPrice = "-"`, zero 24-hou
 - `price_toman` is the last reported executed-trade price; `fetched_at` is when DigiArz observed that price, not the exchange execution time.
 - `bid_toman` and `ask_toman` remain order-book quotes.
 - `quote_fetched_at` tracks when the order-book quote was observed.
-- `trade_status` is `last_trade_available` or `no_recent_trade`.
+- `trade_status` is `last_trade_available`, `no_recent_trade`, or `unknown`; pre-existing rows default to `unknown` until observed again.
 - `last_trade_at` is populated only from an authoritative provider execution timestamp; it remains NULL when the provider does not supply one.
 - Quote-only refreshes must never advance `fetched_at` or overwrite `price_toman`.
 - Price history remains trade-price history; quote-only observations must not be inserted as trades.
