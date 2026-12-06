@@ -21,8 +21,8 @@ function decimalRuleState(value) {
   if (value === null) return "none";
   if (typeof value !== "string" && typeof value !== "number") return "unknown";
   const raw = String(value).trim();
-  if (!raw || !/^\\+?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(raw)) return "unknown";
-  const mantissa = raw.split(/[eE]/, 1)[0].replace(/^\\+/, "");
+  if (!raw || !/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) return "unknown";
+  const mantissa = raw.split(/[eE]/, 1)[0].replace(/^\+/, "");
   return /[1-9]/.test(mantissa) ? "positive" : "none";
 }
 function positiveDecimalString(value) {
