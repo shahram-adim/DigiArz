@@ -3,7 +3,7 @@
 -- last_trade_at remains NULL unless the provider supplies an authoritative trade timestamp.
 
 alter table public.market_toman_prices
-  add column if not exists trade_status text not null default 'last_trade_available',
+  add column if not exists trade_status text not null default 'unknown',
   add column if not exists last_trade_at timestamptz,
   add column if not exists quote_fetched_at timestamptz;
 
@@ -17,7 +17,7 @@ begin
   ) then
     alter table public.market_toman_prices
       add constraint market_toman_prices_trade_status_check
-      check (trade_status in ('last_trade_available', 'no_recent_trade')) not valid;
+      check (trade_status in ('last_trade_available', 'no_recent_trade', 'unknown')) not valid;
   end if;
 end
 $$;
