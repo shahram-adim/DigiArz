@@ -1,5 +1,6 @@
--- Separates last executed trade freshness from live order-book quote freshness.
--- Existing price_toman and fetched_at retain their current meaning: last traded price/time.
+-- Separates last executed trade price observations from live order-book quote freshness.
+-- fetched_at is the time DigiArz observed the price; it is NOT the exchange execution time.
+-- last_trade_at remains NULL unless the provider supplies an authoritative trade timestamp.
 
 alter table public.market_toman_prices
   add column if not exists trade_status text not null default 'last_trade_available',
@@ -16,13 +17,7 @@ begin
   ) then
     alter table public.market_toman_prices
       add constraint market_toman_prices_trade_status_check
-      check (trade_status in ('last_trade_available', 'no_recent_trade'));
+      check (trade_status in ('last_trade_available', 'no_recent_trade')) not valid;
   end if;
 end
 $$;
-
--- Backfill semantic trade time without changing any price or history data.
-update public.market_toman_prices
-set last_trade_at = fetched_at
-where last_trade_at is null
-  and trade_status = 'last_trade_available';
