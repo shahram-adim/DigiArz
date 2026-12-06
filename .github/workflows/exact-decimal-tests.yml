@@ -280,4 +280,18 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_history_race_test;"
           DB_NAME=digiarz_toman_history_race_test bash supabase/tests/toman_market_history_atomicity.sh
 
+
+      - name: Run read-only Kifpool Gate.io and KuCoin venue/order-book preflight
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 82 }}
+        run: |
+          node scripts/kifpool-venue-preflight.mjs < scripts/data/kifpool-candidates-2026-12-06.json > venue-preflight.json
+          node -e "const r=require('./venue-preflight.json'); console.log(JSON.stringify(r.counts,null,2)); console.log('Provider errors:',JSON.stringify(r.provider_errors));"
+      - name: Upload Kifpool venue preflight report
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.number == 82 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-venue-preflight
+          path: venue-preflight.json
+          if-no-files-found: warn
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
