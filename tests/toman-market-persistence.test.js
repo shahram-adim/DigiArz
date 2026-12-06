@@ -158,3 +158,35 @@ test('Wallex quote-only patch rejects malformed symbols and nulls non-positive q
     'quote_currency', 'quote_fetched_at', 'trade_status',
   ].sort());
 });
+
+test('Wallex quote-only update request is a filtered PATCH with a strict quote-only body', async () => {
+  const { buildWallexQuoteOnlyUpdateRequest } = await persistence();
+  const request = buildWallexQuoteOnlyUpdateRequest('https://example.supabase.co', 'aevo', {
+    lastTradePrice: null,
+    tradeStatus: 'no_recent_trade',
+    bid: 3994,
+    ask: 8999,
+  }, '2026-12-06T13:00:00.000Z');
+  const url = new URL(request.url);
+  assert.equal(request.method, 'PATCH');
+  assert.equal(url.pathname, '/rest/v1/market_toman_prices');
+  assert.equal(url.searchParams.get('exchange'), 'eq.wallex');
+  assert.equal(url.searchParams.get('asset_symbol'), 'eq.AEVO');
+  assert.equal(url.searchParams.get('quote_currency'), 'eq.TOMAN');
+  assert.equal(request.headers.Prefer, 'return=minimal');
+  assert.deepEqual(JSON.parse(request.body), {
+    bid_toman: 3994,
+    ask_toman: 8999,
+    quote_fetched_at: '2026-12-06T13:00:00.000Z',
+    trade_status: 'no_recent_trade',
+  });
+  for (const forbidden of ['price_toman', 'fetched_at', 'last_trade_at', 'exchange', 'asset_symbol', 'quote_currency']) {
+    assert.equal(forbidden in JSON.parse(request.body), false);
+  }
+  assert.throws(() => buildWallexQuoteOnlyUpdateRequest('https://example.supabase.co', 'AEVO', {
+    lastTradePrice: 100,
+    tradeStatus: 'last_trade_available',
+    bid: 99,
+    ask: 101,
+  }, '2026-12-06T13:00:00.000Z'), /no-recent-trade/);
+});
