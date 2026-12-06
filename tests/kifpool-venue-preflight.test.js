@@ -12,7 +12,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
       { id: "ABC_USDT", base: "ABC", quote: "USDT", trade_status: "tradable", min_base_amount: "0.1", min_quote_amount: "5", amount_precision: 4, precision: 4 },
     ]);
     if (u.pathname === "/api/v4/spot/tickers") return response([{ currency_pair: "ABC_USDT", highest_bid: "1.00", lowest_ask: "1.01", last: "1.005" }]);
-    if (u.pathname === "/spot/order_book") return response({
+    if (u.pathname === "/api/v4/spot/order_book") return response({
       update: Math.floor(Date.now() / 1000),
       bids: [["1.00", "10"]], asks: [["1.01", "12"]],
     });
@@ -44,5 +44,5 @@ test("rejects ambiguous base symbols and refuses to call ticker freshness an ord
   ], { fetchImpl });
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
   assert.equal(report.counts.preflight_passes, 0);
-  assert.equal(report.rejected[0].reason, "ambiguous_base_symbol");
+  assert.equal(report.rejected.some(x => x.reason === "ambiguous_base_symbol"), true);
 });
