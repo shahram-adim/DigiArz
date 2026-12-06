@@ -1,6 +1,7 @@
 -- DRAFT ONLY: do not apply to Supabase Production without explicit owner approval.
--- Separates last executed trade freshness from live order-book quote freshness.
--- Existing price_toman and fetched_at retain their current meaning: last traded price/time.
+-- Separates last executed trade price observations from live order-book quote freshness.
+-- fetched_at is the time DigiArz observed the price; it is NOT the exchange execution time.
+-- last_trade_at remains NULL unless the provider supplies an authoritative trade timestamp.
 
 alter table public.market_toman_prices
   add column if not exists trade_status text not null default 'last_trade_available',
@@ -19,18 +20,12 @@ begin
   ) then
     alter table public.market_toman_prices
       add constraint market_toman_prices_trade_status_check
-      check (trade_status in ('last_trade_available', 'no_recent_trade'));
+      check (trade_status in ('last_trade_available', 'no_recent_trade')) not valid;
   end if;
 end
 $$;
 
--- Backfill only the semantic timestamp from the existing trade-price fetch time.
--- This does not alter any price, quote, balance, order, or history row.
-update public.market_toman_prices
-set last_trade_at = fetched_at
-where last_trade_at is null
-  and trade_status = 'last_trade_available';
-
+-- No synthetic timestamp backfill is performed: fetched_at is not a trade timestamp.
 -- Future quote-only refreshes must update bid_toman, ask_toman,
 -- quote_fetched_at and trade_status='no_recent_trade' only.
 -- They MUST NOT update price_toman, fetched_at, last_trade_at, or price history.
