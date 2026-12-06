@@ -241,7 +241,7 @@ test('trade execution time is never fabricated from the market refresh timestamp
   assert.doesNotMatch(source, /last_trade_at:\\s*fetchedAt/);
   assert.ok(source.includes('fetched_at: fetchedAt,'));
   assert.ok(migration.includes("check (trade_status in ('last_trade_available', 'no_recent_trade', 'unknown')) not valid"));
-  assert.ok(draft.includes("check (trade_status in ('last_trade_available', 'no_recent_trade')) not valid"));
+  assert.ok(draft.includes("check (trade_status in ('last_trade_available', 'no_recent_trade', 'unknown')) not valid"));
   assert.doesNotMatch(migration, /update public\\.market_toman_prices[\\s\\S]*?set last_trade_at\\s*=\\s*fetched_at/i);
   assert.doesNotMatch(draft, /update public\\.market_toman_prices[\\s\\S]*?set last_trade_at\\s*=\\s*fetched_at/i);
 });
