@@ -145,3 +145,16 @@ test('history writer expands JSON arrays with PostgreSQL-compatible ordinality s
   assert.ok(candidate.includes('item.ordinality'));
   assert.equal(candidate.includes('jsonb_to_recordset(p_rows) WITH ORDINALITY'), false);
 });
+
+test('Wallex quote-only patch rejects malformed symbols and nulls non-positive quote values', async () => {
+  const { buildWallexQuoteOnlyPatch } = await persistence();
+  const noTrade = { lastTradePrice: null, tradeStatus: 'no_recent_trade', bid: -1, ask: 0 };
+  assert.throws(() => buildWallexQuoteOnlyPatch('../AEVO', noTrade, '2026-12-06T13:00:00.000Z'), /valid asset symbol/);
+  const patch = buildWallexQuoteOnlyPatch('AEVO', noTrade, '2026-12-06T13:00:00.000Z');
+  assert.equal(patch.bid_toman, null);
+  assert.equal(patch.ask_toman, null);
+  assert.deepEqual(Object.keys(patch).sort(), [
+    'asset_symbol', 'ask_toman', 'bid_toman', 'exchange',
+    'quote_currency', 'quote_fetched_at', 'trade_status',
+  ].sort());
+});
