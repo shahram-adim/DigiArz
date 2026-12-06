@@ -76,7 +76,7 @@ export function buildWallexQuoteOnlyUpdateRequest(supabaseUrl, assetSymbol, obse
     url: url.toString(),
     headers: {
       "Content-Type": "application/json",
-      Prefer: "return=minimal",
+      Prefer: "return=representation",
     },
     body: JSON.stringify({
       bid_toman: patch.bid_toman,
@@ -85,4 +85,11 @@ export function buildWallexQuoteOnlyUpdateRequest(supabaseUrl, assetSymbol, obse
       trade_status: patch.trade_status,
     }),
   };
+}
+
+export function assertWallexQuoteOnlyPatchResult(rows) {
+  if (!Array.isArray(rows) || rows.length !== 1) {
+    throw new Error("Wallex quote-only PATCH must update exactly one existing market row");
+  }
+  return rows[0];
 }
