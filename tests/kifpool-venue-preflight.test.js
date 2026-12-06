@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildVenuePreflight } from "../scripts/kifpool-venue-preflight.mjs";
+
+function response(data) {
+  return { ok: true, status: 200, json: async () => data };
+}
+test("matches exact active USDT markets and requires fresh two-sided order books", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([
+      { id: "ABC_USDT", base: "ABC", quote: "USDT", trade_status: "tradable", min_base_amount: "0.1", min_quote_amount: "5", amount_precision: 4, precision: 4 },
+    ]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([{ currency_pair: "ABC_USDT", highest_bid: "1.00", lowest_ask: "1.01", last: "1.005" }]);
+    if (u.pathname === "/spot/order_book") return response({
+      update: Math.floor(Date.now() / 1000),
+      bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{ coingecko_id: "abc-id", base_symbol: "ABC" }], { fetchImpl });
+  assert.equal(report.counts.exact_active_usdt_markets, 1);
+  assert.equal(report.counts.two_sided_books, 1);
+  assert.equal(report.counts.preflight_passes, 1);
+  assert.equal(report.markets[0].venue_symbol, "ABC_USDT");
+  assert.equal(report.markets[0].orderbook.spread_pct > 0, true);
+});
+
+test("rejects ambiguous base symbols and refuses to call ticker freshness an order-book timestamp", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { coingecko_id: "one", base_symbol: "DUP" },
+    { coingecko_id: "two", base_symbol: "DUP" },
+    { coingecko_id: "three", base_symbol: "X" },
+  ], { fetchImpl });
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
+  assert.equal(report.counts.preflight_passes, 0);
+  assert.equal(report.rejected[0].reason, "ambiguous_base_symbol");
+});
