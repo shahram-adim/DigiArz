@@ -173,7 +173,7 @@ test('Wallex quote-only update request is a filtered PATCH with a strict quote-o
   assert.equal(url.searchParams.get('exchange'), 'eq.wallex');
   assert.equal(url.searchParams.get('asset_symbol'), 'eq.AEVO');
   assert.equal(url.searchParams.get('quote_currency'), 'eq.TOMAN');
-  assert.equal(request.headers.Prefer, 'return=minimal');
+  assert.equal(request.headers.Prefer, 'return=representation');
   assert.deepEqual(JSON.parse(request.body), {
     bid_toman: 3994,
     ask_toman: 8999,
@@ -200,4 +200,12 @@ test('Wallex quote-only status is rendered separately from last-trade freshness 
   assert.match(source, /به‌روزرسانی Bid\/Ask:/);
   assert.match(source, /وضعیت آخرین معامله \/ قیمت‌های خریدوفروش/);
   assert.match(source, /tradeStatus==='no-trade'/);
+});
+
+test('Wallex quote-only PATCH requires exactly one updated row and rejects zero-row success', async () => {
+  const { assertWallexQuoteOnlyPatchResult } = await persistence();
+  const row = { exchange: 'wallex', asset_symbol: 'AEVO' };
+  assert.equal(assertWallexQuoteOnlyPatchResult([row]), row);
+  assert.throws(() => assertWallexQuoteOnlyPatchResult([]), /exactly one existing market row/);
+  assert.throws(() => assertWallexQuoteOnlyPatchResult([row, row]), /exactly one existing market row/);
 });
