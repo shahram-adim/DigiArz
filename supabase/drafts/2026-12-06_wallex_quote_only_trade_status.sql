@@ -7,9 +7,22 @@ alter table public.market_toman_prices
   add column if not exists last_trade_at timestamptz,
   add column if not exists quote_fetched_at timestamptz;
 
-alter table public.market_toman_prices
-  add constraint market_toman_prices_trade_status_check
-  check (trade_status in ('last_trade_available', 'no_recent_trade'));
+-- Keep this draft safe to re-run: add the named check only when absent
+-- on this exact table. Do not silently replace an existing constraint.
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'market_toman_prices_trade_status_check'
+      and conrelid = 'public.market_toman_prices'::regclass
+  ) then
+    alter table public.market_toman_prices
+      add constraint market_toman_prices_trade_status_check
+      check (trade_status in ('last_trade_available', 'no_recent_trade'));
+  end if;
+end
+$$;
 
 -- Backfill only the semantic timestamp from the existing trade-price fetch time.
 -- This does not alter any price, quote, balance, order, or history row.
