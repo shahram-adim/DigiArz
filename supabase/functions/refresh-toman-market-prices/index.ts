@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { assertWallexQuoteOnlyPatchResult, buildTomanPriceUpsertRequest, buildWallexQuoteOnlyUpdateRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { assertWallexQuoteOnlyPatchResult, buildTomanPriceUpsertRequest, buildWallexQuoteOnlyUpdateRequest, dedupeTomanPriceRows, summarizeProviderResults, summarizeWallexQuoteOnlyResults } from "./persistence.mjs";
 import { readWallexObservation } from "./wallex-observation.mjs";
 
 const cors = {
@@ -290,13 +290,7 @@ Deno.serve(async (req: Request) => {
       const updatedRows = await response.json();
       assertWallexQuoteOnlyPatchResult(updatedRows);
     }));
-    const quoteOnlySucceeded = quoteOnlyResults.filter(result => result.status === "fulfilled").length;
-    const quoteOnlyFailures = quoteOnlyResults.filter(result => result.status === "rejected");
-    const quoteOnlyFailed = quoteOnlyFailures.length;
-    const quoteOnlyNoExistingRow = quoteOnlyFailures.filter(result =>
-      String(result.reason instanceof Error ? result.reason.message : result.reason)
-        .includes("matched no existing market row")
-    ).length;
+    const quoteOnlySummary = summarizeWallexQuoteOnlyResults(quoteOnlyResults);
 
     stage = "history_write";
     let historySaved = 0;
@@ -337,11 +331,11 @@ Deno.serve(async (req: Request) => {
     stage = "complete";
     return json({
       success: true, saved: rows.length, duplicate_rows_dropped: duplicateCount, history_saved: historySaved,
-      wallex_quote_only_requests: wallexQuoteOnlyObservations.length,
-      wallex_quote_only_succeeded: quoteOnlySucceeded,
-      wallex_quote_only_failed: quoteOnlyFailed,
-      wallex_quote_only_no_existing_row: quoteOnlyNoExistingRow,
-      ...(quoteOnlyFailed ? { wallex_quote_only_warning: quoteOnlyFailed + " quote-only updates failed; " + quoteOnlyNoExistingRow + " had no existing row" } : {}),
+      wallex_quote_only_requests: quoteOnlySummary.requests,
+      wallex_quote_only_succeeded: quoteOnlySummary.succeeded,
+      wallex_quote_only_failed: quoteOnlySummary.failed,
+      wallex_quote_only_no_existing_row: quoteOnlySummary.noExistingRow,
+      ...(quoteOnlySummary.failed ? { wallex_quote_only_warning: quoteOnlySummary.failed + " quote-only updates failed; " + quoteOnlySummary.noExistingRow + " had no existing row" } : {}),
       updated_at: fetchedAt, sources,
       ...(historyWarning ? { history_warning: historyWarning } : {}),
       note: "Prices are read-only market references in Toman. They are not used to execute demo trades.",
