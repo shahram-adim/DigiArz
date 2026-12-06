@@ -45,7 +45,7 @@ CREATE INDEX market_toman_history_lookup_idx
 SQL
 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
-  -f supabase/drafts/2026-11-30_atomic_toman_history_writer.sql
+  -f supabase/drafts/2026-12-06_toman_history_30m_sampling.sql
 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -v ON_ERROR_STOP=1 <<'SQL'
 CREATE FUNCTION public.digiarz_test_pause_toman_history_insert()
