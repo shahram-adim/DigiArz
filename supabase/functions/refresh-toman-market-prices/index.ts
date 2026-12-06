@@ -1,10 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { assertWallexQuoteOnlyPatchResult, buildTomanPriceUpsertRequest, buildWallexQuoteOnlyUpdateRequest, dedupeTomanPriceRows, summarizeProviderResults, summarizeWallexQuoteOnlyResults } from "./persistence.mjs";
 import { readWallexObservation } from "./wallex-observation.mjs";
+import { isValidSchedulerToken } from "./scheduler-auth.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digiarz-scheduler-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
 };
@@ -193,11 +194,17 @@ Deno.serve(async (req: Request) => {
   let stage = "session_validation";
   try {
     stage = "session_validation";
-    const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
-      headers: { apikey: anonKey, Authorization: authorization },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!userResponse.ok) return json({ success: false, error: "Valid user session required" }, 401);
+    const scheduledRequest = isValidSchedulerToken(
+      req.headers.get("x-digiarz-scheduler-token"),
+      Deno.env.get("DIGIARZ_CRON_SECRET"),
+    );
+    if (!scheduledRequest) {
+      const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+        headers: { apikey: anonKey, Authorization: authorization },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!userResponse.ok) return json({ success: false, error: "Valid user session required" }, 401);
+    }
 
     const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
     stage = "cache_read";
