@@ -291,7 +291,12 @@ Deno.serve(async (req: Request) => {
       assertWallexQuoteOnlyPatchResult(updatedRows);
     }));
     const quoteOnlySucceeded = quoteOnlyResults.filter(result => result.status === "fulfilled").length;
-    const quoteOnlyFailed = quoteOnlyResults.length - quoteOnlySucceeded;
+    const quoteOnlyFailures = quoteOnlyResults.filter(result => result.status === "rejected");
+    const quoteOnlyFailed = quoteOnlyFailures.length;
+    const quoteOnlyNoExistingRow = quoteOnlyFailures.filter(result =>
+      String(result.reason instanceof Error ? result.reason.message : result.reason)
+        .includes("matched no existing market row")
+    ).length;
 
     stage = "history_write";
     let historySaved = 0;
@@ -334,7 +339,9 @@ Deno.serve(async (req: Request) => {
       success: true, saved: rows.length, duplicate_rows_dropped: duplicateCount, history_saved: historySaved,
       wallex_quote_only_requests: wallexQuoteOnlyObservations.length,
       wallex_quote_only_succeeded: quoteOnlySucceeded,
-      ...(quoteOnlyFailed ? { wallex_quote_only_warning: `${quoteOnlyFailed} quote-only updates failed` } : {}),
+      wallex_quote_only_failed: quoteOnlyFailed,
+      wallex_quote_only_no_existing_row: quoteOnlyNoExistingRow,
+      ...(quoteOnlyFailed ? { wallex_quote_only_warning: `${quoteOnlyFailed} quote-only updates failed; `${quoteOnlyNoExistingRow}'} had no existing row` } : {}),
       updated_at: fetchedAt, sources,
       ...(historyWarning ? { history_warning: historyWarning } : {}),
       note: "Prices are read-only market references in Toman. They are not used to execute demo trades.",
