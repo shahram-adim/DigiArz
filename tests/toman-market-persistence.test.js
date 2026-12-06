@@ -38,6 +38,40 @@ test('builds a PostgREST merge-duplicates request matching the current-price uni
   assert.throws(() => buildTomanPriceUpsertRequest('https://example.supabase.co', []), /At least one/);
 });
 
+test('Wallex quote-only patch is allowlisted and cannot overwrite traded price or trade freshness', async () => {
+  const { buildWallexQuoteOnlyPatch } = await persistence();
+  const patch = buildWallexQuoteOnlyPatch(' aevo ', {
+    lastTradePrice: null,
+    tradeStatus: 'no_recent_trade',
+    bid: 3994,
+    ask: 8999,
+  }, '2026-12-06T13:00:00.000Z');
+  assert.deepEqual(patch, {
+    exchange: 'wallex',
+    asset_symbol: 'AEVO',
+    quote_currency: 'TOMAN',
+    bid_toman: 3994,
+    ask_toman: 8999,
+    quote_fetched_at: '2026-12-06T13:00:00.000Z',
+    trade_status: 'no_recent_trade',
+  });
+  assert.equal('price_toman' in patch, false);
+  assert.equal('fetched_at' in patch, false);
+  assert.equal('last_trade_at' in patch, false);
+  assert.throws(() => buildWallexQuoteOnlyPatch('AEVO', {
+    lastTradePrice: 100,
+    tradeStatus: 'last_trade_available',
+    bid: 99,
+    ask: 101,
+  }, '2026-12-06T13:00:00.000Z'), /no-recent-trade/);
+  assert.throws(() => buildWallexQuoteOnlyPatch('AEVO', {
+    lastTradePrice: null,
+    tradeStatus: 'no_recent_trade',
+    bid: 99,
+    ask: 101,
+  }, 'not-a-date'), /valid quote timestamp/);
+});
+
 test('provider summaries expose stable error codes without raw upstream messages', async () => {
   const { summarizeProviderResults } = await persistence();
   const summary = summarizeProviderResults([
