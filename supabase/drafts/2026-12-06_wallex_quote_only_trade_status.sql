@@ -18,8 +18,14 @@ alter table public.market_toman_prices
   add constraint market_toman_prices_trade_status_check
   check (trade_status in ('last_trade_available', 'no_recent_trade', 'unknown')) not valid;
 
--- Existing rows are not backfilled with fabricated execution timestamps.
--- fetched_at remains observation time, never a substitute for last_trade_at.
+-- The live read-only audit found every existing last_trade_at exactly equal to
+-- fetched_at. Those values are observation timestamps, not verified execution times.
+-- Clear only that exact synthetic pattern; preserve any distinct provider timestamp.
+update public.market_toman_prices
+set last_trade_at = null
+where last_trade_at is not null
+  and last_trade_at = fetched_at;
+
 -- Quote-only updates must change bid_toman, ask_toman, quote_fetched_at and trade_status only.
 -- They MUST NOT update price_toman, fetched_at, last_trade_at, or price history.
 -- A successful last-trade refresh may update price_toman, fetched_at,
