@@ -99,3 +99,18 @@ export function assertWallexQuoteOnlyPatchResult(rows) {
   }
   return rows[0];
 }
+
+export function summarizeWallexQuoteOnlyResults(results) {
+  if (!Array.isArray(results)) throw new TypeError("Wallex quote-only results must be an array");
+  const failures = results.filter(result => result?.status === "rejected");
+  const noExistingRow = failures.filter(result =>
+    String(result.reason instanceof Error ? result.reason.message : result.reason)
+      .includes("matched no existing market row")
+  ).length;
+  return {
+    requests: results.length,
+    succeeded: results.length - failures.length,
+    failed: failures.length,
+    noExistingRow,
+  };
+}
