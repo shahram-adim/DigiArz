@@ -46,3 +46,27 @@ test("rejects ambiguous base symbols and refuses to call ticker freshness an ord
   assert.equal(report.counts.preflight_passes, 0);
   assert.equal(report.rejected.some(x => x.reason === "ambiguous_base_symbol"), true);
 });
+
+test("uses KuCoin public Level-2 endpoint and provider event time", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [
+      { symbol: "XYZ-USDT", baseCurrency: "XYZ", quoteCurrency: "USDT", enableTrading: true,
+        baseMinSize: "0.01", quoteMinSize: "1", baseIncrement: "0.001", priceIncrement: "0.0001", minFunds: "1" },
+    ] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [
+      { symbol: "XYZ-USDT", buy: "2.00", sell: "2.01", last: "2.005", time: Date.now() },
+    ] } });
+    if (u.pathname === "/api/v1/market/orderbook/level2_20") return response({ code: "200000", data: {
+      time: Date.now(), bids: [["2.00", "20"]], asks: [["2.01", "30"]],
+    } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{ coingecko_id: "xyz-id", base_symbol: "XYZ" }], { fetchImpl });
+  assert.equal(report.counts.exact_active_usdt_markets, 1);
+  assert.equal(report.counts.two_sided_books, 1);
+  assert.equal(report.counts.preflight_passes, 1);
+  assert.equal(report.markets[0].provider, "KuCoin");
+});
