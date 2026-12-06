@@ -64,3 +64,25 @@ export function buildWallexQuoteOnlyPatch(assetSymbol, observation, quoteFetched
     trade_status: "no_recent_trade",
   };
 }
+
+export function buildWallexQuoteOnlyUpdateRequest(supabaseUrl, assetSymbol, observation, quoteFetchedAt) {
+  const patch = buildWallexQuoteOnlyPatch(assetSymbol, observation, quoteFetchedAt);
+  const url = new URL("/rest/v1/market_toman_prices", supabaseUrl);
+  url.searchParams.set("exchange", "eq.wallex");
+  url.searchParams.set("asset_symbol", "eq." + patch.asset_symbol);
+  url.searchParams.set("quote_currency", "eq.TOMAN");
+  return {
+    method: "PATCH",
+    url: url.toString(),
+    headers: {
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      bid_toman: patch.bid_toman,
+      ask_toman: patch.ask_toman,
+      quote_fetched_at: patch.quote_fetched_at,
+      trade_status: patch.trade_status,
+    }),
+  };
+}
