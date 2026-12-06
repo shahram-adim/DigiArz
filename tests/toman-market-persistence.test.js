@@ -258,3 +258,23 @@ test('Toman market UI surfaces failed Wallex quote-only refreshes instead of rep
   assert.match(source, /به‌روزرسانی مظنهٔ بدون معامله/);
   assert.match(source, /به‌روزرسانی مظنهٔ والکس ناموفق بود/);
 });
+
+
+test('scheduler authentication accepts only a configured non-empty token using constant-time comparison', async () => {
+  const { isValidSchedulerToken } = await import('../supabase/functions/refresh-toman-market-prices/scheduler-auth.mjs');
+  assert.equal(isValidSchedulerToken('cron-secret-value', 'cron-secret-value'), true);
+  assert.equal(isValidSchedulerToken('wrong-secret-value', 'cron-secret-value'), false);
+  assert.equal(isValidSchedulerToken('cron-secret-value', ''), false);
+  assert.equal(isValidSchedulerToken('', 'cron-secret-value'), false);
+  assert.equal(isValidSchedulerToken(null, 'cron-secret-value'), false);
+  assert.equal(isValidSchedulerToken('short', 'cron-secret-value'), false);
+});
+
+test('Toman refresh accepts the dedicated scheduler header without removing normal user-session validation', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /x-digiarz-scheduler-token/);
+  assert.match(source, /Deno\.env\.get\("DIGIARZ_CRON_SECRET"\)/);
+  assert.match(source, /isValidSchedulerToken/);
+  assert.match(source, /if \(!scheduledRequest\)/);
+  assert.match(source, /\/auth\/v1\/user/);
+});
