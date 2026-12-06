@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildTomanPriceUpsertRequest, buildWallexQuoteOnlyUpdateRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { assertWallexQuoteOnlyPatchResult, buildTomanPriceUpsertRequest, buildWallexQuoteOnlyUpdateRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
 import { readWallexObservation } from "./wallex-observation.mjs";
 
 const cors = {
@@ -287,6 +287,8 @@ Deno.serve(async (req: Request) => {
         signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) throw new Error("Wallex quote-only PATCH failed: " + response.status);
+      const updatedRows = await response.json();
+      assertWallexQuoteOnlyPatchResult(updatedRows);
     }));
     const quoteOnlySucceeded = quoteOnlyResults.filter(result => result.status === "fulfilled").length;
     const quoteOnlyFailed = quoteOnlyResults.length - quoteOnlySucceeded;
