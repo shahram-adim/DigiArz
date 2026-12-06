@@ -6,8 +6,6 @@
  * Output: JSON report on stdout. Public venue endpoints only; no credentials,
  * database writes, pair activation, or order-engine integration.
  */
-import { readFile } from "node:fs/promises";
-
 const GATE = "https://api.gateio.ws/api/v4";
 const KUCOIN = "https://api.kucoin.com";
 const MAX_AGE_MS = 60_000;
@@ -46,15 +44,19 @@ async function mapLimit(items, limit, fn) {
 function candidateIndex(input) {
   if (!Array.isArray(input)) throw new TypeError("stdin must be a JSON array of candidate objects");
   const groups = new Map();
+  const invalid = [];
   for (const row of input) {
     const base = symbolKey(row?.base_symbol);
     const id = String(row?.coingecko_id ?? "").trim();
-    if (!/^[A-Z0-9]{2,15}$/.test(base) || !id) continue;
+    if (!/^[A-Z0-9]{2,15}$/.test(base) || !id) {
+      invalid.push({ base_symbol: base || null, coingecko_id: id || null, reason: "invalid_symbol_or_missing_canonical_id" });
+      continue;
+    }
     if (!groups.has(base)) groups.set(base, []);
     groups.get(base).push(id);
   }
   const unique = [];
-  const rejected = [];
+  const rejected = [...invalid];
   for (const [base_symbol, ids] of groups) {
     const distinct = [...new Set(ids)];
     if (distinct.length !== 1) rejected.push({ base_symbol, reason: "ambiguous_base_symbol", coingecko_ids: distinct });
