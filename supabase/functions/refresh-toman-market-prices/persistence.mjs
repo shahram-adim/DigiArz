@@ -46,3 +46,21 @@ export function summarizeProviderResults(results, providerNames) {
     return { provider, ok: false, count: 0, error_code: classifyProviderError(result.reason) };
   });
 }
+export function buildWallexQuoteOnlyPatch(assetSymbol, observation, quoteFetchedAt) {
+  const asset = String(assetSymbol ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{2,20}$/.test(asset)) throw new TypeError("Wallex quote-only patch requires a valid asset symbol");
+  if (!observation || observation.lastTradePrice !== null || observation.tradeStatus !== "no_recent_trade") {
+    throw new TypeError("Wallex quote-only patch requires an explicit no-recent-trade observation");
+  }
+  if (!Number.isFinite(Date.parse(quoteFetchedAt))) throw new TypeError("Wallex quote-only patch requires a valid quote timestamp");
+  const positive = value => Number.isFinite(value) && value > 0 ? value : null;
+  return {
+    exchange: "wallex",
+    asset_symbol: asset,
+    quote_currency: "TOMAN",
+    bid_toman: positive(observation.bid),
+    ask_toman: positive(observation.ask),
+    quote_fetched_at: quoteFetchedAt,
+    trade_status: "no_recent_trade",
+  };
+}
