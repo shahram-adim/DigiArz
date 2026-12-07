@@ -137,3 +137,16 @@ The only candidate-index rejects in the post-fix capture are:
 Both remain quarantined because the source candidate file assigns one canonical ID to two different base symbols. No authoritative venue/project evidence in the current candidate record chooses between them. The fail-closed behavior and regression test are retained. The next safe step is to enrich the candidate source with separately verified canonical symbol evidence (including source URL and retrieval date) before changing either representation; do not relax the collision check.
 
 This is a documentation-only correction to the historical triage; it does not change candidate data, trading eligibility, Supabase, or Production.
+
+
+## External identity evidence: CATE is not the same asset as CATECOIN
+
+A source review on 2026-12-07 found that the two symbols represent distinct assets, not merely two ticker spellings for one canonical token:
+
+- CoinGecko's `catecoin` entry identifies the legacy BNB Chain CateCoin, ticker CATE, contract `0xe4fae3faa8300810c835970b9187c268f55d998f`. CoinDesk's separate CATECOIN page records the same BNB token and explains that CATECOIN is used as an alternative ticker for clarity. Sources: https://www.coingecko.com/en/coins/catecoin and https://www.coindesk.com/price/catecoin
+- A different Solana token also uses ticker CATE, with mint `Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump`. KuCoin's official Alpha listing announcement identifies CATE/USDT on Solana and publishes this mint. Source: https://www.kucoin.com/announcement/in-kucoin-alpha-new-listed-token-catecoin-cate
+- Current market-index evidence also distinguishes Gate's CATE and CATECOIN instruments; the ticker alone is not a canonical identity. Source: https://www.coindesk.com/price/cate
+
+**Decision:** the existing candidate rows are not safe to auto-collapse to one CoinGecko ID. The current fail-closed rejection remains correct. The legacy BNB asset can be mapped to CoinGecko `catecoin` only after the venue's exact market instrument/contract mapping is confirmed. The Solana CATE cannot be assigned CoinGecko ID `catecoin`; it needs a separate canonical identity source (for example, provider + chain + mint) because CoinGecko's listed `catecoin` is the different BNB token. Do not invent a CoinGecko ID or alias. No candidate file, catalog row, pair, or Production data was changed.
+
+A targeted regression test now pins this exact two-row collision and asserts both records remain rejected until the candidate identity model can represent chain/contract-qualified assets.
