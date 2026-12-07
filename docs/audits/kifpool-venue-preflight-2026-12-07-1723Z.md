@@ -164,3 +164,29 @@ Regression coverage now verifies:
 **Important remaining limitation:** the current candidate export has not yet been enriched with verified chain and contract fields. These tests establish the identity model's behavior, not the correctness of venue-to-contract mappings for every candidate. Until each candidate's chain, contract/mint, and exact venue instrument are independently sourced and reconciled, ambiguous rows stay quarantined. No catalog IDs, pairs, or Production data were changed.
 
 Latest code head for this follow-up: `ecf59bd29bb65461819d51bad9158e1bcdbf7635`. At the time of this audit update, three associated workflows have completed successfully; the exact-decimal workflow is still running. This note does not represent a full green CI result.
+
+## Final read-only capture and CI result on candidate-identity fix
+
+The candidate identity follow-up was committed on `7332d312d5bb6fff2857bd9ee1ed8a70fcbe70be`. It also permits a chain+contract-qualified candidate when CoinGecko ID is absent; the dedicated regression test confirms this path is accepted. The full exact-decimal workflow and all three companion workflows completed successfully on this commit.
+
+Exact-decimal run: `47884347114` — success. Companion runs: offline Kifpool audit `47884347017`, offline venue simulator `47884347016`, and reservation lifecycle `47884347094` — all success. The exact-decimal job completed its two-session Stop-Limit trigger/cancel races, captured Production-function regressions, isolated Stop-Limit and TP-SL lifecycles, atomic Toman history concurrency, disposable SQL reservation-ledger races, and the final read-only venue preflight. No failures were reported.
+
+Artifact `16089316083` (`kifpool-venue-preflight`) was generated at `2026-12-07T17:56:44.746Z`:
+
+| Check | Result |
+|---|---:|
+| Candidate input | 727 |
+| Unique, unambiguous candidates | 725 |
+| Rejected ambiguous identities | 2 |
+| Exact active USDT markets | 913 |
+| Two-sided order books | 913 |
+| Fresh provider timestamps (<=60 seconds) | 771 |
+| Known minimum/order rules | 914 |
+| Preflight passes | 771 |
+| Provider errors | 0 |
+
+Venue breakdown: Gate.io 643 market rows, with 500 passing; KuCoin 271 rows, with all 271 passing. Across the 914 market rows, 142 failed only the provider timestamp freshness check; one row failed active-market, two-sided-book, and freshness checks. These are venue-market rows, not unique assets. The pass count is 532 distinct base symbols represented by at least one passing row; venue overlap means this is not a count of approved canonical assets.
+
+The two rejected candidate rows remain CATE and CATECOIN, both tied to the same legacy `catecoin` metadata ID. They remain quarantined pending source-backed chain/contract/venue reconciliation. Although the code now supports chain+contract identity without CoinGecko metadata, the candidate export itself still does not contain verified chain/contract enrichment for the full input set.
+
+The capture is a point-in-time, public-endpoint, read-only screening result. It does not establish continuous liquidity, arbitrary-size executable depth, account/region eligibility, fee parity, or authorization to activate demo pairs. No Supabase, pair, order-engine, or Production data was changed. PR #82 remains open, Draft, and unmerged.
