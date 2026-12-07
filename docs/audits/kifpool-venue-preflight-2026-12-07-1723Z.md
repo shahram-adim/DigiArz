@@ -150,3 +150,17 @@ A source review on 2026-12-07 found that the two symbols represent distinct asse
 **Decision:** the existing candidate rows are not safe to auto-collapse to one CoinGecko ID. The current fail-closed rejection remains correct. The legacy BNB asset can be mapped to CoinGecko `catecoin` only after the venue's exact market instrument/contract mapping is confirmed. The Solana CATE cannot be assigned CoinGecko ID `catecoin`; it needs a separate canonical identity source (for example, provider + chain + mint) because CoinGecko's listed `catecoin` is the different BNB token. Do not invent a CoinGecko ID or alias. No candidate file, catalog row, pair, or Production data was changed.
 
 A targeted regression test now pins this exact two-row collision and asserts both records remain rejected until the candidate identity model can represent chain/contract-qualified assets.
+
+
+## Follow-up implementation: chain + contract-qualified candidate identity
+
+On 2026-12-07, the isolated preflight candidate index was extended to accept both `chain` and `contract_address` together as a canonical identity key. CoinGecko ID remains descriptive metadata and is used as the legacy identity fallback only when neither chain nor contract is supplied. Supplying only one of the chain/contract fields is rejected. EVM hexadecimal addresses are normalized case-insensitively; non-EVM addresses (including Solana base58 mints) retain case because their representation is case-sensitive.
+
+Regression coverage now verifies:
+- Two different contracts on Solana and BNB may share a CoinGecko metadata ID without being collapsed, provided their chain-qualified contract identities differ.
+- An incomplete chain/contract pair is rejected.
+- The original CATE/CATECOIN collision remains rejected when only the erroneous shared CoinGecko ID is supplied.
+
+**Important remaining limitation:** the current candidate export has not yet been enriched with verified chain and contract fields. These tests establish the identity model's behavior, not the correctness of venue-to-contract mappings for every candidate. Until each candidate's chain, contract/mint, and exact venue instrument are independently sourced and reconciled, ambiguous rows stay quarantined. No catalog IDs, pairs, or Production data were changed.
+
+Latest code head for this follow-up: `ecf59bd29bb65461819d51bad9158e1bcdbf7635`. At the time of this audit update, three associated workflows have completed successfully; the exact-decimal workflow is still running. This note does not represent a full green CI result.
