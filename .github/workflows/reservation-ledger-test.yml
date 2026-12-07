@@ -1,5 +1,6 @@
 name: Offline reservation ledger lifecycle tests
 # PostgreSQL concurrency fixture is disposable and CI-only; never targets Production.
+# Includes captured Stop-Limit trigger/child lifecycle checks on the disposable CI database.
 on:
   pull_request:
     paths:
