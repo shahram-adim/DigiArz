@@ -14,6 +14,7 @@ trap 'rc=$?; echo "reservation parity failure: line=$LINENO status=$rc command=$
 # Real captured placement RPC -> real captured worker -> real captured cancellation RPC.
 # The preceding market-RPC suite intentionally spends the fixture wallet; reset its disposable balance.
 "${PSQL[@]}" -c "UPDATE public.wallets SET balance_usdt=1000 WHERE user_id='$USER_ID';" >/dev/null
+"${PSQL[@]}" -c "INSERT INTO public.asset_balances(user_id,asset,balance) VALUES('$USER_ID','BTC',0) ON CONFLICT(user_id,asset) DO UPDATE SET balance=0,updated_at=now();" >/dev/null
 "${PSQL[@]}" -c "INSERT INTO public.market_prices(symbol,price,source,updated_at) VALUES('BTCUSDT',90,'fixture',now()) ON CONFLICT(symbol) DO UPDATE SET price=EXCLUDED.price,source=EXCLUDED.source,updated_at=now();" >/dev/null
 "${PSQL[@]}" -c "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.place_limit_order('BTCUSDT','buy',4,100);" >"$tmp/lifecycle-place.out"
 "${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE user_id='$USER_ID' AND status='reserved'" | grep -qx '400.400'
