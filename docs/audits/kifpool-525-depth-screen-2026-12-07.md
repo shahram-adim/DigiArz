@@ -1,7 +1,7 @@
 # Kifpool 525-asset depth screen (read-only, 2026-12-07)
 
 ## Scope and evidence
-- Source: GitHub Actions run 47771573392, artifact `kifpool-venue-preflight`, generated 2026-12-07T07:27:06Z.
+- Source: GitHub Actions run 47771573392, artifact `kifpool-venue-preflight`, generated 2026-12-07T07:27:07Z.
 - Candidate input: 727 rows; 713 unique unambiguous input mappings; 14 rejected as invalid/ambiguous.
 - Venue rows: 894. Exact active USDT markets: 893; two-sided positive books: 893; known minimum rules: 894.
 - Fresh timestamped rows and preflight passes: 752, representing 525 unique canonical assets (Gate.io 489 rows; KuCoin 263 rows).
@@ -13,9 +13,9 @@ Used the 20 bid and 20 ask levels returned in each passing row. Quote notional a
 
 | Measure | Result |
 |---|---:|
-| Median spread | 0.4950% |
+| Median spread | 0.4959% |
 | 75th percentile spread | 1.2763% |
-| 90th percentile spread | 3.8066% |
+| 90th percentile spread | 3.8368% |
 | 95th percentile spread | 7.2108% |
 | 99th percentile spread | 19.4813% |
 | Maximum spread | 109.4801% |
@@ -25,9 +25,9 @@ Used the 20 bid and 20 ask levels returned in each passing row. Quote notional a
 | Order notional | Side | Covered rows | Insufficient top-20 depth | Median impact | 90th percentile impact |
 |---:|---|---:|---:|---:|---:|
 | 100 USDT | Buy | 747/752 | 5 | 0.1247% | 3.0565% |
-| 100 USDT | Sell | 746/752 | 6 | 0.1022% | 2.8563% |
+| 100 USDT | Sell | 746/752 | 6 | 0.1025% | 2.8563% |
 | 1,000 USDT | Buy | 487/752 | 265 | 0.4550% | 3.8167% |
-| 1,000 USDT | Sell | 492/752 | 260 | 0.3564% | 2.0543% |
+| 1,000 USDT | Sell | 492/752 | 260 | 0.3588% | 2.1093% |
 
 Venue split for 1,000 USDT top-20 coverage:
 - Gate.io: 282/489 buy; 283/489 sell.
