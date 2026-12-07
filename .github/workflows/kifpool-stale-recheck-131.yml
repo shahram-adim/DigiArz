@@ -36,3 +36,5 @@ jobs:
           path: kifpool-stale-recheck-131-report.json
           if-no-files-found: error
           retention-days: 7
+
+# Second independent capture: confirm provider timestamps on the same candidates.
