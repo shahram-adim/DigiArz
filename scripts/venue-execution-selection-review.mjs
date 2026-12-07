@@ -36,6 +36,14 @@ export function buildOfflineVenueSelectionReview({
       String(selectorPolicy.maxSlippageBps) !== gatePolicy.maxSlippageBps)
     return blocked("selector-execution-policy-limits-mismatch");
 
+  const identities = new Set();
+  for (const entry of venues) {
+    const key = entry?.candidate?.provider + "::" + entry?.candidate?.venue_symbol;
+    if (!entry?.candidate?.provider || !entry?.candidate?.venue_symbol || identities.has(key))
+      return blocked("duplicate-or-missing-venue-identity");
+    identities.add(key);
+  }
+
   const eligible = [];
   const rejected = [];
   for (const entry of venues) {
