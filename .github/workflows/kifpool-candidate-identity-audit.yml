@@ -1,0 +1,33 @@
+name: Kifpool candidate identity audit
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/data/kifpool-candidates-*.json'
+      - 'scripts/audit-kifpool-candidate-identities.mjs'
+      - '.github/workflows/kifpool-candidate-identity-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  identity-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit candidate identities
+        run: node scripts/audit-kifpool-candidate-identities.mjs
+      - name: Upload audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-candidate-identity-audit
+          path: artifacts/kifpool-identity-audit/
+          if-no-files-found: error
+          retention-days: 14
