@@ -17,3 +17,4 @@ test("blocks if Gate input size differs from order intent",()=>assert.equal(run(
 test("blocks if selector metrics do not come from this Gate result",()=>assert.equal(run({selectedCandidate:{...candidate,spread_bps:"199"}}).reason,"gate-adapter:selector-gate-metrics-mismatch"));
 test("blocks if Gate depth is not the snapshot depth",()=>assert.equal(run({gateInput:{...input,asks:[["101","9"]]}}).reason,"gate-snapshot-depth-mismatch"));
 test("blocks stale or over-policy execution without building a plan",()=>assert.equal(run({gateInput:{...input,timestampAgeMs:60001}}).status,"blocked"));
+test("blocks if policy identifier does not identify the supplied policy object",()=>assert.equal(run({policyId:"other-policy"}).reason,"policy-id-required"));
