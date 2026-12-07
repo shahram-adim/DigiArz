@@ -31,7 +31,7 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
     return { pass:false, reason:"gate-freshness-mismatch" };
   for (const key of ["vwap","quoteAmount","spreadBps","slippageBps"]) {
     if (typeof gateResult[key] !== "string" ||
-        !/^(?:0|[1-9]\\d*)(?:\\.\\d{1,18})?$/.test(gateResult[key]))
+        !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(gateResult[key]))
       return { pass:false, reason:"invalid-gate-metric:"+key };
   }
   return {
