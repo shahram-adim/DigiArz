@@ -24,7 +24,7 @@ The report contains 916 market rows in total (645 Gate.io + 271 KuCoin); one row
 
 ## Candidate identity coverage
 
-Review of the exact candidate input file used by the workflow (`scripts/data/kifpool-candidates-2026-12-06.json`) shows:
+Review of the authoritative candidate input file used by the workflow (`assets/kifpool-candidates-2026-12-06.json`) shows. The repository also contains a mirrored copy at `scripts/data/kifpool-candidates-2026-12-06.json`; a set comparison on this PR head confirmed both files contain the same 727 identity rows (ordering only differs):
 
 - 727 candidate rows total.
 - 2 rows have both `chain` and `contract_address` populated, with source metadata: CATE on Solana and CATECOIN on BNB.
