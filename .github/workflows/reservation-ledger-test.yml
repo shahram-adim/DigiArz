@@ -5,6 +5,8 @@ on:
       - "scripts/isolated-reservation-ledger.mjs"
       - "scripts/isolated-reservation-ledger.test.mjs"
       - ".github/workflows/reservation-ledger-test.yml"
+      - "supabase/tests/reservation_ledger_concurrency_setup.sql"
+      - "supabase/tests/reservation_ledger_two_session_races.sh"
   push:
     branches:
       - "feat/kifpool-venue-readonly-preflight-2026-12-06"
@@ -17,9 +19,29 @@ permissions:
 jobs:
   lifecycle-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digiarz_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d digiarz_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: node --test scripts/isolated-reservation-ledger.test.mjs
+      - name: Run disposable PostgreSQL reservation ledger two-session races
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_reservation_race_test;"
+          DB_NAME=digiarz_reservation_race_test bash supabase/tests/reservation_ledger_two_session_races.sh
