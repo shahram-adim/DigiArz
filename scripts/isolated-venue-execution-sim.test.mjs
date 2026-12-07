@@ -48,12 +48,20 @@ test("rejects missing snapshot provenance",()=>{
 });
 test("venue choice is deterministic and excludes failed preflight rows",()=>{
  const rows=[
-  {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,spread_bps:12,slippage_bps:5},
-  {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,spread_bps:10,slippage_bps:8},
-  {provider:"Other",venue_symbol:"BTCUSDT",preflight_pass:false,spread_bps:1,slippage_bps:1}
+  {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,execution_gate_pass:true,spread_bps:12,slippage_bps:5},
+  {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,spread_bps:10,slippage_bps:8},
+  {provider:"Other",venue_symbol:"BTCUSDT",preflight_pass:false,execution_gate_pass:false,spread_bps:1,slippage_bps:1}
  ];
  assert.equal(chooseVenue(rows).provider,"Gate.io");
- assert.equal(chooseVenue([{preflight_pass:false,spread_bps:0,slippage_bps:0}]),null);
+ assert.equal(chooseVenue([{preflight_pass:false,execution_gate_pass:true,spread_bps:0,slippage_bps:0}]),null);
+});
+
+test("venue choice fails closed when only preflight passed without size-specific execution gate",()=>{
+ const rows=[
+  {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,spread_bps:1,slippage_bps:1},
+  {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,spread_bps:2,slippage_bps:2}
+ ];
+ assert.equal(chooseVenue(rows),null);
 });
 
 test("quote target floors quantity to venue step without floating point",()=>{
