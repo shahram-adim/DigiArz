@@ -115,6 +115,9 @@ export function evaluateVenueExecutionGate(snapshot, request, {
       worstConsumedPrice: decimal(worst),
       levelsConsumed,
       quoteFunds: decimal(funds),
+      // Numeric metrics are emitted for deterministic downstream venue ranking.
+      spreadBps: Number((spreadNumerator * 2n * SCALE) / spreadDenominator) / Number(SCALE),
+      slippageBps: Number((adverse * BPS * SCALE) / best) / Number(SCALE),
     };
   } catch (error) {
     return fail("invalid_snapshot_or_decimal: " + String(error?.message ?? error));
