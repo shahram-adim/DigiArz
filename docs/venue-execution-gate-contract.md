@@ -112,3 +112,15 @@ The CI #4059 artifact `kifpool-venue-preflight` (artifact ID `16033734033`) was 
 - The 100-bps spread and 25-bps side-impact limits are illustrative analysis thresholds only, not owner-approved execution settings. A market passing this screen is not guaranteed to execute at that price or size.
 - CI #4059 completed successfully: all 26 substantive workflow steps and all cleanup steps succeeded; the job conclusion was success. Artifact ID: `16033734033`.
 - No pair is approved for activation. No Production writes, migrations, schema/RPC changes, pair activation, Cron/order-engine changes, merge, or deployment occurred.
+
+
+## Venue minimum-size and increment audit — CI #4059 artifact (2026-12-07)
+
+A second offline pass over artifact `16033734033` evaluated the captured venue minimums against two-sided depth tiers. This is a metadata completeness audit, not an execution test.
+
+- All 748 preflight-passing market records have a parseable positive minimum base amount and minimum quote amount (and KuCoin min-funds metadata); the preflight reports minimum-rule metadata as known for all 894 matched records.
+- After rounding the simulated base quantity down to the reported amount step (KuCoin `base_increment`) or reported decimal precision (Gate.io `amount_precision`), every depth-covered market met its published minimum base and quote amount at each tested quote-notional tier: 748 at 10 USDT; 748 at 25; 746 at 50; 737 at 100; 666 at 250; 553 at 500; 419 at 1,000. These counts are bounded by the captured order-book depth and are not approval to trade.
+- Provider rule-field completeness among the 748 passing markets: Gate.io 485/485 had `amount_precision` and `price_precision`, but the captured response did not expose explicit `base_increment` or `price_increment` fields; KuCoin 263/263 had explicit `base_increment` and `price_increment`. The preflight adapter currently preserves Gate.io decimal precision and KuCoin increments separately.
+- Therefore the minimum-notional screen is satisfied for these simulated sizes, but a uniform exact step/tick validation is **not yet complete across both venues**. In particular, Gate.io's precision fields must be checked against authoritative order-entry increment/tick semantics before the engine can round and submit safely; never infer a provider increment from a decimal-place count without confirming the venue contract.
+- Remaining venue-bound blockers: exact order-entry quantity/price increment semantics for every selected venue, per-symbol max quantity/funds and fee constraints where applicable, a deterministic venue-selection rule, fresh quote/book validation at order time, and persisted fill provenance. These must be implemented and tested in disposable fixtures before any production proposal.
+- No pair is approved for activation. No Production writes, migrations, schema/RPC changes, pair activation, Cron/order-engine changes, merge, or deployment occurred.
