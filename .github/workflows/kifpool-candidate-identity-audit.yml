@@ -6,12 +6,16 @@ on:
       - 'feat/kifpool-venue-readonly-preflight-2026-12-06'
     paths:
       - 'assets/kifpool-candidates-*.json'
-      - 'scripts/audit-kifpool-candidate-identities.mjs'\n      - 'scripts/build-kifpool-identity-enrichment-queue.mjs'\n      - 'tests/kifpool-identity-enrichment-queue.test.mjs'
+      - 'scripts/audit-kifpool-candidate-identities.mjs'
+      - 'scripts/build-kifpool-identity-enrichment-queue.mjs'
+      - 'tests/kifpool-identity-enrichment-queue.test.mjs'
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   pull_request:
     paths:
       - 'assets/kifpool-candidates-*.json'
       - 'scripts/audit-kifpool-candidate-identities.mjs'
+      - 'scripts/build-kifpool-identity-enrichment-queue.mjs'
+      - 'tests/kifpool-identity-enrichment-queue.test.mjs'
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   workflow_dispatch:
 
@@ -31,10 +35,16 @@ jobs:
           node-version: '22'
       - name: Audit candidate identities
         run: node scripts/audit-kifpool-candidate-identities.mjs
-      - name: Upload audit evidence
+      - name: Build source-backed enrichment queue
+        run: node scripts/build-kifpool-identity-enrichment-queue.mjs
+      - name: Test enrichment queue
+        run: node --test tests/kifpool-identity-enrichment-queue.test.mjs
+      - name: Upload audit and queue evidence
         uses: actions/upload-artifact@v4
         with:
           name: kifpool-candidate-identity-audit
-          path: artifacts/kifpool-identity-audit/
+          path: |
+            artifacts/kifpool-identity-audit/
+            artifacts/kifpool-identity-enrichment-queue.json
           if-no-files-found: error
           retention-days: 14
