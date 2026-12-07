@@ -54,6 +54,47 @@ function assertSnapshot(snapshot, side, nowMs, maxAgeMs) {
   }
 }
 
+
+/** Execute a buy under a hard quote-spend ceiling, respecting quantity steps. */
+export function simulateQuoteBudgetBuy({ snapshot, quoteBudget, rules, feeRate="0", nowMs=Date.now(), maxAgeMs=60_000, allowPartial=false }) {
+  assertSnapshot(snapshot,"buy",nowMs,maxAgeMs);
+  const budget=decimal(quoteBudget), step=decimal(rules.quantity_step), fee=decimal(feeRate);
+  if (budget<=0n || step<=0n || fee<0n || fee>=SCALE) throw new Error("invalid_quote_budget_parameters");
+  if (rules.min_quote_amount && budget<decimal(rules.min_quote_amount)) throw new Error("below_min_quote_amount");
+  let remaining=budget, filled=0n, quote=0n;
+  const fills=[];
+  for (const [priceText,quantityText] of snapshot.asks) {
+    const price=decimal(priceText), available=floorStep(decimal(quantityText),step);
+    const affordable=floorStep(div(remaining,price),step);
+    const take=min(available,affordable);
+    if (take===0n) {
+      if (remaining< mul(price,step)) break;
+      continue;
+    }
+    const nextFilled=add(filled,take);
+    if (rules.max_base_amount && nextFilled>decimal(rules.max_base_amount)) throw new Error("above_max_base_amount");
+    const levelQuote=mul(price,take);
+    fills.push({price:priceText,base_quantity:formatDecimal(take),quote_quantity:formatDecimal(levelQuote)});
+    filled=nextFilled; quote=add(quote,levelQuote); remaining=sub(budget,quote);
+    if (remaining< mul(price,step)) break;
+  }
+  if (filled===0n) throw new Error("no_executable_depth");
+  const budgetFilled=remaining===0n || remaining<mul(decimal(snapshot.asks[Math.min(fills.length,snapshot.asks.length-1)][0]),step);
+  if (!budgetFilled && !allowPartial) throw new Error("insufficient_depth");
+  if (rules.min_base_amount && filled<decimal(rules.min_base_amount)) throw new Error("below_min_base_amount");
+  if (rules.min_quote_amount && quote<decimal(rules.min_quote_amount)) throw new Error("below_min_quote_amount");
+  if (rules.max_quote_amount && quote>decimal(rules.max_quote_amount)) throw new Error("above_max_quote_amount");
+  const feeQuote=mul(quote,fee), vwap=div(quote,filled);
+  return {
+    status:budgetFilled?"filled":"partial", provider:snapshot.provider, venue_symbol:snapshot.venue_symbol, side:"buy",
+    order_book_id:snapshot.order_book_id??null, snapshot_hash:snapshot.snapshot_hash??null,
+    provider_timestamp:snapshot.provider_timestamp, quote_budget:formatDecimal(budget),
+    quote_quantity:formatDecimal(quote), remaining_quote_budget:formatDecimal(remaining),
+    filled_base_quantity:formatDecimal(filled), vwap:formatDecimal(vwap),
+    fee_rate:formatDecimal(fee), fee_quote:formatDecimal(feeQuote), fills,
+  };
+}
+
 export function simulateMarketOrder({ snapshot, side, requestedBaseQuantity, rules, feeRate="0", nowMs=Date.now(), maxAgeMs=60_000, allowPartial=false }) {
   if (!["buy","sell"].includes(side)) throw new Error("invalid_side");
   assertSnapshot(snapshot,side,nowMs,maxAgeMs);
