@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chooseVenue } from "./isolated-venue-execution-sim.mjs";
 import { adaptVenuePreflightRow } from "./venue-preflight-adapter.mjs";
 import { evaluateVenueExecutionGate } from "./venue-execution-gate.mjs";
+import { buildVenueExecutionPlan } from "./venue-order-intent.mjs";
 
 const now = Date.parse("2026-12-07T10:00:30.000Z");
 const policy = { now, maxAgeMs: 60_000, maxSpreadBps: 20, maxSlippageBps: 20 };
@@ -114,4 +115,33 @@ test("rejects sell-side selection when the requested size exceeds available bid 
   assert.equal(gate.pass, false);
   assert.equal(gate.reason, "insufficient_order_book_depth");
   assert.equal(chooseVenue([candidateFromGate(row, gate)], selectionPolicy), null);
+});
+
+
+test("builds an immutable review-only intent after preflight, size gate, and explicit venue selection", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  assert.equal(adapted.ok, true);
+  const request = { side: "buy", quantity: "1" };
+  const gate = evaluateVenueExecutionGate(adapted.snapshot, request, policy);
+  assert.equal(gate.pass, true);
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
+  assert.ok(selected);
+  const result = buildVenueExecutionPlan({
+    intent: {
+      intentId: "offline-intent-001", idempotencyKey: "offline-client-order-001",
+      canonicalPairId: "asset-base:asset-quote", baseAssetId: "asset-base",
+      quoteAssetId: "asset-quote", side: "buy", orderType: "market", quantity: "1"
+    },
+    selectedCandidate: selected,
+    snapshot: adapted.snapshot,
+    gateResult: gate,
+    policyId: "fixture-policy-v1"
+  });
+  assert.equal(result.status, "ready_for_review");
+  assert.equal(result.plan.venue.provider, "Gate.io");
+  assert.equal(result.plan.executionGate.quantity, "1");
+  assert.equal(result.dispatchable, false);
+  assert.equal(result.submissionEnabled, false);
+  assert.equal(Object.isFrozen(result.plan), true);
 });
