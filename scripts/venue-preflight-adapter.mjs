@@ -8,7 +8,7 @@ function decimalStepFromPrecision(value) {
 }
 function decimalOrNull(value) {
   if (value == null) return null;
-  const match = /^(0|[1-9]\\d*)(?:\\.(\\d+))?(?:[eE]([+-]?\\d+))?$/.exec(String(value));
+  const match = /^(0|[1-9]\d*)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(String(value));
   if (!match) return null;
   const exponent = match[3] == null ? 0 : Number(match[3]);
   if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100) return null;
@@ -27,7 +27,7 @@ function decimalOrNull(value) {
     integerPart = digits.slice(0, digits.length - scale);
     fractionPart = digits.slice(digits.length - scale);
   }
-  integerPart = integerPart.replace(/^0+(?=\\d)/, "");
+  integerPart = integerPart.replace(/^0+(?=\d)/, "");
   fractionPart = fractionPart.replace(/0+$/, "");
   return fractionPart ? integerPart + "." + fractionPart : integerPart;
 }
