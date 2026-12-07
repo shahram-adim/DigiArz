@@ -2,7 +2,8 @@
 /**
  * Read-only Kifpool candidate market preflight.
  *
- * Input: JSON array on stdin: [{ "coingecko_id": "...", "base_symbol": "BTC" }]
+ * Input: JSON array on stdin: [{ "coingecko_id": "...", "base_symbol": "BTC", "chain": "ethereum", "contract_address": "0x..." }]
+ * When supplied, chain + contract_address form the canonical identity; CoinGecko ID is metadata.
  * Output: JSON report on stdout. Public venue endpoints only; no credentials,
  * database writes, pair activation, or order-engine integration.
  */
@@ -71,35 +72,43 @@ async function mapLimit(items, limit, fn) {
 function candidateIndex(input) {
   if (!Array.isArray(input)) throw new TypeError("stdin must be a JSON array of candidate objects");
   const groups = new Map();
-  const idSymbols = new Map();
+  const identitySymbols = new Map();
   const invalid = [];
   for (const row of input) {
     const base = symbolKey(row?.base_symbol);
     const id = String(row?.coingecko_id ?? "").trim();
-    if (!/^[A-Z0-9]{1,15}$/.test(base) || !id) {
-      invalid.push({ base_symbol: base || null, coingecko_id: id || null, reason: "invalid_symbol_or_missing_canonical_id" });
+    const chain = String(row?.chain ?? "").trim().toLowerCase();
+    const contract_address = String(row?.contract_address ?? "").trim();
+    const hasChain = Boolean(chain);
+    const hasContract = Boolean(contract_address);
+    if (!/^[A-Z0-9]{1,15}$/.test(base) || !id || hasChain !== hasContract ||
+        (hasChain && (!/^[a-z0-9._:-]{1,64}$/.test(chain) || !/^[a-zA-Z0-9._:-]{1,160}$/.test(contract_address)))) {
+      invalid.push({ base_symbol: base || null, coingecko_id: id || null, reason: "invalid_symbol_or_canonical_identity" });
       continue;
     }
+    const identity_key = hasChain
+      ? `contract:${chain}:${contract_address.toLowerCase()}`
+      : `coingecko:${id}`;
     if (!groups.has(base)) groups.set(base, []);
-    groups.get(base).push(id);
-    if (!idSymbols.has(id)) idSymbols.set(id, new Set());
-    idSymbols.get(id).add(base);
+    groups.get(base).push({ identity_key, coingecko_id: id, chain: hasChain ? chain : null, contract_address: hasChain ? contract_address : null });
+    if (!identitySymbols.has(identity_key)) identitySymbols.set(identity_key, new Set());
+    identitySymbols.get(identity_key).add(base);
   }
   const unique = [];
   const rejected = [...invalid];
   for (const [base_symbol, ids] of groups) {
-    const distinct = [...new Set(ids)];
+    const distinct = [...new Map(ids.map(x => [x.identity_key, x])).values()];
     if (distinct.length !== 1) {
-      rejected.push({ base_symbol, reason: "ambiguous_base_symbol", coingecko_ids: distinct });
+      rejected.push({ base_symbol, reason: "ambiguous_base_symbol", coingecko_ids: [...new Set(ids.map(x => x.coingecko_id))] });
       continue;
     }
-    const coingecko_id = distinct[0];
-    const symbols = [...(idSymbols.get(coingecko_id) ?? [])];
+    const candidate = distinct[0];
+    const symbols = [...(identitySymbols.get(candidate.identity_key) ?? [])];
     if (symbols.length !== 1) {
-      rejected.push({ base_symbol, coingecko_id, reason: "ambiguous_canonical_id_symbols", base_symbols: symbols });
+      rejected.push({ base_symbol, coingecko_id: candidate.coingecko_id, reason: "ambiguous_canonical_identity_symbols", base_symbols: symbols });
       continue;
     }
-    unique.push({ base_symbol, coingecko_id });
+    unique.push({ base_symbol, coingecko_id: candidate.coingecko_id, chain: candidate.chain, contract_address: candidate.contract_address });
   }
   return { unique, rejected };
 }
@@ -240,7 +249,7 @@ export async function buildVenuePreflight(candidates, {
       execution_increments_known: knownPositiveIncrement(market.quantity_step) && knownPositiveIncrement(market.price_step),
     };
     return {
-      coingecko_id: market.coingecko_id, base_symbol: market.base_symbol,
+      coingecko_id: market.coingecko_id, chain: market.chain ?? null, contract_address: market.contract_address ?? null, base_symbol: market.base_symbol,
       provider: market.provider, venue_symbol: market.venue_symbol,
       quote_symbol: market.quote_symbol, checks,
       tradability_preflight_pass: Object.values(checks).every(Boolean),
