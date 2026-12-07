@@ -40,7 +40,7 @@ test("uses supplied deterministic tie-breaker and blocks unresolved ties", () =>
   const a = candidate({ provider: "Gate.io", spread_bps: "1", slippage_bps: "1" });
   const b = candidate({ provider: "KuCoin", spread_bps: "1", slippage_bps: "1" });
   assert.equal(selectVenue([b, a], policy).selected.provider, "Gate.io");
-  assert.equal(selectVenue([a, candidate({ provider: "Gate.io" })], { ...policy, tieBreakers: [{ field: "provider", direction: "asc" }] }).reason, "unresolved-tie");
+  assert.equal(selectVenue([a, candidate({ provider: "Gate.io", spread_bps: "1", slippage_bps: "1" })], { ...policy, tieBreakers: [{ field: "provider", direction: "asc" }] }).reason, "unresolved-tie");
 });
 test("never mutates candidate input order or candidate records", () => {
   const rows = [candidate({ provider: "KuCoin" }), candidate({ provider: "Gate.io" })], before = JSON.stringify(rows);
