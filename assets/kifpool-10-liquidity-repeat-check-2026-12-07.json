@@ -1,0 +1,42 @@
+[
+  {
+    "coingecko_id": "cygnus-2",
+    "base_symbol": "CGN"
+  },
+  {
+    "coingecko_id": "crust-network",
+    "base_symbol": "CRU"
+  },
+  {
+    "coingecko_id": "cisco-systems-ondo-tokenized-stock",
+    "base_symbol": "CSCOON"
+  },
+  {
+    "coingecko_id": "galatasaray-fan-token",
+    "base_symbol": "GALFAN"
+  },
+  {
+    "coingecko_id": "everipedia",
+    "base_symbol": "IQ"
+  },
+  {
+    "coingecko_id": "kekius-maximus",
+    "base_symbol": "KEKIUS"
+  },
+  {
+    "coingecko_id": "neurochainai",
+    "base_symbol": "NCN"
+  },
+  {
+    "coingecko_id": "pepsico-ondo-tokenized-stock",
+    "base_symbol": "PEPON"
+  },
+  {
+    "coingecko_id": "vertus",
+    "base_symbol": "VERT"
+  },
+  {
+    "coingecko_id": "zklink",
+    "base_symbol": "ZKL"
+  }
+]
