@@ -2,6 +2,10 @@ name: Offline Kifpool execution audit tests
 on:
   pull_request:
     paths:
+      - "scripts/isolated-venue-execution-sim.mjs"
+      - "scripts/venue-preflight-adapter.mjs"
+      - "scripts/venue-execution-gate.mjs"
+      - "scripts/venue-selection-integration.test.mjs"
       - "scripts/kifpool_execution_audit.py"
       - "scripts/test_kifpool_execution_audit.py"
       - "scripts/venue-selector.mjs"
@@ -12,7 +16,8 @@ on:
       - "scripts/venue-execution-review.test.mjs"
       - "scripts/venue-execution-review.mjs"
       - "scripts/venue-execution-selection-review.mjs"
-      - "scripts/venue-execution-selection-review.test.mjs"
+      - "scripts/venue-execution-selection-review.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-selector.test.js"
+      - "tests/venue-selector.test.js"
       - ".github/workflows/kifpool-execution-audit-test.yml"
   push:
     branches:
