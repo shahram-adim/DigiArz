@@ -38,6 +38,7 @@ export function reserveOrder(book,{orderId,side,baseAsset,quoteAsset,quoteBudget
 }
 export function applyFill(book,{orderId,fillId,baseQuantity,quoteQuantity}){
  const o=book.orders[orderId];if(!o)throw new Error("unknown_order");
+ if(!fillId)throw new Error("missing_fill_id");
  if(book.fills[fillId]){if(book.fills[fillId]!==orderId)throw new Error("fill_id_conflict");return {duplicate:true,order:snapshot(o)};}
  if(o.status!=="open")throw new Error("order_not_open");
  const base=units(baseQuantity),quote=units(quoteQuantity);positive(base);positive(quote);
@@ -61,7 +62,7 @@ export function closeOrder(book,orderId){
  const asset=o.side==="buy"?o.quoteAsset:o.baseAsset;
  const w=walletFor(book,asset);
  if(o.reservedRemaining>w.reserved)throw new Error("ledger_reservation_invariant");
- w.reserved-=o.reservedRemaining;w.available+=o.reservedRemaining;o.reservedRemaining=0n;o.status=o.filledBase>0n?"filled":"cancelled";
+ w.reserved-=o.reservedRemaining;w.available+=o.reservedRemaining;o.reservedRemaining=0n;o.status=o.reservedRemaining===0n?"filled":"cancelled";
  return snapshot(o);
 }
 export function snapshot(o){
