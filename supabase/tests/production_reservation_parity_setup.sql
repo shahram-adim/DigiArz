@@ -677,7 +677,7 @@ BEGIN
         'fee_rate', v_fee_rate
     );
 END;
-$function$
+$function$;
 ),
  side text NOT NULL DEFAULT 'sell' CHECK(side IN ('buy','sell')),
  order_kind text NOT NULL CHECK(order_kind IN ('take_profit','stop_loss','stop_limit')),
@@ -1293,7 +1293,7 @@ BEGIN
         'fee_rate', v_fee_rate
     );
 END;
-$function$
+$function$;
 
 -- Live Production source snapshot 2026-12-07; place_stop_limit_order md5 d6f4ff7478b83fbabbab519c7c711bcd; disposable test only.
 CREATE OR REPLACE FUNCTION public.place_stop_limit_order(p_symbol text, p_side text, p_amount numeric, p_stop_price numeric, p_limit_price numeric)
@@ -1600,5 +1600,5 @@ BEGIN
   RETURN jsonb_build_object('success',true,'processed',v_processed,
     'triggered',v_triggered,'synced',v_synced,'rejected',v_rejected,'skipped',v_skipped);
 END;
-$function$
+$function$;
 
