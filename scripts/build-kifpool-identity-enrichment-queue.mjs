@@ -16,6 +16,9 @@ for (const [index, row] of candidates.entries()) {
   const contract = typeof row.contract_address === 'string' ? row.contract_address.trim() : '';
   const sourceUrl = typeof row.identity_source_url === 'string' ? row.identity_source_url.trim() : '';
   const verifiedAt = typeof row.identity_verified_at === 'string' ? row.identity_verified_at.trim() : '';
+  const sourceType = typeof row.identity_source_type === 'string' ? row.identity_source_type.trim() : '';
+  const allowedSourceTypes = new Set(['official_project_token_registry', 'official_issuer_documentation', 'official_exchange_asset_network_registry']);
+  const validOfficialSourceType = allowedSourceTypes.has(sourceType);
   let sourceHost = '';
   try { sourceHost = new URL(sourceUrl).hostname.toLowerCase(); } catch {}
   const secondaryOnlySource = sourceHost === 'coingecko.com' || sourceHost.endsWith('.coingecko.com');
@@ -25,7 +28,7 @@ for (const [index, row] of candidates.entries()) {
   const key = chain && contract ? `${chain}:${contract}` : id ? `coingecko:${id}` : `symbol:${symbol}`;
   if (seen.has(key)) throw new Error(`Duplicate canonical candidate identity at row ${index}: ${key}`);
   seen.add(key);
-  if (chain && contract && sourceUrl.startsWith('https://') && !secondaryOnlySource && validVerifiedDate) continue;
+  if (chain && contract && sourceUrl.startsWith('https://') && !secondaryOnlySource && validOfficialSourceType && validVerifiedDate) continue;
   queue.push({
     candidate_index: index,
     base_symbol: symbol,
@@ -35,6 +38,7 @@ for (const [index, row] of candidates.entries()) {
       ...(!chain || !contract ? ['missing_chain_or_contract'] : []),
       (!sourceUrl || !sourceUrl.startsWith('https://') ? 'missing_https_source_url' : null),
       (secondaryOnlySource ? 'secondary_source_cannot_verify_identity' : null),
+      (!validOfficialSourceType ? 'missing_or_unsupported_official_source_type' : null),
       (!validVerifiedDate ? 'missing_or_invalid_verified_at_utc_date' : null),
     ].filter(Boolean),
     required_evidence: ['chain_or_network', 'contract_or_mint', 'https_source_url', 'verified_at_utc_date'],
@@ -49,7 +53,7 @@ const report = {
   total_candidates: candidates.length,
   already_complete: candidates.length - queue.length,
   awaiting_source_review: queue.length,
-  policy: 'A complete chain/contract pair is not considered verified unless it has an HTTPS non-CoinGecko source URL and a valid UTC verification date. CoinGecko is secondary cross-check evidence only. Never infer chain or contract from ticker alone. Keep each deployment distinct. Venue market symbols do not establish token contract or deposit network. This queue does not approve or activate trading pairs.',
+  policy: 'A complete chain/contract pair is not considered verified unless it has an HTTPS non-CoinGecko source URL, an explicit allowed official source type, and a valid UTC verification date. CoinGecko is secondary cross-check evidence only. Never infer chain or contract from ticker alone. Keep each deployment distinct. Venue market symbols do not establish token contract or deposit network. This queue does not approve or activate trading pairs.',
   candidates: queue,
 };
 fs.mkdirSync(path.dirname(output), { recursive: true });
