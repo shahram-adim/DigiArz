@@ -1398,7 +1398,7 @@ BEGIN
     'reserved_asset',v_reserve_asset,'reserved_amount',v_required,'status','pending'
   );
 END;
-$function$
+$function$;
 
 
 
