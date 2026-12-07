@@ -66,12 +66,16 @@ for(const key of stable){
    result=simulateMarketOrder({snapshot,side,requestedBaseQuantity:sized.requested_base_quantity,rules:m.market_rules,feeRate:"0.001",nowMs:captured+30000,maxAgeMs:60000,allowPartial:false});
   }
   if(result.status!=="filled")throw new Error("non-full execution in shortlisted candidate: "+key+" "+side);
+  if(side==="buy"&&decimal(result.quote_quantity)>decimal("1000"))throw new Error("buy quote budget exceeded: "+key);
   executions[side]={sizing:sized,execution:result};
  }
  candidates.push({provider:m.provider,venue_symbol:m.venue_symbol,base_symbol:m.base_symbol,coingecko_id:m.coingecko_id,spread_bps:formatDecimal(spreadBps(m)),depth_gate:{buy_slippage_bps:formatDecimal(buyDepth.slippageBps),sell_slippage_bps:formatDecimal(sellDepth.slippageBps),buy_depth_quote:formatDecimal(buyDepth.quote),sell_depth_quote:formatDecimal(sellDepth.quote)},snapshot:{order_book_id:snapshot.order_book_id,provider_timestamp:timestamp,depth_levels:m.orderbook.depth_levels},executions});
 }
 const assetSymbols=[...new Set(candidates.map(x=>x.base_symbol))].sort();
-const summary={stable_market_rows:stable.length,both_sides_1000usdt_depth_rows:depthRows,candidate_market_rows:candidates.length,candidate_assets:assetSymbols.length,candidate_venues:Object.fromEntries([...new Set(candidates.map(x=>x.provider))].sort().map(v=>[v,candidates.filter(x=>x.provider===v).length])),simulated_side_orders:candidates.length*2,full_fills:candidates.length*2,fee_rate:"0.001",rule_sizing_failures:ruleFailures};
+const buyExec=candidates.map(x=>x.executions.buy.execution),sellExec=candidates.map(x=>x.executions.sell.execution);
+const minOf=xs=>xs.reduce((a,b)=>a<b?a:b),maxOf=xs=>xs.reduce((a,b)=>a>b?a:b),sumOf=xs=>xs.reduce((a,b)=>a+b,0n);
+const buyQuotes=buyExec.map(x=>decimal(x.quote_quantity)),sellQuotes=sellExec.map(x=>decimal(x.quote_quantity));
+const summary={stable_market_rows:stable.length,both_sides_1000usdt_depth_rows:depthRows,candidate_market_rows:candidates.length,candidate_assets:assetSymbols.length,candidate_venues:Object.fromEntries([...new Set(candidates.map(x=>x.provider))].sort().map(v=>[v,candidates.filter(x=>x.provider===v).length])),simulated_side_orders:candidates.length*2,full_fills:candidates.length*2,fee_rate:"0.001",buy_quote_range_usdt:[formatDecimal(minOf(buyQuotes)),formatDecimal(maxOf(buyQuotes))],buy_unspent_budget_max_usdt:formatDecimal(maxOf(buyExec.map(x=>decimal(x.remaining_quote_budget)))),sell_proceeds_range_usdt:[formatDecimal(minOf(sellQuotes)),formatDecimal(maxOf(sellQuotes))],aggregate_buy_fee_usdt:formatDecimal(sumOf(buyExec.map(x=>decimal(x.fee_quote)))),aggregate_sell_fee_usdt:formatDecimal(sumOf(sellExec.map(x=>decimal(x.fee_quote)))),rule_sizing_failures:ruleFailures};
 if(summary.stable_market_rows!==454||summary.both_sides_1000usdt_depth_rows!==349||summary.candidate_market_rows!==111||summary.candidate_assets!==78)throw new Error("captured fixture count mismatch: "+JSON.stringify(summary));
 if(ruleFailures.length!==1||ruleFailures[0].symbol!=="SATS-USDT")throw new Error("unexpected venue rule exceptions: "+JSON.stringify(ruleFailures));
 const output={summary,candidate_symbols:assetSymbols,markets:candidates};
