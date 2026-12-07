@@ -74,3 +74,18 @@ test("fully filled sell closes as filled without returning consumed base",()=>{
  assert.deepEqual(walletSnapshot(b).BTC,{available:"0",reserved:"0"});
  assert.equal(walletSnapshot(b).USDT.available,"99.9");
 });
+
+test("cumulative partial buy fills cannot exceed the declared quote budget",()=>{
+ const b=createLedger({USDT:{available:"1000"},BTC:{available:"0"}});
+ reserveOrder(b,{orderId:"budget-buy",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"100"});
+ applyFill(b,{orderId:"budget-buy",fillId:"budget-1",baseQuantity:"0.4",quoteQuantity:"40"});
+ applyFill(b,{orderId:"budget-buy",fillId:"budget-2",baseQuantity:"0.5",quoteQuantity:"50"});
+ const before=walletSnapshot(b);
+ assert.throws(()=>applyFill(b,{orderId:"budget-buy",fillId:"budget-3",baseQuantity:"0.11",quoteQuantity:"11"}),/buy_fill_exceeds_quote_budget/);
+ assert.deepEqual(walletSnapshot(b),before);
+ assert.equal(b.orders["budget-buy"].filledQuote,unitsForTest("90"));
+});
+function unitsForTest(value) {
+ const [w,f=""]=value.split(".");
+ return BigInt(w)*10n**18n+BigInt((f+"0".repeat(18)).slice(0,18));
+}
