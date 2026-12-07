@@ -8,6 +8,8 @@ on:
       - ".github/workflows/reservation-ledger-test.yml"
       - "supabase/tests/reservation_ledger_concurrency_setup.sql"
       - "supabase/tests/reservation_ledger_two_session_races.sh"
+      - "supabase/tests/production_reservation_parity_setup.sql"
+      - "supabase/tests/production_reservation_parity_races.sh"
   push:
     branches:
       - "feat/kifpool-venue-readonly-preflight-2026-12-06"
@@ -48,3 +50,16 @@ jobs:
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_reservation_race_test;"
           DB_NAME=digiarz_reservation_race_test bash supabase/tests/reservation_ledger_two_session_races.sh
+      - name: Create disposable Production-shaped RPC database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_prod_shape_test;"
+      - name: Install captured Production RPC snapshots in source-derived schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d digiarz_prod_shape_test -v ON_ERROR_STOP=1 -f supabase/tests/production_reservation_parity_setup.sql
+      - name: Run two-session captured Production RPC reservation races
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_prod_shape_test
+        run: bash supabase/tests/production_reservation_parity_races.sh
