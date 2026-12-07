@@ -42,6 +42,21 @@ A demo order must be rejected unless all checks pass for one explicitly selected
 - These are point-in-time public preflight results, not proof that a requested DigiArz order size can execute under the final slippage policy. All 517 assets remain **candidates only**; no pair is approved for activation by this document.
 - CI #4052 completed successfully (all 29 job steps); its read-only report artifact is retained in GitHub Actions. No database writes, migrations, secrets, production permissions, Cron changes, merges, or deployments are authorized.
 
+## Live Production RPC/schema compatibility audit — 2026-12-07
+
+Read-only verification against Supabase Production project `gfoaubfilhttnwjykaox` inspected the live definitions of `execute_demo_trade(text,text,numeric,numeric)`, `place_limit_order(text,text,numeric,numeric)`, and `process_limit_orders()`, plus the columns of `market_prices`, `demo_trading_pairs`, `orders`, and `trades`.
+
+Verified facts:
+- `market_prices` exposes only `symbol`, `price`, `source`, and `updated_at`; it has no provider market identity, bid/ask, order-book depth, provider event timestamp, venue rule version, or snapshot hash.
+- `demo_trading_pairs` identifies the canonical pair and enabled flag, but has no selected venue or exact venue-market symbol.
+- `orders` and `trades` persist the generic pair symbol and execution price, but no venue, provider event timestamp, or order-book snapshot provenance.
+- The live `execute_demo_trade` obtains its execution price from one fresh `market_prices.price` row and uses that same scalar for both buy and sell. Its signature still accepts `p_price`, but the body does not use the client-supplied value.
+- The live `process_limit_orders` also compares the limit against one fresh `market_prices.price`; it does not consume the new venue adapter or order-book execution gate.
+
+Decision: **do not wire the venue gate into the live RPC by a superficial price substitution**. A correct isolated integration needs a venue-bound quote/book snapshot and trading-rule record, deterministic provider selection, side-specific depth consumption, exact-decimal fill/fee/reservation arithmetic, and persisted fill provenance. The current generic schema cannot represent those facts. Build and test that integration against disposable PostgreSQL fixtures and captured public venue snapshots first; any schema/RPC migration, pair activation, Cron change, or production rollout remains a separate owner-approved action.
+
+This audit executed SELECT-only metadata/function-definition reads. No rows were changed; no migration, grant, Cron, order engine, pair, or user balance was changed.
+
 ## Known integration blocker
 
 The audited execution RPC currently checks an enabled demo pair and a fresh `market_prices.price`, but does not validate venue identity, provider bid/ask, order-book depth, spread, market status, or venue trading rules. The adapter must close this gap before a preflight pass can be treated as tradability.
