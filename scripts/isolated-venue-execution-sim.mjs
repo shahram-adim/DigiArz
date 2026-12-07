@@ -145,7 +145,10 @@ export function simulateMarketOrder({ snapshot, side, requestedBaseQuantity, rul
 
 /** Stable selection: lowest spread bps, then lowest measured slippage bps, then provider/symbol. */
 export function chooseVenue(candidates) {
-  const eligible=candidates.filter(x=>x?.preflight_pass===true && Number.isFinite(x.spread_bps) && Number.isFinite(x.slippage_bps));
+  // A fresh metadata preflight is not an execution approval. Only accept rows
+  // that have independently passed the size-specific spread/depth/slippage gate.
+  const eligible=candidates.filter(x=>x?.preflight_pass===true && x?.execution_gate_pass===true
+    && Number.isFinite(x.spread_bps) && Number.isFinite(x.slippage_bps));
   eligible.sort((a,b)=>a.spread_bps-b.spread_bps || a.slippage_bps-b.slippage_bps ||
     String(a.provider).localeCompare(String(b.provider)) || String(a.venue_symbol).localeCompare(String(b.venue_symbol)));
   return eligible[0] ?? null;
