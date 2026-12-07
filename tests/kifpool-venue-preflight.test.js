@@ -12,10 +12,14 @@ test("matches exact active USDT markets and requires fresh two-sided order books
       { id: "ABC_USDT", base: "ABC", quote: "USDT", trade_status: "tradable", min_base_amount: "0.1", min_quote_amount: "5", amount_precision: 4, precision: 4 },
     ]);
     if (u.pathname === "/api/v4/spot/tickers") return response([{ currency_pair: "ABC_USDT", highest_bid: "1.00", lowest_ask: "1.01", last: "1.005" }]);
-    if (u.pathname === "/api/v4/spot/order_book") return response({
-      update: Math.floor(Date.now() / 1000),
-      bids: [["1.00", "10"]], asks: [["1.01", "12"]],
-    });
+    if (u.pathname === "/api/v4/spot/order_book") {
+      assert.equal(u.searchParams.get("with_id"), "true");
+      return response({
+        id: 123456,
+        update: Math.floor(Date.now() / 1000),
+        bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+      });
+    }
     if (u.pathname === "/api/v2/symbols") return response({ data: [] });
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
@@ -29,6 +33,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
   assert.equal(report.markets[0].market_rules.price_step, "0.0001");
   assert.equal(report.markets[0].checks.execution_increments_known, true);
   assert.equal(report.markets[0].orderbook.spread_pct > 0, true);
+  assert.equal(report.markets[0].orderbook.order_book_id, 123456);
   assert.deepEqual(report.markets[0].orderbook.bids, [["1.00", "10"]]);
   assert.deepEqual(report.markets[0].orderbook.asks, [["1.01", "12"]]);
 });
