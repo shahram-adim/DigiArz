@@ -41,7 +41,7 @@ jobs:
             rounds: reports.map((r,i) => ({round:i+1, generated_at:r.generated_at, counts:r.counts, provider_errors:r.provider_errors})),
             markets: reports.flatMap((r,i) => r.markets.map(m => ({round:i+1, coingecko_id:m.coingecko_id, base_symbol:m.base_symbol, provider:m.provider, venue_symbol:m.venue_symbol, checks:m.checks, spread_pct:m.orderbook?.spread_pct ?? null, quote_age_ms:m.orderbook?.quote_age_ms ?? null, bids:m.orderbook?.bids ?? [], asks:m.orderbook?.asks ?? [], market_rules:m.market_rules})))
           };
-          fs.writeFileSync('repeat-snapshots/summary.json', JSON.stringify(summary,null,2)+'\\n');
+          fs.writeFileSync('repeat-snapshots/summary.json', JSON.stringify(summary,null,2)+'\n');
           NODE
       - name: Upload repeat snapshot evidence
         uses: actions/upload-artifact@v4
