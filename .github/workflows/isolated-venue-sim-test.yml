@@ -14,6 +14,8 @@ on:
       - "tests/venue-execution-gate.test.js"
       - "tests/venue-preflight-adapter.test.js"
       - "scripts/kifpool-venue-execution-replay.mjs"
+      - "scripts/size-specific-execution-gate.mjs"
+      - "scripts/size-specific-execution-gate.test.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
   push:
     branches:
@@ -44,7 +46,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run isolated simulator tests
-        run: node --test scripts/isolated-venue-execution-sim.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-execution-gate.test.js tests/venue-preflight-adapter.test.js tests/venue-selector.test.js tests/venue-order-intent.test.js
+        run: node --test scripts/isolated-venue-execution-sim.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-execution-gate.test.js tests/venue-preflight-adapter.test.js tests/venue-selector.test.js tests/venue-order-intent.test.js scripts/size-specific-execution-gate.test.mjs
       - name: Download captured three-round public fixture
         uses: actions/download-artifact@v4
         with:
