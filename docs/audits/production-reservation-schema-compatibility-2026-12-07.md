@@ -95,3 +95,22 @@ This is a **Production-shaped, captured-RPC rehearsal**, not yet a full live-Pro
 
 ### Evidence boundary
 This proves the captured 2026-11-26 RPC snapshots work together in the current disposable schema and that the asserted lifecycle invariants hold in that fixture. It does **not** prove byte-for-byte parity with the current 2026-12-07 Production RPC bodies, complete RLS/grants/policies, or venue-bound execution. Before any future schema/RPC proposal, re-capture live function definitions and compare their MD5s. No Production writes, migration, deploy, merge, Cron/order-engine change, or asset activation occurred.
+
+## Follow-up: live Stop-Limit trigger and parent/child lifecycle (2026-12-07)
+
+### Scope
+- Read live Production definitions of `place_stop_limit_order` and `process_stop_limit_orders` through catalog SELECT only; copied those definitions into the disposable PostgreSQL fixture.
+- Added a minimal disposable `conditional_orders` table shape and used the already captured `place_limit_order`, `process_limit_orders`, and `cancel_limit_order` functions to exercise the triggered child order.
+- The script asserts the complete chain: create Stop-Limit parent → trigger → create child limit and transfer reservation → worker partial fill → synchronize parent fill state → cancel child → synchronize parent cancellation and reservation totals.
+- No Production function was invoked; all function execution occurred only in the PostgreSQL 17 CI database.
+
+### CI evidence
+- Workflow run `47788814711`, job `146525650521`, completed **success**.
+- Node lifecycle tests: 8 passed, 0 failed.
+- Production-shaped fixture installation succeeded.
+- Full reservation/worker/cancel and Stop-Limit parent/child assertions both completed successfully.
+- Stop-Limit fixture used a buy parent for 4 BTC, stop trigger 90, limit price 100, and market fixture price 95. The child worker filled 1 BTC at 95; after child cancellation, the parent was synchronized to cancelled with 1 BTC filled and 3 BTC remaining. Child reservation conservation asserted consumed 95.095 + released 305.305 = reserved 400.400; wallet USDT asserted 814.815.
+- The workflow's successful completion is the evidence for all `set -e` shell assertions; expected negative-path errors in the concurrency tests are intentionally induced and do not indicate workflow failure.
+
+### Evidence boundary
+This is a Production-shaped disposable rehearsal, not proof of complete live schema parity, RLS/grants/policy parity, every Stop-Limit edge case, or venue-bound execution. The Stop-Limit table fixture is minimal and must be reconciled against the complete live catalog before any production change is proposed. No Production writes, RPC invocation, migration, deployment, merge, Cron/order-engine change, or asset activation occurred.
