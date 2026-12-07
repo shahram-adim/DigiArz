@@ -187,10 +187,10 @@ async function kucoinMarkets(fetchImpl, timeoutMs) {
   });
 }
 async function gateBook(market, fetchImpl, timeoutMs) {
-  const data = await getJson(`${GATE}/spot/order_book?currency_pair=${encodeURIComponent(market.venue_symbol)}&limit=20`, fetchImpl, timeoutMs);
+  const data = await getJson(`${GATE}/spot/order_book?currency_pair=${encodeURIComponent(market.venue_symbol)}&limit=20&with_id=true`, fetchImpl, timeoutMs);
   const capturedAt = Date.now();
   const providerTime = unixMs(data.update ?? data.current ?? data.timestamp);
-  return { ...quoteAssessment({ bids: data.bids, asks: data.asks, providerTime, capturedAt }), depth_levels: Math.min(data.bids?.length ?? 0, data.asks?.length ?? 0) };
+  return { ...quoteAssessment({ bids: data.bids, asks: data.asks, providerTime, capturedAt }), order_book_id: data.id ?? null, depth_levels: Math.min(data.bids?.length ?? 0, data.asks?.length ?? 0) };
 }
 async function kucoinBook(market, fetchImpl, timeoutMs) {
   const payload = await getJson(`${KUCOIN}/api/v1/market/orderbook/level2_20?symbol=${encodeURIComponent(market.venue_symbol)}`, fetchImpl, timeoutMs);
