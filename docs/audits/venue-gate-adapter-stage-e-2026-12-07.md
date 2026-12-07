@@ -11,7 +11,7 @@
 - Gate input size must equal the user's order intent quantity.
 - Gate bid/ask depth must match the captured snapshot depth; the adapter compares the exact bid/ask arrays.
 - Candidate spread/slippage values must exactly equal the metrics emitted by Stage D.
-- Provider/symbol, active state, identity, freshness, timestamp age, and all qualification flags are checked before Stage B.
+- Provider/symbol, active state, identity, freshness, timestamp age, and all qualification flags are checked before Stage B. The supplied observation timestamp must reproduce the Gate's exact timestamp age from the snapshot event timestamp.
 - The resulting plan remains `review_only`, `dispatchable: false`, and `submissionEnabled: false`.
 
 ## Test status
