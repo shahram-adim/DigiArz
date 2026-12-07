@@ -79,3 +79,26 @@ This later capture supersedes the earlier snapshot counts above for current pref
 The same 14 identity rejects remain: 12 one-character ticker candidates and the CATE/CATECOIN canonical-symbol collision. No guessed identity or alias was introduced. The later snapshot improves the freshness-qualified/preflight-pass count from 735 to 741. These remain snapshot-level screening results only, not continuous-tradability proof or authorization to activate pairs.
 
 Workflow run `47878779135` (Exact decimal tests) completed with success; all four workflows associated with commit `35382115b735a5a5b9383fb337c20728b9a26042` completed successfully. PR #82 remains open, Draft, and unmerged.
+
+## Rejected-identity triage detail
+
+The latest artifact's 14 rejects are enumerated below so they can be reconciled against authoritative venue/project metadata without guessing or silently rewriting symbols:
+
+| Candidate base symbol | Candidate CoinGecko ID | Disposition |
+|---|---|---|
+| A | vaulta | Held: one-character symbol validation |
+| B | build-on | Held: one-character symbol validation |
+| C | chainbase | Held: one-character symbol validation |
+| F | synfutures | Held: one-character symbol validation |
+| G | g-token | Held: one-character symbol validation |
+| H | humanity | Held: one-character symbol validation |
+| M | memecore | Held: one-character symbol validation |
+| O | o1-exchange | Held: one-character symbol validation |
+| Q | quack-ai | Held: one-character symbol validation |
+| S | sonic-3 | Held: one-character symbol validation |
+| T | threshold-network-token | Held: one-character symbol validation |
+| W | wormhole | Held: one-character symbol validation |
+| CATE | catecoin | Held: conflicts with CATECOIN representation |
+| CATECOIN | catecoin | Held: conflicts with CATE representation |
+
+No symbol was normalized, no alias was selected, and none of these candidates was admitted to a tradability list. A one-character ticker may be legitimate; it must be confirmed from an authoritative project or venue record and then supported by explicit canonical-identity tests before any validation policy is changed.
