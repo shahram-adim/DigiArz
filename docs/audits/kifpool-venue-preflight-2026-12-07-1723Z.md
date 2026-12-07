@@ -102,3 +102,25 @@ The latest artifact's 14 rejects are enumerated below so they can be reconciled 
 | CATECOIN | catecoin | Held: conflicts with CATE representation |
 
 No symbol was normalized, no alias was selected, and none of these candidates was admitted to a tradability list. A one-character ticker may be legitimate; it must be confirmed from an authoritative project or venue record and then supported by explicit canonical-identity tests before any validation policy is changed.
+
+## Latest post-fix capture on commit `10184ebc5e37fc7c2857ad693c10bb33f00501c8`
+
+Generated at `2026-12-07T17:34:29.796Z` by successful exact-decimal workflow run `47879948529` (31/31 steps successful). The one-character canonical-ticker validation fix is reflected in this capture.
+
+| Check | Latest result |
+|---|---:|
+| Candidate rows supplied | 727 |
+| Unique, unambiguous canonical candidates | 725 |
+| Rejected ambiguous identities | 2 |
+| Exact active USDT venue markets | 913 |
+| Positive two-sided order books | 913 |
+| Fresh provider timestamps (<= 60 seconds) | 769 |
+| Known minimum/order rules | 914 |
+| Preflight passes | 769 |
+| Provider errors | 0 |
+
+The previously rejected 12 one-character candidates are no longer rejected by the generic symbol-length validator; canonical candidate identity is still required. The only remaining rejects are CATE and CATECOIN, both mapping to `catecoin` while venue rows expose conflicting base symbols. No alias was guessed. The new `A/USDT` canonical-identity regression is covered by the passing workflow.
+
+The passing count increased from 741 to 769 in this capture. Freshness remains snapshot-dependent: 144 of 913 two-sided books did not meet the <=60-second timestamp requirement. A preflight pass is not proof of continuous liquidity, depth for arbitrary order sizes, region/account eligibility, fee parity, or authorization to activate a pair.
+
+All four workflows on the PR head completed successfully: exact-decimal tests (run `47879948529`), offline Kifpool audit tests (`47879948484`), offline venue simulator tests (`47879948477`), and reservation lifecycle tests (`47879948599`). PR #82 remains open, Draft, and unmerged.
