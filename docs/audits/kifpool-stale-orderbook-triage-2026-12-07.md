@@ -30,3 +30,13 @@ AART, AE, ALA, ALCX, ALKIMI, ATA, AURA, AVL, AVT, BATCH, BCUT, BDG, BDX, BPT, BR
 ## Next safe action
 
 Run a fresh read-only venue preflight for these 140 rows (or rerun the existing preflight job) and compare timestamps, market status, and order-book depth. Keep the 60-second gate. Do not activate any pair based on this report alone.
+
+
+## Snapshot reconciliation addendum — 2026-12-07 18:30 UTC
+
+This document's original counts describe the earlier artifact from 18:26:09 UTC and are superseded for current snapshot reporting by [the 18:30 UTC refresh](kifpool-venue-preflight-refresh-2026-12-07-1830-utc.md).
+
+- Earlier snapshot: 776 passes; 139 active Gate.io stale books; 1 inactive ACE row.
+- 18:30 UTC refresh: 774 passes; 141 active Gate.io stale books; 1 inactive ACE row.
+- Therefore the current non-passing total is 142 Gate.io rows, comprising 141 stale active books plus inactive ACE. Do not describe all 142 as stale active books.
+- The 60-second freshness threshold is unchanged. These are point-in-time observations; no pair activation or Production action is authorized.
