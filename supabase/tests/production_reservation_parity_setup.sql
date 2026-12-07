@@ -66,7 +66,21 @@ CREATE TABLE public.conditional_orders(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  order_id uuid NOT NULL UNIQUE REFERENCES public.orders(id) ON DELETE CASCADE,
  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
- symbol text NOT NULL CHECK(symbol ~ '^[A-Z0-9]{2,15}USDT
+ symbol text NOT NULL, side text NOT NULL DEFAULT 'sell',
+ order_kind text NOT NULL, trigger_price numeric NOT NULL, amount numeric NOT NULL,
+ status text NOT NULL DEFAULT 'pending',
+ execution_order_id uuid REFERENCES public.orders(id) ON DELETE SET NULL,
+ executed_price numeric, attempt_count integer NOT NULL DEFAULT 0,
+ last_error text, triggered_at timestamptz, executed_at timestamptz,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now(), limit_price numeric,
+ CHECK(amount>0), CHECK(trigger_price>0), CHECK(attempt_count>=0),
+ CHECK(order_kind IN ('take_profit','stop_loss','stop_limit')),
+ CHECK(side IN ('buy','sell')),
+ CHECK(status IN ('pending','triggered','filled','cancelled','rejected')),
+ CHECK((order_kind='stop_limit' AND limit_price IS NOT NULL AND limit_price>0)
+ OR (order_kind IN ('take_profit','stop_loss') AND limit_price IS NULL))
+);
 INSERT INTO auth.users VALUES('20000000-0000-4000-8000-000000000001');
 INSERT INTO public.profiles(id,is_active) VALUES('20000000-0000-4000-8000-000000000001',true);
 INSERT INTO public.wallets(user_id,balance_usdt,balance_irr) VALUES('20000000-0000-4000-8000-000000000001',1000,0);
