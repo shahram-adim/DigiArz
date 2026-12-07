@@ -56,6 +56,15 @@ test("enforces exact quantity and price increments and minimums", () => {
   const badTick = fixture({ book: { ...fixture().book, asks: [["10.015", "5"]] } });
   assert.equal(evaluateVenueExecutionGate(badTick, { side: "buy", quantity: "1" }, policy).reason, "price_increment_violation");
 });
+test("fails closed when quantity or price increments are missing", () => {
+  for (const rules of [
+    { ...fixture().rules, quantityStep: null },
+    { ...fixture().rules, priceStep: null },
+  ]) {
+    assert.equal(evaluateVenueExecutionGate(fixture({ rules }), { side: "buy", quantity: "1" }, policy).reason, "venue_increments_unknown");
+  }
+});
+
 test("requires explicit spread and slippage policy", () => {
   assert.equal(evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "1" }, { now }).reason, "spread_or_slippage_policy_missing");
 });
