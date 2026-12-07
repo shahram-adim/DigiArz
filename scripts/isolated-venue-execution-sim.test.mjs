@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { decimal, formatDecimal, simulateMarketOrder, chooseVenue } from "./isolated-venue-execution-sim.mjs";
+
+const now=Date.parse("2026-12-07T10:00:30.000Z");
+const rules={quantity_step:"0.001",min_base_amount:"0.001",min_quote_amount:"1",max_base_amount:"10",max_quote_amount:"100000"};
+const snap={
+ provider:"Gate.io",venue_symbol:"BTC_USDT",order_book_id:12345,
+ provider_timestamp:"2026-12-07T10:00:00.000Z",
+ asks:[["100","0.4"],["101","1"]],bids:[["99","0.5"],["98","1"]]
+};
+
+test("fixed-scale decimal parsing preserves tiny exact values",()=>{
+ assert.equal(formatDecimal(decimal("0.000000000000000001")),"0.000000000000000001");
+ assert.equal(formatDecimal(decimal("12.3400")),"12.34");
+});
+test("buy consumes asks in price order and computes exact VWAP and fee",()=>{
+ const r=simulateMarketOrder({snapshot:snap,side:"buy",requestedBaseQuantity:"0.5",rules,feeRate:"0.001",nowMs:now});
+ assert.equal(r.status,"filled");
+ assert.equal(r.quote_quantity,"50.1");
+ assert.equal(r.vwap,"100.2");
+ assert.equal(r.fee_quote,"0.0501");
+ assert.deepEqual(r.fills.map(x=>x.price),["100","101"]);
+});
+test("sell consumes bids, not asks",()=>{
+ const r=simulateMarketOrder({snapshot:snap,side:"sell",requestedBaseQuantity:"0.6",rules,nowMs:now});
+ assert.equal(r.quote_quantity,"59.4");
+ assert.equal(r.vwap,"99");
+});
+test("rejects stale provider timestamp",()=>{
+ assert.throws(()=>simulateMarketOrder({snapshot:{...snap,provider_timestamp:"2026-12-07T09:00:00.000Z"},side:"buy",requestedBaseQuantity:"0.1",rules,nowMs:now}),/stale_or_invalid_provider_timestamp/);
+});
+test("rejects quantity that violates increment",()=>{
+ assert.throws(()=>simulateMarketOrder({snapshot:snap,side:"buy",requestedBaseQuantity:"0.1005",rules,nowMs:now}),/quantity_not_aligned_to_step/);
+});
+test("rejects max-base violation (SATS-style venue cap)",()=>{
+ assert.throws(()=>simulateMarketOrder({snapshot:snap,side:"buy",requestedBaseQuantity:"10.001",rules,nowMs:now}),/above_max_base_amount/);
+});
+test("partial fill is explicit and opt-in",()=>{
+ assert.throws(()=>simulateMarketOrder({snapshot:snap,side:"buy",requestedBaseQuantity:"2",rules,nowMs:now}),/insufficient_depth/);
+ const r=simulateMarketOrder({snapshot:snap,side:"buy",requestedBaseQuantity:"2",rules,allowPartial:true,nowMs:now});
+ assert.equal(r.status,"partial");
+ assert.equal(r.filled_base_quantity,"1.4");
+ assert.equal(r.remaining_base_quantity,"0.6");
+});
+test("rejects missing snapshot provenance",()=>{
+ assert.throws(()=>simulateMarketOrder({snapshot:{...snap,order_book_id:null},side:"buy",requestedBaseQuantity:"0.1",rules,nowMs:now}),/missing_snapshot_identity/);
+});
+test("venue choice is deterministic and excludes failed preflight rows",()=>{
+ const rows=[
+  {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,spread_bps:12,slippage_bps:5},
+  {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,spread_bps:10,slippage_bps:8},
+  {provider:"Other",venue_symbol:"BTCUSDT",preflight_pass:false,spread_bps:1,slippage_bps:1}
+ ];
+ assert.equal(chooseVenue(rows).provider,"Gate.io");
+ assert.equal(chooseVenue([{preflight_pass:false,spread_bps:0,slippage_bps:0}]),null);
+});
