@@ -37,7 +37,7 @@ function jsonCopy(value) {
  * selectedCandidate: successful output row from the policy-injected selector.
  * snapshot: adapted preflight snapshot {provider,symbol,active,eventTimestamp,rules,book}.
  * gateResult: successful size-specific evaluateVenueExecutionGate result.
- * policyId: explicit identifier/version for the approved external policy.
+ * policyId: explicit identifier/version for the policy fixture supplied to this offline review.
  */
 export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, gateResult, policyId } = {}) {
   if (!isRecord(intent) || !isRecord(selectedCandidate) || !isRecord(snapshot) || !isRecord(gateResult)) {
@@ -70,6 +70,9 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
   if (snapshot.provider !== provider || snapshot.symbol !== symbol ||
       snapshot.active !== true || !snapshot.book || snapshot.book.provider !== provider ||
       snapshot.book.symbol !== symbol) return blocked("snapshot_venue_identity_or_status_mismatch");
+  if (snapshot.rules?.known !== true || !snapshot.rules.quantityStep || !snapshot.rules.priceStep ||
+      !Array.isArray(snapshot.book.bids) || !snapshot.book.bids.length ||
+      !Array.isArray(snapshot.book.asks) || !snapshot.book.asks.length) return blocked("snapshot_rules_or_depth_incomplete");
   const eventMs = Date.parse(snapshot.eventTimestamp);
   if (!Number.isFinite(eventMs)) return blocked("snapshot_timestamp_invalid");
   if (gateResult.pass !== true) return blocked("size_specific_execution_gate_not_passed");
