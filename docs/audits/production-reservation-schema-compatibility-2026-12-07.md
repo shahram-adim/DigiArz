@@ -114,3 +114,23 @@ This proves the captured 2026-11-26 RPC snapshots work together in the current d
 
 ### Evidence boundary
 This is a Production-shaped disposable rehearsal, not proof of complete live schema parity, RLS/grants/policy parity, every Stop-Limit edge case, or venue-bound execution. The Stop-Limit table fixture is minimal and must be reconciled against the complete live catalog before any production change is proposed. No Production writes, RPC invocation, migration, deployment, merge, Cron/order-engine change, or asset activation occurred.
+
+
+## Follow-up: live Production RPC fingerprint refresh (2026-12-07)
+
+### Read-only capture
+The Supabase project was confirmed `ACTIVE_HEALTHY` (PostgreSQL 17.11). A catalog-only `SELECT` queried `pg_proc` and computed `md5(pg_get_functiondef(oid))` for the six financial/conditional RPCs. No function was invoked and no data or schema was changed.
+
+| Production RPC | Current identity arguments | Live definition MD5 | Fixture comparison |
+|---|---|---|---|
+| `place_limit_order` | `text,text,numeric,numeric` | `3eab167c47bf8ff2e1705b9f243380ec` | Exact match to captured fixture |
+| `cancel_limit_order` | `uuid` | `69360684173b6aabebc5ff4e4de2eed9` | Exact match to captured fixture |
+| `process_limit_orders` | no arguments | `00ab429596fb99392666632967cde9c0` | Exact match to captured fixture |
+| `place_stop_limit_order` | `text,text,numeric,numeric,numeric` | `d6f4ff7478b83fbabbab519c7c711bcd` | Exact match to 2026-12-07 disposable fixture snapshot |
+| `process_stop_limit_orders` | no arguments | `66357ab4a2247019f22a8b6ab6eac6fe` | Exact match to 2026-12-07 disposable fixture snapshot |
+| `execute_demo_trade` | `text,text,numeric,numeric` | `4289e358b0c7293fc33f86c2511486d7` | Not included in the reservation fixture |
+
+All six are in `public`, marked `SECURITY DEFINER`, and have an empty configured search_path. This fingerprint refresh confirms that the three 2026-11-26 captured limit RPC bodies still match the current live definitions, and the two Stop-Limit bodies match their 2026-12-07 snapshots. It does not prove complete schema/policy/grant parity or runtime venue-bound execution. `execute_demo_trade` remains outside this fixture and requires a separate isolated review if that path is in scope.
+
+### Safety
+Only catalog metadata and function definitions' MD5 fingerprints were read. No RPC invocation, user/financial row query, DDL/DML, migration, Production write, Cron/order-engine change, merge, or deployment occurred.
