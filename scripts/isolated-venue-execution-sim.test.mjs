@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { decimal, formatDecimal, simulateMarketOrder, sizeForQuoteTarget, simulateQuoteBudgetBuy, chooseVenue } from "./isolated-venue-execution-sim.mjs";
 
 const now=Date.parse("2026-12-07T10:00:30.000Z");
+const selectionPolicy={maxSpreadBps:"20",maxSlippageBps:"15",ranking:["spread_bps","slippage_bps"],tieBreakers:[{field:"provider",direction:"asc"},{field:"venue_symbol",direction:"asc"}]};
 const rules={quantity_step:"0.001",min_base_amount:"0.001",min_quote_amount:"1",max_base_amount:"10",max_quote_amount:"100000"};
 const snap={
  provider:"Gate.io",venue_symbol:"BTC_USDT",order_book_id:12345,
@@ -48,12 +49,12 @@ test("rejects missing snapshot provenance",()=>{
 });
 test("venue choice is deterministic and excludes failed preflight rows",()=>{
  const rows=[
-  {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,execution_gate_pass:true,spread_bps:12,slippage_bps:5},
-  {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,spread_bps:10,slippage_bps:8},
+  {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,spread_bps:12,slippage_bps:5},
+  {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,spread_bps:10,slippage_bps:8},
   {provider:"Other",venue_symbol:"BTCUSDT",preflight_pass:false,execution_gate_pass:false,spread_bps:1,slippage_bps:1}
  ];
- assert.equal(chooseVenue(rows).provider,"Gate.io");
- assert.equal(chooseVenue([{preflight_pass:false,execution_gate_pass:true,spread_bps:0,slippage_bps:0}]),null);
+ assert.equal(chooseVenue(rows,selectionPolicy).provider,"Gate.io");
+ assert.equal(chooseVenue([{preflight_pass:false,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,provider:"X",venue_symbol:"X",spread_bps:0,slippage_bps:0}],selectionPolicy),null);
 });
 
 test("venue choice fails closed when only preflight passed without size-specific execution gate",()=>{
@@ -61,7 +62,7 @@ test("venue choice fails closed when only preflight passed without size-specific
   {provider:"Gate.io",venue_symbol:"BTC_USDT",preflight_pass:true,spread_bps:1,slippage_bps:1},
   {provider:"KuCoin",venue_symbol:"BTC-USDT",preflight_pass:true,spread_bps:2,slippage_bps:2}
  ];
- assert.equal(chooseVenue(rows),null);
+ assert.equal(chooseVenue(rows,selectionPolicy),null);
 });
 
 test("quote target floors quantity to venue step without floating point",()=>{
