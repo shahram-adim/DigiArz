@@ -44,7 +44,7 @@ test("partial fill is explicit and opt-in",()=>{
  assert.equal(r.remaining_base_quantity,"0.6");
 });
 test("rejects missing snapshot provenance",()=>{
- assert.throws(()=>simulateMarketOrder({snapshot:{...snap,order_book_id:null},side:"buy",requestedBaseQuantity:"0.1",rules,nowMs:now}),/missing_snapshot_identity/);
+ assert.throws(()=>simulateMarketOrder({snapshot:{...snap,order_book_id:null},side:"buy",requestedBaseQuantity:"0.1",rules,nowMs:now}),/missing snapshot identity/);
 });
 test("venue choice is deterministic and excludes failed preflight rows",()=>{
  const rows=[
