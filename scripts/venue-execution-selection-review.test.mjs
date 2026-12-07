@@ -48,6 +48,7 @@ test("gates every venue independently, selects best valid market and returns rev
 test("blocks when execution gate rejects every venue for insufficient depth", () => {
   const thin = venue("gateio", "BTC_USDT", "99", "101");
   thin.gateInput.asks = [["101", "0.1"]];
+  thin.snapshot.book.asks = thin.gateInput.asks;
   const r = run({ venues: [thin] });
   assert.equal(r.status, "blocked");
   assert.match(r.reason, /selector:/);
