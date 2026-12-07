@@ -24,6 +24,7 @@ test('requires a non-CoinGecko HTTPS source and valid date for complete identity
   assert.equal(report.awaiting_source_review, 3);
   assert.deepEqual(report.candidates.map(row => row.base_symbol), ['AAA', 'BBB', 'CCC']);
   assert.ok(report.candidates[2].review_reasons.includes('secondary_source_cannot_verify_identity'));
+  assert.ok(report.candidates[2].required_evidence.includes('official_source_type'));
   assert.equal(report.candidates[2].activation_status, 'not_eligible_from_identity_queue');
   fs.rmSync(dir, { recursive: true, force: true });
 });
