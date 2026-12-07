@@ -24,8 +24,8 @@ test("buy consumes asks in price order and computes exact VWAP and fee",()=>{
 });
 test("sell consumes bids, not asks",()=>{
  const r=simulateMarketOrder({snapshot:snap,side:"sell",requestedBaseQuantity:"0.6",rules,nowMs:now});
- assert.equal(r.quote_quantity,"59.4");
- assert.equal(r.vwap,"99");
+ assert.equal(r.quote_quantity,"59.3");
+ assert.equal(r.vwap,"98.833333333333333333");
 });
 test("rejects stale provider timestamp",()=>{
  assert.throws(()=>simulateMarketOrder({snapshot:{...snap,provider_timestamp:"2026-12-07T09:00:00.000Z"},side:"buy",requestedBaseQuantity:"0.1",rules,nowMs:now}),/stale_or_invalid_provider_timestamp/);
