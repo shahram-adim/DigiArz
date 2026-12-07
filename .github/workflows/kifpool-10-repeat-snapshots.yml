@@ -1,5 +1,8 @@
 name: Kifpool 10-market repeat liquidity snapshot (read-only)
 
+# Explicitly limited to the curated 8-market fixture; never expands into the full candidate universe automatically.
+# Repeated public snapshots only; no writes, activation, secrets, or production integrations.
+
 on:
   push:
     branches:
