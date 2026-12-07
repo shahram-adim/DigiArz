@@ -305,6 +305,7 @@ jobs:
           name: kifpool-venue-preflight
           path: |
             venue-preflight.json
-            gateio-repeated-book-diagnostic.json\n          if-no-files-found: warn
+            gateio-repeated-book-diagnostic.json
+          if-no-files-found: warn
 
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
