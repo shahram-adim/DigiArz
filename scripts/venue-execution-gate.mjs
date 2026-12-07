@@ -99,8 +99,14 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     }
     if (remaining > 0n) return fail("insufficient_order_book_depth");
 
-    const adverse = request.side === "buy" ? worst - best : best - worst;
-    if (adverse < 0n || adverse * BPS > best * slippageLimit) return fail("slippage_limit_exceeded");
+    // Slippage is depth-weighted VWAP impact versus the best executable quote,
+    // not the worst consumed level. Keep the comparison entirely in fixed-point
+    // integer arithmetic so thin tail levels do not overstate the whole order.
+    const bestNotional = mulCeil(best, quantity);
+    const adverseFunds = request.side === "buy" ? funds - bestNotional : bestNotional - funds;
+    if (adverseFunds < 0n || adverseFunds * BPS > bestNotional * slippageLimit) {
+      return fail("slippage_limit_exceeded");
+    }
     if (minFunds != null && funds < minFunds) return fail("below_minimum_order_funds");
     if (maxFunds != null && funds > maxFunds) return fail("above_maximum_order_funds");
     const priceStep = rules.priceStep == null ? null : units(rules.priceStep, "priceStep");
@@ -119,7 +125,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
       quoteFunds: decimal(funds),
       // Numeric metrics are emitted for deterministic downstream venue ranking.
       spreadBps: Number((spreadNumerator * 2n * SCALE) / spreadDenominator) / Number(SCALE),
-      slippageBps: Number((adverse * BPS * SCALE) / best) / Number(SCALE),
+      slippageBps: Number((adverseFunds * BPS * SCALE) / bestNotional) / Number(SCALE),
     };
   } catch (error) {
     return fail("invalid_snapshot_or_decimal: " + String(error?.message ?? error));
