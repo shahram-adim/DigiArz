@@ -54,6 +54,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     const maxQty = rules.maxQuantity == null ? null : units(rules.maxQuantity, "maxQuantity");
     const qtyStep = rules.quantityStep == null ? null : units(rules.quantityStep, "quantityStep");
     const minFunds = rules.minFunds == null ? null : units(rules.minFunds, "minFunds");
+    const maxFunds = rules.maxFunds == null ? null : units(rules.maxFunds, "maxFunds");
     if (minQty != null && quantity < minQty) return fail("below_minimum_quantity");
     if (maxQty != null && quantity > maxQty) return fail("above_maximum_quantity");
     if (qtyStep != null && (qtyStep <= 0n || quantity % qtyStep !== 0n)) return fail("quantity_increment_violation");
@@ -101,6 +102,7 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     const adverse = request.side === "buy" ? worst - best : best - worst;
     if (adverse < 0n || adverse * BPS > best * slippageLimit) return fail("slippage_limit_exceeded");
     if (minFunds != null && funds < minFunds) return fail("below_minimum_order_funds");
+    if (maxFunds != null && funds > maxFunds) return fail("above_maximum_order_funds");
     const priceStep = rules.priceStep == null ? null : units(rules.priceStep, "priceStep");
     if (priceStep != null && (priceStep <= 0n || consumedPrices.some(price => price % priceStep !== 0n))) {
       return fail("price_increment_violation");
