@@ -18,6 +18,9 @@ on:
       - 'assets/kifpool-candidates-*.json'
       - 'scripts/audit-kifpool-candidate-identities.mjs'
       - 'scripts/build-kifpool-identity-enrichment-queue.mjs'
+      - 'scripts/audit-kifpool-coingecko-platforms.mjs'
+      - 'scripts/lib/kifpool-coingecko-crosscheck.mjs'
+      - 'tests/kifpool-coingecko-crosscheck.test.mjs'
       - 'tests/kifpool-identity-enrichment-queue.test.mjs'
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   workflow_dispatch:
