@@ -86,3 +86,48 @@ test("gate rejects stale provider event time even when the adapter accepts its s
   assert.equal(result.pass, false);
   assert.equal(result.reason, "provider_timestamp_missing_future_or_stale");
 });
+
+
+test("maps the actual preflight report's quantity steps and venue maximums", () => {
+  const source = row({
+    market_rules: {
+      minimum_rules_known: true,
+      execution_increments_known: true,
+      min_base_amount: "0.01",
+      max_base_amount: "1.5",
+      min_quote_amount: "5",
+      min_funds: "6",
+      max_quote_amount: "15",
+      quantity_step: "0.001",
+      price_step: "0.01",
+      amount_precision: 3,
+      price_precision: 2,
+    },
+  });
+  const adapted = adaptVenuePreflightRow(source);
+  assert.equal(adapted.ok, true);
+  assert.equal(adapted.snapshot.rules.quantityStep, "0.001");
+  assert.equal(adapted.snapshot.rules.priceStep, "0.01");
+  assert.equal(adapted.snapshot.rules.maxQuantity, "1.5");
+  assert.equal(adapted.snapshot.rules.minFunds, "6");
+  assert.equal(adapted.snapshot.rules.maxFunds, "15");
+
+  const overMaximumQuantity = evaluateVenueExecutionGate(
+    adapted.snapshot, { side: "buy", quantity: "1.501" },
+    { now: Date.parse("2026-12-06T20:00:30.000Z"), maxAgeMs: 60_000, maxSpreadBps: 30, maxSlippageBps: 20 },
+  );
+  assert.equal(overMaximumQuantity.reason, "above_maximum_quantity");
+
+  const overMaximumFunds = evaluateVenueExecutionGate(
+    adapted.snapshot, { side: "buy", quantity: "2" },
+    { now: Date.parse("2026-12-06T20:00:30.000Z"), maxAgeMs: 60_000, maxSpreadBps: 30, maxSlippageBps: 20 },
+  );
+  assert.equal(overMaximumFunds.reason, "above_maximum_order_funds");
+});
+
+test("rejects malformed reported venue maximums rather than dropping the constraint", () => {
+  const source = row({
+    market_rules: { ...row().market_rules, max_base_amount: "not-a-number" },
+  });
+  assert.equal(adaptVenuePreflightRow(source).reason, "invalid_market_minimum_or_maximum_decimal");
+});
