@@ -4,6 +4,8 @@ on:
     paths:
       - "scripts/kifpool_execution_audit.py"
       - "scripts/test_kifpool_execution_audit.py"
+      - "scripts/size-specific-execution-gate.mjs"
+      - "scripts/size-specific-execution-gate.test.mjs"
       - ".github/workflows/kifpool-execution-audit-test.yml"
   push:
     branches:
@@ -11,6 +13,8 @@ on:
     paths:
       - "scripts/kifpool_execution_audit.py"
       - "scripts/test_kifpool_execution_audit.py"
+      - "scripts/size-specific-execution-gate.mjs"
+      - "scripts/size-specific-execution-gate.test.mjs"
       - ".github/workflows/kifpool-execution-audit-test.yml"
 permissions:
   contents: read
@@ -20,6 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run size-specific execution gate regression tests
+        run: node --test scripts/size-specific-execution-gate.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
