@@ -5,6 +5,11 @@ on:
       - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/isolated-venue-execution-sim.test.mjs"
       - "scripts/venue-selection-integration.test.mjs"
+      - "scripts/venue-execution-gate.mjs"
+      - "scripts/venue-preflight-adapter.mjs"
+      - "tests/venue-execution-gate.test.js"
+      - "tests/venue-preflight-adapter.test.js"
+      - "tests/venue-selection-integration.test.js"
       - "scripts/kifpool-venue-execution-replay.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
   push:
@@ -14,6 +19,11 @@ on:
       - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/isolated-venue-execution-sim.test.mjs"
       - "scripts/venue-selection-integration.test.mjs"
+      - "scripts/venue-execution-gate.mjs"
+      - "scripts/venue-preflight-adapter.mjs"
+      - "tests/venue-execution-gate.test.js"
+      - "tests/venue-preflight-adapter.test.js"
+      - "tests/venue-selection-integration.test.js"
       - "scripts/kifpool-venue-execution-replay.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
 permissions:
@@ -28,7 +38,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run isolated simulator tests
-        run: node --test scripts/isolated-venue-execution-sim.test.mjs scripts/venue-selection-integration.test.mjs
+        run: node --test scripts/isolated-venue-execution-sim.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-execution-gate.test.js tests/venue-preflight-adapter.test.js tests/venue-selection-integration.test.js
       - name: Download captured three-round public fixture
         uses: actions/download-artifact@v4
         with:
