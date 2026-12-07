@@ -11,7 +11,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 # Real captured placement RPC -> real captured worker -> real captured cancellation RPC.
-"${PSQL[@]}" -c "INSERT INTO public.market_prices(symbol,price,source,updated_at) VALUES('BTCUSDT',90,'fixture',now());" >/dev/null
+"${PSQL[@]}" -c "INSERT INTO public.market_prices(symbol,price,source,updated_at) VALUES('BTCUSDT',90,'fixture',now()) ON CONFLICT(symbol) DO UPDATE SET price=EXCLUDED.price,source=EXCLUDED.source,updated_at=now();" >/dev/null
 "${PSQL[@]}" -c "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.place_limit_order('BTCUSDT','buy',4,100);" >"$tmp/lifecycle-place.out"
 "${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE user_id='$USER_ID' AND status='reserved'" | grep -qx '400.400'
 "${PSQL[@]}" -Atc "SELECT public.process_limit_orders()->>'processed'" | grep -qx '1'
