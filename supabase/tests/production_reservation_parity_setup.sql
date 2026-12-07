@@ -1398,9 +1398,7 @@ BEGIN
     'reserved_asset',v_reserve_asset,'reserved_amount',v_required,'status','pending'
   );
 END;
-$function$;;
-
-
+$function$;
 
 -- Live Production source snapshot 2026-12-07; process_stop_limit_orders md5 66357ab4a2247019f22a8b6ab6eac6fe; disposable test only.
 CREATE OR REPLACE FUNCTION public.process_stop_limit_orders()
