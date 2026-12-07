@@ -6,8 +6,8 @@
 - The CI workflow now watches both new pipeline files and runs the end-to-end tests with the existing Gate and adapter suites.
 
 ## Provenance and binding checks
-- A non-empty explicit `policyId` and explicit string `maxSpreadBps` / `maxSlippageBps` are mandatory.
-- The exact policy object passed to Stage D is passed into the adapter; the policy identifier is carried to the Stage B immutable review plan.
+- A non-empty explicit `policyId` is mandatory and must exactly equal the `id` on the same explicit policy object supplied to Stage D; string `maxSpreadBps` / `maxSlippageBps` are mandatory.
+- The exact policy object passed to Stage D is passed into the adapter; its matching identifier is carried to the Stage B immutable review plan. This is explicit fixture identity binding, not a cryptographic signature or proof of external owner authorization.
 - Gate input size must equal the user's order intent quantity.
 - Gate bid/ask depth must match the captured snapshot depth; the adapter compares the exact bid/ask arrays.
 - Candidate spread/slippage values must exactly equal the metrics emitted by Stage D.
@@ -15,7 +15,7 @@
 - The resulting plan remains `review_only`, `dispatchable: false`, and `submissionEnabled: false`.
 
 ## Test status
-- Six end-to-end Node tests were added, in addition to the Gate and adapter suites.
+- Seven end-to-end Node tests were added, in addition to the Gate and adapter suites.
 - GitHub Actions run status for the latest commit must be checked separately. Do not treat committed tests as passing until a workflow run completes successfully.
 - No local runtime execution is claimed in this audit.
 
