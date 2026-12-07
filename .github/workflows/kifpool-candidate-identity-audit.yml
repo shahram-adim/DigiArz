@@ -8,7 +8,10 @@ on:
       - 'assets/kifpool-candidates-*.json'
       - 'scripts/audit-kifpool-candidate-identities.mjs'
       - 'scripts/build-kifpool-identity-enrichment-queue.mjs'
+      - 'scripts/audit-kifpool-coingecko-platforms.mjs'
+      - 'scripts/lib/kifpool-coingecko-crosscheck.mjs'
       - 'tests/kifpool-identity-enrichment-queue.test.mjs'
+      - 'tests/kifpool-coingecko-crosscheck.test.mjs'
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   pull_request:
     paths:
@@ -37,8 +40,10 @@ jobs:
         run: node scripts/audit-kifpool-candidate-identities.mjs
       - name: Build source-backed enrichment queue
         run: node scripts/build-kifpool-identity-enrichment-queue.mjs
-      - name: Test enrichment queue
-        run: node --test tests/kifpool-identity-enrichment-queue.test.mjs
+      - name: Test enrichment queue and CoinGecko cross-check
+        run: node --test tests/kifpool-identity-enrichment-queue.test.mjs tests/kifpool-coingecko-crosscheck.test.mjs
+      - name: Build read-only CoinGecko platform cross-check
+        run: node scripts/audit-kifpool-coingecko-platforms.mjs
       - name: Upload audit and queue evidence
         uses: actions/upload-artifact@v4
         with:
