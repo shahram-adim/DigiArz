@@ -9,7 +9,7 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
     return { pass:false, reason:"missing-adapter-input" };
   if (gateResult.status !== "pass") return { pass:false, reason:"execution-gate-not-passed" };
   if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId ||
-      typeof gatePolicy.maxSpreadBps !== "string" || typeof gatePolicy.maxSlippageBps !== "string")
+      typeof gatePolicy.maxSpreadBps !== "string" || typeof gatePolicy.maxSlippageBps !== "string')
     return { pass:false, reason:"policy-identity-or-limits-missing" };
   const provider=selectedCandidate.provider, symbol=selectedCandidate.venue_symbol;
   if (selectedCandidate.preflight_pass !== true || selectedCandidate.execution_gate_pass !== true ||
@@ -35,7 +35,7 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
     return { pass:false, reason:"gate-freshness-mismatch" };
   for (const key of ["vwap","quoteAmount","spreadBps","slippageBps"]) {
     if (typeof gateResult[key] !== "string" ||
-        !/^(?:0|[1-9]\\d*)(?:\\.\\d{1,18})?$/.test(gateResult[key]))
+        !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(gateResult[key]))
       return { pass:false, reason:"invalid-gate-metric:"+key };
   }
   if (selectedCandidate.spread_bps !== gateResult.spreadBps ||
