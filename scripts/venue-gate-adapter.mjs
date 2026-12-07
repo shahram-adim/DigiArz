@@ -8,7 +8,7 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
   if (!gateResult || !gateInput || !selectedCandidate || !intent || !snapshot || !gatePolicy)
     return { pass:false, reason:"missing-adapter-input" };
   if (gateResult.status !== "pass") return { pass:false, reason:"execution-gate-not-passed" };
-  if (typeof policyId !== "string" || !policyId.trim() ||
+  if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId ||
       typeof gatePolicy.maxSpreadBps !== "string" || typeof gatePolicy.maxSlippageBps !== "string")
     return { pass:false, reason:"policy-identity-or-limits-missing" };
   const provider=selectedCandidate.provider, symbol=selectedCandidate.venue_symbol;
