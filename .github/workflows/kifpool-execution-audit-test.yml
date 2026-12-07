@@ -29,8 +29,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: kifpool-452-shortlist-repeat-evidence
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
           run-id: 47778531761
           path: /tmp/kifpool-repeat
       - name: Audit 454 stable markets and simulate 1000 USDT depth with venue increments
