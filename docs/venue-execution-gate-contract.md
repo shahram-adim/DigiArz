@@ -32,17 +32,17 @@ A demo order must be rejected unless all checks pass for one explicitly selected
 
 ## Current decision
 
-## Latest public preflight snapshot — CI run 47760094205 / run #4057 (2026-12-07 05:59 UTC)
+## Latest public preflight snapshot — CI run 47760792083 / run #4058 (2026-12-07 06:05 UTC)
 
-This read-only artifact supersedes CI #4052 and earlier Kifpool snapshots.
+This read-only artifact supersedes CI #4057 and earlier Kifpool snapshots.
 
 - Input: 727 candidate rows; 713 unique, unambiguous canonical candidates; 14 rejected (12 invalid one-character symbols and two conflicting `catecoin` symbol mappings).
 - Venue discovery: 894 exact USDT market records (631 Gate.io and 263 KuCoin); 893 had active-market and positive two-sided-book checks; provider errors: 0.
 - Minimum/order-rule metadata was marked known for all 894 records.
-- Fresh provider-event timestamps (<=60 seconds): 742 records; all 742 passed the script's preflight checks (479 Gate.io and 263 KuCoin), representing **517 unique canonical assets**. 225 canonical assets passed on both venues; 254 passed only Gate.io and 38 only KuCoin.
-- 152 Gate.io records did not pass: 151 failed only provider-event-timestamp freshness, and the remaining `ACE_USDT` record also failed active-market and positive two-sided-book checks. The stale-only records had provider timestamp ages from about 60 seconds to 14.5 hours; they are not eligible for execution.
+- Fresh provider-event timestamps (<=60 seconds): 757 records; all 757 passed the script's preflight checks (494 Gate.io and 263 KuCoin), representing **530 unique canonical assets**. 227 canonical assets passed on both venues; 267 passed only Gate.io and 36 only KuCoin.
+- 137 Gate.io records failed provider-event-timestamp freshness; the remaining `ACE_USDT` record also failed active-market and positive two-sided-book checks. Stale records remain blocked.
 - KuCoin: all 263 records passed this point-in-time preflight.
-- CI run 47760094205 completed successfully, including the read-only preflight and report upload. The artifact is retained in GitHub Actions.
+- CI run 47760792083 (#4058) completed successfully: all 30 job steps succeeded, including read-only venue preflight and artifact upload. Artifact ID: `16034256338`.
 - These are **candidates only**. The report does not prove that an arbitrary requested order size satisfies final spread, slippage, reservation, and fill-provenance requirements. No pair is approved for activation.
 - No database writes, migrations, secrets, production permissions, Cron changes, order-engine changes, merges, or deployments were performed.
 
