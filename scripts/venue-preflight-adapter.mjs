@@ -73,9 +73,9 @@ export function adaptVenuePreflightRow(row) {
     : minFundsAmount == null || compareDecimals(minQuoteAmount, minFundsAmount) >= 0
       ? minQuoteAmount : minFundsAmount;
   const quantityIncrement = decimalOrNull(rules.base_increment);
-  const priceIncrement = decimalOrNull(rules.quote_increment);
+  const priceIncrement = decimalOrNull(rules.price_increment);
   if ((rules.base_increment != null && quantityIncrement == null) ||
-      (rules.quote_increment != null && priceIncrement == null)) {
+      (rules.price_increment != null && priceIncrement == null)) {
     return { ok: false, reason: "invalid_market_increment_decimal" };
   }
   const quantityStep = quantityIncrement ?? decimalStepFromPrecision(rules.amount_precision);
