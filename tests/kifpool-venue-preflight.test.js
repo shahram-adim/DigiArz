@@ -206,3 +206,36 @@ test("quarantines the known CATE Solana versus CATECOIN BNB identity collision",
   assert.equal(report.counts.exact_active_usdt_markets, 0);
   assert.equal(report.counts.preflight_passes, 0);
 });
+
+test("uses chain and contract as canonical identity when CoinGecko IDs are shared", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { coingecko_id: "shared-id", base_symbol: "CATE", chain: "solana", contract_address: "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump" },
+    { coingecko_id: "shared-id", base_symbol: "CATECOIN", chain: "bnb", contract_address: "0xe4fae3faa8300810c835970b9187c268f55d998f" },
+  ], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 2);
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
+});
+
+test("rejects incomplete chain-contract identity instead of falling back to CoinGecko ID", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: [] });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { coingecko_id: "shared-id", base_symbol: "CATE", chain: "solana" },
+  ], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 0);
+  assert.equal(report.rejected[0].reason, "invalid_symbol_or_canonical_identity");
+});
