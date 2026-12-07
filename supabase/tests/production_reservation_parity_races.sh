@@ -85,12 +85,15 @@ cat > "$tmp/place.sql" <<SQL
 SELECT set_config('request.jwt.claim.sub','$USER_ID',false);
 SELECT public.place_limit_order('BTCUSDT','buy',700,1);
 SQL
+# Expected loser exit codes are inspected below; suppress the global ERR trap while waiting.
+trap - ERR
 set +e
 "${PSQL[@]}" -f "$tmp/place.sql" >"$tmp/place1.out" 2>"$tmp/place1.err" & p1=$!
 "${PSQL[@]}" -f "$tmp/place.sql" >"$tmp/place2.out" 2>"$tmp/place2.err" & p2=$!
 wait "$p1"; s1=$?
 wait "$p2"; s2=$?
 set -e
+trap 'rc=$?; echo "reservation parity failure: line=$LINENO status=$rc command=$BASH_COMMAND"; exit "$rc"' ERR
 if ! { [[ $s1 -eq 0 && $s2 -ne 0 ]] || [[ $s2 -eq 0 && $s1 -ne 0 ]]; }; then
  echo "Expected exactly one concurrent placement to succeed; statuses=$s1,$s2"
  cat "$tmp/place1.err" "$tmp/place2.err"; exit 1
@@ -103,12 +106,15 @@ cat > "$tmp/cancel.sql" <<SQL
 SELECT set_config('request.jwt.claim.sub','$USER_ID',false);
 SELECT public.cancel_limit_order('$RACE_ORDER_ID'::uuid);
 SQL
+# One concurrent cancellation is expected to lose; capture both statuses before asserting.
+trap - ERR
 set +e
 "${PSQL[@]}" -f "$tmp/cancel.sql" >"$tmp/cancel1.out" 2>"$tmp/cancel1.err" & c1=$!
 "${PSQL[@]}" -f "$tmp/cancel.sql" >"$tmp/cancel2.out" 2>"$tmp/cancel2.err" & c2=$!
 wait "$c1"; cs1=$?
 wait "$c2"; cs2=$?
 set -e
+trap 'rc=$?; echo "reservation parity failure: line=$LINENO status=$rc command=$BASH_COMMAND"; exit "$rc"' ERR
 if ! { [[ $cs1 -eq 0 && $cs2 -ne 0 ]] || [[ $cs2 -eq 0 && $cs1 -ne 0 ]]; }; then
  echo "Expected exactly one concurrent cancellation to succeed; statuses=$cs1,$cs2"
  cat "$tmp/cancel1.err" "$tmp/cancel2.err"; exit 1
