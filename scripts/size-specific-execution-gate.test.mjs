@@ -14,3 +14,6 @@ test("supports sell-side depth and VWAP",()=>assert.equal(assessExecutionGate({ 
 test("uses exact decimal strings for tiny sizes",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"0.000000000000000001" },policy).status,"pass"));
 test("blocks crossed order books",()=>assert.equal(assessExecutionGate({ ...book, bids:[["102","10"]], asks:[["101","10"]], side:"buy", sizeBase:"1" },policy).reason,"invalid-crossed-book"));
 test("blocks malformed decimal policy values",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{ maxSpreadBps:"2.5bps", maxSlippageBps:"300" }).reason,"invalid-size-or-policy"));
+test("blocks malformed order-book levels instead of silently skipping them",()=>assert.equal(assessExecutionGate({ ...book, asks:[["101","10"],["bad","2"]], side:"buy", sizeBase:"1" },policy).reason,"invalid-orderbook-level"));
+test("blocks unordered asks before computing size-specific VWAP",()=>assert.equal(assessExecutionGate({ ...book, asks:[["101","0.5"],["100","10"]], side:"buy", sizeBase:"1" },policy).reason,"unordered-ask-book"));
+test("blocks locked books as non-executable",()=>assert.equal(assessExecutionGate({ ...book, bids:[["101","10"]], asks:[["101","10"]], side:"buy", sizeBase:"1" },policy).reason,"invalid-crossed-book"));
