@@ -49,6 +49,7 @@ export function applyFill(book,{orderId,fillId,baseQuantity,quoteQuantity}){
  positive(base);positive(quote);
  const fee=mul(quote,o.feeRate);
  if(o.side==="buy"){
+  if(o.filledQuote+quote>o.quoteBudget)throw new Error("buy_fill_exceeds_quote_budget");
   const debit=quote+fee;if(debit>o.reservedRemaining)throw new Error("buy_fill_exceeds_reserved_quote");
   const qw=walletFor(book,o.quoteAsset),bw=walletFor(book,o.baseAsset);
   qw.reserved-=debit;o.reservedRemaining-=debit;bw.available+=base;
