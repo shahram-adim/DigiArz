@@ -25,7 +25,7 @@ const gate = {
 };
 const input = (overrides = {}) => ({
   intent, selectedCandidate: candidate, snapshot, gateResult: gate,
-  policyId: "owner-policy-reviewed-v1", ...overrides,
+  policyId: "offline-fixture-policy-v1", ...overrides,
 });
 
 test("creates a review-only immutable plan from matching qualified evidence", () => {
@@ -72,4 +72,9 @@ test("copies evidence before freezing and does not freeze caller-owned objects",
 });
 test("blocks missing evidence instead of constructing a partial plan", () => {
   assert.equal(buildVenueExecutionPlan({}).reason, "missing_or_invalid_inputs");
+});
+
+test("blocks incomplete rules or one-sided book evidence", () => {
+  assert.equal(buildVenueExecutionPlan(input({ snapshot: { ...snapshot, rules: { known: false } } })).reason, "snapshot_rules_or_depth_incomplete");
+  assert.equal(buildVenueExecutionPlan(input({ snapshot: { ...snapshot, book: { ...snapshot.book, asks: [] } } })).reason, "snapshot_rules_or_depth_incomplete");
 });
