@@ -34,7 +34,7 @@ expect_reject "Authentication required" "SELECT set_config('request.jwt.claim.su
 
 # Market buy uses the fresh server price, not the caller-supplied p_price.
 "${PSQL[@]}" -c "INSERT INTO public.market_prices(symbol,price,source,updated_at) VALUES('BTCUSDT',100,'fixture',now()) ON CONFLICT(symbol) DO UPDATE SET price=EXCLUDED.price,updated_at=now(); SELECT set_config('request.jwt.claim.sub','$USER_ID',false);"
-BUY_PRICE="$("${PSQL[@]}" -Atc "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.execute_demo_trade('BTCUSDT','buy',1,1)->>'price'")"
+BUY_PRICE="$("${PSQL[@]}" -Atc "WITH auth_context AS MATERIALIZED (SELECT set_config('request.jwt.claim.sub','$USER_ID',false)) SELECT public.execute_demo_trade('BTCUSDT','buy',1,1)->>'price' FROM auth_context")"
 test "$BUY_PRICE" = "100"
 "${PSQL[@]}" -Atc "SELECT balance_usdt::numeric(20,2) FROM public.wallets WHERE user_id='$USER_ID'" | grep -qx '899.90'
 "${PSQL[@]}" -Atc "SELECT balance::numeric(20,8) FROM public.asset_balances WHERE user_id='$USER_ID' AND asset='BTC'" | grep -qx '1.00000000'
@@ -51,7 +51,7 @@ expect_reject "Insufficient available USDT balance" "SELECT set_config('request.
 "${PSQL[@]}" -c "UPDATE public.asset_balances SET balance=1 WHERE user_id='$USER_ID' AND asset='BTC'; INSERT INTO public.orders(user_id,symbol,side,order_type,amount,price,status,filled_amount,remaining_amount) VALUES('$USER_ID','BTCUSDT','sell', 'limit',0.5,100,'pending',0,0.5); INSERT INTO public.order_reservations(order_id,user_id,asset,reserved_amount) SELECT id,'$USER_ID','BTC',0.5 FROM public.orders WHERE user_id='$USER_ID' AND order_type='limit' AND side='sell';"
 expect_reject "Insufficient available asset balance" "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.execute_demo_trade('BTCUSDT','sell',0.6,100);"
 "${PSQL[@]}" -c "DELETE FROM public.orders WHERE user_id='$USER_ID' AND order_type='limit' AND side='sell';"
-SELL_PRICE="$("${PSQL[@]}" -Atc "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.execute_demo_trade('BTCUSDT','sell',0.5,999)->>'price'")"
+SELL_PRICE="$("${PSQL[@]}" -Atc "WITH auth_context AS MATERIALIZED (SELECT set_config('request.jwt.claim.sub','$USER_ID',false)) SELECT public.execute_demo_trade('BTCUSDT','sell',0.5,999)->>'price' FROM auth_context")"
 test "$SELL_PRICE" = "100"
 "${PSQL[@]}" -Atc "SELECT balance_usdt::numeric(20,2) FROM public.wallets WHERE user_id='$USER_ID'" | grep -qx '949.85'
 "${PSQL[@]}" -Atc "SELECT balance::numeric(20,8) FROM public.asset_balances WHERE user_id='$USER_ID' AND asset='BTC'" | grep -qx '0.50000000'
