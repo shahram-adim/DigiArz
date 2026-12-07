@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const input = process.argv[2] ?? 'scripts/data/kifpool-candidates-2026-12-06.json';
+const input = process.argv[2] ?? 'assets/kifpool-candidates-2026-12-06.json';
 const outDir = process.argv[3] ?? 'artifacts/kifpool-identity-audit';
 const rows = JSON.parse(fs.readFileSync(input, 'utf8'));
 if (!Array.isArray(rows)) throw new Error('Candidate input must be a JSON array');
