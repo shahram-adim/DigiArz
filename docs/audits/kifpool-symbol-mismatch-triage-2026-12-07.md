@@ -31,3 +31,28 @@ Scope: 15 candidate rows whose base_symbol differs from the CoinGecko symbol in 
 - Remaining candidates require official issuer/token-registry URLs and independent Kifpool market metadata. All rows remain ineligible for pair activation.
 
 Generated from read-only public-source research on 2026-12-07. CoinGecko and explorers are cross-check sources unless explicitly identified as issuer documentation. This document does not establish tradability or liquidity.
+
+
+## Supplemental public-source verification — 2026-12-07
+
+This addendum records additional public evidence found after the original triage. It does not silently promote any candidate to verified identity or authorize venue matching/pair activation.
+
+### CWIF — stronger evidence for the Solana CWIF mint, conflict remains quarantined
+- Catwifhat's community-maintained project site displays the shortened mint `7atg...cFv1` and identifies the asset as Catwifhat $CWIF: https://catwifhatsolana.com/ . The same site explicitly says it is maintained by community members and that there is no formal team; treat it as corroborative, not conclusive issuer proof.
+- BitMart's exchange help article independently identifies Catwifhat, ticker CWIF, Solana token type, and links the explorer mint `7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1`: https://bitmart.zendesk.com/hc/en-us/articles/23467056312475-Catwifhat-CWIF .
+- SolanaTerminal also associates CWIF with that same mint: https://www.solanaterminal.com/solana/token/cwif/7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1 .
+- The previously observed CoinGecko artifact mint `G3vWvAaXPHCnncnyAbq6yBRXqfRtEV3h7vExzasZeT6g` remains a conflicting identity. Keep the candidate blocked until the Kifpool instrument is matched to the exact mint and the upstream candidate's canonical identity is corrected through its own provenance process. Do not select by ticker alone.
+
+### CATECOIN — official-site corroboration, but full chain/address binding still needs capture
+- The CateCoin project website identifies CATE, describes the project as launched in 2021, and displays the shortened contract `0xe4fae3faa8300...9187c268f55d998f`; it also describes multichain availability across BNB, Ethereum, and Base: https://catecoin.com/ .
+- This corroborates the existing BNB candidate address prefix/suffix and project naming, but the page rendering available during this review does not expose a complete address-to-network mapping. Keep the candidate queued pending a complete official contract registry or independently captured official chain-specific address. Do not treat the CoinGecko-only provenance as sufficient by itself.
+
+### REKT — exchange network evidence, not unique token identity
+- KuCoin's listing announcement identifies its REKT/USDT market as supporting ETH-ERC20: https://www.kucoin.com/announcement/en-rekt-rekt-gets-listed-on-kucoin . This establishes the network for that specific KuCoin market, not a universal mapping for every asset using REKT.
+- Multiple unrelated REKT tickers/contracts remain possible. Require the exact Kifpool instrument and a full chain-specific contract before associating any candidate with this KuCoin-listed token.
+
+## Supplemental outcome
+- CWIF now has convergent secondary evidence for mint `7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1`, but the competing mint remains a hard conflict; no automatic correction.
+- CATECOIN has an official-site corroboration lead but incomplete full chain/address capture; remains queued.
+- REKT has venue-specific Ethereum network evidence from KuCoin, but remains ambiguous across the wider ticker namespace.
+- No candidate was activated, no pair was enabled, and no Production data was changed.
