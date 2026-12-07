@@ -1,4 +1,5 @@
 name: Offline reservation ledger lifecycle tests
+# PostgreSQL concurrency fixture is disposable and CI-only; never targets Production.
 on:
   pull_request:
     paths:
