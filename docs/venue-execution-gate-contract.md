@@ -32,15 +32,15 @@ A demo order must be rejected unless all checks pass for one explicitly selected
 
 ## Current decision
 
-## Latest public preflight snapshot — CI #4050 (2026-12-06)
+## Latest public preflight snapshot — CI #4052 (2026-12-07 05:26 UTC)
 
-- Input: 727 candidate rows; 713 unique, unambiguous canonical candidates; 14 rejected as invalid or ambiguous.
-- Venue discovery: 893 exact active USDT markets across 894 returned market records (631 Gate.io and 263 KuCoin); provider errors: 0.
-- Fresh two-sided books: 893; known minimum/order rules: 894; provider-timestamp-fresh books (<=60 seconds): 753.
-- Passing venue-market records: 753 (490 Gate.io, 263 KuCoin), representing **529 unique canonical assets**. 224 assets passed on both venues.
-- 141 venue-market records did not pass; 140 failed only the provider-event-timestamp freshness gate, and one record was inactive/without a qualifying book and timestamp.
-- These are point-in-time public preflight results, not proof that the full requested order size can execute under a final DigiArz slippage policy. All 529 assets remain **candidates only**; no pair is approved for activation by this document.
-- CI #4050 completed successfully (53 job steps); its read-only report artifact is retained in GitHub Actions. No database writes, migrations, secrets, production permissions, Cron changes, merges, or deployments are authorized.
+- Input: 727 candidate rows; 713 unique, unambiguous canonical candidates; 14 rejected as invalid or ambiguous (12 one-character symbols and the two conflicting `catecoin` symbol mappings).
+- Venue discovery: 894 returned venue-market records (631 Gate.io and 263 KuCoin); 893 reported active markets with positive two-sided books; provider errors: 0.
+- Known minimum/order rules: 894; provider-event-timestamp-fresh books (<=60 seconds): 744.
+- Passing venue-market records: 744 (481 Gate.io, 263 KuCoin), representing **517 unique canonical assets**. 227 assets passed on both venues.
+- 150 venue-market records failed the provider-event-timestamp freshness check; one of those also lacked an active market/qualifying two-sided book. The 150 timestamp failures are not eligible for execution.
+- These are point-in-time public preflight results, not proof that a requested DigiArz order size can execute under the final slippage policy. All 517 assets remain **candidates only**; no pair is approved for activation by this document.
+- CI #4052 completed successfully (all 29 job steps); its read-only report artifact is retained in GitHub Actions. No database writes, migrations, secrets, production permissions, Cron changes, merges, or deployments are authorized.
 
 ## Known integration blocker
 
