@@ -56,7 +56,7 @@ test -n "$CHILD_ID"
 SELL_PARENT_ID="$("${PSQL[@]}" -Atc "SELECT id FROM public.orders WHERE user_id='$USER_ID' AND order_type='conditional' AND side='sell' AND status='pending' ORDER BY created_at DESC LIMIT 1")"
 "${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$SELL_PARENT_ID'" | grep -qx '1.000'
 "${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'triggered'" | grep -qx '1'
-SELL_CHILD_ID="$("${PSQL[@]}" -Atc "SELECT execution_order_id FROM public.conditional_orders WHERE order_id='$SELL_PARENT_ID')"
+SELL_CHILD_ID="$("${PSQL[@]}" -Atc "SELECT execution_order_id FROM public.conditional_orders WHERE order_id='$SELL_PARENT_ID'")"
 test -n "$SELL_CHILD_ID"
 "${PSQL[@]}" -Atc "SELECT side||':'||status FROM public.orders WHERE id='$SELL_CHILD_ID'" | grep -qx 'sell:pending'
 "${PSQL[@]}" -Atc "SELECT public.process_limit_orders()->>'processed'" | grep -qx '1'
