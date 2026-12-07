@@ -47,4 +47,4 @@ Production catalog inspection now establishes the financial table columns and th
 5. Keep all tests offline/disposable. No Production writes, migrations, deployment, merge, cron changes, or asset activation without owner approval.
 
 ## Current PR state
-PR #82 remains open, Draft, and unmerged at head `85709a1ced0fb9d452d1ad7daa11e37e801db619`. This report is documentation only.
+At the time of this report, PR #82 was open, Draft, and unmerged. This report is documentation only; the follow-up documentation commit does not trigger the reservation-test workflow.
