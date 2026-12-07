@@ -4,6 +4,7 @@
  * Offline only: no API, credentials, Supabase, production, or order-engine access.
  */
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { decimal, formatDecimal, sizeForQuoteTarget, simulateMarketOrder } from "./isolated-venue-execution-sim.mjs";
 
 const SCALE=10n**18n;
@@ -51,7 +52,9 @@ for(const key of stable){
  if(!buyDepth||!sellDepth||spread>decimal("25")||buyDepth.slippageBps>decimal("50")||sellDepth.slippageBps>decimal("50"))continue;
  const timestamp=m.orderbook.provider_timestamp, captured=Date.parse(timestamp);
  if(!Number.isFinite(captured))throw new Error("invalid captured provider timestamp: "+key);
- const snapshot={provider:m.provider,venue_symbol:m.venue_symbol,order_book_id:m.orderbook.order_book_id??null,snapshot_hash:m.orderbook.snapshot_hash??null,provider_timestamp:timestamp,bids:m.orderbook.bids,asks:m.orderbook.asks};
+ const snapshotPayload={provider:m.provider,venue_symbol:m.venue_symbol,provider_timestamp:timestamp,bids:m.orderbook.bids,asks:m.orderbook.asks,market_rules:m.market_rules};
+ const snapshotHash=createHash("sha256").update(JSON.stringify(snapshotPayload)).digest("hex");
+ const snapshot={provider:m.provider,venue_symbol:m.venue_symbol,order_book_id:m.orderbook.order_book_id??null,snapshot_hash:m.orderbook.snapshot_hash??snapshotHash,provider_timestamp:timestamp,bids:m.orderbook.bids,asks:m.orderbook.asks};
  const executions={};
  for(const side of ["buy","sell"]){
   const sized=sizeForQuoteTarget({quoteTarget:"1000",referencePrice:formatDecimal(best(m,side)),rules:m.market_rules});
