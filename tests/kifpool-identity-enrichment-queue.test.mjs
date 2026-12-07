@@ -6,22 +6,25 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const script = new URL('../scripts/build-kifpool-identity-enrichment-queue.mjs', import.meta.url);
-test('queues only candidates without a complete chain and contract identity', () => {
+test('requires a non-CoinGecko HTTPS source and valid date for complete identity', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kifpool-identity-'));
   const input = path.join(dir, 'input.json');
   const output = path.join(dir, 'out', 'queue.json');
   fs.writeFileSync(input, JSON.stringify([
     { base_symbol: 'AAA', coingecko_id: 'aaa' },
     { base_symbol: 'BBB', chain: 'solana', contract_address: 'MintCaseSensitive' },
+    { base_symbol: 'CCC', chain: 'bnb', contract_address: '0x123', identity_source_url: 'https://www.coingecko.com/en/coins/ccc', identity_verified_at: '2026-12-07' },
+    { base_symbol: 'DDD', chain: 'solana', contract_address: 'MintOfficial', identity_source_url: 'https://www.kucoin.com/announcement/token-ddd', identity_verified_at: '2026-12-07' },
   ]));
   const run = spawnSync(process.execPath, [script.pathname, input, output], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   const report = JSON.parse(fs.readFileSync(output, 'utf8'));
-  assert.equal(report.total_candidates, 2);
+  assert.equal(report.total_candidates, 4);
   assert.equal(report.already_complete, 1);
-  assert.equal(report.awaiting_source_review, 1);
-  assert.equal(report.candidates[0].base_symbol, 'AAA');
-  assert.equal(report.candidates[0].activation_status, 'not_eligible_from_identity_queue');
+  assert.equal(report.awaiting_source_review, 3);
+  assert.deepEqual(report.candidates.map(row => row.base_symbol), ['AAA', 'BBB', 'CCC']);
+  assert.ok(report.candidates[2].review_reasons.includes('secondary_source_cannot_verify_identity'));
+  assert.equal(report.candidates[2].activation_status, 'not_eligible_from_identity_queue');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
