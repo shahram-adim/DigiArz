@@ -76,7 +76,7 @@ function candidateIndex(input) {
   for (const row of input) {
     const base = symbolKey(row?.base_symbol);
     const id = String(row?.coingecko_id ?? "").trim();
-    if (!/^[A-Z0-9]{2,15}$/.test(base) || !id) {
+    if (!/^[A-Z0-9]{1,15}$/.test(base) || !id) {
       invalid.push({ base_symbol: base || null, coingecko_id: id || null, reason: "invalid_symbol_or_missing_canonical_id" });
       continue;
     }
