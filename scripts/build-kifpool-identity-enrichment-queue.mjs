@@ -22,7 +22,10 @@ for (const [index, row] of candidates.entries()) {
   let sourceHost = '';
   try { sourceHost = new URL(sourceUrl).hostname.toLowerCase(); } catch {}
   const secondaryOnlySource = sourceHost === 'coingecko.com' || sourceHost.endsWith('.coingecko.com');
-  const validVerifiedDate = /^\d{4}-\d{2}-\d{2}$/.test(verifiedAt) && !Number.isNaN(Date.parse(verifiedAt));
+  let validVerifiedDate = false;
+  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(verifiedAt)) {
+    try { validVerifiedDate = new Date(`${verifiedAt}T00:00:00.000Z`).toISOString().slice(0, 10) === verifiedAt; } catch {}
+  }
   if (!symbol) throw new Error(`Candidate ${index} has no base_symbol`);
   if (Boolean(chain) !== Boolean(contract)) throw new Error(`Candidate ${index} has an incomplete chain/contract pair`);
   const key = chain && contract ? `${chain}:${contract}` : id ? `coingecko:${id}` : `symbol:${symbol}`;
