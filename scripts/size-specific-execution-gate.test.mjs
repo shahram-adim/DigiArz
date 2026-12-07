@@ -12,3 +12,5 @@ test("blocks stale book",()=>assert.equal(assessExecutionGate({ ...book, timesta
 test("blocks invalid identity and inactive market",()=>assert.equal(assessExecutionGate({ ...book, identityValid:false, side:"buy", sizeBase:"1" },policy).reason,"inactive-or-invalid-identity"));
 test("supports sell-side depth and VWAP",()=>assert.equal(assessExecutionGate({ ...book, side:"sell", sizeBase:"1" },policy).status,"pass"));
 test("uses exact decimal strings for tiny sizes",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"0.000000000000000001" },policy).status,"pass"));
+test("blocks crossed order books",()=>assert.equal(assessExecutionGate({ ...book, bids:[["102","10"]], asks:[["101","10"]], side:"buy", sizeBase:"1" },policy).reason,"invalid-crossed-book"));
+test("blocks malformed decimal policy values",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{ maxSpreadBps:"2.5bps", maxSlippageBps:"300" }).reason,"invalid-size-or-policy"));
