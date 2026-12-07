@@ -41,5 +41,5 @@ const report = {
   candidates: queue,
 };
 fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\\n');
+fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({total_candidates:report.total_candidates, already_complete:report.already_complete, awaiting_source_review:report.awaiting_source_review, output}, null, 2));
