@@ -10,7 +10,7 @@ test("buy reserves quote plus fee buffer and releases unused remainder",()=>{
  assert.equal(walletSnapshot(b).USDT.reserved,"100.1");
  closeOrder(b,"b1");
  assert.deepEqual(walletSnapshot(b).USDT,{available:"599.6",reserved:"0"});
- assert.equal(b.orders.b1.status,"filled");
+ assert.equal(b.orders.b1.status,"cancelled");
 });
 test("sell reserves base, credits net quote, and releases unfilled base on cancel",()=>{
  const b=createLedger({BTC:{available:"2"},USDT:{available:"0"}});
@@ -21,7 +21,7 @@ test("sell reserves base, credits net quote, and releases unfilled base on cance
  closeOrder(b,"s1");
  assert.equal(walletSnapshot(b).BTC.available,"1.6");
  assert.equal(walletSnapshot(b).BTC.reserved,"0");
- assert.equal(b.orders.s1.status,"filled");
+ assert.equal(b.orders.s1.status,"cancelled");
 });
 test("duplicate fill is idempotent and cross-order fill ID reuse is rejected",()=>{
  const b=createLedger({USDT:{available:"100"},BTC:{available:"0"}});
@@ -52,4 +52,5 @@ test("rejects fills after close and close is idempotent",()=>{
  reserveOrder(b,{orderId:"b1",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"10"});
  closeOrder(b,"b1");const before=walletSnapshot(b);closeOrder(b,"b1");assert.deepEqual(walletSnapshot(b),before);
  assert.throws(()=>applyFill(b,{orderId:"b1",fillId:"late",baseQuantity:"0.1",quoteQuantity:"10"}),/order_not_open/);
+ assert.throws(()=>applyFill(b,{orderId:"b1",baseQuantity:"0.1",quoteQuantity:"10"}),/missing_fill_id/);
 });
