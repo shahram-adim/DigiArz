@@ -81,7 +81,7 @@ function candidateIndex(input) {
     const contract_address = String(row?.contract_address ?? "").trim();
     const hasChain = Boolean(chain);
     const hasContract = Boolean(contract_address);
-    if (!/^[A-Z0-9]{1,15}$/.test(base) || !id || hasChain !== hasContract ||
+    if (!/^[A-Z0-9]{1,15}$/.test(base) || (!id && !hasChain) || hasChain !== hasContract ||
         (hasChain && (!/^[a-z0-9._:-]{1,64}$/.test(chain) || !/^[a-zA-Z0-9._:-]{1,160}$/.test(contract_address)))) {
       invalid.push({ base_symbol: base || null, coingecko_id: id || null, reason: "invalid_symbol_or_canonical_identity" });
       continue;
