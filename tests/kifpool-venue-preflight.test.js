@@ -256,3 +256,20 @@ test("accepts chain-contract canonical identity without a CoinGecko ID", async (
   assert.equal(report.counts.candidates_unique_unambiguous, 1);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
 });
+
+test("keeps Solana CATE distinct from BNB CATECOIN using source-backed contracts", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { base_symbol: "CATE", chain: "solana", contract_address: "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump" },
+    { coingecko_id: "catecoin", base_symbol: "CATECOIN", chain: "bnb", contract_address: "0xe4fae3faa8300810c835970b9187c268f55d998f" },
+  ], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 2);
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
+});
