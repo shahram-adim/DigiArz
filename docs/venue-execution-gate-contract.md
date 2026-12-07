@@ -60,3 +60,22 @@ This audit executed SELECT-only metadata/function-definition reads. No rows were
 ## Known integration blocker
 
 The audited execution RPC currently checks an enabled demo pair and a fresh `market_prices.price`, but does not validate venue identity, provider bid/ask, order-book depth, spread, market status, or venue trading rules. The adapter must close this gap before a preflight pass can be treated as tradability.
+
+
+## Updated Kifpool public venue preflight — CI run 47693844666 (2026-12-06 19:51 UTC)
+
+This newer artifact supersedes the earlier CI #4052 snapshot above for the 727-row candidate export. The run completed successfully and its JSON artifact was downloaded and inspected.
+
+- Input: 727 candidate rows; 713 unique unambiguous candidates; 14 rejected (12 one-character symbols and both rows for the ambiguous `catecoin` mapping).
+- Returned venue-market records: 894 (631 Gate.io, 263 KuCoin). Of these, 893 had an active market with a positive two-sided book; one Gate.io record (`endurance` / `ACE_USDT`) was inactive and had no qualifying two-sided book.
+- Minimum/order-rule metadata was marked known for all 894 records.
+- Fresh provider-event timestamps (<=60 seconds): 739 records; all 739 passed the script's full preflight checks (476 Gate.io and 263 KuCoin), representing 509 unique canonical asset IDs.
+- Gate.io: 476 passed; 155 failed. Of those failures, 154 failed only timestamp freshness; the remaining `endurance` record also failed active-market and two-sided-book checks (and was not fresh).
+- KuCoin: all 263 records passed this point-in-time preflight.
+- Provider errors: zero.
+
+Interpretation and limits:
+- The 509 unique IDs are **preflight candidates only**, not approved or activated DigiArz trading pairs. A successful venue snapshot does not yet prove that every future order size meets final execution slippage, reservation, and fill-provenance requirements.
+- All stale records and the inactive `ACE_USDT` record remain blocked. The 12 invalid one-character symbols and the two `catecoin` symbol mappings remain rejected.
+- This is a point-in-time artifact generated 2026-12-06 19:51 UTC; timestamps must be rechecked immediately before any future execution. The workflow's successful conclusion means the read-only script completed, not that any pair was authorized.
+- No Production writes, schema changes, migrations, pair activation, Cron/order-engine changes, merge, or deployment occurred.
