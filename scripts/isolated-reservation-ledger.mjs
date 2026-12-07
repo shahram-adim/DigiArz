@@ -1,7 +1,7 @@
 const SCALE=10n**18n;
 export function units(value){
  const raw=String(value);
- if(!/^(?:0|[1-9]\d*)(?:\\.\d{1,18})?$/.test(raw)) throw new TypeError("invalid_decimal");
+ if(!/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(raw)) throw new TypeError("invalid_decimal");
  const [w,f=""]=raw.split(".");
  return BigInt(w)*SCALE+BigInt((f+"0".repeat(18)).slice(0,18));
 }
