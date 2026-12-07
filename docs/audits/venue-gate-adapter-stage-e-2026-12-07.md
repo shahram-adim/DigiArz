@@ -1,24 +1,23 @@
-# Stage E — Gate-to-intent contract adapter (2026-12-07)
+# Stage E — End-to-end offline venue review (2026-12-07)
 
-## Scope and safety
-- Added `scripts/venue-gate-adapter.mjs` as a pure offline adapter between Stage D `assessExecutionGate` output and Stage B `buildVenueExecutionPlan` input.
-- No network, credentials, Supabase, database writes, provider clients, order submission, pair activation, Cron changes, deployment, or production access.
-- Adapter output explicitly retains `dispatchable: false` and `submissionEnabled: false`.
+## Added
+- `scripts/venue-execution-review.mjs` composes Stage D `assessExecutionGate`, Stage E `adaptExecutionGateResult`, and Stage B `buildVenueExecutionPlan` in one deterministic, offline call.
+- `scripts/venue-execution-review.test.mjs` covers the complete review-only path and fail-closed cases.
+- The CI workflow now watches both new pipeline files and runs the end-to-end tests with the existing Gate and adapter suites.
 
-## Fail-closed bindings
-- Requires a fully qualified selected candidate, including preflight, execution gate, active market, identity, freshness, and sufficient-depth flags.
-- Requires candidate provider/symbol to match the snapshot and snapshot book identity.
-- Compares the exact bids/asks and active/identity flags used by Stage D with the snapshot consumed by Stage B.
-- Requires gate side/size to equal the order intent and gate timestamp age to equal the evaluated input age (0–60,000 ms).
-- Requires strict decimal-string metrics for VWAP, quote amount, spread bps, and slippage bps.
-- Maps Stage D `vwap` -> Stage B `bestExecutablePrice`, `quoteAmount` -> `quoteFunds`, and preserves spread/slippage bps.
+## Provenance and binding checks
+- A non-empty explicit `policyId` and explicit string `maxSpreadBps` / `maxSlippageBps` are mandatory.
+- The exact policy object passed to Stage D is passed into the adapter; the policy identifier is carried to the Stage B immutable review plan.
+- Gate input size must equal the user's order intent quantity.
+- Gate bid/ask depth must match the captured snapshot depth; the adapter compares the exact bid/ask arrays.
+- Candidate spread/slippage values must exactly equal the metrics emitted by Stage D.
+- Provider/symbol, active state, identity, freshness, timestamp age, and all qualification flags are checked before Stage B.
+- The resulting plan remains `review_only`, `dispatchable: false`, and `submissionEnabled: false`.
 
-## Verification
-- Node.js v22 local execution of `node --test venue-gate-adapter.test.mjs`: 8 tests passed, 0 failed.
-- Coverage includes positive mapping, blocked gate, quantity mismatch, candidate qualification, malformed metric, book mismatch, venue mismatch, and freshness mismatch.
-- GitHub Actions run lookup for the current PR head did not return a run. CI is therefore pending/unverified; local test success is not represented as CI success.
+## Test status
+- Six end-to-end Node tests were added, in addition to the Gate and adapter suites.
+- GitHub Actions run status for the latest commit must be checked separately. Do not treat committed tests as passing until a workflow run completes successfully.
+- No local runtime execution is claimed in this audit.
 
-## Remaining
-- Verify CI once GitHub creates a run.
-- Review Stage B end-to-end fixture wiring and policy identity provenance before any execution-related integration.
-- Keep PR draft and unmerged; no pairs may be activated without separate explicit approval.
+## Safety
+No production access or writes, Supabase changes, migrations, pair activation, Cron/order-engine changes, order submission, merge, or deployment were performed.
