@@ -16,13 +16,19 @@ on:
       - "scripts/venue-execution-review.test.mjs"
       - "scripts/venue-execution-review.mjs"
       - "scripts/venue-execution-selection-review.mjs"
-      - "scripts/venue-execution-selection-review.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-selector.test.js"
+      - "scripts/venue-execution-selection-review.test.mjs"
+      - "scripts/venue-selection-integration.test.mjs"
       - "tests/venue-selector.test.js"
       - ".github/workflows/kifpool-execution-audit-test.yml"
   push:
     branches:
       - "feat/kifpool-venue-readonly-preflight-2026-12-06"
     paths:
+      - "tests/venue-selector.test.js"
+      - "scripts/venue-selection-integration.test.mjs"
+      - "scripts/venue-execution-gate.mjs"
+      - "scripts/venue-preflight-adapter.mjs"
+      - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/venue-selector.mjs"
       - "scripts/kifpool_execution_audit.py"
       - "scripts/test_kifpool_execution_audit.py"
@@ -47,7 +53,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run size-specific execution gate and adapter regression tests
-        run: node --test scripts/size-specific-execution-gate.test.mjs scripts/venue-gate-adapter.test.mjs scripts/venue-execution-review.test.mjs scripts/venue-execution-selection-review.test.mjs
+        run: node --test scripts/size-specific-execution-gate.test.mjs scripts/venue-gate-adapter.test.mjs scripts/venue-execution-review.test.mjs scripts/venue-execution-selection-review.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-selector.test.js
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
