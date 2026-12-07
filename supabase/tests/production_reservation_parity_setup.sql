@@ -28,6 +28,13 @@ CREATE TABLE public.orders(
 );
 CREATE TABLE public.wallets(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,balance_usdt numeric NOT NULL DEFAULT 200,balance_irr numeric NOT NULL DEFAULT 1000000000,created_at timestamptz DEFAULT now(),CONSTRAINT wallets_nonnegative_balance CHECK(balance_usdt>=0 AND balance_irr>=0));
 CREATE TABLE public.asset_balances(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,asset text NOT NULL,balance numeric NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),CONSTRAINT asset_balances_asset_upper CHECK(asset=upper(asset)),CONSTRAINT asset_balances_nonnegative CHECK(balance>=0),CONSTRAINT asset_balances_user_asset_unique UNIQUE(user_id,asset));
+CREATE TABLE public.trades(
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+ symbol text NOT NULL,side text NOT NULL,amount numeric NOT NULL,price numeric NOT NULL,created_at timestamptz DEFAULT now(),
+ order_id uuid REFERENCES public.orders(id) ON DELETE SET NULL,
+ CONSTRAINT trades_amount_positive CHECK(amount>0),CONSTRAINT trades_price_positive CHECK(price>0),
+ CONSTRAINT trades_side_valid CHECK(side=ANY(ARRAY['buy','sell']))
+);
 CREATE TABLE public.order_reservations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),order_id uuid NOT NULL,user_id uuid NOT NULL,asset text NOT NULL,reserved_amount numeric NOT NULL,released_amount numeric NOT NULL DEFAULT 0,status text NOT NULL DEFAULT 'reserved',created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),consumed_amount numeric NOT NULL DEFAULT 0,
  CONSTRAINT order_reservations_accounting_check CHECK(consumed_amount>=0 AND consumed_amount+released_amount<=reserved_amount),
  CONSTRAINT order_reservations_amount_check CHECK(released_amount<=reserved_amount),
