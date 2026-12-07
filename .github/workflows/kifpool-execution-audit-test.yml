@@ -17,6 +17,8 @@ on:
       - "scripts/test_kifpool_execution_audit.py"
       - "scripts/size-specific-execution-gate.mjs"
       - "scripts/size-specific-execution-gate.test.mjs"
+      - "scripts/venue-gate-adapter.mjs"
+      - "scripts/venue-gate-adapter.test.mjs"
       - ".github/workflows/kifpool-execution-audit-test.yml"
 permissions:
   contents: read
