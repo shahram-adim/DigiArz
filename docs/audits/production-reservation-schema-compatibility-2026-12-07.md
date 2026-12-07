@@ -134,3 +134,27 @@ All six are in `public`, marked `SECURITY DEFINER`, and have an empty configured
 
 ### Safety
 Only catalog metadata and function definitions' MD5 fingerprints were read. No RPC invocation, user/financial row query, DDL/DML, migration, Production write, Cron/order-engine change, merge, or deployment occurred.
+
+
+## Follow-up: live execute_demo_trade security and behavior audit (2026-12-07)
+
+### Read-only findings
+- Supabase project remained `ACTIVE_HEALTHY` on PostgreSQL 17.11.
+- `public.execute_demo_trade(text,text,numeric,numeric)` is `SECURITY DEFINER`, uses an empty `search_path`, and has EXECUTE grants for `authenticated` and `service_role`; neither `anon` nor `PUBLIC` has effective EXECUTE.
+- The function obtains the user exclusively from `auth.uid()`, rejects a null identity, checks `current_account_is_active()`, requires an enabled USDT pair, and requires a market-price row updated within one minute.
+- It ignores the supplied `p_price` argument and uses the fresh `market_prices.price` value. This is consistent with server-priced market execution but makes the parameter misleading and should be resolved in a future reviewed code change.
+- It locks the wallet row for update; buy-side available USDT subtracts active reservations. Sell-side locks the base-asset balance and subtracts active reservations before debit.
+- It writes wallet/asset balances, an immediately filled market order, a trade, and a transaction.
+- The dependent financial tables inspected (`wallets`, `asset_balances`, `order_reservations`, `orders`, `trades`, `transactions`) have RLS enabled, with user-scoped SELECT policies. The function owner is `postgres`, so SECURITY DEFINER execution bypasses those RLS policies inside the function.
+- `orders`, `trades`, and `transactions` have BEFORE INSERT triggers calling `private.guard_active_account_writes()`; that SECURITY DEFINER trigger function checks `profiles.is_active` for `NEW.user_id` under `FOR SHARE` and rejects inactive/missing accounts.
+- `current_account_is_active()` is SECURITY DEFINER and checks `profiles.id = auth.uid()`; `get_demo_trading_fee_rate()` is SECURITY DEFINER and only returns an enabled fee row for the requested quote asset/liquidity type.
+
+### Assessment and remaining gates
+- No anonymous execution grant was found for `execute_demo_trade`; no immediate unauthenticated invocation path was identified from function ACLs.
+- Because this function executes as the table owner, its explicit identity checks and all write paths are security-critical; the current catalog review does not establish full policy/grant parity or prove that every dependent helper/table is safe under all role configurations.
+- A disposable PostgreSQL 17 harness should now capture this exact function and its helpers, add role/ACL assertions, and test unauthenticated rejection, inactive-account rejection, disabled-pair rejection, stale/missing-price rejection, buy/sell reservation accounting, and concurrent same-wallet execution.
+- The unused `p_price` parameter should be documented or removed only through a separately reviewed migration/code change; no live change is authorized by this audit.
+
+### CI and safety
+- On current PR head `bd2ce68e0a5857d412f626f15956c2cbe2819b94`, Offline Kifpool audit, Offline venue simulator, and Offline reservation ledger lifecycle workflows completed successfully. Exact-decimal workflow remained in progress; 18 of 30 steps had completed, with two-session Stop-Limit child execution/cancellation race testing running at last poll.
+- Only catalog SELECTs and GitHub read/documentation operations were used. No Production RPC invocation, user/financial row query, DDL/DML, migration, Cron/order-engine change, merge, or deployment occurred.
