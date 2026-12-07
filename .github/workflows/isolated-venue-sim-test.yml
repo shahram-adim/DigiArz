@@ -4,6 +4,7 @@ on:
     paths:
       - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/isolated-venue-execution-sim.test.mjs"
+      - "scripts/venue-selection-integration.test.mjs"
       - "scripts/kifpool-venue-execution-replay.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
   push:
@@ -26,7 +27,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run isolated simulator tests
-        run: node --test scripts/isolated-venue-execution-sim.test.mjs
+        run: node --test scripts/isolated-venue-execution-sim.test.mjs scripts/venue-selection-integration.test.mjs
       - name: Download captured three-round public fixture
         uses: actions/download-artifact@v4
         with:
