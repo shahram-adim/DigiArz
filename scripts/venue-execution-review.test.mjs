@@ -7,7 +7,7 @@ const input={side:"buy",sizeBase:"1",bids:book.bids,asks:book.asks,active:true,i
 const intent={intentId:"intent-1",idempotencyKey:"idem-1",canonicalPairId:"pair-btc-usdt",baseAssetId:"btc",quoteAssetId:"usdt",side:"buy",orderType:"market",quantity:"1"};
 const snapshot={provider:"gateio",symbol:"BTC_USDT",active:true,eventTimestamp:"2026-12-07T10:00:00.000Z",rules:{known:true,quantityStep:"0.001",priceStep:"0.01"},book};
 const candidate={provider:"gateio",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,spread_bps:"200",slippage_bps:"100"};
-const run=(overrides={})=>buildOfflineVenueExecutionReview({gateInput:input,gatePolicy:policy,policyId:"owner-policy-fixture-v1",selectedCandidate:candidate,intent,snapshot,...overrides});
+const run=(overrides={})=>buildOfflineVenueExecutionReview({gateInput:input,gatePolicy:policy,policyId:"owner-policy-fixture-v1",selectedCandidate:candidate,intent,snapshot,observedAt:"2026-12-07T10:00:01.000Z",...overrides});
 test("runs D to E to B as an immutable review-only plan",()=>{
  const r=run(); assert.equal(r.status,"ready_for_review"); assert.equal(r.plan.policyId,"owner-policy-fixture-v1");
  assert.equal(r.plan.executionGate.passed,true); assert.equal(r.dispatchable,false); assert.equal(r.submissionEnabled,false);
@@ -18,3 +18,4 @@ test("blocks if selector metrics do not come from this Gate result",()=>assert.e
 test("blocks if Gate depth is not the snapshot depth",()=>assert.equal(run({gateInput:{...input,asks:[["101","9"]]}}).reason,"gate-snapshot-depth-mismatch"));
 test("blocks stale or over-policy execution without building a plan",()=>assert.equal(run({gateInput:{...input,timestampAgeMs:60001}}).status,"blocked"));
 test("blocks if policy identifier does not identify the supplied policy object",()=>assert.equal(run({policyId:"other-policy"}).reason,"policy-id-required"));
+test("blocks if supplied observation time does not match the Gate age",()=>assert.equal(run({observedAt:"2026-12-07T10:00:02.000Z"}).reason,"snapshot-timestamp-age-mismatch"));
