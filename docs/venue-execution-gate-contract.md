@@ -124,3 +124,15 @@ A second offline pass over artifact `16033734033` evaluated the captured venue m
 - Therefore the minimum-notional screen is satisfied for these simulated sizes, but a uniform exact step/tick validation is **not yet complete across both venues**. In particular, Gate.io's precision fields must be checked against authoritative order-entry increment/tick semantics before the engine can round and submit safely; never infer a provider increment from a decimal-place count without confirming the venue contract.
 - Remaining venue-bound blockers: exact order-entry quantity/price increment semantics for every selected venue, per-symbol max quantity/funds and fee constraints where applicable, a deterministic venue-selection rule, fresh quote/book validation at order time, and persisted fill provenance. These must be implemented and tested in disposable fixtures before any production proposal.
 - No pair is approved for activation. No Production writes, migrations, schema/RPC changes, pair activation, Cron/order-engine changes, merge, or deployment occurred.
+
+
+## Exact order increments mapped into the isolated preflight — 2026-12-07
+
+The preflight adapter now emits explicit `quantity_step` and `price_step` fields, and exposes an `execution_increments_known` check separately from minimum-rule completeness.
+
+- Gate.io documents `amount_precision` as quantity precision and `precision` as price precision. The adapter converts these integer decimal scales to exact decimal quantum strings (for example, scale 4 -> `0.0001`); malformed, missing, negative, or out-of-range scales remain unknown. It also preserves `max_base_amount` and `max_quote_amount`.
+- KuCoin documents `baseIncrement` as the quantity step and `priceIncrement` as the price tick; the adapter maps these exact decimal strings directly to `quantity_step` and `price_step`. It separately preserves `quoteIncrement`, `baseMaxSize`, and `quoteMaxSize`.
+- Added deterministic fixture assertions for both providers, including the mapped exact increments and the independent completeness flag. CI has not yet been observed for these latest code/test commits; do not treat the mapping as CI-verified until the new workflow completes.
+- Provider references: [Gate.io Spot Currency Pairs](https://www.gate.com/docs/developers/apiv4/en/spot/) and [KuCoin Get All Symbols](https://www.kucoin.com/docs-new/rest/spot-trading/market-data/get-all-symbols).
+- This closes the documented precision-to-step mapping gap at the metadata-adapter layer only. It does not yet prove private order-entry acceptance, fee handling, market-order semantics, or live execution. Keep all production pairs blocked pending CI and isolated end-to-end order-entry validation.
+- No Production writes, migrations, schema/RPC changes, pair activation, Cron/order-engine changes, merge, or deployment occurred.
