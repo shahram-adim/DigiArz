@@ -86,8 +86,10 @@ function candidateIndex(input) {
       invalid.push({ base_symbol: base || null, coingecko_id: id || null, reason: "invalid_symbol_or_canonical_identity" });
       continue;
     }
+    // EVM hex addresses are case-insensitive; base58 and other contract formats are not.
+    const normalizedContract = /^0x[0-9a-fA-F]+$/.test(contract_address) ? contract_address.toLowerCase() : contract_address;
     const identity_key = hasChain
-      ? `contract:${chain}:${contract_address.toLowerCase()}`
+      ? `contract:${chain}:${normalizedContract}`
       : `coingecko:${id}`;
     if (!groups.has(base)) groups.set(base, []);
     groups.get(base).push({ identity_key, coingecko_id: id, chain: hasChain ? chain : null, contract_address: hasChain ? contract_address : null });
