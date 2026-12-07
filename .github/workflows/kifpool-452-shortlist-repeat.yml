@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           symbols="$(cat assets/kifpool-452-shortlist-symbols-2026-12-07.txt)"
-          jq --arg csv "$symbols" '[.[] | select((("," + $csv + ",") | contains("," + .base_symbol + ",")))]' assets/kifpool-candidates-2026-12-06.json > kifpool-452-shortlist-input.json
+          jq --arg csv "$symbols" '[.[] | select(.base_symbol as $s | (("," + $csv + ",") | contains("," + $s + ",")))]' assets/kifpool-candidates-2026-12-06.json > kifpool-452-shortlist-input.json
           count="$(jq 'length' kifpool-452-shortlist-input.json)"
           test "$count" = "301"
           echo "Shortlist candidates: $count"
