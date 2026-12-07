@@ -7,7 +7,7 @@ import { assessExecutionGate } from "./size-specific-execution-gate.mjs";
 import { adaptExecutionGateResult } from "./venue-gate-adapter.mjs";
 import { buildVenueExecutionPlan } from "./venue-order-intent.mjs";
 
-export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policyId, selectedCandidate, intent, snapshot } = {}) {
+export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policyId, selectedCandidate, intent, snapshot, observedAt } = {}) {
   if (!gateInput || !gatePolicy || !policyId || !selectedCandidate || !intent || !snapshot)
     return { status:"blocked", reason:"missing-review-input", dispatchable:false, submissionEnabled:false, plan:null };
   if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId)
