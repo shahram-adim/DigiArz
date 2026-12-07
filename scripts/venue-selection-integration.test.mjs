@@ -80,3 +80,33 @@ test("does not select a venue when metadata preflight did not pass even if execu
   assert.equal(gate.pass, false);
   assert.equal(chooseVenue([candidateFromGate(row, { ...gate, pass: true })]), null);
 });
+
+
+test("connects the sell-side size-specific gate into venue selection", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  assert.equal(adapted.ok, true);
+  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "sell", quantity: "1" }, policy);
+  assert.equal(gate.pass, true);
+  assert.equal(Number.isFinite(gate.spreadBps), true);
+  assert.equal(Number.isFinite(gate.slippageBps), true);
+
+  const selected = chooseVenue([candidateFromGate(row, gate)]);
+  assert.equal(selected.provider, "Gate.io");
+  assert.equal(selected.execution_gate_pass, true);
+});
+
+test("rejects sell-side selection when the requested size exceeds available bid depth", () => {
+  const row = preflightRow({
+    orderbook: {
+      ...preflightRow().orderbook,
+      bids: [["10.00", "0.5"]]
+    }
+  });
+  const adapted = adaptVenuePreflightRow(row);
+  assert.equal(adapted.ok, true);
+  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "sell", quantity: "1" }, policy);
+  assert.equal(gate.pass, false);
+  assert.equal(gate.reason, "insufficient_order_book_depth");
+  assert.equal(chooseVenue([candidateFromGate(row, gate)]), null);
+});
