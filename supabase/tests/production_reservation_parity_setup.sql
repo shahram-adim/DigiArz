@@ -678,23 +678,6 @@ BEGIN
     );
 END;
 $function$;
-),
- side text NOT NULL DEFAULT 'sell' CHECK(side IN ('buy','sell')),
- order_kind text NOT NULL CHECK(order_kind IN ('take_profit','stop_loss','stop_limit')),
- trigger_price numeric NOT NULL CHECK(trigger_price>0),
- amount numeric NOT NULL CHECK(amount>0),
- status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','triggered','filled','cancelled','rejected')),
- execution_order_id uuid REFERENCES public.orders(id) ON DELETE SET NULL,
- executed_price numeric CHECK(executed_price IS NULL OR executed_price>0),
- attempt_count integer NOT NULL DEFAULT 0 CHECK(attempt_count>=0),
- last_error text, triggered_at timestamptz, executed_at timestamptz,
- created_at timestamptz NOT NULL DEFAULT now(),
- updated_at timestamptz NOT NULL DEFAULT now(),
- limit_price numeric,
- CONSTRAINT conditional_orders_stop_limit_fields_chk CHECK(
- (order_kind='stop_limit' AND limit_price IS NOT NULL AND limit_price>0)
- OR (order_kind IN ('take_profit','stop_loss') AND limit_price IS NULL))
-);
 
 -- Seed deterministic disposable account, market pair, and 0.1% maker fee.
 INSERT INTO auth.users VALUES('20000000-0000-4000-8000-000000000001');
