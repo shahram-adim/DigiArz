@@ -46,8 +46,8 @@ The replay's single static sizing exception is `KuCoin|SATS-USDT`, rejected with
 
 ## Required follow-up before any pair admission
 
-1. Resolve the 12 single-letter candidate identities against authoritative source records; do not infer identity from ticker alone.
-2. Keep CATE/CATECOIN blocked until the canonical identity conflict is resolved.
+1. The 12 one-character candidates now pass the generic symbol-length check only when a canonical CoinGecko ID is supplied; this is validation of input identity, not proof of the token/venue instrument mapping. Keep that mapping subject to normal venue and canonical identity checks.
+2. Keep CATE/CATECOIN blocked until authoritative metadata resolves why one canonical ID is paired with two base symbols. Do not select either representation by guesswork.
 3. Re-capture timestamp-stale books and verify repeated freshness before treating those markets as candidates.
 4. Keep ACE excluded until active status and a valid two-sided book are both confirmed in a new capture.
 5. Keep KuCoin SATS-USDT excluded for the tested order size until max-base sizing is explicitly handled and covered by tests.
@@ -124,3 +124,16 @@ The previously rejected 12 one-character candidates are no longer rejected by th
 The passing count increased from 741 to 769 in this capture. Freshness remains snapshot-dependent: 144 of 913 two-sided books did not meet the <=60-second timestamp requirement. A preflight pass is not proof of continuous liquidity, depth for arbitrary order sizes, region/account eligibility, fee parity, or authorization to activate a pair.
 
 All four workflows on the PR head completed successfully: exact-decimal tests (run `47879948529`), offline Kifpool audit tests (`47879948484`), offline venue simulator tests (`47879948477`), and reservation lifecycle tests (`47879948599`). PR #82 remains open, Draft, and unmerged.
+
+
+## Disposition correction after canonical one-character validation fix
+
+The earlier 14-row rejection list is historical and is superseded by the post-fix capture on `10184ebc5e37fc7c2857ad693c10bb33f00501c8`. The 12 single-character candidates (A, B, C, F, G, H, M, O, Q, S, T, W) are no longer rejected solely for symbol length when their canonical CoinGecko IDs are present. This does not independently verify each exchange's instrument mapping.
+
+The only candidate-index rejects in the post-fix capture are:
+- `catecoin` with base symbol `CATE`
+- `catecoin` with base symbol `CATECOIN`
+
+Both remain quarantined because the source candidate file assigns one canonical ID to two different base symbols. No authoritative venue/project evidence in the current candidate record chooses between them. The fail-closed behavior and regression test are retained. The next safe step is to enrich the candidate source with separately verified canonical symbol evidence (including source URL and retrieval date) before changing either representation; do not relax the collision check.
+
+This is a documentation-only correction to the historical triage; it does not change candidate data, trading eligibility, Supabase, or Production.
