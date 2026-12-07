@@ -1,7 +1,7 @@
 /**
  * Explicit bridge from assessExecutionGate output to venue-order-intent input.
- * Verifies that the exact book and market identity passed to Stage D match
- * the snapshot/candidate later consumed by Stage B. Offline only.
+ * Exact book, identity, intent, policy and selector metrics must match.
+ * Offline only; this never authorizes or submits an order.
  */
 function sameJson(a,b) { return JSON.stringify(a) === JSON.stringify(b); }
 export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandidate, intent, snapshot, policyId, gatePolicy } = {}) {
@@ -26,7 +26,8 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
       gateInput.active !== snapshot.active || gateInput.identityValid !== selectedCandidate.identity_valid)
     return { pass:false, reason:"gate-snapshot-mismatch" };
   if (!["buy","sell"].includes(intent.side) || typeof intent.quantity !== "string" ||
-      gateResult.side !== intent.side || gateResult.sizeBase !== intent.quantity)
+      gateInput.sizeBase !== intent.quantity || gateResult.side !== intent.side ||
+      gateResult.sizeBase !== intent.quantity)
     return { pass:false, reason:"gate-intent-mismatch" };
   if (gateResult.timestampAgeMs !== gateInput.timestampAgeMs ||
       !Number.isSafeInteger(gateResult.timestampAgeMs) || gateResult.timestampAgeMs < 0 ||
@@ -34,11 +35,16 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
     return { pass:false, reason:"gate-freshness-mismatch" };
   for (const key of ["vwap","quoteAmount","spreadBps","slippageBps"]) {
     if (typeof gateResult[key] !== "string" ||
-        !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(gateResult[key]))
+        !/^(?:0|[1-9]\\d*)(?:\\.\\d{1,18})?$/.test(gateResult[key]))
       return { pass:false, reason:"invalid-gate-metric:"+key };
   }
+  if (selectedCandidate.spread_bps !== gateResult.spreadBps ||
+      selectedCandidate.slippage_bps !== gateResult.slippageBps)
+    return { pass:false, reason:"selector-gate-metrics-mismatch" };
   return {
-    pass:true, provider, symbol, side:gateResult.side, quantity:gateResult.sizeBase,
+    pass:true, policyId:policyId.trim(),
+    policyLimits:{maxSpreadBps:gatePolicy.maxSpreadBps,maxSlippageBps:gatePolicy.maxSlippageBps},
+    provider, symbol, side:gateResult.side, quantity:gateResult.sizeBase,
     bestExecutablePrice:gateResult.vwap, quoteFunds:gateResult.quoteAmount,
     spreadBps:gateResult.spreadBps, slippageBps:gateResult.slippageBps,
     dispatchable:false, submissionEnabled:false
