@@ -23,7 +23,7 @@ for (const [index, row] of candidates.entries()) {
   try { sourceHost = new URL(sourceUrl).hostname.toLowerCase(); } catch {}
   const secondaryOnlySource = sourceHost === 'coingecko.com' || sourceHost.endsWith('.coingecko.com');
   let validVerifiedDate = false;
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(verifiedAt)) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(verifiedAt)) {
     try { validVerifiedDate = new Date(`${verifiedAt}T00:00:00.000Z`).toISOString().slice(0, 10) === verifiedAt; } catch {}
   }
   if (!symbol) throw new Error(`Candidate ${index} has no base_symbol`);
