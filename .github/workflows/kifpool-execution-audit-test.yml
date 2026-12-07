@@ -14,6 +14,7 @@ on:
       - ".github/workflows/kifpool-execution-audit-test.yml"
 permissions:
   contents: read
+  actions: read
 jobs:
   offline-audit-tests:
     runs-on: ubuntu-latest
@@ -22,5 +23,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run exact-decimal audit tests
+      - name: Run exact-decimal unit tests
         run: python -m unittest discover -s scripts -p 'test_kifpool_execution_audit.py' -v
+      - name: Download captured three-round public fixture
+        uses: actions/download-artifact@v4
+        with:
+          name: kifpool-452-shortlist-repeat-evidence
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          run-id: 47778531761
+          path: /tmp/kifpool-repeat
+      - name: Audit 454 stable markets and simulate 1000 USDT depth with venue increments
+        run: |
+          python scripts/kifpool_execution_audit.py /tmp/kifpool-repeat/kifpool-452-round-1.json /tmp/kifpool-repeat/kifpool-452-round-2.json /tmp/kifpool-repeat/kifpool-452-round-3.json --output kifpool-execution-audit.json
+          python - <<'PY'
+          import json
+          d=json.load(open('kifpool-execution-audit.json'))
+          assert d['stable_market_rows']==454, d['stable_market_rows']
+          assert d['both_sides_1000usdt_depth_rows']==349, d['both_sides_1000usdt_depth_rows']
+          assert d['candidate_market_rows']==111, d['candidate_market_rows']
+          assert d['candidate_assets']==78, d['candidate_assets']
+          assert len(d['rule_sizing_failures'])==1, d['rule_sizing_failures']
+          assert d['rule_sizing_failures'][0]['symbol']=='SATS-USDT', d['rule_sizing_failures']
+          print('Captured-fixture assertions passed: 454 stable, 349 depth, 111 markets, 78 assets, SATS cap isolated')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-execution-audit-evidence
+          path: kifpool-execution-audit.json
+          retention-days: 7
