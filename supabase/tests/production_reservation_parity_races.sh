@@ -28,27 +28,27 @@ ORDER_ID="$("${PSQL[@]}" -Atc "SELECT id FROM public.orders WHERE user_id='$USER
 "${PSQL[@]}" -Atc "SELECT balance_usdt::numeric(20,3) FROM public.wallets WHERE user_id='$USER_ID'" | grep -qx '909.910'
 
 # Stop-Limit parent -> triggered child Limit -> partial fill -> cancellation -> parent sync.
-"\${PSQL[@]}" -c "UPDATE public.market_prices SET price=95,updated_at=now() WHERE symbol='BTCUSDT';" >/dev/null
-"\${PSQL[@]}" -c "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.place_stop_limit_order('BTCUSDT','buy',4,90,100);" >"$tmp/stop-place.out"
-STOP_PARENT_ID="$("\${PSQL[@]}" -Atc "SELECT id FROM public.orders WHERE user_id='$USER_ID' AND order_type='conditional' AND status='pending' ORDER BY created_at DESC LIMIT 1")"
-"\${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$STOP_PARENT_ID'" | grep -qx '400.400'
-"\${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'triggered'" | grep -qx '1'
-CHILD_ID="$("\${PSQL[@]}" -Atc "SELECT execution_order_id FROM public.conditional_orders WHERE order_id='$STOP_PARENT_ID'")"
+"${PSQL[@]}" -c "UPDATE public.market_prices SET price=95,updated_at=now() WHERE symbol='BTCUSDT';" >/dev/null
+"${PSQL[@]}" -c "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.place_stop_limit_order('BTCUSDT','buy',4,90,100);" >"$tmp/stop-place.out"
+STOP_PARENT_ID="$("${PSQL[@]}" -Atc "SELECT id FROM public.orders WHERE user_id='$USER_ID' AND order_type='conditional' AND status='pending' ORDER BY created_at DESC LIMIT 1")"
+"${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$STOP_PARENT_ID'" | grep -qx '400.400'
+"${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'triggered'" | grep -qx '1'
+CHILD_ID="$("${PSQL[@]}" -Atc "SELECT execution_order_id FROM public.conditional_orders WHERE order_id='$STOP_PARENT_ID'")"
 test -n "$CHILD_ID"
-"\${PSQL[@]}" -Atc "SELECT status FROM public.orders WHERE id='$STOP_PARENT_ID'" | grep -qx 'triggered'
-"\${PSQL[@]}" -Atc "SELECT status FROM public.conditional_orders WHERE order_id='$STOP_PARENT_ID'" | grep -qx 'triggered'
-"\${PSQL[@]}" -Atc "SELECT count(*) FROM public.order_reservations WHERE order_id='$STOP_PARENT_ID' AND status='released' AND released_amount=400.4" | grep -qx '1'
-"\${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$CHILD_ID'" | grep -qx '400.400'
-"\${PSQL[@]}" -Atc "SELECT public.process_limit_orders()->>'processed'" | grep -qx '1'
-"\${PSQL[@]}" -Atc "SELECT filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3)||':'||status FROM public.orders WHERE id='$CHILD_ID'" | grep -qx '1.000:3.000:partially_filled'
-"\${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'synced'" | grep -qx '1'
-"\${PSQL[@]}" -Atc "SELECT filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3)||':'||status FROM public.orders WHERE id='$STOP_PARENT_ID'" | grep -qx '1.000:3.000:triggered'
-"\${PSQL[@]}" -c "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.cancel_limit_order('$CHILD_ID'::uuid);" >"$tmp/stop-cancel-child.out"
-"\${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'synced'" | grep -qx '1'
-"\${PSQL[@]}" -Atc "SELECT status||':'||filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3) FROM public.orders WHERE id='$STOP_PARENT_ID'" | grep -qx 'cancelled:1.000:3.000'
-"\${PSQL[@]}" -Atc "SELECT status FROM public.conditional_orders WHERE order_id='$STOP_PARENT_ID'" | grep -qx 'cancelled'
-"\${PSQL[@]}" -Atc "SELECT status||':'||consumed_amount::numeric(20,3)||':'||released_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$CHILD_ID'" | grep -qx 'released:95.095:305.305'
-"\${PSQL[@]}" -Atc "SELECT balance_usdt::numeric(20,3) FROM public.wallets WHERE user_id='$USER_ID'" | grep -qx '814.815'
+"${PSQL[@]}" -Atc "SELECT status FROM public.orders WHERE id='$STOP_PARENT_ID'" | grep -qx 'triggered'
+"${PSQL[@]}" -Atc "SELECT status FROM public.conditional_orders WHERE order_id='$STOP_PARENT_ID'" | grep -qx 'triggered'
+"${PSQL[@]}" -Atc "SELECT count(*) FROM public.order_reservations WHERE order_id='$STOP_PARENT_ID' AND status='released' AND released_amount=400.4" | grep -qx '1'
+"${PSQL[@]}" -Atc "SELECT reserved_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$CHILD_ID'" | grep -qx '400.400'
+"${PSQL[@]}" -Atc "SELECT public.process_limit_orders()->>'processed'" | grep -qx '1'
+"${PSQL[@]}" -Atc "SELECT filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3)||':'||status FROM public.orders WHERE id='$CHILD_ID'" | grep -qx '1.000:3.000:partially_filled'
+"${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'synced'" | grep -qx '1'
+"${PSQL[@]}" -Atc "SELECT filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3)||':'||status FROM public.orders WHERE id='$STOP_PARENT_ID'" | grep -qx '1.000:3.000:triggered'
+"${PSQL[@]}" -c "SELECT set_config('request.jwt.claim.sub','$USER_ID',false); SELECT public.cancel_limit_order('$CHILD_ID'::uuid);" >"$tmp/stop-cancel-child.out"
+"${PSQL[@]}" -Atc "SELECT public.process_stop_limit_orders()->>'synced'" | grep -qx '1'
+"${PSQL[@]}" -Atc "SELECT status||':'||filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3) FROM public.orders WHERE id='$STOP_PARENT_ID'" | grep -qx 'cancelled:1.000:3.000'
+"${PSQL[@]}" -Atc "SELECT status FROM public.conditional_orders WHERE order_id='$STOP_PARENT_ID'" | grep -qx 'cancelled'
+"${PSQL[@]}" -Atc "SELECT status||':'||consumed_amount::numeric(20,3)||':'||released_amount::numeric(20,3) FROM public.order_reservations WHERE order_id='$CHILD_ID'" | grep -qx 'released:95.095:305.305'
+"${PSQL[@]}" -Atc "SELECT balance_usdt::numeric(20,3) FROM public.wallets WHERE user_id='$USER_ID'" | grep -qx '814.815'
 
 # Restore isolated fixture balance; test concurrent placement and cancellation.
 "${PSQL[@]}" -c "UPDATE public.wallets SET balance_usdt=1000 WHERE user_id='$USER_ID';" >/dev/null
