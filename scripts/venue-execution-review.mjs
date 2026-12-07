@@ -10,7 +10,7 @@ import { buildVenueExecutionPlan } from "./venue-order-intent.mjs";
 export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policyId, selectedCandidate, intent, snapshot } = {}) {
   if (!gateInput || !gatePolicy || !policyId || !selectedCandidate || !intent || !snapshot)
     return { status:"blocked", reason:"missing-review-input", dispatchable:false, submissionEnabled:false, plan:null };
-  if (typeof policyId !== "string" || !policyId.trim())
+  if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId)
     return { status:"blocked", reason:"policy-id-required", dispatchable:false, submissionEnabled:false, plan:null };
   if (snapshot.eventTimestamp == null || !Number.isFinite(Date.parse(snapshot.eventTimestamp)))
     return { status:"blocked", reason:"snapshot-timestamp-invalid", dispatchable:false, submissionEnabled:false, plan:null };
