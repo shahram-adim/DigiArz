@@ -6,6 +6,7 @@ import { evaluateVenueExecutionGate } from "./venue-execution-gate.mjs";
 
 const now = Date.parse("2026-12-07T10:00:30.000Z");
 const policy = { now, maxAgeMs: 60_000, maxSpreadBps: 20, maxSlippageBps: 20 };
+const selectionPolicy = { maxSpreadBps: "20", maxSlippageBps: "20", ranking: ["spread_bps", "slippage_bps"], tieBreakers: [{ field: "provider", direction: "asc" }, { field: "venue_symbol", direction: "asc" }] };
 
 function preflightRow(overrides = {}) {
   return {
@@ -39,6 +40,10 @@ function candidateFromGate(row, gate) {
     venue_symbol: row.venue_symbol,
     preflight_pass: row.checks.active_market === true,
     execution_gate_pass: gate.pass === true,
+    active_market: row.checks?.active_market === true,
+    identity_valid: true,
+    fresh: gate.pass === true,
+    sufficient_depth: gate.pass === true,
     spread_bps: gate.spreadBps,
     slippage_bps: gate.slippageBps
   };
@@ -53,7 +58,7 @@ test("connects adapted preflight through size-specific execution gate into venue
   assert.equal(Number.isFinite(gate.spreadBps), true);
   assert.equal(Number.isFinite(gate.slippageBps), true);
 
-  const selected = chooseVenue([candidateFromGate(row, gate)]);
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
   assert.equal(selected.provider, "Gate.io");
   assert.equal(selected.execution_gate_pass, true);
 });
@@ -69,7 +74,7 @@ test("does not select a venue when the size-specific gate rejects stale provider
   assert.equal(adapted.ok, true);
   const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
   assert.equal(gate.pass, false);
-  assert.equal(chooseVenue([candidateFromGate(row, gate)]), null);
+  assert.equal(chooseVenue([candidateFromGate(row, gate)], selectionPolicy), null);
 });
 
 test("does not select a venue when metadata preflight did not pass even if execution gate passed", () => {
@@ -78,7 +83,7 @@ test("does not select a venue when metadata preflight did not pass even if execu
   assert.equal(adapted.ok, true);
   const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
   assert.equal(gate.pass, false);
-  assert.equal(chooseVenue([candidateFromGate(row, { ...gate, pass: true })]), null);
+  assert.equal(chooseVenue([candidateFromGate(row, { ...gate, pass: true })], selectionPolicy), null);
 });
 
 
@@ -91,7 +96,7 @@ test("connects the sell-side size-specific gate into venue selection", () => {
   assert.equal(Number.isFinite(gate.spreadBps), true);
   assert.equal(Number.isFinite(gate.slippageBps), true);
 
-  const selected = chooseVenue([candidateFromGate(row, gate)]);
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
   assert.equal(selected.provider, "Gate.io");
   assert.equal(selected.execution_gate_pass, true);
 });
@@ -108,5 +113,5 @@ test("rejects sell-side selection when the requested size exceeds available bid 
   const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "sell", quantity: "1" }, policy);
   assert.equal(gate.pass, false);
   assert.equal(gate.reason, "insufficient_order_book_depth");
-  assert.equal(chooseVenue([candidateFromGate(row, gate)]), null);
+  assert.equal(chooseVenue([candidateFromGate(row, gate)], selectionPolicy), null);
 });
