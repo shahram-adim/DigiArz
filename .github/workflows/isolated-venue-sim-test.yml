@@ -13,6 +13,7 @@ on:
     paths:
       - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/isolated-venue-execution-sim.test.mjs"
+      - "scripts/venue-selection-integration.test.mjs"
       - "scripts/kifpool-venue-execution-replay.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
 permissions:
