@@ -1,7 +1,7 @@
 const SCALE=10n**18n;
 export function units(value){
  const raw=String(value);
- if(!/^(?:0|[1-9]\\d*)(?:\\.\\d{1,18})?$/.test(raw)) throw new TypeError("invalid_decimal");
+ if(!/^(?:0|[1-9]\d*)(?:\\.\d{1,18})?$/.test(raw)) throw new TypeError("invalid_decimal");
  const [w,f=""]=raw.split(".");
  return BigInt(w)*SCALE+BigInt((f+"0".repeat(18)).slice(0,18));
 }
@@ -41,7 +41,7 @@ export function applyFill(book,{orderId,fillId,baseQuantity,quoteQuantity}){
  if(book.fills[fillId]){if(book.fills[fillId]!==orderId)throw new Error("fill_id_conflict");return {duplicate:true,order:snapshot(o)};}
  if(o.status!=="open")throw new Error("order_not_open");
  const base=units(baseQuantity),quote=units(quoteQuantity);positive(base);positive(quote);
- const fee=ceilMul(quote,o.feeRate);
+ const fee=mul(quote,o.feeRate);
  if(o.side==="buy"){
   const debit=quote+fee;if(debit>o.reservedRemaining)throw new Error("buy_fill_exceeds_reserved_quote");
   const qw=walletFor(book,o.quoteAsset),bw=walletFor(book,o.baseAsset);
