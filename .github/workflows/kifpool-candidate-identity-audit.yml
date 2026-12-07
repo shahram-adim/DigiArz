@@ -1,9 +1,16 @@
 name: Kifpool candidate identity audit
 
 on:
+  push:
+    branches:
+      - 'feat/kifpool-venue-readonly-preflight-2026-12-06'
+    paths:
+      - 'assets/kifpool-candidates-*.json'
+      - 'scripts/audit-kifpool-candidate-identities.mjs'
+      - '.github/workflows/kifpool-candidate-identity-audit.yml'
   pull_request:
     paths:
-      - 'scripts/data/kifpool-candidates-*.json'
+      - 'assets/kifpool-candidates-*.json'
       - 'scripts/audit-kifpool-candidate-identities.mjs'
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   workflow_dispatch:
