@@ -54,3 +54,21 @@ test("rejects fills after close and close is idempotent",()=>{
  assert.throws(()=>applyFill(b,{orderId:"b1",fillId:"late",baseQuantity:"0.1",quoteQuantity:"10"}),/order_not_open/);
  assert.throws(()=>applyFill(b,{orderId:"b1",baseQuantity:"0.1",quoteQuantity:"10"}),/missing_fill_id/);
 });
+
+test("fully filled buy closes as filled and releases fee-buffer remainder",()=>{
+ const b=createLedger({USDT:{available:"1000"},BTC:{available:"0"}});
+ reserveOrder(b,{orderId:"full-buy",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"500"});
+ applyFill(b,{orderId:"full-buy",fillId:"full-fill",baseQuantity:"0.005",quoteQuantity:"500"});
+ closeOrder(b,"full-buy");
+ assert.equal(b.orders["full-buy"].status,"filled");
+ assert.deepEqual(walletSnapshot(b).USDT,{available:"499.5",reserved:"0"});
+});
+test("fully filled sell closes as filled without returning consumed base",()=>{
+ const b=createLedger({BTC:{available:"1"},USDT:{available:"0"}});
+ reserveOrder(b,{orderId:"full-sell",side:"sell",baseAsset:"BTC",quoteAsset:"USDT",baseQuantity:"1"});
+ applyFill(b,{orderId:"full-sell",fillId:"full-sell-fill",baseQuantity:"1",quoteQuantity:"100"});
+ closeOrder(b,"full-sell");
+ assert.equal(b.orders["full-sell"].status,"filled");
+ assert.deepEqual(walletSnapshot(b).BTC,{available:"0",reserved:"0"});
+ assert.equal(walletSnapshot(b).USDT.available,"99.9");
+});
