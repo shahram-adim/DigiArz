@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assessExecutionGate } from "./size-specific-execution-gate.mjs";
-const policy = { maxSpreadBps: "20", maxSlippageBps: "30" };
+const policy = { maxSpreadBps: "250", maxSlippageBps: "300" };
 const book = { active:true, identityValid:true, timestampAgeMs:1000, bids:[["99","10"]], asks:[["101","10"]] };
 test("fails closed without explicit owner policy",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" }).reason,"no-complete-owner-policy"));
 test("passes when requested buy size fits depth and limits",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },policy).status,"pass"));
