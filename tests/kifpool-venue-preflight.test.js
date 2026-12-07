@@ -239,3 +239,22 @@ test("rejects incomplete chain-contract identity instead of falling back to Coin
   assert.equal(report.counts.candidates_unique_unambiguous, 0);
   assert.equal(report.rejected[0].reason, "invalid_symbol_or_canonical_identity");
 });
+
+
+test("accepts chain-contract canonical identity without a CoinGecko ID", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { base_symbol: "CATE", chain: "solana", contract_address: "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump" },
+  ], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 1);
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
+  assert.equal(report.candidates[0].coingecko_id, null);
+  assert.equal(report.candidates[0].chain, "solana");
+});
