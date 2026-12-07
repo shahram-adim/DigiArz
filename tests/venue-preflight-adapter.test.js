@@ -67,7 +67,7 @@ test("rejects mismatched venue identity and unknown market rules", () => {
 test("adapted depth is evaluated by the exact-decimal gate without float conversion", () => {
   const adapted = adaptVenuePreflightRow(row());
   assert.equal(adapted.ok, true);
-  const result = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "2" }, {
+  const result = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1.4" }, {
     now: Date.parse("2026-12-06T20:00:30.000Z"),
     maxAgeMs: 60_000, maxSpreadBps: 30, maxSlippageBps: 20,
   });
@@ -97,7 +97,7 @@ test("maps the actual preflight report's quantity steps and venue maximums", () 
       max_base_amount: "1.5",
       min_quote_amount: "5",
       min_funds: "6",
-      max_quote_amount: "15",
+      max_quote_amount: "12",
       quantity_step: "0.001",
       price_step: "0.01",
       amount_precision: 3,
@@ -110,7 +110,7 @@ test("maps the actual preflight report's quantity steps and venue maximums", () 
   assert.equal(adapted.snapshot.rules.priceStep, "0.01");
   assert.equal(adapted.snapshot.rules.maxQuantity, "1.5");
   assert.equal(adapted.snapshot.rules.minFunds, "6");
-  assert.equal(adapted.snapshot.rules.maxFunds, "15");
+  assert.equal(adapted.snapshot.rules.maxFunds, "12");
 
   const overMaximumQuantity = evaluateVenueExecutionGate(
     adapted.snapshot, { side: "buy", quantity: "1.501" },
