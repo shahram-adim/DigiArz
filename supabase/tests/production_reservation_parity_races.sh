@@ -9,6 +9,7 @@ PSQL=(psql -X -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -v ON_ERRO
 USER_ID='20000000-0000-4000-8000-000000000001'
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+trap 'rc=$?; echo "reservation parity failure: line=$LINENO status=$rc command=$BASH_COMMAND"; exit "$rc"' ERR
 
 # Real captured placement RPC -> real captured worker -> real captured cancellation RPC.
 # The preceding market-RPC suite intentionally spends the fixture wallet; reset its disposable balance.
