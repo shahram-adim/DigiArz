@@ -64,7 +64,7 @@ The audited execution RPC currently checks an enabled demo pair and a fresh `mar
 
 ## Updated Kifpool public venue preflight — CI run 47693844666 (2026-12-06 19:51 UTC)
 
-This newer artifact supersedes the earlier CI #4052 snapshot above for the 727-row candidate export. The run completed successfully and its JSON artifact was downloaded and inspected.
+This 2026-12-06 artifact is historical and is superseded by the newer CI #4052 snapshot dated 2026-12-07 above. The figures below must not be treated as the latest preflight result. The run completed successfully and its JSON artifact was downloaded and inspected.
 
 - Input: 727 candidate rows; 713 unique unambiguous candidates; 14 rejected (12 one-character symbols and both rows for the ambiguous `catecoin` mapping).
 - Returned venue-market records: 894 (631 Gate.io, 263 KuCoin). Of these, 893 had an active market with a positive two-sided book; one Gate.io record (`endurance` / `ACE_USDT`) was inactive and had no qualifying two-sided book.
