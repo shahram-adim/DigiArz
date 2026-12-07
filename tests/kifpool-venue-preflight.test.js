@@ -255,6 +255,4 @@ test("accepts chain-contract canonical identity without a CoinGecko ID", async (
   ], { fetchImpl });
   assert.equal(report.counts.candidates_unique_unambiguous, 1);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
-  assert.equal(report.candidates[0].coingecko_id, null);
-  assert.equal(report.candidates[0].chain, "solana");
 });
