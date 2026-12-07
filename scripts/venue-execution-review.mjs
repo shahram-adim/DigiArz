@@ -8,7 +8,7 @@ import { adaptExecutionGateResult } from "./venue-gate-adapter.mjs";
 import { buildVenueExecutionPlan } from "./venue-order-intent.mjs";
 
 export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policyId, selectedCandidate, intent, snapshot, observedAt } = {}) {
-  if (!gateInput || !gatePolicy || !policyId || !selectedCandidate || !intent || !snapshot)
+  if (!gateInput || !gatePolicy || !selectedCandidate || !intent || !snapshot)
     return { status:"blocked", reason:"missing-review-input", dispatchable:false, submissionEnabled:false, plan:null };
   if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId)
     return { status:"blocked", reason:"policy-id-required", dispatchable:false, submissionEnabled:false, plan:null };
@@ -17,8 +17,8 @@ export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policy
   if (!Number.isFinite(eventMs) || !Number.isFinite(observedMs) || observedMs < eventMs ||
       observedMs - eventMs !== gateInput.timestampAgeMs)
     return { status:"blocked", reason:"snapshot-timestamp-age-mismatch", dispatchable:false, submissionEnabled:false, plan:null };
-  if (gateInput.bids?.length !== snapshot.book?.bids?.length ||
-      gateInput.asks?.length !== snapshot.book?.asks?.length)
+  if (JSON.stringify(gateInput.bids) !== JSON.stringify(snapshot.book?.bids) ||
+      JSON.stringify(gateInput.asks) !== JSON.stringify(snapshot.book?.asks))
     return { status:"blocked", reason:"gate-snapshot-depth-mismatch", dispatchable:false, submissionEnabled:false, plan:null };
   const evaluated = assessExecutionGate(gateInput, gatePolicy);
   if (evaluated.status !== "pass")
