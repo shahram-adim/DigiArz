@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-07  
 **Source fixture:** three-round public capture artifact from workflow [47778531761](https://github.com/shahram-adim/DigiArz/actions/runs/47778531761)  
-**Replay CI:** [47782696261](https://github.com/shahram-adim/DigiArz/actions/runs/47782696261)  
-**Evidence artifact:** `kifpool-78-execution-replay-evidence`, artifact ID `16043098317`, SHA-256 `8080b6539b2f690b0f1b23b13400671053db067ea79f9dd6ff1758e676864a59`.
+**Replay CI:** [47782919885](https://github.com/shahram-adim/DigiArz/actions/runs/47782919885)  
+**Evidence artifact:** `kifpool-78-execution-replay-evidence`, artifact ID `16043640974`, SHA-256 `6749c850a14e042d205a1bd395f6bfa484828ce2f363ab2c35441393cdf240e3`.
 
 ## Results
 
@@ -15,16 +15,18 @@
 
 ## Actual quote amounts after depth consumption
 
-The quantity is derived from a 1,000-USDT target at the best quote, floored to the venue quantity step. The actual simulated execution amount therefore moves with the captured book:
+The buy replay now enforces a **hard 1,000-USDT quote-spend ceiling**, consuming asks only while the next venue-valid quantity increment remains within budget. The maximum unused budget caused by quantity-step granularity was 0.61776 USDT.
+
+Sell quantity is sized to 1,000 USDT at the best bid, then bids are consumed; realized proceeds can be lower because of spread and depth.
 
 | Side | Actual quote range | Aggregate simulated fee |
 |---|---:|---:|
-| Buy | 999.9426–1,004.4382404 USDT | 111.16901161799244 USDT |
-| Sell | 995.07505–999.99999357 USDT | 110.82147781523558 USDT |
+| Buy (hard spend cap) | 999.38224–999.9999999999997 USDT | 110.99799250839682 USDT |
+| Sell (best-bid target size) | 995.07505–999.99999357 USDT | 110.82147781523558 USDT |
 
-These values are important: **this replay is not a strict 1,000-USDT quote-budget guarantee**. Buy execution can exceed the nominal target after walking the book; sell proceeds can be lower. A production-ready quote-budget/reservation contract must cap buy spend and define sell quantity/proceeds explicitly before venue execution is considered.
+The replay produced **222/222 full simulated side orders** across 111 markets, with an assumed 0.1% fee. It consumed 630 ask-side and 620 bid-side levels; no order used more than 18 of the 20 captured levels. Fees are calculated on the actual simulated quote amount.
 
-The replay consumed 630 ask-side and 620 bid-side levels across the 222 orders; no replay used more than 18 of the 20 captured levels.
+This is still not a production reservation contract: sell quantity/proceeds policy, fee-asset selection, venue fee schedules, quote freshness at acceptance, latency and book movement must be integrated and tested before any live venue execution design can be approved.
 
 ## Venue rule exception
 
