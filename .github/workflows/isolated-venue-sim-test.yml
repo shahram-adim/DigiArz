@@ -33,6 +33,8 @@ on:
       - "tests/venue-execution-gate.test.js"
       - "tests/venue-preflight-adapter.test.js"
       - "scripts/kifpool-venue-execution-replay.mjs"
+      - "scripts/size-specific-execution-gate.mjs"
+      - "scripts/size-specific-execution-gate.test.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
 permissions:
   contents: read
