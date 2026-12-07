@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { assessExecutionGate } from "./size-specific-execution-gate.mjs";
+const policy = { maxSpreadBps: "20", maxSlippageBps: "30" };
+const book = { active:true, identityValid:true, timestampAgeMs:1000, bids:[["99","10"]], asks:[["101","10"]] };
+test("fails closed without explicit owner policy",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" }).reason,"no-complete-owner-policy"));
+test("passes when requested buy size fits depth and limits",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },policy).status,"pass"));
+test("blocks insufficient requested-size depth",()=>assert.equal(assessExecutionGate({ ...book, asks:[["101","0.5"]], side:"buy", sizeBase:"1" },policy).reason,"insufficient-size-specific-depth"));
+test("blocks spread beyond explicit policy",()=>assert.equal(assessExecutionGate({ ...book, bids:[["90","10"]], asks:[["110","10"]], side:"buy", sizeBase:"1" },policy).reason,"spread-limit-exceeded"));
+test("blocks slippage beyond explicit policy",()=>assert.equal(assessExecutionGate({ ...book, asks:[["101","0.1"],["110","10"]], side:"buy", sizeBase:"1" },policy).reason,"slippage-limit-exceeded"));
+test("blocks stale book",()=>assert.equal(assessExecutionGate({ ...book, timestampAgeMs:60001, side:"buy", sizeBase:"1" },policy).reason,"stale-or-unknown-book"));
+test("blocks invalid identity and inactive market",()=>assert.equal(assessExecutionGate({ ...book, identityValid:false, side:"buy", sizeBase:"1" },policy).reason,"inactive-or-invalid-identity"));
+test("supports sell-side depth and VWAP",()=>assert.equal(assessExecutionGate({ ...book, side:"sell", sizeBase:"1" },policy).status,"pass"));
+test("uses exact decimal strings for tiny sizes",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"0.000000000000000001" },policy).status,"pass"));
