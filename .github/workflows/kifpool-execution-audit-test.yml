@@ -18,6 +18,7 @@ on:
     branches:
       - "feat/kifpool-venue-readonly-preflight-2026-12-06"
     paths:
+      - "scripts/venue-selector.mjs"
       - "scripts/kifpool_execution_audit.py"
       - "scripts/test_kifpool_execution_audit.py"
       - "scripts/size-specific-execution-gate.mjs"
