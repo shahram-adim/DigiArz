@@ -10,7 +10,7 @@ function row(overrides = {}) {
     market_rules: {
       minimum_rules_known: true, min_base_amount: "0.01", min_quote_amount: "5",
       min_funds: "5", amount_precision: null, price_precision: null,
-      base_increment: "0.001", quote_increment: "0.01",
+      base_increment: "0.001", quote_increment: "0.1", price_increment: "0.01",
     },
     orderbook: {
       provider: "KuCoin", venue_symbol: "ABC-USDT",
@@ -45,7 +45,7 @@ test("fails closed when a reported minimum or increment cannot be represented ex
   assert.equal(adaptVenuePreflightRow(badMinimum).reason, "invalid_market_minimum_decimal");
   const badIncrement = row({ market_rules: { ...row().market_rules, base_increment: "1e-19" } });
   assert.equal(adaptVenuePreflightRow(badIncrement).reason, "invalid_market_increment_decimal");
-  const missingTick = row({ market_rules: { ...row().market_rules, price_precision: null, quote_increment: null } });
+  const missingTick = row({ market_rules: { ...row().market_rules, price_precision: null, price_increment: null } });
   assert.equal(adaptVenuePreflightRow(missingTick).reason, "market_increment_or_precision_unknown");
 });
 
