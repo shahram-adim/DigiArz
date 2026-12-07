@@ -1,0 +1,74 @@
+/**
+ * Isolated, deterministic size-specific order-book execution gate.
+ * Offline only: no network, credentials, database, or order submission.
+ * All prices/sizes/limits are decimal strings; calculations use BigInt fixed scale.
+ */
+const SCALE = 10n ** 18n;
+function units(v, name) {
+  if (typeof v !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(v)) throw new TypeError(name + "_invalid_decimal");
+  const [w, f = ""] = v.split(".");
+  return BigInt(w) * SCALE + BigInt((f + "0".repeat(18)).slice(0, 18));
+}
+function fmt(v) {
+  const whole = v / SCALE, frac = (v % SCALE).toString().padStart(18, "0").replace(/0+$/, "");
+  return frac ? whole + "." + frac : whole.toString();
+}
+function blocked(reason, extra = {}) { return { status: "blocked", reason, ...extra }; }
+function consume(levels, requested, side) {
+  let remaining = requested, base = 0n, quote = 0n;
+  for (const level of levels) {
+    if (!Array.isArray(level) || level.length < 2) continue;
+    let price, size;
+    try { price = units(String(level[0]), "level_price"); size = units(String(level[1]), "level_size"); } catch { continue; }
+    if (price <= 0n || size <= 0n) continue;
+    const take = size < remaining ? size : remaining;
+    base += take;
+    quote += (price * take) / SCALE;
+    remaining -= take;
+    if (remaining === 0n) break;
+  }
+  if (remaining > 0n) return { sufficient: false, base, quote, remaining };
+  return { sufficient: true, base, quote, remaining: 0n, vwap: (quote * SCALE) / base };
+}
+/**
+ * input: {side:"buy"|"sell", sizeBase:"...", bids:[[price,size]], asks:[[price,size]],
+ *         active:true, identityValid:true, timestampAgeMs: integer}
+ * policy must explicitly provide maxSpreadBps and maxSlippageBps as decimal strings.
+ */
+export function assessExecutionGate(input, policy) {
+  if (!policy || typeof policy !== "object" || policy.maxSpreadBps == null || policy.maxSlippageBps == null)
+    return blocked("no-complete-owner-policy");
+  if (!input || !["buy", "sell"].includes(input.side)) return blocked("invalid-side");
+  if (input.active !== true || input.identityValid !== true) return blocked("inactive-or-invalid-identity");
+  if (!Number.isSafeInteger(input.timestampAgeMs) || input.timestampAgeMs < 0 || input.timestampAgeMs > 60000)
+    return blocked("stale-or-unknown-book");
+  let size, maxSpread, maxSlip;
+  try {
+    size = units(input.sizeBase, "sizeBase");
+    maxSpread = units(String(policy.maxSpreadBps), "maxSpreadBps");
+    maxSlip = units(String(policy.maxSlippageBps), "maxSlippageBps");
+  } catch (e) { return blocked("invalid-size-or-policy"); }
+  if (size <= 0n) return blocked("non-positive-size");
+  let bids = input.bids, asks = input.asks;
+  if (!Array.isArray(bids) || !Array.isArray(asks) || !bids.length || !asks.length) return blocked("missing-orderbook");
+  let bid, ask;
+  try { bid = units(String(bids[0][0]), "best_bid"); ask = units(String(asks[0][0]), "best_ask"); }
+  catch { return blocked("invalid-best-price"); }
+  if (bid <= 0n || ask < bid) return blocked("invalid-crossed-book");
+  const mid = (bid + ask) / 2n;
+  if (mid <= 0n) return blocked("invalid-mid-price");
+  const spreadBps = ((ask - bid) * 10000n * SCALE) / mid;
+  if (spreadBps > maxSpread) return blocked("spread-limit-exceeded", { spreadBps: fmt(spreadBps) });
+  const fills = consume(input.side === "buy" ? asks : bids, size, input.side);
+  if (!fills.sufficient) return blocked("insufficient-size-specific-depth", { remainingBase: fmt(fills.remaining), spreadBps: fmt(spreadBps) });
+  const adverse = input.side === "buy" ? fills.vwap - mid : mid - fills.vwap;
+  const slippageBps = (adverse > 0n ? adverse : 0n) * 10000n * SCALE / mid;
+  if (slippageBps > maxSlip) return blocked("slippage-limit-exceeded", { spreadBps: fmt(spreadBps), slippageBps: fmt(slippageBps), vwap: fmt(fills.vwap) });
+  return {
+    status: "pass", reason: null, side: input.side, sizeBase: input.sizeBase,
+    spreadBps: fmt(spreadBps), slippageBps: fmt(slippageBps),
+    vwap: fmt(fills.vwap), quoteAmount: fmt(fills.quote),
+    depthBase: fmt(fills.base), timestampAgeMs: input.timestampAgeMs,
+    note: "Offline size-specific gate only; not order authorization."
+  };
+}
