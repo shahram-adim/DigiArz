@@ -51,10 +51,24 @@ export function assessExecutionGate(input, policy) {
   if (size <= 0n) return blocked("non-positive-size");
   let bids = input.bids, asks = input.asks;
   if (!Array.isArray(bids) || !Array.isArray(asks) || !bids.length || !asks.length) return blocked("missing-orderbook");
-  let bid, ask;
-  try { bid = units(String(bids[0][0]), "best_bid"); ask = units(String(asks[0][0]), "best_ask"); }
-  catch { return blocked("invalid-best-price"); }
-  if (bid <= 0n || ask < bid) return blocked("invalid-crossed-book");
+  let parsedBids, parsedAsks;
+  try {
+    const parseSide = (levels, side) => levels.map((level, index) => {
+      if (!Array.isArray(level) || level.length !== 2) throw new TypeError("malformed-level");
+      const price = units(String(level[0]), side + "_price");
+      const quantity = units(String(level[1]), side + "_size");
+      if (price <= 0n || quantity <= 0n) throw new TypeError("non-positive-level");
+      return { price, quantity };
+    });
+    parsedBids = parseSide(bids, "bid");
+    parsedAsks = parseSide(asks, "ask");
+  } catch { return blocked("invalid-orderbook-level"); }
+  for (let i = 1; i < parsedBids.length; i++)
+    if (parsedBids[i].price > parsedBids[i - 1].price) return blocked("unordered-bid-book");
+  for (let i = 1; i < parsedAsks.length; i++)
+    if (parsedAsks[i].price < parsedAsks[i - 1].price) return blocked("unordered-ask-book");
+  const bid = parsedBids[0].price, ask = parsedAsks[0].price;
+  if (bid <= 0n || ask <= bid) return blocked("invalid-crossed-book");
   const mid = (bid + ask) / 2n;
   if (mid <= 0n) return blocked("invalid-mid-price");
   const spreadBps = ((ask - bid) * 10000n * SCALE) / mid;
