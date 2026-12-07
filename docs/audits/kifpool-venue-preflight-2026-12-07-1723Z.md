@@ -57,3 +57,25 @@ The replay's single static sizing exception is `KuCoin|SATS-USDT`, rejected with
 
 For head commit `bfe481d73605d9cf18f948702db4d607a78f7a93`, all four related GitHub Actions workflows completed successfully: reservation ledger lifecycle, venue execution simulator, Kifpool execution audit, and exact decimal tests. The main simulator workflow also completed its post-run cleanup successfully.
 
+
+## Follow-up capture on the documentation commit
+
+A subsequent CI run on documentation commit `35382115b735a5a5b9383fb337c20728b9a26042` completed all 31 job steps successfully, including container shutdown and artifact upload. Its fresh read-only Kifpool artifact (`kifpool-venue-preflight`, artifact ID `16086113610`) was generated at `2026-12-07T17:28:51.449Z`.
+
+This later capture supersedes the earlier snapshot counts above for current preflight screening:
+
+| Check | Latest result |
+|---|---:|
+| Candidate rows supplied | 727 |
+| Unique, unambiguous candidate identities | 713 |
+| Rejected candidate identities | 14 |
+| Exact active USDT markets | 891 |
+| Two-sided order books | 891 |
+| Fresh provider timestamps (<= 60 seconds) | 741 |
+| Minimum rules known | 892 |
+| Preflight passes | 741 |
+| Provider errors | 0 |
+
+The same 14 identity rejects remain: 12 one-character ticker candidates and the CATE/CATECOIN canonical-symbol collision. No guessed identity or alias was introduced. The later snapshot improves the freshness-qualified/preflight-pass count from 735 to 741. These remain snapshot-level screening results only, not continuous-tradability proof or authorization to activate pairs.
+
+Workflow run `47878779135` (Exact decimal tests) completed with success; all four workflows associated with commit `35382115b735a5a5b9383fb337c20728b9a26042` completed successfully. PR #82 remains open, Draft, and unmerged.
