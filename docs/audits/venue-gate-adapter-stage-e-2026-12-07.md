@@ -15,8 +15,8 @@
 - The resulting plan remains `review_only`, `dispatchable: false`, and `submissionEnabled: false`.
 
 ## Test status
-- Seven end-to-end Node tests were added, in addition to the Gate and adapter suites.
-- GitHub Actions run status for the latest commit must be checked separately. Do not treat committed tests as passing until a workflow run completes successfully.
+- Eight end-to-end Node tests were added, in addition to the Gate and adapter suites.
+- An earlier CI run on obsolete commit `85ece231` failed because its adapter test fixture predated the required policy input; that run does not include the current fixture updates. The current PR head `2ca4ca9` has no associated check runs (`check-runs total_count: 0`, commit status pending/empty), so current CI remains unverified.
 - No local runtime execution is claimed in this audit.
 
 ## Safety
