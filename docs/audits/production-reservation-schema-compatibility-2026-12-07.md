@@ -48,3 +48,26 @@ Production catalog inspection now establishes the financial table columns and th
 
 ## Current PR state
 At the time of this report, PR #82 was open, Draft, and unmerged. This report is documentation only; the follow-up documentation commit does not trigger the reservation-test workflow.
+
+## Follow-up: captured Production Limit RPC race rehearsal
+
+### Implemented
+- Added `supabase/tests/production_reservation_parity_setup.sql`: disposable schema uses the observed Production financial columns and constraints for `wallets`, `orders`, `order_reservations`, `asset_balances`, `profiles`, `demo_trading_pairs`, `crypto_assets`, `demo_trading_fees`, and `trades`; includes the live active-account helper and `private.guard_active_account_writes()` behavior captured by read-only catalog inspection.
+- Installs the captured 2026-11-26 Production function bodies for `place_limit_order` and `cancel_limit_order` (their recorded function-definition MD5 values are embedded in the fixture).
+- Added `supabase/tests/production_reservation_parity_races.sh` and integrated it into the existing PostgreSQL 17 reservation CI job.
+
+### CI evidence
+- Workflow run `47786306406`, job `146517271185`, completed **success**.
+- Existing abstract lifecycle suite: 8/8 tests passed.
+- New disposable schema installation: success.
+- New two-session RPC race script: success; output: `Production-shaped actual RPC race assertions passed.`
+- Expected losing requests were rejected: second concurrent placement with insufficient available USDT, and second concurrent cancellation after the order had already been cancelled.
+- Assertions verified exactly one 700 USDT buy order, 700.700 USDT reservation (including 0.1% maker fee), and after a simulated partial fill of 100.1 reserved units, exactly 600.600 was released once; no reservation arithmetic violation remained.
+
+### Evidence boundary / remaining limitations
+This is a **Production-shaped, captured-RPC rehearsal**, not yet a full live-Production parity proof:
+- RPC snapshots were captured 2026-11-26; live helper and trigger definitions were re-read 2026-12-07.
+- The partial-fill state in this specific test is seeded directly to exercise the captured cancellation RPC; it does not execute the live `process_limit_orders()` worker.
+- Full Production RLS/policies/grants/role ownership and every dependent table/index/trigger are not yet represented. The harness must not be described as a complete clone of Production or as proof of the current live worker's behavior.
+- Next: add a source-snapshot test for the actual `process_limit_orders()` body with full supporting financial tables and constraints, then assert placement → worker partial fill → cancellation end-to-end. Capture current live RPC MD5s again before treating snapshots as current.
+- No Production writes, RPC invocation, migration, deploy, merge, Cron/order-engine change, or asset activation occurred.
