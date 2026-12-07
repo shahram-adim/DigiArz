@@ -14,6 +14,8 @@ on:
       - "scripts/isolated-reservation-ledger.mjs"
       - "scripts/isolated-reservation-ledger.test.mjs"
       - ".github/workflows/reservation-ledger-test.yml"
+      - "supabase/tests/reservation_ledger_concurrency_setup.sql"
+      - "supabase/tests/reservation_ledger_two_session_races.sh"
 permissions:
   contents: read
 jobs:
