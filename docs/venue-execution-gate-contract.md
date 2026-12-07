@@ -95,3 +95,20 @@ Interpretation and limits:
 - All stale records and the inactive `ACE_USDT` record remain blocked. The 12 invalid one-character symbols and the two `catecoin` symbol mappings remain rejected.
 - This is a point-in-time artifact generated 2026-12-06 19:51 UTC; timestamps must be rechecked immediately before any future execution. The workflow's successful conclusion means the read-only script completed, not that any pair was authorized.
 - No Production writes, schema changes, migrations, pair activation, Cron/order-engine changes, merge, or deployment occurred.
+
+
+## Latest captured-book size-tier sensitivity — CI run 47761469545 / #4059 (2026-12-07 06:11 UTC)
+
+The CI #4059 artifact `kifpool-venue-preflight` (artifact ID `16033734033`) was downloaded and independently analyzed from its JSON payload. This section supersedes the earlier #4058 sensitivity figures above.
+
+- Snapshot: 727 candidate inputs; 713 unique unambiguous candidates; 14 rejected; 894 exact USDT market records; 893 active markets with positive two-sided books; 748 markets with known, fresh provider-event timestamps and passing the script preflight; 520 unique canonical assets represented among those passing markets. Provider errors: zero.
+- Provider split among the 748 passing markets: 485 Gate.io and 263 KuCoin.
+- For each passing market, the analysis consumed up to the 20 captured levels on each side and simulated quote-notional orders. Buy impact is depth-weighted buy VWAP versus best ask; sell impact is best bid versus depth-weighted sell VWAP. Spread is measured relative to mid-price. No extrapolation beyond captured depth was made.
+- Two-sided depth coverage (both buy and sell can fill the requested quote notional): 748 markets at 10 USDT; 748 at 25 USDT; 746 at 50 USDT; 737 at 100 USDT; 666 at 250 USDT; 553 at 500 USDT; 419 at 1,000 USDT.
+- Illustrative combined screen (spread <=100 bps AND buy impact <=25 bps AND sell impact <=25 bps): 471 markets / 327 unique assets at 10 USDT; 422 / 293 at 25 USDT; 356 / 245 at 50 USDT; 296 / 200 at 100 USDT; 228 / 156 at 250 USDT; 175 / 124 at 500 USDT; 134 / 98 at 1,000 USDT.
+- At the 100-USDT tier, the 296 screened markets split into 162 Gate.io and 134 KuCoin. Two-sided depth coverage at that tier was 478 Gate.io and 259 KuCoin markets.
+- The 100-USDT result is therefore **296 venue markets across 200 unique canonical assets**, not an asset-activation list. One canonical asset may have more than one qualifying venue market; venue selection and per-asset trading rules still need deterministic handling.
+- This analysis excludes fees, network/API latency, book movement after snapshot, provider outages after capture, reservation/fill lifecycle behavior, and any levels beyond the 20 captured. The artifact is a point-in-time snapshot generated at 2026-12-07T06:11:20.975Z. Freshness must be revalidated at execution.
+- The 100-bps spread and 25-bps side-impact limits are illustrative analysis thresholds only, not owner-approved execution settings. A market passing this screen is not guaranteed to execute at that price or size.
+- CI #4059 completed successfully: all 26 substantive workflow steps and all cleanup steps succeeded; the job conclusion was success. Artifact ID: `16033734033`.
+- No pair is approved for activation. No Production writes, migrations, schema/RPC changes, pair activation, Cron/order-engine changes, merge, or deployment occurred.
