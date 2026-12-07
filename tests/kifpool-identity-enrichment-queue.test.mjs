@@ -14,7 +14,7 @@ test('requires a non-CoinGecko HTTPS source and valid date for complete identity
     { base_symbol: 'AAA', coingecko_id: 'aaa' },
     { base_symbol: 'BBB', chain: 'solana', contract_address: 'MintCaseSensitive' },
     { base_symbol: 'CCC', chain: 'bnb', contract_address: '0x123', identity_source_url: 'https://www.coingecko.com/en/coins/ccc', identity_verified_at: '2026-12-07' },
-    { base_symbol: 'DDD', chain: 'solana', contract_address: 'MintOfficial', identity_source_url: 'https://www.kucoin.com/announcement/token-ddd', identity_verified_at: '2026-12-07' },
+    { base_symbol: 'DDD', chain: 'solana', contract_address: 'MintOfficial', identity_source_url: 'https://www.kucoin.com/announcement/token-ddd', identity_source_type: 'official_exchange_asset_network_registry', identity_verified_at: '2026-12-07' },
   ]));
   const run = spawnSync(process.execPath, [script.pathname, input, output], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
