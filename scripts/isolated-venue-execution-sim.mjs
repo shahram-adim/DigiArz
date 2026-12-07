@@ -61,14 +61,14 @@ export function simulateQuoteBudgetBuy({ snapshot, quoteBudget, rules, feeRate="
   const budget=decimal(quoteBudget), step=decimal(rules.quantity_step), fee=decimal(feeRate);
   if (budget<=0n || step<=0n || fee<0n || fee>=SCALE) throw new Error("invalid_quote_budget_parameters");
   if (rules.min_quote_amount && budget<decimal(rules.min_quote_amount)) throw new Error("below_min_quote_amount");
-  let remaining=budget, filled=0n, quote=0n;
+  let remaining=budget, filled=0n, quote=0n, budgetSatisfied=false;
   const fills=[];
   for (const [priceText,quantityText] of snapshot.asks) {
     const price=decimal(priceText), available=floorStep(decimal(quantityText),step);
     const affordable=floorStep(div(remaining,price),step);
     const take=min(available,affordable);
     if (take===0n) {
-      if (remaining< mul(price,step)) break;
+      if (remaining< mul(price,step)) { budgetSatisfied=true; break; }
       continue;
     }
     const nextFilled=add(filled,take);
@@ -76,10 +76,10 @@ export function simulateQuoteBudgetBuy({ snapshot, quoteBudget, rules, feeRate="
     const levelQuote=mul(price,take);
     fills.push({price:priceText,base_quantity:formatDecimal(take),quote_quantity:formatDecimal(levelQuote)});
     filled=nextFilled; quote=add(quote,levelQuote); remaining=sub(budget,quote);
-    if (remaining< mul(price,step)) break;
+    if (remaining< mul(price,step)) { budgetSatisfied=true; break; }
   }
   if (filled===0n) throw new Error("no_executable_depth");
-  const budgetFilled=remaining===0n || remaining<mul(decimal(snapshot.asks[Math.min(fills.length,snapshot.asks.length-1)][0]),step);
+  const budgetFilled=budgetSatisfied || remaining===0n;
   if (!budgetFilled && !allowPartial) throw new Error("insufficient_depth");
   if (rules.min_base_amount && filled<decimal(rules.min_base_amount)) throw new Error("below_min_base_amount");
   if (rules.min_quote_amount && quote<decimal(rules.min_quote_amount)) throw new Error("below_min_quote_amount");
