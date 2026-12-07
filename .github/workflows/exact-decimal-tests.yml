@@ -293,12 +293,16 @@ jobs:
         run: |
           node scripts/kifpool-venue-preflight.mjs < scripts/data/kifpool-candidates-2026-12-06.json > venue-preflight.json
           node -e "const r=require('./venue-preflight.json'); console.log(JSON.stringify(r.counts,null,2)); console.log('Provider errors:',JSON.stringify(r.provider_errors));"
+      - name: Test and repeat a bounded sample of stale Gate.io order-book timestamps
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 82 }}
+        run: |
+          node --test scripts/gateio-repeated-book-diagnostic.test.mjs
+          node scripts/gateio-repeated-book-diagnostic.mjs venue-preflight.json gateio-repeated-book-diagnostic.json
       - name: Upload Kifpool venue preflight report
         if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.number == 82 }}
         uses: actions/upload-artifact@v4
         with:
           name: kifpool-venue-preflight
-          path: venue-preflight.json
-          if-no-files-found: warn
+          path: |\n            venue-preflight.json\n            gateio-repeated-book-diagnostic.json\n          if-no-files-found: warn
 
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
