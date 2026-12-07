@@ -1,16 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptExecutionGateResult } from "./venue-gate-adapter.mjs";
-const candidate={provider:"gateio",venue_symbol:"BTC_USDT",execution_gate_pass:true};
+const book={provider:"gateio",symbol:"BTC_USDT",bids:[["99","10"]],asks:[["101","10"]]};
+const candidate={provider:"gateio",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true};
 const intent={side:"buy",quantity:"0.5"};
-const gate={status:"pass",side:"buy",sizeBase:"0.5",vwap:"100",quoteAmount:"50",spreadBps:"10",slippageBps:"2"};
-test("maps passing size-specific gate to adapter contract",()=>{
- const r=adaptExecutionGateResult({gateResult:gate,selectedCandidate:candidate,intent});
- assert.equal(r.pass,true); assert.equal(r.provider,"gateio"); assert.equal(r.symbol,"BTC_USDT");
- assert.equal(r.quantity,"0.5"); assert.equal(r.bestExecutablePrice,"100"); assert.equal(r.quoteFunds,"50");
+const snapshot={provider:"gateio",symbol:"BTC_USDT",active:true,book};
+const gateInput={...book,active:true,identityValid:true,timestampAgeMs:1000};
+const gate={status:"pass",side:"buy",sizeBase:"0.5",vwap:"101",quoteAmount:"50.5",spreadBps:"200",slippageBps:"100",timestampAgeMs:1000};
+const run=(overrides={})=>adaptExecutionGateResult({gateResult:gate,gateInput,selectedCandidate:candidate,intent,snapshot,...overrides});
+test("maps passing gate only when exact venue snapshot and intent match",()=>{
+ const r=run(); assert.equal(r.pass,true); assert.equal(r.provider,"gateio"); assert.equal(r.symbol,"BTC_USDT");
+ assert.equal(r.quantity,"0.5"); assert.equal(r.bestExecutablePrice,"101"); assert.equal(r.quoteFunds,"50.5");
  assert.equal(r.dispatchable,false); assert.equal(r.submissionEnabled,false);
 });
-test("fails closed when execution gate did not pass",()=>assert.equal(adaptExecutionGateResult({gateResult:{...gate,status:"blocked"},selectedCandidate:candidate,intent}).pass,false));
-test("fails closed when size differs from order intent",()=>assert.equal(adaptExecutionGateResult({gateResult:{...gate,sizeBase:"0.4"},selectedCandidate:candidate,intent}).reason,"gate-intent-mismatch"));
-test("fails closed when candidate is not fully qualified",()=>assert.equal(adaptExecutionGateResult({gateResult:gate,selectedCandidate:{...candidate,execution_gate_pass:false},intent}).reason,"candidate-not-qualified"));
-test("fails closed for malformed gate metrics",()=>assert.equal(adaptExecutionGateResult({gateResult:{...gate,vwap:"NaN"},selectedCandidate:candidate,intent}).reason,"invalid-gate-metric:vwap"));
+test("fails closed when execution gate did not pass",()=>assert.equal(run({gateResult:{...gate,status:"blocked"}}).pass,false));
+test("fails closed when size differs from order intent",()=>assert.equal(run({gateResult:{...gate,sizeBase:"0.4"}}).reason,"gate-intent-mismatch"));
+test("fails closed when candidate is not fully qualified",()=>assert.equal(run({selectedCandidate:{...candidate,sufficient_depth:false}}).reason,"candidate-not-qualified"));
+test("fails closed for malformed gate metrics",()=>assert.equal(run({gateResult:{...gate,vwap:"NaN"}}).reason,"invalid-gate-metric:vwap"));
+test("fails closed when the book differs from the snapshot",()=>assert.equal(run({gateInput:{...gateInput,asks:[["102","10"]]}}).reason,"gate-snapshot-mismatch"));
+test("fails closed when venue identity differs",()=>assert.equal(run({snapshot:{...snapshot,symbol:"ETH_USDT"}}).reason,"snapshot-venue-mismatch"));
+test("fails closed when freshness evidence differs",()=>assert.equal(run({gateResult:{...gate,timestampAgeMs:2000}}).reason,"gate-freshness-mismatch"));
