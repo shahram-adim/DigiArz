@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decimal, formatDecimal, simulateMarketOrder, sizeForQuoteTarget, chooseVenue } from "./isolated-venue-execution-sim.mjs";
+import { decimal, formatDecimal, simulateMarketOrder, sizeForQuoteTarget, simulateQuoteBudgetBuy, chooseVenue } from "./isolated-venue-execution-sim.mjs";
 
 const now=Date.parse("2026-12-07T10:00:30.000Z");
 const rules={quantity_step:"0.001",min_base_amount:"0.001",min_quote_amount:"1",max_base_amount:"10",max_quote_amount:"100000"};
@@ -68,4 +68,20 @@ test("quote target rejects venue max-base cap instead of bypassing it",()=>{
 test("quote target rejects quantities below venue minimum",()=>{
  const tight={...rules,min_base_amount:"11"};
  assert.throws(()=>sizeForQuoteTarget({quoteTarget:"1000",referencePrice:"100",rules:tight}),/below_min_base_amount/);
+});
+
+test("buy quote budget never spends above the requested ceiling",()=>{
+ const r=simulateQuoteBudgetBuy({snapshot:snap,quoteBudget:"50",rules,feeRate:"0.001",nowMs:now});
+ assert.equal(r.status,"filled");
+ assert.ok(decimal(r.quote_quantity)<=decimal("50"));
+ assert.equal(r.quote_quantity,"49.999");
+ assert.equal(r.remaining_quote_budget,"0.001");
+ assert.equal(r.fee_quote,"0.049999");
+});
+test("quote-budget buy rejects insufficient depth unless partial fills are allowed",()=>{
+ const thin={...snap,asks:[["100","0.2"]]};
+ assert.throws(()=>simulateQuoteBudgetBuy({snapshot:thin,quoteBudget:"50",rules,nowMs:now}),/insufficient_depth/);
+ const r=simulateQuoteBudgetBuy({snapshot:thin,quoteBudget:"50",rules,allowPartial:true,nowMs:now});
+ assert.equal(r.status,"partial");
+ assert.equal(r.quote_quantity,"20");
 });
