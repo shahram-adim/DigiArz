@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptExecutionGateResult } from "./venue-gate-adapter.mjs";
 const book={provider:"gateio",symbol:"BTC_USDT",bids:[["99","10"]],asks:[["101","10"]]};
-const candidate={provider:"gateio",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true};
+const candidate={provider:"gateio",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,spread_bps:"200",slippage_bps:"100"};
 const intent={side:"buy",quantity:"0.5"};
 const snapshot={provider:"gateio",symbol:"BTC_USDT",active:true,book};
-const gateInput={...book,active:true,identityValid:true,timestampAgeMs:1000};
+const gateInput={...book,active:true,identityValid:true,timestampAgeMs:1000,sizeBase:"0.5"};
 const gate={status:"pass",side:"buy",sizeBase:"0.5",vwap:"101",quoteAmount:"50.5",spreadBps:"200",slippageBps:"100",timestampAgeMs:1000};
-const run=(overrides={})=>adaptExecutionGateResult({gateResult:gate,gateInput,selectedCandidate:candidate,intent,snapshot,...overrides});
+const run=(overrides={})=>adaptExecutionGateResult({gateResult:gate,gateInput,selectedCandidate:candidate,intent,snapshot,policyId:"owner-policy-v1",gatePolicy:{maxSpreadBps:"250",maxSlippageBps:"300"},...overrides});
 test("maps passing gate only when exact venue snapshot and intent match",()=>{
  const r=run(); assert.equal(r.pass,true); assert.equal(r.provider,"gateio"); assert.equal(r.symbol,"BTC_USDT");
  assert.equal(r.quantity,"0.5"); assert.equal(r.bestExecutablePrice,"101"); assert.equal(r.quoteFunds,"50.5");
