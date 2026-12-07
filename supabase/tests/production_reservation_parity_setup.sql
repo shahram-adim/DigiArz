@@ -1782,6 +1782,9 @@ BEGIN
 END;
 $function$;
 
+/* Merge-base quarantine: ignore an orphaned duplicate tail of execute_demo_trade
+   that may be reintroduced by the PR merge base. The canonical complete snapshot
+   is defined earlier in this disposable fixture. */
 -- Exact read-only Production RPC snapshots captured 2026-11-26; TEST ONLY.
 -- place_limit_order md5: 3eab167c47bf8ff2e1705b9f243380ec
 -- cancel_limit_order md5: 69360684173b6aabebc5ff4e4de2eed9
