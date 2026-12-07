@@ -4,6 +4,7 @@ on:
     paths:
       - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/isolated-venue-execution-sim.test.mjs"
+      - "scripts/kifpool-venue-execution-replay.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
   push:
     branches:
@@ -11,9 +12,11 @@ on:
     paths:
       - "scripts/isolated-venue-execution-sim.mjs"
       - "scripts/isolated-venue-execution-sim.test.mjs"
+      - "scripts/kifpool-venue-execution-replay.mjs"
       - ".github/workflows/isolated-venue-sim-test.yml"
 permissions:
   contents: read
+  actions: read
 jobs:
   offline-tests:
     runs-on: ubuntu-latest
@@ -24,5 +27,18 @@ jobs:
           node-version: "22"
       - name: Run isolated simulator tests
         run: node --test scripts/isolated-venue-execution-sim.test.mjs
-
-# Re-run on simulator source updates; tests remain network-free.
+      - name: Download captured three-round public fixture
+        uses: actions/download-artifact@v4
+        with:
+          name: kifpool-452-shortlist-repeat-evidence
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 47778531761
+          path: /tmp/kifpool-repeat
+      - name: Replay 1000-USDT buy and sell for 111 shortlisted venue markets
+        run: node scripts/kifpool-venue-execution-replay.mjs /tmp/kifpool-repeat/kifpool-452-round-1.json /tmp/kifpool-repeat/kifpool-452-round-2.json /tmp/kifpool-repeat/kifpool-452-round-3.json kifpool-78-execution-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-78-execution-replay-evidence
+          path: kifpool-78-execution-replay.json
+          retention-days: 7
