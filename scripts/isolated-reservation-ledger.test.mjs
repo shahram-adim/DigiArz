@@ -28,6 +28,8 @@ test("duplicate fill is idempotent and cross-order fill ID reuse is rejected",()
  reserveOrder(b,{orderId:"b1",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"50"});
  const f={orderId:"b1",fillId:"same",baseQuantity:"0.1",quoteQuantity:"10"};
  applyFill(b,f);const before=walletSnapshot(b);assert.equal(applyFill(b,f).duplicate,true);assert.deepEqual(walletSnapshot(b),before);
+ assert.throws(()=>applyFill(b,{...f,baseQuantity:"0.2"}),/fill_id_conflict/);assert.deepEqual(walletSnapshot(b),before);
+ assert.throws(()=>applyFill(b,{...f,quoteQuantity:"11"}),/fill_id_conflict/);assert.deepEqual(walletSnapshot(b),before);
  reserveOrder(b,{orderId:"b2",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"10"});
  assert.throws(()=>applyFill(b,{...f,orderId:"b2"}),/fill_id_conflict/);
 });
