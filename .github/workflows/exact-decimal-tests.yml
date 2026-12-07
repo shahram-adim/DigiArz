@@ -281,6 +281,13 @@ jobs:
           DB_NAME=digiarz_toman_history_race_test bash supabase/tests/toman_market_history_atomicity.sh
 
 
+      - name: Run disposable SQL reservation ledger two-session races
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_reservation_race_test;"
+          DB_NAME=digiarz_reservation_race_test bash supabase/tests/reservation_ledger_two_session_races.sh
+
       - name: Run read-only Kifpool Gate.io and KuCoin venue/order-book preflight
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 82 }}
         run: |
