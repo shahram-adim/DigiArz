@@ -59,7 +59,7 @@ test("uses KuCoin public Level-2 endpoint and provider event time", async () => 
     if (u.pathname === "/api/v4/spot/tickers") return response([]);
     if (u.pathname === "/api/v2/symbols") return response({ data: [
       { symbol: "XYZ-USDT", baseCurrency: "XYZ", quoteCurrency: "USDT", enableTrading: true,
-        baseMinSize: "0.01", quoteMinSize: "1", baseIncrement: "0.001", priceIncrement: "0.0001", minFunds: "1" },
+        baseMinSize: "0.01", quoteMinSize: "1", baseIncrement: "0.001", quoteIncrement: "0.0001", priceIncrement: "0.0001", minFunds: "1" },
     ] });
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [
       { symbol: "XYZ-USDT", buy: "2.00", sell: "2.01", last: "2.005", time: Date.now() },
@@ -96,7 +96,7 @@ test("accepts explicitly reported no-minimum rules but rejects missing rule meta
   const candidate = [{ coingecko_id: "no-minimum-id", base_symbol: "NOMIN" }];
   const noMinimum = await buildVenuePreflight(candidate, { fetchImpl: makeFetch({
     id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
-    min_base_amount: null, min_quote_amount: null,
+    min_base_amount: null, min_quote_amount: null, amount_precision: 4, precision: 4,
   }) });
   assert.equal(noMinimum.markets[0].checks.minimum_rules_known, true);
   assert.equal(noMinimum.markets[0].market_rules.min_base_amount, null);
