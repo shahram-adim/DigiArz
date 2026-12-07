@@ -179,3 +179,30 @@ test("accepts a one-character ticker only when its canonical identity is supplie
   assert.equal(report.counts.preflight_passes, 1);
   assert.equal(report.markets[0].coingecko_id, "vaulta");
 });
+
+
+test("quarantines the known CATE Solana versus CATECOIN BNB identity collision", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([
+    { coingecko_id: "catecoin", base_symbol: "CATE" },
+    { coingecko_id: "catecoin", base_symbol: "CATECOIN" },
+  ], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 0);
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
+  assert.deepEqual(
+    report.rejected.map(x => [x.coingecko_id, x.base_symbol, x.reason]),
+    [
+      ["catecoin", "CATE", "ambiguous_canonical_id_symbols"],
+      ["catecoin", "CATECOIN", "ambiguous_canonical_id_symbols"],
+    ],
+  );
+  assert.equal(report.counts.exact_active_usdt_markets, 0);
+  assert.equal(report.counts.preflight_passes, 0);
+});
