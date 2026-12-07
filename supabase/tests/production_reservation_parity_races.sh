@@ -79,6 +79,8 @@ test -n "$SELL_CHILD_ID"
 
 # Restore isolated fixture balance; test concurrent placement and cancellation.
 "${PSQL[@]}" -c "UPDATE public.wallets SET balance_usdt=1000 WHERE user_id='$USER_ID';" >/dev/null
+echo "reservation parity pre-concurrency active reservations:"
+"${PSQL[@]}" -Atc "SELECT r.order_id||'|'||o.side||'|'||o.status||'|'||r.asset||'|'||r.reserved_amount::numeric(20,3)||'|'||r.consumed_amount::numeric(20,3)||'|'||r.released_amount::numeric(20,3) FROM public.order_reservations r JOIN public.orders o ON o.id=r.order_id WHERE r.user_id='$USER_ID' AND r.status='reserved' ORDER BY o.created_at" 
 cat > "$tmp/place.sql" <<SQL
 SELECT set_config('request.jwt.claim.sub','$USER_ID',false);
 SELECT public.place_limit_order('BTCUSDT','buy',700,1);
