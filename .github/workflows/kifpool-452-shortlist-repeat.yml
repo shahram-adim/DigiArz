@@ -1,0 +1,63 @@
+name: Kifpool 452 shortlist repeat venue recheck (read-only)
+
+on:
+  push:
+    branches:
+      - feat/kifpool-venue-readonly-preflight-2026-12-06
+    paths:
+      - assets/kifpool-452-shortlist-symbols-2026-12-07.txt
+      - .github/workflows/kifpool-452-shortlist-repeat.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kifpool-452-shortlist-repeat
+  cancel-in-progress: true
+
+jobs:
+  repeat-public-venue-recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout isolated PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build exact 301-asset shortlist from canonical candidate registry
+        shell: bash
+        run: |
+          symbols="$(cat assets/kifpool-452-shortlist-symbols-2026-12-07.txt)"
+          jq --arg csv "$symbols" '[.[] | select((("," + $csv + ",") | contains("," + .base_symbol + ",")))]' assets/kifpool-candidates-2026-12-06.json > kifpool-452-shortlist-input.json
+          count="$(jq 'length' kifpool-452-shortlist-input.json)"
+          test "$count" = "301"
+          echo "Shortlist candidates: $count"
+      - name: Capture three independent public venue snapshots
+        shell: bash
+        run: |
+          for round in 1 2 3; do
+            node scripts/kifpool-venue-preflight.mjs < kifpool-452-shortlist-input.json > "kifpool-452-round-${round}.json"
+            jq -e '.counts.candidates_unique_unambiguous == 301 and (.provider_errors | length == 0)' "kifpool-452-round-${round}.json" >/dev/null
+            if [ "$round" -lt 3 ]; then sleep 35; fi
+          done
+      - name: Summarize repeat freshness and preflight stability
+        shell: bash
+        run: |
+          jq -n --slurpfile r1 kifpool-452-round-1.json --slurpfile r2 kifpool-452-round-2.json --slurpfile r3 kifpool-452-round-3.json '
+            {generated_at:(now|todate), rounds:[$r1[0],$r2[0],$r3[0]] | map({generated_at,counts,provider_errors}),
+             stable_pass_rows:([$r1[0].markets[],$r2[0].markets[],$r3[0].markets[]] | group_by(.provider + ":" + .venue_symbol) | map(select(length==3 and all(.[]; .tradability_preflight_pass==true))) | length),
+             observed_rows:([$r1[0].markets[],$r2[0].markets[],$r3[0].markets[]] | group_by(.provider + ":" + .venue_symbol) | length)}' > kifpool-452-repeat-summary.json
+          cat kifpool-452-repeat-summary.json
+      - name: Upload three-round read-only evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-452-shortlist-repeat-evidence
+          path: |
+            kifpool-452-round-1.json
+            kifpool-452-round-2.json
+            kifpool-452-round-3.json
+            kifpool-452-repeat-summary.json
+          if-no-files-found: error
+          retention-days: 7
