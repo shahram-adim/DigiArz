@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chooseVenue } from "./isolated-venue-execution-sim.mjs";
+import { adaptVenuePreflightRow } from "./venue-preflight-adapter.mjs";
+import { evaluateVenueExecutionGate } from "./venue-execution-gate.mjs";
+
+const now = Date.parse("2026-12-07T10:00:30.000Z");
+const policy = { now, maxAgeMs: 60_000, maxSpreadBps: 20, maxSlippageBps: 20 };
+
+function preflightRow(overrides = {}) {
+  return {
+    provider: "Gate.io",
+    venue_symbol: "ABC_USDT",
+    checks: { active_market: true },
+    market_rules: {
+      minimum_rules_known: true,
+      min_base_amount: "0.1",
+      min_quote_amount: "1",
+      min_funds: "1",
+      amount_precision: 1,
+      price_precision: 2,
+      base_increment: "0.1",
+      price_increment: "0.01"
+    },
+    orderbook: {
+      provider: "Gate.io",
+      venue_symbol: "ABC_USDT",
+      provider_timestamp: "2026-12-07T10:00:00.000Z",
+      bids: [["10.00", "10"], ["9.99", "10"]],
+      asks: [["10.01", "10"], ["10.02", "10"]]
+    },
+    ...overrides
+  };
+}
+
+function candidateFromGate(row, gate) {
+  return {
+    provider: row.provider,
+    venue_symbol: row.venue_symbol,
+    preflight_pass: row.checks.active_market === true,
+    execution_gate_pass: gate.pass === true,
+    spread_bps: gate.spreadBps,
+    slippage_bps: gate.slippageBps
+  };
+}
+
+test("connects adapted preflight through size-specific execution gate into venue selection", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  assert.equal(adapted.ok, true);
+  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
+  assert.equal(gate.pass, true);
+  assert.equal(Number.isFinite(gate.spreadBps), true);
+  assert.equal(Number.isFinite(gate.slippageBps), true);
+
+  const selected = chooseVenue([candidateFromGate(row, gate)]);
+  assert.equal(selected.provider, "Gate.io");
+  assert.equal(selected.execution_gate_pass, true);
+});
+
+test("does not select a venue when the size-specific gate rejects stale provider data", () => {
+  const row = preflightRow({
+    orderbook: {
+      ...preflightRow().orderbook,
+      provider_timestamp: "2026-12-07T09:58:00.000Z"
+    }
+  });
+  const adapted = adaptVenuePreflightRow(row);
+  assert.equal(adapted.ok, true);
+  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
+  assert.equal(gate.pass, false);
+  assert.equal(chooseVenue([candidateFromGate(row, gate)]), null);
+});
+
+test("does not select a venue when metadata preflight did not pass even if execution gate passed", () => {
+  const row = preflightRow({ checks: { active_market: false } });
+  const adapted = adaptVenuePreflightRow(row);
+  assert.equal(adapted.ok, true);
+  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
+  assert.equal(gate.pass, false);
+  assert.equal(chooseVenue([candidateFromGate(row, { ...gate, pass: true })]), null);
+});
