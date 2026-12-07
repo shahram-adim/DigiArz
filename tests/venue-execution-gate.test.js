@@ -69,6 +69,26 @@ test("measures slippage by depth-weighted VWAP rather than the worst consumed le
   assert.ok(result.slippageBps > 44 && result.slippageBps < 46);
 });
 
+test("measures sell-side slippage from depth-weighted VWAP against best bid", () => {
+  const thinTail = fixture({
+    book: {
+      provider: "Gate.io", symbol: "ABC_USDT",
+      bids: [["10.00", "1"], ["9.90", "1"]],
+      asks: [["10.01", "5"]],
+    },
+  });
+  const result = evaluateVenueExecutionGate(
+    thinTail,
+    { side: "sell", quantity: "2" },
+    { ...policy, maxSlippageBps: 50 },
+  );
+  assert.equal(result.pass, true);
+  assert.equal(result.bestExecutablePrice, "10");
+  assert.equal(result.worstConsumedPrice, "9.9");
+  assert.equal(result.quoteFunds, "19.9");
+  assert.equal(result.slippageBps, 50);
+});
+
 test("enforces exact quantity and price increments and minimums", () => {
   assert.equal(evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "0.05" }, policy).reason, "below_minimum_quantity");
   assert.equal(evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "0.15" }, policy).reason, "quantity_increment_violation");
