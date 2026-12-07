@@ -129,7 +129,7 @@ test("rejects one canonical asset mapped to multiple base symbols", async () => 
   ], { fetchImpl });
   assert.equal(report.counts.candidates_unique_unambiguous, 0);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
-  assert.equal(report.rejected.every(x => x.reason === "ambiguous_canonical_id_symbols"), true);
+  assert.equal(report.rejected.every(x => x.reason === "ambiguous_canonical_identity_symbols"), true);
 });
 
 test("preserves exact tiny venue minimum decimals without Number precision loss", async () => {
@@ -199,8 +199,8 @@ test("quarantines the known CATE Solana versus CATECOIN BNB identity collision",
   assert.deepEqual(
     report.rejected.map(x => [x.coingecko_id, x.base_symbol, x.reason]),
     [
-      ["catecoin", "CATE", "ambiguous_canonical_id_symbols"],
-      ["catecoin", "CATECOIN", "ambiguous_canonical_id_symbols"],
+      ["catecoin", "CATE", "ambiguous_canonical_identity_symbols"],
+      ["catecoin", "CATECOIN", "ambiguous_canonical_identity_symbols"],
     ],
   );
   assert.equal(report.counts.exact_active_usdt_markets, 0);
