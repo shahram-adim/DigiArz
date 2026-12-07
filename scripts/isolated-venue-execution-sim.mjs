@@ -9,7 +9,7 @@ const SCALE_DIGITS = 18;
 
 export function decimal(value) {
   const raw = String(value);
-  if (!/^(?:0|[1-9]\\d*)(?:\\.\\d{1,18})?$/.test(raw)) throw new TypeError(`invalid decimal: ${raw}`);
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(raw)) throw new TypeError(`invalid decimal: ${raw}`);
   const [whole, fraction = ""] = raw.split(".");
   return BigInt(whole) * SCALE + BigInt((fraction + "0".repeat(SCALE_DIGITS)).slice(0, SCALE_DIGITS));
 }
