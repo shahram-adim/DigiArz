@@ -25,6 +25,7 @@ on:
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   workflow_dispatch:
 
+# Read-only discovery only; this workflow never approves or activates trading pairs.
 permissions:
   contents: read
 
