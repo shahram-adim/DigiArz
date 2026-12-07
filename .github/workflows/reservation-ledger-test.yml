@@ -12,6 +12,7 @@ on:
       - "supabase/tests/reservation_ledger_two_session_races.sh"
       - "supabase/tests/production_reservation_parity_setup.sql"
       - "supabase/tests/production_reservation_parity_races.sh"
+      - "supabase/tests/production_market_trade_rpc.sh"
       - "supabase/tests/conditional_orders_catalog_parity.sql"
   push:
     branches:
@@ -24,6 +25,7 @@ on:
       - "supabase/tests/reservation_ledger_two_session_races.sh"
       - "supabase/tests/production_reservation_parity_setup.sql"
       - "supabase/tests/production_reservation_parity_races.sh"
+      - "supabase/tests/production_market_trade_rpc.sh"
       - "supabase/tests/conditional_orders_catalog_parity.sql"
 permissions:
   contents: read
@@ -68,6 +70,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d digiarz_prod_shape_test -v ON_ERROR_STOP=1 -f supabase/tests/conditional_orders_catalog_parity.sql
+      - name: Run captured Production Market RPC buy/sell and guard assertions
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_prod_shape_test
+        run: bash supabase/tests/production_market_trade_rpc.sh
       - name: Run two-session captured Production RPC reservation races
         env:
           PGPASSWORD: postgres
