@@ -19,6 +19,8 @@ on:
       - ".github/workflows/reservation-ledger-test.yml"
       - "supabase/tests/reservation_ledger_concurrency_setup.sql"
       - "supabase/tests/reservation_ledger_two_session_races.sh"
+      - "supabase/tests/production_reservation_parity_setup.sql"
+      - "supabase/tests/production_reservation_parity_races.sh"
 permissions:
   contents: read
 jobs:
