@@ -4,6 +4,7 @@ on:
     paths:
       - "scripts/kifpool_execution_audit.py"
       - "scripts/test_kifpool_execution_audit.py"
+      - "scripts/venue-selector.mjs"
       - "scripts/size-specific-execution-gate.mjs"
       - "scripts/size-specific-execution-gate.test.mjs"
       - "scripts/venue-gate-adapter.mjs"
