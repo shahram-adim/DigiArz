@@ -24,3 +24,5 @@ jobs:
           node-version: "22"
       - name: Run isolated simulator tests
         run: node --test scripts/isolated-venue-execution-sim.test.mjs
+
+# Re-run on simulator source updates; tests remain network-free.
