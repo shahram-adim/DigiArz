@@ -28,6 +28,20 @@ const min = (a,b) => a < b ? a : b;
 const floorStep = (value, step) => value / step * step;
 const sum = values => values.reduce(add,0n);
 
+/** Convert a quote-notional target into a venue-valid base quantity, floored to its step. */
+export function sizeForQuoteTarget({ quoteTarget, referencePrice, rules }) {
+  const target=decimal(quoteTarget), price=decimal(referencePrice), step=decimal(rules.quantity_step);
+  if (target<=0n || price<=0n || step<=0n) throw new Error("invalid_quote_target_parameters");
+  const requested=floorStep(div(target,price),step);
+  if (requested<=0n) throw new Error("quote_target_below_one_quantity_step");
+  if (rules.min_base_amount && requested<decimal(rules.min_base_amount)) throw new Error("below_min_base_amount");
+  if (rules.max_base_amount && requested>decimal(rules.max_base_amount)) throw new Error("above_max_base_amount");
+  const estimatedQuote=mul(requested,price);
+  if (rules.min_quote_amount && estimatedQuote<decimal(rules.min_quote_amount)) throw new Error("below_min_quote_amount");
+  if (rules.max_quote_amount && estimatedQuote>decimal(rules.max_quote_amount)) throw new Error("above_max_quote_amount");
+  return { requested_base_quantity:formatDecimal(requested), estimated_quote_quantity:formatDecimal(estimatedQuote), reference_price:formatDecimal(price), quantity_step:formatDecimal(step) };
+}
+
 function assertSnapshot(snapshot, side, nowMs, maxAgeMs) {
   if (!snapshot || !snapshot.provider || !snapshot.venue_symbol) throw new Error("missing venue identity");
   if (!snapshot.order_book_id && !snapshot.snapshot_hash) throw new Error("missing snapshot identity");
