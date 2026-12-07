@@ -679,13 +679,7 @@ BEGIN
 END;
 $function$;
 
--- Seed deterministic disposable account, market pair, and 0.1% maker fee.
-INSERT INTO auth.users VALUES('20000000-0000-4000-8000-000000000001');
-INSERT INTO public.profiles(id,is_active) VALUES('20000000-0000-4000-8000-000000000001',true);
-INSERT INTO public.wallets(user_id,balance_usdt,balance_irr) VALUES('20000000-0000-4000-8000-000000000001',1000,0);
-INSERT INTO public.crypto_assets(coingecko_id,symbol,name) VALUES('bitcoin','BTC','Bitcoin');
-INSERT INTO public.demo_trading_pairs(pair_symbol,base_coingecko_id,quote_asset,is_enabled) VALUES('BTCUSDT','bitcoin','USDT',true);
-INSERT INTO public.demo_trading_fees(quote_asset,maker_fee_rate,taker_fee_rate,is_enabled) VALUES('USDT',0.001,0.001,true);
+-- Deterministic account and fee fixtures are seeded above, once only.
 -- Exact read-only Production RPC snapshots captured 2026-11-26; TEST ONLY.
 -- place_limit_order md5: 3eab167c47bf8ff2e1705b9f243380ec
 -- cancel_limit_order md5: 69360684173b6aabebc5ff4e4de2eed9
