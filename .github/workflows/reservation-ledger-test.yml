@@ -1,0 +1,25 @@
+name: Offline reservation ledger lifecycle tests
+on:
+  pull_request:
+    paths:
+      - "scripts/isolated-reservation-ledger.mjs"
+      - "scripts/isolated-reservation-ledger.test.mjs"
+      - ".github/workflows/reservation-ledger-test.yml"
+  push:
+    branches:
+      - "feat/kifpool-venue-readonly-preflight-2026-12-06"
+    paths:
+      - "scripts/isolated-reservation-ledger.mjs"
+      - "scripts/isolated-reservation-ledger.test.mjs"
+      - ".github/workflows/reservation-ledger-test.yml"
+permissions:
+  contents: read
+jobs:
+  lifecycle-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test scripts/isolated-reservation-ledger.test.mjs
