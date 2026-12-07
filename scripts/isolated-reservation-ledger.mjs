@@ -62,7 +62,7 @@ export function closeOrder(book,orderId){
  const asset=o.side==="buy"?o.quoteAsset:o.baseAsset;
  const w=walletFor(book,asset);
  if(o.reservedRemaining>w.reserved)throw new Error("ledger_reservation_invariant");
- const fullyFilled=o.reservedRemaining===0n;w.reserved-=o.reservedRemaining;w.available+=o.reservedRemaining;o.reservedRemaining=0n;o.status=fullyFilled?"filled":"cancelled";
+ const fullyFilled=o.side==="buy"?o.filledQuote>=o.quoteBudget:o.baseRemaining===0n;w.reserved-=o.reservedRemaining;w.available+=o.reservedRemaining;o.reservedRemaining=0n;o.status=fullyFilled?"filled":"cancelled";
  return snapshot(o);
 }
 export function snapshot(o){
