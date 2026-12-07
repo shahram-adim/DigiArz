@@ -47,6 +47,17 @@ This read-only artifact supersedes CI #4057 and earlier Kifpool snapshots.
 - No database writes, migrations, secrets, production permissions, Cron changes, order-engine changes, merges, or deployments were performed.
 
 
+## Captured-book spread and depth sensitivity — CI run 47760792083 / #4058
+
+Offline analysis of the 757 preflight-passing market snapshots (20 captured levels per side; generated 2026-12-07 06:05:23 UTC). This is a sensitivity study, not a configured execution policy.
+
+- Quoted spread, measured relative to mid-price: 74 markets <=10 bps; 218 <=25 bps; 387 <=50 bps; 536 <=100 bps; 632 <=200 bps. Median spread was about 48.66 bps; 90th percentile about 343.82 bps.
+- Simulated quote-notional depth coverage on both sides: for 10 USDT, 757 markets; 100 USDT, 743; 1,000 USDT, 448; 10,000 USDT, 93.
+- Sensitivity only: requiring spread <=100 bps and buy-side AND sell-side depth impact <=25 bps for a 100-USDT quote-notional order leaves 303 venue markets (164 Gate.io, 139 KuCoin), representing 209 unique canonical assets.
+- Under that same illustrative screen, 100-USDT two-sided depth coverage was 485 Gate.io and 258 KuCoin markets. For 1,000 USDT, only 68 Gate.io and 65 KuCoin markets met the illustrative combined screen.
+- The calculations use only the captured 20 levels and exclude fees, latency, reservation/fill lifecycle, future book movement, and any final per-asset/provider rules enforcement. A pass does not guarantee execution and the illustrative 100-bps/25-bps thresholds are not owner-approved production settings.
+- Do not activate pairs based on this study. Final spread/slippage policy and eligible order-size tiers require explicit owner review and isolated integration tests.
+
 ## Live Production RPC/schema compatibility audit — 2026-12-07
 
 Read-only verification against Supabase Production project `gfoaubfilhttnwjykaox` inspected the live definitions of `execute_demo_trade(text,text,numeric,numeric)`, `place_limit_order(text,text,numeric,numeric)`, and `process_limit_orders()`, plus the columns of `market_prices`, `demo_trading_pairs`, `orders`, and `trades`.
