@@ -37,3 +37,18 @@ test('does not infer an identity when the CoinGecko ID is missing or absent', ()
   assert.ok(report.candidates[0].review_flags.includes('missing_coingecko_id'));
   assert.ok(report.candidates[1].review_flags.includes('coingecko_id_not_found'));
 });
+
+test('keeps CATE and CATECOIN as separate identities despite the secondary ticker conflict', () => {
+  const report = buildCrosscheckReport([
+    { base_symbol: 'CATECOIN', coingecko_id: 'catecoin' },
+    { base_symbol: 'CATE', coingecko_id: null },
+  ], [
+    { id: 'catecoin', symbol: 'cate', name: 'CateCoin', platforms: { 'binance-smart-chain': '0xLegacyContract' } },
+  ]);
+  assert.equal(report.candidates[0].coingecko_id, 'catecoin');
+  assert.equal(report.candidates[0].symbol_match, false);
+  assert.ok(report.candidates[0].review_flags.includes('symbol_mismatch_do_not_auto_match'));
+  assert.equal(report.candidates[1].coingecko_match, false);
+  assert.ok(report.candidates[1].review_flags.includes('missing_coingecko_id'));
+  assert.notEqual(report.candidates[0].candidate_index, report.candidates[1].candidate_index);
+});
