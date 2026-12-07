@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-07  
 **Source fixture:** three-round public capture artifact from workflow [47778531761](https://github.com/shahram-adim/DigiArz/actions/runs/47778531761)  
-**Replay CI:** [47782919885](https://github.com/shahram-adim/DigiArz/actions/runs/47782919885)  
-**Evidence artifact:** `kifpool-78-execution-replay-evidence`, artifact ID `16043640974`, SHA-256 `6749c850a14e042d205a1bd395f6bfa484828ce2f363ab2c35441393cdf240e3`.
+**Replay CI:** [47783003585](https://github.com/shahram-adim/DigiArz/actions/runs/47782919885)  
+**Evidence artifact:** `kifpool-78-execution-replay-evidence`, artifact ID `16043119270`, SHA-256 `e8853bfd3ba715e22f1e63e920bdd42d539ac542d0efebd93730fe7fe8aef941`.
 
 ## Results
 
@@ -21,8 +21,8 @@ Sell quantity is sized to 1,000 USDT at the best bid, then bids are consumed; re
 
 | Side | Actual quote range | Aggregate simulated fee |
 |---|---:|---:|
-| Buy (hard spend cap) | 999.38224–999.9999999999997 USDT | 110.99799250839682 USDT |
-| Sell (best-bid target size) | 995.07505–999.99999357 USDT | 110.82147781523558 USDT |
+| Buy (hard spend cap) | 999.38224–999.9999999999997 USDT | 110.9979925083968156 USDT |
+| Sell (best-bid target size) | 995.07505–999.99999357 USDT | 110.8214778152355879 USDT |
 
 The replay produced **222/222 full simulated side orders** across 111 markets, with an assumed 0.1% fee. It consumed 630 ask-side and 620 bid-side levels; no order used more than 18 of the 20 captured levels. Fees are calculated on the actual simulated quote amount.
 
