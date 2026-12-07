@@ -71,3 +71,28 @@ This is a **Production-shaped, captured-RPC rehearsal**, not yet a full live-Pro
 - Full Production RLS/policies/grants/role ownership and every dependent table/index/trigger are not yet represented. The harness must not be described as a complete clone of Production or as proof of the current live worker's behavior.
 - Next: add a source-snapshot test for the actual `process_limit_orders()` body with full supporting financial tables and constraints, then assert placement → worker partial fill → cancellation end-to-end. Capture current live RPC MD5s again before treating snapshots as current.
 - No Production writes, RPC invocation, migration, deploy, merge, Cron/order-engine change, or asset activation occurred.
+
+## Follow-up: complete captured placement → worker → cancellation lifecycle (2026-12-07)
+
+### Implementation
+- Extended disposable bootstrap with `market_prices` and `transactions`, then installed the captured Production `process_limit_orders()` function body (snapshot md5 `00ab429596fb99392666632967cde9c0`).
+- Expanded `production_reservation_parity_races.sh` to execute the captured functions sequentially: `place_limit_order` → `process_limit_orders` → `cancel_limit_order`, and retain the two-session reservation and cancellation races.
+- No Production RPC was invoked; all calls ran only against the PostgreSQL 17 CI service.
+
+### Successful CI evidence
+- Workflow run `47786860115`, job `146519099062`, completed **success**.
+- Node lifecycle tests: 8 passed, 0 failed.
+- Full captured-RPC lifecycle passed:
+  - Place buy limit: 4 BTC at 100 USDT; reserve 400.400 USDT including 0.1% fee.
+  - Captured worker at fixture market price 90 USDT executed one 1 BTC partial fill (25% of original order).
+  - Wallet USDT after fill: 909.910; BTC credited: 1.000.
+  - Reservation after fill: consumed 90.090, released 10.010, remaining status reserved.
+  - Exactly one trade row and one matching transaction row were written.
+  - Captured cancellation RPC then changed order to cancelled with 3 BTC remaining; final reservation totals: consumed 90.090 + released 310.310 = 400.400.
+  - Wallet stayed 909.910 on cancellation; no duplicate debit/refund occurred.
+- Concurrent reservation: exactly one of two 700 USDT requests succeeded; reservation 700.700.
+- Concurrent cancellation: exactly one call succeeded; consumed 100.100 and released 600.600 exactly once.
+- Final script output: `Production-shaped end-to-end placement -> worker partial fill -> cancellation, concurrent reservation, and concurrent cancellation assertions passed.`
+
+### Evidence boundary
+This proves the captured 2026-11-26 RPC snapshots work together in the current disposable schema and that the asserted lifecycle invariants hold in that fixture. It does **not** prove byte-for-byte parity with the current 2026-12-07 Production RPC bodies, complete RLS/grants/policies, or venue-bound execution. Before any future schema/RPC proposal, re-capture live function definitions and compare their MD5s. No Production writes, migration, deploy, merge, Cron/order-engine change, or asset activation occurred.
