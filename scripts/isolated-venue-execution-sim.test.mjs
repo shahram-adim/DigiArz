@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decimal, formatDecimal, simulateMarketOrder, chooseVenue } from "./isolated-venue-execution-sim.mjs";
+import { decimal, formatDecimal, simulateMarketOrder, sizeForQuoteTarget, chooseVenue } from "./isolated-venue-execution-sim.mjs";
 
 const now=Date.parse("2026-12-07T10:00:30.000Z");
 const rules={quantity_step:"0.001",min_base_amount:"0.001",min_quote_amount:"1",max_base_amount:"10",max_quote_amount:"100000"};
@@ -54,4 +54,18 @@ test("venue choice is deterministic and excludes failed preflight rows",()=>{
  ];
  assert.equal(chooseVenue(rows).provider,"Gate.io");
  assert.equal(chooseVenue([{preflight_pass:false,spread_bps:0,slippage_bps:0}]),null);
+});
+
+test("quote target floors quantity to venue step without floating point",()=>{
+ const r=sizeForQuoteTarget({quoteTarget:"1000",referencePrice:"100",rules});
+ assert.equal(r.requested_base_quantity,"10");
+ assert.equal(r.estimated_quote_quantity,"1000");
+});
+test("quote target rejects venue max-base cap instead of bypassing it",()=>{
+ const capped={...rules,max_base_amount:"9"};
+ assert.throws(()=>sizeForQuoteTarget({quoteTarget:"1000",referencePrice:"100",rules:capped}),/above_max_base_amount/);
+});
+test("quote target rejects quantities below venue minimum",()=>{
+ const tight={...rules,min_base_amount:"11"};
+ assert.throws(()=>sizeForQuoteTarget({quoteTarget:"1000",referencePrice:"100",rules:tight}),/below_min_base_amount/);
 });
