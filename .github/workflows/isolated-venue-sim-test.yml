@@ -11,7 +11,6 @@ on:
       - "scripts/venue-order-intent.mjs"
       - "tests/venue-order-intent.test.js"
       - "tests/venue-selector.test.js"
-      - "tests/venue-order-intent.test.js"
       - "tests/venue-execution-gate.test.js"
       - "tests/venue-preflight-adapter.test.js"
       - "scripts/kifpool-venue-execution-replay.mjs"
