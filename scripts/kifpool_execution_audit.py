@@ -108,7 +108,7 @@ def main():
     parser.add_argument("--output", default="kifpool-execution-audit.json")
     args = parser.parse_args()
     result = audit(args.rounds)
-    Path(args.output).write_text(json.dumps(result, indent=2) + "\\n")
+    Path(args.output).write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "markets"}, indent=2))
 
 if __name__ == "__main__": main()
