@@ -22,7 +22,7 @@ ORDER_ID="$("${PSQL[@]}" -Atc "SELECT id FROM public.orders WHERE user_id='$USER
 "${PSQL[@]}" -Atc "SELECT filled_amount::numeric(20,3)||':'||remaining_amount::numeric(20,3)||':'||status FROM public.orders WHERE id='$ORDER_ID'" | grep -qx '1.000:3.000:partially_filled'
 "${PSQL[@]}" -Atc "SELECT consumed_amount::numeric(20,3)||':'||released_amount::numeric(20,3)||':'||status FROM public.order_reservations WHERE order_id='$ORDER_ID'" | grep -qx '90.090:10.010:reserved'
 "${PSQL[@]}" -Atc "SELECT balance_usdt::numeric(20,3) FROM public.wallets WHERE user_id='$USER_ID'" | grep -qx '909.910'
-ASSET_BALANCE_ACTUAL="$(\"${PSQL[@]}\" -Atc "SELECT COALESCE((SELECT balance::numeric(20,3)::text FROM public.asset_balances WHERE user_id='$USER_ID' AND asset='BTC'),'<missing>')")"
+ASSET_BALANCE_ACTUAL="$("${PSQL[@]}" -Atc "SELECT COALESCE((SELECT balance::numeric(20,3)::text FROM public.asset_balances WHERE user_id='$USER_ID' AND asset='BTC'),'<missing>')")"
 echo "reservation parity BTC asset balance after buy fill: $ASSET_BALANCE_ACTUAL"
 "${PSQL[@]}" -Atc "SELECT asset||':'||balance::numeric(20,3)::text FROM public.asset_balances WHERE user_id='$USER_ID' ORDER BY asset"
 [[ "$ASSET_BALANCE_ACTUAL" == '1.000' ]]
