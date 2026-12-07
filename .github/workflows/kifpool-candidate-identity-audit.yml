@@ -6,7 +6,7 @@ on:
       - 'feat/kifpool-venue-readonly-preflight-2026-12-06'
     paths:
       - 'assets/kifpool-candidates-*.json'
-      - 'scripts/audit-kifpool-candidate-identities.mjs'
+      - 'scripts/audit-kifpool-candidate-identities.mjs'\n      - 'scripts/build-kifpool-identity-enrichment-queue.mjs'\n      - 'tests/kifpool-identity-enrichment-queue.test.mjs'
       - '.github/workflows/kifpool-candidate-identity-audit.yml'
   pull_request:
     paths:
