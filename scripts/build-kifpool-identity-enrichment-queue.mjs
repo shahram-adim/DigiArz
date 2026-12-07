@@ -41,7 +41,7 @@ for (const [index, row] of candidates.entries()) {
       (!validOfficialSourceType ? 'missing_or_unsupported_official_source_type' : null),
       (!validVerifiedDate ? 'missing_or_invalid_verified_at_utc_date' : null),
     ].filter(Boolean),
-    required_evidence: ['chain_or_network', 'contract_or_mint', 'https_source_url', 'verified_at_utc_date'],
+    required_evidence: ['chain_or_network', 'contract_or_mint', 'https_source_url', 'official_source_type', 'verified_at_utc_date'],
     source_priority: ['official_project_token_registry', 'official_issuer_or_foundation_documentation', 'official_exchange_asset_network_registry', 'CoinGecko_as_secondary_cross_check'],
     evidence: null,
     activation_status: 'not_eligible_from_identity_queue',
