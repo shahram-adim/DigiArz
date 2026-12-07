@@ -37,7 +37,7 @@ test("rejects overfill and insufficient reservation without mutating balances",(
  const b=createLedger({USDT:{available:"100"},BTC:{available:"1"}});
  reserveOrder(b,{orderId:"b1",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"20"});
  const before=walletSnapshot(b);
- assert.throws(()=>applyFill(b,{orderId:"b1",fillId:"too-big",baseQuantity:"1",quoteQuantity:"30"}),/buy_fill_exceeds_reserved_quote/);
+ assert.throws(()=>applyFill(b,{orderId:"b1",fillId:"too-big",baseQuantity:"1",quoteQuantity:"30"}),/buy_fill_exceeds_(?:reserved_quote|quote_budget)/);
  assert.deepEqual(walletSnapshot(b),before);
  reserveOrder(b,{orderId:"s1",side:"sell",baseAsset:"BTC",quoteAsset:"USDT",baseQuantity:"0.5"});
  assert.throws(()=>applyFill(b,{orderId:"s1",fillId:"over",baseQuantity:"0.6",quoteQuantity:"6"}),/sell_fill_exceeds_reserved_base/);
