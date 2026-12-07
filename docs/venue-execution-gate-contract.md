@@ -32,15 +32,20 @@ A demo order must be rejected unless all checks pass for one explicitly selected
 
 ## Current decision
 
-## Latest public preflight snapshot — CI #4052 (2026-12-07 05:26 UTC)
+## Latest public preflight snapshot — CI run 47760094205 / run #4057 (2026-12-07 05:59 UTC)
 
-- Input: 727 candidate rows; 713 unique, unambiguous canonical candidates; 14 rejected as invalid or ambiguous (12 one-character symbols and the two conflicting `catecoin` symbol mappings).
-- Venue discovery: 894 returned venue-market records (631 Gate.io and 263 KuCoin); 893 reported active markets with positive two-sided books; provider errors: 0.
-- Known minimum/order rules: 894; provider-event-timestamp-fresh books (<=60 seconds): 744.
-- Passing venue-market records: 744 (481 Gate.io, 263 KuCoin), representing **517 unique canonical assets**. 227 assets passed on both venues.
-- 150 venue-market records failed the provider-event-timestamp freshness check; one of those also lacked an active market/qualifying two-sided book. The 150 timestamp failures are not eligible for execution.
-- These are point-in-time public preflight results, not proof that a requested DigiArz order size can execute under the final slippage policy. All 517 assets remain **candidates only**; no pair is approved for activation by this document.
-- CI #4052 completed successfully (all 29 job steps); its read-only report artifact is retained in GitHub Actions. No database writes, migrations, secrets, production permissions, Cron changes, merges, or deployments are authorized.
+This read-only artifact supersedes CI #4052 and earlier Kifpool snapshots.
+
+- Input: 727 candidate rows; 713 unique, unambiguous canonical candidates; 14 rejected (12 invalid one-character symbols and two conflicting `catecoin` symbol mappings).
+- Venue discovery: 894 exact USDT market records (631 Gate.io and 263 KuCoin); 893 had active-market and positive two-sided-book checks; provider errors: 0.
+- Minimum/order-rule metadata was marked known for all 894 records.
+- Fresh provider-event timestamps (<=60 seconds): 742 records; all 742 passed the script's preflight checks (479 Gate.io and 263 KuCoin), representing **517 unique canonical assets**. 225 canonical assets passed on both venues; 254 passed only Gate.io and 38 only KuCoin.
+- 152 Gate.io records did not pass: 151 failed only provider-event-timestamp freshness, and the remaining `ACE_USDT` record also failed active-market and positive two-sided-book checks. The stale-only records had provider timestamp ages from about 60 seconds to 14.5 hours; they are not eligible for execution.
+- KuCoin: all 263 records passed this point-in-time preflight.
+- CI run 47760094205 completed successfully, including the read-only preflight and report upload. The artifact is retained in GitHub Actions.
+- These are **candidates only**. The report does not prove that an arbitrary requested order size satisfies final spread, slippage, reservation, and fill-provenance requirements. No pair is approved for activation.
+- No database writes, migrations, secrets, production permissions, Cron changes, order-engine changes, merges, or deployments were performed.
+
 
 ## Live Production RPC/schema compatibility audit — 2026-12-07
 
