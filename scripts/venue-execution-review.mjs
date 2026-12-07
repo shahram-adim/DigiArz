@@ -12,8 +12,11 @@ export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policy
     return { status:"blocked", reason:"missing-review-input", dispatchable:false, submissionEnabled:false, plan:null };
   if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId)
     return { status:"blocked", reason:"policy-id-required", dispatchable:false, submissionEnabled:false, plan:null };
-  if (snapshot.eventTimestamp == null || !Number.isFinite(Date.parse(snapshot.eventTimestamp)))
-    return { status:"blocked", reason:"snapshot-timestamp-invalid", dispatchable:false, submissionEnabled:false, plan:null };
+  const eventMs = Date.parse(snapshot.eventTimestamp);
+  const observedMs = Date.parse(observedAt);
+  if (!Number.isFinite(eventMs) || !Number.isFinite(observedMs) || observedMs < eventMs ||
+      observedMs - eventMs !== gateInput.timestampAgeMs)
+    return { status:"blocked", reason:"snapshot-timestamp-age-mismatch", dispatchable:false, submissionEnabled:false, plan:null };
   if (gateInput.bids?.length !== snapshot.book?.bids?.length ||
       gateInput.asks?.length !== snapshot.book?.asks?.length)
     return { status:"blocked", reason:"gate-snapshot-depth-mismatch", dispatchable:false, submissionEnabled:false, plan:null };
