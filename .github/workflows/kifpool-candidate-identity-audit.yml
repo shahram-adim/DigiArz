@@ -51,5 +51,6 @@ jobs:
           path: |
             artifacts/kifpool-identity-audit/
             artifacts/kifpool-identity-enrichment-queue.json
+            artifacts/kifpool-coingecko-platform-crosscheck.json
           if-no-files-found: error
           retention-days: 14
