@@ -37,14 +37,13 @@ Read-only catalog inspection of Supabase project `gfoaubfilhttnwjykaox` plus Git
 ## Compatibility verdict
 The current disposable reservation fixture `reservation_ledger_concurrency_setup.sql` is a purpose-built abstract model (`reservation_lab.wallets.available/reserved`, text order IDs, provider-fill IDs). It is **not schema-compatible** with Production's wallet/order/reservation model and must not be described as a Production RPC integration test.
 
-Production catalog inspection now establishes the financial table columns and the three core RPC bodies, but a faithful executable bootstrap still requires source-authoritative definitions for all dependent helpers, triggers, constraints, grants/roles, and the complete relevant lifecycle RPC set (including cancellation and conditional/Stop-Limit paths). Existing repository handoff notes also warn that simplified fixtures substitute helpers/triggers. Therefore no purported full-schema compatibility harness is added in this pass.
+Production catalog inspection established the financial table columns and core RPC bodies. A deliberately bounded **Production-shaped captured-RPC fixture** was subsequently added and exercised successfully (see the follow-up sections below). It is not a full-schema clone: RLS/policies/grants/role ownership and every dependent object are not represented. The abstract reservation_lab fixture remains a separate model and is not Production-compatible.
 
 ## Required next gate
-1. Recover exact checked-in migration/source definitions for base tables, helper functions, triggers, constraints, policies, and lifecycle RPCs.
-2. Build a disposable PostgreSQL bootstrap from those sources, recording every intentional stub; reject unexplained stubs.
-3. Add structural parity assertions against the captured Production catalog contract.
-4. Port the two-session duplicate-fill/reservation/oversell/cancel races to the real `orders` + `order_reservations` + `wallets` + `asset_balances` shape and assert ledger conservation.
-5. Keep all tests offline/disposable. No Production writes, migrations, deployment, merge, cron changes, or asset activation without owner approval.
+1. Re-capture live Production RPC MD5s and compare with the 2026-11-26 captured bodies before any future change proposal.
+2. Recover remaining authoritative definitions for policies, grants, role ownership, indexes, and dependent objects; add structural parity assertions.
+3. Extend the harness to sell-side lifecycle and verify all conditional/Stop-Limit paths.
+4. Keep all tests offline/disposable. No Production writes, migrations, deployment, merge, cron changes, or asset activation without owner approval.
 
 ## Current PR state
 At the time of this report, PR #82 was open, Draft, and unmerged. This report is documentation only; the follow-up documentation commit does not trigger the reservation-test workflow.
