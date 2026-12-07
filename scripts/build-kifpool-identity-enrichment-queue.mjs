@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import path from 'node:path';
 
 const input = process.argv[2] ?? 'assets/kifpool-candidates-2026-12-06.json';
 const output = process.argv[3] ?? 'artifacts/kifpool-identity-enrichment-queue.json';
@@ -39,6 +40,6 @@ const report = {
   policy: 'Never infer chain or contract from ticker alone. Keep each deployment distinct. Venue market symbols do not establish token contract or deposit network. This queue does not approve or activate trading pairs.',
   candidates: queue,
 };
-fs.mkdirSync(new URL('../' + output.split('/').slice(0,-1).join('/') + '/', import.meta.url), { recursive: true });
+fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\\n');
 console.log(JSON.stringify({total_candidates:report.total_candidates, already_complete:report.already_complete, awaiting_source_review:report.awaiting_source_review, output}, null, 2));
