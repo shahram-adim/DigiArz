@@ -2379,3 +2379,54 @@
 4. cadence شش‌ساعته RPC را با نیاز نمودار/retention و محدودیت حجم تطبیق بده؛ تا تصمیم مستند و تست ایزوله، سیاست Production را تغییر نده.
 5. Bit24/Kifpool stale و Bitpin خارج از فهرست مصوب را در مانیتورینگ به‌عنوان هشدار تازگی/منبع آشکار کن.
 6. تا هم‌ترازی سورس، Migrationها، Providerها و آزمون‌ها، هیچ Deploy یا تغییر Production انجام نشود.
+
+## ممیزی شبانه مستقل — تأیید دوباره شکاف Provider و تازگی داده — ۸ دسامبر ۲۰۲۶، ۰۲:۱۹ تهران
+
+### مبنای تازه و جلوگیری از دوباره‌کاری
+- Branch `main` در ابتدای این نوبت همچنان روی `338ff8f808bce3693ac746ade76b0887d38f4b42` بود؛ آخرین دو commit همان `338ff8f` و `bb1ffaf` هستند و هر دو مستنداتی‌اند.
+- `IMPLEMENTATION_STATUS.md` پیش از تغییر با blob SHA `820312535c456fa6ee2a78312e2fdcdb17d55017` دریافت شد.
+- فایل main مربوط به Edge Function با blob SHA `3bc012c1eb59df11a17267d589ddc126a3b5f961` و `persistence.mjs` با SHA `7b47b99119aadbf08b58100c9f066a81a2c6ebe3` خوانده شد.
+- CI کامیت `338ff8f` اکنون تکمیل شده است: Run `47713028246`، workflow «Exact decimal tests»، نتیجه `completed/success`. این موفقیت فقط همان workflow را ثابت می‌کند، نه تست Providerها یا Supabase ایزوله.
+
+### وضعیت زنده Supabase — فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`.
+- Migration ledger: ۶۱ نسخه؛ دو آخرین migration همان `20261206134632 wallex_quote_only_trade_status` و `20261206171426 wallex_quote_only_trade_status_corrective`.
+- Edge Function `refresh-toman-market-prices`: ACTIVE، نسخه ۱۳، SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2`.
+- Cron `digiarz-toman-provider-refresh`: فعال با زمان‌بندی `*/5 * * * *`.
+
+### شکاف بحرانی تأییدشده مجدداً
+- خواندن کامل سورس Production نسخه ۱۳ تأیید کرد که `fetchNobitex`، `fetchWallex` و `fetchBitpin` در `Promise.allSettled` اجرا می‌شوند؛ `fetchBit24` و `fetchKifpool` اصلاً در این نسخه وجود ندارند.
+- سورس Production نیز در همین نسخه helperهای scheduler token را import می‌کند، اما در مسیر اصلی refresh، lease acquire/release فراخوانی نمی‌شود و بلوک `finally` وجود ندارد. این شکاف نسبت به Migrationهای Lease همچنان پابرجاست.
+- در main نیز فایل فعلی فقط Nobitex/Wallex/Bitpin را پیاده‌سازی می‌کند؛ در نتیجه main و Production از نظر پوشش Provider هنوز با مجموعه چهارمنبع مصوب هم‌راستا نیستند.
+- پاسخ cache-hit در نسخه Production با `success:true` و `history_saved:0` برمی‌گردد؛ پاسخ مسیر عادی نیز در صورت خطای RPC تاریخچه، `success:true` را همراه `history_warning` می‌دهد. قرارداد partial-success هنوز مبهم است.
+
+### تازگی قیمت جاری — Query خواندنی در ۸ دسامبر ۲۰۲۶، ۰۲:۱۹ تهران
+| منبع | کل ردیف | تازه در ۱۰ دقیقه | آخرین fetched_at (UTC) |
+|---|---:|---:|---|
+| bit24 | ۱۷۲ | ۰ | 2026-12-06 13:45:03 |
+| kifpool | ۱٬۰۷۳ | ۰ | 2026-12-06 13:45:03 |
+| nobitex | ۲۲۹ | ۲۲۹ | 2026-12-07 22:50:03 |
+| wallex | ۱۶۶ | ۱۴۹ | 2026-12-07 22:50:03 |
+| bitpin | ۵۹۷ | ۵۹۷ | 2026-12-07 22:50:03 |
+
+- در زمان Query، Bit24 و Kifpool همچنان بیش از یک روز stale بودند؛ Wallex نیز ۱۷ ردیف خارج از پنجره ۱۰ دقیقه داشت.
+- این مشاهده با سورس مستقر سه‌Providerی سازگار است: ردیف‌های Bit24/Kifpool از refresh جاری به‌روزرسانی نمی‌شوند. علت دقیق باقی‌ماندن ۱۷ ردیف Wallex هنوز asset-level بررسی نشده است.
+- Cron فعال و CI موفق، سلامت داده بازار را ثابت نمی‌کنند؛ در این snapshot بخش عمده بازار مصوب قیمت تازه ندارد.
+
+### تاریخچه و سیاست ثبت
+- تعریف RPC `public.record_toman_market_price_history(jsonb,timestamptz)` فقط‌خواندنی خوانده شد. تابع برای هر جفت exchange/asset قفل advisory تراکنشی می‌گیرد و اگر همان جفت در شش ساعت گذشته تاریخچه داشته باشد، رکورد جدید درج نمی‌کند.
+- بنابراین cadence تاریخچه عمداً حداکثر یک نمونه در شش ساعت برای هر جفت است؛ باید نیاز نمودارها و retention محصولی با این سیاست تطبیق داده شود. هیچ تغییری در Production انجام نشد.
+
+### اقدام و محدودیت این نوبت
+- فقط خواندن GitHub، وضعیت CI، Migration ledger، Edge Function، تعریف RPC، شمارش تازگی قیمت و وضعیت Cron انجام شد.
+- هیچ فایل اجرایی، Edge Function، RPC نوشتنی، Worker، Migration، Cron، Secret، Grant، Policy یا داده Production تغییر نکرد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد. تست مالی یا Worker روی کاربران واقعی اجرا نشد.
+- به‌دلیل شکاف شدید بین سورس مستقر و نیازمندی Providerها، اصلاح کوچک و امن روی main در این نوبت قابل‌اعتماد نبود؛ تغییر کد بدون fixture و آزمون قرارداد می‌تواند پوشش یا پاسخ API را بدتر کند.
+
+### گام اجرایی دقیق بعدی
+1. در شاخه آزمایشی، چهار Provider مصوب Nobitex/Wallex/Bit24/Kifpool را با parserهای decimal-safe و fixtureهای ذخیره‌شده اضافه/تطبیق بده؛ Bitpin را بدون تصمیم محصولی از فهرست مصوب جایگزین نکن.
+2. قبل از هر ادغام، آزمون‌های واحد برای parser هر Provider، داده ناقص، timeout، پاسخ خالی، تکرار symbol و عدم prune هنگام snapshot ناقص اجرا شود.
+3. مسیر scheduler باید lease را پیش از fetch با token مالکیت بگیرد و در همه خروج‌ها token-guarded آزاد کند؛ آزمون رقابت دو درخواست و release پس از خطا در محیط ایزوله لازم است.
+4. قرارداد پاسخ را برای cache-hit، upsert موفق، شکست تاریخچه، quote-only Wallex و شکست Providerها صریح کن؛ `success` به‌تنهایی نباید موفقیت کامل تاریخچه را القا کند.
+5. ۱۷ ردیف Wallex stale را با symbol و زمان آخرین quote/trade بررسی کن؛ quote-only نباید به‌عنوان last-trade تازه معرفی شود.
+6. پس از موفقیت CI و تست‌های ایزوله، PR آماده بررسی شود. تا تأیید صریح کاربر هیچ Deploy، Migration، تغییر Cron یا تغییر Production انجام نشود.
