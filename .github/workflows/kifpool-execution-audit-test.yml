@@ -21,6 +21,8 @@ on:
       - "scripts/size-specific-execution-gate.test.mjs"
       - "scripts/venue-gate-adapter.mjs"
       - "scripts/venue-gate-adapter.test.mjs"
+      - "scripts/venue-execution-review.mjs"
+      - "scripts/venue-execution-review.test.mjs"
       - ".github/workflows/kifpool-execution-audit-test.yml"
 permissions:
   contents: read
