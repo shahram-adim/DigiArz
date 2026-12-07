@@ -190,3 +190,13 @@ Venue breakdown: Gate.io 643 market rows, with 500 passing; KuCoin 271 rows, wit
 The two rejected candidate rows remain CATE and CATECOIN, both tied to the same legacy `catecoin` metadata ID. They remain quarantined pending source-backed chain/contract/venue reconciliation. Although the code now supports chain+contract identity without CoinGecko metadata, the candidate export itself still does not contain verified chain/contract enrichment for the full input set.
 
 The capture is a point-in-time, public-endpoint, read-only screening result. It does not establish continuous liquidity, arbitrary-size executable depth, account/region eligibility, fee parity, or authorization to activate demo pairs. No Supabase, pair, order-engine, or Production data was changed. PR #82 remains open, Draft, and unmerged.
+## Candidate identity reconciliation: CATE / CATECOIN
+
+On 2026-12-07 the two previously quarantined rows were enriched in both candidate input copies with separate chain-qualified identities and source metadata:
+
+- `CATE`: Solana mint `Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump`, supported by the KuCoin Alpha listing announcement: https://www.kucoin.com/announcement/in-kucoin-alpha-new-listed-token-catecoin-cate. The erroneous shared CoinGecko ID was removed from this Solana candidate.
+- `CATECOIN`: BNB contract `0xe4fae3faa8300810c835970b9187c268f55d998f`, retained with CoinGecko metadata ID `catecoin`: https://www.coingecko.com/en/coins/catecoin.
+
+Both rows now carry `identity_source_url` and `identity_verified_at`. The source-backed identity regression test asserts that these two different chain/contract identities are accepted as two candidates, while the existing collision/quarantine test remains in place for records that still provide only the same CoinGecko ID.
+
+Scope: this resolves the candidate canonical-identity collision only. It does not claim that every venue's ticker maps to the stated contract, does not certify continuous liquidity or executable depth, and does not activate either asset or any trading pair. The read-only venue preflight and all offline CI workflows were triggered again from the updated PR branch; final counts are pending their run artifacts. No Supabase or Production changes were made.
