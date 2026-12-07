@@ -28,6 +28,13 @@ function decimalRuleState(value) {
 function positiveDecimalString(value) {
   return decimalRuleState(value) === "positive" ? String(value).trim() : null;
 }
+function precisionIncrement(value) {
+  if (!Number.isSafeInteger(value) || value < 0 || value > 18) return null;
+  return value === 0 ? "1" : "0." + "0".repeat(value - 1) + "1";
+}
+function knownPositiveIncrement(value) {
+  return positiveDecimalString(value) !== null;
+}
 function minimumRuleMetadataKnown(record, fields) {
   // Explicit null or exact decimal zero means no minimum; preserve all positive
   // provider decimals as strings so tiny values never pass through IEEE-754.
@@ -138,6 +145,10 @@ async function gateMarkets(fetchImpl, timeoutMs) {
       minimum_rules_known: minimumRuleMetadataKnown(pair, ["min_base_amount", "min_quote_amount"]),
       amount_precision: pair.amount_precision ?? null,
       price_precision: pair.precision ?? null,
+      quantity_step: precisionIncrement(pair.amount_precision),
+      price_step: precisionIncrement(pair.precision),
+      max_base_amount: positiveDecimalString(pair.max_base_amount),
+      max_quote_amount: positiveDecimalString(pair.max_quote_amount),
       ticker_bid: positive(ticker.highest_bid), ticker_ask: positive(ticker.lowest_ask),
       ticker_last: positive(ticker.last),
       ticker_provider_timestamp: unixMs(ticker.timestamp ?? ticker.time),
@@ -162,7 +173,12 @@ async function kucoinMarkets(fetchImpl, timeoutMs) {
       min_quote_amount: positiveDecimalString(s.quoteMinSize),
       minimum_rules_known: minimumRuleMetadataKnown(s, ["baseMinSize", "quoteMinSize", "minFunds"]),
       base_increment: s.baseIncrement ?? null,
-      quote_increment: s.priceIncrement ?? null,
+      quote_increment: s.quoteIncrement ?? null,
+      price_increment: s.priceIncrement ?? null,
+      quantity_step: positiveDecimalString(s.baseIncrement),
+      price_step: positiveDecimalString(s.priceIncrement),
+      max_base_amount: positiveDecimalString(s.baseMaxSize),
+      max_quote_amount: positiveDecimalString(s.quoteMaxSize),
       min_funds: positiveDecimalString(s.minFunds),
       ticker_bid: positive(ticker.buy), ticker_ask: positive(ticker.sell),
       ticker_last: positive(ticker.last),
@@ -221,6 +237,7 @@ export async function buildVenuePreflight(candidates, {
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
       minimum_rules_known: market.minimum_rules_known === true,
+      execution_increments_known: knownPositiveIncrement(market.quantity_step) && knownPositiveIncrement(market.price_step),
     };
     return {
       coingecko_id: market.coingecko_id, base_symbol: market.base_symbol,
@@ -231,7 +248,12 @@ export async function buildVenuePreflight(candidates, {
         min_base_amount: market.min_base_amount ?? null,
         min_quote_amount: market.min_quote_amount ?? null,
         min_funds: market.min_funds ?? null,
+        max_base_amount: market.max_base_amount ?? null,
+        max_quote_amount: market.max_quote_amount ?? null,
+        quantity_step: market.quantity_step ?? null,
+        price_step: market.price_step ?? null,
         minimum_rules_known: market.minimum_rules_known,
+        execution_increments_known: checks.execution_increments_known,
         amount_precision: market.amount_precision ?? null,
         price_precision: market.price_precision ?? null,
         base_increment: market.base_increment ?? null,
