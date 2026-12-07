@@ -10,6 +10,8 @@ on:
       - "scripts/venue-gate-adapter.test.mjs"
       - "scripts/venue-execution-review.test.mjs"
       - "scripts/venue-execution-review.mjs"
+      - "scripts/venue-execution-selection-review.mjs"
+      - "scripts/venue-execution-selection-review.test.mjs"
       - ".github/workflows/kifpool-execution-audit-test.yml"
   push:
     branches:
@@ -23,6 +25,8 @@ on:
       - "scripts/venue-gate-adapter.test.mjs"
       - "scripts/venue-execution-review.mjs"
       - "scripts/venue-execution-review.test.mjs"
+      - "scripts/venue-execution-selection-review.mjs"
+      - "scripts/venue-execution-selection-review.test.mjs"
       - ".github/workflows/kifpool-execution-audit-test.yml"
 permissions:
   contents: read
@@ -36,7 +40,7 @@ jobs:
         with:
           node-version: "22"
       - name: Run size-specific execution gate and adapter regression tests
-        run: node --test scripts/size-specific-execution-gate.test.mjs scripts/venue-gate-adapter.test.mjs scripts/venue-execution-review.test.mjs
+        run: node --test scripts/size-specific-execution-gate.test.mjs scripts/venue-gate-adapter.test.mjs scripts/venue-execution-review.test.mjs scripts/venue-execution-selection-review.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
