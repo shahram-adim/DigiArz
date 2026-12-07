@@ -25,6 +25,9 @@ test("matches exact active USDT markets and requires fresh two-sided order books
   assert.equal(report.counts.two_sided_books, 1);
   assert.equal(report.counts.preflight_passes, 1);
   assert.equal(report.markets[0].venue_symbol, "ABC_USDT");
+  assert.equal(report.markets[0].market_rules.quantity_step, "0.0001");
+  assert.equal(report.markets[0].market_rules.price_step, "0.0001");
+  assert.equal(report.markets[0].checks.execution_increments_known, true);
   assert.equal(report.markets[0].orderbook.spread_pct > 0, true);
   assert.deepEqual(report.markets[0].orderbook.bids, [["1.00", "10"]]);
   assert.deepEqual(report.markets[0].orderbook.asks, [["1.01", "12"]]);
@@ -71,6 +74,10 @@ test("uses KuCoin public Level-2 endpoint and provider event time", async () => 
   assert.equal(report.counts.two_sided_books, 1);
   assert.equal(report.counts.preflight_passes, 1);
   assert.equal(report.markets[0].provider, "KuCoin");
+  assert.equal(report.markets[0].market_rules.quantity_step, "0.001");
+  assert.equal(report.markets[0].market_rules.price_step, "0.0001");
+  assert.equal(report.markets[0].market_rules.quote_increment, "0.0001");
+  assert.equal(report.markets[0].checks.execution_increments_known, true);
 });
 
 test("accepts explicitly reported no-minimum rules but rejects missing rule metadata", async () => {
