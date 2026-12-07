@@ -303,6 +303,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kifpool-venue-preflight
-          path: |\n            venue-preflight.json\n            gateio-repeated-book-diagnostic.json\n          if-no-files-found: warn
+          path: |
+            venue-preflight.json
+            gateio-repeated-book-diagnostic.json\n          if-no-files-found: warn
 
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
