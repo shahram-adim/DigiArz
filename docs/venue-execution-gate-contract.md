@@ -32,7 +32,15 @@ A demo order must be rejected unless all checks pass for one explicitly selected
 
 ## Current decision
 
-The 509 assets that passed the public preflight remain **candidates only**. No pair is approved for activation by this document. No database writes, migrations, secrets, production permissions, Cron changes, merges, or deployments are authorized.
+## Latest public preflight snapshot — CI #4050 (2026-12-06)
+
+- Input: 727 candidate rows; 713 unique, unambiguous canonical candidates; 14 rejected as invalid or ambiguous.
+- Venue discovery: 893 exact active USDT markets across 894 returned market records (631 Gate.io and 263 KuCoin); provider errors: 0.
+- Fresh two-sided books: 893; known minimum/order rules: 894; provider-timestamp-fresh books (<=60 seconds): 753.
+- Passing venue-market records: 753 (490 Gate.io, 263 KuCoin), representing **529 unique canonical assets**. 224 assets passed on both venues.
+- 141 venue-market records did not pass; 140 failed only the provider-event-timestamp freshness gate, and one record was inactive/without a qualifying book and timestamp.
+- These are point-in-time public preflight results, not proof that the full requested order size can execute under a final DigiArz slippage policy. All 529 assets remain **candidates only**; no pair is approved for activation by this document.
+- CI #4050 completed successfully (53 job steps); its read-only report artifact is retained in GitHub Actions. No database writes, migrations, secrets, production permissions, Cron changes, merges, or deployments are authorized.
 
 ## Known integration blocker
 
