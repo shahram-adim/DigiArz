@@ -50,6 +50,25 @@ test("rejects excessive spread and slippage", () => {
   const thin = fixture({ book: { ...fixture().book, asks: [["10.01", "1"], ["10.10", "10"]] } });
   assert.equal(evaluateVenueExecutionGate(thin, { side: "buy", quantity: "2" }, { ...policy, maxSlippageBps: 10 }).reason, "slippage_limit_exceeded");
 });
+test("measures slippage by depth-weighted VWAP rather than the worst consumed level", () => {
+  const thinTail = fixture({
+    book: {
+      provider: "Gate.io", symbol: "ABC_USDT",
+      bids: [["10.00", "5"]],
+      asks: [["10.01", "1"], ["10.10", "1"]],
+    },
+  });
+  const result = evaluateVenueExecutionGate(
+    thinTail,
+    { side: "buy", quantity: "2" },
+    { ...policy, maxSlippageBps: 50 },
+  );
+  assert.equal(result.pass, true);
+  assert.equal(result.worstConsumedPrice, "10.1");
+  assert.equal(result.quoteFunds, "20.11");
+  assert.ok(result.slippageBps > 44 && result.slippageBps < 46);
+});
+
 test("enforces exact quantity and price increments and minimums", () => {
   assert.equal(evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "0.05" }, policy).reason, "below_minimum_quantity");
   assert.equal(evaluateVenueExecutionGate(fixture(), { side: "buy", quantity: "0.15" }, policy).reason, "quantity_increment_violation");
