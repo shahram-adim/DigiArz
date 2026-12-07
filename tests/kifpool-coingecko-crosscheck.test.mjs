@@ -18,6 +18,10 @@ test('matches by CoinGecko ID and preserves every deployment as secondary eviden
     { platform_id: 'solana', contract_or_mint: 'MintCase' },
   ]);
   assert.equal(report.candidates[0].activation_status, 'not_eligible_pending_official_source_verification');
+  assert.ok(report.candidates[0].review_flags.includes('multiple_deployments_official_selection_required'));
+  assert.ok(report.candidates[1].review_flags.includes('symbol_mismatch_do_not_auto_match'));
+  assert.equal(report.with_multiple_platforms, 1);
+  assert.equal(report.platform_contract_entries, 2);
   assert.equal(report.candidates[1].identity_status, 'no_platform_contract_in_secondary_source');
 });
 
@@ -30,4 +34,6 @@ test('does not infer an identity when the CoinGecko ID is missing or absent', ()
   assert.equal(report.with_platform_contracts, 0);
   assert.equal(report.candidates[0].secondary_platform_contracts.length, 0);
   assert.equal(report.candidates[1].identity_status, 'coingecko_id_not_found');
+  assert.ok(report.candidates[0].review_flags.includes('missing_coingecko_id'));
+  assert.ok(report.candidates[1].review_flags.includes('coingecko_id_not_found'));
 });
