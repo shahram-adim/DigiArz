@@ -47,6 +47,9 @@ export function evaluateVenueExecutionGate(snapshot, request, {
     if (!snapshot.rules.known) return fail("venue_rules_unknown");
 
     const rules = snapshot.rules;
+    // A known-rules flag is insufficient if the executable increments are absent.
+    // Fail closed instead of silently accepting arbitrary quantity or price ticks.
+    if (rules.quantityStep == null || rules.priceStep == null) return fail("venue_increments_unknown");
     const minQty = rules.minQuantity == null ? null : units(rules.minQuantity, "minQuantity");
     const maxQty = rules.maxQuantity == null ? null : units(rules.maxQuantity, "maxQuantity");
     const qtyStep = rules.quantityStep == null ? null : units(rules.quantityStep, "quantityStep");
