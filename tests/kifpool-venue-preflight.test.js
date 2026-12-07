@@ -50,7 +50,7 @@ test("rejects ambiguous base symbols and refuses to call ticker freshness an ord
   const report = await buildVenuePreflight([
     { coingecko_id: "one", base_symbol: "DUP" },
     { coingecko_id: "two", base_symbol: "DUP" },
-    { coingecko_id: "three", base_symbol: "X" },
+    { coingecko_id: "", base_symbol: "X" },
   ], { fetchImpl });
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 2);
   assert.equal(report.counts.preflight_passes, 0);
@@ -153,4 +153,29 @@ test("preserves exact tiny venue minimum decimals without Number precision loss"
   assert.equal(report.markets[0].checks.minimum_rules_known, true);
   assert.equal(report.markets[0].market_rules.min_base_amount, "0.0000000000000000000000000000000000007");
   assert.equal(report.markets[0].market_rules.min_quote_amount, null);
+});
+
+
+test("accepts a one-character ticker only when its canonical identity is supplied", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([
+      { id: "A_USDT", base: "A", quote: "USDT", trade_status: "tradable",
+        min_base_amount: "1", min_quote_amount: "1", amount_precision: 0, precision: 4 },
+    ]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      id: 77, update: Math.floor(Date.now() / 1000),
+      bids: [["1.00", "100"]], asks: [["1.01", "100"]],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{ coingecko_id: "vaulta", base_symbol: "A" }], { fetchImpl });
+  assert.equal(report.counts.candidates_unique_unambiguous, 1);
+  assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
+  assert.equal(report.counts.exact_active_usdt_markets, 1);
+  assert.equal(report.counts.preflight_passes, 1);
+  assert.equal(report.markets[0].coingecko_id, "vaulta");
 });
