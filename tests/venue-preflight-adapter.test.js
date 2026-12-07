@@ -42,7 +42,7 @@ test("normalizes scientific-notation minima and enforces the stricter quote mini
 
 test("fails closed when a reported minimum or increment cannot be represented exactly", () => {
   const badMinimum = row({ market_rules: { ...row().market_rules, min_base_amount: 1e-19 } });
-  assert.equal(adaptVenuePreflightRow(badMinimum).reason, "invalid_market_minimum_decimal");
+  assert.equal(adaptVenuePreflightRow(badMinimum).reason, "invalid_market_minimum_or_maximum_decimal");
   const badIncrement = row({ market_rules: { ...row().market_rules, base_increment: "1e-19" } });
   assert.equal(adaptVenuePreflightRow(badIncrement).reason, "invalid_market_increment_decimal");
   const missingTick = row({ market_rules: { ...row().market_rules, price_precision: null, price_increment: null } });
@@ -119,7 +119,7 @@ test("maps the actual preflight report's quantity steps and venue maximums", () 
   assert.equal(overMaximumQuantity.reason, "above_maximum_quantity");
 
   const overMaximumFunds = evaluateVenueExecutionGate(
-    adapted.snapshot, { side: "buy", quantity: "2" },
+    adapted.snapshot, { side: "buy", quantity: "1.4" },
     { now: Date.parse("2026-12-06T20:00:30.000Z"), maxAgeMs: 60_000, maxSpreadBps: 30, maxSlippageBps: 20 },
   );
   assert.equal(overMaximumFunds.reason, "above_maximum_order_funds");
