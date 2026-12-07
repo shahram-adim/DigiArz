@@ -4,10 +4,13 @@
  * the snapshot/candidate later consumed by Stage B. Offline only.
  */
 function sameJson(a,b) { return JSON.stringify(a) === JSON.stringify(b); }
-export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandidate, intent, snapshot } = {}) {
-  if (!gateResult || !gateInput || !selectedCandidate || !intent || !snapshot)
+export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandidate, intent, snapshot, policyId, gatePolicy } = {}) {
+  if (!gateResult || !gateInput || !selectedCandidate || !intent || !snapshot || !gatePolicy)
     return { pass:false, reason:"missing-adapter-input" };
   if (gateResult.status !== "pass") return { pass:false, reason:"execution-gate-not-passed" };
+  if (typeof policyId !== "string" || !policyId.trim() ||
+      typeof gatePolicy.maxSpreadBps !== "string" || typeof gatePolicy.maxSlippageBps !== "string")
+    return { pass:false, reason:"policy-identity-or-limits-missing" };
   const provider=selectedCandidate.provider, symbol=selectedCandidate.venue_symbol;
   if (selectedCandidate.preflight_pass !== true || selectedCandidate.execution_gate_pass !== true ||
       selectedCandidate.active_market !== true || selectedCandidate.identity_valid !== true ||
