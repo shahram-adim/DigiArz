@@ -5,7 +5,7 @@
  */
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import { decimal, formatDecimal, sizeForQuoteTarget, simulateMarketOrder } from "./isolated-venue-execution-sim.mjs";
+import { decimal, formatDecimal, sizeForQuoteTarget, simulateMarketOrder, simulateQuoteBudgetBuy } from "./isolated-venue-execution-sim.mjs";
 
 const SCALE=10n**18n;
 const add=(a,b)=>a+b, sub=(a,b)=>a-b;
@@ -57,8 +57,14 @@ for(const key of stable){
  const snapshot={provider:m.provider,venue_symbol:m.venue_symbol,order_book_id:m.orderbook.order_book_id??null,snapshot_hash:m.orderbook.snapshot_hash??snapshotHash,provider_timestamp:timestamp,bids:m.orderbook.bids,asks:m.orderbook.asks};
  const executions={};
  for(const side of ["buy","sell"]){
-  const sized=sizeForQuoteTarget({quoteTarget:"1000",referencePrice:formatDecimal(best(m,side)),rules:m.market_rules});
-  const result=simulateMarketOrder({snapshot,side,requestedBaseQuantity:sized.requested_base_quantity,rules:m.market_rules,feeRate:"0.001",nowMs:captured+30000,maxAgeMs:60000,allowPartial:false});
+  let sized, result;
+  if(side==="buy"){
+   sized={quote_budget:"1000",budget_cap_enforced:true};
+   result=simulateQuoteBudgetBuy({snapshot,quoteBudget:"1000",rules:m.market_rules,feeRate:"0.001",nowMs:captured+30000,maxAgeMs:60000,allowPartial:false});
+  }else{
+   sized=sizeForQuoteTarget({quoteTarget:"1000",referencePrice:formatDecimal(best(m,side)),rules:m.market_rules});
+   result=simulateMarketOrder({snapshot,side,requestedBaseQuantity:sized.requested_base_quantity,rules:m.market_rules,feeRate:"0.001",nowMs:captured+30000,maxAgeMs:60000,allowPartial:false});
+  }
   if(result.status!=="filled")throw new Error("non-full execution in shortlisted candidate: "+key+" "+side);
   executions[side]={sizing:sized,execution:result};
  }
