@@ -1,23 +1,24 @@
-# Stage E — End-to-end offline venue review (2026-12-07)
+# Stage E/F — Offline venue review and selector composition (2026-12-07)
 
-## Added
-- `scripts/venue-execution-review.mjs` composes Stage D `assessExecutionGate`, Stage E `adaptExecutionGateResult`, and Stage B `buildVenueExecutionPlan` in one deterministic, offline call.
-- `scripts/venue-execution-review.test.mjs` covers the complete review-only path and fail-closed cases.
-- The CI workflow now watches both new pipeline files and runs the end-to-end tests with the existing Gate and adapter suites.
+## Stage E — D → E → B review pipeline
+- `scripts/venue-execution-review.mjs` composes Stage D `assessExecutionGate`, Stage E `adaptExecutionGateResult`, and Stage B `buildVenueExecutionPlan`.
+- The same explicit policy object and identifier are carried through the review; policy identity must match exactly.
+- Intent quantity, venue/symbol identity, active state, book contents, candidate metrics, and exact snapshot observation age are bound before a review plan can be produced.
+- The result is review-only: `dispatchable: false`, `submissionEnabled: false`.
 
-## Provenance and binding checks
-- A non-empty explicit `policyId` is mandatory and must exactly equal the `id` on the same explicit policy object supplied to Stage D; string `maxSpreadBps` / `maxSlippageBps` are mandatory.
-- The exact policy object passed to Stage D is passed into the adapter; its matching identifier is carried to the Stage B immutable review plan. This is explicit fixture identity binding, not a cryptographic signature or proof of external owner authorization.
-- Gate input size must equal the user's order intent quantity.
-- Gate bid/ask depth must match the captured snapshot depth; the adapter compares the exact bid/ask arrays.
-- Candidate spread/slippage values must exactly equal the metrics emitted by Stage D.
-- Provider/symbol, active state, identity, freshness, timestamp age, and all qualification flags are checked before Stage B. The supplied observation timestamp must reproduce the Gate's exact timestamp age from the snapshot event timestamp.
-- The resulting plan remains `review_only`, `dispatchable: false`, and `submissionEnabled: false`.
+## Stage F — Stage A selector wired to D → E → B
+- Added `scripts/venue-execution-selection-review.mjs` to evaluate each venue independently with Stage D before passing only qualified candidates to Stage A `selectVenue`.
+- The selected candidate is then sent through the existing Stage D → E → B review pipeline.
+- Selector and execution policies must share the same explicit policy ID and exact spread/slippage limits; selector ranking and deterministic tie-breakers remain explicitly supplied by the caller.
+- Each candidate is bound to its own provider, symbol, snapshot book, active/identity flags, intent side/size, and exact observed timestamp age.
+- Duplicate or missing venue identities fail closed. Gate failures and malformed venue envelopes are excluded; no passing selector candidate means blocked.
+- No default thresholds, provider preferences, or order-dispatch path were added.
 
-## Test status
-- Eight end-to-end Node tests were added, in addition to the Gate and adapter suites.
-- An earlier CI run on obsolete commit `85ece231` failed because its adapter test fixture predated the required policy input; that run does not include the current fixture updates. The current PR head `2ca4ca9` has no associated check runs (`check-runs total_count: 0`, commit status pending/empty), so current CI remains unverified.
-- No local runtime execution is claimed in this audit.
+## Regression coverage
+- Added eight offline integration tests for: best valid venue selection, insufficient depth, selector rejection, missing/mismatched policy, venue/book identity mismatch, stale time evidence, deterministic tie-break, and policy-limit/intent-size drift.
+- Updated `.github/workflows/kifpool-execution-audit-test.yml` to run the Stage F tests and watch the selector source plus both new Stage F files.
+- Latest branch head when this audit was written: workflow/test wiring was committed after the earlier head; the final CI result for the latest head has not yet been observed. Earlier failed run `47904982142` was on the pre-Stage-F version and failed at the Node test step; it is not evidence about the current code. Do not treat the current tests as green until a run on the latest SHA completes successfully.
+- No local runtime execution is claimed.
 
 ## Safety
 No production access or writes, Supabase changes, migrations, pair activation, Cron/order-engine changes, order submission, merge, or deployment were performed.
