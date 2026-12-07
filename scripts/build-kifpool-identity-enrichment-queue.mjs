@@ -19,7 +19,7 @@ for (const [index, row] of candidates.entries()) {
   let sourceHost = '';
   try { sourceHost = new URL(sourceUrl).hostname.toLowerCase(); } catch {}
   const secondaryOnlySource = sourceHost === 'coingecko.com' || sourceHost.endsWith('.coingecko.com');
-  const validVerifiedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(verifiedAt) && !Number.isNaN(Date.parse(verifiedAt));
+  const validVerifiedDate = /^\d{4}-\d{2}-\d{2}$/.test(verifiedAt) && !Number.isNaN(Date.parse(verifiedAt));
   if (!symbol) throw new Error(`Candidate ${index} has no base_symbol`);
   if (Boolean(chain) !== Boolean(contract)) throw new Error(`Candidate ${index} has an incomplete chain/contract pair`);
   const key = chain && contract ? `${chain}:${contract}` : id ? `coingecko:${id}` : `symbol:${symbol}`;
