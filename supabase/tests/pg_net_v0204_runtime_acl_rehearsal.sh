@@ -35,8 +35,6 @@ CREATE ROLE service_role NOLOGIN;
 CREATE EXTENSION pg_net VERSION '0.20.0';
 SELECT net.wait_until_running();
 
--- Preserve schema discovery but remove direct API-role and PUBLIC access to
--- pg_net internals. The configured worker identity remains postgres.
 GRANT USAGE ON SCHEMA net TO anon, authenticated, service_role;
 REVOKE ALL ON ALL TABLES IN SCHEMA net FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA net FROM PUBLIC, anon, authenticated, service_role;
@@ -45,8 +43,6 @@ GRANT ALL ON ALL TABLES IN SCHEMA net TO postgres;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA net TO postgres;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA net TO postgres;
 
--- All three API roles must be denied direct access to the queue, response,
--- sequence and public HTTP entrypoint after the ACL rehearsal.
 DO $$
 DECLARE role_name text;
 BEGIN
@@ -61,9 +57,6 @@ BEGIN
   END LOOP;
 END $$;
 
--- The v0.20.0 -> v0.20.4 upstream update chain is present and must not restore
--- the revoked grants. These four upstream update scripts are intentionally
--- no-op SQL updates in pg_net v0.20.4.
 ALTER EXTENSION pg_net UPDATE TO '0.20.4';
 
 DO $$
@@ -115,14 +108,10 @@ REVOKE ALL ON FUNCTION public.pg_net_acl_test_response(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.pg_net_acl_test_response(bigint) TO service_role;
 SQL
 
-# Direct access is denied even though service_role retains EXECUTE on the
-# narrowly scoped SECURITY DEFINER wrappers.
 expect_denied service_role "SELECT net.http_get('http://127.0.0.1:8080/forbidden')"
 expect_denied service_role "SELECT * FROM net.http_request_queue"
 expect_denied service_role "SELECT * FROM net._http_response"
 
-# Enqueue and response collection happen in separate committed statements so
-# the background worker can see the queued row.
 request_id="$(psql_pg -qAt -c "SET ROLE service_role" -c "SELECT public.pg_net_acl_test_enqueue('http://127.0.0.1:8080/health')")"
 if [[ ! "$request_id" =~ ^[0-9]+$ ]]; then
   echo "ERROR: invalid request id from SECURITY DEFINER enqueue wrapper: $request_id" >&2
@@ -136,9 +125,8 @@ fi
 echo "PASS: real pg_net v0.20.4 worker processed local HTTP request as postgres"
 psql_pg -qAt -c "SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_stat_activity WHERE application_name='pg_net 0.20.4' AND usename='postgres') THEN 'PASS: worker connection identity is postgres' ELSE 'ERROR: worker identity not observed' END" | grep -q '^PASS:'
 
-# A fresh DROP/CREATE installation is intentionally checked separately:
-# upstream install SQL restores broad PUBLIC grants. This demonstrates that
-# one-time ACL revocation is not durable across extension reinstallation.
+# A fresh DROP/CREATE installation restores upstream PUBLIC grants. This
+# proves one-time ACL revocation is not durable across extension reinstall.
 psql_pg <<'SQL'
 DROP FUNCTION public.pg_net_acl_test_enqueue(text);
 DROP FUNCTION public.pg_net_acl_test_response(bigint);
@@ -159,33 +147,31 @@ echo "PASS: fresh reinstall reproduced upstream PUBLIC grants before reconciliat
 docker cp supabase/drafts/pg_net_v0204_post_install_acl_reconcile.sql "$PG_CONTAINER:/tmp/pg_net_v0204_post_install_acl_reconcile.sql"
 psql_pg -f /tmp/pg_net_v0204_post_install_acl_reconcile.sql
 
-# Verify the post-install reconciliation is idempotent and restores the
-# narrow postgres worker path while denying all direct API-role net access.
 psql_pg -qAt -c "SELECT CASE WHEN has_function_privilege('service_role','net.http_get(text,jsonb,jsonb,integer)','EXECUTE') OR has_table_privilege('service_role','net.http_request_queue','SELECT') OR has_table_privilege('service_role','net._http_response','SELECT') OR has_sequence_privilege('service_role','net.http_request_queue_id_seq','USAGE') THEN 'ERROR: API access remains' ELSE 'PASS: service_role direct pg_net access denied after reinstall reconciliation' END" | grep -q '^PASS:'
 psql_pg -qAt -c "SELECT CASE WHEN has_function_privilege('postgres','net.http_get(text,jsonb,jsonb,integer)','EXECUTE') AND has_table_privilege('postgres','net.http_request_queue','SELECT') AND has_table_privilege('postgres','net._http_response','SELECT') AND has_sequence_privilege('postgres','net.http_request_queue_id_seq','USAGE') THEN 'PASS: postgres worker privileges preserved after reconciliation' ELSE 'ERROR: postgres worker privileges missing' END" | grep -q '^PASS:'
 psql_pg -f /tmp/pg_net_v0204_post_install_acl_reconcile.sql >/dev/null
 echo "PASS: post-install ACL reconciliation is idempotent"
 
-# Prove the real background worker still processes requests after a fresh
-# extension reinstall and ACL reconciliation, not only before reinstall.
-psql_pg <<'SQL'
-DO $post_reinstall_worker$
-DECLARE
-  v_request_id bigint;
-  v_result net.http_response_result;
-  v_attempt integer;
-BEGIN
-  v_request_id := net.http_get('http://127.0.0.1:8080/health', '{}'::jsonb, '{}'::jsonb, 5000);
-  FOR v_attempt IN 1..100 LOOP
-    v_result := net._http_collect_response(v_request_id, false);
-    EXIT WHEN v_result.status::text = 'SUCCESS';
-    PERFORM pg_sleep(0.1);
-  END LOOP;
-  IF v_result.status::text <> 'SUCCESS'
-     OR (v_result.response).body <> 'pg_net-v0204-ok' THEN
-    RAISE EXCEPTION 'real pg_net worker failed after reinstall/reconciliation: %', v_result.message;
-  END IF;
-END
-$post_reinstall_worker$;
-SQL
+# IMPORTANT: enqueue in its own committed psql transaction. A request inserted
+# inside a DO block is invisible to the background worker until that block
+# commits, so polling in the same DO block would deadlock logically.
+post_reinstall_request_id="$(psql_pg -qAt -c "SELECT net.http_get('http://127.0.0.1:8080/health', '{}'::jsonb, '{}'::jsonb, 5000)")"
+if [[ ! "$post_reinstall_request_id" =~ ^[0-9]+$ ]]; then
+  echo "ERROR: invalid post-reinstall request id: $post_reinstall_request_id" >&2
+  exit 1
+fi
+
+post_reinstall_response=""
+for _ in $(seq 1 100); do
+  if post_reinstall_response="$(psql_pg -qAt -c "SELECT public.pg_net_acl_test_response($post_reinstall_request_id)" 2>/dev/null)"; then
+    if [[ "$post_reinstall_response" == "pg_net-v0204-ok" ]]; then
+      break
+    fi
+  fi
+  sleep 0.1
+done
+if [[ "$post_reinstall_response" != "pg_net-v0204-ok" ]]; then
+  echo "ERROR: real pg_net worker did not process request after reinstall and ACL reconciliation" >&2
+  exit 1
+fi
 echo "PASS: real pg_net v0.20.4 worker processed local HTTP request after reinstall and ACL reconciliation"
