@@ -80,3 +80,10 @@ The inspected Market/Limit/cancel code has a consistent funds-row-first locking 
 
 - Re-fetched the newly added sell-side race files and found the fixture's psql meta-command had an extra leading backslash. Corrected it to the standard single-backslash `\\set ON_ERROR_STOP on` directive in commit `37ad8006cb2b65242d51b73284867c2cf7e4477e`.
 - Re-fetched the fixture and confirmed the first line is now exactly `\\set ON_ERROR_STOP on`. This was a static source correction only; no PostgreSQL runtime execution has occurred.
+
+### Sell-side race determinism and CI trigger correction
+
+- Strengthened `supabase/tests/canonical_sell_side_market_limit_two_session_race.sh` to label competing sessions with `PGAPPNAME` and poll `pg_stat_activity` until the expected second session is demonstrably waiting on a PostgreSQL lock before allowing the holder transaction to commit. This covers Market-first vs Limit, Limit-first vs Market, and cancel-first vs waiting Market; the hold window is five seconds with a bounded waiter timeout.
+- The initial standalone workflow was not present on the PR base branch, so GitHub produced no run for the new workflow file. To ensure pull-request CI can actually trigger without merging, moved the isolated PostgreSQL 17 job into the already-existing `.github/workflows/exact-decimal-tests.yml` workflow (which exists on `main`) and removed the redundant standalone workflow file.
+- This is test-only CI wiring and synthetic ephemeral PostgreSQL. No Production database, order engine, Cron, worker, live pair, adapter wiring, merge, or deployment is changed.
+- Runtime result remains pending until GitHub Actions reports the new exact-head run.
