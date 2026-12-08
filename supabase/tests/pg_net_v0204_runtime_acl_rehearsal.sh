@@ -144,7 +144,7 @@ DROP FUNCTION public.pg_net_acl_test_enqueue(text);
 DROP FUNCTION public.pg_net_acl_test_response(bigint);
 DROP EXTENSION pg_net CASCADE;
 CREATE EXTENSION pg_net VERSION '0.20.4';
-DO $
+DO $reinstall$
 BEGIN
   IF NOT has_function_privilege('service_role', 'net.http_get(text,jsonb,jsonb,integer)', 'EXECUTE')
      OR NOT has_table_privilege('service_role', 'net.http_request_queue', 'SELECT')
@@ -152,7 +152,7 @@ BEGIN
      OR NOT has_sequence_privilege('service_role', 'net.http_request_queue_id_seq', 'USAGE') THEN
     RAISE EXCEPTION 'expected upstream PUBLIC grants were not restored on fresh reinstall';
   END IF;
-END $;
+END $reinstall$;
 SQL
 
 echo "PASS: fresh reinstall reproduced upstream PUBLIC grants before reconciliation"
