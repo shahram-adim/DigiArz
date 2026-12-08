@@ -184,3 +184,8 @@ PR #77 exact-head workflow run `48047411806` completed successfully for both job
 - `canonical-sell-race`: success (job `147412038946`). Ledger trade/order catalog and runtime constraints, sell-side Market/Limit/cancel races, outbox lease fencing/retry/dead-letter, and exactly-one concurrent lease claim passed.
 
 These are isolated disposable PostgreSQL 17 tests, not Production changes or deployment evidence. The canonical worker remains unimplemented; owner approval is still required for canonical fee, slippage, settlement quantum/rounding, reservation, partial-fill, and depth policies. No pairs are enabled by this result.
+
+
+## Fill-to-parent side integrity guard — 2026-12-08
+
+A further schema review found that a canonical trade/fill was owner-, pair-, and base-asset-linked to its parent order, but the relational constraint did not require `trade.side = order.side`. Added a unique parent-order key including `side` and a composite FK from `canonical_demo_trades(order_id,user_id,pair_id,base_coingecko_id,side)` to that key. The catalog rehearsal now requires this FK, and the transactionally rolled-back runtime regression attempts a SELL trade against a BUY order and requires PostgreSQL to reject it. This is a policy-neutral identity invariant; it does not define fees, rounding, quantity limits, or settlement accounting. Exact-head CI is pending; no pass is claimed yet.
