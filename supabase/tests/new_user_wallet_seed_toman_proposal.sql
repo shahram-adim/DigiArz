@@ -4,11 +4,12 @@
 \set ON_ERROR_STOP on
 
 BEGIN;
-DO $ BEGIN
+DO $$
+BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     CREATE ROLE service_role NOLOGIN;
   END IF;
-END $;
+END $$;
 CREATE SCHEMA auth;
 CREATE TABLE auth.users (id uuid PRIMARY KEY, email text UNIQUE);
 CREATE TABLE public.profiles (id uuid PRIMARY KEY, email text);
