@@ -163,3 +163,14 @@ This closes the cross-order trade/ledger identity gap at schema level. It does n
 ### Runtime negative tests added for ledger linkage
 
 Added `supabase/tests/canonical_ledger_trade_order_linkage_runtime.sql`. In an isolated transaction it creates two same-owner orders and one trade attached to order A; it asserts a ledger posting that pairs that trade with order B is rejected by the composite FK, a correctly paired posting is accepted, and a trade-linked posting with NULL order_id is rejected by the CHECK. The transaction rolls back its fixture rows. This runtime test is wired into the existing PostgreSQL 17 CI job alongside the catalog guard test. The first catalog assertion run exposed a test-query normalization mismatch (the schema creation itself succeeded); the assertion was changed to a regex over PostgreSQL's rendered constraint definition, and the runtime behavior test was added. Awaiting a new exact-head CI run; no success claim until its logs pass.
+
+
+### Exact-head ledger-linkage CI result — PASS
+
+Exact decimal workflow run `48046808014` completed the `canonical-sell-race` job `147409969247` successfully on the PR merge candidate containing the ledger-linkage regression stage. Logs explicitly show:
+- `canonical ledger trade/order linkage constraints: PASS`;
+- `canonical ledger trade/order mismatch rejection: PASS` (cross-order trade association rejected, matching association accepted, and NULL order_id with trade_id rejected);
+- sell-side Market/Limit/cancel two-session reservation races PASS;
+- outbox lease/retry/dead-letter rehearsal completed and two concurrent sessions produced exactly one durable lease.
+
+This validates the new schema constraint and negative/positive regression in disposable PostgreSQL 17 only. It does not prove accounting conservation, balance/ledger reconciliation, fee bounds, quote multiplication/rounding, fill settlement, or a canonical worker. PR remains Draft/unmerged; no Production migration or live data change.
