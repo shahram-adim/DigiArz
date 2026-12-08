@@ -33,7 +33,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h localhost -U postgres -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 \
+          psql -h localhost -U postgres -d "digiarz_canonical_sell_race_test" -v ON_ERROR_STOP=1 \
             -f supabase/tests/canonical_pair_schema_setup.sql \
             -f supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql \
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
