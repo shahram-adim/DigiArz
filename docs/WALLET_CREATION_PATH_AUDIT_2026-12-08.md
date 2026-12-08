@@ -45,15 +45,18 @@ No additional live wallet-creation routine was found in the catalog scan. This i
 
 ## Migration source-of-truth finding (fresh read-only check, 2026-12-08)
 - Read `supabase_migrations.schema_migrations` directly from Production.
+- Current live ledger count is **61 applied migrations**, first version `20261113153808`, latest version `20261206171426`.
 - The first applied migration is `20261113153808_approved_wallet_defaults_fees_and_coin_reviews`.
 - The matching SQL file `supabase/migrations/20261113153808_approved_wallet_defaults_fees_and_coin_reviews.sql` is absent from `main`; GitHub contents lookup returned 404 and the exact-path commit-history endpoint returned an empty list.
-- Checked the migration directory on `main`, this audit branch, `port/canonical-pair-mainline-2026-12-04`, and `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`; the missing file was not present in these checked trees. This is not a claim that every external backup or inaccessible artifact has been searched.
-- Existing repository document `supabase/MIGRATION_RECONCILIATION.md` independently lists this exact migration among applied migrations with no local SQL source and records broader migration-history drift (missing applied sources, timestamp mismatches, and unapplied local migrations).
+- Checked the migration directory on `main`, this audit branch, `port/canonical-pair-mainline-2026-12-04`, and `feature/iran-exchange-expansion-raastin-sarmayex-2026-11-29`; the missing file was not present in these checked trees.
+- Searched all **1,089 currently listed GitHub Actions artifacts** across 11 pages. There were 13 unique artifact names; none indicated SQL, schema, database, migration, backup, dump, or wallet exports. This does not rule out expired artifacts, inaccessible artifacts, or externally stored backups.
+- Checked published GitHub releases; the returned releases were Android debug APKs, not database/schema backups.
+- Existing repository document `supabase/MIGRATION_RECONCILIATION.md` independently lists this exact migration among applied migrations with no local SQL source and records broader migration-history drift (missing applied sources, timestamp mismatches, and unapplied local migrations). Its historical applied-count snapshot is stale; the current live ledger count above supersedes it.
 - The migration name is suggestive but does not prove it created `public.wallets` or owns its current defaults. No missing SQL body was reconstructed or guessed.
-- Consequently, no migration was fabricated, no migration history row was changed, and `supabase db push` remains unsafe. A safe next step requires an authoritative deployment artifact/backup or a verified schema baseline, followed by full replay rehearsal in disposable PostgreSQL 17.
+- Consequently, no migration was fabricated, no migration history row was changed, and `supabase db push` remains unsafe.
 
 ## Next safe action
-Recover the missing applied SQL from a trusted deployment artifact or backup. If none exists, establish a fresh schema baseline from the live catalog and reconcile all applied/local migrations as a separately reviewed project; do not silently invent a historical migration or rewrite the remote ledger.
+The repository's accessible Actions artifacts/releases did not contain a matching backup. Recover the SQL from an external trusted deployment artifact or backup if one exists. If none exists, establish a fresh schema baseline from the live catalog and reconcile all 61 applied migrations against the local tree as a separately reviewed project; do not silently invent a historical migration or rewrite the remote ledger. The baseline/reconciliation must be rehearsed in disposable PostgreSQL 17 before any deployment.
 
 ## Safety
 No wallet rows, balances, grants, RLS policies, triggers, RPC bodies, Auth settings, Cron jobs, workers, orders, trades, migration files, or migration-history rows were changed in this audit. PR #83 remains documentation/proposal work and must stay Draft/unmerged unless separately approved.
