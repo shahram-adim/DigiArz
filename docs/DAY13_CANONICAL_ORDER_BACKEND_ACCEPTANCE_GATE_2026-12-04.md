@@ -67,3 +67,12 @@ PR #77 remains Draft/open/unmerged. Do not load the adapter in the live UI. No P
 ## Current review disposition
 
 The inspected Market/Limit/cancel code has a consistent funds-row-first locking pattern for the covered paths, and its transaction structure groups reservation, ledger and outbox writes atomically. Remaining acceptance blockers are the unapproved Market slippage/reservation policy, missing five adapter RPCs, absent canonical worker, and the sell-side concurrency coverage gap above. Keep the adapter dormant and PR #77 Draft/unmerged until all gates are satisfied.
+
+## Sell-side base-balance concurrency rehearsal added (2026-12-08)
+
+- Added disposable fixture `supabase/tests/canonical_sell_side_market_limit_race_setup.sql`, two-session harness `supabase/tests/canonical_sell_side_market_limit_two_session_race.sh`, and isolated PostgreSQL 17 workflow `.github/workflows/canonical-sell-side-market-limit-race.yml`.
+- The harness exercises both lock orders for Market-sell (0.7 base) versus Limit-sell (0.6 base) against a 1.0 base balance; verifies the second request fails closed, and checks one order/reservation/ledger/outbox plus exact reserved totals.
+- It also races a waiting Market sell against Limit cancellation (Market proceeds only after the release commits), then verifies a live Limit reservation blocks Market until explicit cancellation. Release ledger amount and reservation remainder are asserted exactly.
+- The workflow installs only a disposable PostgreSQL 17 service and applies the draft schema/RPC prototypes only inside that ephemeral CI database. It does not touch Supabase Production.
+- This is a new test harness, not a passing test result. Exact-commit CI status must be checked before claiming runtime verification. Worker-vs-cancel remains untested because no canonical worker exists.
+
