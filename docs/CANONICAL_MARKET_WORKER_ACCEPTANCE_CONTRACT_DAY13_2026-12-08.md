@@ -113,7 +113,7 @@ The test-only CI extension runs in the existing PR workflow against a disposable
 
 - Workflow: **Exact decimal tests**, run **48042722698**, conclusion **success**.
 - Job: **canonical-sell-race**, job **147395916290**, conclusion **success**.
-- The lease/retry/dead-letter SQL rehearsal completed successfully. Its assertions cover duplicate event/order prevention, initial lease, expired-lease reclaim with a new token, stale-token fencing, current-token completion, bounded retry/dead-letter behavior for both exhausted pending jobs and expired final leases, clearing expired lease tokens, and no wallet/ledger side effects from dead-letter transition.
+- The previously executed lease/retry/dead-letter SQL rehearsal passed for duplicate event/order prevention, initial lease, expired-lease reclaim with a new token, stale-token fencing, current-token completion, exhausted pending jobs, and no wallet/ledger side effects from dead-letter transition. A follow-up audit found that an expired *final* lease at `attempts = max_attempts` was not covered. The new SQL case now asserts that this exact state transitions to `dead_letter`, clears the lease token/deadline, and rejects stale-token completion; its exact-head CI run is pending (run 48044228582).
 - Two independent PostgreSQL sessions raced the same outbox claim; runtime log: PASS: two concurrent sessions produced exactly one durable lease.
 - The same job also reran the sell-side Market/Limit/cancel two-session reservation race; runtime log: canonical sell-side Market/Limit/cancel two-session reservation races: PASS.
 
