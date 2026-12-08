@@ -441,6 +441,16 @@ jobs:
             -f supabase/tests/financial_account_guard_lock_cycle_setup.sql
           bash supabase/tests/financial_account_guard_lock_cycle.sh
 
+      - name: Rehearse split account deactivation and shared-profile intake locks with two PostgreSQL sessions
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_deactivation_split_test
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_deactivation_split_test;"
+          psql -h localhost -U postgres -d digiarz_deactivation_split_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/financial_account_deactivation_split_setup.sql
+          bash supabase/tests/financial_account_deactivation_split_two_session.sh
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
 
   canonical-sell-race:
