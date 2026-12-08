@@ -87,3 +87,10 @@ The inspected Market/Limit/cancel code has a consistent funds-row-first locking 
 - The initial standalone workflow was not present on the PR base branch, so GitHub produced no run for the new workflow file. To ensure pull-request CI can actually trigger without merging, moved the isolated PostgreSQL 17 job into the already-existing `.github/workflows/exact-decimal-tests.yml` workflow (which exists on `main`) and removed the redundant standalone workflow file.
 - This is test-only CI wiring and synthetic ephemeral PostgreSQL. No Production database, order engine, Cron, worker, live pair, adapter wiring, merge, or deployment is changed.
 - Runtime result remains pending until GitHub Actions reports the new exact-head run.
+
+### Sell-side Market/Limit/cancel race runtime result
+
+- GitHub Actions exact-decimal workflow run `48041889386`, job `canonical-sell-race` (`147393045813`), completed SUCCESS against disposable PostgreSQL 17.
+- Confirmed in job steps: schema/RPC build passed; real two-session sell-side Market-first/Limit-second and reverse ordering passed; cancellation-vs-waiting-Market passed; final reservation/ledger/outbox conservation assertions passed. Log emitted: `canonical sell-side Market/Limit/cancel two-session reservation races: PASS`.
+- The first CI attempt failed before test execution due to doubled shell line-continuation backslashes in the workflow; corrected on `e6ef070c0ceb3f28329372bd7d316633d721f9b7`, then rerun passed. This initial failure was workflow syntax, not a race assertion failure.
+- Scope remains isolated CI only. No Production DDL/DML, migration, worker/Cron/order-engine change, pair activation, adapter wiring, merge, or deployment.
