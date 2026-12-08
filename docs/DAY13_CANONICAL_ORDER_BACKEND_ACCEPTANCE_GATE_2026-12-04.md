@@ -157,3 +157,20 @@ Project `gfoaubfilhttnwjykaox` was queried through SELECT-only catalog views. Th
 Interpretation: the canonical schema prototype is not present in the live Production `public` catalog at this check, so its draft RLS/grant matrix cannot be compared against deployed canonical tables. This is consistent with the safety gate that the prototype remains unapplied. The absence of role-level PostgREST settings does **not** reveal the Dashboard's Data API exposed-schema configuration; that remains unverified and must be inspected in the Supabase Dashboard API settings. A separate read-only schema privilege check confirmed USAGE on `public` and `net` for anon, authenticated, and service_role; this is schema access only, not proof that any canonical relation exists or is exposed.
 
 No DDL/DML, migration, grants, role changes, Data API configuration changes, or other Production writes were performed. This catalog snapshot is not a full live audit of all public tables/functions or PostgREST configuration.
+
+
+## Live Supabase Security Advisor and SECURITY DEFINER review (2026-12-08)
+
+Fresh Security Advisor snapshot observed at `2026-12-08T17:47:32.911Z`:
+
+- 2 `anon_security_definer_function_executable` WARN findings: `public.get_admin_market_listings()` and `public.get_exchange_discovered_market_assets()`.
+- 23 `authenticated_security_definer_function_executable` WARN findings.
+- 17 `rls_enabled_no_policy` INFO findings (11 in `private`, 6 in `public`); RLS enabled with no policy is normally deny-by-default for client roles, but grants and trusted server access still need context-specific review.
+- 1 Auth WARN: leaked-password protection disabled.
+
+Read-only catalog verification confirms the two anon-callable functions are SECURITY DEFINER, owned by postgres, have an empty search_path, and are executable by anon/authenticated/service_role. Their bodies are stable SQL reads only:
+
+- `get_admin_market_listings()` returns active admin market listing metadata and market price fields, using CoinGecko prices updated within two minutes; it does not read accounts, wallets, orders, credentials, or secrets.
+- `get_exchange_discovered_market_assets()` returns recent (48-hour) active exchange observations for pending/ambiguous/unmatched symbols not already listed/enabled, plus recent market price data; it does not read accounts, wallets, orders, credentials, or secrets.
+
+Disposition: these two functions expose market/discovery metadata publicly, not user financial records. Whether anonymous discovery is intended remains an owner/product decision. The 23 authenticated SECURITY DEFINER findings are not automatically vulnerabilities; each body must be checked for explicit owner/admin authorization and safe input handling. No ACL, function body, Auth setting, table policy, or Production object was changed. Do not blanket-revoke or change functions without owner approval and caller/cron dependency review. Leaked-password protection is an Auth configuration change and remains untouched pending explicit approval.
