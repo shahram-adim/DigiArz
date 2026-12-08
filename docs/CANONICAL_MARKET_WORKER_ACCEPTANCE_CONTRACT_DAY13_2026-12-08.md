@@ -188,4 +188,12 @@ These are isolated disposable PostgreSQL 17 tests, not Production changes or dep
 
 ## Fill-to-parent side integrity guard — 2026-12-08
 
-A further schema review found that a canonical trade/fill was owner-, pair-, and base-asset-linked to its parent order, but the relational constraint did not require `trade.side = order.side`. Added a unique parent-order key including `side` and a composite FK from `canonical_demo_trades(order_id,user_id,pair_id,base_coingecko_id,side)` to that key. The catalog rehearsal now requires this FK, and the transactionally rolled-back runtime regression attempts a SELL trade against a BUY order and requires PostgreSQL to reject it. This is a policy-neutral identity invariant; it does not define fees, rounding, quantity limits, or settlement accounting. Exact-head CI is pending; no pass is claimed yet.
+A further schema review found that a canonical trade/fill was owner-, pair-, and base-asset-linked to its parent order, but the relational constraint did not require `trade.side = order.side`. Added a unique parent-order key including `side` and a composite FK from `canonical_demo_trades(order_id,user_id,pair_id,base_coingecko_id,side)` to that key. The catalog rehearsal now requires this FK, and the transactionally rolled-back runtime regression attempts a SELL trade against a BUY order and requires PostgreSQL to reject it. This is a policy-neutral identity invariant; it does not define fees, rounding, quantity limits, or settlement accounting.
+
+### Exact-head verification — PASS
+
+Exact decimal workflow run `48048045422` completed successfully for both jobs:
+- `exact-decimal` (job `147414215780`): all 42 test stages passed, including the canonical schema/RLS, intake idempotency, exact-decimal settlement characterization, legacy lifecycle race rehearsals, and lock-cycle reproductions.
+- `canonical-sell-race` (job `147414215964`): ledger identity catalog/runtime checks, wrong-side fill rejection, sell-side Market/Limit/cancel races, outbox lease/retry/dead-letter checks, and exactly-one concurrent lease claim all passed.
+
+The run validates the fill-to-parent side constraint in disposable PostgreSQL 17 only. It does not establish accounting conservation, approved fee/rounding policy, canonical fill settlement, worker-vs-cancel serialization, or Production readiness. PR #77 remains Draft/unmerged; no Production migration, permission, Cron, worker, order-engine, deployment, or pair activation occurred.
