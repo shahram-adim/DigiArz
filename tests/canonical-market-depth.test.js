@@ -57,7 +57,9 @@ test('tiny 24-place quantities remain exact and are never converted to Number',(
 
 test('malformed, zero, exponent and missing-side book inputs fail closed',()=>{
   assert.throws(()=>depthWalk({side:'hold',amount:'1',asks:[],bids:[]}),/side/);
-  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[],bids:[{price:'1',quantity:'1'}]}),/non-empty/);\n  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'1'}],bids:[]}),/non-empty/);\n  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'1'}],bids:[{price:'1',quantity:'0'}]}),/bid quantity/);
+  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[],bids:[{price:'1',quantity:'1'}]}),/non-empty/);
+  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'1'}],bids:[]}),/non-empty/);
+  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'1'}],bids:[{price:'1',quantity:'0'}]}),/bid quantity/);
   assert.throws(()=>depthWalk({side:'buy',amount:'1e-8',asks:[{price:'1',quantity:'1'}],bids:[{price:'1',quantity:'1'}]}),/amount/);
   assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'0',quantity:'1'}],bids:[{price:'1',quantity:'1'}]}),/level price/);
   assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'0'}],bids:[{price:'1',quantity:'1'}]}),/level quantity/);
