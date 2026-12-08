@@ -13,10 +13,11 @@ BEGIN
   IF current_user <> 'postgres' THEN
     RAISE EXCEPTION 'run the reconciliation as postgres; current_user=%', current_user;
   END IF;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_admin')
-     AND EXISTS (
-       SELECT 1 FROM pg_namespace n
-       WHERE n.nspname = 'net' AND n.nspowner = 'supabase_admin'::regrole
+  IF EXISTS (
+       SELECT 1
+       FROM pg_namespace n
+       JOIN pg_roles r ON r.oid = n.nspowner
+       WHERE n.nspname = 'net' AND r.rolname = 'supabase_admin'
      ) THEN
     RAISE EXCEPTION 'refusing to alter Supabase-managed pg_net ACLs: objects are platform-owned and per-project grant changes are unsupported';
   END IF;
