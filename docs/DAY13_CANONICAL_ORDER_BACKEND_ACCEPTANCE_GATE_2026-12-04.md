@@ -54,3 +54,16 @@ Only after the above contract is approved:
 ## Safety
 
 PR #77 remains Draft/open/unmerged. Do not load the adapter in the live UI. No Production SQL, migration, schema/data, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance, permission, deployment, merge or release changes are authorized by this document.
+
+## Source review — reservation, cancellation and race coverage (2026-12-08)
+
+- The Market and Limit intake prototypes serialize buy-side reservations on the owner's single `canonical_demo_wallets` row. Sell-side intake serializes on the owner's `canonical_asset_balances(user_id, coingecko_id)` row. Both then write the order, reservation, reserve-ledger entry and outbox row in the same SQL transaction.
+- Limit cancellation follows the same funds-row-first lock order as placement, then locks the owner-scoped order and reservation, releases only the remaining reservation, appends one release-ledger entry, and marks the order cancelled. The reservation checks enforce `consumed + released <= reserved` and status/amount consistency.
+- Existing two-session harnesses cover same-key Market replay and Market-vs-Limit buy-side shared-USDT contention in both lock orders, including Limit-cancel-vs-Market contention and release conservation. These are useful isolated rehearsals, not proof of full order lifecycle correctness.
+- Coverage gap: the current canonical two-session scripts do not exercise concurrent sell-side Market-vs-Limit placement or sell-side cancellation against another reservation on the same base-asset balance mutex. Add those cases before treating base-asset reservation serialization as concurrency-verified. Also add same-key races across different order types/sides, and a future worker-vs-cancel race only after a worker exists.
+- The Market intake SQL test currently asserts `max_slippage_bps = 100` and the resulting buffered reserve. Those assertions pin the current prototype placeholder for regression testing only; they do not represent owner approval. Replace the fixture expectation when the owner-approved risk policy is selected.
+- No new two-session test was executed as part of this source-only review. Do not infer a passing runtime result from reading the harnesses.
+
+## Current review disposition
+
+The inspected Market/Limit/cancel code has a consistent funds-row-first locking pattern for the covered paths, and its transaction structure groups reservation, ledger and outbox writes atomically. Remaining acceptance blockers are the unapproved Market slippage/reservation policy, missing five adapter RPCs, absent canonical worker, and the sell-side concurrency coverage gap above. Keep the adapter dormant and PR #77 Draft/unmerged until all gates are satisfied.
