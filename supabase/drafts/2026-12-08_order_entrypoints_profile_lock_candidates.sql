@@ -5,9 +5,13 @@
 -- This avoids modifying current_account_is_active(), which is shared by RLS policies.
 -- The deactivation RPC updates the same profiles row before its cleanup transaction.
 --
--- This file is a review candidate only. Before any release, run real two-session tests
--- with these exact bodies and deactivate_my_account() in both lock-winner orders, plus
--- worker/cancellation/deactivation lock-cycle tests. No production object is changed.
+-- INCOMPLETE / NOT APPROVED: a separate source-faithful CI rehearsal already reproduces
+-- a worker/deactivation deadlock: worker locks order -> reservation -> wallet, then an
+-- INSERT trigger takes profile FOR SHARE; deactivation updates profile first, then waits
+-- for reservation. See supabase/tests/financial_account_guard_lock_cycle_setup.sql and
+-- financial_account_guard_lock_cycle.sh. This candidate DOES NOT resolve that cycle.
+-- Before release, redesign the deactivation/worker lock order and prove all real two-session
+-- interleavings. This candidate is not safe to deploy as-is. No production object is changed.
 
 -- execute_demo_trade(text,text,numeric,numeric) source md5: 4289e358b0c7293fc33f86c2511486d7
 -- place_conditional_exit_order(text,text,numeric,numeric) source md5: e4de4667d89e6663f04d92d47ac4d5cf
