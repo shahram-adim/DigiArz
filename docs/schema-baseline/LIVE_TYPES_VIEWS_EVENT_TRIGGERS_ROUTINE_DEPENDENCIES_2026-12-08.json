@@ -1,0 +1,1603 @@
+{
+  "types": [
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "last_requested_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "granted_by",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "admin_user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "target_user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "direction",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(30,10)",
+          "not_null": true
+        },
+        {
+          "name": "balance_before",
+          "type": "numeric(30,10)",
+          "not_null": true
+        },
+        {
+          "name": "balance_after",
+          "type": "numeric(30,10)",
+          "not_null": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "page_number",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "next_page",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "scan_complete",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "last_full_sync_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "name": "method",
+          "type": "net.http_method",
+          "not_null": false
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "headers",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "name": "body",
+          "type": "bytea",
+          "not_null": false
+        },
+        {
+          "name": "timeout_milliseconds",
+          "type": "integer",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "name": "status_code",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "content_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "headers",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "timed_out",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "error_msg",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "last_requested_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "pair_symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "admin_user_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "validation_snapshot",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "last_requested_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "token_sha256",
+          "type": "bytea",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "added_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "asset",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "balance",
+          "type": "numeric(28,8)",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "http_status",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "error_message",
+          "type": "text",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "review_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "reporter_user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "rating",
+          "type": "smallint",
+          "not_null": true
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "side",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "order_kind",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "trigger_price",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "execution_order_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "name": "executed_price",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "last_error",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "triggered_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "executed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "limit_price",
+          "type": "numeric",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "state_key",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "next_page",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "market_cap_rank",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "current_price_usd",
+          "type": "numeric(30,12)",
+          "not_null": false
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(30,2)",
+          "not_null": false
+        },
+        {
+          "name": "price_change_percentage_24h",
+          "type": "numeric(20,8)",
+          "not_null": false
+        },
+        {
+          "name": "market_cap_usd",
+          "type": "numeric(30,2)",
+          "not_null": false
+        },
+        {
+          "name": "total_volume_usd",
+          "type": "numeric(30,2)",
+          "not_null": false
+        },
+        {
+          "name": "last_updated",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "quote_asset",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "maker_fee_rate",
+          "type": "numeric(10,8)",
+          "not_null": true
+        },
+        {
+          "name": "taker_fee_rate",
+          "type": "numeric(10,8)",
+          "not_null": true
+        },
+        {
+          "name": "is_enabled",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "pair_symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "base_coingecko_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "quote_asset",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "is_enabled",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "market_symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "base_symbol",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "quote_symbol",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "asset_name",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "match_status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "source_url",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "source_payload",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "first_seen_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "http_status",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "name": "error_message",
+          "type": "text",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "source_updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "is_stale",
+          "type": "boolean",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "price",
+          "type": "numeric(38,18)",
+          "not_null": true
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "price_usd",
+          "type": "numeric(38,18)",
+          "not_null": false
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "usd_rate_toman",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "fx_updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "fx_is_stale",
+          "type": "boolean",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "exchange",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "asset_symbol",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "bid_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "ask_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "high_24h_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "low_24h_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "change_24h_pct",
+          "type": "numeric(18,8)",
+          "not_null": false
+        },
+        {
+          "name": "volume_24h_toman",
+          "type": "numeric(38,8)",
+          "not_null": false
+        },
+        {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "is_stale",
+          "type": "boolean",
+          "not_null": false
+        },
+        {
+          "name": "return_7d_pct",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "return_30d_pct",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "return_90d_pct",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "return_365d_pct",
+          "type": "numeric",
+          "not_null": false
+        },
+        {
+          "name": "asset_name_fa",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "asset_name_en",
+          "type": "text",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "asset_symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(40,22)",
+          "not_null": true
+        },
+        {
+          "name": "bid_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "ask_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "change_24h_pct",
+          "type": "numeric(18,8)",
+          "not_null": false
+        },
+        {
+          "name": "volume_24h_toman",
+          "type": "numeric(38,8)",
+          "not_null": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "asset_name_fa",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "asset_name_en",
+          "type": "text",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "asset_symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "quote_currency",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(40,22)",
+          "not_null": true
+        },
+        {
+          "name": "bid_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "ask_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "high_24h_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "low_24h_toman",
+          "type": "numeric(40,22)",
+          "not_null": false
+        },
+        {
+          "name": "change_24h_pct",
+          "type": "numeric(18,8)",
+          "not_null": false
+        },
+        {
+          "name": "volume_24h_toman",
+          "type": "numeric(38,8)",
+          "not_null": false
+        },
+        {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "asset_name_fa",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "asset_name_en",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "trade_status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "last_trade_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "quote_fetched_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "asset",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "reserved_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "released_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "consumed_amount",
+          "type": "numeric",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "side",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "order_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(24,8)",
+          "not_null": true
+        },
+        {
+          "name": "price",
+          "type": "numeric(24,8)",
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "filled_amount",
+          "type": "numeric",
+          "not_null": true
+        },
+        {
+          "name": "remaining_amount",
+          "type": "numeric",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "deactivated_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "not_null": true
+        },
+        {
+          "name": "lease_token",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "lease_until",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "name": "acquired_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "side",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(24,8)",
+          "not_null": true
+        },
+        {
+          "name": "price",
+          "type": "numeric(24,8)",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(24,8)",
+          "not_null": true
+        },
+        {
+          "name": "transaction_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "name": "balance_usdt",
+          "type": "numeric(24,8)",
+          "not_null": true
+        },
+        {
+          "name": "balance_irr",
+          "type": "numeric(24,0)",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "name": "market_prices_with_toman",
+      "owner": "postgres",
+      "schema": "public",
+      "options": [
+        "security_invoker=true"
+      ],
+      "definition": " SELECT p.symbol,\n    p.price AS price_usd,\n    round(p.price * fx.price_toman, 0) AS price_toman,\n    fx.price_toman AS usd_rate_toman,\n    p.source,\n    p.updated_at,\n    fx.updated_at AS fx_updated_at,\n    fx.is_stale AS fx_is_stale\n   FROM market_prices p\n     CROSS JOIN market_fx_rates fx\n  WHERE fx.symbol = 'USD_IRT'::text;"
+    },
+    {
+      "name": "market_toman_performance",
+      "owner": "postgres",
+      "schema": "public",
+      "options": [
+        "security_invoker=true"
+      ],
+      "definition": " WITH latest AS (\n         SELECT DISTINCT ON (p.exchange, p.asset_symbol) p.exchange,\n            p.asset_symbol,\n            p.price_toman,\n            p.bid_toman,\n            p.ask_toman,\n            p.high_24h_toman,\n            p.low_24h_toman,\n            p.change_24h_pct,\n            p.volume_24h_toman,\n            p.fetched_at,\n            p.asset_name_fa,\n            p.asset_name_en\n           FROM market_toman_prices p\n          WHERE p.quote_currency = 'TOMAN'::text\n          ORDER BY p.exchange, p.asset_symbol, p.fetched_at DESC\n        )\n SELECT l.exchange,\n    l.asset_symbol,\n    l.price_toman,\n    l.bid_toman,\n    l.ask_toman,\n    l.high_24h_toman,\n    l.low_24h_toman,\n    l.change_24h_pct,\n    l.volume_24h_toman,\n    l.fetched_at,\n        CASE\n            WHEN l.exchange = 'iran_market'::text AND l.fetched_at >= (now() - '00:45:00'::interval) THEN false\n            WHEN l.exchange <> 'iran_market'::text AND l.fetched_at >= (now() - '00:05:00'::interval) THEN false\n            ELSE true\n        END AS is_stale,\n        CASE\n            WHEN h7.price_toman > 0::numeric THEN round((l.price_toman / h7.price_toman - 1::numeric) * 100::numeric, 4)\n            ELSE NULL::numeric\n        END AS return_7d_pct,\n        CASE\n            WHEN h30.price_toman > 0::numeric THEN round((l.price_toman / h30.price_toman - 1::numeric) * 100::numeric, 4)\n            ELSE NULL::numeric\n        END AS return_30d_pct,\n        CASE\n            WHEN h90.price_toman > 0::numeric THEN round((l.price_toman / h90.price_toman - 1::numeric) * 100::numeric, 4)\n            ELSE NULL::numeric\n        END AS return_90d_pct,\n        CASE\n            WHEN h365.price_toman > 0::numeric THEN round((l.price_toman / h365.price_toman - 1::numeric) * 100::numeric, 4)\n            ELSE NULL::numeric\n        END AS return_365d_pct,\n    l.asset_name_fa,\n    l.asset_name_en\n   FROM latest l\n     LEFT JOIN LATERAL ( SELECT h.price_toman\n           FROM market_toman_price_history h\n          WHERE h.exchange = l.exchange AND h.asset_symbol = l.asset_symbol AND h.recorded_at <= (l.fetched_at - '7 days'::interval)\n          ORDER BY h.recorded_at DESC\n         LIMIT 1) h7 ON true\n     LEFT JOIN LATERAL ( SELECT h.price_toman\n           FROM market_toman_price_history h\n          WHERE h.exchange = l.exchange AND h.asset_symbol = l.asset_symbol AND h.recorded_at <= (l.fetched_at - '30 days'::interval)\n          ORDER BY h.recorded_at DESC\n         LIMIT 1) h30 ON true\n     LEFT JOIN LATERAL ( SELECT h.price_toman\n           FROM market_toman_price_history h\n          WHERE h.exchange = l.exchange AND h.asset_symbol = l.asset_symbol AND h.recorded_at <= (l.fetched_at - '90 days'::interval)\n          ORDER BY h.recorded_at DESC\n         LIMIT 1) h90 ON true\n     LEFT JOIN LATERAL ( SELECT h.price_toman\n           FROM market_toman_price_history h\n          WHERE h.exchange = l.exchange AND h.asset_symbol = l.asset_symbol AND h.recorded_at <= (l.fetched_at - '365 days'::interval)\n          ORDER BY h.recorded_at DESC\n         LIMIT 1) h365 ON true;"
+    }
+  ],
+  "event_triggers": [
+    {
+      "name": "issue_graphql_placeholder",
+      "tags": [
+        "DROP EXTENSION"
+      ],
+      "event": "sql_drop",
+      "owner": "supabase_admin",
+      "enabled": "O",
+      "function": "set_graphql_placeholder()"
+    },
+    {
+      "name": "issue_pg_cron_access",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "event": "ddl_command_end",
+      "owner": "supabase_admin",
+      "enabled": "O",
+      "function": "grant_pg_cron_access()"
+    },
+    {
+      "name": "issue_pg_graphql_access",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "event": "ddl_command_end",
+      "owner": "supabase_admin",
+      "enabled": "O",
+      "function": "grant_pg_graphql_access()"
+    },
+    {
+      "name": "issue_pg_net_access",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "event": "ddl_command_end",
+      "owner": "supabase_admin",
+      "enabled": "O",
+      "function": "grant_pg_net_access()"
+    },
+    {
+      "name": "pgrst_ddl_watch",
+      "tags": null,
+      "event": "ddl_command_end",
+      "owner": "supabase_admin",
+      "enabled": "O",
+      "function": "pgrst_ddl_watch()"
+    },
+    {
+      "name": "pgrst_drop_watch",
+      "tags": null,
+      "event": "sql_drop",
+      "owner": "supabase_admin",
+      "enabled": "O",
+      "function": "pgrst_drop_watch()"
+    }
+  ],
+  "routine_dependencies": null
+}
