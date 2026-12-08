@@ -19,7 +19,7 @@ LK4="eeeeeeee-eeee-4eee-8eee-eeeeeeeeee34"
 
 # Market sell obtains the base-balance mutex first; Limit sell must fail closed.
 SQL_M_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O1'; SELECT public.place_canonical_market_order('$PAIR','sell','0.7','$K1'); SELECT pg_sleep(2); COMMIT;"
-SQL_L_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O1'; DO \\$race\\$ BEGIN BEGIN PERFORM public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK1'); RAISE EXCEPTION 'Limit unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available BASE%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \\$race\\$; COMMIT;"
+SQL_L_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O1'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK1'); RAISE EXCEPTION 'Limit unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available BASE%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_M_FIRST" > /tmp/digiarz-sell-market-first.log &
 PID=$!; sleep 0.25
 psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_L_BLOCKED" > /tmp/digiarz-sell-limit-blocked.log 2>&1
@@ -29,7 +29,7 @@ grep -q 'EXPECTED_BLOCKED: Insufficient available BASE' /tmp/digiarz-sell-limit-
 
 # Reverse lock order: Limit sell owns the mutex; Market sell must fail closed.
 SQL_L_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; SELECT public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK2'); SELECT pg_sleep(2); COMMIT;"
-SQL_M_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; DO \\$race\\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','sell','0.7','$K2'); RAISE EXCEPTION 'Market unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \\$race\\$; COMMIT;"
+SQL_M_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','sell','0.7','$K2'); RAISE EXCEPTION 'Market unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_L_FIRST" > /tmp/digiarz-sell-limit-first.log &
 PID=$!; sleep 0.25
 psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_M_BLOCKED" > /tmp/digiarz-sell-market-blocked.log 2>&1
@@ -50,7 +50,7 @@ grep -q '"status": "pending"' /tmp/digiarz-sell-market-after-cancel.log
 
 # Existing Limit reservation blocks Market; cancellation then releases exact base amount.
 ORDER4=$(psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "SET ROLE authenticated; SET request.jwt.claim.sub='$O4'; SELECT public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK4')->>'order_id';")
-SQL_M_BLOCKED_AFTER="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O4'; DO \\$race\\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','sell','0.7','$K4'); RAISE EXCEPTION 'Market unexpectedly spent Limit-reserved base'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \\$race\\$; COMMIT;"
+SQL_M_BLOCKED_AFTER="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O4'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','sell','0.7','$K4'); RAISE EXCEPTION 'Market unexpectedly spent Limit-reserved base'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_M_BLOCKED_AFTER" > /tmp/digiarz-sell-market-blocked-after.log 2>&1
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "SET ROLE authenticated; SET request.jwt.claim.sub='$O4'; SELECT public.cancel_canonical_limit_order('$ORDER4');" > /tmp/digiarz-sell-cancel-after.log
 grep -q 'EXPECTED_BLOCKED: Insufficient available base asset' /tmp/digiarz-sell-market-blocked-after.log
@@ -58,7 +58,7 @@ grep -q '"cancelled": true' /tmp/digiarz-sell-cancel-after.log
 
 # Verify exact reservation/ledger conservation and that cancelled funds are fully released.
 psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 <<SQL
-DO \\$verify\\$
+DO \$verify\$
 DECLARE
   v_orders integer; v_reservations integer; v_ledger integer; v_outbox integer;
   v_reserved numeric(50,24); v_release numeric(50,24); v_status text;
@@ -96,6 +96,6 @@ BEGIN
   SELECT count(*) INTO v_orders FROM public.canonical_demo_orders WHERE user_id='$O4' AND order_type='market';
   IF v_orders<>0 THEN RAISE EXCEPTION 'Blocked Market sell was unexpectedly persisted'; END IF;
 END
-\\$verify\\$;
+\$verify\$;
 SQL
 echo "canonical sell-side Market/Limit/cancel two-session reservation races: PASS"
