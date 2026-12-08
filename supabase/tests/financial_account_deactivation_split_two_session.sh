@@ -43,14 +43,14 @@ if [ "$WORKER_FAILED" -ne 1 ] || ! grep -Eiq 'Account is inactive' /tmp/digiarz-
   exit 1
 fi
 psql "${DB_ARGS[@]}" -c "SELECT public.cleanup_inactive_account_fixture();" >/dev/null
-psql "${DB_ARGS[@]}" -At -c "DO $check$ BEGIN
+psql "${DB_ARGS[@]}" -At -c "DO \$check\$ BEGIN
   IF (SELECT is_active FROM public.profiles WHERE id='11111111-1111-4111-8111-111111111111') IS DISTINCT FROM false
      OR (SELECT status FROM public.orders WHERE id='22222222-2222-4222-8222-222222222222') <> 'cancelled'
      OR (SELECT status FROM public.order_reservations WHERE order_id='22222222-2222-4222-8222-222222222222') <> 'released'
      OR (SELECT count(*) FROM public.trades) <> 0 THEN
     RAISE EXCEPTION 'split deactivation fail-closed / cleanup invariant failed';
   END IF;
-END; $check$;" >/dev/null
+END; \$check\$;" >/dev/null
 
 # Case 2: a new placement holds FOR SHARE on profiles through commit. Deactivation must wait,
 # then mark inactive; the newly committed order is subsequently handled by the second cleanup tx.
@@ -83,12 +83,12 @@ wait_for "SELECT CASE WHEN count(*)=1 THEN 1 ELSE 0 END FROM pg_stat_activity WH
 wait "$INTAKE_PID"
 wait "$DEACTIVATE2_PID"
 psql "${DB_ARGS[@]}" -c "SELECT public.cleanup_inactive_account_fixture();" >/dev/null
-psql "${DB_ARGS[@]}" -At -c "DO $check$ BEGIN
+psql "${DB_ARGS[@]}" -At -c "DO \$check\$ BEGIN
   IF (SELECT is_active FROM public.profiles WHERE id='11111111-1111-4111-8111-111111111111') IS DISTINCT FROM false
      OR EXISTS (SELECT 1 FROM public.orders WHERE user_id='11111111-1111-4111-8111-111111111111' AND status IN ('pending','partially_filled'))
      OR EXISTS (SELECT 1 FROM public.order_reservations WHERE user_id='11111111-1111-4111-8111-111111111111' AND status='reserved') THEN
     RAISE EXCEPTION 'intake/deactivation serialization or cleanup invariant failed';
   END IF;
-END; $check$;" >/dev/null
+END; \$check\$;" >/dev/null
 
 echo "PASS: split profile deactivation does not wait on worker reservations; worker fails closed; FOR SHARE intake serializes against deactivation; second-phase cleanup is repeatable."
