@@ -6,7 +6,7 @@ Read-only inspection of the live Supabase Production catalog for project `gfoaub
 ## Live Production findings
 
 ### Wallet creation paths found in stored routines
-The complete live routine scan for references to `public.wallets` identified these wallet-creation writers:
+The live routine scan for references to `public.wallets` identified these wallet-creation writers:
 
 1. `public.new_user_setup()`
    - Inserts explicit values: `200 USDT` and `500000000 IRR`.
@@ -43,8 +43,13 @@ The three identified live wallet creation routes now converge on the approved se
 
 No additional live wallet-creation routine was found in the catalog scan. This is a source/catalog audit, not a full proof against privileged manual SQL or future code changes.
 
-## Remaining source-of-truth work
-The current repository search did not identify a definitive original migration that owns the `wallets` table definition. Do not edit historical migrations or run `db push` based on this scan. A future, separately reviewed forward migration should be generated only after reconciling migration history and confirming the authoritative schema source. Production already has the approved default; do not reapply or backfill it.
+## Migration source-of-truth finding (fresh read-only check, 2026-12-08)
+- Read `supabase_migrations.schema_migrations` directly from Production.
+- The first applied migration is `20261113153808_approved_wallet_defaults_fees_and_coin_reviews`.
+- The matching SQL file `supabase/migrations/20261113153808_approved_wallet_defaults_fees_and_coin_reviews.sql` is absent from the current `main` branch; GitHub content lookup returned 404 and repository code search did not recover its SQL.
+- Existing repository document `supabase/MIGRATION_RECONCILIATION.md` independently lists this exact migration among applied migrations with no local SQL source and records broader migration-history drift (missing applied sources, timestamp mismatches, and unapplied local migrations).
+- This migration name is suggestive but does not prove it created `public.wallets` or owns its current defaults. No missing SQL body was reconstructed or guessed.
+- Consequently, no migration was fabricated, no migration history row was changed, and `supabase db push` remains unsafe. A safe next step requires recovering the authoritative SQL/deployment artifact or a verified schema baseline, then rehearsing a reconciled migration set in disposable PostgreSQL 17.
 
 ## Safety
-No wallet rows, balances, grants, RLS policies, triggers, RPC bodies, Auth settings, Cron jobs, workers, orders, trades, or migrations were changed in this audit. PR #83 remains documentation/proposal work and must stay Draft/unmerged unless separately approved.
+No wallet rows, balances, grants, RLS policies, triggers, RPC bodies, Auth settings, Cron jobs, workers, orders, trades, migration files, or migration-history rows were changed in this audit. PR #83 remains documentation/proposal work and must stay Draft/unmerged unless separately approved.
