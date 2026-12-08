@@ -44,3 +44,23 @@ Keep the security finding open as a platform-constraint/risk-acceptance item, no
 ## Project-specific read-only confirmation (2026-12-08)
 
 A fresh SELECT-only query against project `gfoaubfilhttnwjykaox` confirmed that the `net` schema, `http_request_queue`, `_http_response`, and `http_request_queue_id_seq` are owned by `supabase_admin`. The login-role inventory also includes platform-managed login roles. This matches the ownership model documented by Supabase and confirms that the former `postgres`-owned reconciliation assumption does not apply to this project. No role attributes or grants were changed.
+
+
+## Follow-up read-only security checks (2026-12-08)
+
+### Database login-role inventory
+
+A SELECT-only inventory found the standard Supabase/platform login roles (`authenticator`, `postgres`, `supabase_admin`, Auth/Storage/ETL/replication/read-only admins, and `pgbouncer`). No custom application-specific direct-login role was identified in that result. `postgres` has elevated role memberships, including `service_role` and `authenticator`; do not alter these platform/application memberships without a separately approved dependency review. This query cannot establish who possesses connection credentials or which external systems use them.
+
+### Data API exposure configuration
+
+The database-level `pg_settings` view did not expose `pgrst.db_schemas` or `pgrst.db_extra_search_path`; only `pg_net.username=postgres` was visible. Therefore this database query cannot certify whether `net` is absent from the Dashboard's Data API Exposed schemas list. Verify in the supported Dashboard/API configuration before declaring this gate closed. Do not change the setting without approval.
+
+### Two anonymous SECURITY DEFINER RPCs
+
+The current Security Advisor reports two anon-executable SECURITY DEFINER functions. A SELECT-only definition review confirmed both have owner `postgres`, empty fixed search_path, and read-only SQL bodies:
+
+- `public.get_admin_market_listings()`: reads active admin-selected market listings, crypto asset metadata, and recent market prices.
+- `public.get_exchange_discovered_market_assets()`: reads active exchange observations in pending/ambiguous/unmatched states and recent prices.
+
+The inspected bodies do not reference user accounts, balances, orders, credentials, or secrets. However, the second function exposes internal discovery/reconciliation observations to anonymous API callers, and the first exposes the admin listing set. Treat this as an exposure/intent decision, not a confirmed exploit. Confirm product intent and Data API exposure; only then propose a narrowly scoped EXECUTE change if needed. No function grants or definitions were changed.
