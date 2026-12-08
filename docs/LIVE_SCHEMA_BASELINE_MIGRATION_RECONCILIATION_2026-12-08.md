@@ -170,3 +170,12 @@ Additional read-only extracts were captured from the live Production catalogs an
 - The six event triggers are owned by `supabase_admin` and include platform handlers for GraphQL, pg_cron, pg_net and PostgREST DDL/drop watches. They are platform-managed: do not disable, replace, or reproduce them in an application migration.
 - PostgreSQL dependency catalogs do not provide a complete executable dependency graph for all PL/pgSQL routine references; static text references and dynamic SQL are not comprehensively represented. The earlier relation-to-relation dependency list is only partial evidence, not a full restore ordering.
 - The JSON file was fetched back from GitHub after correction; the type objects include schema/name identifiers. No Production writes, migration execution, `db push`, or changes to platform event triggers/roles/ACL/Auth/Cron/Worker.
+
+
+## Expanded role and grant inventory — 2026-12-08
+Added `docs/schema-baseline/LIVE_ROLE_MEMBERSHIPS_EXPANDED_GRANTS_2026-12-08.json`, extracted from live catalogs using SELECT-only queries:
+- 15 non-built-in role metadata records (login/superuser/create-role/create-db/inherit/replication/BYPASSRLS/connection-limit flags; no password hashes or authentication secrets).
+- 21 role-membership edges with grantor, ADMIN/INHERIT/SET options.
+- 611 expanded relation privilege records; 136 function EXECUTE privilege records; 10 schema privilege records; 76 user-defined type privilege records.
+- File was fetched back from GitHub and parsed to verify persisted JSON and expected record counts.
+- This is a snapshot of grants/memberships, not a role-provisioning script. Never replay role attributes or memberships automatically: Supabase platform roles and grants are provider-managed and changing them can break platform services. No role, grant, ACL, Production object, Auth, Cron, or Worker setting was changed.
