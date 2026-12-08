@@ -3,6 +3,7 @@ DO $$
 DECLARE
   v_trade_unique boolean;
   v_ledger_trade_order_fk boolean;
+  v_trade_parent_side_fk boolean;
 BEGIN
   SELECT EXISTS (
     SELECT 1 FROM pg_constraint c
@@ -13,14 +14,21 @@ BEGIN
 
   SELECT EXISTS (
     SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid='public.canonical_demo_trades'::regclass
+      AND c.contype='f'
+      AND pg_get_constraintdef(c.oid) LIKE 'FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id, side)%'
+  ) INTO v_trade_parent_side_fk;
+
+  SELECT EXISTS (
+    SELECT 1 FROM pg_constraint c
     WHERE c.conrelid='public.canonical_demo_ledger_entries'::regclass
       AND c.contype='f'
       AND pg_get_constraintdef(c.oid) LIKE 'FOREIGN KEY (trade_id, order_id, user_id)%'
   ) INTO v_ledger_trade_order_fk;
 
-  IF NOT v_trade_unique OR NOT v_ledger_trade_order_fk THEN
-    RAISE EXCEPTION 'Ledger trade/order linkage guard missing: unique %, composite FK %',
-      v_trade_unique, v_ledger_trade_order_fk;
+  IF NOT v_trade_unique OR NOT v_ledger_trade_order_fk OR NOT v_trade_parent_side_fk THEN
+    RAISE EXCEPTION 'Trade/order linkage guard missing: trade unique %, ledger composite FK %, parent-side FK %',
+      v_trade_unique, v_ledger_trade_order_fk, v_trade_parent_side_fk;
   END IF;
 END $$;
 SELECT 'canonical ledger trade/order linkage constraints: PASS' AS result;
