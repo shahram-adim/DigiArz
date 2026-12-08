@@ -144,7 +144,7 @@ DROP FUNCTION public.pg_net_acl_test_enqueue(text);
 DROP FUNCTION public.pg_net_acl_test_response(bigint);
 DROP EXTENSION pg_net CASCADE;
 CREATE EXTENSION pg_net VERSION '0.20.4';
-DO $$
+DO $
 BEGIN
   IF NOT has_function_privilege('service_role', 'net.http_get(text,jsonb,jsonb,integer)', 'EXECUTE')
      OR NOT has_table_privilege('service_role', 'net.http_request_queue', 'SELECT')
@@ -152,8 +152,16 @@ BEGIN
      OR NOT has_sequence_privilege('service_role', 'net.http_request_queue_id_seq', 'USAGE') THEN
     RAISE EXCEPTION 'expected upstream PUBLIC grants were not restored on fresh reinstall';
   END IF;
-END $$;
+END $;
 SQL
 
-echo "PASS: v0.20.0 -> v0.20.4 extension update preserves explicit ACL revocations"
-echo "PASS: fresh pg_net reinstall restores upstream PUBLIC grants (durability blocker confirmed)"
+echo "PASS: fresh reinstall reproduced upstream PUBLIC grants before reconciliation"
+docker cp supabase/drafts/pg_net_v0204_post_install_acl_reconcile.sql "$PG_CONTAINER:/tmp/pg_net_v0204_post_install_acl_reconcile.sql"
+psql_pg -f /tmp/pg_net_v0204_post_install_acl_reconcile.sql
+
+# Verify the post-install reconciliation is idempotent and restores the
+# narrow postgres worker path while denying all direct API-role net access.
+psql_pg -c "SELECT CASE WHEN has_function_privilege('service_role','net.http_get(text,jsonb,jsonb,integer)','EXECUTE') OR has_table_privilege('service_role','net.http_request_queue','SELECT') OR has_table_privilege('service_role','net._http_response','SELECT') OR has_sequence_privilege('service_role','net.http_request_queue_id_seq','USAGE') THEN 'ERROR: API access remains' ELSE 'PASS: service_role direct pg_net access denied after reinstall reconciliation' END" | grep -q '^PASS:'
+psql_pg -c "SELECT CASE WHEN has_function_privilege('postgres','net.http_get(text,jsonb,jsonb,integer)','EXECUTE') AND has_table_privilege('postgres','net.http_request_queue','SELECT') AND has_table_privilege('postgres','net._http_response','SELECT') AND has_sequence_privilege('postgres','net.http_request_queue_id_seq','USAGE') THEN 'PASS: postgres worker privileges preserved after reconciliation' ELSE 'ERROR: postgres worker privileges missing' END" | grep -q '^PASS:'
+psql_pg -f /tmp/pg_net_v0204_post_install_acl_reconcile.sql >/dev/null
+echo "PASS: post-install ACL reconciliation is idempotent"
