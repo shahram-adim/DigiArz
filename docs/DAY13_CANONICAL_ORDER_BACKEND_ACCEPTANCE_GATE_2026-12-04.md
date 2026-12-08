@@ -199,3 +199,15 @@ Reviewed the 23 `public` SECURITY DEFINER functions executable by `authenticated
 ### Overall disposition
 
 No direct cross-user data disclosure or missing admin gate was established in the reviewed function bodies. This is not a full security certification: the race scenarios above remain untested, the 17 RLS-no-policy findings need per-table grant/usage context, and the dashboard Data API exposed-schema list remains unverified. Keep PR #77 Draft/unmerged and adapter dormant. No ACL, function, Auth setting, Production data, Cron, or order-engine change was made.
+
+
+## Authenticated SECURITY DEFINER race characterization (2026-12-08)
+
+Added a disposable PostgreSQL 17 CI characterization suite:
+- `supabase/tests/auth_definer_race_characterization_setup.sql`
+- `supabase/tests/auth_definer_race_characterization.sh`
+- `.github/workflows/auth-definer-race-characterization.yml`
+
+The suite covers three independent concurrency properties. First, it intentionally reproduces the observed deactivation race when an intake path reads `profiles.is_active` without locking the profile row, then contrasts that with a candidate profile-row serialization protocol. This is a characterization of the source-level gap, not an edit or invocation of the live Production function. Second, it verifies that a conditional trigger and cancellation competing for the same conditional/parent rows serialize so only one pending-to-terminal transition wins. Third, it verifies that concurrent refresh callers serialize on the shared control row and the second observes the 30-second global cooldown after the first commits.
+
+CI run `48123325724` was observed initializing its PostgreSQL 17 service; no pass is claimed until the job completes. These fixtures are synthetic concurrency models, not source-faithful execution of the full Production RPCs. The deactivation finding remains a candidate race requiring a source-faithful two-session harness before any Production remediation. No Production code/data/ACL/Auth setting, Cron, worker, order engine, merge, or deployment was changed.
