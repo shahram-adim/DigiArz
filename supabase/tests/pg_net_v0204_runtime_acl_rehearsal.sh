@@ -101,13 +101,13 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  response net.http_response_result;
+  v_result net.http_response_result;
 BEGIN
-  response := net._http_collect_response(request_id, false);
-  IF response.status::text <> 'SUCCESS' THEN
-    RAISE EXCEPTION 'pg_net request did not succeed: %', response.message;
+  v_result := net._http_collect_response(request_id, false);
+  IF v_result.status::text <> 'SUCCESS' THEN
+    RAISE EXCEPTION 'pg_net request did not succeed: %', v_result.message;
   END IF;
-  RETURN response.response.body;
+  RETURN (v_result.response).body;
 END
 $$;
 ALTER FUNCTION public.pg_net_acl_test_response(bigint) OWNER TO postgres;
