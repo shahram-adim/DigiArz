@@ -107,19 +107,22 @@ Do not infer these from UI copy, historical worker behavior, the existing Cron, 
 
 This document adds no executable code, SQL, schema, migration, permissions, production data changes, deployed worker, Cron change, or order-engine modification. PR #77 must remain Draft and unmerged.
 
-## Outbox-only concurrency rehearsal added — 2026-12-08
+## Outbox-only concurrency rehearsal — completed 2026-12-08
 
-A test-only CI extension now runs in the existing PR workflow against the same disposable PostgreSQL 17 service after the canonical schema/RPC fixtures are built:
+The test-only CI extension runs in the existing PR workflow against a disposable PostgreSQL 17 service after building the canonical schema/RPC fixtures. Exact-head PR CI:
 
-- `canonical_order_outbox_rehearsal.sql`: duplicate event/order prevention, initial lease, expired-lease reclaim with a new token, stale-token fencing, current-token completion, bounded retry/dead-letter behavior, and no wallet/ledger side effects from dead-letter transition.
-- `canonical_order_outbox_two_session_race.sh`: two independent PostgreSQL sessions concurrently attempt `FOR UPDATE SKIP LOCKED` claim; the final assertion requires exactly one durable lease and exactly one attempt.
+- Workflow: **Exact decimal tests**, run **48042722698**, conclusion **success**.
+- Job: **canonical-sell-race**, job **147395916290**, conclusion **success**.
+- The lease/retry/dead-letter SQL rehearsal completed successfully. Its assertions cover duplicate event/order prevention, initial lease, expired-lease reclaim with a new token, stale-token fencing, current-token completion, bounded retry/dead-letter behavior, and no wallet/ledger side effects from dead-letter transition.
+- Two independent PostgreSQL sessions raced the same outbox claim; runtime log: PASS: two concurrent sessions produced exactly one durable lease.
+- The same job also reran the sell-side Market/Limit/cancel two-session reservation race; runtime log: canonical sell-side Market/Limit/cancel two-session reservation races: PASS.
 
-The CI wiring is in `.github/workflows/exact-decimal-tests.yml` at commit `b04c174f1b8856b156dfc088d73c3ecf02ee13e7`. Runtime result is pending until the exact-head job completes. This exercises the queue primitives only; it is not an implemented canonical worker and does not prove fill settlement or worker-vs-cancellation behavior.
+This exercises queue primitives and intake reservation concurrency only. It is not an implemented canonical worker and does not prove fill settlement, worker-vs-cancellation behavior, or Production readiness. Initial run 48042362653 failed because the disposable fixtures omitted the referenced canonical pair; both fixtures were corrected to seed the deterministic pair before order rows. The exact-head rerun above passed.
 
 ## Worker-vs-cancellation remains deliberately blocked
 
 The canonical Market worker does not yet exist in executable code. The only current canonical Market RPC is an intake/reservation/outbox prototype; it does not create fills. Therefore a true worker-vs-cancel race cannot honestly be implemented or tested against this path yet.
 
-Do not create a placeholder worker or reuse the legacy `process_limit_orders()` worker: that would silently choose accounting/risk policy and conflate separate order engines. Before implementing canonical settlement, the owner must explicitly approve the policy inputs in the first section (quote age/source, buy/sell impact bounds, fees and fee asset, settlement quantum/rounding, reservation buffer, partial-fill/minimum-notional and residual-release rules, insufficient-depth behavior, retry/dead-letter thresholds). The prototype's 100 bps remains unapproved.
+Do not create a placeholder worker or reuse the legacy process_limit_orders() worker: that would silently choose accounting/risk policy and conflate separate order engines. Before implementing canonical settlement, the owner must explicitly approve the policy inputs in the first section (quote age/source, buy/sell impact bounds, fees and fee asset, settlement quantum/rounding, reservation buffer, partial-fill/minimum-notional and residual-release rules, insufficient-depth behavior, retry/dead-letter thresholds). The prototype's 100 bps remains unapproved.
 
 Once policy is approved and a real isolated worker exists, add two-session cancellation-vs-fill, worker-claim-vs-reclaim, duplicate-delivery, crash-at-each-write-boundary, and balanced-ledger conservation tests. Until then, keep the adapter dormant, no pair activation, and no Production/Cron/worker changes.
