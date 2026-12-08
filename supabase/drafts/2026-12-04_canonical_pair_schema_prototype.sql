@@ -258,6 +258,7 @@ CREATE TABLE public.canonical_demo_trades (
   quote_amount numeric(50,24) NOT NULL CHECK (quote_amount > 0),
   idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
   UNIQUE (id, user_id),
+  UNIQUE (id, order_id, user_id),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT
@@ -275,7 +276,9 @@ CREATE TABLE public.canonical_demo_ledger_entries (
   idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (order_id, user_id) REFERENCES public.canonical_demo_orders(id, user_id) ON DELETE RESTRICT,
-  FOREIGN KEY (trade_id, user_id) REFERENCES public.canonical_demo_trades(id, user_id) ON DELETE RESTRICT
+  FOREIGN KEY (trade_id, user_id) REFERENCES public.canonical_demo_trades(id, user_id) ON DELETE RESTRICT,
+  FOREIGN KEY (trade_id, order_id, user_id)
+    REFERENCES public.canonical_demo_trades(id, order_id, user_id) ON DELETE RESTRICT
 );
 CREATE INDEX canonical_demo_ledger_owner_asset_idx
   ON public.canonical_demo_ledger_entries(user_id, asset_key, created_at, id);
