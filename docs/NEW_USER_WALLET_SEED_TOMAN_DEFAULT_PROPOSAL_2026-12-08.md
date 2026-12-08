@@ -14,27 +14,37 @@ In the existing `public.new_user_setup()` function, change only the new-wallet s
 
 Do not change the existing-wallet data, admin adjustment logic, transaction history, or any trading/worker/cron behavior.
 
-## Required pre-implementation checks
+## Pre-implementation checks — completed
 
-1. Fetch and preserve the complete current Production function definition and its owner, ACL, SECURITY DEFINER flag, search_path, and trigger binding.
-2. Confirm the product default remains 50,000,000 toman and that the legacy rial storage conversion is still ×10.
-3. Build an isolated PostgreSQL rehearsal from the exact function/trigger source:
+1. The complete current Production function definition and its owner, ACL, SECURITY DEFINER flag, empty search_path, and trigger binding were fetched and preserved by read-only inspection.
+2. Product default and rial conversion were confirmed: 50,000,000 toman = 500,000,000 IRR.
+3. Isolated PostgreSQL rehearsal from the captured function/trigger source passed:
    - new auth user gets exactly 200 USDT and 500,000,000 IRR;
-   - a repeated auth.users ID is rejected by the source table's primary key before the trigger runs; the function itself is not idempotent if invoked directly a second time;
-   - a failed wallet insert rolls back profile creation and signup transaction;
-   - an existing wallet balance is never updated by this signup trigger;
-   - trigger owner, SECURITY DEFINER, search_path, and ACL remain unchanged.
-4. Treat the current trigger as single-fire per auth.users row, not intrinsically idempotent: a direct second function invocation would hit the profiles primary key. Review signup retry/error semantics before proposing a migration.
-5. Obtain explicit owner approval before any Production migration.
+   - repeated auth.users ID is rejected by the source table's primary key before the trigger runs; the function itself is not idempotent if invoked directly a second time;
+   - injected wallet insert failure rolls back auth user, profile, and wallet changes;
+   - unrelated existing wallet remains unchanged;
+   - owner, SECURITY DEFINER, empty search_path, ACL, and trigger binding assertions pass.
+4. Trigger retry semantics were explicitly documented: single-fire per auth.users row, not intrinsically idempotent. A direct second function invocation would hit the profiles primary key.
+
+### CI evidence
+
+- Dedicated signup rehearsal: [run 48135011051](https://github.com/shahram-adim/DigiArz/actions/runs/48135011051) — SUCCESS.
+- Full exact-decimal workflow: [run 48135010993](https://github.com/shahram-adim/DigiArz/actions/runs/48135010993) — SUCCESS; all 25 steps passed, including the signup seed regression.
+
+These are disposable PostgreSQL test results, not a Production deployment or proof of a live Production change.
+
+## Remaining gate
+
+**Explicit owner approval is still required before any Production migration or function replacement.** No executable migration is included or executed.
 
 ## Non-goals / safety
 
-- This proposal does not alter the current Production wallet (currently observed as 200 USDT + 1,000,000,000 IRR).
+- This proposal does not alter the current Production wallet (observed as 200 USDT + 1,000,000,000 IRR).
 - No backfill or correction of existing accounts.
-- No migration is included or executed.
 - No Auth, trigger, Production, Cron, Worker, or order-engine settings are changed.
 - No paid service or infrastructure is introduced.
+- Keep this PR Draft and unmerged until the owner explicitly approves the next action.
 
 ## Acceptance criteria
 
-The isolated test suite must prove the new-account default is 200 USDT + 500,000,000 IRR (50 million toman), while existing accounts and wallets remain byte-for-byte unchanged. Production rollout remains blocked pending explicit approval.
+The isolated test suite proves the proposed new-account default is 200 USDT + 500,000,000 IRR (50 million toman), while existing accounts and wallets remain unchanged. Production rollout remains blocked pending explicit owner approval.
