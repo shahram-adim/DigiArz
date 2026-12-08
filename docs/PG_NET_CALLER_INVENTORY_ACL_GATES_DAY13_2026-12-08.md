@@ -43,3 +43,34 @@ These are candidate dependency paths, not proof that every historical definition
 **Do not apply any Production ACL change yet.** The current evidence supports a candidate least-privilege design, but the complete caller/role graph and source-faithful runtime + extension-upgrade rehearsal are still open gates.
 
 No Production data, grants, functions, extension settings, event triggers, Cron jobs, Worker settings, Auth, RLS, or order-engine objects were changed by this inventory.
+
+
+## Live Production read-only recheck (2026-12-08)
+
+The following was rechecked with SELECT-only catalog queries against the existing Supabase Production project. No function was invoked.
+
+### Effective wrapper metadata and grants
+
+| Function | Owner | SECURITY DEFINER | Fixed search_path | anon | authenticated | service_role |
+|---|---|---:|---|---:|---:|---:|
+| `public.refresh_market_prices()` | postgres | yes | `pg_catalog` | no | no | no |
+| `public.recover_stale_crypto_assets_sync()` | postgres | yes | empty | no | no | yes |
+| `public.request_iran_exchange_asset_sync()` | postgres | yes | empty | no | no | yes |
+| `public.process_iran_exchange_asset_sync()` | postgres | yes | empty | no | no | yes |
+
+The live wrapper metadata supports the intended separation: the app-facing `service_role` can execute the three explicitly granted wrappers, while it has no direct execution grant on `refresh_market_prices()`. This does not establish that every service_role caller is safe; wrapper authorization and invocation paths still require review.
+
+### Live scheduled callers
+
+| Job ID | Job | Schedule | Execution role | Active |
+|---:|---|---|---|---:|
+| 3 | `digiarz-market-price-refresh` | every minute | postgres | yes |
+| 11 | `digiarz-crypto-assets-stale-request-recovery` | minutes 3–59, every 5 minutes | postgres | yes |
+| 13 | `digiarz-iran-exchange-request` | every 10 minutes | postgres | yes |
+| 14 | `digiarz-iran-exchange-process` | minutes 1 and 31 each hour | postgres | yes |
+
+Correction to earlier local-documentation shorthand: live job 14 currently runs at minutes 1 and 31, not every ten minutes offset from job 13. The live catalog is authoritative for the present schedule.
+
+### Consequence
+
+The scheduled wrappers execute as `postgres`, and the three app-facing wrappers that need user-facing invocation have explicit `service_role` EXECUTE grants. This narrows the known wrapper path but does not close the complete caller graph: external Edge Functions, PostgREST RPC callers, manual operations, triggers, other functions, and extension upgrade behavior remain open. No ACL or schedule change was made.
