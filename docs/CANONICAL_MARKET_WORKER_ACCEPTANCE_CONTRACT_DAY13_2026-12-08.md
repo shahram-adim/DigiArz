@@ -142,3 +142,12 @@ Exact-head PR workflow verification for that commit:
 - The companion exact-decimal job also completed successfully.
 
 These are disposable PostgreSQL 17 rehearsals of SQL/test primitives, not execution of a deployed worker. Worker implementation, fill settlement, worker-vs-cancellation behavior, owner-approved risk/accounting policy, and Production readiness remain unproven and blocked. No Production, Cron, order-engine, schema, permission, deployment, or merge action was taken.
+
+
+## Settlement accounting integrity audit — blocker recorded 2026-12-08
+
+A static review of the current draft schema/RPC prototypes found that the ledger is append-only (row UPDATE/DELETE and TRUNCATE are rejected), and its `order_id,user_id` and `trade_id,user_id` references each enforce owner-scoped foreign keys. However, the schema does not enforce that a ledger row's `trade_id` belongs to the same `order_id` supplied on that ledger row: the two composite foreign keys are independent. It also does not enforce a conservation/reconciliation invariant between trade notional, fee, reservation consumption/release, wallet/base balance movements, and the ledger. The trade table itself constrains positive amount/price/quote_amount and nonnegative fee, but does not assert quote_amount = amount * price or bound fee against notional. These may require carefully designed constraints or an atomic settlement procedure once rounding/fee policy is approved.
+
+This is a demonstrated schema-level completeness gap, not evidence of a current Production exploit: canonical tables/RPCs are draft-only and absent from Production, the adapter remains dormant, and no canonical fill worker exists. Existing CI covers intake reservation and outbox queue primitives, not fills or balanced settlement. Do not paper over this by adding guessed rounding/fee rules. Before any worker implementation, require owner-approved fee asset/rate, settlement quantum/rounding, partial-fill and residual-release rules; then add tests for cross-order trade/ledger linkage rejection, balanced per-asset postings, fee bounds, partial-fill conservation, rollback at every write boundary, and concurrent cancel/fill serialization.
+
+No Production changes, migrations, permissions, Cron, order-engine, worker, deployment, merge, or pair activation were performed.
