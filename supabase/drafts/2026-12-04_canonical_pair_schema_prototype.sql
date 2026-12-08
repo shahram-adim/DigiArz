@@ -280,6 +280,7 @@ CREATE TABLE public.canonical_demo_ledger_entries (
   idempotency_key text NOT NULL UNIQUE CHECK (length(trim(idempotency_key)) > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK (trade_id IS NULL OR order_id IS NOT NULL),
+  CHECK (entry_type NOT IN ('trade','fee') OR trade_id IS NOT NULL),
   FOREIGN KEY (order_id, user_id) REFERENCES public.canonical_demo_orders(id, user_id) ON DELETE RESTRICT,
   FOREIGN KEY (trade_id, user_id) REFERENCES public.canonical_demo_trades(id, user_id) ON DELETE RESTRICT,
   FOREIGN KEY (trade_id, order_id, user_id)
