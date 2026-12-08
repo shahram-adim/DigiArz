@@ -174,3 +174,28 @@ Read-only catalog verification confirms the two anon-callable functions are SECU
 - `get_exchange_discovered_market_assets()` returns recent (48-hour) active exchange observations for pending/ambiguous/unmatched symbols not already listed/enabled, plus recent market price data; it does not read accounts, wallets, orders, credentials, or secrets.
 
 Disposition: these two functions expose market/discovery metadata publicly, not user financial records. Whether anonymous discovery is intended remains an owner/product decision. The 23 authenticated SECURITY DEFINER findings are not automatically vulnerabilities; each body must be checked for explicit owner/admin authorization and safe input handling. No ACL, function body, Auth setting, table policy, or Production object was changed. Do not blanket-revoke or change functions without owner approval and caller/cron dependency review. Leaked-password protection is an Auth configuration change and remains untouched pending explicit approval.
+
+
+## Authenticated SECURITY DEFINER function body review — live Production (2026-12-08)
+
+Reviewed the 23 `public` SECURITY DEFINER functions executable by `authenticated` from live `pg_get_functiondef` output, plus the private admin helper definitions and effective role privileges. This was read-only source/catalog review; no function was invoked and no data was changed.
+
+### Authorization checks observed
+
+- Admin mutation/review endpoints (market listing add/remove, pair enable/disable, market asset search/review, exchange sync report/request) gate through `auth.uid()` plus `private.is_super_admin()` or `private.is_current_user_super_admin()`.
+- The helper `private.is_current_user_super_admin()` explicitly requires non-null `auth.uid()` and then checks `private.is_super_admin()`; the latter compares the current JWT user to `private.admin_users` with role `super_admin`. The helper definitions have empty search_path. Effective EXECUTE for `private.is_super_admin()` is false for anon/authenticated/service_role; `private.is_current_user_super_admin()` is executable by authenticated only.
+- Order placement and demo-trade paths derive user identity from `auth.uid()`, check active account state, validate symbol/side/positive amounts, and scope financial reads/writes by the current user. Reservation retrieval filters by `auth.uid()` and caps the requested UUID array at 100.
+- Account deactivation/reactivation operate only on the current user's profile; reactivation requires JWT `auth_time` within five minutes.
+- Cancellation functions scope orders/conditional orders/reservations to the current user. The fee-rate helper returns enabled maker/taker configuration, not user financial records.
+
+### Follow-up risks requiring tests or owner decision (not proven exploits)
+
+1. `request_market_price_refresh()` is callable by any active authenticated account and invokes the privileged market refresh wrapper. It serializes a shared global control row and enforces a 30-second global cooldown. This is rate-limited, but it is still a user-triggerable privileged external refresh path; verify intended product access, provider quota impact, failure behavior, and whether the caller should be admin-only or have a stronger per-user/global queue policy. No change made.
+2. `deactivate_my_account()` changes the profile to inactive and then releases/cancels outstanding orders/reservations in the same transaction, but this source review did not establish serialization against a trading RPC that passed its active-account check immediately before deactivation. Add a two-session race test for deactivate-vs-Market/Limit/conditional intake before relying on this as a hard stop. No change made.
+3. Conditional and Stop-Limit cancellation paths acquire conditional/order/reservation locks in their own sequence. Compare against every worker/trigger lock sequence under two-session cancellation-vs-trigger/fill races; existing isolated tests for other order paths do not automatically prove these paths safe.
+4. `get_demo_trading_fee_rate()` does not require a non-null `auth.uid()` inside its body, although effective execute is granted only to authenticated and it returns only enabled fee configuration. Confirm this exposure is intentional; it is not evidence of user-data disclosure.
+5. The two anon-executable read-only market/discovery functions remain public metadata endpoints as described above; whether that is intended remains an owner decision.
+
+### Overall disposition
+
+No direct cross-user data disclosure or missing admin gate was established in the reviewed function bodies. This is not a full security certification: the race scenarios above remain untested, the 17 RLS-no-policy findings need per-table grant/usage context, and the dashboard Data API exposed-schema list remains unverified. Keep PR #77 Draft/unmerged and adapter dormant. No ACL, function, Auth setting, Production data, Cron, or order-engine change was made.
