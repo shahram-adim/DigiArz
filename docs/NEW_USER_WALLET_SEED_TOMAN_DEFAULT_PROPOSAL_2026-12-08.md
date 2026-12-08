@@ -20,11 +20,11 @@ Do not change the existing-wallet data, admin adjustment logic, transaction hist
 2. Confirm the product default remains 50,000,000 toman and that the legacy rial storage conversion is still ×10.
 3. Build an isolated PostgreSQL rehearsal from the exact function/trigger source:
    - new auth user gets exactly 200 USDT and 500,000,000 IRR;
-   - a second invocation cannot duplicate the profile or wallet;
+   - a repeated auth.users ID is rejected by the source table's primary key before the trigger runs; the function itself is not idempotent if invoked directly a second time;
    - a failed wallet insert rolls back profile creation and signup transaction;
    - an existing wallet balance is never updated by this signup trigger;
    - trigger owner, SECURITY DEFINER, search_path, and ACL remain unchanged.
-4. Review the signup trigger's idempotency and error semantics before proposing a migration.
+4. Treat the current trigger as single-fire per auth.users row, not intrinsically idempotent: a direct second function invocation would hit the profiles primary key. Review signup retry/error semantics before proposing a migration.
 5. Obtain explicit owner approval before any Production migration.
 
 ## Non-goals / safety
