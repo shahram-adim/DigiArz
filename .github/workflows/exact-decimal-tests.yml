@@ -474,6 +474,12 @@ jobs:
             -f supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql \
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
             -f supabase/tests/canonical_sell_side_market_limit_race_setup.sql
+      - name: Verify canonical ledger trade and order linkage constraints
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_canonical_sell_race_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/canonical_ledger_trade_order_linkage.sql
       - name: Run real two-session sell-side Market Limit and cancellation races
         env:
           PGPASSWORD: postgres
