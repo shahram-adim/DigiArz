@@ -2430,3 +2430,62 @@
 4. قرارداد پاسخ را برای cache-hit، upsert موفق، شکست تاریخچه، quote-only Wallex و شکست Providerها صریح کن؛ `success` به‌تنهایی نباید موفقیت کامل تاریخچه را القا کند.
 5. ۱۷ ردیف Wallex stale را با symbol و زمان آخرین quote/trade بررسی کن؛ quote-only نباید به‌عنوان last-trade تازه معرفی شود.
 6. پس از موفقیت CI و تست‌های ایزوله، PR آماده بررسی شود. تا تأیید صریح کاربر هیچ Deploy، Migration، تغییر Cron یا تغییر Production انجام نشود.
+
+
+## ممیزی شبانه مستقل — وضعیت زنده بازار و CI — ۹ دسامبر ۲۰۲۶، ۰۲:۳۶ تهران
+
+### مبنای تازه GitHub و جلوگیری از دوباره‌کاری
+- شاخه `main` در ابتدای این نوبت روی `417d0aa65820d210fc106af7ddbc6f9896568927` بود؛ سه commit اخیر `417d0aa`، `338ff8f` و `bb1ffaf` هستند و هر سه صرفاً مستنداتی‌اند. کار قبلی تکرار نشد.
+- `IMPLEMENTATION_STATUS.md` پیش از تغییر با blob SHA `b946e709a69dbc87ee3ed1583370ad60c05098c8` دریافت شد.
+- اجرای Push workflow برای HEAD فعلی: Run `47938295379`، شماره `4291`، workflow «Exact decimal tests»، وضعیت `completed/success`. این نتیجه فقط همان workflow را پوشش می‌دهد و تست Providerها یا چرخه کامل Supabase نیست.
+- شاخه main در GitHub محافظت‌شده نیست؛ `protected=false` و required status checks خاموش‌اند. این یک ریسک حاکمیتی است، نه مجوزی برای تغییر تنظیمات شاخه.
+
+### وضعیت زنده Supabase — فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`.
+- Migration ledger همان ۶۱ نسخه گزارش‌شده در آخرین snapshot است؛ دو نسخه انتهایی `20261206134632 wallex_quote_only_trade_status` و `20261206171426 wallex_quote_only_trade_status_corrective`.
+- Edge Function `refresh-toman-market-prices`: فعال، نسخه ۱۳، SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2`.
+- چهار Cron مرتبط فعال‌اند: `digiarz-market-price-refresh` هر دقیقه، `digiarz-market-price-overflow` از دقیقه ۵ و هر ۱۰ دقیقه، `refresh-crypto-assets-toman` از دقیقه ۷ و هر ۱۰ دقیقه، و `digiarz-toman-provider-refresh` هر ۵ دقیقه. این وضعیت از `cron.job` خوانده شد؛ صرف active بودن، موفقیت پردازش داده را ثابت نمی‌کند.
+
+### تازگی قیمت جاری — Query فقط‌خواندنی، حدود ۲۳:۰۶ UTC در ۸ دسامبر
+| منبع | تعداد ردیف | تازه در ۱۰ دقیقه | آخرین fetched_at (UTC) |
+|---|---:|---:|---|
+| bit24 | ۱۷۲ | ۰ | 2026-12-06 13:45:03 |
+| kifpool | ۱٬۰۷۳ | ۰ | 2026-12-06 13:45:03 |
+| nobitex | ۲۲۹ | ۲۲۹ | 2026-12-08 23:05:01 |
+| wallex | ۱۶۷ | ۱۵۲ | 2026-12-08 23:05:01 |
+| bitpin | ۵۹۷ | ۵۹۷ | 2026-12-08 23:05:01 |
+
+- Bit24 و Kifpool همچنان بیش از ۳۳ ساعت از آخرین دریافتشان گذشته بود؛ این شکاف پابرجاست.
+- Wallex نسبت به snapshot قبلی یک ردیف بیشتر دارد، اما ۱۵ ردیف از ۱۶۷ ردیف در پنجره ۱۰ دقیقه تازه نبودند. علت باید در سطح asset و تفکیک quote/trade بررسی شود.
+- Bitpin همچنان ۵۹۷ ردیف تازه دارد، درحالی‌که فهرست مصوب اصلی چهار منبع Nobitex/Wallex/Bit24/Kifpool است. این وضعیت جایگزینی تأییدشده محسوب نمی‌شود.
+
+### تاریخچه قیمت — فقط‌خواندنی
+| منبع | تعداد تاریخچه | آخرین ثبت (UTC) |
+|---|---:|---|
+| bit24 | ۱٬۵۴۸ | 2026-12-06 09:15:03 |
+| kifpool | ۹٬۶۵۷ | 2026-12-06 09:15:03 |
+| nobitex | ۴٬۵۳۳ | 2026-12-08 21:55:02 |
+| wallex | ۳٬۰۸۸ | 2026-12-08 23:00:02 |
+| bitpin | ۵٬۹۷۰ | 2026-12-08 20:55:02 |
+
+- تاریخچه Bit24/Kifpool نیز قدیمی است و با وضعیت قیمت جاری آن‌ها سازگار است.
+- اختلاف زمان آخرین ثبت تاریخچه با آخرین quote به‌تنهایی خطای RPC را ثابت نمی‌کند؛ سیاست شش‌ساعته deduplication قبلاً از تعریف تابع خوانده شده و cadence باید با نیاز نمودارها تطبیق داده شود.
+
+### یافته‌های مهم و محدودیت
+- تأیید مجدد نسخه ۱۳ Function و SHA انجام شد؛ سورس مستقر خوانده‌شده هنوز سه fetcher از جمله Bitpin را نشان می‌دهد و fetcherهای Bit24/Kifpool در مسیر Function نیستند. Helperهای auth scheduler وارد شده‌اند، اما مسیر اجرای واقعی همچنان باید از نظر lease acquire/release و token ownership با Migration تطبیق داده شود.
+- Query نخست برای آمار قیمت و تاریخچه به‌دلیل استفاده از نام ستون اشتباه `source` رد شد؛ schema واقعی از `information_schema.columns` خوانده شد و Queryهای اصلاح‌شده با ستون `exchange` اجرا شدند. هیچ داده‌ای تغییر نکرد.
+- نام Cronهای واقعی از `cron.job` استخراج شد؛ عنوان قبلی تنها یک Cron پنج‌دقیقه‌ای را پوشش می‌داد و نمای کامل زمان‌بندی‌ها نبود.
+
+### اقدام این نوبت
+- فقط همین فایل مستنداتی به‌روزرسانی می‌شود؛ هیچ کد اجرایی، Function، RPC نوشتنی، Worker، Migration، Cron، Secret، Grant، Policy یا داده Production تغییر نمی‌کند.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد یا تغییر داده نشد؛ Worker/RPC مالی روی کاربران واقعی اجرا نشد.
+- اصلاح کد Provider در این نوبت انجام نشد، چون سورس مستقر و main همچنان از نظر Providerها با نیازمندی مصوب ناسازگارند و بدون fixtureهای واقعی و تست‌های مستقل parser، partial response و عدم حذف snapshot ناقص، تغییر کوچکِ قابل اتکایی وجود ندارد.
+
+### گام اجرایی دقیق بعدی
+1. سورس فعلی main و فایل‌های جانبی Provider را از HEAD تازه دریافت و با نسخه ۱۳ مستقر مقایسه کن؛ پیش از هر تغییر، SHAها را دوباره ثبت کن.
+2. در شاخه آزمایشی، fixtureهای بدون اطلاعات محرمانه برای Nobitex/Wallex/Bit24/Kifpool بساز و parserهای decimal-safe، پاسخ ناقص، timeout، پاسخ خالی و symbol تکراری را تست کن.
+3. Bit24/Kifpool باید به‌عنوان منابع مصوب بازیابی شوند؛ Bitpin بدون تصمیم محصولی نباید جایگزین آن‌ها شود.
+4. Lease باید با token مالکیت، آزادسازی در تمام مسیرهای خروج و آزمون رقابت دو درخواست در محیط ایزوله بررسی شود.
+5. ۱۵ ردیف Wallex خارج از پنجره تازگی را با asset_symbol، trade_status، last_trade_at و quote_fetched_at دسته‌بندی کن؛ quote-only را به‌عنوان معامله تازه معرفی نکن.
+6. قرارداد پاسخ cache-hit، upsert، history failure و provider partial failure را صریح کن و CI اختصاصی Providerها را قبل از PR اجرا کن.
+7. تا تأیید صریح کاربر، هیچ Deploy، Migration، تغییر Cron/Secret/Grant/Policy یا انتشار انجام نشود.
