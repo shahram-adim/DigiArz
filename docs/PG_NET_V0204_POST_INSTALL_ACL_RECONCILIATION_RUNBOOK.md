@@ -1,53 +1,41 @@
-# pg_net v0.20.4 post-install ACL reconciliation runbook
+# pg_net ACL hardening boundary — Supabase-managed projects
 
-## Status and safety
+## Decision (2026-12-08)
 
-Draft-only design and disposable PostgreSQL rehearsal. This is not a Production migration, not an automatic PostgreSQL event trigger, and not approval to change Supabase Production. Do not modify Supabase-managed event trigger `issue_pg_net_access`, revoke `USAGE ON SCHEMA net`, change worker/Cron configuration, or run this against Production without explicit owner approval and platform compatibility review.
+**Do not attempt object-level ACL revocation or post-install ACL reconciliation on this Supabase project.** Supabase's official Knowledge Base states that Supabase creates pg_net as `supabase_admin`, which owns the `net` schema and its objects; the application `postgres` role cannot revoke grants it did not grant. Supabase explicitly states that changing grants on pg_net objects for individual projects is unsupported.
 
-## Why a one-time revoke is insufficient
+Official platform reference:
+- https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16 (updated 2026-11-04)
+- https://supabase.com/docs/guides/database/extensions/pg_net
 
-The source-faithful pg_net v0.20.4 rehearsal established two distinct behaviors:
+The previous disposable PostgreSQL 17 rehearsal is valid only for a self-managed/local PostgreSQL installation where the executing role owns the extension objects. It is **not evidence that the same ACL changes are possible or supported on Supabase**.
 
-- The upstream extension update chain from 0.20.0 to 0.20.4 preserved object-level revocations applied after the initial install.
-- A fresh DROP/CREATE reinstall re-ran upstream install SQL and restored PUBLIC grants on pg_net routines, tables, and sequences.
+## Why the former proposal is rejected for Supabase
 
-Therefore, a one-time ACL change is not durable across reinstall. The Supabase-managed event trigger preserves schema USAGE for API roles; it does not establish a durable deny policy for every pg_net object ACL.
+1. Supabase-managed pg_net objects are owned by `supabase_admin`, not `postgres`; PostgreSQL only permits an owner/grantor (or suitably privileged role) to revoke the relevant grants.
+2. Supabase's KB says the PUBLIC grants on pg_net tables are required by `postgres` application functions/Cron callers and by the worker when `pg_net.username = postgres`. Removing them can break enqueue, response processing, and scheduled jobs.
+3. Supabase explicitly says per-project changes to pg_net object grants are unsupported. A local extension reinstall test cannot override that platform constraint.
+4. Supabase's `issue_pg_net_access` event trigger is platform-managed. Do not modify or replace it.
 
-## Reconciliation artifact
+## Supported risk-reduction controls
 
-`supabase/drafts/pg_net_v0204_post_install_acl_reconcile.sql` is an explicit, transaction-wrapped post-install reconciliation script. It:
+Treat the default pg_net ACLs as a platform constraint and reduce which principals can reach the database and Data API surfaces:
 
-1. Requires execution as `postgres` and verifies pg_net is installed.
-2. Leaves Supabase-managed `USAGE ON SCHEMA net` untouched.
-3. Revokes direct PUBLIC/anon/authenticated/service_role privileges on all current pg_net routines, tables, and sequences.
-4. Restores explicit access to `postgres`, the verified pg_net worker identity and scheduled application caller.
-5. Checks every current net routine/table/sequence for residual direct API-role privileges and checks required postgres worker privileges.
+- Grant the PostgreSQL `LOGIN` attribute only to trusted service roles that genuinely need direct database connectivity.
+- Prefer the Supabase Data API for services that only need application data access; do not give them a direct database login.
+- Treat request URLs, headers, and bodies in pg_net queue rows as visible to every role that can connect directly to the database.
+- Ensure `net` is not included in PostgREST exposed schemas. Supabase documents that the Dashboard protects this schema; verify the effective Data API schema configuration using the supported Management API / dashboard controls.
+- Keep application SECURITY DEFINER wrappers tightly authorized, with fixed safe search_path, and expose only intended wrapper RPCs. This does not change pg_net's own object ACLs.
+- Monitor database login roles, exposed schemas, and wrapper grants through read-only catalog checks.
 
-It is intended to be run after an approved extension CREATE, UPDATE, or REINSTALL, followed by catalog verification. The artifact does not run itself. A future extension operation that bypasses the runbook can reintroduce upstream grants.
+Do not change login attributes, Data API schema configuration, wrapper grants, Auth, Cron, Worker, or Production settings without explicit owner approval and a separate impact review.
 
-## Required operational control before Production consideration
+## Rehearsal artifacts and disposition
 
-A durable operational process must be owned by the platform/DBA and must ensure that every extension lifecycle operation is followed by reconciliation before API traffic resumes. At minimum:
+- `supabase/tests/pg_net_api_role_acl_rehearsal.sql`: synthetic fixture demonstrating PostgreSQL ACL semantics only; not a Supabase deployment procedure.
+- `supabase/drafts/pg_net_v0204_post_install_acl_reconcile.sql`: self-managed PostgreSQL experiment only. **Do not run against Supabase**; it cannot overcome Supabase object ownership and may fail/rollback. It is not a supported or durable Supabase remediation.
+- `supabase/tests/pg_net_v0204_runtime_acl_rehearsal.sh`: proves behavior on disposable self-managed PostgreSQL 17, not Supabase's managed ownership/grant model.
 
-- Restrict who can perform pg_net extension lifecycle operations.
-- Require the reconciliation script as a mandatory post-install/post-upgrade step in the approved maintenance procedure.
-- Verify catalog ACLs after reconciliation and before reopening normal traffic.
-- Monitor for unexpected PUBLIC/API-role grants on all net routines, tables, and sequences; alert and fail closed operationally if found.
-- Re-run the source-faithful worker request/response test and verify worker/Cron behavior.
-- Confirm with Supabase that this maintenance sequence is supported and will not conflict with platform-managed extension lifecycle operations.
+## Release gate
 
-A PostgreSQL event trigger or an application migration is not assumed to be a safe automatic hook: extension-script execution and Supabase-managed DDL/event-trigger behavior require separate platform-specific proof. Do not invent an automatic hook or claim permanent enforcement based on this SQL file.
-
-## CI acceptance
-
-The real-worker CI harness now deliberately confirms that a fresh reinstall restores upstream grants, runs the post-install reconciliation, then verifies:
-
-- `anon`, `authenticated`, and `service_role` have no direct EXECUTE on any current net routine and no direct table/sequence privileges in `net`.
-- `postgres` retains the worker-required privileges.
-- Re-running the reconciliation is idempotent.
-
-This is disposable PostgreSQL 17 evidence only. It does not prove that Supabase Production supports this operational procedure or that an unattended extension reinstall can never occur.
-
-## Production gate
-
-No Production grants/revokes, DDL/DML, extension calls, migrations, Auth/Cron/Worker changes, event-trigger changes, merge, or deployment were performed. Keep PR #77 Draft/unmerged. Do not use the script against Production without explicit owner approval and written platform compatibility confirmation.
+Keep the security finding open as a platform-constraint/risk-acceptance item, not as a pending Supabase ACL migration. Reassess the application's database login principals and Data API exposure separately. No Production grants/revokes, role changes, schema exposure changes, migrations, extension calls, event-trigger changes, Cron/Worker changes, merge, or deployment were performed.
