@@ -197,3 +197,12 @@ Exact decimal workflow run `48048045422` completed successfully for both jobs:
 - `canonical-sell-race` (job `147414215964`): ledger identity catalog/runtime checks, wrong-side fill rejection, sell-side Market/Limit/cancel races, outbox lease/retry/dead-letter checks, and exactly-one concurrent lease claim all passed.
 
 The run validates the fill-to-parent side constraint in disposable PostgreSQL 17 only. It does not establish accounting conservation, approved fee/rounding policy, canonical fill settlement, worker-vs-cancel serialization, or Production readiness. PR #77 remains Draft/unmerged; no Production migration, permission, Cron, worker, order-engine, deployment, or pair activation occurred.
+
+
+## Trade/fee ledger rows must reference a fill — 2026-12-08
+
+A further policy-neutral integrity gap was identified in the draft ledger: entry_type='trade' or entry_type='fee' could be inserted without a trade_id, leaving those accounting rows detached from any canonical fill. The schema now requires a non-null trade_id for both entry types. This does not prescribe fee amount, fee asset, sign, or rounding; it only requires the trade/fee posting to identify the fill it describes.
+
+Added catalog verification and transactionally rolled-back runtime negative cases for both orphan trade and orphan fee postings. The existing PostgreSQL 17 canonical-sell-race CI job runs these checks alongside the parent-side, owner/order linkage, sell-side concurrency, and outbox tests. Exact-head CI is pending; no pass is claimed yet.
+
+This remains draft-only schema/test work. No Production migration, live data change, worker, Cron, permission change, merge, or deployment.
