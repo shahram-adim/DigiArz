@@ -1,4 +1,8 @@
 \set ON_ERROR_STOP on
+INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,quote_asset,display_symbol)
+VALUES ('11111111-1111-4111-8111-111111111111','asset-alpha','USDT','ALPHA/USDT')
+ON CONFLICT (pair_id) DO NOTHING;
+
 INSERT INTO public.canonical_demo_orders(
   id,user_id,pair_id,base_coingecko_id,side,order_type,amount,
   remaining_amount,status,idempotency_key
