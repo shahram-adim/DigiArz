@@ -160,7 +160,7 @@ RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $response$
 DECLARE
   v_result net.http_response_result;
 BEGIN
@@ -170,7 +170,7 @@ BEGIN
   END IF;
   RETURN (v_result.response).body;
 END
-$;
+$response$;
 ALTER FUNCTION public.pg_net_acl_test_response(bigint) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.pg_net_acl_test_response(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.pg_net_acl_test_response(bigint) TO service_role;
