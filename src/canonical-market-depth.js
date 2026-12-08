@@ -20,19 +20,25 @@
     return fraction?whole.toString()+'.'+fraction:whole.toString();
   }
 
-  function depthWalk({side,amount,asks,bids}={}){
-    if(side!=='buy'&&side!=='sell')throw new TypeError('Depth-walk side must be buy or sell');
-    const requested=toScaled(amount,'amount');
-    const source=side==='buy'?asks:bids;
+  function normalizeLevels(source,label){
     if(!Array.isArray(source)||source.length===0)throw new TypeError('A non-empty two-sided book is required');
-    const levels=source.map((level,index)=>{
-      if(!level||typeof level!=='object')throw new TypeError('Invalid order-book level at index '+index);
+    return source.map((level,index)=>{
+      if(!level||typeof level!=='object')throw new TypeError('Invalid '+label+' level at index '+index);
       return {
-        price:toScaled(level.price,'level price'),
-        quantity:toScaled(level.quantity,'level quantity'),
+        price:toScaled(level.price,label+' price'),
+        quantity:toScaled(level.quantity,label+' quantity'),
         index
       };
     });
+  }
+
+  function depthWalk({side,amount,asks,bids}={}){
+    if(side!=='buy'&&side!=='sell')throw new TypeError('Depth-walk side must be buy or sell');
+    const requested=toScaled(amount,'amount');
+    // Require and validate both sides before calculating either execution path.
+    const normalizedAsks=normalizeLevels(asks,'ask');
+    const normalizedBids=normalizeLevels(bids,'bid');
+    const levels=(side==='buy'?normalizedAsks:normalizedBids).slice();
     levels.sort((a,b)=>{
       if(a.price===b.price)return a.index-b.index;
       const comparison=a.price<b.price?-1:1;
@@ -55,10 +61,11 @@
       });
     }
     return Object.freeze({
-      status:remaining===0n?'filled':'insufficient_depth',
+      status:remaining===0n?'depth_sufficient':'insufficient_depth',
       requested_base:fromScaled(requested),
       filled_base:fromScaled(filled),
       remaining_base:fromScaled(remaining),
+      // Exact numerator at scale 48; no settlement rounding or fill is performed here.
       gross_quote_scaled_48:grossQuoteScaled48.toString(),
       vwap_ratio:filled===0n?null:Object.freeze({
         numerator_scaled_48:grossQuoteScaled48.toString(),
