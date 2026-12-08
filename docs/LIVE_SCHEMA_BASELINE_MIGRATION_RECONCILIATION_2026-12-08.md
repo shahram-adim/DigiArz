@@ -153,3 +153,13 @@ The mismatch is broader than the first missing wallet-named migration. Some loca
 - This inventory does not include full CREATE statements, complete function bodies, policy expressions, grants, default privileges, RLS enable/force flags, or all dependencies. Additional read-only catalog extracts are required before calling it a full schema baseline.
 - Counts are restricted to `public` and `private`; Supabase-managed schemas are intentionally excluded.
 - Exact filename/version matching is mechanical, not semantic equivalence analysis.
+
+
+## Expanded catalog extraction — 2026-12-08
+Additional read-only extracts were captured from the live Production catalogs and committed separately:
+- `docs/schema-baseline/LIVE_TABLES_POLICIES_TRIGGERS_2026-12-08.json`: 36 application tables with columns, defaults, constraints, indexes, RLS flags; 21 policies; 5 non-internal triggers.
+- `docs/schema-baseline/LIVE_FUNCTION_DEFINITIONS_2026-12-08.json`: 56 function definitions with owner, SECURITY DEFINER and function configuration metadata. A lightweight scan found no obvious credential markers (password/secret/API-key/Bearer/private-key/JWT prefix); this is not a formal secret scan.
+- `docs/schema-baseline/LIVE_ACL_DEFAULTS_EXTENSIONS_SEQUENCES_DEPENDENCIES_2026-12-08.json`: 7 extension versions/schemas; 2 schema ACLs; 42 relation ACL entries; 6 default-ACL entries; 4 sequence definitions/ownership links; 49 relation-to-relation dependencies; 56 function ACL entries.
+- All three JSON extracts were fetched back from GitHub after creation to verify persisted content.
+- The extraction covers the requested table-level privileges, default privileges, sequence settings/ownership, installed extension versions, and relation dependencies. It is still not a turnkey restore bundle: role definitions/memberships, grants on types and routines in full grantor/grantee form, event triggers, publications/subscriptions, policies on platform schemas, and routine-to-object dependency graph still need explicit review. Function source text can also contain application-specific constants; review before sharing outside this repository.
+- No Production writes, migration execution, `db push`, role/ACL/Auth/Cron/Worker changes, or new paid infrastructure were performed.
