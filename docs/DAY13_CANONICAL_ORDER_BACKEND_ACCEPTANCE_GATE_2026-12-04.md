@@ -143,3 +143,17 @@ Reviewed the exact current schema prototype at `supabase/drafts/2026-12-04_canon
 - The schema revokes all table privileges from PUBLIC, anon, and authenticated, then grants SELECT only on the 11 user/market read relations (not outbox). No direct client INSERT/UPDATE/DELETE grants appear in this access block.
 
 This confirms the intended draft access matrix only. It does not establish that the prototype has been applied, that the live Supabase Data API exposes only intended schemas, or that the deployed object owners/privileges match this file. A live Production verification remains read-only and must be performed separately before any activation. No SQL or Production configuration was changed.
+
+
+## Live Supabase Production catalog comparison — read-only (2026-12-08)
+
+Project `gfoaubfilhttnwjykaox` was queried through SELECT-only catalog views. The combined catalog query returned empty arrays for all four requested datasets:
+
+- `public.canonical_%` relations: **0 found**.
+- `pg_policies` for `public.canonical_%`: **0 found**.
+- table grants for `public.canonical_%` to PUBLIC/anon/authenticated/service_role: **0 found**.
+- database-role settings for `pgrst.db_schemas` / `pgrst.db_extra_search_path`: **no matching entries found**.
+
+Interpretation: the canonical schema prototype is not present in the live Production `public` catalog at this check, so its draft RLS/grant matrix cannot be compared against deployed canonical tables. This is consistent with the safety gate that the prototype remains unapplied. The absence of role-level PostgREST settings does **not** reveal the Dashboard's Data API exposed-schema configuration; that remains unverified and must be inspected in the Supabase Dashboard API settings. A separate read-only schema privilege check confirmed USAGE on `public` and `net` for anon, authenticated, and service_role; this is schema access only, not proof that any canonical relation exists or is exposed.
+
+No DDL/DML, migration, grants, role changes, Data API configuration changes, or other Production writes were performed. This catalog snapshot is not a full live audit of all public tables/functions or PostgREST configuration.
