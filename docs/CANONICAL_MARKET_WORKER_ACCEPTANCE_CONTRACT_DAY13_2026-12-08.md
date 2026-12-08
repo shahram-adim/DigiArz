@@ -174,3 +174,13 @@ Exact decimal workflow run `48046808014` completed the `canonical-sell-race` job
 - outbox lease/retry/dead-letter rehearsal completed and two concurrent sessions produced exactly one durable lease.
 
 This validates the new schema constraint and negative/positive regression in disposable PostgreSQL 17 only. It does not prove accounting conservation, balance/ledger reconciliation, fee bounds, quote multiplication/rounding, fill settlement, or a canonical worker. PR remains Draft/unmerged; no Production migration or live data change.
+
+
+## Exact-head broad CI result — 2026-12-08
+
+PR #77 exact-head workflow run `48047411806` completed successfully for both jobs:
+
+- `exact-decimal`: success (job `147412038582`). Disposable PostgreSQL rehearsals passed for schema widening/preflight/lock timeout/atomic rollback; exact-decimal Market and Limit entrypoints; 8-place settlement characterization; per-fill USDT reserve rounding; Limit worker/cancel; TP-SL conditional execution/cancellation; Stop-Limit parent/child and trigger/cancel; canonical schema/RLS and RPC intake; Market idempotency and stale-quote-after-wallet-lock; shared-wallet concurrency; owner-scoped idempotency; provider-native mapping; Toman history writer concurrency; and lock-cycle reproductions.
+- `canonical-sell-race`: success (job `147412038946`). Ledger trade/order catalog and runtime constraints, sell-side Market/Limit/cancel races, outbox lease fencing/retry/dead-letter, and exactly-one concurrent lease claim passed.
+
+These are isolated disposable PostgreSQL 17 tests, not Production changes or deployment evidence. The canonical worker remains unimplemented; owner approval is still required for canonical fee, slippage, settlement quantum/rounding, reservation, partial-fill, and depth policies. No pairs are enabled by this result.
