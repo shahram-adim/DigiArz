@@ -126,3 +126,19 @@ The canonical Market worker does not yet exist in executable code. The only curr
 Do not create a placeholder worker or reuse the legacy process_limit_orders() worker: that would silently choose accounting/risk policy and conflate separate order engines. Before implementing canonical settlement, the owner must explicitly approve the policy inputs in the first section (quote age/source, buy/sell impact bounds, fees and fee asset, settlement quantum/rounding, reservation buffer, partial-fill/minimum-notional and residual-release rules, insufficient-depth behavior, retry/dead-letter thresholds). The prototype's 100 bps remains unapproved.
 
 Once policy is approved and a real isolated worker exists, add two-session cancellation-vs-fill, worker-claim-vs-reclaim, duplicate-delivery, crash-at-each-write-boundary, and balanced-ledger conservation tests. Until then, keep the adapter dormant, no pair activation, and no Production/Cron/worker changes.
+
+
+## Expired final-lease regression — exact-head pass 2026-12-08
+
+The follow-up added a final-lease-expiry case for an outbox row already at its retry ceiling (attempts = max_attempts). The first run exposed a delimiter typo in the test block (DO $ / END $;); the test-only correction is commit 07ef9dc73632d31e95e69b02a12fdea95ce836c6.
+
+Exact-head PR workflow verification for that commit:
+
+- Exact decimal tests run 48044502564: completed successfully; job canonical-sell-race (147402041829) passed.
+- The expired final lease transitioned to dead_letter; attempt count stayed bounded; lease token and deadline were cleared; stale-token completion was rejected.
+- The bounded retry/dead-letter rehearsal passed, including no wallet/ledger side effects.
+- Two independent sessions produced exactly one durable outbox lease.
+- Sell-side Market/Limit/cancel two-session reservation race passed.
+- The companion exact-decimal job also completed successfully.
+
+These are disposable PostgreSQL 17 rehearsals of SQL/test primitives, not execution of a deployed worker. Worker implementation, fill settlement, worker-vs-cancellation behavior, owner-approved risk/accounting policy, and Production readiness remain unproven and blocked. No Production, Cron, order-engine, schema, permission, deployment, or merge action was taken.
