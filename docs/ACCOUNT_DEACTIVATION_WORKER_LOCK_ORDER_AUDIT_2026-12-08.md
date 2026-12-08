@@ -47,14 +47,16 @@ A new disposable two-session rehearsal has been added: `supabase/tests/financial
 
 ## CI evidence
 
-For commit `c024c3bca85f6d4f388694cf722a6926056b948b`, all five associated workflow runs completed successfully (six jobs total):
+For commit `0de12c1f3d9be9da932a8bfa7ecee29454bc0df6`, all five associated pull-request workflow runs completed successfully (six jobs total):
 - pg_net API-role ACL rehearsal — success
 - Day 12 Stop-Limit lock scope differential — success
 - Authenticated SECURITY DEFINER race characterization — success
 - Exact decimal tests — both jobs success
 - pg_net v0.20.4 real-worker ACL rehearsal — success
 
-These green runs validate their isolated tests and existing lock-cycle reproduction; they do **not** mean the deactivation defect is fixed.
+The new split deactivation/shared-profile intake two-session step (step 43 of the `exact-decimal` job) completed successfully in run [48128221475](https://github.com/shahram-adim/DigiArz/actions/runs/48128221475). Both jobs in that run passed. The other four runs also passed: [48128221445](https://github.com/shahram-adim/DigiArz/actions/runs/48128221445), [48128221368](https://github.com/shahram-adim/DigiArz/actions/runs/48128221368), [48128221413](https://github.com/shahram-adim/DigiArz/actions/runs/48128221413), and [48128221912](https://github.com/shahram-adim/DigiArz/actions/runs/48128221912).
+
+These green runs validate isolated tests and the lock-primitive rehearsal using disposable PostgreSQL fixtures; they do **not** prove that the four live Production placement RPCs or the full split cleanup flow have been changed and validated end-to-end. The confirmed Production lock-order defect remains open.
 
 ## Safety status
 
