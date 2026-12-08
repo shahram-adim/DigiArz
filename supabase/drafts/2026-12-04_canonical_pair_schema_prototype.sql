@@ -119,6 +119,7 @@ CREATE TABLE public.canonical_demo_orders (
   UNIQUE (id, user_id),
   UNIQUE (id, user_id, pair_id),
   UNIQUE (id, user_id, pair_id, base_coingecko_id),
+  UNIQUE (id, user_id, pair_id, base_coingecko_id, side),
   UNIQUE (user_id, idempotency_key),
   FOREIGN KEY (pair_id, base_coingecko_id)
     REFERENCES public.canonical_demo_pairs(pair_id, base_coingecko_id) ON DELETE RESTRICT
@@ -261,7 +262,10 @@ CREATE TABLE public.canonical_demo_trades (
   UNIQUE (id, order_id, user_id),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id)
-    REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT
+    REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id) ON DELETE RESTRICT,
+  -- A fill must inherit the side of its parent order; prevent cross-side accounting.
+  FOREIGN KEY (order_id, user_id, pair_id, base_coingecko_id, side)
+    REFERENCES public.canonical_demo_orders(id, user_id, pair_id, base_coingecko_id, side) ON DELETE RESTRICT
 );
 
 -- Append-only accounting evidence. Amount is signed; asset_key is USDT or a canonical asset ID.
