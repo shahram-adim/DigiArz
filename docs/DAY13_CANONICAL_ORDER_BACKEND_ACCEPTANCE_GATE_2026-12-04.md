@@ -2,15 +2,17 @@
 
 Date: 2026-12-04
 Branch: `port/canonical-pair-mainline-2026-12-04`
-Status: acceptance specification only; no order-write RPC implementation or Production changes.
+Status: acceptance specification only; prototype RPCs exist in draft SQL, but no Production changes.
 
 ## Verified baseline
 
 - The browser adapter requires UUID `idempotency_key` on all five placement entrypoints and forwards it as `p_idempotency_key`.
 - The draft order table has `UNIQUE (user_id, idempotency_key)`; the ledger has a unique idempotency key and trades have a unique idempotency key.
-- The draft RPC file currently implements only `get_my_demo_wallet_summary()`. The eight write/cancel RPCs are absent.
+- The draft RPC file currently defines four functions: `get_my_demo_wallet_summary()`, `place_canonical_market_order(uuid,text,text,uuid)`, `place_canonical_limit_order(uuid,text,text,text,uuid)`, and `cancel_canonical_limit_order(uuid)`.
+- Of the adapter's eight write/cancel RPC calls, three are present (Market placement, Limit placement, and Limit cancellation). Five are still absent: `place_canonical_conditional_exit`, `place_canonical_stop_limit_order`, `place_canonical_stop_limit_sell`, `cancel_canonical_conditional_order`, and `cancel_canonical_stop_limit_order`. Those adapter paths cannot work until matching server RPCs are implemented and tested.
+- The canonical market worker is not implemented. The worker acceptance contract is design/test criteria only; execution policy values remain an explicit owner decision.
 - Canonical schema/RPC objects are absent from the live Production catalog (0/8 relations and 0/9 RPCs in the read-only fingerprint). The adapter must remain dormant.
-- CI on PR #77 head `b1bc74478e511f414f8188a16ad1580e042b1663`: exact-decimal workflow run #3687 SUCCESS; Day 12 lock differential run #20 SUCCESS.
+- CI snapshots recorded in earlier revisions refer to earlier PR heads and are historical, not evidence for the current head. Check the exact current PR head and its workflow runs before relying on CI status.
 
 ## Mandatory server-side idempotency tests
 
@@ -42,10 +44,11 @@ The approved contract must also define maximum quote age, price-movement/slippag
 ## Implementation gate
 
 Only after the above contract is approved:
-1. Implement write/cancel RPCs in a disposable PostgreSQL 17 prototype, never in `supabase/migrations/` initially.
-2. Add deterministic single-session, two-session concurrency, rollback, replay, ledger-conservation and owner-isolation tests.
-3. Run the exact PR-head CI and inspect all job steps.
-4. Obtain independent review and explicit owner authorization before any Production migration/deployment.
+1. Implement missing write/cancel RPCs in a disposable PostgreSQL 17 prototype, never in `supabase/migrations/` initially.
+2. Specify and implement the canonical worker only after the owner approves its execution and risk policy.
+3. Add deterministic single-session, two-session concurrency, rollback, replay, ledger-conservation and owner-isolation tests.
+4. Run the exact PR-head CI and inspect all job steps.
+5. Obtain independent review and explicit owner authorization before any Production migration/deployment.
 
 ## Safety
 
