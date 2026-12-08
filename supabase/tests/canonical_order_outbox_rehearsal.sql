@@ -194,7 +194,7 @@ END $$;
 
 -- An exhausted worker that crashes on its final lease must not remain leased forever.
 -- The reaper transition must fence the expired lease and clear its token atomically.
-DO $
+DO $$
 DECLARE
   v_order uuid := '99999999-9999-4999-8999-999999999995';
   v_user uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
@@ -252,7 +252,7 @@ BEGIN
   IF v_rows <> 0 THEN
     RAISE EXCEPTION 'Stale final-lease token changed a dead-letter row';
   END IF;
-END $;
+END $$;
 
 -- Invalid lifecycle combinations must fail closed.
 DO $$
