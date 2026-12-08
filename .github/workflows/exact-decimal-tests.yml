@@ -474,6 +474,7 @@ jobs:
             -f supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql \
             -f supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql \
             -f supabase/tests/canonical_sell_side_market_limit_race_setup.sql
+# Canonical ledger identity guard is rehearsed in the same disposable PostgreSQL 17 job.
       - name: Verify canonical ledger trade and order linkage constraints
         env:
           PGPASSWORD: postgres
