@@ -26,3 +26,12 @@ The worker acceptance contract remains policy-neutral. No executable settlement 
 ## Safety
 
 All observed CI activity is on disposable PostgreSQL fixtures. Production remains untouched. Keep PR #77 Draft and unmerged.
+
+
+## Completion update
+
+After the initial snapshot above, GitHub reported Exact Decimal run 48015150582 (run number 4293) as `completed / success`. All 42 substantive job steps completed successfully, including the shared-wallet two-session race, owner-scoped idempotency rehearsal and race, provider-native asset mapping rehearsal, atomic Toman history concurrency regression, rounding-boundary rehearsal, and both financial lock-cycle diagnostics.
+
+The Day 12 Stop-Limit lock scope differential run 48015150606 also completed successfully. These results apply to the tested commit `7edc1e10c3f25ec5ae8cd41e8efba4e27e93e07f` and disposable/offline fixtures only.
+
+A documentation-only follow-up commit was then created: `c0f90a1782f9c7ffbec9e6a54f689c7e6a5e13dd`. At verification, PR #77 pointed to that new head and remained open, Draft, and unmerged. No workflow runs were returned for the documentation-only commit at that time. The successful test run above must not be misrepresented as a run on the newer documentation-only head.
