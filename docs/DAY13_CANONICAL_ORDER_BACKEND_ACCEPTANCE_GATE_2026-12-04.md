@@ -130,3 +130,16 @@ Scope: re-read the exact current draft RPC source at `supabase/drafts/2026-12-04
 ### Disposition
 
 Keep PR #77 Draft/unmerged and the adapter dormant. Do not apply these prototypes to Supabase Production, activate pairs, wire the adapter, or alter Cron/order-engine. Next implementation work is blocked on owner-approved settlement, fee, slippage, and reservation-consumption policies, followed by completion and isolated tests of the missing RPC/worker lifecycle.
+
+
+## Follow-up schema access-control review (2026-12-08)
+
+Reviewed the exact current schema prototype at `supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql` (390 lines; source SHA `6493e63dff4a49adac4ec3498c2ece28c00afee6`).
+
+- RLS is enabled on all 12 canonical relations.
+- Authenticated SELECT policies are owner-scoped for wallets, asset balances, orders, reservations, conditional orders, stop-limit orders, trades, and ledger entries.
+- Pair and quote reads are intentionally open to authenticated users; provider mappings are limited to verified rows.
+- Outbox has RLS enabled but no client SELECT policy and no authenticated SELECT grant in this prototype.
+- The schema revokes all table privileges from PUBLIC, anon, and authenticated, then grants SELECT only on the 11 user/market read relations (not outbox). No direct client INSERT/UPDATE/DELETE grants appear in this access block.
+
+This confirms the intended draft access matrix only. It does not establish that the prototype has been applied, that the live Supabase Data API exposes only intended schemas, or that the deployed object owners/privileges match this file. A live Production verification remains read-only and must be performed separately before any activation. No SQL or Production configuration was changed.
