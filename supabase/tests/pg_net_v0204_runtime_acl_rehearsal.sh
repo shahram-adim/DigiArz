@@ -152,6 +152,30 @@ psql_pg -qAt -c "SELECT CASE WHEN has_function_privilege('postgres','net.http_ge
 psql_pg -f /tmp/pg_net_v0204_post_install_acl_reconcile.sql >/dev/null
 echo "PASS: post-install ACL reconciliation is idempotent"
 
+# Recreate the narrowly scoped response wrapper after DROP EXTENSION CASCADE;
+# the prior wrapper was intentionally removed with the extension fixture.
+psql_pg <<'SQL'
+CREATE FUNCTION public.pg_net_acl_test_response(request_id bigint)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_result net.http_response_result;
+BEGIN
+  v_result := net._http_collect_response(request_id, false);
+  IF v_result.status::text <> 'SUCCESS' THEN
+    RAISE EXCEPTION 'pg_net request did not succeed: %', v_result.message;
+  END IF;
+  RETURN (v_result.response).body;
+END
+$;
+ALTER FUNCTION public.pg_net_acl_test_response(bigint) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.pg_net_acl_test_response(bigint) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.pg_net_acl_test_response(bigint) TO service_role;
+SQL
+
 # IMPORTANT: enqueue in its own committed psql transaction. A request inserted
 # inside a DO block is invisible to the background worker until that block
 # commits, so polling in the same DO block would deadlock logically.
