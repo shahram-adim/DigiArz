@@ -1,0 +1,108 @@
+# Canonical Market worker — Day 13 acceptance contract (policy-neutral)
+
+Date: 2026-12-08
+Status: design/test contract only; not executable worker code
+Scope: PR #77 draft branch; disposable PostgreSQL rehearsals only
+
+## Purpose and hard boundary
+
+Define the minimum acceptance contract for a future isolated worker that consumes canonical Market outbox events. This document deliberately does not choose product/accounting policy. It must not be interpreted as approval to deploy, activate pairs, or execute orders.
+
+The worker must not be implemented past its policy-validation boundary until the owner has explicitly approved the required policy values listed below. No implicit defaults, environment fallbacks, or silent reuse of the prototype's 100 bps buffer are allowed.
+
+## Required explicit policy inputs
+
+A worker invocation/configuration must receive and validate all of the following from a versioned, owner-approved policy record:
+
+1. Maximum quote age and the authoritative timestamp field.
+2. Maximum permitted buy and sell price impact/slippage, expressed in an unambiguous unit.
+3. Fee rate and fee asset for each side/order type.
+4. Settlement quantum/scale for quote and base assets, including rounding mode.
+5. Reservation model: worst-case quote amount for BUY and base amount for SELL; exact fee/buffer inclusion.
+6. Partial-fill policy: minimum executable quantity/notional, per-fill rounding, and when residual reservations are released.
+7. Price protection behavior if depth is insufficient or the depth-walked VWAP exceeds the approved bound.
+8. Policy version and effective-time semantics.
+
+Reject missing, malformed, expired, unsupported, or internally inconsistent policy configuration. Do not invent defaults. The prototype's 100 bps value and legacy 8-place behavior are test fixtures/history only, not approved defaults.
+
+## Quote/depth acceptance
+
+For each outbox event, the worker must:
+- Resolve the exact canonical pair and verified provider mapping; reject disabled, ambiguous, or unmapped pairs.
+- Load a fresh, two-sided order book from the configured venue/provider and preserve provider timestamp provenance.
+- Validate timestamp age against the explicit maximum age; do not substitute ticker timestamps for book timestamps.
+- Walk available levels in execution order for the requested side and quantity, computing consumed quantity, gross quote, and VWAP using exact decimal arithmetic.
+- Reject insufficient depth without creating a fill or consuming reservation.
+- Compare depth-walked execution price/impact against the explicit policy bound; reject if outside the bound.
+- Persist the exact quote/book snapshot identity and policy version used for the decision.
+
+## Atomic fill/ledger contract
+
+Each accepted fill must be one atomic transaction covering:
+- order row and cumulative filled/remaining quantities;
+- one uniquely identified trade/fill row;
+- reservation consumed/released amounts;
+- wallet/base-asset balance effects;
+- balanced ledger entries;
+- outbox event state/attempt metadata.
+
+A rollback at any write boundary must leave no partial effects. Reprocessing the same event/fill identity must be idempotent and must not duplicate trades, ledger rows, wallet movements, or reservation consumption.
+
+For each asset and owner, tests must prove conservation across opening balance, reservation, consumed amount, released amount, fills, fees, and closing balance. All displayed and persisted quantities must reconcile at the approved asset quantum.
+
+## Concurrency and lifecycle test matrix
+
+Run only against disposable PostgreSQL fixtures. At minimum, add independent-session tests for:
+
+1. Two workers claim the same outbox event: at most one active claim; no duplicate fill.
+2. Two workers race the same order: serialized cumulative fill and reservation consumption.
+3. Cancellation races a fill: exactly one valid terminal ordering; no fill after a committed terminal cancellation.
+4. Partial fill followed by retry: same fill identity replays; no duplicate accounting.
+5. Provider timeout/invalid book/stale timestamp/one-sided book: no fill, no reservation consumption.
+6. Insufficient depth and excessive price impact: no fill; reservation remains available or is released only per approved policy.
+7. Fee and rounding boundaries: immediately below/on/above each approved asset quantum, including half-way cases.
+8. BUY and SELL: gross, fee, net, wallet, base balance, reservation, and ledger all reconcile.
+9. Outbox retry/dead-letter: bounded retry behavior, no lost event, no duplicate execution.
+10. Owner isolation: no cross-owner order, wallet, reservation, or ledger visibility/effect.
+11. Crash injection after each logical write: transaction rollback or safe idempotent replay.
+12. Multiple partial fills ending in full fill, policy-rejected remainder, and cancellation: correct terminal state and residual release.
+
+## Required invariants
+
+- No fill quantity exceeds requested remaining quantity or available depth.
+- No reservation consumption exceeds the reservation remaining amount.
+- No negative available wallet/base balance.
+- Each fill identity maps to exactly one trade and one balanced set of ledger effects.
+- Aggregate filled quantity equals the sum of unique fills.
+- Remaining quantity equals requested quantity minus aggregate filled quantity at the approved precision.
+- Consumed plus released reservation never exceeds original reservation.
+- Retries and concurrent workers do not change the result after the first committed fill.
+- A rejected execution has no trade, fill-ledger, wallet, or reservation-consumption side effect.
+- Every execution is traceable to a policy version and immutable book/quote provenance.
+
+## Stop conditions / owner decisions
+
+Stop before executable settlement if any of the following is not explicitly approved:
+- quote age limit;
+- buy/sell slippage or price-impact limits;
+- fee rate and fee asset;
+- settlement precision and rounding mode;
+- minimum fill size/notional;
+- partial-fill residual and cancellation-release rules;
+- treatment of provider outages and retry/dead-letter thresholds.
+
+Do not infer these from UI copy, historical worker behavior, the existing Cron, or the temporary 100 bps prototype.
+
+## Implementation order after policy approval
+
+1. Encode the approved policy as a versioned immutable contract and validate it.
+2. Implement pure deterministic depth-walk/arithmetic functions with boundary tests.
+3. Implement disposable-only worker transaction and outbox claim protocol.
+4. Add independent-session race, crash-injection, and ledger-conservation tests.
+5. Run full offline CI and inspect artifacts/logs.
+6. Perform independent security/accounting review.
+7. Stop for separate owner authorization before any Production migration, permission change, worker/Cron deployment, pair activation, merge, or publish.
+
+## Safety record
+
+This document adds no executable code, SQL, schema, migration, permissions, production data changes, deployed worker, Cron change, or order-engine modification. PR #77 must remain Draft and unmerged.
