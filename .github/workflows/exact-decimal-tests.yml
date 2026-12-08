@@ -280,4 +280,11 @@ jobs:
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_history_race_test;"
           DB_NAME=digiarz_toman_history_race_test bash supabase/tests/toman_market_history_atomicity.sh
 
+      - name: Rehearse proposed new-user demo wallet seed in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \\
+            -f supabase/tests/new_user_wallet_seed_toman_proposal.sql
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
