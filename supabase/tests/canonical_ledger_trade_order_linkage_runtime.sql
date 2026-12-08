@@ -70,6 +70,33 @@ BEGIN
   IF NOT v_rejected THEN
     RAISE EXCEPTION 'Trade-linked ledger posting without order_id was accepted';
   END IF;
+
+  -- Trade and fee ledger entries must always identify the exact fill.
+  v_rejected := false;
+  BEGIN
+    INSERT INTO public.canonical_demo_ledger_entries
+      (user_id,order_id,trade_id,asset_key,entry_type,amount,idempotency_key)
+    VALUES
+      (v_user,v_order_a,NULL,'USDT','trade',-10,'fixture-orphan-trade-entry');
+  EXCEPTION WHEN check_violation THEN
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Trade ledger posting without trade_id was accepted';
+  END IF;
+
+  v_rejected := false;
+  BEGIN
+    INSERT INTO public.canonical_demo_ledger_entries
+      (user_id,order_id,trade_id,asset_key,entry_type,amount,idempotency_key)
+    VALUES
+      (v_user,v_order_a,NULL,'USDT','fee',-0.1,'fixture-orphan-fee-entry');
+  EXCEPTION WHEN check_violation THEN
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Fee ledger posting without trade_id was accepted';
+  END IF;
 END $$;
 ROLLBACK;
 SELECT 'canonical ledger trade/order mismatch and parent-side rejection: PASS' AS result;
