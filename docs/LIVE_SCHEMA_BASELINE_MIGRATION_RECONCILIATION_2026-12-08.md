@@ -163,3 +163,10 @@ Additional read-only extracts were captured from the live Production catalogs an
 - All three JSON extracts were fetched back from GitHub after creation to verify persisted content.
 - The extraction covers the requested table-level privileges, default privileges, sequence settings/ownership, installed extension versions, and relation dependencies. It is still not a turnkey restore bundle: role definitions/memberships, grants on types and routines in full grantor/grantee form, event triggers, publications/subscriptions, policies on platform schemas, and routine-to-object dependency graph still need explicit review. Function source text can also contain application-specific constants; review before sharing outside this repository.
 - No Production writes, migration execution, `db push`, role/ACL/Auth/Cron/Worker changes, or new paid infrastructure were performed.
+
+
+## Types, views and platform event-trigger inventory — 2026-12-08
+- Added `docs/schema-baseline/LIVE_TYPES_VIEWS_EVENT_TRIGGERS_ROUTINE_DEPENDENCIES_2026-12-08.json` (corrected and re-fetched after initial export): 38 named user-defined enum/composite/domain types with their labels/attributes/base types/constraints; 2 view definitions including options and owners; 6 enabled platform event triggers with owner, event/tag filters, handler identity and handler function definitions.
+- The six event triggers are owned by `supabase_admin` and include platform handlers for GraphQL, pg_cron, pg_net and PostgREST DDL/drop watches. They are platform-managed: do not disable, replace, or reproduce them in an application migration.
+- PostgreSQL dependency catalogs do not provide a complete executable dependency graph for all PL/pgSQL routine references; static text references and dynamic SQL are not comprehensively represented. The earlier relation-to-relation dependency list is only partial evidence, not a full restore ordering.
+- The JSON file was fetched back from GitHub after correction; the type objects include schema/name identifiers. No Production writes, migration execution, `db push`, or changes to platform event triggers/roles/ACL/Auth/Cron/Worker.
