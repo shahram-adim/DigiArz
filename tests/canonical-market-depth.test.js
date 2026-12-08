@@ -61,6 +61,6 @@ test('malformed, zero, exponent and missing-side book inputs fail closed',()=>{
   assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'1'}],bids:[]}),/non-empty/);
   assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'1'}],bids:[{price:'1',quantity:'0'}]}),/bid quantity/);
   assert.throws(()=>depthWalk({side:'buy',amount:'1e-8',asks:[{price:'1',quantity:'1'}],bids:[{price:'1',quantity:'1'}]}),/amount/);
-  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'0',quantity:'1'}],bids:[{price:'1',quantity:'1'}]}),/level price/);
+  assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'0',quantity:'1'}],bids:[{price:'1',quantity:'1'}]}),/ask price/);
   assert.throws(()=>depthWalk({side:'buy',amount:'1',asks:[{price:'1',quantity:'0'}],bids:[{price:'1',quantity:'1'}]}),/level quantity/);
 });
