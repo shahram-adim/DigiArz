@@ -2,6 +2,19 @@
 set -euo pipefail
 : "${DB_NAME:?DB_NAME is required}"
 : "${PGPASSWORD:?PGPASSWORD is required}"
+
+wait_for_lock_waiter() {
+  local app_name="$1"
+  for _ in $(seq 1 50); do
+    local waiting
+    waiting=$(psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 \
+      -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='$app_name' AND wait_event_type='Lock';")
+    if [[ "$waiting" -ge 1 ]]; then return 0; fi
+    sleep 0.1
+  done
+  echo "Timed out waiting for PostgreSQL lock waiter: $app_name" >&2
+  return 1
+}
 PAIR="eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01"
 ASSET="canonical-sell-race-asset"
 O1="eeeeeeee-eeee-4eee-8eee-eeeeeeeeee11"
@@ -18,11 +31,14 @@ LK3="eeeeeeee-eeee-4eee-8eee-eeeeeeeeee33"
 LK4="eeeeeeee-eeee-4eee-8eee-eeeeeeeeee34"
 
 # Market sell obtains the base-balance mutex first; Limit sell must fail closed.
-SQL_M_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O1'; SELECT public.place_canonical_market_order('$PAIR','sell','0.7','$K1'); SELECT pg_sleep(2); COMMIT;"
+SQL_M_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O1'; SELECT public.place_canonical_market_order('$PAIR','sell','0.7','$K1'); SELECT pg_sleep(5); COMMIT;"
 SQL_L_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O1'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK1'); RAISE EXCEPTION 'Limit unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available BASE%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_M_FIRST" > /tmp/digiarz-sell-market-first.log &
 PID=$!; sleep 0.25
-psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_L_BLOCKED" > /tmp/digiarz-sell-limit-blocked.log 2>&1
+PGAPPNAME=digiarz_sell_limit_waiter psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_L_BLOCKED" > /tmp/digiarz-sell-limit-blocked.log 2>&1 &
+PID_B=$!
+wait_for_lock_waiter digiarz_sell_limit_waiter
+wait "$PID_B"
 wait "$PID"
 grep -q '"status": "pending"' /tmp/digiarz-sell-market-first.log
 grep -q 'EXPECTED_BLOCKED: Insufficient available BASE' /tmp/digiarz-sell-limit-blocked.log
@@ -32,7 +48,10 @@ SQL_L_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; SEL
 SQL_M_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','sell','0.7','$K2'); RAISE EXCEPTION 'Market unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_L_FIRST" > /tmp/digiarz-sell-limit-first.log &
 PID=$!; sleep 0.25
-psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_M_BLOCKED" > /tmp/digiarz-sell-market-blocked.log 2>&1
+PGAPPNAME=digiarz_sell_market_waiter psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "$SQL_M_BLOCKED" > /tmp/digiarz-sell-market-blocked.log 2>&1 &
+PID_B=$!
+wait_for_lock_waiter digiarz_sell_market_waiter
+wait "$PID_B"
 wait "$PID"
 grep -q '"status": "pending"' /tmp/digiarz-sell-limit-first.log
 grep -q 'EXPECTED_BLOCKED: Insufficient available base asset' /tmp/digiarz-sell-market-blocked.log
@@ -43,7 +62,10 @@ SQL_CANCEL_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O3'
 SQL_MARKET_AFTER="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O3'; SELECT public.place_canonical_market_order('$PAIR','sell','0.7','$K3'); COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_CANCEL_FIRST" > /tmp/digiarz-sell-cancel-first.log &
 PID=$!; sleep 0.25
-psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_MARKET_AFTER" > /tmp/digiarz-sell-market-after-cancel.log
+PGAPPNAME=digiarz_sell_market_after_cancel_waiter psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_MARKET_AFTER" > /tmp/digiarz-sell-market-after-cancel.log &
+PID_B=$!
+wait_for_lock_waiter digiarz_sell_market_after_cancel_waiter
+wait "$PID_B"
 wait "$PID"
 grep -q '"cancelled": true' /tmp/digiarz-sell-cancel-first.log
 grep -q '"status": "pending"' /tmp/digiarz-sell-market-after-cancel.log
