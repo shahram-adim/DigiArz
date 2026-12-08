@@ -151,3 +151,10 @@ A static review of the current draft schema/RPC prototypes found that the ledger
 This is a demonstrated schema-level completeness gap, not evidence of a current Production exploit: canonical tables/RPCs are draft-only and absent from Production, the adapter remains dormant, and no canonical fill worker exists. Existing CI covers intake reservation and outbox queue primitives, not fills or balanced settlement. Do not paper over this by adding guessed rounding/fee rules. Before any worker implementation, require owner-approved fee asset/rate, settlement quantum/rounding, partial-fill and residual-release rules; then add tests for cross-order trade/ledger linkage rejection, balanced per-asset postings, fee bounds, partial-fill conservation, rollback at every write boundary, and concurrent cancel/fill serialization.
 
 No Production changes, migrations, permissions, Cron, order-engine, worker, deployment, merge, or pair activation were performed.
+
+
+## Ledger trade/order identity guard added — 2026-12-08
+
+The draft schema now adds a unique key on canonical trades `(id, order_id, user_id)` and a composite ledger foreign key `(trade_id, order_id, user_id)` to that key. A CHECK also requires `order_id` whenever `trade_id` is present, preventing PostgreSQL MATCH SIMPLE null semantics from bypassing the composite relationship. A dedicated catalog-level regression test `supabase/tests/canonical_ledger_trade_order_linkage.sql` is wired into the existing isolated PostgreSQL 17 CI job. The exact-head CI result must pass before this guard is treated as verified.
+
+This closes the cross-order trade/ledger identity gap at schema level. It does not establish accounting conservation, balance/ledger reconciliation, fee bounds, quote multiplication/rounding, partial-fill settlement, or worker/cancel serialization. Those remain blocked on owner-approved fee asset/rate and settlement quantum/rounding policy. Draft-only change; no Production migration or live data change.
