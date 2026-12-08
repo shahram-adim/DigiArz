@@ -64,3 +64,15 @@ The current Security Advisor reports two anon-executable SECURITY DEFINER functi
 - `public.get_exchange_discovered_market_assets()`: reads active exchange observations in pending/ambiguous/unmatched states and recent prices.
 
 The inspected bodies do not reference user accounts, balances, orders, credentials, or secrets. However, the second function exposes internal discovery/reconciliation observations to anonymous API callers, and the first exposes the admin listing set. Treat this as an exposure/intent decision, not a confirmed exploit. Confirm product intent and Data API exposure; only then propose a narrowly scoped EXECUTE change if needed. No function grants or definitions were changed.
+
+
+### Additional check: persisted PostgREST role/database settings
+
+A SELECT-only inspection of `pg_db_role_setting` for any role/database setting matching `pgrst.db_schemas` or `pgrst.db_extra_search_path` returned no rows. This does not expose the platform's Dashboard-level Exposed schemas configuration and is not proof that `net` is excluded. The supported Dashboard check remains open: [Supabase API settings](https://supabase.com/dashboard/project/gfoaubfilhttnwjykaox/settings/api). No setting was changed.
+
+### Latest verification snapshot
+
+- Project status: `ACTIVE_HEALTHY`, PostgreSQL `17.11.0.018`.
+- Security checks at critical severity: complete, zero critical findings.
+- The two anonymous SECURITY DEFINER RPC findings remain warnings pending explicit exposure-intent review.
+- CI runs triggered for this branch HEAD were still `in_progress` at the time of this check: Stop-Limit differential (#283), pg_net real-worker ACL rehearsal (#20), pg_net API-role ACL rehearsal (#24), and exact-decimal tests (#4329). No success is claimed until their final conclusions are observed.
