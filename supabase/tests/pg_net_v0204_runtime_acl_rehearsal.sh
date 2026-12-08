@@ -3,7 +3,7 @@ set -euo pipefail
 
 PG_CONTAINER="${PG_CONTAINER:-pgnet-v0204}"
 psql_pg() {
-  docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres "$@"
+  docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres "$@"
 }
 expect_denied() {
   local role="$1"
@@ -34,6 +34,7 @@ CREATE ROLE authenticated NOLOGIN;
 CREATE ROLE service_role NOLOGIN;
 CREATE EXTENSION pg_net VERSION '0.20.0';
 SELECT net.wait_until_running();
+DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN RAISE EXCEPTION 'role setup was not applied'; END IF; END $;
 
 -- Preserve schema discovery but remove direct API-role and PUBLIC access to
 -- pg_net internals. The configured worker identity remains postgres.
