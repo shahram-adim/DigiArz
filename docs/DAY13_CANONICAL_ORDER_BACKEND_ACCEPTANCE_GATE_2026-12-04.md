@@ -94,3 +94,14 @@ The inspected Market/Limit/cancel code has a consistent funds-row-first locking 
 - Confirmed in job steps: schema/RPC build passed; real two-session sell-side Market-first/Limit-second and reverse ordering passed; cancellation-vs-waiting-Market passed; final reservation/ledger/outbox conservation assertions passed. Log emitted: `canonical sell-side Market/Limit/cancel two-session reservation races: PASS`.
 - The first CI attempt failed before test execution due to doubled shell line-continuation backslashes in the workflow; corrected on `e6ef070c0ceb3f28329372bd7d316633d721f9b7`, then rerun passed. This initial failure was workflow syntax, not a race assertion failure.
 - Scope remains isolated CI only. No Production DDL/DML, migration, worker/Cron/order-engine change, pair activation, adapter wiring, merge, or deployment.
+
+
+### Final ledger-guard CI result (2026-12-08)
+
+- Exact GitHub Actions run `48052954012` completed SUCCESS for both jobs: `exact-decimal` (`147431078317`) and `canonical-sell-race` (`147431077934`).
+- The exact-decimal job completed the broad isolated PostgreSQL 17 rehearsal matrix, including the latest ledger linkage checks: cross-order trade/ledger pairing rejected, mismatched trade side rejected, trade-linked ledger without order rejected, and orphan trade/fee postings rejected. Correctly paired ledger entries remain accepted.
+- The canonical-sell-race job passed the catalog/runtime ledger guards, sell-side Market/Limit/cancel two-session races, bounded outbox retry/dead-letter checks, and exactly-one concurrent lease test.
+- These are disposable CI rehearsals only. They do not prove a Production deployment or a complete order lifecycle.
+- Static follow-up of the current draft RPC source confirms that the Market intake still hard-codes an unapproved 100 bps slippage buffer; keep this prototype dormant. The five adapter RPCs listed above remain absent, and no canonical execution worker exists.
+- Accounting conservation is still not established across fill notional, fees, reservation consumption/release, wallet/base balance movements, and aggregate ledger reconciliation. Do not invent fee, rounding, debit/credit, partial-fill allocation, or reconciliation policies; owner approval is required.
+- PR #77 remains Draft/unmerged. No Production writes, migration, pair activation, adapter wiring, Cron/order-engine change, merge, or deployment occurred.
