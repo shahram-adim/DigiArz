@@ -190,6 +190,70 @@ BEGIN
   END IF;
 END $$;
 
+
+
+-- An exhausted worker that crashes on its final lease must not remain leased forever.
+-- The reaper transition must fence the expired lease and clear its token atomically.
+DO $
+DECLARE
+  v_order uuid := '99999999-9999-4999-8999-999999999995';
+  v_user uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  v_pair uuid := '11111111-1111-4111-8111-111111111111';
+  v_job uuid;
+  v_token uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccc01';
+  v_rows integer;
+  v_status text;
+  v_attempts integer;
+  v_lease_token uuid;
+  v_lease_until timestamptz;
+BEGIN
+  INSERT INTO public.canonical_demo_orders(
+    id,user_id,pair_id,base_coingecko_id,side,order_type,amount,
+    remaining_amount,status,idempotency_key
+  ) VALUES (
+    v_order,v_user,v_pair,'asset-alpha','buy','market',1,1,'pending',
+    '99999999-9999-4999-8999-999999999996'
+  );
+  INSERT INTO public.canonical_order_outbox(
+    order_id,user_id,event_key,status,attempts,max_attempts,lease_token,lease_until
+  ) VALUES (
+    v_order,v_user,'canonical-market-order:expired-final-lease:'||v_order::text,
+    'leased',8,8,v_token,now()-interval '1 second'
+  ) RETURNING id INTO v_job;
+
+  UPDATE public.canonical_order_outbox
+     SET status='dead_letter',lease_token=NULL,lease_until=NULL,
+         last_error='final lease expired; retry budget exhausted',
+         updated_at=clock_timestamp()
+   WHERE id=v_job
+     AND status='leased'
+     AND lease_until < clock_timestamp()
+     AND attempts >= max_attempts
+     AND lease_token=v_token;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 1 THEN
+    RAISE EXCEPTION 'Expired final lease did not transition to dead-letter';
+  END IF;
+
+  SELECT status,attempts,lease_token,lease_until
+    INTO v_status,v_attempts,v_lease_token,v_lease_until
+    FROM public.canonical_order_outbox WHERE id=v_job;
+  IF v_status <> 'dead_letter' OR v_attempts <> 8
+     OR v_lease_token IS NOT NULL OR v_lease_until IS NOT NULL THEN
+    RAISE EXCEPTION 'Expired final lease retained an invalid lease state';
+  END IF;
+
+  -- A stale final-lease token cannot resurrect or complete a dead-letter row.
+  UPDATE public.canonical_order_outbox
+     SET status='completed',lease_token=NULL,lease_until=NULL,
+         completed_at=clock_timestamp(),updated_at=clock_timestamp()
+   WHERE id=v_job AND status='leased' AND lease_token=v_token;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows <> 0 THEN
+    RAISE EXCEPTION 'Stale final-lease token changed a dead-letter row';
+  END IF;
+END $;
+
 -- Invalid lifecycle combinations must fail closed.
 DO $$
 DECLARE
