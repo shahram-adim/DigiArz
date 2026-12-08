@@ -165,3 +165,27 @@ psql_pg -qAt -c "SELECT CASE WHEN has_function_privilege('service_role','net.htt
 psql_pg -qAt -c "SELECT CASE WHEN has_function_privilege('postgres','net.http_get(text,jsonb,jsonb,integer)','EXECUTE') AND has_table_privilege('postgres','net.http_request_queue','SELECT') AND has_table_privilege('postgres','net._http_response','SELECT') AND has_sequence_privilege('postgres','net.http_request_queue_id_seq','USAGE') THEN 'PASS: postgres worker privileges preserved after reconciliation' ELSE 'ERROR: postgres worker privileges missing' END" | grep -q '^PASS:'
 psql_pg -f /tmp/pg_net_v0204_post_install_acl_reconcile.sql >/dev/null
 echo "PASS: post-install ACL reconciliation is idempotent"
+
+# Prove the real background worker still processes requests after a fresh
+# extension reinstall and ACL reconciliation, not only before reinstall.
+psql_pg <<'SQL'
+DO $post_reinstall_worker$
+DECLARE
+  v_request_id bigint;
+  v_result net.http_response_result;
+  v_attempt integer;
+BEGIN
+  v_request_id := net.http_get('http://127.0.0.1:8080/health', '{}'::jsonb, '{}'::jsonb, 5000);
+  FOR v_attempt IN 1..100 LOOP
+    v_result := net._http_collect_response(v_request_id, false);
+    EXIT WHEN v_result.status::text = 'SUCCESS';
+    PERFORM pg_sleep(0.1);
+  END LOOP;
+  IF v_result.status::text <> 'SUCCESS'
+     OR (v_result.response).body <> 'pg_net-v0204-ok' THEN
+    RAISE EXCEPTION 'real pg_net worker failed after reinstall/reconciliation: %', v_result.message;
+  END IF;
+END
+$post_reinstall_worker$;
+SQL
+echo "PASS: real pg_net v0.20.4 worker processed local HTTP request after reinstall and ACL reconciliation"
