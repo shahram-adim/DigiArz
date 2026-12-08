@@ -8,6 +8,7 @@ DECLARE
   v_order_a uuid := gen_random_uuid();
   v_order_b uuid := gen_random_uuid();
   v_trade uuid := gen_random_uuid();
+  v_wrong_side_trade uuid := gen_random_uuid();
   v_rejected boolean := false;
 BEGIN
   INSERT INTO public.canonical_demo_orders
@@ -23,6 +24,20 @@ BEGIN
     (id,order_id,user_id,pair_id,base_coingecko_id,side,amount,price,fee,quote_amount,idempotency_key)
   VALUES
     (v_trade,v_order_a,v_user,v_pair,v_base,'buy',1,10,0,10,'fixture-trade-ledger-link');
+
+  -- A trade cannot claim the opposite side from its parent order.
+  v_rejected := false;
+  BEGIN
+    INSERT INTO public.canonical_demo_trades
+      (id,order_id,user_id,pair_id,base_coingecko_id,side,amount,price,fee,quote_amount,idempotency_key)
+    VALUES
+      (v_wrong_side_trade,v_order_a,v_user,v_pair,v_base,'sell',1,10,0,10,'fixture-wrong-parent-side');
+  EXCEPTION WHEN foreign_key_violation THEN
+    v_rejected := true;
+  END;
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'Trade with side different from its parent order was accepted';
+  END IF;
 
   BEGIN
     INSERT INTO public.canonical_demo_ledger_entries
@@ -57,4 +72,4 @@ BEGIN
   END IF;
 END $$;
 ROLLBACK;
-SELECT 'canonical ledger trade/order mismatch rejection: PASS' AS result;
+SELECT 'canonical ledger trade/order mismatch and parent-side rejection: PASS' AS result;
