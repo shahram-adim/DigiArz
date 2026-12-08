@@ -105,3 +105,28 @@ The inspected Market/Limit/cancel code has a consistent funds-row-first locking 
 - Static follow-up of the current draft RPC source confirms that the Market intake still hard-codes an unapproved 100 bps slippage buffer; keep this prototype dormant. The five adapter RPCs listed above remain absent, and no canonical execution worker exists.
 - Accounting conservation is still not established across fill notional, fees, reservation consumption/release, wallet/base balance movements, and aggregate ledger reconciliation. Do not invent fee, rounding, debit/credit, partial-fill allocation, or reconciliation policies; owner approval is required.
 - PR #77 remains Draft/unmerged. No Production writes, migration, pair activation, adapter wiring, Cron/order-engine change, merge, or deployment occurred.
+
+
+## Follow-up source security review — intake, reservation and cancellation (2026-12-08)
+
+Scope: re-read the exact current draft RPC source at `supabase/drafts/2026-12-04_canonical_pair_rpc_prototype.sql` and the schema prototype at `supabase/drafts/2026-12-04_canonical_pair_schema_prototype.sql`. This was a static source review, not a fresh database execution or a complete penetration test.
+
+### Controls confirmed in source
+
+- All four RPCs derive ownership from `auth.uid()`; they reject a null authenticated owner. No caller-supplied user ID is accepted.
+- RPC execution is revoked from PUBLIC and anon and granted to authenticated. Financial row lookups in these functions are owner-scoped.
+- Market/Limit intake validates positive decimal text, constrains side to buy/sell, uses owner-scoped idempotency, and groups order, reservation, ledger reserve entry, and outbox insertion in one transaction.
+- Buy-side paths serialize on the single owner USDT wallet row; sell-side paths serialize on the owner/base-asset balance row. Cancellation acquires the same funds mutex before locking its owner-scoped order and reservation.
+- Schema checks prevent negative wallet/base balances, reservation over-consumption, invalid reservation lifecycle status, and mismatched order/trade/ledger ownership linkage. The ledger has append-only mutation triggers and client writes are not granted in the draft schema.
+
+### Remaining security/accounting caveats
+
+- These controls do not establish end-to-end authorization, production exposure, or worker correctness. RLS/grants and SECURITY DEFINER bodies still require a complete exact-head catalog/runtime review before any activation.
+- The Market RPC retains the hard-coded 100 bps slippage/reserve buffer, which is not owner-approved. No change was made because choosing a replacement would invent risk policy.
+- The reservation schema constrains each reservation internally, but does not enforce aggregate wallet/base-balance-to-reservation conservation or aggregate ledger-to-balance reconciliation. Nor does it enforce fill notional and fee arithmetic. These require explicit settlement/fee/sign/rounding and partial-fill allocation decisions.
+- The current cancellation path only supports Limit orders. Conditional/Stop-Limit cancellation and execution paths remain incomplete; the five adapter RPCs listed in the earlier gate are still absent, and no canonical execution worker exists.
+- No additional SQL or runtime tests were authored in this static pass; no code changes to executable SQL were justified by a policy-neutral finding. The prior successful CI run remains the evidence for its own tested cases only.
+
+### Disposition
+
+Keep PR #77 Draft/unmerged and the adapter dormant. Do not apply these prototypes to Supabase Production, activate pairs, wire the adapter, or alter Cron/order-engine. Next implementation work is blocked on owner-approved settlement, fee, slippage, and reservation-consumption policies, followed by completion and isolated tests of the missing RPC/worker lifecycle.
