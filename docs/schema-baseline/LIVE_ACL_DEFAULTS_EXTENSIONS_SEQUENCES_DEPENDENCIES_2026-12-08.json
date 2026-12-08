@@ -1,0 +1,1276 @@
+{
+  "schemas": [
+    {
+      "acl": "{postgres=UC/postgres,authenticated=U/postgres}",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{pg_database_owner=UC/pg_database_owner,=U/pg_database_owner,postgres=U/pg_database_owner,anon=U/pg_database_owner,authenticated=U/pg_database_owner,service_role=U/pg_database_owner}",
+      "owner": "pg_database_owner",
+      "schema": "public"
+    }
+  ],
+  "sequences": [
+    {
+      "max": 9223372036854776000,
+      "min": 1,
+      "name": "market_pair_admin_audit_id_seq",
+      "cache": 1,
+      "cycle": false,
+      "owner": "postgres",
+      "start": 1,
+      "schema": "private",
+      "owned_by": "private.market_pair_admin_audit.id",
+      "data_type": "bigint",
+      "increment": 1
+    },
+    {
+      "max": 9223372036854776000,
+      "min": 1,
+      "name": "exchange_asset_observations_id_seq",
+      "cache": 1,
+      "cycle": false,
+      "owner": "postgres",
+      "start": 1,
+      "schema": "public",
+      "owned_by": "public.exchange_asset_observations.id",
+      "data_type": "bigint",
+      "increment": 1
+    },
+    {
+      "max": 9223372036854776000,
+      "min": 1,
+      "name": "market_toman_price_history_id_seq",
+      "cache": 1,
+      "cycle": false,
+      "owner": "postgres",
+      "start": 1,
+      "schema": "public",
+      "owned_by": "public.market_toman_price_history.id",
+      "data_type": "bigint",
+      "increment": 1
+    },
+    {
+      "max": 9223372036854776000,
+      "min": 1,
+      "name": "market_toman_prices_id_seq",
+      "cache": 1,
+      "cycle": false,
+      "owner": "postgres",
+      "start": 1,
+      "schema": "public",
+      "owned_by": "public.market_toman_prices.id",
+      "data_type": "bigint",
+      "increment": 1
+    }
+  ],
+  "extensions": [
+    {
+      "name": "pg_cron",
+      "schema": "pg_catalog",
+      "version": "1.6.4"
+    },
+    {
+      "name": "pg_net",
+      "schema": "extensions",
+      "version": "0.20.4"
+    },
+    {
+      "name": "pg_stat_statements",
+      "schema": "extensions",
+      "version": "1.11"
+    },
+    {
+      "name": "pgcrypto",
+      "schema": "extensions",
+      "version": "1.3"
+    },
+    {
+      "name": "plpgsql",
+      "schema": "pg_catalog",
+      "version": "1.0"
+    },
+    {
+      "name": "supabase_vault",
+      "schema": "vault",
+      "version": "0.3.1"
+    },
+    {
+      "name": "uuid-ossp",
+      "schema": "extensions",
+      "version": "1.1"
+    }
+  ],
+  "default_acl": [
+    {
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "object_type": "S"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "object_type": "f"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "object_type": "r"
+    },
+    {
+      "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+      "owner": "supabase_admin",
+      "schema": "public",
+      "object_type": "S"
+    },
+    {
+      "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "schema": "public",
+      "object_type": "f"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+      "owner": "supabase_admin",
+      "schema": "public",
+      "object_type": "r"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_sync_queued_at_idx",
+      "dependent_schema": "private",
+      "referenced_object": "crypto_assets_sync_requests",
+      "referenced_schema": "private"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_pair_admin_audit_admin_user_idx",
+      "dependent_schema": "private",
+      "referenced_object": "market_pair_admin_audit",
+      "referenced_schema": "private"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_pair_admin_audit_admin_user_idx",
+      "dependent_schema": "private",
+      "referenced_object": "market_pair_admin_audit",
+      "referenced_schema": "private"
+    },
+    {
+      "dependent_kind": "S",
+      "dependency_type": "i",
+      "referenced_kind": "r",
+      "dependent_object": "market_pair_admin_audit_id_seq",
+      "dependent_schema": "private",
+      "referenced_object": "market_pair_admin_audit",
+      "referenced_schema": "private"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_pair_admin_audit_pair_created_idx",
+      "dependent_schema": "private",
+      "referenced_object": "market_pair_admin_audit",
+      "referenced_schema": "private"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_pair_admin_audit_pair_created_idx",
+      "dependent_schema": "private",
+      "referenced_object": "market_pair_admin_audit",
+      "referenced_schema": "private"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "admin_market_listings_added_by_idx",
+      "dependent_schema": "public",
+      "referenced_object": "admin_market_listings",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "admin_market_listings_added_by_idx",
+      "dependent_schema": "public",
+      "referenced_object": "admin_market_listings",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "coin_reviews_symbol_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "coin_reviews",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "coin_reviews_symbol_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "coin_reviews",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_execution_order_id_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_pending_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_pending_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_stop_limit_pending_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_stop_limit_pending_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_stop_limit_pending_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_user_status_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_user_status_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "conditional_orders_user_status_created_idx",
+      "dependent_schema": "public",
+      "referenced_object": "conditional_orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_market_cap_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_name_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_name_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_rank_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_symbol_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_symbol_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_upper_symbol_active_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_upper_symbol_active_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "crypto_assets_upper_symbol_active_idx",
+      "dependent_schema": "public",
+      "referenced_object": "crypto_assets",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "S",
+      "dependency_type": "i",
+      "referenced_kind": "r",
+      "dependent_object": "exchange_asset_observations_id_seq",
+      "dependent_schema": "public",
+      "referenced_object": "exchange_asset_observations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "exchange_asset_observations_match_idx",
+      "dependent_schema": "public",
+      "referenced_object": "exchange_asset_observations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "exchange_asset_observations_match_idx",
+      "dependent_schema": "public",
+      "referenced_object": "exchange_asset_observations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "exchange_asset_observations_symbol_idx",
+      "dependent_schema": "public",
+      "referenced_object": "exchange_asset_observations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "exchange_asset_observations_symbol_idx",
+      "dependent_schema": "public",
+      "referenced_object": "exchange_asset_observations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_history_lookup_idx",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_price_history",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_history_lookup_idx",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_price_history",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_history_lookup_idx",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_price_history",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "S",
+      "dependency_type": "i",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_price_history_id_seq",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_price_history",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_prices_fetched_idx",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_prices",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "S",
+      "dependency_type": "i",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_prices_id_seq",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_prices",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_prices_symbol_idx",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_prices",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "market_toman_prices_symbol_idx",
+      "dependent_schema": "public",
+      "referenced_object": "market_toman_prices",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "order_reservations_order_unique",
+      "dependent_schema": "public",
+      "referenced_object": "order_reservations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "order_reservations_user_status_idx",
+      "dependent_schema": "public",
+      "referenced_object": "order_reservations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "order_reservations_user_status_idx",
+      "dependent_schema": "public",
+      "referenced_object": "order_reservations",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "orders_limit_active_created_at_idx",
+      "dependent_schema": "public",
+      "referenced_object": "orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "orders_limit_active_created_at_idx",
+      "dependent_schema": "public",
+      "referenced_object": "orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "orders_limit_active_created_at_idx",
+      "dependent_schema": "public",
+      "referenced_object": "orders",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "trades_order_id_created_at_idx",
+      "dependent_schema": "public",
+      "referenced_object": "trades",
+      "referenced_schema": "public"
+    },
+    {
+      "dependent_kind": "i",
+      "dependency_type": "a",
+      "referenced_kind": "r",
+      "dependent_object": "trades_order_id_created_at_idx",
+      "dependent_schema": "public",
+      "referenced_object": "trades",
+      "referenced_schema": "public"
+    }
+  ],
+  "function_acl": [
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "admin_list_users",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "auto_activate_verified_exchange_pairs",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "auto_list_verified_exchange_asset",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "enforce_unique_admin_market_listing_symbol",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "guard_active_account_writes",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "is_current_user_super_admin",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "is_super_admin",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "request_market_price_overflow",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "private",
+      "function": "try_parse_jsonb",
+      "identity": "p_content text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_add_market_listing",
+      "identity": "p_coingecko_id text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_disable_market_pair",
+      "identity": "p_coingecko_id text, p_reason text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_enable_market_pair",
+      "identity": "p_coingecko_id text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_exchange_asset_sync_report",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_list_users",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_remove_market_listing",
+      "identity": "p_coingecko_id text"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_request_exchange_asset_sync",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_review_market_listings",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "admin_search_market_assets",
+      "identity": "p_search text, p_limit integer"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "cancel_conditional_exit_order",
+      "identity": "p_order_id uuid"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "cancel_limit_order",
+      "identity": "p_order_id uuid"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "cancel_stop_limit_order",
+      "identity": "p_order_id uuid"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "claim_admin_asset_refresh",
+      "identity": "p_coingecko_id text, p_admin_user_id uuid"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "current_account_is_active",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "deactivate_my_account",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "execute_demo_trade",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_price numeric"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "get_admin_market_listings",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "get_crypto_assets",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "get_crypto_market",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text, p_trade_only boolean"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "get_demo_trading_fee_rate",
+      "identity": "p_quote_asset text, p_liquidity_type text"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "get_exchange_discovered_market_assets",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "get_my_order_reservations",
+      "identity": "p_order_ids uuid[]"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "is_current_user_super_admin",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "is_toman_refresh_scheduler_token_valid",
+      "identity": "p_token text"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "new_user_setup",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "place_conditional_exit_order",
+      "identity": "p_symbol text, p_order_kind text, p_amount numeric, p_trigger_price numeric"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "place_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_limit_price numeric"
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "place_stop_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_stop_price numeric, p_limit_price numeric"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "process_bit24_exchange_sync",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "process_conditional_orders",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "process_iran_exchange_asset_sync",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "process_limit_orders",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "process_stop_limit_orders",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "reactivate_my_account",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "record_toman_market_price_history",
+      "identity": "p_rows jsonb, p_recorded_at timestamp with time zone"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "recover_stale_crypto_assets_sync",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "refresh_crypto_assets",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "refresh_crypto_assets_toman",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "refresh_market_fx_rate",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "refresh_market_prices",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "release_toman_market_refresh_lease",
+      "identity": "p_lease_token uuid"
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "request_bit24_exchange_sync",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "request_iran_exchange_asset_sync",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "request_market_price_refresh",
+      "identity": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "schema": "public",
+      "function": "try_acquire_toman_market_refresh_lease",
+      "identity": "p_lease_token uuid, p_lease_seconds integer"
+    }
+  ],
+  "relation_acl": [
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "admin_asset_refresh_limits",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "admin_users",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "admin_wallet_adjustments",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "",
+      "kind": "r",
+      "name": "crypto_assets_sync_requests",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "",
+      "kind": "r",
+      "name": "crypto_assets_sync_state",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "",
+      "kind": "r",
+      "name": "digiarz_pg_net_queue_backup_20261121",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "",
+      "kind": "r",
+      "name": "digiarz_pg_net_response_backup_20261121",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "market_fx_sync_requests",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "market_fx_sync_state",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "market_pair_admin_audit",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "",
+      "kind": "S",
+      "name": "market_pair_admin_audit_id_seq",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "market_price_refresh_control",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "market_price_sync_requests",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "toman_refresh_scheduler_credentials",
+      "owner": "postgres",
+      "schema": "private"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "admin_market_listings",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "asset_balances",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "bit24_exchange_sync_requests",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "coin_review_reports",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "coin_reviews",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "conditional_orders",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "crypto_asset_catalog_state",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,anon=r/postgres,authenticated=r/postgres}",
+      "kind": "r",
+      "name": "crypto_assets",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "demo_trading_fees",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres,anon=r/postgres}",
+      "kind": "r",
+      "name": "demo_trading_pairs",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "exchange_asset_observations",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+      "kind": "S",
+      "name": "exchange_asset_observations_id_seq",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "exchange_asset_sync_requests",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,anon=r/postgres,authenticated=r/postgres}",
+      "kind": "r",
+      "name": "market_fx_rates",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=r/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "market_prices",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "v",
+      "name": "market_prices_with_toman",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "v",
+      "name": "market_toman_performance",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "kind": "r",
+      "name": "market_toman_price_history",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+      "kind": "S",
+      "name": "market_toman_price_history_id_seq",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres,authenticated=r/postgres}",
+      "kind": "r",
+      "name": "market_toman_prices",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+      "kind": "S",
+      "name": "market_toman_prices_id_seq",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "order_reservations",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "orders",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "profiles",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "toman_market_refresh_lease",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "trades",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "transactions",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "name": "wallets",
+      "owner": "postgres",
+      "schema": "public"
+    }
+  ]
+}
