@@ -206,3 +206,10 @@ A further policy-neutral integrity gap was identified in the draft ledger: entry
 Added catalog verification and transactionally rolled-back runtime negative cases for both orphan trade and orphan fee postings. The existing PostgreSQL 17 canonical-sell-race CI job runs these checks alongside the parent-side, owner/order linkage, sell-side concurrency, and outbox tests. Exact-head CI is pending; no pass is claimed yet.
 
 This remains draft-only schema/test work. No Production migration, live data change, worker, Cron, permission change, merge, or deployment.
+
+
+## Remaining accounting-conservation gate — 2026-12-08
+
+The current draft schema now enforces owner/order/trade identity, parent-side identity, and mandatory fill references for `trade`/`fee` ledger entry types. It still does not prove accounting conservation across a fill and its balance/ledger effects. In particular, the schema does not yet enforce that `quote_amount` equals `amount × price` under a specified settlement quantum, that fee postings match a defined fee asset/rate/rounding rule, or that per-fill reserve consumption and wallet/base-asset movements sum to the corresponding signed ledger postings. The wallet and base-balance tables store nonnegative balances, but there is no aggregate reconciliation constraint connecting them to the append-only ledger.
+
+Do not invent these rules or add guessed arithmetic constraints. Before settlement implementation, the owner must approve: (1) quote settlement quantum and rounding direction, (2) fee asset and fee calculation/rounding, (3) buy/sell debit-credit sign convention, (4) reservation consumption and release allocation across partial fills, and (5) reconciliation/idempotency event identity. Until then, the canonical worker remains unimplemented and dormant. This is a design/acceptance blocker, not evidence of a Production accounting defect; canonical objects are not installed in Production.
