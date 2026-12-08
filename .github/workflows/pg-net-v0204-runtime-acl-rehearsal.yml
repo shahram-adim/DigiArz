@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/tests/pg_net_v0204_runtime_acl_rehearsal.sh'
+      - 'supabase/drafts/pg_net_v0204_post_install_acl_reconcile.sql'
       - '.github/workflows/pg-net-v0204-runtime-acl-rehearsal.yml'
 
 jobs:
