@@ -1,4 +1,8 @@
 \set ON_ERROR_STOP on
+INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,quote_asset,display_symbol)
+VALUES ('11111111-1111-4111-8111-111111111111','asset-alpha','USDT','ALPHA/USDT')
+ON CONFLICT (pair_id) DO NOTHING;
+
 -- Runs only after canonical_pair_schema_verify.sql in disposable PostgreSQL.
 -- The queue has no client grants/policies; only a future least-privilege worker may claim rows.
 DO $$
