@@ -45,6 +45,17 @@ A promising design that avoids changing the current Worker is to split deactivat
 
 A new disposable two-session rehearsal has been added: `supabase/tests/financial_account_deactivation_split_setup.sql` and `supabase/tests/financial_account_deactivation_split_two_session.sh`, wired into the Exact decimal CI workflow. It tests (a) a Worker holding order/reservation/wallet locks while profile-only deactivation commits, after which the real account-guard trigger fails the Worker closed; and (b) an intake transaction holding profile `FOR SHARE` while deactivation waits, then cleanup after both commits. This is a focused lock-primitive rehearsal using the captured guard trigger and synthetic placement transaction; it is **not** a full execution of all four live placement RPCs or a complete deactivation/cleanup implementation. The split design still requires reviewing all placement/cancel/conditional/Stop-Limit paths, locating and updating the frontend deactivation call sequence, and proving cleanup idempotency and accounting before it can be considered a fix. Do not silently add or alter Cron/Worker jobs.
 
+## Additional source-level deactivation recovery risk (requires fresh live confirmation)
+
+A repository source audit also records a separate fail-closed recovery gap in the current deactivation cleanup pattern:
+
+- Reservation release is conditional on valid arithmetic (`0 <= consumed_amount <= reserved_amount`).
+- Parent open Limit/Conditional orders may be cancelled independently of whether their reservation row matched the release update.
+- The response reports released/cancelled counts but does not identify skipped invalid reservations.
+- If the account is already inactive, the function can return early instead of retrying cleanup.
+
+This means an anomalous reservation could remain marked reserved after its parent order is cancelled, and a second deactivation call may not recover it. This is a repository-source finding, **not evidence that any such Production row exists**; the live row state and exact current function behavior must be checked read-only before treating it as a live incident. Safe direction: add a read-only exception report and an explicitly authorized, audited reconciliation path; never auto-release or rewrite suspect amounts without ledger reconciliation. See the prior source audit in `docs/FINANCIAL_RPC_AUDIT_2026-11-20.md` and the handoff entry dated 2026-11-20.
+
 ## CI evidence
 
 For commit `0de12c1f3d9be9da932a8bfa7ecee29454bc0df6`, all five associated pull-request workflow runs completed successfully (six jobs total):
