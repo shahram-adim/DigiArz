@@ -480,6 +480,10 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d digiarz_canonical_sell_race_test -v ON_ERROR_STOP=1 -f supabase/tests/canonical_ledger_trade_order_linkage.sql
+      - name: Reject cross-order and null-order ledger trade postings at runtime
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d digiarz_canonical_sell_race_test -v ON_ERROR_STOP=1 -f supabase/tests/canonical_ledger_trade_order_linkage_runtime.sql
       - name: Run real two-session sell-side Market Limit and cancellation races
         env:
           PGPASSWORD: postgres
