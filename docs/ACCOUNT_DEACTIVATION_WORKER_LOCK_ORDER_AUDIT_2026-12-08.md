@@ -35,7 +35,7 @@ A promising design that avoids changing the current Worker is to split deactivat
 **Transaction A — deactivate only**
 - Lock/update the profile to inactive and commit.
 - Do not update orders or reservations in this transaction.
-- Placement RPCs must acquire the profile row lock directly, check active state while holding it, and keep that lock until their transaction commits. This serializes new order intake against deactivation.
+- Placement RPCs should acquire a **`FOR SHARE`** lock on the profile row directly, check `is_active` while holding it, and keep that shared lock until their transaction commits. Do **not** use `FOR UPDATE` here: the Worker already reaches the profile guard after holding its wallet lock, so an exclusive profile lock in intake could create a new wallet/profile inversion. `FOR SHARE` is compatible with the Worker trigger's own `FOR SHARE`, while it conflicts with deactivation's profile UPDATE. This serializes new order intake against deactivation without serializing intake against fills.
 - The existing Worker trigger's `FOR SHARE` then serializes worker fills against the profile update. If deactivation wins, the Worker resumes after commit, sees inactive, and its trade/transaction insert fails; importantly deactivation no longer waits for the worker's reservation lock.
 
 **Transaction B — cleanup after A commits**
@@ -43,7 +43,7 @@ A promising design that avoids changing the current Worker is to split deactivat
 - If a Worker was already processing, cleanup waits for its row locks; the Worker either commits before cleanup or aborts on the inactive guard. Cleanup must be idempotent and preserve filled amounts and reservation accounting.
 - The caller must be able to retry cleanup if the second call fails. The UI/API flow and authorization for this second call require separate review.
 
-This is a design direction, not an implemented or validated fix. It requires reviewing all placement/cancel/conditional/Stop-Limit paths, the frontend deactivation call sequence, and cleanup idempotency before creating a branch-only implementation and two-session tests. Do not silently add or alter Cron/Worker jobs.
+A new disposable two-session rehearsal has been added: `supabase/tests/financial_account_deactivation_split_setup.sql` and `supabase/tests/financial_account_deactivation_split_two_session.sh`, wired into the Exact decimal CI workflow. It tests (a) a Worker holding order/reservation/wallet locks while profile-only deactivation commits, after which the real account-guard trigger fails the Worker closed; and (b) an intake transaction holding profile `FOR SHARE` while deactivation waits, then cleanup after both commits. This is a focused lock-primitive rehearsal using the captured guard trigger and synthetic placement transaction; it is **not** a full execution of all four live placement RPCs or a complete deactivation/cleanup implementation. The split design still requires reviewing all placement/cancel/conditional/Stop-Limit paths, locating and updating the frontend deactivation call sequence, and proving cleanup idempotency and accounting before it can be considered a fix. Do not silently add or alter Cron/Worker jobs.
 
 ## CI evidence
 
