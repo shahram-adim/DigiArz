@@ -1,7 +1,7 @@
 -- Isolated regression for the proposed new-user demo wallet seed.
 -- Disposable PostgreSQL only. Mirrors the complete live function body,
 -- changing ONLY balance_irr from 1,000,000,000 to 500,000,000.
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 
 BEGIN;
 CREATE ROLE service_role NOLOGIN;
