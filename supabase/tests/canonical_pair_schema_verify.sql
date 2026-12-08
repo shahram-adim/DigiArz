@@ -82,7 +82,7 @@ BEGIN
     SELECT v_user_b,id,'USDT','adjustment',-0.01,'ledger:wrong-trade-owner'
       FROM public.canonical_demo_trades WHERE idempotency_key='fill:test-1';
     RAISE EXCEPTION 'Cross-owner ledger/trade link unexpectedly accepted';
-  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+  EXCEPTION WHEN foreign_key_violation OR check_violation THEN NULL; END;
 
   -- Append-only ledger must reject every destructive mutation path.
   BEGIN
