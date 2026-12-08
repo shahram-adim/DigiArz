@@ -76,3 +76,7 @@ The inspected Market/Limit/cancel code has a consistent funds-row-first locking 
 - The workflow installs only a disposable PostgreSQL 17 service and applies the draft schema/RPC prototypes only inside that ephemeral CI database. It does not touch Supabase Production.
 - This is a new test harness, not a passing test result. Exact-commit CI status must be checked before claiming runtime verification. Worker-vs-cancel remains untested because no canonical worker exists.
 
+### Follow-up static validation correction
+
+- Re-fetched the newly added sell-side race files and found the fixture's psql meta-command had an extra leading backslash. Corrected it to the standard single-backslash `\\set ON_ERROR_STOP on` directive in commit `37ad8006cb2b65242d51b73284867c2cf7e4477e`.
+- Re-fetched the fixture and confirmed the first line is now exactly `\\set ON_ERROR_STOP on`. This was a static source correction only; no PostgreSQL runtime execution has occurred.
