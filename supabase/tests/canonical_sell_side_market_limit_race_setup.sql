@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 -- Disposable-only canonical sell-side reservation race fixture.
 INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,display_symbol,is_enabled)
 VALUES ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01','canonical-sell-race-asset','CSRAUSDT',true);
