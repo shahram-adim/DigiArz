@@ -5005,4 +5005,29 @@ CREATE TRIGGER admin_market_listing_unique_ticker BEFORE INSERT OR UPDATE OF coi
 -- public.exchange_asset_observations
 CREATE TRIGGER trg_auto_list_verified_exchange_asset AFTER INSERT OR UPDATE OF match_status, coingecko_id, is_active ON exchange_asset_observations FOR EACH ROW EXECUTE FUNCTION private.auto_list_verified_exchange_asset();
 
+-- Captured owned sequences (2026-12-08); source owner/ACLs intentionally not replayed.
+CREATE SEQUENCE "private"."market_pair_admin_audit_id_seq"
+  AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807
+  START WITH 1 CACHE 1 NO CYCLE;
+ALTER SEQUENCE "private"."market_pair_admin_audit_id_seq"
+  OWNED BY "private"."market_pair_admin_audit"."id";
+
+CREATE SEQUENCE "public"."exchange_asset_observations_id_seq"
+  AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807
+  START WITH 1 CACHE 1 NO CYCLE;
+ALTER SEQUENCE "public"."exchange_asset_observations_id_seq"
+  OWNED BY "public"."exchange_asset_observations"."id";
+
+CREATE SEQUENCE "public"."market_toman_price_history_id_seq"
+  AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807
+  START WITH 1 CACHE 1 NO CYCLE;
+ALTER SEQUENCE "public"."market_toman_price_history_id_seq"
+  OWNED BY "public"."market_toman_price_history"."id";
+
+CREATE SEQUENCE "public"."market_toman_prices_id_seq"
+  AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807
+  START WITH 1 CACHE 1 NO CYCLE;
+ALTER SEQUENCE "public"."market_toman_prices_id_seq"
+  OWNED BY "public"."market_toman_prices"."id";
+
 COMMIT;
