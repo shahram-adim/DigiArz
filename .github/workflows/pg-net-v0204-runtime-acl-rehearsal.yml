@@ -18,7 +18,7 @@ jobs:
           cat > Dockerfile.pg-net-rehearsal <<'DOCKER'
           FROM postgres:17
           RUN apt-get update && apt-get install -y --no-install-recommends \
-              build-essential postgresql-server-dev-17 libcurl4-openssl-dev \
+              build-essential postgresql-server-dev-17 libcurl4-openssl-dev libicu-dev \
               git curl python3 ca-certificates \
               && rm -rf /var/lib/apt/lists/*
           RUN git clone --depth 1 --branch v0.20.4 https://github.com/supabase/pg_net.git /tmp/pg_net \
