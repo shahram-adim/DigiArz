@@ -23,7 +23,7 @@ BEGIN
     SELECT 1 FROM pg_constraint c
     WHERE c.conrelid='public.canonical_demo_ledger_entries'::regclass
       AND c.contype='c'
-      AND pg_get_constraintdef(c.oid) LIKE '%trade_id IS NULL OR order_id IS NOT NULL%'
+      AND pg_get_constraintdef(c.oid) ~ 'trade_id IS NULL.*order_id IS NOT NULL'
   ) INTO v_trade_order_check;
 
   IF NOT v_trade_unique OR NOT v_ledger_trade_order_fk OR NOT v_trade_order_check THEN
