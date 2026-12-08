@@ -44,7 +44,7 @@ grep -q '"status": "pending"' /tmp/digiarz-sell-market-first.log
 grep -q 'EXPECTED_BLOCKED: Insufficient available BASE' /tmp/digiarz-sell-limit-blocked.log
 
 # Reverse lock order: Limit sell owns the mutex; Market sell must fail closed.
-SQL_L_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; SELECT public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK2'); SELECT pg_sleep(2); COMMIT;"
+SQL_L_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; SELECT public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK2'); SELECT pg_sleep(5); COMMIT;"
 SQL_M_BLOCKED="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O2'; DO \$race\$ BEGIN BEGIN PERFORM public.place_canonical_market_order('$PAIR','sell','0.7','$K2'); RAISE EXCEPTION 'Market unexpectedly overspent shared base balance'; EXCEPTION WHEN SQLSTATE 'P0001' THEN IF SQLERRM NOT LIKE 'Insufficient available base asset%' THEN RAISE; END IF; RAISE NOTICE 'EXPECTED_BLOCKED: %',SQLERRM; END; END \$race\$; COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_L_FIRST" > /tmp/digiarz-sell-limit-first.log &
 PID=$!; sleep 0.25
@@ -58,7 +58,7 @@ grep -q 'EXPECTED_BLOCKED: Insufficient available base asset' /tmp/digiarz-sell-
 
 # Cancellation wins the base mutex; a waiting Market sell proceeds only after release commits.
 ORDER3=$(psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "SET ROLE authenticated; SET request.jwt.claim.sub='$O3'; SELECT public.place_canonical_limit_order('$PAIR','sell','0.6','10','$LK3')->>'order_id';")
-SQL_CANCEL_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O3'; SELECT public.cancel_canonical_limit_order('$ORDER3'); SELECT pg_sleep(2); COMMIT;"
+SQL_CANCEL_FIRST="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O3'; SELECT public.cancel_canonical_limit_order('$ORDER3'); SELECT pg_sleep(5); COMMIT;"
 SQL_MARKET_AFTER="BEGIN; SET ROLE authenticated; SET request.jwt.claim.sub='$O3'; SELECT public.place_canonical_market_order('$PAIR','sell','0.7','$K3'); COMMIT;"
 psql -h localhost -U postgres -d "$DB_NAME" -qAt -v ON_ERROR_STOP=1 -c "$SQL_CANCEL_FIRST" > /tmp/digiarz-sell-cancel-first.log &
 PID=$!; sleep 0.25
