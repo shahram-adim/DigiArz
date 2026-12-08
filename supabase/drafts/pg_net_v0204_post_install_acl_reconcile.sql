@@ -1,7 +1,7 @@
--- Post-install ACL reconciliation for pg_net v0.20.4.
--- Run only after an explicitly approved extension CREATE/UPDATE/REINSTALL.
--- This is NOT an automatic PostgreSQL hook and is NOT authorized for Production.
--- Preserve Supabase-managed USAGE ON SCHEMA net and the postgres worker identity.
+-- SELF-MANAGED POSTGRESQL EXPERIMENT ONLY — NOT FOR SUPABASE.
+-- Supabase KB states pg_net objects are owned by supabase_admin and per-project
+-- object-grant changes are unsupported. This script must not be run on Supabase.
+-- Disposable PostgreSQL rehearsal only; not a Production migration or hook.
 
 BEGIN;
 
@@ -12,6 +12,13 @@ BEGIN
   END IF;
   IF current_user <> 'postgres' THEN
     RAISE EXCEPTION 'run the reconciliation as postgres; current_user=%', current_user;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_admin')
+     AND EXISTS (
+       SELECT 1 FROM pg_namespace n
+       WHERE n.nspname = 'net' AND n.nspowner = 'supabase_admin'::regrole
+     ) THEN
+    RAISE EXCEPTION 'refusing to alter Supabase-managed pg_net ACLs: objects are platform-owned and per-project grant changes are unsupported';
   END IF;
 END
 $$;
