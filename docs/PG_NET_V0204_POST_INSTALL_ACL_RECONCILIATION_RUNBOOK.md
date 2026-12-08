@@ -39,3 +39,8 @@ Do not change login attributes, Data API schema configuration, wrapper grants, A
 ## Release gate
 
 Keep the security finding open as a platform-constraint/risk-acceptance item, not as a pending Supabase ACL migration. Reassess the application's database login principals and Data API exposure separately. No Production grants/revokes, role changes, schema exposure changes, migrations, extension calls, event-trigger changes, Cron/Worker changes, merge, or deployment were performed.
+
+
+## Project-specific read-only confirmation (2026-12-08)
+
+A fresh SELECT-only query against project `gfoaubfilhttnwjykaox` confirmed that the `net` schema, `http_request_queue`, `_http_response`, and `http_request_queue_id_seq` are owned by `supabase_admin`. The login-role inventory also includes platform-managed login roles. This matches the ownership model documented by Supabase and confirms that the former `postgres`-owned reconciliation assumption does not apply to this project. No role attributes or grants were changed.
