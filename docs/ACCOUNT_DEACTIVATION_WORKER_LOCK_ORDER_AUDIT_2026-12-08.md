@@ -1,0 +1,64 @@
+# Account Deactivation / Financial Worker Lock-Order Audit — 2026-12-08
+
+Status: **CONFIRMED PRODUCTION LOCK CYCLE; NO SAFE PATCH APPROVED**
+
+Scope: read-only inspection of Supabase Production function definitions plus disposable PostgreSQL two-session rehearsals. No Production writes, migrations, ACL/Auth changes, Cron changes, or Worker/order-engine changes were made.
+
+## Confirmed lock order
+
+The live `public.process_limit_orders()` worker takes locks in this order:
+
+1. `public.orders` row (`FOR UPDATE SKIP LOCKED`)
+2. matching `public.order_reservations` row (`FOR UPDATE`)
+3. `public.wallets` row (`FOR UPDATE`)
+4. updates balances/order/reservation
+5. inserts `public.trades` and `public.transactions`; their BEFORE INSERT trigger calls `private.guard_active_account_writes()`, which selects the owner profile `FOR SHARE`.
+
+The live `public.deactivate_my_account()` currently does the inverse at the critical boundary:
+
+1. updates `public.profiles` to inactive (exclusive row lock)
+2. updates matching `order_reservations`
+3. updates matching `orders` and conditional-order state.
+
+This yields a concrete cycle: deactivation holds profile and waits for reservation; worker holds reservation and waits for profile through the active-account trigger. PostgreSQL detects the deadlock and aborts one transaction.
+
+## Why the profile-lock intake candidate is blocked
+
+Adding `profiles ... FOR UPDATE` to each order-placement RPC is not a complete repair. The current Worker still acquires order/reservation/wallet locks before the insert trigger's profile lock. The deactivation function still acquires profile before reservation. Therefore the cycle remains possible, and adding earlier profile locks to intake can introduce further lock-order interactions. The candidate file `supabase/drafts/2026-12-08_order_entrypoints_profile_lock_candidates.sql` is explicitly marked INCOMPLETE / NOT APPROVED and must not be deployed.
+
+The shared `current_account_is_active()` helper must not be changed to lock: it is also used in RLS policies and would make ordinary row visibility checks acquire locks.
+
+## Safer design direction for a future owner-approved change
+
+A promising design that avoids changing the current Worker is to split deactivation from cleanup into two committed transactions:
+
+**Transaction A — deactivate only**
+- Lock/update the profile to inactive and commit.
+- Do not update orders or reservations in this transaction.
+- Placement RPCs must acquire the profile row lock directly, check active state while holding it, and keep that lock until their transaction commits. This serializes new order intake against deactivation.
+- The existing Worker trigger's `FOR SHARE` then serializes worker fills against the profile update. If deactivation wins, the Worker resumes after commit, sees inactive, and its trade/transaction insert fails; importantly deactivation no longer waits for the worker's reservation lock.
+
+**Transaction B — cleanup after A commits**
+- A separately invoked, retryable, owner-authorized cleanup RPC locks/cancels pending orders and releases reservations only after the inactive status is committed.
+- If a Worker was already processing, cleanup waits for its row locks; the Worker either commits before cleanup or aborts on the inactive guard. Cleanup must be idempotent and preserve filled amounts and reservation accounting.
+- The caller must be able to retry cleanup if the second call fails. The UI/API flow and authorization for this second call require separate review.
+
+This is a design direction, not an implemented or validated fix. It requires reviewing all placement/cancel/conditional/Stop-Limit paths, the frontend deactivation call sequence, and cleanup idempotency before creating a branch-only implementation and two-session tests. Do not silently add or alter Cron/Worker jobs.
+
+## CI evidence
+
+For commit `c024c3bca85f6d4f388694cf722a6926056b948b`, all five associated workflow runs completed successfully (six jobs total):
+- pg_net API-role ACL rehearsal — success
+- Day 12 Stop-Limit lock scope differential — success
+- Authenticated SECURITY DEFINER race characterization — success
+- Exact decimal tests — both jobs success
+- pg_net v0.20.4 real-worker ACL rehearsal — success
+
+These green runs validate their isolated tests and existing lock-cycle reproduction; they do **not** mean the deactivation defect is fixed.
+
+## Safety status
+
+- Supabase Production: read-only inspection only.
+- No migration, function, trigger, table, row, ACL, Auth, Cron, or Worker changed.
+- No merge, publish, or deploy.
+- PR #77 remains Draft and unmerged.
