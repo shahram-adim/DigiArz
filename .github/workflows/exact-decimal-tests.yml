@@ -479,4 +479,18 @@ jobs:
           PGPASSWORD: postgres
           DB_NAME: digiarz_canonical_sell_race_test
         run: bash supabase/tests/canonical_sell_side_market_limit_two_session_race.sh
+      - name: Rehearse canonical outbox lease fencing, retry bounds, and dead-letter invariants
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_canonical_sell_race_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_order_outbox_rehearsal.sql
+      - name: Race two independent canonical outbox claim sessions
+        env:
+          PGPASSWORD: postgres
+          PGDATABASE: digiarz_canonical_sell_race_test
+        run: |
+          psql -h localhost -U postgres -d "$PGDATABASE" -v ON_ERROR_STOP=1 \
+            -f supabase/tests/canonical_order_outbox_two_session_setup.sql
+          bash supabase/tests/canonical_order_outbox_two_session_race.sh
 
