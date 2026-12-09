@@ -4793,7 +4793,7 @@ AS $function$
 $function$;
 
 -- source owner: postgres
-CREATE OR REPLACE VIEW "public"."market_prices_with_toman" AS
+CREATE OR REPLACE VIEW "public"."market_prices_with_toman" WITH (security_invoker=true) AS
 SELECT p.symbol,
     p.price AS price_usd,
     round(p.price * fx.price_toman, 0) AS price_toman,
@@ -4807,7 +4807,7 @@ SELECT p.symbol,
   WHERE fx.symbol = 'USD_IRT'::text;
 
 -- source owner: postgres
-CREATE OR REPLACE VIEW "public"."market_toman_performance" AS
+CREATE OR REPLACE VIEW "public"."market_toman_performance" WITH (security_invoker=true) AS
 WITH latest AS (
          SELECT DISTINCT ON (p.exchange, p.asset_symbol) p.exchange,
             p.asset_symbol,
