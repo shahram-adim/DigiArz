@@ -18,6 +18,8 @@ GRANT USAGE ON SCHEMA public TO authenticated;
 \i tests/fixtures/canonical-pair-schema-prototype.sql
 \echo 'Applying RPC prototype to disposable PostgreSQL 17'
 \i tests/fixtures/canonical-pair-rpc-prototype.sql
+\echo 'Applying private market-depth evidence contract to disposable PostgreSQL 17'
+\i tests/fixtures/canonical-market-depth-evidence.sql
 
 DO $$
 DECLARE
@@ -113,6 +115,125 @@ INSERT INTO public.canonical_demo_wallets(user_id,balance)
 VALUES
  ('22222222-2222-4222-8222-222222222222',100),
  ('33333333-3333-4333-8333-333333333333',500);
+
+-- Trusted market-depth evidence contract: synthetic private snapshots only.
+INSERT INTO canonical_private.market_book_snapshots(
+  snapshot_id,pair_id,mapping_id,provider_key,provider_asset_id,provider_market_id,
+  quote_asset,observed_at,source_sequence,source_payload_sha256,source_reference
+) VALUES
+ ('77777777-7777-4777-8777-777777777771','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp(),'seq-1',repeat('a',64),'synthetic://book/1'),
+ ('77777777-7777-4777-8777-777777777772','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp(),'seq-2',repeat('b',64),'synthetic://book/2'),
+ ('77777777-7777-4777-8777-777777777773','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp()-interval '31 seconds','seq-3',repeat('c',64),'synthetic://book/3'),
+ ('77777777-7777-4777-8777-777777777774','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp(),'seq-4',repeat('d',64),'synthetic://book/4'),
+ ('77777777-7777-4777-8777-777777777775','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp(),'seq-5',repeat('e',64),'synthetic://book/5');
+
+INSERT INTO canonical_private.market_book_levels(snapshot_id,book_side,level_index,price,quantity) VALUES
+ ('77777777-7777-4777-8777-777777777771','bid',1,99,2),
+ ('77777777-7777-4777-8777-777777777771','ask',1,100,0.5),
+ ('77777777-7777-4777-8777-777777777771','ask',2,100.4,1),
+ ('77777777-7777-4777-8777-777777777772','bid',1,99,1),
+ ('77777777-7777-4777-8777-777777777772','ask',1,100,0.5),
+ ('77777777-7777-4777-8777-777777777772','ask',2,100.8,0.5),
+ ('77777777-7777-4777-8777-777777777773','bid',1,99,2),
+ ('77777777-7777-4777-8777-777777777773','ask',1,100,2),
+ ('77777777-7777-4777-8777-777777777774','bid',1,99,1),
+ ('77777777-7777-4777-8777-777777777774','ask',1,100,0.25),
+ ('77777777-7777-4777-8777-777777777775','bid',1,99,2),
+ ('77777777-7777-4777-8777-777777777775','ask',1,100,2);
+
+INSERT INTO canonical_private.market_depth_reviews(
+ snapshot_id,is_low_depth,classification_source,threshold_key,reviewed_by,reviewed_at,valid_until
+) VALUES
+ ('77777777-7777-4777-8777-777777777771',false,'synthetic-review-v1','synthetic-threshold-v1',
+  '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes'),
+ ('77777777-7777-4777-8777-777777777772',true,'synthetic-review-v1','synthetic-threshold-v1',
+  '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes'),
+ ('77777777-7777-4777-8777-777777777773',false,'synthetic-review-v1','synthetic-threshold-v1',
+  '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes'),
+ ('77777777-7777-4777-8777-777777777774',false,'synthetic-review-v1','synthetic-threshold-v1',
+  '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes');
+
+DO $depth_contract$
+DECLARE
+ v jsonb;
+ v_before_orders integer;
+ v_before_reservations integer;
+BEGIN
+ IF has_schema_privilege('anon','canonical_private','USAGE')
+    OR has_schema_privilege('authenticated','canonical_private','USAGE')
+    OR has_function_privilege('anon','canonical_private.evaluate_market_depth(uuid,text,text)','EXECUTE')
+    OR has_function_privilege('authenticated','canonical_private.evaluate_market_depth(uuid,text,text)','EXECUTE') THEN
+   RAISE EXCEPTION 'Private market evidence is exposed to client roles';
+ END IF;
+
+ SELECT count(*) INTO v_before_orders FROM public.canonical_demo_orders;
+ SELECT count(*) INTO v_before_reservations FROM public.canonical_order_reservations;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777771','buy','1');
+ IF v->>'status'<>'accepted_for_policy_review'
+    OR (v->>'slippage_cap_bps')::integer<>50
+    OR abs((v->>'depth_vwap')::numeric-100.2)>0.000000000000000000000001 THEN
+   RAISE EXCEPTION 'Valid BUY depth evaluation failed: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777771','sell','1');
+ IF v->>'status'<>'accepted_for_policy_review'
+    OR (v->>'depth_vwap')::numeric<>99 THEN
+   RAISE EXCEPTION 'Valid SELL depth evaluation failed: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777772','buy','1');
+ IF v->>'reason'<>'slippage_limit_exceeded' OR (v->>'cap_bps')::integer<>30 THEN
+   RAISE EXCEPTION 'Low-depth 30 bps cap was not enforced: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777773','buy','1');
+ IF v->>'reason'<>'quote_stale_or_invalid_timestamp' THEN
+   RAISE EXCEPTION 'Stale market snapshot was not rejected: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777774','buy','1');
+ IF v->>'reason'<>'insufficient_depth' THEN
+   RAISE EXCEPTION 'Insufficient book depth was not rejected: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777775','buy','1');
+ IF v->>'reason'<>'low_depth_classification_unverified' THEN
+   RAISE EXCEPTION 'Missing low-depth review was not rejected: %',v;
+ END IF;
+
+ BEGIN
+   UPDATE canonical_private.market_book_snapshots
+      SET source_sequence='tampered'
+    WHERE snapshot_id='77777777-7777-4777-8777-777777777771';
+   RAISE EXCEPTION 'Market evidence UPDATE unexpectedly succeeded';
+ EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+ END;
+
+ IF (SELECT count(*) FROM public.canonical_demo_orders)<>v_before_orders
+    OR (SELECT count(*) FROM public.canonical_order_reservations)<>v_before_reservations THEN
+   RAISE EXCEPTION 'Market depth evaluator created order or reservation side effects';
+ END IF;
+END;
+$depth_contract$;
+
+\echo 'PASS: private immutable market-depth evidence and server-side policy evaluator'
 
 -- Exercise authenticated ownership, exact decimal reservation, idempotency and cancel.
 SET ROLE authenticated;
