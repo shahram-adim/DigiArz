@@ -69,6 +69,19 @@ test('rejects sequence regression and exact body replay', () => {
   assert.equal(parse({}, { previous_body_sha256: result.body_sha256 }).reason, 'duplicate_payload_replay');
 });
 
+test('compares numeric sequences rather than lexicographic strings', () => {
+  const next = JSON.stringify({ ...JSON.parse(body), sequence: '10' });
+  assert.equal(parse({ body: next }, { previous_sequence: '9' }).status, 'accepted_for_private_ingestion_review');
+  const regression = JSON.stringify({ ...JSON.parse(body), sequence: '9' });
+  assert.equal(parse({ body: regression }, { previous_sequence: '10' }).reason, 'provider_sequence_replay_or_regression');
+  const opaque = JSON.stringify({ ...JSON.parse(body), sequence: 'cursor-10' });
+  assert.equal(parse({ body: opaque }).reason, 'provider_sequence_missing_or_non_numeric');
+});
+
+test('rejects an old server receipt time even if provider timestamp is otherwise valid', () => {
+  assert.equal(parse({ received_at: '2026-12-09T14:59:00.000Z' }).reason, 'provider_timestamp_stale_or_invalid');
+});
+
 test('rejects invalid decimal values, unsorted and crossed books', () => {
   const invalid = JSON.stringify({ ...JSON.parse(body), bids: [{ price: '0', quantity: '1' }] });
   assert.equal(parse({ body: invalid }).reason, 'invalid_price_or_quantity');
