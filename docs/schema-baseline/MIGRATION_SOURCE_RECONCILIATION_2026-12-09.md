@@ -144,3 +144,42 @@ Disposition: retain as evidence. Do not push, rename, delete, mark applied, or e
 ## Safety boundary
 
 No Production query or mutation was performed for this report. No Supabase migration, `db push`, migration-ledger edit, schema/role/grant/Auth/Cron/Worker/order-engine change, merge, or deployment was performed. No paid infrastructure was created. PR #83 remains Draft and unmerged.
+
+
+## Candidate SQL static triage — 2026-12-09
+
+All 20 candidate files were fetched from the current PR branch. Their Git blob SHAs and content sizes were recorded during this review; these hashes identify the current candidate blobs only and are **not** hashes of the missing Production-applied sources.
+
+| Candidate file | Characters | Static observation |
+|---|---:|---|
+| `20261113162202_record_conditional_reservation_consumption.sql` | 6,248 | Replaces `public.process_conditional_orders()`; requires exact-source comparison before associating with applied version |
+| `20261113162244_index_conditional_execution_order_reference.sql` | 119 | Single `CREATE INDEX IF NOT EXISTS`; filename/size alone cannot establish equivalence |
+| `20261113170000_recover_stalled_crypto_asset_sync.sql` | 1,881 | Defines and invokes stale CoinGecko sync recovery routine |
+| `20261113171000_add_admin_curated_market_assets.sql` | 4,171 | Creates admin curated-market listing table and admin functions/grants |
+| `20261113172000_harden_admin_market_listing_access.sql` | 2,615 | Changes table access and listing/search function exposure |
+| `20261113180000_add_admin_pair_activation_engine.sql` | 15,361 | Adds private audit and pair activation/deactivation logic |
+| `20261113180500_fix_market_price_decimal_parser.sql` | 3,096 | Replaces `public.refresh_market_prices()`; must be checked against current live implementation and cap behavior |
+| `20261113181000_show_live_prices_for_curated_assets.sql` | 1,332 | Replaces admin listing projection and grants anonymous/authenticated execution |
+| `20261113182000_rate_limit_manual_market_refresh.sql` | 1,890 | Adds refresh-control state and request function |
+| `20261113183000_index_market_pair_admin_audit.sql` | 289 | Adds two indexes |
+| `20261113184000_prevent_curated_ticker_collisions.sql` | 1,467 | Adds private trigger function for symbol uniqueness |
+| `20261113190000_admin_on_demand_crypto_asset_refresh.sql` | 3,379 | Adds private rate-limit state and admin asset search/refresh logic |
+| `20261115134500_add_kifpool_to_scheduled_exchange_asset_sync.sql` | 7,845 | Alters exchange allowlist and replaces exchange sync processor |
+| `20261115134600_avoid_relisting_unchanged_exchange_asset_matches.sql` | 1,294 | Replaces private verified-exchange auto-list trigger function |
+| `20261115143000_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql` | 7,049 | Replaces exchange sync processor with Kifpool alias handling |
+| `20261115143200_prioritize_exact_name_matches_for_kifpool_assets.sql` | 7,869 | Further replaces the same exchange sync processor |
+| `20261115145000_allow_verified_kifpool_rebrand_aliases.sql` | 8,090 | Further replaces the same exchange sync processor |
+| `20261115145500_allow_verified_kifpool_additional_name_aliases.sql` | 8,263 | Further replaces the same exchange sync processor |
+| `20261115150000_allow_verified_kifpool_exact_id_name_aliases_batch.sql` | 9,094 | Further replaces the same exchange sync processor |
+| `20261117130000_stagger_market_price_overflow_and_refresh_exchange_discovery.sql` | 352 | Executes three `cron.alter_job` calls for job IDs 13, 14 and 17; this is operational schedule mutation, not safe to replay as a historical schema reconstruction step |
+
+### Static triage conclusions
+
+1. **No pair can be upgraded to content-equivalent.** The missing applied SQL bytes and trusted hashes are still unavailable.
+2. The 352-character scheduler candidate is a clear operational hazard: it changes existing Cron schedules by numeric job ID. Keep it excluded from any replay until the exact live job identity, intended schedule and original applied source are independently established. This report does not execute it.
+3. The five successive Kifpool candidates each replace `public.process_iran_exchange_asset_sync()`. Their ordering and cumulative function body are material; matching suffixes do not prove that the Production-applied version is represented by any one candidate.
+4. The decimal-parser candidate replaces `public.refresh_market_prices()`; its compatibility with the current live 515-ID cap and price-refresh behavior remains unverified. Do not replay it.
+5. The candidate `index_market_pair_admin_audit` file is 289 characters and the conditional-order index candidate is 119 characters; small size is not evidence of equivalence or safety.
+6. This is a static source review only. No SQL was executed, no Production/Cron/Supabase state was queried or changed, and no migration status was edited.
+
+The 20 candidate files remain **unverified historical candidates**, not approved replacements for the 20 missing exact-version sources.
