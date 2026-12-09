@@ -130,7 +130,7 @@ INSERT INTO canonical_private.provider_market_crosswalk(
 
 INSERT INTO canonical_private.market_book_snapshots(
   snapshot_id,pair_id,mapping_id,market_mapping_id,provider_key,provider_asset_id,
-  quote_asset,observed_at,source_sequence,source_payload_sha256,source_reference
+  provider_market_id,quote_asset,observed_at,source_sequence,source_payload_sha256,source_reference
 ) VALUES
  ('77777777-7777-4777-8777-777777777771','11111111-1111-4111-8111-111111111111',
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','99999999-9999-4999-8999-999999999999',
