@@ -117,12 +117,24 @@ VALUES
  ('33333333-3333-4333-8333-333333333333',500);
 
 -- Trusted market-depth evidence contract: synthetic private snapshots only.
+-- Exact provider market identity is separately reviewed and tied to the asset mapping.
+INSERT INTO canonical_private.provider_market_crosswalk(
+ market_mapping_id,provider_key,provider_market_id,mapping_id,pair_id,
+ provider_asset_id,quote_asset,status,source_reference,reviewed_by,reviewed_at
+) VALUES (
+ '99999999-9999-4999-8999-999999999999','test-provider','BTC-USDT',
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111',
+ 'btc-usdt','USDT','verified','synthetic-market-crosswalk',
+ '88888888-8888-4888-8888-888888888888',clock_timestamp()
+);
+
 INSERT INTO canonical_private.market_book_snapshots(
-  snapshot_id,pair_id,mapping_id,provider_key,provider_asset_id,provider_market_id,
+  snapshot_id,pair_id,mapping_id,market_mapping_id,provider_key,provider_asset_id,
   quote_asset,observed_at,source_sequence,source_payload_sha256,source_reference
 ) VALUES
  ('77777777-7777-4777-8777-777777777771','11111111-1111-4111-8111-111111111111',
-  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','99999999-9999-4999-8999-999999999999',
+  'test-provider','btc-usdt','BTC-USDT',
   'USDT',clock_timestamp(),'seq-1',repeat('a',64),'synthetic://book/1'),
  ('77777777-7777-4777-8777-777777777772','11111111-1111-4111-8111-111111111111',
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
