@@ -46,7 +46,10 @@
 
     if(limitPrice!==null){
       const limit=scaled(limitPrice,'limit price');
-      const limitViolation=depthResult.consumed_levels.some(level=>{\n        const levelPrice=scaled(level.price,'consumed level price');\n        return side==='buy'?levelPrice>limit:levelPrice<limit;\n      });
+      const limitViolation=depthResult.consumed_levels.some(level=>{
+        const levelPrice=scaled(level.price,'consumed level price');
+        return side==='buy'?levelPrice>limit:levelPrice<limit;
+      });
       if(limitViolation)return Object.freeze({status:'rejected',reason:'limit_price_breached'});
     }
     return Object.freeze({
