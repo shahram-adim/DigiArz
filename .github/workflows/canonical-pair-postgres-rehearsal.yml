@@ -40,6 +40,7 @@ jobs:
           docker exec "$container_id" mkdir -p /tmp/tests/fixtures /tmp/tests/sql
           docker cp tests/fixtures/canonical-pair-schema-prototype.sql "$container_id":/tmp/tests/fixtures/
           docker cp tests/fixtures/canonical-pair-rpc-prototype.sql "$container_id":/tmp/tests/fixtures/
+          docker cp tests/fixtures/canonical-market-depth-evidence.sql "$container_id":/tmp/tests/fixtures/
           docker cp tests/sql/canonical-pair-postgres-rehearsal.sql "$container_id":/tmp/tests/sql/
       - name: Verify disposable PostgreSQL 17
         run: |
