@@ -51,7 +51,7 @@ END $$;
 -- Security-definer hardening: every prototype SECURITY DEFINER function must pin
 -- search_path and deny execution to anon/PUBLIC; authenticated may execute only
 -- the four intentionally exposed RPCs.
-DO $
+DO $security_check$
 DECLARE
   f record;
   v_authenticated boolean;
@@ -90,7 +90,7 @@ BEGIN
       RAISE EXCEPTION 'authenticated cannot execute intended RPC %',f.proname;
     END IF;
   END LOOP;
-END $;
+END $security_check$;
 
 -- Synthetic-only fixtures. No production data or secrets are used.
 INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,quote_asset,display_symbol,is_enabled)
