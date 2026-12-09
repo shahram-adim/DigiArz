@@ -31,18 +31,18 @@ The counts are internally consistent: 18 + 43 = 61; 18 + 22 = 40.
 | `20261113154750` | `add_admin_role_probe` | Missing exact-version source |
 | `20261113154844` | `use_toman_units_in_admin_credit_ui` | Missing exact-version source |
 | `20261113154926` | `move_admin_privilege_logic_to_private_schema` | Missing exact-version source |
-| `20261113162154` | `record_conditional_reservation_consumption` | Missing exact-version source |
-| `20261113162233` | `index_conditional_execution_order_reference` | Missing exact-version source |
-| `20261113163743` | `recover_stalled_crypto_asset_sync` | Missing exact-version source |
-| `20261113163947` | `add_admin_curated_market_assets` | Missing exact-version source |
-| `20261113164521` | `harden_admin_market_listing_access` | Missing exact-version source |
-| `20261113165725` | `add_admin_pair_activation_engine` | Missing exact-version source |
-| `20261113165747` | `fix_market_price_decimal_parser` | Missing exact-version source |
-| `20261113165806` | `show_live_prices_for_curated_assets` | Missing exact-version source |
-| `20261113170056` | `rate_limit_manual_market_refresh` | Missing exact-version source |
-| `20261113170216` | `index_market_pair_admin_audit` | Missing exact-version source |
-| `20261113170328` | `prevent_curated_ticker_collisions` | Missing exact-version source |
-| `20261113173506` | `admin_on_demand_crypto_asset_refresh` | Missing exact-version source |
+| `20261113162154` | `record_conditional_reservation_consumption` | Candidate suffix counterpart: `20261113162202_record_conditional_reservation_consumption.sql` (timestamp differs; content equivalence unverified) |
+| `20261113162233` | `index_conditional_execution_order_reference` | Candidate suffix counterpart: `20261113162244_index_conditional_execution_order_reference.sql` (timestamp differs; content equivalence unverified) |
+| `20261113163743` | `recover_stalled_crypto_asset_sync` | Candidate suffix counterpart: `20261113170000_recover_stalled_crypto_asset_sync.sql` (timestamp differs; content equivalence unverified) |
+| `20261113163947` | `add_admin_curated_market_assets` | Candidate suffix counterpart: `20261113171000_add_admin_curated_market_assets.sql` (timestamp differs; content equivalence unverified) |
+| `20261113164521` | `harden_admin_market_listing_access` | Candidate suffix counterpart: `20261113172000_harden_admin_market_listing_access.sql` (timestamp differs; content equivalence unverified) |
+| `20261113165725` | `add_admin_pair_activation_engine` | Candidate suffix counterpart: `20261113180000_add_admin_pair_activation_engine.sql` (timestamp differs; content equivalence unverified) |
+| `20261113165747` | `fix_market_price_decimal_parser` | Candidate suffix counterpart: `20261113180500_fix_market_price_decimal_parser.sql` (timestamp differs; content equivalence unverified) |
+| `20261113165806` | `show_live_prices_for_curated_assets` | Candidate suffix counterpart: `20261113181000_show_live_prices_for_curated_assets.sql` (timestamp differs; content equivalence unverified) |
+| `20261113170056` | `rate_limit_manual_market_refresh` | Candidate suffix counterpart: `20261113182000_rate_limit_manual_market_refresh.sql` (timestamp differs; content equivalence unverified) |
+| `20261113170216` | `index_market_pair_admin_audit` | Candidate suffix counterpart: `20261113183000_index_market_pair_admin_audit.sql` (timestamp differs; content equivalence unverified) |
+| `20261113170328` | `prevent_curated_ticker_collisions` | Candidate suffix counterpart: `20261113184000_prevent_curated_ticker_collisions.sql` (timestamp differs; content equivalence unverified) |
+| `20261113173506` | `admin_on_demand_crypto_asset_refresh` | Candidate suffix counterpart: `20261113190000_admin_on_demand_crypto_asset_refresh.sql` (timestamp differs; content equivalence unverified) |
 | `20261115101709` | `create_exchange_asset_observations` | Missing exact-version source |
 | `20261115102729` | `schedule_iran_exchange_asset_sync` | Missing exact-version source |
 | `20261115102927` | `fix_exchange_sync_response_json_cast` | Missing exact-version source |
@@ -50,15 +50,15 @@ The counts are internally consistent: 18 + 43 = 61; 18 + 22 = 40.
 | `20261115103507` | `schedule_bit24_exchange_asset_sync` | Missing exact-version source |
 | `20261115105721` | `admin_exchange_asset_sync_monitoring` | Missing exact-version source |
 | `20261115105956` | `restrict_exchange_sync_worker_execution` | Missing exact-version source |
-| `20261115134357` | `add_kifpool_to_scheduled_exchange_asset_sync` | Missing exact-version source |
-| `20261115134855` | `avoid_relisting_unchanged_exchange_asset_matches` | Missing exact-version source |
-| `20261115142521` | `allow_verified_kifpool_cfg_jup_exact_id_aliases` | Missing exact-version source |
-| `20261115142620` | `prioritize_exact_name_matches_for_kifpool_assets` | Missing exact-version source |
-| `20261115143015` | `allow_verified_kifpool_rebrand_aliases` | Missing exact-version source |
-| `20261115143050` | `allow_verified_kifpool_additional_name_aliases` | Missing exact-version source |
-| `20261115143223` | `allow_verified_kifpool_exact_id_name_aliases_batch` | Missing exact-version source |
+| `20261115134357` | `add_kifpool_to_scheduled_exchange_asset_sync` | Candidate suffix counterpart: `20261115134500_add_kifpool_to_scheduled_exchange_asset_sync.sql` (timestamp differs; content equivalence unverified) |
+| `20261115134855` | `avoid_relisting_unchanged_exchange_asset_matches` | Candidate suffix counterpart: `20261115134600_avoid_relisting_unchanged_exchange_asset_matches.sql` (timestamp differs; content equivalence unverified) |
+| `20261115142521` | `allow_verified_kifpool_cfg_jup_exact_id_aliases` | Candidate suffix counterpart: `20261115143000_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql` (timestamp differs; content equivalence unverified) |
+| `20261115142620` | `prioritize_exact_name_matches_for_kifpool_assets` | Candidate suffix counterpart: `20261115143200_prioritize_exact_name_matches_for_kifpool_assets.sql` (timestamp differs; content equivalence unverified) |
+| `20261115143015` | `allow_verified_kifpool_rebrand_aliases` | Candidate suffix counterpart: `20261115145000_allow_verified_kifpool_rebrand_aliases.sql` (timestamp differs; content equivalence unverified) |
+| `20261115143050` | `allow_verified_kifpool_additional_name_aliases` | Candidate suffix counterpart: `20261115145500_allow_verified_kifpool_additional_name_aliases.sql` (timestamp differs; content equivalence unverified) |
+| `20261115143223` | `allow_verified_kifpool_exact_id_name_aliases_batch` | Candidate suffix counterpart: `20261115150000_allow_verified_kifpool_exact_id_name_aliases_batch.sql` (timestamp differs; content equivalence unverified) |
 | `20261116201639` | `auto_activate_verified_exchange_pairs` | Missing exact-version source |
-| `20261116205451` | `stagger_market_price_overflow_and_refresh_exchange_discovery` | Missing exact-version source |
+| `20261116205451` | `stagger_market_price_overflow_and_refresh_exchange_discovery` | Candidate suffix counterpart: `20261117130000_stagger_market_price_overflow_and_refresh_exchange_discovery.sql` (timestamp differs; content equivalence unverified) |
 | `20261121045434` | `digiarz_backpressure_and_exchange_sync_bloat_guards` | Missing exact-version source |
 | `20261121045531` | `snapshot_pg_net_unlogged_queue_before_recovery` | Missing exact-version source |
 | `20261121050216` | `temporarily_throttle_exchange_asset_processors_20261121` | Missing exact-version source |
@@ -70,6 +70,35 @@ The counts are internally consistent: 18 + 43 = 61; 18 + 22 = 40.
 | `20261206171426` | `wallex_quote_only_trade_status_corrective` | Missing exact-version source |
 
 These are missing **exact-version files**, not proof that no semantically related file exists. Some descriptive suffixes resemble local files with different timestamp prefixes. That resemblance is a candidate mapping only; no mapping is promoted to “content-equivalent” without the original applied SQL or a trusted deployment artifact and a content/provenance comparison.
+
+## Candidate timestamp-renamed counterparts — not yet content-verified
+
+A historical `supabase/MIGRATION_RECONCILIATION.md` inventory on `main` (snapshot 2026-11-17) explicitly paired 20 applied versions with local files having the same descriptive migration suffix but different timestamp prefixes. Those candidate pairs are now cross-checked against the current PR branch tree. This narrows the source-recovery queue but **does not establish that the SQL bytes are equivalent**.
+
+| Applied version | Candidate local file | Evidence |
+|---|---|---|
+| `20261113162154` | `20261113162202_record_conditional_reservation_consumption.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113162233` | `20261113162244_index_conditional_execution_order_reference.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113163743` | `20261113170000_recover_stalled_crypto_asset_sync.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113163947` | `20261113171000_add_admin_curated_market_assets.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113164521` | `20261113172000_harden_admin_market_listing_access.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113165725` | `20261113180000_add_admin_pair_activation_engine.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113165747` | `20261113180500_fix_market_price_decimal_parser.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113165806` | `20261113181000_show_live_prices_for_curated_assets.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113170056` | `20261113182000_rate_limit_manual_market_refresh.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113170216` | `20261113183000_index_market_pair_admin_audit.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113170328` | `20261113184000_prevent_curated_ticker_collisions.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261113173506` | `20261113190000_admin_on_demand_crypto_asset_refresh.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115134357` | `20261115134500_add_kifpool_to_scheduled_exchange_asset_sync.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115134855` | `20261115134600_avoid_relisting_unchanged_exchange_asset_matches.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115142521` | `20261115143000_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115142620` | `20261115143200_prioritize_exact_name_matches_for_kifpool_assets.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115143015` | `20261115145000_allow_verified_kifpool_rebrand_aliases.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115143050` | `20261115145500_allow_verified_kifpool_additional_name_aliases.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261115143223` | `20261115150000_allow_verified_kifpool_exact_id_name_aliases_batch.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+| `20261116205451` | `20261117130000_stagger_market_price_overflow_and_refresh_exchange_discovery.sql` | Historical suffix mapping; verify SQL bytes and provenance |
+
+**Updated classification:** 20 of the 43 exact-version gaps have a candidate timestamp-renamed local counterpart; 23 have no candidate counterpart identified in the current branch tree. Of the 22 local files absent from the captured ledger, 20 are these candidate counterparts and 2 are the separate KuCoin/Gate.io files. The 20 pairs remain unresolved until original applied SQL or a trusted deployment artifact permits byte-level or normalized-content comparison. The older 2026-11-17 mapping is historical evidence only and does not replace the missing complete 61-row ledger export.
 
 ## Local SQL files whose version prefix is not in the captured ledger
 
