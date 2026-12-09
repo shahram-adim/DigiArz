@@ -45,13 +45,17 @@ function parseProviderMarketObservation(input, options = {}) {
     return reject('provider_market_identity_mismatch');
   if (typeof payload.timestamp !== 'string' || !Number.isFinite(Date.parse(payload.timestamp)))
     return reject('provider_timestamp_missing_or_invalid');
-  if (typeof payload.sequence !== 'string' || !payload.sequence.trim())
-    return reject('provider_sequence_missing');
+  if (typeof payload.sequence !== 'string' || !/^(?:0|[1-9][0-9]*)$/.test(payload.sequence))
+    return reject('provider_sequence_missing_or_non_numeric');
   const stamp = Date.parse(payload.timestamp), received = Date.parse(received_at || '');
-  if (!Number.isFinite(received) || stamp > received || now - stamp > max_age_ms || received > now + 1000)
+  if (!Number.isFinite(received) || stamp > received || now - stamp > max_age_ms ||
+      now - received > max_age_ms || received > now + 1000)
     return reject('provider_timestamp_stale_or_invalid');
-  if (previous_sequence !== null && payload.sequence <= String(previous_sequence))
-    return reject('provider_sequence_replay_or_regression');
+  if (previous_sequence !== null) {
+    const prior = String(previous_sequence);
+    if (!/^(?:0|[1-9][0-9]*)$/.test(prior) || BigInt(payload.sequence) <= BigInt(prior))
+      return reject('provider_sequence_replay_or_regression');
+  }
   const body_sha256 = createHash('sha256').update(body, 'utf8').digest('hex');
   if (previous_body_sha256 && body_sha256 === previous_body_sha256)
     return reject('duplicate_payload_replay');
