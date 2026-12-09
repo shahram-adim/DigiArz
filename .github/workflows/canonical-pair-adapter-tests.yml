@@ -23,3 +23,5 @@ jobs:
         run: node --test tests/canonical-pair-rpc-contract.test.js
       - name: Run market depth and slippage policy tests
         run: node --test tests/canonical-market-depth-policy.test.js
+      - name: Run provider market ingestion contract tests
+        run: node --test tests/provider-market-ingestion-contract.test.js
