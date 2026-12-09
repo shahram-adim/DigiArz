@@ -2489,3 +2489,61 @@
 5. ۱۵ ردیف Wallex خارج از پنجره تازگی را با asset_symbol، trade_status، last_trade_at و quote_fetched_at دسته‌بندی کن؛ quote-only را به‌عنوان معامله تازه معرفی نکن.
 6. قرارداد پاسخ cache-hit، upsert، history failure و provider partial failure را صریح کن و CI اختصاصی Providerها را قبل از PR اجرا کن.
 7. تا تأیید صریح کاربر، هیچ Deploy، Migration، تغییر Cron/Secret/Grant/Policy یا انتشار انجام نشود.
+
+
+## ممیزی شبانه مستقل — راستی‌آزمایی دوباره بازار و شاخه‌ها — ۱۰ دسامبر ۲۰۲۶، ۰۲:۰۶ تهران
+
+### GitHub تازه و کارهای پس از نوبت قبل
+- HEAD شاخه main هنگام شروع: `87bcd3d7312cdfbb4183c5d4efbd530673fbda2c`؛ parent آن `417d0aa65820d210fc106af7ddbc6f9896568927` است. از نوبت مستند قبلی تا این اجرا commit جدیدی روی main دیده نشد؛ بنابراین کارهای قبلی دوباره انجام نشد.
+- اجرای workflow مربوط به همین HEAD از endpoint اجراهای commit: Run `48183558348`، شماره `4440`، Exact decimal tests، نتیجه `completed/success`. این نتیجه تست اعشاری همان commit است و آزمون Provider یا چرخه کامل بازار محسوب نمی‌شود.
+- فعالیت جدیدی در شاخه آزمایشی جداگانه دیده شد: `port/canonical-pair-minimal-2026-12-09`، commit `eed2763849cf083a15d9e36263445e944289dbf5`، workflow «Canonical pair PostgreSQL 17 disposable rehearsal» با Run `48330950753` و نتیجه success. این commit روی main نیست و نباید به‌عنوان تغییر ادغام‌شده DigiArz تلقی شود.
+- `IMPLEMENTATION_STATUS.md` پیش از این ثبت با blob SHA `a1f26fd8dc15411fce3d6e34bf77bb0473ba46fd` دریافت شد.
+- main همچنان protected نیست و Required Status Checks خاموش‌اند؛ هیچ تنظیم شاخه‌ای تغییر نکرد.
+
+### وضعیت زنده Supabase — فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`.
+- Migration ledger همچنان ۶۱ migration دارد؛ آخرین نسخه `20261206171426 wallex_quote_only_trade_status_corrective`.
+- Function `refresh-toman-market-prices`: ACTIVE، نسخه ۱۳، SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2`.
+- سورس نسخه ۱۳ خوانده شد: fetcherهای Nobitex، Wallex و Bitpin موجودند؛ fetcherهای Bit24 و Kifpool در فایل اصلی Function وجود ندارند. helperهای persistence، Wallex observation و scheduler auth وارد شده‌اند. صرف وجود helper احراز scheduler، اثبات acquire/release کامل Lease در مسیر اجرایی نیست.
+- فهرست واقعی `cron.job` شامل ۱۸ job فعال است؛ از جمله `digiarz-toman-provider-refresh` هر ۵ دقیقه، jobهای بازار هر دقیقه/۱۰ دقیقه، jobهای asset discovery و workerهای Limit، Conditional و Stop-Limit. هیچ Cron اجرا یا تغییری در این ممیزی انجام نشد.
+- ممیزی امنیتی با severity=critical نتیجه‌ای گزارش نکرد؛ این فقط نبود یافته critical در پاسخ این بررسی است، نه اثبات نبود هشدارهای warning. بررسی warning قبلی همچنان باید در برنامه امنیتی بماند.
+
+### تازگی قیمت جاری — Query فقط‌خواندنی، آخرین داده حدود ۲۲:۳۵ UTC در ۹ دسامبر
+| منبع | کل ردیف | تازه در ۱۰ دقیقه | آخرین fetched_at (UTC) |
+|---|---:|---:|---|
+| bit24 | ۱۷۲ | ۰ | 2026-12-06 13:45:03 |
+| kifpool | ۱٬۰۷۳ | ۰ | 2026-12-06 13:45:03 |
+| nobitex | ۲۲۹ | ۲۲۹ | 2026-12-09 22:35:02 |
+| wallex | ۱۶۷ | ۱۴۸ | 2026-12-09 22:35:02 |
+| bitpin | ۵۹۷ | ۵۹۷ | 2026-12-09 22:35:02 |
+
+- Bit24 و Kifpool همچنان stale هستند؛ آخرین داده آن‌ها بیش از سه روز قبل از زمان اجرای این ممیزی ثبت شده است.
+- Wallex دارای ۱۹ ردیف خارج از پنجره ۱۰ دقیقه است؛ نسبت به snapshot قبلی تعداد stale تغییر کرده و باید با `trade_status`، `last_trade_at` و `quote_fetched_at` تفکیک شود.
+- Bitpin، Nobitex و بخشی از Wallex تازه‌اند، اما وجود Bitpin جایگزینی مصوب برای Bit24/Kifpool نیست.
+
+### تاریخچه قیمت — فقط‌خواندنی
+| منبع | رکورد تاریخچه | آخرین recorded_at (UTC) |
+|---|---:|---|
+| bit24 | ۱٬۵۴۸ | 2026-12-06 09:15:03 |
+| kifpool | ۹٬۶۵۷ | 2026-12-06 09:15:03 |
+| nobitex | ۵٬۴۴۹ | 2026-12-09 22:10:03 |
+| wallex | ۳٬۶۹۶ | 2026-12-09 22:30:04 |
+| bitpin | ۸٬۳۵۸ | 2026-12-09 21:00:05 |
+
+### اصلاح روش Query
+- نام ستون درست منبع در هر دو جدول `exchange` است، نه `source`. دو Query اولیه با خطای ستون ناموجود رد شدند؛ schema از `information_schema.columns` خوانده و Queryهای اصلاح‌شده فقط‌خواندنی اجرا شدند.
+- ستون‌های زمانی واقعی قیمت جاری `fetched_at`، `quote_fetched_at` و `last_trade_at` هستند؛ تاریخچه از `recorded_at` استفاده می‌کند. هیچ داده‌ای به‌علت خطای Query تغییر نکرد.
+
+### اقدام این نوبت و محدودیت
+- فقط همین فایل مستنداتی به‌روزرسانی می‌شود. هیچ کد برنامه، Function، RPC، Migration، Cron، Secret، Grant، Policy یا داده Production تغییر نمی‌کند.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد یا تغییر نشد؛ worker مالی یا RPC نوشتنی روی کاربران واقعی اجرا نشد.
+- اصلاح Provider در main در این نوبت ایمن و قابل‌اثبات نبود: نسخه مستقر و پوشش واقعی هنوز با چهار منبع مصوب ناسازگارند و اجرای کد جدید بدون fixture و تست partial-snapshot خطرناک است.
+
+### گام اجرایی دقیق بعدی
+1. تغییرات شاخه `port/canonical-pair-minimal-2026-12-09` را مستقل از مسئله Provider بررسی کن؛ موفقیت rehearsal آن شاخه را با پوشش بازار اشتباه نگیر.
+2. در شاخه آزمایشی، parser/fixture مستقل چهار Provider مصوب Nobitex، Wallex، Bit24 و Kifpool را بساز؛ decimal-safe، duplicate symbol، پاسخ خالی/ناقص، timeout و جلوگیری از prune روی snapshot ناقص را تست کن.
+3. Bit24 و Kifpool را در مسیر refresh بازیابی کن؛ Bitpin را بدون تصمیم محصولی جایگزین منبع مصوب نکن.
+4. Lease را با token مالکیت در مسیر اصلی fetch، همه خروج‌ها و خطاها بررسی کن؛ رقابت دو درخواست و release پس از exception فقط در محیط ایزوله تست شود.
+5. ۱۹ ردیف stale والکس را با سه timestamp و trade_status دسته‌بندی کن و quote-only را معامله تازه معرفی نکن.
+6. پاسخ API را برای provider partial failure، history failure و cache hit تفکیک کن؛ CI اختصاصی Providerها را قبل از PR اجرا کن.
+7. هیچ Deploy، Migration، تغییر Cron/Secret/Grant/Policy، merge یا انتشار Production بدون تأیید صریح کاربر انجام نشود.
