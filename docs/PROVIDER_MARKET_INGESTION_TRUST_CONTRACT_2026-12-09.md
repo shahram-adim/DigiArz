@@ -72,3 +72,9 @@ This proposal does not choose providers, approve any exchange, prove any live fe
 ## Next safe implementation gate
 
 After review, build a provider-neutral parser and deterministic fixture suite using sanitized synthetic payloads only. Then rehearse append-only role permissions in disposable PostgreSQL. Do not connect real endpoints or secrets until each provider has been individually approved.
+
+## Synthetic parser implementation (branch-only)
+
+A provider-neutral, pure parser now exists at `src/provider-market-ingestion-contract.js`, with synthetic tests at `tests/provider-market-ingestion-contract.test.js`. It performs no network requests and reads no credentials. It validates exact provider/endpoint/origin allowlisting, HTTPS/TLS status supplied by the caller, redirect rejection, HTTP/content-type/body-size limits, JSON shape, exact market and quote identity, provider timestamp/sequence, stale/future data, replay/regression inputs, optional required-signature evidence, bounded levels, positive decimal strings, exact decimal ordering, and crossed/locked books. It emits a body SHA-256 and explicitly labels unsigned data as `tls_transport_only`; output status is only `accepted_for_private_ingestion_review`.
+
+The adapter workflow now runs this test file. The parser is not a network client, does not verify TLS or provider signatures itself, does not persist data, does not manage durable replay state, and does not approve market mappings. Those duties must be implemented in a separately reviewed server-side service after provider-by-provider approval. The parser's caller-supplied transport/signature flags are testable inputs, not cryptographic proof.
