@@ -7,6 +7,10 @@ function reject(reason) { return Object.freeze({ status: 'rejected', reason }); 
 function positiveDecimal(value) {
   return typeof value === 'string' && DECIMAL.test(value) && /[1-9]/.test(value);
 }
+function decimalUnits(value) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole) * (10n ** 24n) + BigInt((fraction + '0'.repeat(24)).slice(0, 24));
+}
 function parseProviderMarketObservation(input, options = {}) {
   if (!input || typeof input !== 'object') return reject('invalid_input');
   const {
@@ -16,7 +20,7 @@ function parseProviderMarketObservation(input, options = {}) {
   const {
     approved_provider_key, approved_endpoint_id, approved_origin, market_id,
     quote_asset, signature_required = false, max_body_bytes = 262144,
-    max_age_ms = 30000, now = Date.now(), previous_sequence = null,
+    max_age_ms = 30000, max_levels = 100, now = Date.now(), previous_sequence = null,
     previous_body_sha256 = null
   } = options;
 
@@ -54,18 +58,18 @@ function parseProviderMarketObservation(input, options = {}) {
   if (!Array.isArray(payload.bids) || !Array.isArray(payload.asks) || !payload.bids.length || !payload.asks.length)
     return reject('order_book_missing');
   for (const side of ['bids', 'asks']) {
+    if (payload[side].length > max_levels) return reject('order_book_exceeds_level_limit');
     let previous = null;
     for (const level of payload[side]) {
       if (!level || !positiveDecimal(level.price) || !positiveDecimal(level.quantity))
         return reject('invalid_price_or_quantity');
-      const price = Number(level.price);
-      if (!Number.isFinite(price)) return reject('invalid_price_or_quantity');
+      const price = decimalUnits(level.price);
       if (previous !== null && (side === 'bids' ? price > previous : price < previous))
         return reject('order_book_not_sorted');
       previous = price;
     }
   }
-  if (Number(payload.bids[0].price) >= Number(payload.asks[0].price))
+  if (decimalUnits(payload.bids[0].price) >= decimalUnits(payload.asks[0].price))
     return reject('crossed_or_locked_order_book');
 
   return Object.freeze({
