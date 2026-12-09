@@ -2,7 +2,7 @@
 
 ## Result
 
-**NOT EXECUTABLE — prerequisite and coverage gaps confirmed by source inspection.** This is a static text audit of `docs/schema-baseline/CANDIDATE_APPLICATION_SCHEMA_2026-12-08.sql`; it is not a PostgreSQL parse or replay test.
+**NOT A PRODUCTION-READY RESTORE — external provider and migration prerequisites remain unresolved.** This document began as a static text audit; a disposable PostgreSQL 17 DDL replay was subsequently added and passed (see the 2026-12-09 update below).
 
 Candidate identity:
 - Commit: `e9eedf6dd8046bba90f414ca0a12e2a30b970781`
@@ -17,7 +17,7 @@ Candidate identity:
 4. **Type inventory interpretation corrected:** the 38 captured `kind=c` types are composite row types automatically generated for 36 tables and 2 views (verified by exact schema/name matching). They do not require standalone `CREATE TYPE` statements; the candidate's table/view DDL creates those row types implicitly. The prior audit incorrectly treated the absence of `CREATE TYPE` as a missing-type blocker. This correction removes that specific blocker. `net.http_method` remains an external provider-owned type prerequisite.
 5. **Missing role bootstrap:** policies target `anon` and `authenticated` (and functions/grants assume Supabase roles), but this candidate does not create test roles. Production role/membership/grant replay remains prohibited.
 6. **Function dependency order unresolved:** routines call other routines and reference provider objects. PL/pgSQL bodies and dynamic SQL are not fully represented by PostgreSQL dependency catalogs; source ordering alone is not proof of resolvability.
-7. **No runtime parser/replay available:** the local container has PostgreSQL 17.11 development metadata only (`pg_config`); it has no `postgres`, `initdb`, `pg_ctl`, `psql`, or Docker. No SQL parse or replay was run.
+7. **Local runtime unavailable; disposable CI replay now available:** the local container has PostgreSQL 17.11 development metadata only (`pg_config`) and lacks server/client binaries and Docker. A GitHub Actions PostgreSQL 17.12 disposable service now replays the application-only candidate using explicitly test-only Auth/pg_net contracts. The first run exposed FK/unique-key ordering; the second exposed SQL-function dependency ordering. Both were corrected, and the final replay passed. These stubs validate DDL structure only and do not certify Auth or pg_net behavior.
 
 ## Evidence from the candidate
 
@@ -45,3 +45,25 @@ The type snapshot contains 38 entries and every entry has PostgreSQL type kind `
 ## Safety
 
 No Production SQL, DDL, migration, role, grant, Auth, Cron, Worker, or order-engine changes were performed. PR #83 remains Draft and unmerged. This audit does not certify the candidate as executable.
+
+
+## Disposable PostgreSQL replay update — 2026-12-09
+
+Workflow: `.github/workflows/schema-baseline-disposable-replay.yml`
+Successful run: https://github.com/shahram-adim/DigiArz/actions/runs/48287088212
+
+The candidate was replayed on a fresh PostgreSQL 17.12 database with test-only external contracts. The verification step passed with exact counts:
+- 36 application tables
+- 56 routines
+- 21 RLS policies
+- 5 application triggers
+- 2 views, both retaining `security_invoker=true`
+- 4 sequences, all 4 with the captured ownership dependency
+
+The replay uncovered and the candidate now fixes:
+1. Primary/unique constraints are created before foreign keys that reference them.
+2. Constraint-backed indexes are not recreated a second time as standalone indexes.
+3. SQL-language wrapper routines are ordered after the internal routines they call.
+4. Both captured views retain their `security_invoker=true` option.
+
+**Scope limitation:** this is a successful application-DDL replay against test-only Auth/pg_net contracts, not a behaviorally equivalent Supabase restore. pg_net worker semantics, real Auth/JWT behavior, Production roles/ACLs, extension parity, migration history and live sequence counters remain outside the replay. Do not treat this result as authorization to deploy or execute Production SQL.
