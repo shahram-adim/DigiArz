@@ -40,7 +40,7 @@ The snapshot validator is `tests/live-schema-baseline.test.js`. It validates exp
 4. **Role and ACL replay is unsafe.** The 15 role records and 21 memberships include Supabase-managed identities. Expanded grants are evidence only; do not replay roles, memberships, default privileges, or grants as a bulk script.
 5. **Extension availability is not established.** Captured versions and schemas do not prove that the same extension versions are available or installable in a disposable PostgreSQL instance.
 6. **Migration history is unresolved.** Production has 61 ledger rows, while the repository has 40 local SQL files; exact version-prefix matching found 18 matches, 43 applied versions without exact local source, and 22 local files not present in the ledger. Some may be timestamp-renamed counterparts, but names alone do not prove equivalence. The first applied migration source `20261113153808_approved_wallet_defaults_fees_and_coin_reviews.sql` is absent from the repository's `main` branch.
-7. **No disposable server was available in the local execution container.** The environment reports PostgreSQL 17.11 through `pg_config`, but has no `postgres`, `initdb`, `pg_ctl`, `psql`, or Docker executable. Therefore no local restore/replay was run. CI success for isolated tests is not a schema replay.
+7. **Local replay runtime is unavailable; a scoped disposable CI replay now passes.** The local environment lacks PostgreSQL server/client binaries and Docker. A separate GitHub Actions PostgreSQL 17.12 service now successfully replays the application-only candidate using explicitly test-only Auth/pg_net contracts. It validates DDL creation and inventory counts, not real Auth/JWT or pg_net worker behavior.
 
 ## Safe next reconstruction sequence
 
@@ -54,3 +54,12 @@ The snapshot validator is `tests/live-schema-baseline.test.js`. It validates exp
 ## Safety boundary
 
 This document is a readiness assessment and replay plan only. No Production writes, migration execution, schema changes, role/grant changes, Auth changes, Cron/Worker changes, or new paid infrastructure were performed.
+
+
+## Disposable DDL replay result — 2026-12-09
+
+The scoped CI replay (run 48287088212) succeeded on PostgreSQL 17.12. It reconstructed 36 tables, 56 routines, 21 policies, 5 application triggers, 2 views, and 4 owned sequences; both views retained `security_invoker=true`. The replay is intentionally limited to DDL and catalog inventory using non-equivalent test fixtures for external Auth/pg_net contracts.
+
+The first replay exposed FK ordering and duplicated constraint-backed indexes. A subsequent replay exposed SQL-language routine dependency ordering. These defects were corrected in the candidate and the final replay passed.
+
+**Gate remains BLOCKED for Production or behavioral restore.** Remaining blockers include the unresolved 61-row Production migration history (43 applied versions lack exact local source), provider-managed pg_net worker semantics, real Auth/JWT behavior, extension/version parity, Production roles/ACLs, and uncaptured live sequence counters. No Production migration or schema action is authorized by this CI result.
