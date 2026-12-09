@@ -22,19 +22,21 @@ Please identify the canonical documentation URL and its last-updated date. We do
 ## Provider-specific clarification
 
 ### Kifpool (کیف پول من)
-The reviewed quickstart demonstrates a public ticker request, while the documentation landing page advertises an Order Book WebSocket category. Please provide the exact order-book topic/URL, subscription payload, snapshot/delta semantics, and a sanitized example demonstrating sequence and timestamps. Also confirm current public rate and WebSocket connection limits.
+The provider's own homepage links to developer API documentation at https://api.kifpool.app/reference and to its official support center at https://kifpool.me/support. The support center explicitly provides 24/7 online chat and ticketing, plus telephone 021-91098404 (daily 08:00–22:00). Submit the technical evidence request through the official support chat/ticket and ask for API/market-data engineering escalation. The API reference is currently visible as a documentation portal, but its schema content was not extractable in this review; do not infer endpoint behavior from its title alone.
 
 ### Bit24
-A third-party SDK references a candidate order-book route, but we have not treated it as authoritative. Please confirm whether an official public order-book endpoint exists, its canonical host/path and schema, and whether API-key authentication is required for read-only depth. Please provide official documentation rather than relying on third-party SDK behavior.
+The provider's own homepage links to API management at https://bit24.cash/dashboard/api-management/ and its help center at https://bit24.cash/faq/. Its official contact information is published on that help center: Support@bit24.cash and 021-91070394. Send the inquiry to the published support email or official support channel and request routing to API/market-data engineering. API management appears to be account-gated; do not create credentials or grant permissions for this discovery phase.
 
 ### Tabdeal (تبدیل)
-The official Python SDK contains a REST depth method and a WebSocket depth subscription helper. Please confirm the current supported endpoint and response schema, whether the stream is snapshot or delta, how REST snapshot and WebSocket updates are synchronized, and the exact sequence/timestamp/reconnect guarantees. Please also confirm current limits and data-use terms.
+The provider's official contact page is https://tabdeal.org/contact-us and publishes info@tabdeal.org, telephone 021-91004409 (business days 09:00–19:00), and 24/7 online chat. Send the inquiry to the published email or official chat and request routing to API/market-data engineering. The official SDK contains REST depth and WebSocket depth helper methods, but exact snapshot/delta synchronization and sequence guarantees still require provider confirmation.
 
 ## Contact and escalation tracking (2026-12-09)
 
-- **Bit24:** its public Telegram channel identifies itself as Bit24 and publishes support telephone **021-91070394**. This is a verified public support route, not a verified technical/API contact. Ask support to route the inquiry to the market-data/API engineering team. The email address Support@bit24.cash appears in third-party exchange directories only in this review and is **not independently verified against an official Bit24 contact page**; do not treat it as confirmed until Bit24 validates it.
-- **Kifpool:** no provider-owned technical/API email or direct engineering contact was verified in this review. Use only the contact route linked from the provider's own website/docs and request escalation to API/market-data engineering; record the exact official URL before sending.
-- **Tabdeal:** the official SDK points to provider documentation, but no provider-owned technical/API email or direct engineering contact was verified in this review. Use only the contact route linked from the provider's own website/docs; record the exact official URL before sending.
+These are verified provider-owned public contact routes, not verified engineering contacts:
+
+- **Kifpool:** https://kifpool.me/support — 24/7 online chat and ticket; telephone 021-91098404, daily 08:00–22:00. Official developer documentation: https://api.kifpool.app/reference.
+- **Bit24:** Support@bit24.cash; telephone 021-91070394; official help center: https://bit24.cash/faq/; API management: https://bit24.cash/dashboard/api-management/.
+- **Tabdeal:** info@tabdeal.org; telephone 021-91004409 on business days 09:00–19:00; 24/7 online chat; official contact page: https://tabdeal.org/contact-us.
 
 ### Follow-up schedule
 1. After sending through a verified provider channel, record the sent date, channel, ticket/reference number, and exact request version.
@@ -52,4 +54,4 @@ The official Python SDK contains a REST depth method and a WebSocket depth subsc
 
 ## Safeguards
 
-No provider endpoint was called while preparing this document. Do not send API keys, passwords, private account data, or trading credentials in response to this inquiry. DigiArz does not require order-placement permission for this discovery phase.
+No provider API endpoint was called while preparing this document. Do not send API keys, passwords, private account data, or trading credentials in response to this inquiry. DigiArz does not require order-placement permission for this discovery phase.
