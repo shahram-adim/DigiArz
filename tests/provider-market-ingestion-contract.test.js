@@ -56,7 +56,7 @@ test('rejects market identity, timestamp, sequence, stale and future evidence', 
   const wrongMarket = JSON.stringify({ ...JSON.parse(body), marketId: 'ETH-USDT' });
   assert.equal(parse({ body: wrongMarket }).reason, 'provider_market_identity_mismatch');
   const noSequence = JSON.stringify({ ...JSON.parse(body), sequence: '' });
-  assert.equal(parse({ body: noSequence }).reason, 'provider_sequence_missing');
+  assert.equal(parse({ body: noSequence }).reason, 'provider_sequence_missing_or_non_numeric');
   const stale = JSON.stringify({ ...JSON.parse(body), timestamp: '2026-12-09T14:59:29.000Z' });
   assert.equal(parse({ body: stale }).reason, 'provider_timestamp_stale_or_invalid');
   const future = JSON.stringify({ ...JSON.parse(body), timestamp: '2026-12-09T15:00:01.000Z' });
