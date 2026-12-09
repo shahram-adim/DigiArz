@@ -1,7 +1,7 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
-const DECIMAL = /^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,24})?$/;
+const DECIMAL = /^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,24})?$/;
 
 function reject(reason) { return Object.freeze({ status: 'rejected', reason }); }
 function positiveDecimal(value) {
@@ -31,7 +31,7 @@ function parseProviderMarketObservation(input, options = {}) {
   if (tls_valid !== true) return reject('tls_validation_failed');
   if (redirected === true) return reject('redirect_not_permitted');
   if (http_status !== 200) return reject('http_status_not_success');
-  if (typeof content_type !== 'string' || !/^application\\/(?:json|[^;]+\\+json)(?:\\s*;|$)/i.test(content_type))
+  if (typeof content_type !== 'string' || !/^application\/(?:json|[^;]+\+json)(?:\s*;|$)/i.test(content_type))
     return reject('unexpected_content_type');
   if (typeof body !== 'string' || Buffer.byteLength(body, 'utf8') > max_body_bytes)
     return reject('body_missing_or_too_large');
