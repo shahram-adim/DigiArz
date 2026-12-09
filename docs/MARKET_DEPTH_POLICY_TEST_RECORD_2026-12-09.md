@@ -26,3 +26,14 @@ The Node test suite covers BUY and SELL depth walks, both slippage ceilings, sta
 ## Remaining blockers
 
 The trusted low-depth source/threshold, quote/depth persistence contract, fee and fee asset, settlement quantum, reservation sizing, minimum partial fill and residual release remain unresolved owner decisions. No Production migration, permission, worker, cron, deployment or merge is authorized by this record.
+
+## Verified CI results
+
+The branch-only CI rehearsal completed successfully on commit `84c8064624307d9320e25cd88a3c0fe8e30160d2`:
+
+- [PostgreSQL 17 disposable rehearsal — run 13](https://github.com/shahram-adim/DigiArz/actions/runs/48323228786): passed.
+- [Adapter and market policy tests — run 21](https://github.com/shahram-adim/DigiArz/actions/runs/48323228831): passed; 8 adapter contract tests and 10 market-depth policy tests.
+- SQL security assertions verified pinned `search_path` for every SECURITY DEFINER prototype function, no EXECUTE privilege for `anon` or `PUBLIC`, and expected authenticated RPC grants.
+- Two simultaneous authenticated Limit requests with the same idempotency key returned the same order ID; exactly one order, one reservation and one reserve-ledger entry were recorded.
+
+These are disposable PostgreSQL 17 prototype tests with synthetic identities and balances only. They are not a Production compatibility certification and do not authorize deployment.
