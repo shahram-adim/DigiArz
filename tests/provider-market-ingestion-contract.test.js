@@ -78,6 +78,17 @@ test('rejects invalid decimal values, unsorted and crossed books', () => {
   assert.equal(parse({ body: crossed }).reason, 'crossed_or_locked_order_book');
 });
 
+test('compares high-precision decimal prices exactly and enforces level bounds', () => {
+  const highPrecision = JSON.stringify({
+    ...JSON.parse(body),
+    bids: [{ price: '99.000000000000000000000002', quantity: '1' },
+      { price: '99.000000000000000000000001', quantity: '1' }],
+    asks: [{ price: '100.000000000000000000000001', quantity: '1' }]
+  });
+  assert.equal(parse({ body: highPrecision }).status, 'accepted_for_private_ingestion_review');
+  assert.equal(parse({}, { max_levels: 1 }).reason, 'order_book_exceeds_level_limit');
+});
+
 test('rejects malformed or missing book sides and received timestamp', () => {
   const empty = JSON.stringify({ ...JSON.parse(body), asks: [] });
   assert.equal(parse({ body: empty }).reason, 'order_book_missing');
