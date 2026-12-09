@@ -59,3 +59,7 @@ A new disposable-only fixture, `tests/fixtures/canonical-market-depth-evidence.s
 The PostgreSQL 17 rehearsal now seeds synthetic snapshots and asserts BUY/SELL depth evaluation, low-depth 30 bps rejection, stale quote rejection, insufficient-depth rejection, missing-classification rejection, private-schema access denial, immutable evidence, and zero order/reservation side effects.
 
 Important remaining trust boundary: the fixture intentionally creates no ingestion API, provider credential, privileged ingest role, or live feed. Only the disposable database owner seeds evidence. A production-grade ingestion identity, provider authentication/signature checks, market-ID crosswalk, and operational reviewer authorization remain unimplemented and unapproved. The public Market intake RPC remains fail-closed.
+
+## SQL evaluator correction and expanded negative coverage
+
+The first PostgreSQL run exposed a depth-walk decrement bug in the new evaluator (it subtracted an unset variable). The evaluator now subtracts the current level quantity. The SQL rehearsal was expanded to assert rejection of crossed/locked and unsorted books in addition to the prior positive and negative cases. The initial SQL run failed as expected and was not counted as a pass; the corrected revision is awaiting CI verification.
