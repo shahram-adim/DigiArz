@@ -30,6 +30,19 @@ A third-party SDK references a candidate order-book route, but we have not treat
 ### Tabdeal (تبدیل)
 The official Python SDK contains a REST depth method and a WebSocket depth subscription helper. Please confirm the current supported endpoint and response schema, whether the stream is snapshot or delta, how REST snapshot and WebSocket updates are synchronized, and the exact sequence/timestamp/reconnect guarantees. Please also confirm current limits and data-use terms.
 
+## Contact and escalation tracking (2026-12-09)
+
+- **Bit24:** its public Telegram channel identifies itself as Bit24 and publishes support telephone **021-91070394**. This is a verified public support route, not a verified technical/API contact. Ask support to route the inquiry to the market-data/API engineering team. The email address Support@bit24.cash appears in third-party exchange directories only in this review and is **not independently verified against an official Bit24 contact page**; do not treat it as confirmed until Bit24 validates it.
+- **Kifpool:** no provider-owned technical/API email or direct engineering contact was verified in this review. Use only the contact route linked from the provider's own website/docs and request escalation to API/market-data engineering; record the exact official URL before sending.
+- **Tabdeal:** the official SDK points to provider documentation, but no provider-owned technical/API email or direct engineering contact was verified in this review. Use only the contact route linked from the provider's own website/docs; record the exact official URL before sending.
+
+### Follow-up schedule
+1. After sending through a verified provider channel, record the sent date, channel, ticket/reference number, and exact request version.
+2. If there is no acknowledgement after **3 business days**, send one concise follow-up in the same official thread/channel.
+3. If there is still no substantive response after a further **5 business days**, escalate once through another provider-owned support channel and request a technical owner.
+4. If the provider does not respond or cannot supply the evidence, mark it **NO RESPONSE / HOLD** and proceed with other providers that can meet the same acceptance criteria. Do not infer permission, invent endpoints, scrape undocumented interfaces, or activate unverified pairs.
+5. A support acknowledgement is not technical approval. Only provider-authoritative evidence and explicit data-use permission can move a provider to technical review.
+
 ## Internal acceptance rule
 
 - No response or incomplete evidence: keep provider status HOLD.
