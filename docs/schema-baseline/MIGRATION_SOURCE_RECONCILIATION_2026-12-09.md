@@ -359,3 +359,19 @@ The 55 direct payload recoveries are the key source recovery; the four Toman sna
 The 59-entry archive's historical integrity result validates archive file bytes against its own manifest; it does not prove that the four Toman snapshots or the later Wallex branch copy are the exact bytes applied in Production. The archive is evidence-only and must remain outside `supabase/migrations/`.
 
 **Replay gate remains BLOCKED.** The 61-row raw ledger export is not present as one authoritative artifact in the current branch; the one Wallex source remains missing; five candidate sources have unverified deployed-byte parity; and dependency/platform semantics, disposable full replay, and rollback rehearsal remain incomplete. No SQL was copied into the live migration directory or executed. No Production/Supabase state, ledger, Cron, Auth, Worker, order engine, merge, or deployment was changed.
+
+
+## Wallex missing-version exhaustive branch-tree check — 2026-12-09
+
+The complete recursive Git tree for the only branch returned by repository branch search for `wallex` / `trade` (`fix/wallex-no-trade-observation-2026-12-06`, PR #79, head `a4b0561dbbf37e96cf42f5aaef193a7a6cd98b96`) was inspected. The tree is not truncated.
+
+Relevant paths found:
+- `supabase/drafts/2026-12-06_wallex_quote_only_trade_status.sql` — explicitly marked DRAFT ONLY; it is not the applied-version migration path and cannot be promoted as the deployed SQL source.
+- `supabase/migrations/20261206171426_wallex_quote_only_trade_status_corrective.sql` — corrective follow-up only; blob `c70f8489af57e71a452db36a89593c8036795c90`.
+- `docs/WALLEX_QUOTE_ONLY_TRADE_STATUS_2026-12-06.md` — states that the first migration version `20261206134632` and corrective version `20261206171426` are both recorded in migration history, but does not contain the first migration SQL.
+
+No file named or versioned `20261206134632_wallex_quote_only_trade_status.sql` exists anywhere in that complete PR #79 branch tree. Repository commit search for `wallex_quote_only_trade_status`, `20261206134632`, and related distinctive terms also returned no source commit. The branch search surfaced no other Wallex-named branch.
+
+**Disposition:** the first Wallex migration remains the one confirmed missing source among the 61 rows. The PR #79 draft SQL is not a valid substitute. No source was fabricated or reconstructed from the corrective migration. Recover from the original deployment artifact/backup or a trusted copy of the exact applied SQL.
+
+This check did not query or change Supabase Production, the migration ledger, Cron, Auth, Worker, or order engine. No merge or deployment occurred.
