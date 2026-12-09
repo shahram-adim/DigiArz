@@ -210,3 +210,13 @@ A scan of relevant Toman, exchange-sync, and Wallex branches found one exact-ver
 **Disposition:** this recovers an exact-path repository copy for 1 of the 43 missing-version entries, so the repository-wide search is not entirely empty. However, the queried exact-path commit-history endpoint returned no commits, and no trusted Production-applied hash or deployment bundle is available. Therefore it is classified as **exact-path branch copy — provenance/application equivalence unverified**, not as proven Production source. It has not been copied into the reconstruction candidate or executed.
 
 All other missing versions remain unresolved. No Production/Supabase/Cron action was performed.
+
+
+### Broader branch-tree sweep
+
+A further targeted scan inspected the recursive Git trees of 58 repository branches (including the current mainline, Toman/provider, Wallex, exchange-sync, asset-catalog, and UI/build branches) for the exact version prefixes of the 23 gaps that had no candidate counterpart in the current PR tree.
+
+- No additional exact-version migration paths were found in those branch trees.
+- The only exact-path recovery found in the prior cross-branch pass remains `20261206171426_wallex_quote_only_trade_status_corrective.sql` on `fix/wallex-no-trade-observation-2026-12-06`.
+- This is a bounded scan of 58 selected branch trees, not a guarantee that every Git ref, deleted branch, release artifact, CI artifact, or external deployment bundle was searched.
+- The recovered Wallex file remains provenance/application-equivalence unverified; the other 22 of those 23 no-counterpart gaps remain unresolved in this branch-tree sweep.
