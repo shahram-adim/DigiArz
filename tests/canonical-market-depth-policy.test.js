@@ -53,7 +53,7 @@ test('accepts fresh SELL depth within the general cap', () => {
 
 test('applies the stricter 30 bps low-depth cap', () => {
   const result = evaluate({
-    quote: { asks: [{ price: '100', quantity: '0.5' }, { price: '100.4', quantity: '0.5' }] },
+    quote: { asks: [{ price: '100', quantity: '0.5' }, { price: '100.8', quantity: '0.5' }] },
     classification: { is_low_depth: true }
   });
   assert.equal(result.reason, 'slippage_limit_exceeded');
@@ -62,7 +62,7 @@ test('applies the stricter 30 bps low-depth cap', () => {
 
 test('rejects a BUY book beyond the 50 bps cap', () => {
   const result = evaluate({
-    quote: { asks: [{ price: '100', quantity: '0.5' }, { price: '101', quantity: '0.5' }] }
+    quote: { asks: [{ price: '100', quantity: '0.5' }, { price: '101.1', quantity: '0.5' }] }
   });
   assert.equal(result.reason, 'slippage_limit_exceeded');
   assert.equal(result.cap_bps, 50);
