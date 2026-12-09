@@ -375,3 +375,14 @@ No file named or versioned `20261206134632_wallex_quote_only_trade_status.sql` e
 **Disposition:** the first Wallex migration remains the one confirmed missing source among the 61 rows. The PR #79 draft SQL is not a valid substitute. No source was fabricated or reconstructed from the corrective migration. Recover from the original deployment artifact/backup or a trusted copy of the exact applied SQL.
 
 This check did not query or change Supabase Production, the migration ledger, Cron, Auth, Worker, or order engine. No merge or deployment occurred.
+
+
+## Ready-to-send recovery request (not sent)
+
+Target: Supabase Support, project reference `gfoaubfilhttnwjykaox`.
+
+Request the exact original SQL statement payload (`statements[1]`, if retained) and available deployment/audit provenance for migration version `20261206134632`, name `wallex_quote_only_trade_status`. Ask support to confirm whether the payload is retrievable from the project's migration history or deployment logs, and to provide an integrity hash or other provenance if available. Do not request credentials, secret values, user data, or unrelated database contents.
+
+For completeness, request provenance/hash confirmation (not a substitute for source) for the four Toman branch-snapshot SQL candidates and the Wallex corrective candidate already listed above. The immediate blocker is the exact body for `20261206134632`.
+
+This request is documentation only and has **not** been submitted. No support ticket was opened and no Production query was made.
