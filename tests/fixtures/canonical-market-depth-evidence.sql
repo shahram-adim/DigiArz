@@ -6,10 +6,31 @@
 CREATE SCHEMA canonical_private;
 REVOKE ALL ON SCHEMA canonical_private FROM PUBLIC, anon, authenticated;
 
+CREATE TABLE canonical_private.provider_market_crosswalk (
+  market_mapping_id uuid PRIMARY KEY,
+  provider_key text NOT NULL,
+  provider_market_id text NOT NULL CHECK (length(trim(provider_market_id)) > 0),
+  mapping_id uuid NOT NULL,
+  pair_id uuid NOT NULL,
+  quote_asset text NOT NULL CHECK (quote_asset='USDT'),
+  status text NOT NULL CHECK (status IN ('pending','verified','disabled')),
+  source_reference text NOT NULL CHECK (length(trim(source_reference)) > 0),
+  reviewed_by uuid,
+  reviewed_at timestamptz,
+  FOREIGN KEY (mapping_id,pair_id,provider_key)
+    REFERENCES public.canonical_provider_asset_mappings(mapping_id,pair_id,provider_key)
+    ON DELETE RESTRICT,
+  UNIQUE (provider_key,provider_market_id,quote_asset),
+  UNIQUE (market_mapping_id,pair_id,mapping_id,provider_key,provider_market_id,quote_asset),
+  CHECK ((status='verified' AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)
+      OR (status<>'verified' AND reviewed_at IS NULL))
+);
+
 CREATE TABLE canonical_private.market_book_snapshots (
   snapshot_id uuid PRIMARY KEY,
   pair_id uuid NOT NULL REFERENCES public.canonical_demo_pairs(pair_id) ON DELETE RESTRICT,
   mapping_id uuid NOT NULL,
+  market_mapping_id uuid NOT NULL,
   provider_key text NOT NULL,
   provider_asset_id text NOT NULL,
   provider_market_id text NOT NULL CHECK (length(trim(provider_market_id)) > 0),
@@ -23,7 +44,11 @@ CREATE TABLE canonical_private.market_book_snapshots (
   FOREIGN KEY (mapping_id,pair_id,provider_key,provider_asset_id)
     REFERENCES public.canonical_provider_asset_mappings
       (mapping_id,pair_id,provider_key,provider_asset_id) ON DELETE RESTRICT,
-  UNIQUE (snapshot_id,pair_id,mapping_id)
+  FOREIGN KEY (market_mapping_id,pair_id,mapping_id,provider_key,provider_market_id,quote_asset)
+    REFERENCES canonical_private.provider_market_crosswalk
+      (market_mapping_id,pair_id,mapping_id,provider_key,provider_market_id,quote_asset) ON DELETE RESTRICT,
+  UNIQUE (snapshot_id,pair_id,mapping_id),
+  UNIQUE (provider_market_id,source_sequence)
 );
 
 CREATE TABLE canonical_private.market_book_levels (
@@ -64,6 +89,12 @@ $immutable_evidence$;
 
 REVOKE ALL ON FUNCTION canonical_private.reject_evidence_mutation()
   FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER provider_market_crosswalk_immutable
+  BEFORE UPDATE OR DELETE ON canonical_private.provider_market_crosswalk
+  FOR EACH ROW EXECUTE FUNCTION canonical_private.reject_evidence_mutation();
+CREATE TRIGGER provider_market_crosswalk_no_truncate
+  BEFORE TRUNCATE ON canonical_private.provider_market_crosswalk
+  FOR EACH STATEMENT EXECUTE FUNCTION canonical_private.reject_evidence_mutation();
 CREATE TRIGGER market_snapshots_immutable
   BEFORE UPDATE OR DELETE ON canonical_private.market_book_snapshots
   FOR EACH ROW EXECUTE FUNCTION canonical_private.reject_evidence_mutation();
@@ -83,6 +114,7 @@ CREATE TRIGGER market_reviews_no_truncate
   BEFORE TRUNCATE ON canonical_private.market_depth_reviews
   FOR EACH STATEMENT EXECUTE FUNCTION canonical_private.reject_evidence_mutation();
 
+ALTER TABLE canonical_private.provider_market_crosswalk ENABLE ROW LEVEL SECURITY;
 ALTER TABLE canonical_private.market_book_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE canonical_private.market_book_levels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE canonical_private.market_depth_reviews ENABLE ROW LEVEL SECURITY;
@@ -158,6 +190,21 @@ BEGIN
       AND m.status='verified' AND m.reviewed_at IS NOT NULL
   ) THEN
     RETURN jsonb_build_object('status','rejected','reason','provider_mapping_unverified_or_mismatched');
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM canonical_private.provider_market_crosswalk x
+    WHERE x.market_mapping_id=v_snapshot.market_mapping_id
+      AND x.pair_id=v_snapshot.pair_id
+      AND x.mapping_id=v_snapshot.mapping_id
+      AND x.provider_key=v_snapshot.provider_key
+      AND x.provider_market_id=v_snapshot.provider_market_id
+      AND x.quote_asset=v_snapshot.quote_asset
+      AND x.status='verified'
+      AND x.reviewed_by IS NOT NULL
+      AND x.reviewed_at IS NOT NULL
+  ) THEN
+    RETURN jsonb_build_object('status','rejected','reason','provider_market_crosswalk_unverified');
   END IF;
 
   SELECT * INTO v_review
