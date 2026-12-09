@@ -229,3 +229,14 @@ A repository Actions-artifact search checked 1,054 listed artifacts (11 pages of
 The repository releases endpoint was also inspected; the returned release inventory contains Android debug APK releases, not an authoritative database migration source bundle. No release artifact is being treated as migration evidence.
 
 **Disposition:** this additional CI/release sweep did not recover any of the missing Production-applied SQL or the complete 61-row ledger. It does not prove that no artifact exists outside the searched Actions artifact pages, in deleted/expired artifacts, or in an external backup/deployment system. No artifacts were downloaded or restored; no Production or Supabase operation was performed.
+
+
+## Targeted GitHub code-index follow-up
+
+A second targeted code-index search queried eight distinctive migration identifiers: the approved-wallet defaults migration, exchange-observation creation, Iran exchange-sync scheduling, verified-pair auto-activation, atomic Toman refresh lease, Toman price precision/view preservation, Vault-backed Toman scheduler, and Wallex quote-only trade status.
+
+- The four older identifiers returned only the historical `supabase/MIGRATION_RECONCILIATION.md` inventory table, not executable migration SQL.
+- The four newer Toman/Wallex identifiers returned no indexed code result on the repository default branch.
+- No new source file was recovered or promoted.
+
+The code-index endpoint searches the default branch; it is not a complete all-refs search. Prior branch-tree scans remain the evidence for non-default branches. Production provenance and the complete 61-row ledger remain unresolved.
