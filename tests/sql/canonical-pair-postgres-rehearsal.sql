@@ -89,7 +89,7 @@ BEGIN
   END IF;
 
   v_summary := public.get_my_demo_wallet_summary();
-  IF v_summary->>'balance_usdt' <> '100' OR v_summary->>'available_usdt' <> '100' THEN
+  IF (v_summary->>'balance_usdt')::numeric <> 100 OR (v_summary->>'available_usdt')::numeric <> 100 THEN
     RAISE EXCEPTION 'Unexpected initial wallet summary: %',v_summary;
   END IF;
 
@@ -111,17 +111,17 @@ BEGIN
   END IF;
 
   v_summary := public.get_my_demo_wallet_summary();
-  IF v_summary->>'reserved_usdt' <> '10' OR v_summary->>'available_usdt' <> '90' THEN
+  IF (v_summary->>'reserved_usdt')::numeric <> 10 OR (v_summary->>'available_usdt')::numeric <> 90 THEN
     RAISE EXCEPTION 'Reservation conservation failed: %',v_summary;
   END IF;
 
   v_result := public.cancel_canonical_limit_order(v_order_id);
-  IF v_result->>'cancelled' <> 'true' OR v_result->>'released_amount' <> '10' THEN
+  IF v_result->>'cancelled' <> 'true' OR (v_result->>'released_amount')::numeric <> 10 THEN
     RAISE EXCEPTION 'Limit cancellation/release failed: %',v_result;
   END IF;
 
   v_summary := public.get_my_demo_wallet_summary();
-  IF v_summary->>'reserved_usdt' <> '0' OR v_summary->>'available_usdt' <> '100' THEN
+  IF (v_summary->>'reserved_usdt')::numeric <> 0 OR (v_summary->>'available_usdt')::numeric <> 100 THEN
     RAISE EXCEPTION 'Post-cancel wallet conservation failed: %',v_summary;
   END IF;
 
