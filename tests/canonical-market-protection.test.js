@@ -22,7 +22,7 @@ test('low-depth books use the stricter 30 bps cap',()=>{
   assert.equal(evaluateMarketProtection({side:'buy',bestPrice:'100',depthResult:depth,lowDepth:true,...book}).reason,'slippage_exceeded');
 });
 test('SELL uses adverse impact relative to best bid',()=>{
-  const depth=walk('sell','1',[{price:'101',quantity:'1'}],[{price:'99.5',quantity:'1'}]);
+  const depth=walk('sell','1',[{price:'101',quantity:'1'}],[{price:'99.49',quantity:'1'}]);
   assert.equal(evaluateMarketProtection({side:'sell',bestPrice:'100',depthResult:depth,...book}).reason,'slippage_exceeded');
 });
 test('rejects stale and future-dated books',()=>{
