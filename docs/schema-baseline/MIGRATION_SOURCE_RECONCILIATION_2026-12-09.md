@@ -196,3 +196,17 @@ A targeted recovery search was run for 11 representative missing exact-version m
 - GitHub REST commit history queried by exact path for 11 representative missing migration filenames returned zero commits for every path.
 
 **Result:** these searches did not recover an authoritative original SQL source for any of the sampled missing migration paths. This is a bounded repository-history search, not proof that no external deployment artifact exists. The 43-source gap remains unresolved; no reconstructed SQL has been substituted for missing history.
+
+
+## Cross-branch recovery — exact-path Wallex corrective candidate
+
+A scan of relevant Toman, exchange-sync, and Wallex branches found one exact-version filename absent from the current PR branch tree:
+
+- Applied version/name in the captured inventory: `20261206171426_wallex_quote_only_trade_status_corrective`
+- Exact-path file found on branch `fix/wallex-no-trade-observation-2026-12-06`: `supabase/migrations/20261206171426_wallex_quote_only_trade_status_corrective.sql`
+- Retrieved Git blob SHA: `c70f8489af57e71a452db36a89593c8036795c90`
+- Content adds/normalizes `trade_status`, `last_trade_at`, and `quote_fetched_at` on `public.market_toman_prices`; it explicitly clears `last_trade_at` only when equal to `fetched_at`.
+
+**Disposition:** this recovers an exact-path repository copy for 1 of the 43 missing-version entries, so the repository-wide search is not entirely empty. However, the queried exact-path commit-history endpoint returned no commits, and no trusted Production-applied hash or deployment bundle is available. Therefore it is classified as **exact-path branch copy — provenance/application equivalence unverified**, not as proven Production source. It has not been copied into the reconstruction candidate or executed.
+
+All other missing versions remain unresolved. No Production/Supabase/Cron action was performed.
