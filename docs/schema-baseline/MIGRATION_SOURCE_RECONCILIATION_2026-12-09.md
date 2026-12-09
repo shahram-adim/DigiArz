@@ -240,3 +240,27 @@ A second targeted code-index search queried eight distinctive migration identifi
 - No new source file was recovered or promoted.
 
 The code-index endpoint searches the default branch; it is not a complete all-refs search. Prior branch-tree scans remain the evidence for non-default branches. Production provenance and the complete 61-row ledger remain unresolved.
+
+
+## Critical recovery discovery — PR #75 applied-migration evidence archive
+
+A historical PR-file inventory was expanded to inspect SQL and archive files in PR #75, not only the current default branch. This found the previously overlooked directory `supabase/recovered_migrations/` on branch `audit/56-asset-reconciliation-clean-2026-12-02`.
+
+The archive README and manifest establish:
+- Snapshot date: 2026-12-04; archived ledger coverage: **59 versions / 59 SQL files**.
+- **55 SQL bodies** were recovered read-only on 2026-12-01 from the Production `supabase_migrations.schema_migrations` rows, using each row's `statements[1]` payload.
+- **4 later Toman files** were copied from the PR #76 rollout branch. Their exact deployed SQL-byte parity is explicitly **unverified**, because the ledger stores version/name metadata rather than the SQL bytes for those entries.
+- The archive is intentionally outside `supabase/migrations/`; its README says **evidence archive only — never replay**.
+- PR #75's documented integrity test recomputes Git blob SHA-1 for all 59 archived files and checks manifest/file coverage. Its recorded CI run #47042731101 passed that archive-integrity check. Integrity confirms the archived bytes match their manifest, not that every file is a safe ordered replay set.
+
+The PR #75 reconciliation document also records a fresh 2026-12-04 comparison of the 59-entry archive against then-current `main`: 18 exact filename overlaps (0 byte-identical blobs), 41 archive filenames absent from main, and 22 main migration filenames absent from the archive. A later content review found 14/18 normalized-text equal; four pairs required further review. These are historical 2026-12-04 comparison figures, not a fresh comparison against the 2026-12-09 branch state.
+
+### Reconciliation against the later 61-row inventory
+
+The newer read-only inventory captured for this report contains 61 applied rows through `20261206171426`. Relative to the 2026-12-04 59-entry archive, the two later versions are:
+- `20261206134632_wallex_quote_only_trade_status` — no exact-version SQL source located in the inspected repository refs.
+- `20261206171426_wallex_quote_only_trade_status_corrective` — exact-path SQL file exists on PR #79 branch `fix/wallex-no-trade-observation-2026-12-06` (blob `c70f8489af57e71a452db36a89593c8036795c90`), but its deployed-byte parity/provenance remains unverified.
+
+**Corrected source status:** the earlier statement that 43 applied versions lack source was based on comparing the 61-row inventory only with the 40 files in current `main/supabase/migrations/`. It did not account for PR #75's separate evidence archive. The evidence now located is 55 ledger-stored SQL bodies with archive integrity checks, 4 Toman branch snapshots with unverified deployed parity, 1 later Wallex exact-path branch copy with unverified deployed parity, and 1 later Wallex version still missing a source file. Do not describe the 43-file main-branch gap as 43 unrecovered migrations.
+
+This discovery improves source coverage but **does not clear the replay gate**: the archive is not the active migration directory, 4+1 files have unverified applied-byte parity, the 61-row ledger and archive need a single row-by-row reconciliation, and dependency/order/platform semantics plus source-faithful disposable replay and rollback remain open. No recovered SQL was copied into `supabase/migrations/`; no migration was executed; no Supabase/Production object or ledger was changed; no merge or deployment occurred.
