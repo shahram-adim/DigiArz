@@ -69,3 +69,5 @@ The first PostgreSQL run exposed a depth-walk decrement bug in the new evaluator
 The private evidence fixture now also requires a separately reviewed provider-market crosswalk. Each snapshot references the exact reviewed tuple of provider key, provider market ID, provider asset ID, canonical pair, quote asset and underlying verified asset mapping. The evaluator rechecks the crosswalk's verified status and reviewer evidence at evaluation time. A provider ticker or asset mapping alone can no longer stand in for an exact executable market identity.
 
 The crosswalk is immutable and private alongside snapshots, levels and low-depth reviews. CI seeds only a synthetic reviewed BTC-USDT market identity. No real exchange market has been approved or connected.
+
+The SQL rehearsal now also seeds the exact reviewed provider-market crosswalk. A snapshot insert explicitly carries the provider market ID as a distinct field from the provider asset ID; the composite foreign key binds both to the same canonical pair and mapping. The final crosswalk-integrated revision is awaiting its PostgreSQL run.
