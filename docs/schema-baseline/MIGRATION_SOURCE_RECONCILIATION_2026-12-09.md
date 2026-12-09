@@ -264,3 +264,98 @@ The newer read-only inventory captured for this report contains 61 applied rows 
 **Corrected source status:** the earlier statement that 43 applied versions lack source was based on comparing the 61-row inventory only with the 40 files in current `main/supabase/migrations/`. It did not account for PR #75's separate evidence archive. The evidence now located is 55 ledger-stored SQL bodies with archive integrity checks, 4 Toman branch snapshots with unverified deployed parity, 1 later Wallex exact-path branch copy with unverified deployed parity, and 1 later Wallex version still missing a source file. Do not describe the 43-file main-branch gap as 43 unrecovered migrations.
 
 This discovery improves source coverage but **does not clear the replay gate**: the archive is not the active migration directory, 4+1 files have unverified applied-byte parity, the 61-row ledger and archive need a single row-by-row reconciliation, and dependency/order/platform semantics plus source-faithful disposable replay and rollback remain open. No recovered SQL was copied into `supabase/migrations/`; no migration was executed; no Supabase/Production object or ledger was changed; no merge or deployment occurred.
+
+
+## Row-by-row 61-version source reconciliation — 2026-12-09
+
+This reconciliation aligns the 2026-12-04 59-entry archive manifest with the later 61-version applied-ledger inventory captured through 2026-12-06. It is a repository-evidence reconciliation, not a fresh Production query.
+
+### 55 exact ledger-payload archive entries
+
+The following 55 manifest rows have no `source_note`: the archive README states their SQL bodies were recovered read-only from each corresponding Production `schema_migrations.statements[1]` payload. Their archive Git blob SHA values are recorded in `supabase/recovered_migrations/ledger-manifest.json`; the archive-integrity workflow validates each file against that manifest.
+
+| Applied version | Applied name | Archived SQL path | Evidence status |
+|---|---|---|---|
+| `20261113153808` | `approved_wallet_defaults_fees_and_coin_reviews` | `supabase/recovered_migrations/20261113153808_approved_wallet_defaults_fees_and_coin_reviews.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113154323` | `assign_confirmed_super_admin` | `supabase/recovered_migrations/20261113154323_assign_confirmed_super_admin.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113154736` | `secure_admin_wallet_management` | `supabase/recovered_migrations/20261113154736_secure_admin_wallet_management.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113154750` | `add_admin_role_probe` | `supabase/recovered_migrations/20261113154750_add_admin_role_probe.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113154844` | `use_toman_units_in_admin_credit_ui` | `supabase/recovered_migrations/20261113154844_use_toman_units_in_admin_credit_ui.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113154926` | `move_admin_privilege_logic_to_private_schema` | `supabase/recovered_migrations/20261113154926_move_admin_privilege_logic_to_private_schema.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113161641` | `enforce_active_accounts_in_demo_trade_and_limit_engine` | `supabase/recovered_migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113162051` | `add_demo_take_profit_stop_loss_engine` | `supabase/recovered_migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113162130` | `lock_market_price_during_conditional_execution` | `supabase/recovered_migrations/20261113162130_lock_market_price_during_conditional_execution.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113162154` | `record_conditional_reservation_consumption` | `supabase/recovered_migrations/20261113162154_record_conditional_reservation_consumption.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113162233` | `index_conditional_execution_order_reference` | `supabase/recovered_migrations/20261113162233_index_conditional_execution_order_reference.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113163743` | `20261113170000_recover_stalled_crypto_asset_sync` | `supabase/recovered_migrations/20261113163743_recover_stalled_crypto_asset_sync.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113163947` | `20261113171000_add_admin_curated_market_assets` | `supabase/recovered_migrations/20261113163947_add_admin_curated_market_assets.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113164521` | `20261113172000_harden_admin_market_listing_access` | `supabase/recovered_migrations/20261113164521_harden_admin_market_listing_access.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113165725` | `20261113180000_add_admin_pair_activation_engine` | `supabase/recovered_migrations/20261113165725_add_admin_pair_activation_engine.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113165747` | `20261113180500_fix_market_price_decimal_parser` | `supabase/recovered_migrations/20261113165747_fix_market_price_decimal_parser.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113165806` | `20261113181000_show_live_prices_for_curated_assets` | `supabase/recovered_migrations/20261113165806_show_live_prices_for_curated_assets.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113170056` | `20261113182000_rate_limit_manual_market_refresh` | `supabase/recovered_migrations/20261113170056_rate_limit_manual_market_refresh.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113170216` | `20261113183000_index_market_pair_admin_audit` | `supabase/recovered_migrations/20261113170216_index_market_pair_admin_audit.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113170328` | `20261113184000_prevent_curated_ticker_collisions` | `supabase/recovered_migrations/20261113170328_prevent_curated_ticker_collisions.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113173506` | `admin_on_demand_crypto_asset_refresh` | `supabase/recovered_migrations/20261113173506_admin_on_demand_crypto_asset_refresh.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113175312` | `allow_existing_pair_in_admin_asset_listing` | `supabase/recovered_migrations/20261113175312_allow_existing_pair_in_admin_asset_listing.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261113181827` | `add_stop_limit_order_engine` | `supabase/recovered_migrations/20261113181827_add_stop_limit_order_engine.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261114143035` | `get_my_order_reservations_rpc` | `supabase/recovered_migrations/20261114143035_get_my_order_reservations_rpc.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115101709` | `create_exchange_asset_observations` | `supabase/recovered_migrations/20261115101709_create_exchange_asset_observations.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115102729` | `schedule_iran_exchange_asset_sync` | `supabase/recovered_migrations/20261115102729_schedule_iran_exchange_asset_sync.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115102927` | `fix_exchange_sync_response_json_cast` | `supabase/recovered_migrations/20261115102927_fix_exchange_sync_response_json_cast.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115103227` | `auto_list_verified_exchange_assets` | `supabase/recovered_migrations/20261115103227_auto_list_verified_exchange_assets.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115103507` | `schedule_bit24_exchange_asset_sync` | `supabase/recovered_migrations/20261115103507_schedule_bit24_exchange_asset_sync.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115105721` | `admin_exchange_asset_sync_monitoring` | `supabase/recovered_migrations/20261115105721_admin_exchange_asset_sync_monitoring.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115105956` | `restrict_exchange_sync_worker_execution` | `supabase/recovered_migrations/20261115105956_restrict_exchange_sync_worker_execution.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115125926` | `expand_market_price_precision_for_micro_assets` | `supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115130430` | `fetch_coin_gecko_market_price_overflow_ids` | `supabase/recovered_migrations/20261115130430_fetch_coin_gecko_market_price_overflow_ids.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115134357` | `add_kifpool_to_scheduled_exchange_asset_sync` | `supabase/recovered_migrations/20261115134357_add_kifpool_to_scheduled_exchange_asset_sync.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115134855` | `avoid_relisting_unchanged_exchange_asset_matches` | `supabase/recovered_migrations/20261115134855_avoid_relisting_unchanged_exchange_asset_matches.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115135818` | `prefer_kifpool_coingecko_id_with_exact_asset_name` | `supabase/recovered_migrations/20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115140035` | `preserve_kifpool_exact_id_matches_in_unmatched_fallback` | `supabase/recovered_migrations/20261115140035_preserve_kifpool_exact_id_matches_in_unmatched_fallback.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115142131` | `allow_verified_kifpool_legacy_name_aliases` | `supabase/recovered_migrations/20261115142131_allow_verified_kifpool_legacy_name_aliases.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115142357` | `allow_verified_kifpool_kishu_short_name_alias` | `supabase/recovered_migrations/20261115142357_allow_verified_kifpool_kishu_short_name_alias.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115142521` | `allow_verified_kifpool_cfg_jup_exact_id_aliases` | `supabase/recovered_migrations/20261115142521_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115142620` | `prioritize_exact_name_matches_for_kifpool_assets` | `supabase/recovered_migrations/20261115142620_prioritize_exact_name_matches_for_kifpool_assets.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115143015` | `allow_verified_kifpool_rebrand_aliases` | `supabase/recovered_migrations/20261115143015_allow_verified_kifpool_rebrand_aliases.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115143050` | `allow_verified_kifpool_additional_name_aliases` | `supabase/recovered_migrations/20261115143050_allow_verified_kifpool_additional_name_aliases.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115143223` | `allow_verified_kifpool_exact_id_name_aliases_batch` | `supabase/recovered_migrations/20261115143223_allow_verified_kifpool_exact_id_name_aliases_batch.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115143450` | `allow_verified_kifpool_legacy_coin_id_transition` | `supabase/recovered_migrations/20261115143450_allow_verified_kifpool_legacy_coin_id_transition.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261115143827` | `bound_stop_limit_invalid_reservation_retries` | `supabase/recovered_migrations/20261115143827_bound_stop_limit_invalid_reservation_retries.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261116195749` | `fix_iran_exchange_sync_gzip_responses` | `supabase/recovered_migrations/20261116195749_fix_iran_exchange_sync_gzip_responses.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261116195814` | `deduplicate_iran_exchange_sync_rows` | `supabase/recovered_migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261116200009` | `auto_list_unmatched_iran_exchange_assets` | `supabase/recovered_migrations/20261116200009_auto_list_unmatched_iran_exchange_assets.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261116201639` | `auto_activate_verified_exchange_pairs` | `supabase/recovered_migrations/20261116201639_auto_activate_verified_exchange_pairs.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261116203709` | `limit_primary_coingecko_batch_to_515_ids` | `supabase/recovered_migrations/20261116203709_limit_primary_coingecko_batch_to_515_ids.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261116205451` | `stagger_market_price_overflow_and_refresh_exchange_discovery` | `supabase/recovered_migrations/20261116205451_stagger_market_price_overflow_and_refresh_exchange_discovery.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261121045434` | `digiarz_backpressure_and_exchange_sync_bloat_guards` | `supabase/recovered_migrations/20261121045434_digiarz_backpressure_and_exchange_sync_bloat_guards.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261121045531` | `snapshot_pg_net_unlogged_queue_before_recovery` | `supabase/recovered_migrations/20261121045531_snapshot_pg_net_unlogged_queue_before_recovery.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+| `20261121050216` | `temporarily_throttle_exchange_asset_processors_20261121` | `supabase/recovered_migrations/20261121050216_temporarily_throttle_exchange_asset_processors_20261121.sql` | Recovered from Production ledger statements; archive SHA-1 integrity recorded |
+
+### Six later applied rows
+
+| Applied version | Applied name | Candidate archived/repository path | Evidence status |
+|---|---|---|---|
+| `20261203213113` | `add_atomic_toman_market_history_writer` | `20261203120000_add_atomic_toman_market_history_writer.sql` | Branch snapshot from PR #76; deployed-byte parity unverified. |
+| `20261203213116` | `add_atomic_toman_refresh_lease` | `20261203121500_add_atomic_toman_refresh_lease.sql` | Branch snapshot from PR #76; deployed-byte parity unverified. |
+| `20261204085216` | `widen_toman_price_precision_preserve_view` | `20261204103000_widen_toman_price_precision_preserve_view.sql` | Branch snapshot from PR #76; deployed-byte parity unverified. |
+| `20261204085510` | `add_vault_backed_toman_refresh_scheduler` | `20261204110000_add_vault_backed_toman_refresh_scheduler.sql` | Branch snapshot from PR #76; deployed-byte parity unverified. |
+| `20261206134632` | `wallex_quote_only_trade_status` | `—` | No source file recovered. |
+| `20261206171426` | `wallex_quote_only_trade_status_corrective` | `supabase/migrations/20261206171426_wallex_quote_only_trade_status_corrective.sql` | Exact-path branch copy on PR #79; deployed-byte parity/provenance unverified. |
+
+### Reconciled totals
+
+- **61** applied-ledger versions in the later inventory.
+- **55/61** have SQL bodies recovered directly from the Production ledger payload and archived with manifest hashes.
+- **4/61** have same-purpose Toman SQL snapshots from PR #76, but the applied ledger stores version/name rather than SQL bytes; exact deployed-byte identity is unverified.
+- **1/61** has an exact-path Wallex corrective branch copy, but its Production-applied provenance/byte parity is unverified.
+- **1/61** (Wallex quote-only trade status, version `20261206134632`) has no recovered SQL source in the inspected repository evidence.
+- Therefore, **60/61 have a candidate SQL body or branch copy**, but only 55 are evidenced as direct ledger-payload recoveries. Do not call all 60 authoritative deployed sources.
+
+### Important interpretation
+
+The 55 direct payload recoveries are the key source recovery; the four Toman snapshots must not be mistaken for exact timestamp matches. Their archive filenames use versions `20261203120000`, `20261203121500`, `20261204103000`, and `20261204110000`, while the later captured ledger inventory uses `20261203213113`, `20261203213116`, `20261204085216`, and `20261204085510`. Mapping is by migration purpose/name only and remains provenance-unverified.
+
+The 59-entry archive's historical integrity result validates archive file bytes against its own manifest; it does not prove that the four Toman snapshots or the later Wallex branch copy are the exact bytes applied in Production. The archive is evidence-only and must remain outside `supabase/migrations/`.
+
+**Replay gate remains BLOCKED.** The 61-row raw ledger export is not present as one authoritative artifact in the current branch; the one Wallex source remains missing; five candidate sources have unverified deployed-byte parity; and dependency/platform semantics, disposable full replay, and rollback rehearsal remain incomplete. No SQL was copied into the live migration directory or executed. No Production/Supabase state, ledger, Cron, Auth, Worker, order engine, merge, or deployment was changed.
