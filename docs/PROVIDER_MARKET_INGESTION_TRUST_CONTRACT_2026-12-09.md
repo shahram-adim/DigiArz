@@ -79,4 +79,12 @@ A provider-neutral, pure parser now exists at `src/provider-market-ingestion-con
 
 The adapter workflow now runs this test file. The parser is not a network client, does not verify TLS or provider signatures itself, does not persist data, does not manage durable replay state, and does not approve market mappings. Those duties must be implemented in a separately reviewed server-side service after provider-by-provider approval. The parser's caller-supplied transport/signature flags are testable inputs, not cryptographic proof.
 
-The first CI attempt caught an over-escaped regular-expression literal in the parser's content-type/decimal validators (syntax error before test execution). The regex literals were corrected; that failed run is not counted as a pass. The corrected parser revision is awaiting a fresh Actions run.
+The first CI attempt caught an over-escaped regular-expression literal in the parser's content-type/decimal validators (syntax error before test execution). The regex literals were corrected; that failed run is not counted as a pass. The corrected parser revision passed the adapter workflow.
+
+## Verified synthetic CI
+
+On parser revision `97a4055c148a95143c5057ae42ac084de5ee17a2`:
+- [Canonical pair adapter tests](https://github.com/shahram-adim/DigiArz/actions/runs/48325872346): success. 8 RPC contract tests, 10 market-depth policy tests, and 9 provider-ingestion contract tests all passed.
+- [PostgreSQL 17 disposable rehearsal](https://github.com/shahram-adim/DigiArz/actions/runs/48325872377): success, including the canonical schema/RPC rehearsal and concurrent duplicate Limit idempotency check.
+
+These runs verify only deterministic synthetic fixtures. They do not prove a real exchange endpoint, TLS session, signature, sequence semantics, production role, or live ingestion pipeline.
