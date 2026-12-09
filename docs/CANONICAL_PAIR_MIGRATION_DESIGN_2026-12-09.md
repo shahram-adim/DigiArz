@@ -162,3 +162,11 @@ The current prototype is not migration-ready:
 ## 9. Change-control statement
 
 This design does not authorize applying a migration, writing to Production, modifying permissions or policies, enabling the adapter, changing Auth/Cron/Workers, merging a PR, or deploying. The existing legacy system remains the active path. All next implementation work should begin in a disposable PostgreSQL 17 environment and remain branch-only.
+
+## 10. Market intake fail-closed change (2026-12-09)
+
+The disposable SQL prototype's `place_canonical_market_order` is now an explicit fail-closed stub. It raises SQLSTATE `0A000` and cannot create an order, reservation, ledger entry, or outbox event. The previous last-price-based implementation (including its 60-second quote window and hardcoded 100 bps reservation buffer) has been removed from the active fixture.
+
+This is intentional, not a feature regression: the current prototype quote table has only a price and observation timestamp, while the approved market policy requires timestamped bid/ask depth, depth-walk VWAP, a 30-second freshness ceiling, independently verified low-depth classification, and a separately approved fee/reservation policy. The 50/30 bps slippage ceilings are not reservation buffers.
+
+The PostgreSQL rehearsal now asserts that even a fresh synthetic last-price quote cannot pass Market intake and that no Market order or reservation is created. Limit intake remains separately tested. This remains a disposable prototype only; no Production code or database was changed.
