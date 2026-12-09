@@ -21,7 +21,7 @@ function parseProviderMarketObservation(input, options = {}) {
     approved_provider_key, approved_endpoint_id, approved_origin, market_id,
     quote_asset, signature_required = false, max_body_bytes = 262144,
     max_age_ms = 30000, max_levels = 100, now = Date.now(), previous_sequence = null,
-    previous_body_sha256 = null
+    previous_body_sha256 = null, require_consecutive_sequence = false
   } = options;
 
   if (provider_key !== approved_provider_key || endpoint_id !== approved_endpoint_id)
@@ -55,6 +55,8 @@ function parseProviderMarketObservation(input, options = {}) {
     const prior = String(previous_sequence);
     if (!/^(?:0|[1-9][0-9]*)$/.test(prior) || BigInt(payload.sequence) <= BigInt(prior))
       return reject('provider_sequence_replay_or_regression');
+    if (require_consecutive_sequence && BigInt(payload.sequence) !== BigInt(prior) + 1n)
+      return reject('provider_sequence_gap');
   }
   const body_sha256 = createHash('sha256').update(body, 'utf8').digest('hex');
   if (previous_body_sha256 && body_sha256 === previous_body_sha256)
