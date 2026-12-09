@@ -6,7 +6,7 @@ Define the evidence required before implementing or enabling a live market-data 
 
 ## Current decision
 
-**HOLD** for all three providers until the required official evidence is obtained and independently reviewed. A ticker, market-list entry, last-traded price, or asset listing is not proof of executable market depth and must not make an asset tradable.
+**HOLD** for all three providers until the required official evidence is obtained and independently reviewed. A ticker, market-list entry, last-traded price, or asset listing is not proof of executable market depth.
 
 ## Required provider evidence
 
@@ -58,9 +58,16 @@ Passing this checklist is not order acceptance, fill, settlement, or permission 
 
 | Provider | Evidence currently established | Missing / unverified | Decision |
 |---|---|---|---|
-| Kifpool | Public ticker example and general API documentation landing page were identified. | Official depth schema, snapshot/stream synchronization, sequence semantics, market filters, and DigiArz data-use permission. | HOLD |
+| Kifpool | Official docs landing page describes REST market endpoints and WebSocket Order Book capability; quickstart shows a public ticker endpoint and sample response. | Exact public depth endpoint/schema, snapshot/stream synchronization, sequence semantics, market filters, limits confirmation, and DigiArz data-use permission. | HOLD |
 | Bit24 | No authoritative public depth API contract established in the current audit. | Official market discovery and depth contract, timestamps/sequences, limits, filters, and data-use permission. | HOLD |
-| Tabdeal | No authoritative public depth API contract established in the current audit. | Official market discovery and depth contract, timestamps/sequences, limits, filters, and data-use permission. | HOLD |
+| Tabdeal | Official Tabdeal-Exchange/tabdeal-python SDK exposes unauthenticated spot depth(symbol, limit) and exchange_info(...) methods; SDK source also exposes future depth and exchange-info methods. | Canonical API base URL/version and exact response schema confirmation from current official docs, stream/snapshot sequencing, timestamps, limits, filters and trading permissions for each market, and DigiArz data-use permission. SDK evidence alone is not enough to enable an adapter. | HOLD |
+
+## Evidence references
+
+- Kifpool docs: https://docs.kifpool.io/
+- Kifpool public ticker quickstart: https://docs.kifpool.io/blog/api-quickstart.html
+- Tabdeal official SDK README: https://github.com/Tabdeal-Exchange/tabdeal-python
+- Tabdeal official SDK spot source: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py
 
 ## Explicit non-actions
 
