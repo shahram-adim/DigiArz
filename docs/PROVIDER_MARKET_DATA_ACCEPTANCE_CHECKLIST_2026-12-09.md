@@ -84,3 +84,9 @@ This document does not:
 ## Exit criteria
 
 Update the evidence register only when official documentation or written provider confirmation is available. Implement one provider adapter at a time, beginning with fixture-backed parser tests and an isolated read-only integration review. Production activation requires a separate explicit approval.
+
+## Implementation verification note — 2026-12-09
+
+The provider-agnostic ingestion contract now supports an opt-in consecutive-sequence guard for providers whose official stream contract explicitly guarantees contiguous update IDs. When enabled, a gap is rejected with `provider_sequence_gap`; when disabled, the existing monotonic replay/regression guard remains in effect. Regression coverage was added for both behaviors. GitHub Actions run [#63](https://github.com/shahram-adim/DigiArz/actions/runs/48327550010) passed all three jobs (RPC contract, market-depth policy, provider-ingestion contract) on commit `cee3e79ca40b38236cb8263f476c889345442c49`.
+
+This generic guard does **not** establish that any provider uses contiguous sequence IDs, does not validate any provider payload, and does not change the HOLD decision for Kifpool, Bit24, or Tabdeal.
