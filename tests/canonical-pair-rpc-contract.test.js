@@ -43,28 +43,20 @@ test('market and limit placement RPCs use canonical pair UUID and decimal-string
   ]);
 });
 
-test('conditional, Stop-Limit and Stop-Limit sell RPC contracts preserve exact arguments',async()=>{
-  const client=rpcClient(),api=create(client);
-  await api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1.25',trigger_price:'3.125',idempotency_key:request3});
-  await api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'2',trigger_price:'4',limit_price:'3.9',idempotency_key:request4});
-  await api.placeStopLimitSell({pair_id:pair,amount:'0.5',trigger_price:'7',limit_price:'6.8',idempotency_key:request5});
-  assert.deepEqual(client.calls,[
-    {name:'place_canonical_conditional_exit',args:{p_pair_id:pair,p_order_kind:'take_profit',p_amount:'1.25',p_trigger_price:'3.125',p_idempotency_key:request3}},
-    {name:'place_canonical_stop_limit_order',args:{p_pair_id:pair,p_side:'buy',p_amount:'2',p_trigger_price:'4',p_limit_price:'3.9',p_idempotency_key:request4}},
-    {name:'place_canonical_stop_limit_sell',args:{p_pair_id:pair,p_amount:'0.5',p_trigger_price:'7',p_limit_price:'6.8',p_idempotency_key:request5}}
-  ]);
+test('conditional and Stop-Limit write RPCs are not exposed before matching SQL functions exist',()=>{
+  const api=create(rpcClient());
+  assert.equal(api.placeConditionalExit,undefined);
+  assert.equal(api.placeStopLimitOrder,undefined);
+  assert.equal(api.placeStopLimitSell,undefined);
 });
 
-test('each supported cancellation type maps to its own RPC and canonical order UUID',async()=>{
+test('only SQL-prototyped Limit cancellation RPC is exposed',async()=>{
   const client=rpcClient(),api=create(client);
-  await api.cancelOrder({order_id:order,order_type:'limit'});
-  await api.cancelOrder({order_id:order,order_type:'conditional'});
-  await api.cancelOrder({order_id:order,order_type:'stop_limit'});
+  await api.cancelLimitOrder({order_id:order});
   assert.deepEqual(client.calls,[
-    {name:'cancel_canonical_limit_order',args:{p_order_id:order}},
-    {name:'cancel_canonical_conditional_order',args:{p_order_id:order}},
-    {name:'cancel_canonical_stop_limit_order',args:{p_order_id:order}}
+    {name:'cancel_canonical_limit_order',args:{p_order_id:order}}
   ]);
+  assert.equal(api.cancelOrder,undefined);
 });
 
 test('RPC adapter rejects ticker identity, invalid decimals, unsupported sides and cancellation types before RPC',async()=>{
@@ -75,11 +67,6 @@ test('RPC adapter rejects ticker identity, invalid decimals, unsupported sides a
   assert.throws(()=>api.placeMarketOrder({pair_id:pair,side:'buy',amount:'1e-8'}),/positive decimal string/);
   assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'hold',amount:'1',limit_price:'2',idempotency_key:request2}),/side/);
   assert.throws(()=>api.placeLimitOrder({pair_id:pair,side:'buy',amount:'1',limit_price:'2'}),/idempotency_key/);
-  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'take_profit',amount:'1',trigger_price:'2'}),/idempotency_key/);
-  assert.throws(()=>api.placeStopLimitOrder({pair_id:pair,side:'buy',amount:'1',trigger_price:'2',limit_price:'1.9'}),/idempotency_key/);
-  assert.throws(()=>api.placeStopLimitSell({pair_id:pair,amount:'1',trigger_price:'2',limit_price:'1.9'}),/idempotency_key/);
-  assert.throws(()=>api.placeConditionalExit({pair_id:pair,order_kind:'oco',amount:'1',trigger_price:'2'}),/Unsupported conditional/);
-  assert.throws(()=>api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
   assert.equal(client.calls.length,0);
 });
 
@@ -91,12 +78,11 @@ test('wallet summary RPC rejects a non-conserving reservation response',async()=
 });
 
 
-test('cancellation rejects malformed canonical IDs and unsupported types before RPC',async()=>{
+test('Limit cancellation rejects malformed canonical IDs before RPC',async()=>{
   const client=rpcClient(),api=create(client);
   for(const order_id of ['BTCUSDT','not-a-uuid','']) {
-    assert.throws(()=>api.cancelOrder({order_id,order_type:'limit'}),/canonical order UUID/);
+    assert.throws(()=>api.cancelLimitOrder({order_id}),/canonical order UUID/);
   }
-  assert.throws(()=>api.cancelOrder({order_id:order,order_type:'market'}),/cannot be cancelled/);
   assert.equal(client.calls.length,0);
 });
 
