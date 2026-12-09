@@ -218,7 +218,7 @@ BEGIN
     EXIT WHEN v_remaining=0;
     IF v_level.quantity < v_remaining THEN
       v_notional:=v_notional+(v_level.price*v_level.quantity);
-      v_remaining:=v_remaining-v_quantity;
+      v_remaining:=v_remaining-v_level.quantity;
     ELSE
       v_notional:=v_notional+(v_level.price*v_remaining);
       v_remaining:=0;
