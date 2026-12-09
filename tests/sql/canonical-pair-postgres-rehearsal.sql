@@ -135,7 +135,13 @@ INSERT INTO canonical_private.market_book_snapshots(
   'USDT',clock_timestamp(),'seq-4',repeat('d',64),'synthetic://book/4'),
  ('77777777-7777-4777-8777-777777777775','11111111-1111-4111-8111-111111111111',
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
-  'USDT',clock_timestamp(),'seq-5',repeat('e',64),'synthetic://book/5');
+  'USDT',clock_timestamp(),'seq-5',repeat('e',64),'synthetic://book/5'),
+ ('77777777-7777-4777-8777-777777777776','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp(),'seq-6',repeat('f',64),'synthetic://book/6'),
+ ('77777777-7777-4777-8777-777777777777','11111111-1111-4111-8111-111111111111',
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test-provider','btc-usdt','BTC-USDT',
+  'USDT',clock_timestamp(),'seq-7',repeat('1',64),'synthetic://book/7');
 
 INSERT INTO canonical_private.market_book_levels(snapshot_id,book_side,level_index,price,quantity) VALUES
  ('77777777-7777-4777-8777-777777777771','bid',1,99,2),
@@ -149,7 +155,12 @@ INSERT INTO canonical_private.market_book_levels(snapshot_id,book_side,level_ind
  ('77777777-7777-4777-8777-777777777774','bid',1,99,1),
  ('77777777-7777-4777-8777-777777777774','ask',1,100,0.25),
  ('77777777-7777-4777-8777-777777777775','bid',1,99,2),
- ('77777777-7777-4777-8777-777777777775','ask',1,100,2);
+ ('77777777-7777-4777-8777-777777777775','ask',1,100,2),
+ ('77777777-7777-4777-8777-777777777776','bid',1,101,2),
+ ('77777777-7777-4777-8777-777777777776','ask',1,100,2),
+ ('77777777-7777-4777-8777-777777777777','bid',1,99,2),
+ ('77777777-7777-4777-8777-777777777777','ask',1,100.5,2),
+ ('77777777-7777-4777-8777-777777777777','ask',2,100,2);
 
 INSERT INTO canonical_private.market_depth_reviews(
  snapshot_id,is_low_depth,classification_source,threshold_key,reviewed_by,reviewed_at,valid_until
@@ -161,6 +172,10 @@ INSERT INTO canonical_private.market_depth_reviews(
  ('77777777-7777-4777-8777-777777777773',false,'synthetic-review-v1','synthetic-threshold-v1',
   '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes'),
  ('77777777-7777-4777-8777-777777777774',false,'synthetic-review-v1','synthetic-threshold-v1',
+  '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes'),
+ ('77777777-7777-4777-8777-777777777776',false,'synthetic-review-v1','synthetic-threshold-v1',
+  '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes'),
+ ('77777777-7777-4777-8777-777777777777',false,'synthetic-review-v1','synthetic-threshold-v1',
   '88888888-8888-4888-8888-888888888888',clock_timestamp(),clock_timestamp()+interval '5 minutes');
 
 DO $depth_contract$
@@ -216,6 +231,18 @@ BEGIN
    '77777777-7777-4777-8777-777777777775','buy','1');
  IF v->>'reason'<>'low_depth_classification_unverified' THEN
    RAISE EXCEPTION 'Missing low-depth review was not rejected: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777776','buy','1');
+ IF v->>'reason'<>'crossed_or_locked_order_book' THEN
+   RAISE EXCEPTION 'Crossed/locked order book was not rejected: %',v;
+ END IF;
+
+ v:=canonical_private.evaluate_market_depth(
+   '77777777-7777-4777-8777-777777777777','buy','1');
+ IF v->>'reason'<>'order_book_not_sorted' THEN
+   RAISE EXCEPTION 'Unsorted order book was not rejected: %',v;
  END IF;
 
  BEGIN
