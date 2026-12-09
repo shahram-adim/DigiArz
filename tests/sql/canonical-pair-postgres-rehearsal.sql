@@ -126,6 +126,7 @@ DECLARE
   v_order_id uuid;
   v_visible_wallets integer;
   v_ledger_count integer;
+  v_market_rejected boolean := false;
 BEGIN
   SELECT count(*) INTO v_visible_wallets FROM public.canonical_demo_wallets;
   IF v_visible_wallets <> 1 THEN
@@ -135,6 +136,25 @@ BEGIN
   v_summary := public.get_my_demo_wallet_summary();
   IF (v_summary->>'balance_usdt')::numeric <> 100 OR (v_summary->>'available_usdt')::numeric <> 100 THEN
     RAISE EXCEPTION 'Unexpected initial wallet summary: %',v_summary;
+  END IF;
+
+  -- A last-price-only quote must never authorize Market intake.
+  BEGIN
+    PERFORM public.place_canonical_market_order(
+      '11111111-1111-4111-8111-111111111111','buy','1',
+      '66666666-6666-4666-8666-666666666666'
+    );
+    RAISE EXCEPTION 'Market intake unexpectedly accepted a last-price-only quote';
+  EXCEPTION WHEN SQLSTATE '0A000' THEN
+    IF SQLERRM NOT LIKE 'Market intake disabled:%' THEN RAISE; END IF;
+    v_market_rejected := true;
+  END;
+  IF NOT v_market_rejected
+     OR EXISTS (SELECT 1 FROM public.canonical_demo_orders WHERE order_type='market')
+     OR EXISTS (SELECT 1 FROM public.canonical_order_reservations r
+                JOIN public.canonical_demo_orders o ON o.id=r.order_id
+                WHERE o.order_type='market') THEN
+    RAISE EXCEPTION 'Fail-closed Market intake invariant failed';
   END IF;
 
   v_result := public.place_canonical_limit_order(
