@@ -46,3 +46,16 @@ Commit `b9e65cf17a763629226ebe97ce54861609fbb0e3` passed both branch-only workfl
 - [Adapter and market-depth policy — run 25](https://github.com/shahram-adim/DigiArz/actions/runs/48323623071): passed, including the 10 market-depth policy tests.
 
 The Market SQL RPC remains intentionally disabled until the timestamped bid/ask/depth evidence, server-side low-depth classification, and separately approved fee/reservation policy are implemented and tested. These results are disposable-only; Production remains unchanged.
+
+## Private SQL evidence contract added (branch-only)
+
+A new disposable-only fixture, `tests/fixtures/canonical-market-depth-evidence.sql`, adds a private `canonical_private` schema with:
+- Immutable order-book snapshot metadata, including exact pair/mapping/provider identity, provider market ID, USDT quote asset, source sequence/reference, payload SHA-256, observed and received timestamps.
+- Immutable normalized bid/ask levels with positive exact numeric prices/quantities and ordered level indices.
+- A separate private low-depth review record with reviewer, source, threshold key, review time and expiry.
+- A read-only SQL depth evaluator that reads persisted evidence (not caller JSON), revalidates the currently enabled pair and verified provider mapping, checks <=30-second freshness, both-side ordering, crossed/locked books, sufficient depth, depth-walk VWAP, and the 50/30 bps cap.
+- No grants to anon/authenticated, no table exposure, no writes from the evaluator, and immutable evidence triggers.
+
+The PostgreSQL 17 rehearsal now seeds synthetic snapshots and asserts BUY/SELL depth evaluation, low-depth 30 bps rejection, stale quote rejection, insufficient-depth rejection, missing-classification rejection, private-schema access denial, immutable evidence, and zero order/reservation side effects.
+
+Important remaining trust boundary: the fixture intentionally creates no ingestion API, provider credential, privileged ingest role, or live feed. Only the disposable database owner seeds evidence. A production-grade ingestion identity, provider authentication/signature checks, market-ID crosswalk, and operational reviewer authorization remain unimplemented and unapproved. The public Market intake RPC remains fail-closed.
