@@ -78,8 +78,8 @@ The first crosswalk-integrated SQL run caught an incomplete fixture edit: only t
 
 On branch head `15ae3e62c0aecbbc75b574437c414804773b3e0d`:
 
-- [PostgreSQL 17 disposable rehearsal — run 27](https://github.com/shahram-adim/DigiArz/actions/runs/48324924659): passed. Log markers confirm private immutable market-depth evidence and SQL evaluator, canonical schema/RPC rehearsal, and concurrent duplicate Limit idempotency.
-- [Adapter and market policy — run 33](https://github.com/shahram-adim/DigiArz/actions/runs/48324924387): passed; 8 adapter contract tests and 10 market-depth policy tests.
+- [PostgreSQL 17 disposable rehearsal — run 33](https://github.com/shahram-adim/DigiArz/actions/runs/48324924659): passed. Log markers confirm private immutable market-depth evidence and SQL evaluator, canonical schema/RPC rehearsal, and concurrent duplicate Limit idempotency.
+- [Adapter and market policy — run 41](https://github.com/shahram-adim/DigiArz/actions/runs/48324924387): passed; 8 adapter contract tests and 10 market-depth policy tests.
 - SQL negative cases include stale snapshots, missing low-depth review, insufficient depth, crossed/locked books and unsorted books. The evaluator created no orders or reservations.
 
 The SQL test proves behavior only against synthetic PostgreSQL data. It does not certify any live provider feed, prove provider signatures, or establish production reviewer/ingestion authorization. Market intake remains disabled.
