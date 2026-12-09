@@ -36,7 +36,7 @@ test('rejects insufficient depth without representing a fill',()=>{
 });
 test('Limit BUY never pays above limit and Limit SELL never receives below limit',()=>{
   const buy=walk('buy','1',[{price:'100.01',quantity:'1'}],[{price:'100',quantity:'1'}]);
-  const sell=walk('sell','1',[{price:'99.99',quantity:'1'}],[{price:'100',quantity:'1'}]);
+  const sell=walk('sell','1',[{price:'101',quantity:'1'}],[{price:'99.99',quantity:'1'}]);
   assert.equal(evaluateMarketProtection({side:'buy',bestPrice:'100',depthResult:buy,limitPrice:'100',...book}).reason,'limit_price_breached');
   assert.equal(evaluateMarketProtection({side:'sell',bestPrice:'100',depthResult:sell,limitPrice:'100',...book}).reason,'limit_price_breached');
 });
