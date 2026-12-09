@@ -5,7 +5,7 @@
 // The caller must supply independently verified classification evidence; a browser
 // caller cannot make this evidence authoritative. Recompute it server-side before intake.
 const SCALE = 10n ** 24n;
-const DECIMAL = /^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,24})?$/;
+const DECIMAL = /^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,24})?$/;
 
 function units(value, label) {
   if (typeof value !== 'string' || !DECIMAL.test(value)) throw new TypeError(label + ' must be an exact decimal string');
