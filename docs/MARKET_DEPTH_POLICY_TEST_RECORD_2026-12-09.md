@@ -37,3 +37,12 @@ The branch-only CI rehearsal completed successfully on commit `84c8064624307d932
 - Two simultaneous authenticated Limit requests with the same idempotency key returned the same order ID; exactly one order, one reservation and one reserve-ledger entry were recorded.
 
 These are disposable PostgreSQL 17 prototype tests with synthetic identities and balances only. They are not a Production compatibility certification and do not authorize deployment.
+
+## Latest fail-closed regression CI
+
+Commit `b9e65cf17a763629226ebe97ce54861609fbb0e3` passed both branch-only workflows:
+
+- [PostgreSQL 17 disposable rehearsal — run 17](https://github.com/shahram-adim/DigiArz/actions/runs/48323622289): passed, including the new assertion that last-price-only Market intake is rejected without creating an order or reservation, plus concurrent duplicate Limit idempotency.
+- [Adapter and market-depth policy — run 25](https://github.com/shahram-adim/DigiArz/actions/runs/48323623071): passed, including the 10 market-depth policy tests.
+
+The Market SQL RPC remains intentionally disabled until the timestamped bid/ask/depth evidence, server-side low-depth classification, and separately approved fee/reservation policy are implemented and tested. These results are disposable-only; Production remains unchanged.
