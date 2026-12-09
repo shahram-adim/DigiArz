@@ -48,6 +48,50 @@ BEGIN
   END IF;
 END $$;
 
+-- Security-definer hardening: every prototype SECURITY DEFINER function must pin
+-- search_path and deny execution to anon/PUBLIC; authenticated may execute only
+-- the four intentionally exposed RPCs.
+DO $
+DECLARE
+  f record;
+  v_authenticated boolean;
+BEGIN
+  FOR f IN
+    SELECT p.oid, p.proname, p.proconfig,
+           pg_get_function_identity_arguments(p.oid) AS identity_args
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public' AND p.prosecdef
+  LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM unnest(coalesce(f.proconfig, ARRAY[]::text[])) cfg
+      WHERE cfg = 'search_path=pg_catalog, public'
+    ) THEN
+      RAISE EXCEPTION 'SECURITY DEFINER function % lacks pinned search_path',f.proname;
+    END IF;
+    IF has_function_privilege('anon',f.oid,'EXECUTE') THEN
+      RAISE EXCEPTION 'anon can execute SECURITY DEFINER function %',f.proname;
+    END IF;
+    IF EXISTS (
+      SELECT 1
+      FROM aclexplode(coalesce(
+        (SELECT proacl FROM pg_proc WHERE oid=f.oid),
+        acldefault('f',(SELECT proowner FROM pg_proc WHERE oid=f.oid))
+      )) a
+      WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+    ) THEN
+      RAISE EXCEPTION 'PUBLIC can execute SECURITY DEFINER function %',f.proname;
+    END IF;
+    v_authenticated := has_function_privilege('authenticated',f.oid,'EXECUTE');
+    IF f.proname IN (
+      'get_my_demo_wallet_summary','place_canonical_market_order',
+      'place_canonical_limit_order','cancel_canonical_limit_order'
+    ) AND NOT v_authenticated THEN
+      RAISE EXCEPTION 'authenticated cannot execute intended RPC %',f.proname;
+    END IF;
+  END LOOP;
+END $;
+
 -- Synthetic-only fixtures. No production data or secrets are used.
 INSERT INTO public.canonical_demo_pairs(pair_id,base_coingecko_id,quote_asset,display_symbol,is_enabled)
 VALUES ('11111111-1111-4111-8111-111111111111','bitcoin','USDT','BTC/USDT',true);
