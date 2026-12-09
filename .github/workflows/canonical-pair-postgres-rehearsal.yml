@@ -28,20 +28,23 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-    env:
-      PGHOST: 127.0.0.1
-      PGPORT: 5432
-      PGUSER: postgres
-      PGPASSWORD: postgres
-      PGDATABASE: canonical_rehearsal
     steps:
       - uses: actions/checkout@v4
-      - name: Install PostgreSQL client
+      - name: Copy isolated fixtures into disposable PostgreSQL container
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
+          set -euo pipefail
+          container_id="$(docker ps -q --filter 'ancestor=postgres:17' | head -n 1)"
+          test -n "$container_id"
+          docker exec "$container_id" mkdir -p /tmp/tests/fixtures /tmp/tests/sql
+          docker cp tests/fixtures/canonical-pair-schema-prototype.sql "$container_id":/tmp/tests/fixtures/
+          docker cp tests/fixtures/canonical-pair-rpc-prototype.sql "$container_id":/tmp/tests/fixtures/
+          docker cp tests/sql/canonical-pair-postgres-rehearsal.sql "$container_id":/tmp/tests/sql/
       - name: Verify disposable PostgreSQL 17
         run: |
-          psql -v ON_ERROR_STOP=1 -c "SELECT version();"
+          container_id="$(docker ps -q --filter 'ancestor=postgres:17' | head -n 1)"
+          docker exec "$container_id" psql -h 127.0.0.1 -U postgres -d canonical_rehearsal -v ON_ERROR_STOP=1 -c "SELECT version();"
       - name: Rehearse canonical schema and RPCs with synthetic data only
-        run: psql -v ON_ERROR_STOP=1 -f tests/sql/canonical-pair-postgres-rehearsal.sql
+        run: |
+          container_id="$(docker ps -q --filter 'ancestor=postgres:17' | head -n 1)"
+          docker exec -w /tmp "$container_id" psql -h 127.0.0.1 -U postgres -d canonical_rehearsal -v ON_ERROR_STOP=1 -f tests/sql/canonical-pair-postgres-rehearsal.sql
