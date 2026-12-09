@@ -220,3 +220,12 @@ A further targeted scan inspected the recursive Git trees of 58 repository branc
 - The only exact-path recovery found in the prior cross-branch pass remains `20261206171426_wallex_quote_only_trade_status_corrective.sql` on `fix/wallex-no-trade-observation-2026-12-06`.
 - This is a bounded scan of 58 selected branch trees, not a guarantee that every Git ref, deleted branch, release artifact, CI artifact, or external deployment bundle was searched.
 - The recovered Wallex file remains provenance/application-equivalence unverified; the other 22 of those 23 no-counterpart gaps remain unresolved in this branch-tree sweep.
+
+
+## CI artifact and release recovery sweep — 2026-12-09
+
+A repository Actions-artifact search checked 1,054 listed artifacts (11 pages of 100 plus the initial page) for names or associated branch names indicating migrations, schema, database backups, Supabase, or migration ledgers. No matching artifact was identified. The four known disposable schema/decimal/signup rehearsal runs (`48287088212`, `48287101987`, `48287101847`, `48287101816`) each report zero uploaded artifacts.
+
+The repository releases endpoint was also inspected; the returned release inventory contains Android debug APK releases, not an authoritative database migration source bundle. No release artifact is being treated as migration evidence.
+
+**Disposition:** this additional CI/release sweep did not recover any of the missing Production-applied SQL or the complete 61-row ledger. It does not prove that no artifact exists outside the searched Actions artifact pages, in deleted/expired artifacts, or in an external backup/deployment system. No artifacts were downloaded or restored; no Production or Supabase operation was performed.
