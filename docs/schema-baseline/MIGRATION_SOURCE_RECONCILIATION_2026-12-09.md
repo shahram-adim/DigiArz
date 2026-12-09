@@ -183,3 +183,16 @@ All 20 candidate files were fetched from the current PR branch. Their Git blob S
 6. This is a static source review only. No SQL was executed, no Production/Cron/Supabase state was queried or changed, and no migration status was edited.
 
 The 20 candidate files remain **unverified historical candidates**, not approved replacements for the 20 missing exact-version sources.
+
+
+## Additional repository-history recovery search — 2026-12-09
+
+A targeted recovery search was run for 11 representative missing exact-version migration paths, spanning the earliest wallet/admin migrations, exchange-asset sync, verified-pair activation, Toman market-history/lease/precision/scheduler migrations, and both Wallex quote-only status migrations.
+
+- GitHub code search returned no matching files for all 12 selected unique migration-name searches (including the wallet/admin and later Toman/Wallex examples).
+- GitHub commit search returned no matching source commits for the searched migration descriptions, except two unrelated/adjacent descriptive hits:
+  - `61e5490006fd4085a413945701bfcf6087cfe150` is an application UI/admin-panel change, not the missing migration SQL source.
+  - `32b3a5afe0f64a6bf648c6502112dde460c2edb2` adds a file under `supabase/drafts/` (`2026-11-30_atomic_toman_history_writer.sql`), not the missing applied migration path/version `20261203213113`; it is explicitly marked DRAFT ONLY and is not evidence of the applied source.
+- GitHub REST commit history queried by exact path for 11 representative missing migration filenames returned zero commits for every path.
+
+**Result:** these searches did not recover an authoritative original SQL source for any of the sampled missing migration paths. This is a bounded repository-history search, not proof that no external deployment artifact exists. The 43-source gap remains unresolved; no reconstructed SQL has been substituted for missing history.
