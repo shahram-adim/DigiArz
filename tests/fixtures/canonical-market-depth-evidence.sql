@@ -119,8 +119,9 @@ DECLARE
   v_expected integer;
   v_side text;
   v_reason text;
+  v_level record;
 BEGIN
-  IF p_snapshot_id IS NULL OR p_side NOT IN ('buy','sell')
+  IF p_snapshot_id IS NULL OR p_side IS NULL OR p_side NOT IN ('buy','sell')
      OR p_amount IS NULL
      OR p_amount !~ '^(0|[1-9][0-9]*)(\.[0-9]{1,24})?$' THEN
     RETURN jsonb_build_object('status','rejected','reason','invalid_request');
@@ -175,25 +176,25 @@ BEGIN
     v_previous := NULL;
     v_expected := 1;
     v_level_count := 0;
-    FOR v_index,v_price IN
+    FOR v_level IN
       SELECT l.level_index,l.price
       FROM canonical_private.market_book_levels l
       WHERE l.snapshot_id=p_snapshot_id AND l.book_side=v_side
       ORDER BY l.level_index
     LOOP
       v_level_count := v_level_count+1;
-      IF v_index <> v_expected THEN
+      IF v_level.level_index <> v_expected THEN
         RETURN jsonb_build_object('status','rejected','reason','order_book_levels_not_contiguous');
       END IF;
       IF v_previous IS NOT NULL AND
-         ((v_side='bid' AND v_price > v_previous) OR
-          (v_side='ask' AND v_price < v_previous)) THEN
+         ((v_side='bid' AND v_level.price > v_previous) OR
+          (v_side='ask' AND v_level.price < v_previous)) THEN
         RETURN jsonb_build_object('status','rejected','reason','order_book_not_sorted');
       END IF;
       IF v_expected=1 THEN
-        IF v_side='bid' THEN v_best_bid:=v_price; ELSE v_best_ask:=v_price; END IF;
+        IF v_side='bid' THEN v_best_bid:=v_level.price; ELSE v_best_ask:=v_level.price; END IF;
       END IF;
-      v_previous:=v_price;
+      v_previous:=v_level.price;
       v_expected:=v_expected+1;
     END LOOP;
     IF v_level_count=0 THEN
@@ -208,18 +209,18 @@ BEGIN
   v_cap := CASE WHEN v_review.is_low_depth THEN 30 ELSE 50 END;
   v_remaining:=v_amount;
   v_side:=CASE WHEN p_side='buy' THEN 'ask' ELSE 'bid' END;
-  FOR v_price,v_quantity IN
+  FOR v_level IN
     SELECT l.price,l.quantity
     FROM canonical_private.market_book_levels l
     WHERE l.snapshot_id=p_snapshot_id AND l.book_side=v_side
     ORDER BY l.level_index
   LOOP
     EXIT WHEN v_remaining=0;
-    IF v_quantity < v_remaining THEN
-      v_notional:=v_notional+(v_price*v_quantity);
+    IF v_level.quantity < v_remaining THEN
+      v_notional:=v_notional+(v_level.price*v_level.quantity);
       v_remaining:=v_remaining-v_quantity;
     ELSE
-      v_notional:=v_notional+(v_price*v_remaining);
+      v_notional:=v_notional+(v_level.price*v_remaining);
       v_remaining:=0;
     END IF;
   END LOOP;
