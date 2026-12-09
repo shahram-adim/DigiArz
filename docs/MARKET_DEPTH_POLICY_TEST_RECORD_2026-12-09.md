@@ -63,3 +63,9 @@ Important remaining trust boundary: the fixture intentionally creates no ingesti
 ## SQL evaluator correction and expanded negative coverage
 
 The first PostgreSQL run exposed a depth-walk decrement bug in the new evaluator (it subtracted an unset variable). The evaluator now subtracts the current level quantity. The SQL rehearsal was expanded to assert rejection of crossed/locked and unsorted books in addition to the prior positive and negative cases. The initial SQL run failed as expected and was not counted as a pass; the corrected revision is awaiting CI verification.
+
+## Exact provider market crosswalk hardening
+
+The private evidence fixture now also requires a separately reviewed provider-market crosswalk. Each snapshot references the exact reviewed tuple of provider key, provider market ID, provider asset ID, canonical pair, quote asset and underlying verified asset mapping. The evaluator rechecks the crosswalk's verified status and reviewer evidence at evaluation time. A provider ticker or asset mapping alone can no longer stand in for an exact executable market identity.
+
+The crosswalk is immutable and private alongside snapshots, levels and low-depth reviews. CI seeds only a synthetic reviewed BTC-USDT market identity. No real exchange market has been approved or connected.
