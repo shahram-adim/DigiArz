@@ -11,17 +11,18 @@ CREATE TABLE canonical_private.provider_market_crosswalk (
   provider_key text NOT NULL,
   provider_market_id text NOT NULL CHECK (length(trim(provider_market_id)) > 0),
   mapping_id uuid NOT NULL,
+  provider_asset_id text NOT NULL,
   pair_id uuid NOT NULL,
   quote_asset text NOT NULL CHECK (quote_asset='USDT'),
   status text NOT NULL CHECK (status IN ('pending','verified','disabled')),
   source_reference text NOT NULL CHECK (length(trim(source_reference)) > 0),
   reviewed_by uuid,
   reviewed_at timestamptz,
-  FOREIGN KEY (mapping_id,pair_id,provider_key)
-    REFERENCES public.canonical_provider_asset_mappings(mapping_id,pair_id,provider_key)
+  FOREIGN KEY (mapping_id,pair_id,provider_key,provider_asset_id)
+    REFERENCES public.canonical_provider_asset_mappings(mapping_id,pair_id,provider_key,provider_asset_id)
     ON DELETE RESTRICT,
   UNIQUE (provider_key,provider_market_id,quote_asset),
-  UNIQUE (market_mapping_id,pair_id,mapping_id,provider_key,provider_market_id,quote_asset),
+  UNIQUE (market_mapping_id,pair_id,mapping_id,provider_key,provider_asset_id,provider_market_id,quote_asset),
   CHECK ((status='verified' AND reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)
       OR (status<>'verified' AND reviewed_at IS NULL))
 );
@@ -44,9 +45,9 @@ CREATE TABLE canonical_private.market_book_snapshots (
   FOREIGN KEY (mapping_id,pair_id,provider_key,provider_asset_id)
     REFERENCES public.canonical_provider_asset_mappings
       (mapping_id,pair_id,provider_key,provider_asset_id) ON DELETE RESTRICT,
-  FOREIGN KEY (market_mapping_id,pair_id,mapping_id,provider_key,provider_market_id,quote_asset)
+  FOREIGN KEY (market_mapping_id,pair_id,mapping_id,provider_key,provider_asset_id,provider_market_id,quote_asset)
     REFERENCES canonical_private.provider_market_crosswalk
-      (market_mapping_id,pair_id,mapping_id,provider_key,provider_market_id,quote_asset) ON DELETE RESTRICT,
+      (market_mapping_id,pair_id,mapping_id,provider_key,provider_asset_id,provider_market_id,quote_asset) ON DELETE RESTRICT,
   UNIQUE (snapshot_id,pair_id,mapping_id),
   UNIQUE (provider_market_id,source_sequence)
 );
@@ -198,6 +199,7 @@ BEGIN
       AND x.pair_id=v_snapshot.pair_id
       AND x.mapping_id=v_snapshot.mapping_id
       AND x.provider_key=v_snapshot.provider_key
+      AND x.provider_asset_id=v_snapshot.provider_asset_id
       AND x.provider_market_id=v_snapshot.provider_market_id
       AND x.quote_asset=v_snapshot.quote_asset
       AND x.status='verified'
