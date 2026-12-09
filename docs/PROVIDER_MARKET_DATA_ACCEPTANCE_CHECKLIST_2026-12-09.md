@@ -59,8 +59,8 @@ Passing this checklist is not order acceptance, fill, settlement, or permission 
 | Provider | Evidence currently established | Missing / unverified | Decision |
 |---|---|---|---|
 | Kifpool | Official docs landing page describes REST market endpoints and WebSocket Order Book capability; quickstart shows a public ticker endpoint and sample response. | Exact public depth endpoint/schema, snapshot/stream synchronization, sequence semantics, market filters, limits confirmation, and DigiArz data-use permission. | HOLD |
-| Bit24 | No authoritative public depth API contract established in the current audit. | Official market discovery and depth contract, timestamps/sequences, limits, filters, and data-use permission. | HOLD |
-| Tabdeal | Official Tabdeal-Exchange/tabdeal-python SDK exposes unauthenticated spot depth(symbol, limit) and exchange_info(...) methods; SDK source also exposes future depth and exchange-info methods. | Canonical API base URL/version and exact response schema confirmation from current official docs, stream/snapshot sequencing, timestamps, limits, filters and trading permissions for each market, and DigiArz data-use permission. SDK evidence alone is not enough to enable an adapter. | HOLD |
+| Bit24 | A third-party Python SDK documents candidate base URL `https://rest.bit24.cash`, market metadata, and an order-book route `pro/capi/{version}/markets/orderbooks`. This is a lead only, not official provider confirmation. | Official Bit24 confirmation of API host/path, public-vs-authenticated access, schema, timestamp/sequence, rate limits, market filters, and DigiArz data-use permission. | HOLD |
+| Tabdeal | Official Tabdeal-Exchange Python SDK documents REST spot `depth(symbol, limit)` and `exchange_info(...)` methods as unauthenticated market-data calls. SDK client builds read URLs under `https://api1.tabdeal.org/r/api/v1/`, so the documented candidate depth route is `GET /r/api/v1/depth`; market metadata route is `GET /r/api/v1/exchangeInfo`. Official SDK WebSocket helper subscribes to `{symbol}@depth@2000ms` at `wss://api1.tabdeal.org/stream/`. | Confirm live documentation/schema and response fields, snapshot/delta synchronization and sequence semantics, timestamps, limits, symbol/filter rules, and DigiArz data-use permission. The SDK does not establish that the stream is a complete executable book or that its updates can be safely synchronized. | HOLD |
 
 ## Evidence references
 
@@ -68,6 +68,8 @@ Passing this checklist is not order acceptance, fill, settlement, or permission 
 - Kifpool public ticker quickstart: https://docs.kifpool.io/blog/api-quickstart.html
 - Tabdeal official SDK README: https://github.com/Tabdeal-Exchange/tabdeal-python
 - Tabdeal official SDK spot source: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py
+- Tabdeal official SDK WebSocket source: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/websocket_client.py
+- Bit24 third-party SDK reference (lead only; not authoritative): https://amiwrpremium.github.io/python-bit24/reference/clients/_core/
 
 ## Explicit non-actions
 
