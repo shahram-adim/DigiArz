@@ -78,6 +78,14 @@ test('compares numeric sequences rather than lexicographic strings', () => {
   assert.equal(parse({ body: opaque }).reason, 'provider_sequence_missing_or_non_numeric');
 });
 
+test('optionally rejects missing sequence numbers in delta streams', () => {
+  const next = JSON.stringify({ ...JSON.parse(body), sequence: '107' });
+  assert.equal(parse({ body: next }, { previous_sequence: '105', require_consecutive_sequence: true }).reason,
+    'provider_sequence_gap');
+  assert.equal(parse({ body: next }, { previous_sequence: '105' }).status,
+    'accepted_for_private_ingestion_review');
+});
+
 test('rejects an old server receipt time even if provider timestamp is otherwise valid', () => {
   assert.equal(parse({ received_at: '2026-12-09T14:59:00.000Z' }).reason, 'provider_timestamp_stale_or_invalid');
 });
