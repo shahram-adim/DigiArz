@@ -70,6 +70,16 @@ The private evidence fixture now also requires a separately reviewed provider-ma
 
 The crosswalk is immutable and private alongside snapshots, levels and low-depth reviews. CI seeds only a synthetic reviewed BTC-USDT market identity. No real exchange market has been approved or connected.
 
-The SQL rehearsal now also seeds the exact reviewed provider-market crosswalk. A snapshot insert explicitly carries the provider market ID as a distinct field from the provider asset ID; the composite foreign key binds both to the same canonical pair and mapping. The final crosswalk-integrated revision is awaiting its PostgreSQL run.
+The SQL rehearsal now seeds the exact reviewed provider-market crosswalk. Every snapshot carries the provider market ID as a distinct field from the provider asset ID; composite foreign keys bind both to the same canonical pair and mapping. The corrected crosswalk-integrated revision passed the PostgreSQL 17 rehearsal.
 
-The first crosswalk-integrated SQL run caught an incomplete fixture edit: only the first synthetic snapshot row had the new market-mapping ID. All seven snapshot fixtures now carry the exact crosswalk ID. The next PostgreSQL CI run is the verification gate; no passing claim is made for the earlier failed run.
+The first crosswalk-integrated SQL run caught an incomplete fixture edit: only the first synthetic snapshot row had the new market-mapping ID. All seven snapshot fixtures were corrected. The corrected run passed.
+
+## Final verified CI for the private depth contract
+
+On branch head `15ae3e62c0aecbbc75b574437c414804773b3e0d`:
+
+- [PostgreSQL 17 disposable rehearsal — run 27](https://github.com/shahram-adim/DigiArz/actions/runs/48324924659): passed. Log markers confirm private immutable market-depth evidence and SQL evaluator, canonical schema/RPC rehearsal, and concurrent duplicate Limit idempotency.
+- [Adapter and market policy — run 33](https://github.com/shahram-adim/DigiArz/actions/runs/48324924387): passed; 8 adapter contract tests and 10 market-depth policy tests.
+- SQL negative cases include stale snapshots, missing low-depth review, insufficient depth, crossed/locked books and unsorted books. The evaluator created no orders or reservations.
+
+The SQL test proves behavior only against synthetic PostgreSQL data. It does not certify any live provider feed, prove provider signatures, or establish production reviewer/ingestion authorization. Market intake remains disabled.
