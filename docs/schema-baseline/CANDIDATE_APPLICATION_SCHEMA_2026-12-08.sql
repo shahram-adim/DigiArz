@@ -1071,6 +1071,7 @@ CREATE INDEX trades_order_id_created_at_idx ON public.trades USING btree (order_
 
 
 
+-- SQL-language routines are placed after any captured application helpers they call.
 -- source owner: postgres; SECURITY DEFINER=true
 CREATE OR REPLACE FUNCTION public.new_user_setup()
  RETURNS trigger
@@ -1388,14 +1389,6 @@ BEGIN
       );
 END;
 $function$;
-
--- source owner: postgres; SECURITY DEFINER=false
-CREATE OR REPLACE FUNCTION public.admin_list_users()
- RETURNS TABLE(user_id uuid, email text, is_active boolean, created_at timestamp with time zone, balance_usdt numeric, balance_irr numeric)
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$ select * from private.admin_list_users(); $function$;
 
 -- source owner: postgres; SECURITY DEFINER=false
 CREATE OR REPLACE FUNCTION public.get_crypto_assets(p_search text DEFAULT NULL::text, p_limit integer DEFAULT 50, p_offset integer DEFAULT 0, p_sort text DEFAULT 'rank'::text)
@@ -2824,14 +2817,6 @@ AS $function$
   ORDER BY l.created_at DESC, ca.market_cap_rank ASC NULLS LAST;
 $function$;
 
--- source owner: postgres; SECURITY DEFINER=false
-CREATE OR REPLACE FUNCTION public.is_current_user_super_admin()
- RETURNS boolean
- LANGUAGE sql
- STABLE
- SET search_path TO ''
-AS $function$ select private.is_current_user_super_admin(); $function$;
-
 -- source owner: postgres; SECURITY DEFINER=true
 CREATE OR REPLACE FUNCTION public.admin_remove_market_listing(p_coingecko_id text)
  RETURNS jsonb
@@ -2863,6 +2848,14 @@ AS $function$
   select (select auth.uid()) is not null and private.is_super_admin();
 $function$;
 
+-- source owner: postgres; SECURITY DEFINER=false
+CREATE OR REPLACE FUNCTION public.is_current_user_super_admin()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$ select private.is_current_user_super_admin(); $function$;
+
 -- source owner: postgres; SECURITY DEFINER=true
 CREATE OR REPLACE FUNCTION private.admin_list_users()
  RETURNS TABLE(user_id uuid, email text, is_active boolean, created_at timestamp with time zone, balance_usdt numeric, balance_irr numeric)
@@ -2884,11 +2877,12 @@ end;
 $function$;
 
 -- source owner: postgres; SECURITY DEFINER=false
-CREATE OR REPLACE FUNCTION public.admin_adjust_wallet(p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text)
- RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.admin_list_users()
+ RETURNS TABLE(user_id uuid, email text, is_active boolean, created_at timestamp with time zone, balance_usdt numeric, balance_irr numeric)
  LANGUAGE sql
+ STABLE
  SET search_path TO ''
-AS $function$ select private.admin_adjust_wallet(p_user_id,p_currency,p_direction,p_amount,p_reason); $function$;
+AS $function$ select * from private.admin_list_users(); $function$;
 
 -- source owner: postgres; SECURITY DEFINER=true
 CREATE OR REPLACE FUNCTION private.admin_adjust_wallet(p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text)
@@ -2958,6 +2952,13 @@ begin
   return jsonb_build_object('success',true,'user_id',p_user_id,'currency',v_currency,'direction',v_direction,'amount',p_amount,'balance_before',v_before,'balance_after',v_after);
 end;
 $function$;
+
+-- source owner: postgres; SECURITY DEFINER=false
+CREATE OR REPLACE FUNCTION public.admin_adjust_wallet(p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text)
+ RETURNS jsonb
+ LANGUAGE sql
+ SET search_path TO ''
+AS $function$ select private.admin_adjust_wallet(p_user_id,p_currency,p_direction,p_amount,p_reason); $function$;
 
 -- source owner: postgres; SECURITY DEFINER=true
 CREATE OR REPLACE FUNCTION public.recover_stale_crypto_assets_sync()
@@ -5066,6 +5067,8 @@ AS $function$
     false
   );
 $function$;
+
+
 
 -- source owner: postgres
 CREATE OR REPLACE VIEW "public"."market_prices_with_toman" WITH (security_invoker=true) AS
