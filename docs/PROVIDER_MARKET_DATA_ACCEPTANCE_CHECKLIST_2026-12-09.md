@@ -58,8 +58,8 @@ Passing this checklist is not order acceptance, fill, settlement, or permission 
 
 | Provider | Evidence currently established | Missing / unverified | Decision |
 |---|---|---|---|
-| Kifpool | Official docs landing page describes REST market endpoints and WebSocket Order Book capability; quickstart shows a public ticker endpoint and sample response. | Exact public depth endpoint/schema, snapshot/stream synchronization, sequence semantics, market filters, limits confirmation, and DigiArz data-use permission. | HOLD |
-| Bit24 | A third-party Python SDK documents candidate base URL `https://rest.bit24.cash`, market metadata, and an order-book route `pro/capi/{version}/markets/orderbooks`. This is a lead only, not official provider confirmation. | Official Bit24 confirmation of API host/path, public-vs-authenticated access, schema, timestamp/sequence, rate limits, market filters, and DigiArz data-use permission. | HOLD |
+| Kifpool | Official docs landing page advertises REST market endpoints and a WebSocket Order Book category. Quickstart marks only the ticker request as public/no API key and shows ticker fields (`symbol`, `price`, 24h high/low, volume, change). | No concrete depth route or bid/ask schema in reviewed docs; no snapshot/delta sync, sequence, timestamp, filters, current rate-limit confirmation, or DigiArz data-use permission. | HOLD |
+| Bit24 | Third-party Python SDK documents candidate host `https://rest.bit24.cash`, route template `pro/capi/{version}/markets/orderbooks`, and typed fields `market_symbol`, `buy_orders`, `sell_orders`; each level has `market_id`, `each_price`, `available_amount`. SDK constructor requires an API key. | Not official Bit24 evidence; public/unauthenticated access, current route/schema, timestamps, sequence/snapshot-delta behavior, rate limits, market filters, and DigiArz data-use permission remain unverified. | HOLD |
 | Tabdeal | Official Tabdeal-Exchange Python SDK documents REST spot `depth(symbol, limit)` and `exchange_info(...)` methods as unauthenticated market-data calls. SDK client builds read URLs under `https://api1.tabdeal.org/r/api/v1/`, so the documented candidate depth route is `GET /r/api/v1/depth`; market metadata route is `GET /r/api/v1/exchangeInfo`. Official SDK WebSocket helper subscribes to `{symbol}@depth@2000ms` at `wss://api1.tabdeal.org/stream/`. | Confirm live documentation/schema and response fields, snapshot/delta synchronization and sequence semantics, timestamps, limits, symbol/filter rules, and DigiArz data-use permission. The SDK does not establish that the stream is a complete executable book or that its updates can be safely synchronized. | HOLD |
 
 ## Evidence references
@@ -69,7 +69,8 @@ Passing this checklist is not order acceptance, fill, settlement, or permission 
 - Tabdeal official SDK README: https://github.com/Tabdeal-Exchange/tabdeal-python
 - Tabdeal official SDK spot source: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py
 - Tabdeal official SDK WebSocket source: https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/websocket_client.py
-- Bit24 third-party SDK reference (lead only; not authoritative): https://amiwrpremium.github.io/python-bit24/reference/clients/_core/
+- Bit24 third-party SDK route/client reference (lead only; not authoritative): https://amiwrpremium.github.io/python-bit24/reference/clients/_core/
+- Bit24 third-party SDK order-book response schema (lead only; not authoritative): https://amiwrpremium.github.io/python-bit24/reference/types/responses/order_book/
 
 ## Explicit non-actions
 
@@ -90,3 +91,10 @@ Update the evidence register only when official documentation or written provide
 The provider-agnostic ingestion contract now supports an opt-in consecutive-sequence guard for providers whose official stream contract explicitly guarantees contiguous update IDs. When enabled, a gap is rejected with `provider_sequence_gap`; when disabled, the existing monotonic replay/regression guard remains in effect. Regression coverage was added for both behaviors. GitHub Actions run [#63](https://github.com/shahram-adim/DigiArz/actions/runs/48327550010) passed all three jobs (RPC contract, market-depth policy, provider-ingestion contract) on commit `cee3e79ca40b38236cb8263f476c889345442c49`.
 
 This generic guard does **not** establish that any provider uses contiguous sequence IDs, does not validate any provider payload, and does not change the HOLD decision for Kifpool, Bit24, or Tabdeal.
+
+
+## Follow-up verification — Kifpool and Bit24
+
+- Kifpool quickstart explicitly labels the ticker example as public/no API key and supplies ticker-only fields. The landing page lists an Order Book WebSocket category but the reviewed page does not provide a concrete depth endpoint/schema. Do not treat the ticker endpoint as market-depth evidence.
+- The Bit24 SDK reference is third-party and its client requires an API key. Its candidate order-book route and typed fields are useful only as a lead; they do not prove that the route is official, public, current, timestamped, sequenced, or licensed for DigiArz data use.
+- No live requests, credentials, or provider accounts were used. All three providers remain HOLD.
