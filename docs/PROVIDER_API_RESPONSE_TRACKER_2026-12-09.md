@@ -57,6 +57,32 @@ Fill only after an actual submission. Never infer a sent date or ticket number.
 - Decision: HOLD / DOCUMENTATION ONLY / READY FOR TECHNICAL REVIEW
 - Reviewer notes:
 
+## Ready-to-send follow-up templates
+
+Use only after the original request was actually submitted and the stated interval has elapsed. Replace bracketed fields with real values; do not fabricate ticket IDs or dates.
+
+### First follow-up — after 3 business days without acknowledgement
+
+سلام، وقت بخیر.
+
+پیرو درخواست فنی ارسال‌شده در تاریخ [تاریخ واقعی ارسال] با موضوع «مستندات رسمی API عمومی بازار و Order Book برای DigiArz»، خواهشمندیم دریافت درخواست را تأیید و در صورت امکان شماره پیگیری را اعلام فرمایید.
+
+موضوع صرفاً بررسی اتصال read-only داده‌های عمومی بازار برای شبیه‌ساز آزمایشی است و هیچ دسترسی ثبت سفارش یا عملیات مالی درخواست نشده است. لطفاً درخواست را به تیم فنی API/Market Data ارجاع دهید.
+
+با سپاس  
+تیم DigiArz
+
+### Technical escalation — after a further 5 business days without substantive response
+
+سلام، وقت بخیر.
+
+پیرو درخواست مورخ [تاریخ] و پیگیری مورخ [تاریخ]، هنوز پاسخ فنی یا مستندات رسمی دریافت نکرده‌ایم. لطفاً موضوع را به مسئول فنی API/Market Data ارجاع دهید و وضعیت بررسی یا زمان تقریبی پاسخ را اعلام کنید.
+
+برای جلوگیری از هرگونه برداشت نادرست، تا زمان دریافت مستندات معتبر و مجوز کتبی استفاده از داده، هیچ اتصال یا جمع‌آوری خودکار داده‌ای فعال نخواهد شد. درخواست ما صرفاً read-only است و شامل ثبت سفارش یا دسترسی مالی نیست.
+
+با احترام  
+تیم DigiArz
+
 ## Evidence acceptance gate
 
 A provider may move beyond HOLD only after the evidence is reviewed. Required evidence:
