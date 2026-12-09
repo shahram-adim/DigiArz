@@ -71,3 +71,5 @@ The private evidence fixture now also requires a separately reviewed provider-ma
 The crosswalk is immutable and private alongside snapshots, levels and low-depth reviews. CI seeds only a synthetic reviewed BTC-USDT market identity. No real exchange market has been approved or connected.
 
 The SQL rehearsal now also seeds the exact reviewed provider-market crosswalk. A snapshot insert explicitly carries the provider market ID as a distinct field from the provider asset ID; the composite foreign key binds both to the same canonical pair and mapping. The final crosswalk-integrated revision is awaiting its PostgreSQL run.
+
+The first crosswalk-integrated SQL run caught an incomplete fixture edit: only the first synthetic snapshot row had the new market-mapping ID. All seven snapshot fixtures now carry the exact crosswalk ID. The next PostgreSQL CI run is the verification gate; no passing claim is made for the earlier failed run.
