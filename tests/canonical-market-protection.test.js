@@ -45,3 +45,10 @@ test('exact decimal boundary and timestamps fail closed on malformed input',()=>
   assert.throws(()=>evaluateMarketProtection({side:'buy',bestPrice:'1e2',depthResult:depth,...book}),/positive exact decimal/);
   assert.throws(()=>evaluateMarketProtection({side:'buy',bestPrice:'100',depthResult:depth,bookObservedAtMs:'100000',nowMs:130000}),/safe integer/);
 });
+
+test('Limit rejects a violating consumed level even when average VWAP is within limit',()=>{
+  const buy=walk('buy','2',[{price:'99.9',quantity:'1'},{price:'100.1',quantity:'1'}],[{price:'99',quantity:'2'}]);
+  const sell=walk('sell','2',[{price:'101',quantity:'2'}],[{price:'100.1',quantity:'1'},{price:'99.9',quantity:'1'}]);
+  assert.equal(evaluateMarketProtection({side:'buy',bestPrice:'99.9',depthResult:buy,limitPrice:'100',...book}).reason,'limit_price_breached');
+  assert.equal(evaluateMarketProtection({side:'sell',bestPrice:'100.1',depthResult:sell,limitPrice:'100',...book}).reason,'limit_price_breached');
+});
