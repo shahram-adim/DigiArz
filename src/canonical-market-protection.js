@@ -8,7 +8,7 @@
   const MAX_BOOK_AGE_MS=30000;
   const GENERAL_CAP_BPS=50;
   const LOW_DEPTH_CAP_BPS=30;
-  const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,24})?$/;
+  const DECIMAL=/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,24})?$/;
 
   function scaled(value,label){
     if(typeof value!=='string'||!DECIMAL.test(value)||!/[1-9]/.test(value))
