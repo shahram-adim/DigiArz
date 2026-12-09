@@ -37,3 +37,11 @@ Obtain the official order-book documentation or a provider-confirmed sanitized s
 ## Scope and safeguards
 
 This is a branch-only audit note. It does not create a connector, call provider endpoints, use credentials, schedule polling, alter Production, or enable Market orders.
+
+## Follow-up source review — Tabdeal official SDK
+
+A read-only review of the official `Tabdeal-Exchange/tabdeal-python` repository confirms that its spot SDK marks `depth(symbol, limit)` and `exchange_info(...)` as unauthenticated market-data calls, and constructs read URLs under `https://api1.tabdeal.org/r/api/v1/`. Its WebSocket helper sends a subscription payload for `{symbol}@depth@2000ms` to `wss://api1.tabdeal.org/stream/`. This confirms the SDK's candidate request construction only; it does not confirm the live server's response schema, whether the stream is a snapshot or delta, sequence continuity, timestamps, reconnect/resnapshot rules, or redistribution permission.
+
+The repository's changelog surfaced in this review is dated 2022-07-24, while the repository also lists later pull-request activity. Treat the SDK as useful implementation evidence, not as a substitute for current API documentation or written provider confirmation. No endpoint was called and no credentials were used.
+
+References: [official SDK spot source](https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/spot.py), [official SDK WebSocket source](https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/tabdeal/websocket_client.py), [SDK changelog](https://github.com/Tabdeal-Exchange/tabdeal-python/blob/master/CHANGELOG.md), [SDK pull requests](https://github.com/Tabdeal-Exchange/tabdeal-python/pulls).
