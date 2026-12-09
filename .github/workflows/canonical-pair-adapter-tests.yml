@@ -1,0 +1,23 @@
+name: Canonical pair adapter tests
+
+on:
+  push:
+    branches:
+      - port/canonical-pair-minimal-2026-12-09
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  adapter-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run isolated canonical pair RPC contract tests
+        run: node --test tests/canonical-pair-rpc-contract.test.js
