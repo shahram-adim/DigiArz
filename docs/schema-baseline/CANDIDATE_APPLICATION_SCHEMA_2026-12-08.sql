@@ -392,51 +392,304 @@ CREATE TABLE "public"."wallets" (
   "created_at" timestamp with time zone DEFAULT now()
 );
 
-ALTER TABLE "private"."admin_asset_refresh_limits" ADD CONSTRAINT "admin_asset_refresh_limits_pkey" PRIMARY KEY (coingecko_id);
 
-ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_granted_by_fkey" FOREIGN KEY (granted_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- Constraints replay in dependency order. PK/UNIQUE constraints create their own backing indexes;
+-- those indexes are intentionally not recreated separately below.
+-- All referenced keys precede foreign keys to make fresh-database replay deterministic.
+ALTER TABLE "private"."admin_asset_refresh_limits" ADD CONSTRAINT "admin_asset_refresh_limits_pkey" PRIMARY KEY (coingecko_id);
 
 ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_pkey" PRIMARY KEY (user_id);
 
-ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_role_check" CHECK (role = 'super_admin'::text);
-
-ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
-ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_admin_user_id_fkey" FOREIGN KEY (admin_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
-ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_amount_check" CHECK (amount > 0::numeric);
-
-ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_currency_check" CHECK (currency = ANY (ARRAY['USDT'::text, 'TOMAN'::text]));
-
-ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_direction_check" CHECK (direction = ANY (ARRAY['credit'::text, 'debit'::text]));
-
 ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_pkey" PRIMARY KEY (id);
-
-ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_reason_check" CHECK (char_length(reason) >= 5 AND char_length(reason) <= 500);
-
-ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_target_user_id_fkey" FOREIGN KEY (target_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
-
-ALTER TABLE "private"."crypto_assets_sync_requests" ADD CONSTRAINT "crypto_assets_sync_requests_page_number_check" CHECK (page_number > 0);
 
 ALTER TABLE "private"."crypto_assets_sync_requests" ADD CONSTRAINT "crypto_assets_sync_requests_pkey" PRIMARY KEY (request_id);
 
 ALTER TABLE "private"."crypto_assets_sync_state" ADD CONSTRAINT "crypto_assets_sync_state_pkey" PRIMARY KEY (singleton);
 
-ALTER TABLE "private"."crypto_assets_sync_state" ADD CONSTRAINT "crypto_assets_sync_state_singleton_check" CHECK (singleton);
-
 ALTER TABLE "private"."market_fx_sync_requests" ADD CONSTRAINT "market_fx_sync_requests_pkey" PRIMARY KEY (request_id);
-
-ALTER TABLE "private"."market_fx_sync_state" ADD CONSTRAINT "market_fx_sync_state_id_check" CHECK (id = true);
 
 ALTER TABLE "private"."market_fx_sync_state" ADD CONSTRAINT "market_fx_sync_state_pkey" PRIMARY KEY (id);
 
-ALTER TABLE "private"."market_pair_admin_audit" ADD CONSTRAINT "market_pair_admin_audit_action_check" CHECK (action = ANY (ARRAY['enabled'::text, 'disabled'::text]));
-
-ALTER TABLE "private"."market_pair_admin_audit" ADD CONSTRAINT "market_pair_admin_audit_admin_user_id_fkey" FOREIGN KEY (admin_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
-
 ALTER TABLE "private"."market_pair_admin_audit" ADD CONSTRAINT "market_pair_admin_audit_pkey" PRIMARY KEY (id);
-
-ALTER TABLE "private"."market_price_refresh_control" ADD CONSTRAINT "market_price_refresh_control_id_check" CHECK (id IS TRUE);
 
 ALTER TABLE "private"."market_price_refresh_control" ADD CONSTRAINT "market_price_refresh_control_pkey" PRIMARY KEY (id);
 
@@ -444,47 +697,103 @@ ALTER TABLE "private"."market_price_sync_requests" ADD CONSTRAINT "market_price_
 
 ALTER TABLE "private"."toman_refresh_scheduler_credentials" ADD CONSTRAINT "toman_refresh_scheduler_credentials_pkey" PRIMARY KEY (singleton);
 
-ALTER TABLE "private"."toman_refresh_scheduler_credentials" ADD CONSTRAINT "toman_refresh_scheduler_credentials_singleton_check" CHECK (singleton);
-
-ALTER TABLE "public"."admin_market_listings" ADD CONSTRAINT "admin_market_listings_added_by_fkey" FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL;
-
-ALTER TABLE "public"."admin_market_listings" ADD CONSTRAINT "admin_market_listings_coingecko_id_fkey" FOREIGN KEY (coingecko_id) REFERENCES crypto_assets(coingecko_id) ON DELETE RESTRICT;
-
 ALTER TABLE "public"."admin_market_listings" ADD CONSTRAINT "admin_market_listings_pkey" PRIMARY KEY (coingecko_id);
-
-ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_asset_upper" CHECK (asset = upper(asset));
-
-ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_nonnegative" CHECK (balance >= 0::numeric);
 
 ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_pkey" PRIMARY KEY (id);
 
 ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_user_asset_unique" UNIQUE (user_id, asset);
 
-ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
 ALTER TABLE "public"."bit24_exchange_sync_requests" ADD CONSTRAINT "bit24_exchange_sync_requests_pkey" PRIMARY KEY (request_id);
 
 ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_pkey" PRIMARY KEY (id);
 
-ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_reason_check" CHECK (char_length(btrim(reason)) >= 5 AND char_length(btrim(reason)) <= 500);
-
-ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_reporter_user_id_fkey" FOREIGN KEY (reporter_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_review_id_fkey" FOREIGN KEY (review_id) REFERENCES coin_reviews(id) ON DELETE CASCADE;
-
 ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_review_id_reporter_user_id_key" UNIQUE (review_id, reporter_user_id);
 
-ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_comment_check" CHECK (char_length(btrim(comment)) >= 5 AND char_length(btrim(comment)) <= 1000);
-
 ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_user_id_symbol_key" UNIQUE (user_id, symbol);
+
+ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_order_id_key" UNIQUE (order_id);
+
+ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."crypto_asset_catalog_state" ADD CONSTRAINT "crypto_asset_catalog_state_pkey" PRIMARY KEY (state_key);
+
+ALTER TABLE "public"."crypto_assets" ADD CONSTRAINT "crypto_assets_pkey" PRIMARY KEY (coingecko_id);
+
+ALTER TABLE "public"."demo_trading_fees" ADD CONSTRAINT "demo_trading_fees_pkey" PRIMARY KEY (quote_asset);
+
+ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_pkey" PRIMARY KEY (pair_symbol);
+
+ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_unique_base" UNIQUE (base_coingecko_id);
+
+ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_exchange_market_symbol_key" UNIQUE (exchange, market_symbol);
+
+ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."exchange_asset_sync_requests" ADD CONSTRAINT "exchange_asset_sync_requests_pkey" PRIMARY KEY (request_id);
+
+ALTER TABLE "public"."market_fx_rates" ADD CONSTRAINT "market_fx_rates_pkey" PRIMARY KEY (symbol);
+
+ALTER TABLE "public"."market_prices" ADD CONSTRAINT "market_prices_pkey" PRIMARY KEY (symbol);
+
+ALTER TABLE "public"."market_toman_price_history" ADD CONSTRAINT "market_toman_price_history_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_exchange_asset_symbol_quote_currency_key" UNIQUE (exchange, asset_symbol, quote_currency);
+
+ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_id_user_id_unique" UNIQUE (id, user_id);
+
+ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."profiles" ADD CONSTRAINT "profiles_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."toman_market_refresh_lease" ADD CONSTRAINT "toman_market_refresh_lease_pkey" PRIMARY KEY (singleton);
+
+ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."transactions" ADD CONSTRAINT "transactions_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."wallets" ADD CONSTRAINT "wallets_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."wallets" ADD CONSTRAINT "wallets_user_id_key" UNIQUE (user_id);
+
+ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_role_check" CHECK (role = 'super_admin'::text);
+
+ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_amount_check" CHECK (amount > 0::numeric);
+
+ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_currency_check" CHECK (currency = ANY (ARRAY['USDT'::text, 'TOMAN'::text]));
+
+ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_direction_check" CHECK (direction = ANY (ARRAY['credit'::text, 'debit'::text]));
+
+ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_reason_check" CHECK (char_length(reason) >= 5 AND char_length(reason) <= 500);
+
+ALTER TABLE "private"."crypto_assets_sync_requests" ADD CONSTRAINT "crypto_assets_sync_requests_page_number_check" CHECK (page_number > 0);
+
+ALTER TABLE "private"."crypto_assets_sync_state" ADD CONSTRAINT "crypto_assets_sync_state_singleton_check" CHECK (singleton);
+
+ALTER TABLE "private"."market_fx_sync_state" ADD CONSTRAINT "market_fx_sync_state_id_check" CHECK (id = true);
+
+ALTER TABLE "private"."market_pair_admin_audit" ADD CONSTRAINT "market_pair_admin_audit_action_check" CHECK (action = ANY (ARRAY['enabled'::text, 'disabled'::text]));
+
+ALTER TABLE "private"."market_price_refresh_control" ADD CONSTRAINT "market_price_refresh_control_id_check" CHECK (id IS TRUE);
+
+ALTER TABLE "private"."toman_refresh_scheduler_credentials" ADD CONSTRAINT "toman_refresh_scheduler_credentials_singleton_check" CHECK (singleton);
+
+ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_asset_upper" CHECK (asset = upper(asset));
+
+ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_nonnegative" CHECK (balance >= 0::numeric);
+
+ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_reason_check" CHECK (char_length(btrim(reason)) >= 5 AND char_length(btrim(reason)) <= 500);
+
+ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_comment_check" CHECK (char_length(btrim(comment)) >= 5 AND char_length(btrim(comment)) <= 1000);
 
 ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_rating_check" CHECK (rating >= 1 AND rating <= 5);
 
 ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_symbol_check" CHECK (symbol ~ '^[A-Z0-9]{2,20}$'::text);
-
-ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_user_id_symbol_key" UNIQUE (user_id, symbol);
 
 ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_amount_check" CHECK (amount > 0::numeric);
 
@@ -492,15 +801,7 @@ ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_att
 
 ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_executed_price_check" CHECK (executed_price IS NULL OR executed_price > 0::numeric);
 
-ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_execution_order_id_fkey" FOREIGN KEY (execution_order_id) REFERENCES orders(id) ON DELETE SET NULL;
-
-ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
-
-ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_order_id_key" UNIQUE (order_id);
-
 ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_order_kind_check" CHECK (order_kind = ANY (ARRAY['take_profit'::text, 'stop_loss'::text, 'stop_limit'::text]));
-
-ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_pkey" PRIMARY KEY (id);
 
 ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_side_check" CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text]));
 
@@ -512,59 +813,31 @@ ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_sym
 
 ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_trigger_price_check" CHECK (trigger_price > 0::numeric);
 
-ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
 ALTER TABLE "public"."crypto_asset_catalog_state" ADD CONSTRAINT "crypto_asset_catalog_state_next_page_check" CHECK (next_page >= 1 AND next_page <= 40);
 
-ALTER TABLE "public"."crypto_asset_catalog_state" ADD CONSTRAINT "crypto_asset_catalog_state_pkey" PRIMARY KEY (state_key);
-
-ALTER TABLE "public"."crypto_assets" ADD CONSTRAINT "crypto_assets_pkey" PRIMARY KEY (coingecko_id);
-
 ALTER TABLE "public"."demo_trading_fees" ADD CONSTRAINT "demo_trading_fees_maker_fee_rate_check" CHECK (maker_fee_rate >= 0::numeric AND maker_fee_rate <= 0.05);
-
-ALTER TABLE "public"."demo_trading_fees" ADD CONSTRAINT "demo_trading_fees_pkey" PRIMARY KEY (quote_asset);
 
 ALTER TABLE "public"."demo_trading_fees" ADD CONSTRAINT "demo_trading_fees_quote_asset_check" CHECK (quote_asset ~ '^[A-Z0-9]{2,12}$'::text);
 
 ALTER TABLE "public"."demo_trading_fees" ADD CONSTRAINT "demo_trading_fees_taker_fee_rate_check" CHECK (taker_fee_rate >= 0::numeric AND taker_fee_rate <= 0.05);
 
-ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_base_coingecko_id_fkey" FOREIGN KEY (base_coingecko_id) REFERENCES crypto_assets(coingecko_id);
-
-ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_pkey" PRIMARY KEY (pair_symbol);
-
 ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_quote_check" CHECK (quote_asset = 'USDT'::text);
 
 ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_symbol_format" CHECK (pair_symbol ~ '^[A-Z0-9]{2,15}USDT$'::text);
 
-ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_unique_base" UNIQUE (base_coingecko_id);
-
-ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_coingecko_id_fkey" FOREIGN KEY (coingecko_id) REFERENCES crypto_assets(coingecko_id) ON UPDATE CASCADE ON DELETE SET NULL;
-
 ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_exchange_check" CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'bitpin'::text, 'ramzinex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'bit24'::text, 'balinex'::text, 'abantether'::text, 'okex'::text, 'tetherland'::text, 'kifpool'::text]));
-
-ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_exchange_market_symbol_key" UNIQUE (exchange, market_symbol);
 
 ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_match_status_check" CHECK (match_status = ANY (ARRAY['pending'::text, 'matched'::text, 'ambiguous'::text, 'unmatched'::text]));
 
-ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_pkey" PRIMARY KEY (id);
-
 ALTER TABLE "public"."exchange_asset_sync_requests" ADD CONSTRAINT "exchange_asset_sync_requests_exchange_check" CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'abantether'::text, 'kifpool'::text]));
 
-ALTER TABLE "public"."exchange_asset_sync_requests" ADD CONSTRAINT "exchange_asset_sync_requests_pkey" PRIMARY KEY (request_id);
-
-ALTER TABLE "public"."market_fx_rates" ADD CONSTRAINT "market_fx_rates_pkey" PRIMARY KEY (symbol);
-
 ALTER TABLE "public"."market_fx_rates" ADD CONSTRAINT "market_fx_rates_price_toman_check" CHECK (price_toman > 0::numeric);
-
-ALTER TABLE "public"."market_prices" ADD CONSTRAINT "market_prices_pkey" PRIMARY KEY (symbol);
 
 ALTER TABLE "public"."market_prices" ADD CONSTRAINT "market_prices_price_check" CHECK (price > 0::numeric);
 
 ALTER TABLE "public"."market_toman_price_history" ADD CONSTRAINT "market_toman_price_history_asset_symbol_check" CHECK (asset_symbol ~ '^[A-Z0-9]{2,20}$'::text);
 
 ALTER TABLE "public"."market_toman_price_history" ADD CONSTRAINT "market_toman_price_history_exchange_check" CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'bit24'::text, 'kifpool'::text, 'iran_market'::text, 'bitpin'::text, 'ramzinex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'balinex'::text, 'abantether'::text, 'okex'::text, 'tetherland'::text]));
-
-ALTER TABLE "public"."market_toman_price_history" ADD CONSTRAINT "market_toman_price_history_pkey" PRIMARY KEY (id);
 
 ALTER TABLE "public"."market_toman_price_history" ADD CONSTRAINT "market_toman_price_history_price_toman_check" CHECK (price_toman > 0::numeric);
 
@@ -574,15 +847,11 @@ ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_a
 
 ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_bid_toman_check" CHECK (bid_toman IS NULL OR bid_toman > 0::numeric);
 
-ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_exchange_asset_symbol_quote_currency_key" UNIQUE (exchange, asset_symbol, quote_currency);
-
 ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_exchange_check" CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'bit24'::text, 'kifpool'::text, 'iran_market'::text, 'bitpin'::text, 'ramzinex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'balinex'::text, 'abantether'::text, 'okex'::text, 'tetherland'::text]));
 
 ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_high_24h_toman_check" CHECK (high_24h_toman IS NULL OR high_24h_toman > 0::numeric);
 
 ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_low_24h_toman_check" CHECK (low_24h_toman IS NULL OR low_24h_toman > 0::numeric);
-
-ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_pkey" PRIMARY KEY (id);
 
 ALTER TABLE "public"."market_toman_prices" ADD CONSTRAINT "market_toman_prices_price_toman_check" CHECK (price_toman > 0::numeric);
 
@@ -596,10 +865,6 @@ ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_acc
 
 ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_amount_check" CHECK (released_amount <= reserved_amount);
 
-ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_order_user_fk" FOREIGN KEY (order_id, user_id) REFERENCES orders(id, user_id) ON DELETE CASCADE;
-
-ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_pkey" PRIMARY KEY (id);
-
 ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_released_amount_check" CHECK (released_amount >= 0::numeric);
 
 ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_reserved_amount_check" CHECK (reserved_amount > 0::numeric);
@@ -612,11 +877,7 @@ ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_amount_positive" CHECK (amo
 
 ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_filled_amount_range_chk" CHECK (filled_amount >= 0::numeric AND filled_amount <= amount);
 
-ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_id_user_id_unique" UNIQUE (id, user_id);
-
 ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_limit_price_required_chk" CHECK (order_type <> 'limit'::text OR price IS NOT NULL);
-
-ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_pkey" PRIMARY KEY (id);
 
 ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_price_positive" CHECK (price IS NULL OR price > 0::numeric);
 
@@ -628,93 +889,107 @@ ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_status_valid" CHECK (status
 
 ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_type_valid" CHECK (order_type = ANY (ARRAY['market'::text, 'limit'::text, 'conditional'::text]));
 
-ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-ALTER TABLE "public"."profiles" ADD CONSTRAINT "profiles_id_fkey" FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
-ALTER TABLE "public"."profiles" ADD CONSTRAINT "profiles_pkey" PRIMARY KEY (id);
-
-ALTER TABLE "public"."toman_market_refresh_lease" ADD CONSTRAINT "toman_market_refresh_lease_pkey" PRIMARY KEY (singleton);
-
 ALTER TABLE "public"."toman_market_refresh_lease" ADD CONSTRAINT "toman_market_refresh_lease_singleton_check" CHECK (singleton);
 
 ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_amount_positive" CHECK (amount > 0::numeric);
-
-ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_order_id_fk" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
-
-ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_pkey" PRIMARY KEY (id);
 
 ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_price_positive" CHECK (price > 0::numeric);
 
 ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_side_valid" CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text]));
 
-ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
-
 ALTER TABLE "public"."transactions" ADD CONSTRAINT "transactions_amount_nonzero" CHECK (amount <> 0::numeric);
-
-ALTER TABLE "public"."transactions" ADD CONSTRAINT "transactions_pkey" PRIMARY KEY (id);
-
-ALTER TABLE "public"."transactions" ADD CONSTRAINT "transactions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 ALTER TABLE "public"."wallets" ADD CONSTRAINT "wallets_nonnegative_balance" CHECK (balance_usdt >= 0::numeric AND balance_irr >= 0::numeric);
 
-ALTER TABLE "public"."wallets" ADD CONSTRAINT "wallets_pkey" PRIMARY KEY (id);
+ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_granted_by_fkey" FOREIGN KEY (granted_by) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+ALTER TABLE "private"."admin_users" ADD CONSTRAINT "admin_users_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_admin_user_id_fkey" FOREIGN KEY (admin_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+ALTER TABLE "private"."admin_wallet_adjustments" ADD CONSTRAINT "admin_wallet_adjustments_target_user_id_fkey" FOREIGN KEY (target_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
+
+ALTER TABLE "private"."market_pair_admin_audit" ADD CONSTRAINT "market_pair_admin_audit_admin_user_id_fkey" FOREIGN KEY (admin_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+ALTER TABLE "public"."admin_market_listings" ADD CONSTRAINT "admin_market_listings_added_by_fkey" FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+
+ALTER TABLE "public"."admin_market_listings" ADD CONSTRAINT "admin_market_listings_coingecko_id_fkey" FOREIGN KEY (coingecko_id) REFERENCES crypto_assets(coingecko_id) ON DELETE RESTRICT;
+
+ALTER TABLE "public"."asset_balances" ADD CONSTRAINT "asset_balances_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_reporter_user_id_fkey" FOREIGN KEY (reporter_user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."coin_review_reports" ADD CONSTRAINT "coin_review_reports_review_id_fkey" FOREIGN KEY (review_id) REFERENCES coin_reviews(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."coin_reviews" ADD CONSTRAINT "coin_reviews_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_execution_order_id_fkey" FOREIGN KEY (execution_order_id) REFERENCES orders(id) ON DELETE SET NULL;
+
+ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."conditional_orders" ADD CONSTRAINT "conditional_orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."demo_trading_pairs" ADD CONSTRAINT "demo_trading_pairs_base_coingecko_id_fkey" FOREIGN KEY (base_coingecko_id) REFERENCES crypto_assets(coingecko_id);
+
+ALTER TABLE "public"."exchange_asset_observations" ADD CONSTRAINT "exchange_asset_observations_coingecko_id_fkey" FOREIGN KEY (coingecko_id) REFERENCES crypto_assets(coingecko_id) ON UPDATE CASCADE ON DELETE SET NULL;
+
+ALTER TABLE "public"."order_reservations" ADD CONSTRAINT "order_reservations_order_user_fk" FOREIGN KEY (order_id, user_id) REFERENCES orders(id, user_id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."orders" ADD CONSTRAINT "orders_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."profiles" ADD CONSTRAINT "profiles_id_fkey" FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_order_id_fk" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
+
+ALTER TABLE "public"."trades" ADD CONSTRAINT "trades_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE "public"."transactions" ADD CONSTRAINT "transactions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 ALTER TABLE "public"."wallets" ADD CONSTRAINT "wallets_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
-ALTER TABLE "public"."wallets" ADD CONSTRAINT "wallets_user_id_key" UNIQUE (user_id);
-
-CREATE UNIQUE INDEX admin_asset_refresh_limits_pkey ON private.admin_asset_refresh_limits USING btree (coingecko_id);
-
-CREATE UNIQUE INDEX admin_users_pkey ON private.admin_users USING btree (user_id);
-
-CREATE UNIQUE INDEX admin_wallet_adjustments_pkey ON private.admin_wallet_adjustments USING btree (id);
-
-CREATE UNIQUE INDEX crypto_assets_sync_requests_pkey ON private.crypto_assets_sync_requests USING btree (request_id);
-
 CREATE INDEX crypto_assets_sync_queued_at_idx ON private.crypto_assets_sync_requests USING btree (queued_at);
 
-CREATE UNIQUE INDEX crypto_assets_sync_state_pkey ON private.crypto_assets_sync_state USING btree (singleton);
 
-CREATE UNIQUE INDEX market_fx_sync_requests_pkey ON private.market_fx_sync_requests USING btree (request_id);
 
-CREATE UNIQUE INDEX market_fx_sync_state_pkey ON private.market_fx_sync_state USING btree (id);
 
-CREATE UNIQUE INDEX market_pair_admin_audit_pkey ON private.market_pair_admin_audit USING btree (id);
+
+
+
+
 
 CREATE INDEX market_pair_admin_audit_pair_created_idx ON private.market_pair_admin_audit USING btree (pair_symbol, created_at DESC);
 
 CREATE INDEX market_pair_admin_audit_admin_user_idx ON private.market_pair_admin_audit USING btree (admin_user_id) WHERE (admin_user_id IS NOT NULL);
 
-CREATE UNIQUE INDEX market_price_refresh_control_pkey ON private.market_price_refresh_control USING btree (id);
 
-CREATE UNIQUE INDEX market_price_sync_requests_pkey ON private.market_price_sync_requests USING btree (request_id);
 
-CREATE UNIQUE INDEX toman_refresh_scheduler_credentials_pkey ON private.toman_refresh_scheduler_credentials USING btree (singleton);
 
-CREATE UNIQUE INDEX admin_market_listings_pkey ON public.admin_market_listings USING btree (coingecko_id);
+
+
+
+
 
 CREATE INDEX admin_market_listings_added_by_idx ON public.admin_market_listings USING btree (added_by) WHERE (added_by IS NOT NULL);
 
-CREATE UNIQUE INDEX asset_balances_pkey ON public.asset_balances USING btree (id);
 
-CREATE UNIQUE INDEX asset_balances_user_asset_unique ON public.asset_balances USING btree (user_id, asset);
 
-CREATE UNIQUE INDEX bit24_exchange_sync_requests_pkey ON public.bit24_exchange_sync_requests USING btree (request_id);
 
-CREATE UNIQUE INDEX coin_review_reports_pkey ON public.coin_review_reports USING btree (id);
 
-CREATE UNIQUE INDEX coin_review_reports_review_id_reporter_user_id_key ON public.coin_review_reports USING btree (review_id, reporter_user_id);
 
-CREATE UNIQUE INDEX coin_reviews_pkey ON public.coin_reviews USING btree (id);
 
-CREATE UNIQUE INDEX coin_reviews_user_id_symbol_key ON public.coin_reviews USING btree (user_id, symbol);
+
+
+
+
+
+
+
 
 CREATE INDEX coin_reviews_symbol_created_idx ON public.coin_reviews USING btree (symbol, created_at DESC);
 
-CREATE UNIQUE INDEX conditional_orders_pkey ON public.conditional_orders USING btree (id);
 
-CREATE UNIQUE INDEX conditional_orders_order_id_key ON public.conditional_orders USING btree (order_id);
+
+
 
 CREATE INDEX conditional_orders_user_status_created_idx ON public.conditional_orders USING btree (user_id, status, created_at DESC);
 
@@ -724,9 +999,9 @@ CREATE INDEX conditional_orders_execution_order_id_idx ON public.conditional_ord
 
 CREATE INDEX conditional_orders_stop_limit_pending_idx ON public.conditional_orders USING btree (created_at) WHERE ((order_kind = 'stop_limit'::text) AND (status = 'pending'::text));
 
-CREATE UNIQUE INDEX crypto_asset_catalog_state_pkey ON public.crypto_asset_catalog_state USING btree (state_key);
 
-CREATE UNIQUE INDEX crypto_assets_pkey ON public.crypto_assets USING btree (coingecko_id);
+
+
 
 CREATE INDEX crypto_assets_rank_idx ON public.crypto_assets USING btree (market_cap_rank);
 
@@ -738,63 +1013,63 @@ CREATE INDEX crypto_assets_market_cap_idx ON public.crypto_assets USING btree (m
 
 CREATE INDEX crypto_assets_upper_symbol_active_idx ON public.crypto_assets USING btree (upper(symbol)) WHERE (is_active IS TRUE);
 
-CREATE UNIQUE INDEX demo_trading_fees_pkey ON public.demo_trading_fees USING btree (quote_asset);
 
-CREATE UNIQUE INDEX demo_trading_pairs_pkey ON public.demo_trading_pairs USING btree (pair_symbol);
 
-CREATE UNIQUE INDEX demo_trading_pairs_unique_base ON public.demo_trading_pairs USING btree (base_coingecko_id);
 
-CREATE UNIQUE INDEX exchange_asset_observations_pkey ON public.exchange_asset_observations USING btree (id);
 
-CREATE UNIQUE INDEX exchange_asset_observations_exchange_market_symbol_key ON public.exchange_asset_observations USING btree (exchange, market_symbol);
+
+
+
+
+
 
 CREATE INDEX exchange_asset_observations_symbol_idx ON public.exchange_asset_observations USING btree (upper(base_symbol));
 
 CREATE INDEX exchange_asset_observations_match_idx ON public.exchange_asset_observations USING btree (match_status, last_seen_at DESC);
 
-CREATE UNIQUE INDEX exchange_asset_sync_requests_pkey ON public.exchange_asset_sync_requests USING btree (request_id);
 
-CREATE UNIQUE INDEX market_fx_rates_pkey ON public.market_fx_rates USING btree (symbol);
 
-CREATE UNIQUE INDEX market_prices_pkey ON public.market_prices USING btree (symbol);
 
-CREATE UNIQUE INDEX market_toman_price_history_pkey ON public.market_toman_price_history USING btree (id);
+
+
+
+
 
 CREATE INDEX market_toman_history_lookup_idx ON public.market_toman_price_history USING btree (exchange, asset_symbol, recorded_at DESC);
 
-CREATE UNIQUE INDEX market_toman_prices_pkey ON public.market_toman_prices USING btree (id);
 
-CREATE UNIQUE INDEX market_toman_prices_exchange_asset_symbol_quote_currency_key ON public.market_toman_prices USING btree (exchange, asset_symbol, quote_currency);
+
+
 
 CREATE INDEX market_toman_prices_symbol_idx ON public.market_toman_prices USING btree (asset_symbol, fetched_at DESC);
 
 CREATE INDEX market_toman_prices_fetched_idx ON public.market_toman_prices USING btree (fetched_at DESC);
 
-CREATE UNIQUE INDEX order_reservations_pkey ON public.order_reservations USING btree (id);
+
 
 CREATE UNIQUE INDEX order_reservations_order_unique ON public.order_reservations USING btree (order_id);
 
 CREATE INDEX order_reservations_user_status_idx ON public.order_reservations USING btree (user_id, status);
 
-CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id);
 
-CREATE UNIQUE INDEX orders_id_user_id_unique ON public.orders USING btree (id, user_id);
+
+
 
 CREATE INDEX orders_limit_active_created_at_idx ON public.orders USING btree (created_at) WHERE ((order_type = 'limit'::text) AND (status = ANY (ARRAY['pending'::text, 'partially_filled'::text])));
 
-CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id);
 
-CREATE UNIQUE INDEX toman_market_refresh_lease_pkey ON public.toman_market_refresh_lease USING btree (singleton);
 
-CREATE UNIQUE INDEX trades_pkey ON public.trades USING btree (id);
+
+
+
 
 CREATE INDEX trades_order_id_created_at_idx ON public.trades USING btree (order_id, created_at);
 
-CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id);
 
-CREATE UNIQUE INDEX wallets_pkey ON public.wallets USING btree (id);
 
-CREATE UNIQUE INDEX wallets_user_id_key ON public.wallets USING btree (user_id);
+
+
+
 
 -- source owner: postgres; SECURITY DEFINER=true
 CREATE OR REPLACE FUNCTION public.new_user_setup()
