@@ -150,7 +150,8 @@ test("builds an immutable review-only intent after preflight, size gate, and exp
     selectedCandidate: selected,
     snapshot: adapted.snapshot,
     gateResult: gate,
-    policyId: "fixture-policy-v1"
+    policyId: "fixture-policy-v1",
+    freshnessPolicy: { now, maxAgeMs: 60_000 }
   });
   assert.equal(result.status, "ready_for_review");
   assert.equal(result.plan.venue.provider, "Gate.io");
@@ -158,4 +159,65 @@ test("builds an immutable review-only intent after preflight, size gate, and exp
   assert.equal(result.dispatchable, false);
   assert.equal(result.submissionEnabled, false);
   assert.equal(Object.isFrozen(result.plan), true);
+});
+
+
+test("fails closed when the review plan receives a stale provider snapshot despite a passing gate flag", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  const gate = runGate(adapted, "buy", "1");
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
+  const result = buildVenueExecutionPlan({
+    intent: {
+      intentId: "offline-intent-stale", idempotencyKey: "offline-stale",
+      canonicalPairId: "asset-base:asset-quote", baseAssetId: "asset-base",
+      quoteAssetId: "asset-quote", side: "buy", orderType: "market", quantity: "1"
+    },
+    selectedCandidate: selected, snapshot: {
+      ...adapted.snapshot, eventTimestamp: "2026-12-07T09:58:00.000Z"
+    }, gateResult: gate, policyId: "fixture-policy-v1",
+    freshnessPolicy: { now, maxAgeMs: 60_000 }
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.reason, "snapshot_timestamp_future_or_stale");
+  assert.equal(result.dispatchable, false);
+});
+
+test("fails closed when the review plan receives a future-dated provider snapshot", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  const gate = runGate(adapted, "buy", "1");
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
+  const result = buildVenueExecutionPlan({
+    intent: {
+      intentId: "offline-intent-future", idempotencyKey: "offline-future",
+      canonicalPairId: "asset-base:asset-quote", baseAssetId: "asset-base",
+      quoteAssetId: "asset-quote", side: "buy", orderType: "market", quantity: "1"
+    },
+    selectedCandidate: selected, snapshot: {
+      ...adapted.snapshot, eventTimestamp: "2026-12-07T10:01:00.000Z"
+    }, gateResult: gate, policyId: "fixture-policy-v1",
+    freshnessPolicy: { now, maxAgeMs: 60_000 }
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.reason, "snapshot_timestamp_future_or_stale");
+  assert.equal(result.dispatchable, false);
+});
+
+test("requires an explicit freshness policy rather than trusting a candidate freshness flag", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  const gate = runGate(adapted, "buy", "1");
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
+  const result = buildVenueExecutionPlan({
+    intent: {
+      intentId: "offline-intent-no-policy", idempotencyKey: "offline-no-policy",
+      canonicalPairId: "asset-base:asset-quote", baseAssetId: "asset-base",
+      quoteAssetId: "asset-quote", side: "buy", orderType: "market", quantity: "1"
+    },
+    selectedCandidate: selected, snapshot: adapted.snapshot, gateResult: gate,
+    policyId: "fixture-policy-v1"
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.reason, "explicit_snapshot_freshness_policy_required");
 });
