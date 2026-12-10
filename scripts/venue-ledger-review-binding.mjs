@@ -52,6 +52,7 @@ export function bindVenuePlanToLedgerReview({ plan, ledgerIntent, now, maxAgeMs 
   }
   const expected = {
     idempotencyKey: intent.idempotencyKey,
+    canonicalPairId: intent.canonicalPairId,
     baseAssetId: intent.baseAssetId,
     quoteAssetId: intent.quoteAssetId,
     side: intent.side,
