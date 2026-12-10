@@ -69,7 +69,7 @@ test("rejects changed snapshot payload and venue identity", () => {
 
 test("rejects mismatched idempotency, asset pair, side, or quantity", () => {
   for (const patch of [
-    { idempotencyKey: "other" }, { baseAssetId: "eth" }, { quoteAssetId: "usdc" },
+    { idempotencyKey: "other" }, { canonicalPairId: "eth-usdt" }, { baseAssetId: "eth" }, { quoteAssetId: "usdc" },
     { side: "sell" }, { baseQuantity: "0.02" },
   ]) {
     const result = bindVenuePlanToLedgerReview({ plan, ledgerIntent: { ...ledgerIntent, ...patch }, now, maxAgeMs: 60_000 });
