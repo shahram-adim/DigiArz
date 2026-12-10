@@ -80,7 +80,16 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
       gateResult.side !== intent.side || gateResult.quantity !== intent.quantity) {
     return blocked("execution_gate_intent_or_venue_mismatch");
   }
+  if (gateResult.quoteFeeAsset !== "quote" ||
+      typeof gateResult.quoteFeeBps !== "string" ||
+      typeof gateResult.quoteFeeAmount !== "string" ||
+      typeof gateResult.netQuoteAmount !== "string") {
+    return blocked("quote_fee_evidence_missing_or_unsupported");
+  }
   for (const [field, label] of [
+    [gateResult.quoteFeeBps, "quote_fee_bps"],
+    [gateResult.quoteFeeAmount, "quote_fee_amount"],
+    [gateResult.netQuoteAmount, "net_quote_amount"],
     [gateResult.bestExecutablePrice, "best_executable_price"],
     [gateResult.quoteFunds, "quote_funds"],
     [gateResult.spreadBps, "spread_bps"],
@@ -124,6 +133,10 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
       quantity: gateResult.quantity,
       bestExecutablePrice: typeof gateResult.bestExecutablePrice === "number" ? String(gateResult.bestExecutablePrice) : gateResult.bestExecutablePrice,
       quoteFunds: typeof gateResult.quoteFunds === "number" ? String(gateResult.quoteFunds) : gateResult.quoteFunds,
+      quoteFeeAsset: gateResult.quoteFeeAsset,
+      quoteFeeBps: gateResult.quoteFeeBps,
+      quoteFeeAmount: gateResult.quoteFeeAmount,
+      netQuoteAmount: gateResult.netQuoteAmount,
       spreadBps: typeof gateResult.spreadBps === "number" ? String(gateResult.spreadBps) : gateResult.spreadBps,
       slippageBps: typeof gateResult.slippageBps === "number" ? String(gateResult.slippageBps) : gateResult.slippageBps,
     },
