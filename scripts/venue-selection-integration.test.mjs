@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chooseVenue } from "./isolated-venue-execution-sim.mjs";
 import { adaptVenuePreflightRow } from "./venue-preflight-adapter.mjs";
-import { evaluateVenueExecutionGate } from "./venue-execution-gate.mjs";
+import { assessExecutionGate } from "./size-specific-execution-gate.mjs";
 import { buildVenueExecutionPlan } from "./venue-order-intent.mjs";
 
 const now = Date.parse("2026-12-07T10:00:30.000Z");
-const policy = { now, maxAgeMs: 60_000, maxSpreadBps: 20, maxSlippageBps: 20 };
+const policy = { maxSpreadBps: "20", maxSlippageBps: "20", quoteFeeBps: "10", quoteFeeAsset: "quote" };
 const selectionPolicy = { maxSpreadBps: "20", maxSlippageBps: "20", ranking: ["spread_bps", "slippage_bps"], tieBreakers: [{ field: "provider", direction: "asc" }, { field: "venue_symbol", direction: "asc" }] };
 
 function preflightRow(overrides = {}) {
@@ -35,6 +35,20 @@ function preflightRow(overrides = {}) {
   };
 }
 
+function runGate(adapted, side, quantity) {
+  const timestampAgeMs = now - Date.parse(adapted.snapshot.eventTimestamp);
+  const result = assessExecutionGate({
+    side, sizeBase: quantity, active: adapted.snapshot.active,
+    identityValid: true, timestampAgeMs,
+    bids: adapted.snapshot.book.bids, asks: adapted.snapshot.book.asks
+  }, policy);
+  return {
+    ...result, pass: result.status === "pass",
+    provider: adapted.snapshot.provider, symbol: adapted.snapshot.symbol,
+    quantity, bestExecutablePrice: result.vwap, quoteFunds: result.quoteAmount
+  };
+}
+
 function candidateFromGate(row, gate) {
   return {
     provider: row.provider,
@@ -54,7 +68,7 @@ test("connects adapted preflight through size-specific execution gate into venue
   const row = preflightRow();
   const adapted = adaptVenuePreflightRow(row);
   assert.equal(adapted.ok, true);
-  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
+  const gate = runGate(adapted, "buy", "1");
   assert.equal(gate.pass, true);
   assert.equal(Number.isFinite(gate.spreadBps), true);
   assert.equal(Number.isFinite(gate.slippageBps), true);
@@ -73,7 +87,7 @@ test("does not select a venue when the size-specific gate rejects stale provider
   });
   const adapted = adaptVenuePreflightRow(row);
   assert.equal(adapted.ok, true);
-  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
+  const gate = runGate(adapted, "buy", "1");
   assert.equal(gate.pass, false);
   assert.equal(chooseVenue([candidateFromGate(row, gate)], selectionPolicy), null);
 });
@@ -82,7 +96,7 @@ test("does not select a venue when metadata preflight did not pass even if execu
   const row = preflightRow({ checks: { active_market: false } });
   const adapted = adaptVenuePreflightRow(row);
   assert.equal(adapted.ok, true);
-  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "buy", quantity: "1" }, policy);
+  const gate = runGate(adapted, "buy", "1");
   assert.equal(gate.pass, false);
   assert.equal(chooseVenue([candidateFromGate(row, { ...gate, pass: true })], selectionPolicy), null);
 });
@@ -92,7 +106,7 @@ test("connects the sell-side size-specific gate into venue selection", () => {
   const row = preflightRow();
   const adapted = adaptVenuePreflightRow(row);
   assert.equal(adapted.ok, true);
-  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "sell", quantity: "1" }, policy);
+  const gate = runGate(adapted, "sell", "1");
   assert.equal(gate.pass, true);
   assert.equal(Number.isFinite(gate.spreadBps), true);
   assert.equal(Number.isFinite(gate.slippageBps), true);
@@ -111,7 +125,7 @@ test("rejects sell-side selection when the requested size exceeds available bid 
   });
   const adapted = adaptVenuePreflightRow(row);
   assert.equal(adapted.ok, true);
-  const gate = evaluateVenueExecutionGate(adapted.snapshot, { side: "sell", quantity: "1" }, policy);
+  const gate = runGate(adapted, "sell", "1");
   assert.equal(gate.pass, false);
   assert.equal(gate.reason, "insufficient_order_book_depth");
   assert.equal(chooseVenue([candidateFromGate(row, gate)], selectionPolicy), null);
@@ -123,7 +137,7 @@ test("builds an immutable review-only intent after preflight, size gate, and exp
   const adapted = adaptVenuePreflightRow(row);
   assert.equal(adapted.ok, true);
   const request = { side: "buy", quantity: "1" };
-  const gate = evaluateVenueExecutionGate(adapted.snapshot, request, policy);
+  const gate = runGate(adapted, request.side, request.quantity);
   assert.equal(gate.pass, true);
   const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
   assert.ok(selected);
