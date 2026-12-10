@@ -39,6 +39,12 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
         !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(gateResult[key]))
       return { pass:false, reason:"invalid-gate-metric:"+key };
   }
+  if (gateResult.quoteFeeAsset !== "quote" || gateResult.quoteFeeBps !== gatePolicy.quoteFeeBps ||
+      typeof gateResult.quoteFeeAmount !== "string" ||
+      typeof gateResult.netQuoteAmount !== "string" ||
+      !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(gateResult.quoteFeeAmount) ||
+      !/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(gateResult.netQuoteAmount))
+    return { pass:false, reason:"quote-fee-result-missing-or-policy-mismatch" };
   if (selectedCandidate.spread_bps !== gateResult.spreadBps ||
       selectedCandidate.slippage_bps !== gateResult.slippageBps)
     return { pass:false, reason:"selector-gate-metrics-mismatch" };
