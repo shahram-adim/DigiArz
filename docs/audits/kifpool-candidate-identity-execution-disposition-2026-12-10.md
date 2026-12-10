@@ -55,3 +55,24 @@ Reviewed statically (not executed) the existing migration `supabase/migrations/2
 - This was a static source review only. The migration/function was not run; no database, Cron, market price, pair, or order state was changed.
 
 **Required next gate:** collect an official project/issuer/foundation or exchange source for each candidate's chain and contract/mint (or explicitly document that the asset is native/no-contract where applicable), preserve distinct deployments, then run a fresh read-only venue preflight against current market rules and order books. Keep unresolved candidates fail-closed.
+
+
+## Fresh read-only venue preflight — 2026-12-10 20:23 UTC
+
+Artifact: `kifpool-venue-preflight` (GitHub Actions artifact ID `16451909249`; SHA-256 `d0ac848df77047fc1eaf92dd1289deb60c00e7634b8e6c729c7d11a0ed906055`). The captured report was generated at `2026-12-10T20:23:44.032Z`.
+
+- Candidate input: 727 unique/unambiguous records; 0 rejected as ambiguous/invalid.
+- Exact active USDT venue markets: 904; all 904 returned positive two-sided books and had minimum market rules plus execution increments.
+- Fresh provider timestamps (≤60 seconds): 763 rows; 141 Gate.io rows failed only the freshness check.
+- By venue: Gate.io 491/632 passed freshness and basic preflight; KuCoin 272/272 passed.
+- The 904 rows represented 647 distinct candidate IDs. 527 assets had at least one basic preflight-passing venue row; 120 represented assets had no passing row. 80 of the 727 input candidates had no row in this active USDT market result.
+- Of 763 passing rows, only 1 contained both a chain and contract field; that row had no CoinGecko ID and remains unverified. The other 762 passing rows lacked at least one of chain/contract. This does not meet the official-source identity gate.
+- Spread distribution among passing rows: median 0.419%, 90th percentile 2.681%, maximum 62.729%. The basic preflight does not impose a spread ceiling or calculate depth for a requested order size; its pass is not an execution/tradability approval.
+
+### Repeated stale Gate.io timestamp diagnostic
+
+- 24 of the 141 stale Gate.io markets were sampled over 3 rounds (72 requests; 0 request errors; no missing or future provider timestamps).
+- Only 10/72 observations were within 60 seconds; 62/72 remained stale. The repeated sample confirms that stale provider timestamps are not merely a one-off fetch failure.
+- The 141 Gate.io rows that failed freshness remain fail-closed. Do not reuse old order books or infer current tradability from them.
+
+**Disposition:** this is a successful read-only market discovery/freshness preflight, not authorization to activate pairs. Before any candidate can be called tradable, require official chain/contract identity evidence, a configured spread policy, requested-size depth/slippage evaluation, and a fresh size-specific execution gate. No Production state, prices, pairs, orders, or Cron were changed.
