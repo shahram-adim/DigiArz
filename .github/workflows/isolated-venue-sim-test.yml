@@ -11,6 +11,8 @@ on:
       - "scripts/venue-order-intent.mjs"
       - "scripts/venue-ledger-review-binding.mjs"
       - "scripts/venue-ledger-review-binding.test.mjs"
+      - "supabase/tests/venue-ledger-stage-c-setup.sql"
+      - "supabase/tests/venue-ledger-stage-c-assertions.sql"
       - "tests/venue-order-intent.test.js"
       - "tests/venue-selector.test.js"
       - "tests/venue-execution-gate.test.js"
@@ -68,3 +70,30 @@ jobs:
           name: kifpool-78-execution-replay-evidence
           path: kifpool-78-execution-replay.json
           retention-days: 7
+
+  venue-ledger-stage-c:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digiarz_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d digiarz_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create disposable venue fixture database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_venue_stage_c_test;"
+      - name: Run isolated venue evidence and ledger accounting assertions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d digiarz_venue_stage_c_test -v ON_ERROR_STOP=1 -f supabase/tests/venue-ledger-stage-c-assertions.sql
