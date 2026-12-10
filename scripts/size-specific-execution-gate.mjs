@@ -14,6 +14,7 @@ function fmt(v) {
   return frac ? whole + "." + frac : whole.toString();
 }
 function blocked(reason, extra = {}) { return { status: "blocked", reason, ...extra }; }
+function ceilDiv(numerator, denominator) { return (numerator + denominator - 1n) / denominator; }
 function consume(levels, requested, side) {
   let remaining = requested, base = 0n, quote = 0n;
   for (const level of levels) {
@@ -23,12 +24,14 @@ function consume(levels, requested, side) {
     if (price <= 0n || size <= 0n) continue;
     const take = size < remaining ? size : remaining;
     base += take;
-    quote += (price * take) / SCALE;
+    const notionalNumerator = price * take;
+    // Conservative fixed-scale rounding: never understate buy cost or overstate sell proceeds.
+    quote += side === "buy" ? ceilDiv(notionalNumerator, SCALE) : notionalNumerator / SCALE;
     remaining -= take;
     if (remaining === 0n) break;
   }
   if (remaining > 0n) return { sufficient: false, base, quote, remaining };
-  return { sufficient: true, base, quote, remaining: 0n, vwap: (quote * SCALE) / base };
+  return { sufficient: true, base, quote, remaining: 0n, vwap: side === "buy" ? ceilDiv(quote * SCALE, base) : (quote * SCALE) / base };
 }
 /**
  * input: {side:"buy"|"sell", sizeBase:"...", bids:[[price,size]], asks:[[price,size]],
