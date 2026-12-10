@@ -9,7 +9,8 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
     return { pass:false, reason:"missing-adapter-input" };
   if (gateResult.status !== "pass") return { pass:false, reason:"execution-gate-not-passed" };
   if (typeof policyId !== "string" || !policyId.trim() || gatePolicy.id !== policyId ||
-      typeof gatePolicy.maxSpreadBps !== "string" || typeof gatePolicy.maxSlippageBps !== "string" ||\n      typeof gatePolicy.quoteFeeBps !== "string" || gatePolicy.quoteFeeAsset !== "quote")
+      typeof gatePolicy.maxSpreadBps !== "string" || typeof gatePolicy.maxSlippageBps !== "string" ||
+      typeof gatePolicy.quoteFeeBps !== "string" || gatePolicy.quoteFeeAsset !== "quote")
     return { pass:false, reason:"policy-identity-or-limits-missing" };
   const provider=selectedCandidate.provider, symbol=selectedCandidate.venue_symbol;
   if (selectedCandidate.preflight_pass !== true || selectedCandidate.execution_gate_pass !== true ||
@@ -45,7 +46,9 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
     pass:true, policyId:policyId.trim(),
     policyLimits:{maxSpreadBps:gatePolicy.maxSpreadBps,maxSlippageBps:gatePolicy.maxSlippageBps,quoteFeeBps:gatePolicy.quoteFeeBps,quoteFeeAsset:"quote"},
     provider, symbol, side:gateResult.side, quantity:gateResult.sizeBase,
-    bestExecutablePrice:gateResult.vwap, quoteFunds:gateResult.quoteAmount,\n    quoteFeeAsset:"quote", quoteFeeBps:gateResult.quoteFeeBps,\n    quoteFeeAmount:gateResult.quoteFeeAmount, netQuoteAmount:gateResult.netQuoteAmount,
+    bestExecutablePrice:gateResult.vwap, quoteFunds:gateResult.quoteAmount,
+    quoteFeeAsset:"quote", quoteFeeBps:gateResult.quoteFeeBps,
+    quoteFeeAmount:gateResult.quoteFeeAmount, netQuoteAmount:gateResult.netQuoteAmount,
     spreadBps:gateResult.spreadBps, slippageBps:gateResult.slippageBps,
     dispatchable:false, submissionEnabled:false
   };
