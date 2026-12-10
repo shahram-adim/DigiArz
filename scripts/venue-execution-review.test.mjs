@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildOfflineVenueExecutionReview } from "./venue-execution-review.mjs";
-const policy={id:"owner-policy-fixture-v1",maxSpreadBps:"250",maxSlippageBps:"300"};
+const policy={id:"owner-policy-fixture-v1",maxSpreadBps:"250",maxSlippageBps:"300",quoteFeeBps:"10",quoteFeeAsset:"quote"};
 const book={provider:"gateio",symbol:"BTC_USDT",bids:[["99","10"]],asks:[["101","10"]]};
 const input={side:"buy",sizeBase:"1",bids:book.bids,asks:book.asks,active:true,identityValid:true,timestampAgeMs:1000};
 const intent={intentId:"intent-1",idempotencyKey:"idem-1",canonicalPairId:"pair-btc-usdt",baseAssetId:"btc",quoteAssetId:"usdt",side:"buy",orderType:"market",quantity:"1"};
