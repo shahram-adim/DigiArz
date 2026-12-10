@@ -84,6 +84,8 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
   }
   if (gateResult.pass !== true) return blocked("size_specific_execution_gate_not_passed");
   if (gateResult.provider !== provider || gateResult.symbol !== symbol ||
+      gateResult.eventTimestamp !== snapshot.eventTimestamp ||
+      selectedCandidate.event_timestamp !== snapshot.eventTimestamp ||
       gateResult.side !== intent.side || gateResult.quantity !== intent.quantity) {
     return blocked("execution_gate_intent_or_venue_mismatch");
   }
