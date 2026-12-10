@@ -89,3 +89,15 @@ function unitsForTest(value) {
  const [w,f=""]=value.split(".");
  return BigInt(w)*10n**18n+BigInt((f+"0".repeat(18)).slice(0,18));
 }
+test("rounds quote-denominated fill fees upward at fixed-point precision, matching the execution gate",()=>{
+ const buy=createLedger({USDT:{available:"0.000000000000000002"},BTC:{available:"0"}});
+ reserveOrder(buy,{orderId:"round-buy",side:"buy",baseAsset:"BTC",quoteAsset:"USDT",quoteBudget:"0.000000000000000001",feeRate:"0.001"});
+ applyFill(buy,{orderId:"round-buy",fillId:"round-buy-fill",baseQuantity:"1",quoteQuantity:"0.000000000000000001"});
+ assert.equal(buy.orders["round-buy"].feePaid,unitsForTest("0.000000000000000001"));
+ assert.deepEqual(walletSnapshot(buy).USDT,{available:"0",reserved:"0"});
+ const sell=createLedger({BTC:{available:"1"},USDT:{available:"0"}});
+ reserveOrder(sell,{orderId:"round-sell",side:"sell",baseAsset:"BTC",quoteAsset:"USDT",baseQuantity:"1",feeRate:"0.001"});
+ applyFill(sell,{orderId:"round-sell",fillId:"round-sell-fill",baseQuantity:"1",quoteQuantity:"0.000000000000000001"});
+ assert.equal(sell.orders["round-sell"].feePaid,unitsForTest("0.000000000000000001"));
+ assert.equal(walletSnapshot(sell).USDT.available,"0");
+});
