@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * Offline-only immutable order-intent adapter.
  * Produces a review artifact, never an executable/submittable order.
@@ -117,6 +119,8 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
     frozenCandidate = jsonCopy(selectedCandidate);
   } catch { return blocked("snapshot_or_candidate_not_json_serializable"); }
 
+  const snapshotJson = JSON.stringify(frozenSnapshot);
+  const snapshotHash = createHash("sha256").update(snapshotJson, "utf8").digest("hex");
   const plan = deepFreeze({
     planVersion: "1",
     planStatus: "review_only",
@@ -135,6 +139,13 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
     },
     venue: { provider, symbol },
     marketSnapshot: frozenSnapshot,
+    snapshotEvidence: {
+      hashAlgorithm: "sha256",
+      snapshotPayloadHash: snapshotHash,
+      providerEventTimestamp: snapshot.eventTimestamp,
+      observedAt: new Date(freshnessPolicy.now).toISOString(),
+      maxAgeMs: freshnessPolicy.maxAgeMs
+    },
     selectedCandidate: frozenCandidate,
     executionGate: {
       passed: true,
