@@ -32,7 +32,7 @@ test("rounds sell quote proceeds downward at fixed-point precision boundaries",(
   ...book, side:"sell", sizeBase:"0.5",
   bids:[["1.000000000000000001","2"]],
   asks:[["1.000000000000000003","2"]]
- },{maxSpreadBps:"10000",maxSlippageBps:"10000"});
+ },{maxSpreadBps:"10000",maxSlippageBps:"10000",quoteFeeBps:"0",quoteFeeAsset:"quote"});
  assert.equal(result.status,"pass");
  assert.equal(result.quoteAmount,"0.5");
 });
