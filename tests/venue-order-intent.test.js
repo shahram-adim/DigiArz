@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { buildVenueExecutionPlan } from "../scripts/venue-order-intent.mjs";
+import { buildVenueExecutionPlan, buildOfflineVenueFillEvidence } from "../scripts/venue-order-intent.mjs";
 
 const intent = {
   intentId: "intent-0001", idempotencyKey: "client-order-0001",
@@ -99,4 +99,53 @@ test("records a reproducible SHA-256 fingerprint and explicit freshness evidence
   assert.equal(result.plan.snapshotEvidence.observedAt, "2026-12-07T10:00:01.000Z");
   assert.equal(result.plan.snapshotEvidence.maxAgeMs, 60_000);
   assert.equal(Object.isFrozen(result.plan.snapshotEvidence), true);
+});
+
+
+const simulatedFill = () => ({
+  status: "filled", provider: "Gate.io", venue_symbol: "BTC_USDT", side: "buy",
+  provider_timestamp: snapshot.eventTimestamp, order_book_id: 12345, snapshot_hash: "provider-book-hash",
+  requested_base_quantity: "1.000", filled_base_quantity: "1.000",
+  remaining_base_quantity: "0", quote_quantity: "100000",
+  fee_quote: "100", fills: [{ price: "100000", base_quantity: "1.000", quote_quantity: "100000" }]
+});
+
+test("binds reconciled simulated fills to the immutable review plan with per-fill provenance", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  const result = buildOfflineVenueFillEvidence({ plan, executionResult: simulatedFill() });
+  assert.equal(result.status, "ready_for_offline_audit");
+  assert.equal(result.dispatchable, false);
+  assert.equal(result.submissionEnabled, false);
+  assert.equal(result.evidence.snapshot.snapshotPayloadHash, plan.snapshotEvidence.snapshotPayloadHash);
+  assert.equal(result.evidence.snapshot.providerSnapshotId, 12345);
+  assert.equal(result.evidence.execution.fills.length, 1);
+  assert.equal(result.evidence.execution.quoteQuantity, "100000");
+  assert.match(result.evidence.evidenceHash, /^[a-f0-9]{64}$/);
+  assert.equal(Object.isFrozen(result.evidence.execution.fills[0]), true);
+});
+
+test("rejects simulated fills whose venue, timestamp, or requested size differs from the plan", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: { ...simulatedFill(), provider: "KuCoin" } }).reason,
+    "execution_result_does_not_match_review_plan");
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: { ...simulatedFill(), provider_timestamp: "2026-12-07T09:59:00.000Z" } }).reason,
+    "execution_result_does_not_match_review_plan");
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: { ...simulatedFill(), requested_base_quantity: "2" } }).reason,
+    "execution_result_does_not_match_review_plan");
+});
+
+test("rejects fill-level arithmetic and aggregate reconciliation mismatches", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: {
+    ...simulatedFill(), fills: [{ price: "100000", base_quantity: "1", quote_quantity: "99999" }]
+  } }).reason, "fill_level_arithmetic_invalid");
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: {
+    ...simulatedFill(), quote_quantity: "99999"
+  } }).reason, "fill_totals_do_not_reconcile");
+});
+
+test("never binds fills to a dispatchable or non-review plan", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  assert.equal(buildOfflineVenueFillEvidence({ plan: { ...plan, dispatchable: true }, executionResult: simulatedFill() }).reason,
+    "review_only_plan_and_execution_result_required");
 });
