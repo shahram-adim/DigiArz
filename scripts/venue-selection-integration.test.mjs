@@ -135,7 +135,13 @@ test("builds an immutable review-only intent after preflight, size gate, and exp
     },
     selectedCandidate: selected,
     snapshot: adapted.snapshot,
-    gateResult: gate,
+    gateResult: {
+      ...gate,
+      quoteFeeAsset: "quote",
+      quoteFeeBps: "10",
+      quoteFeeAmount: "0.01001",
+      netQuoteAmount: "10.02001"
+    },
     policyId: "fixture-policy-v1"
   });
   assert.equal(result.status, "ready_for_review");
