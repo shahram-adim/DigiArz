@@ -29,7 +29,8 @@ export function buildOfflineVenueExecutionReview({ gateInput, gatePolicy, policy
   if (bridged.pass !== true)
     return { status:"blocked", reason:"gate-adapter:"+bridged.reason, gateResult:evaluated, dispatchResult:bridged, dispatchable:false, submissionEnabled:false, plan:null };
   const reviewed = buildVenueExecutionPlan({
-    intent, selectedCandidate, snapshot, gateResult:bridged, policyId
+    intent, selectedCandidate, snapshot, gateResult:bridged, policyId,
+    freshnessPolicy:{now:observedMs,maxAgeMs:60000}
   });
   if (reviewed.status !== "ready_for_review")
     return { status:"blocked", reason:"order-intent:"+reviewed.reason, gateResult:evaluated, dispatchResult:bridged, dispatchable:false, submissionEnabled:false, plan:null };
