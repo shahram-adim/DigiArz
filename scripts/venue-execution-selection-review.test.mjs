@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildOfflineVenueSelectionReview } from "./venue-execution-selection-review.mjs";
 
 const policyId = "review-policy-v1";
-const gatePolicy = { id: policyId, maxSpreadBps: "500", maxSlippageBps: "500" };
+const gatePolicy = { id: policyId, maxSpreadBps: "500", maxSlippageBps: "500", quoteFeeBps: "10", quoteFeeAsset: "quote" };
 const selectorPolicy = {
   id: policyId, maxSpreadBps: "500", maxSlippageBps: "500",
   ranking: ["spread_bps", "slippage_bps"],
