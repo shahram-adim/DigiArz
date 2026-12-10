@@ -2547,3 +2547,51 @@
 5. ۱۹ ردیف stale والکس را با سه timestamp و trade_status دسته‌بندی کن و quote-only را معامله تازه معرفی نکن.
 6. پاسخ API را برای provider partial failure، history failure و cache hit تفکیک کن؛ CI اختصاصی Providerها را قبل از PR اجرا کن.
 7. هیچ Deploy، Migration، تغییر Cron/Secret/Grant/Policy، merge یا انتشار Production بدون تأیید صریح کاربر انجام نشود.
+
+
+## ممیزی شبانه مستقل — راستی‌آزمایی PR پیش‌پرواز Kifpool و تازگی بازار — ۱۱ دسامبر ۲۰۲۶، ۰۲:۴۹ تهران
+
+### مبنای GitHub و عدم تکرار
+- شاخه main دوباره از GitHub خوانده شد: HEAD همچنان `2f307d3b066e06ff5a149855fd7646666e35b8f3`؛ commit جدیدی روی main پس از ثبت قبلی مشاهده نشد. `IMPLEMENTATION_STATUS.md` پیش از این ثبت با blob SHA `b68c50d55adbcdc8589878c69d4073f34f27a79e` دریافت شد.
+- آخرین Push workflow روی main: Exact decimal tests، Run `48422149724`، شماره `4469`، روی همین HEAD، نتیجه `completed/success`. این فقط پوشش تست اعشاری workflow را ثابت می‌کند.
+- PR #82 در شاخه مستقل `feat/kifpool-venue-readonly-preflight-2026-12-06` به HEAD `6baf4017b2e275c91176bbc21477daf4cdabbe9a` رسیده و همچنان Draft/Open است؛ merge یا deploy نشده است. تغییرات جدید آن شامل preflight عمومی Gate.io/KuCoin، audit هویت/عمق، شبیه‌ساز آفلاین و تست‌های lifecycle رزرو است. این کارها نباید به‌عنوان قابلیت Production یا رفع stale بودن Kifpool قیمت تومانی تلقی شوند.
+- پنج workflow روی HEAD فعلی PR #82 در ۱۰ دسامبر با نتیجه success ثبت شده‌اند: Offline venue execution simulator (Run `48639880698`)، Offline reservation ledger lifecycle (Run `48639880657`)، Offline Kifpool execution audit (Run `48639880732`)، Kifpool candidate identity audit (Run `48639881009`) و Exact decimal tests (Run `48639880697`). این‌ها CI شاخه PR هستند؛ هیچ‌کدام تست Production یا اجازه فعال‌سازی pair نیستند.
+- PR #82 صراحتاً read-only/public-market preflight است: Gate.io/KuCoin order-book بررسی می‌شود؛ اتصال Supabase، نوشتن market_prices، فعال‌سازی pair، Cron، deploy و order-engine Production انجام نمی‌شود. نتیجه preflight تنها ورودی بررسی بعدی است، نه مجوز معامله.
+
+### وضعیت زنده Supabase — فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox` در زمان بررسی `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`.
+- Migration ledger شامل ۶۱ migration است؛ آخرین نسخه `20261206171426 wallex_quote_only_trade_status_corrective`.
+- Edge Function `refresh-toman-market-prices` فعال، نسخه ۱۳، SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2`.
+- شمارش زنده `cron.job` در این نوبت ۱۵ job فعال از ۱۵ job ثبت‌شده نشان داد. این عدد با گزارش ۱۸ job در snapshot قبلی تفاوت دارد؛ علت تفاوت از همین شمارش aggregate مشخص نیست و باید در نوبت بعد فهرست نام/زمان‌بندی jobها با Query فقط‌خواندنی بررسی شود. هیچ job اجرا یا تغییر داده نشد.
+
+### تازگی قیمت جاری — Query فقط‌خواندنی، آخرین مشاهده حدود ۲۳:۲۰ UTC در ۱۰ دسامبر
+| منبع | کل ردیف | تازه در ۱۰ دقیقه | stale/missing | آخرین fetched_at (UTC) |
+|---|---:|---:|---:|---|
+| bit24 | ۱۷۲ | ۰ | ۱۷۲ | 2026-12-06 13:45:03 |
+| kifpool | ۱٬۰۷۳ | ۰ | ۱٬۰۷۳ | 2026-12-06 13:45:03 |
+| nobitex | ۲۲۹ | ۲۲۹ | ۰ | 2026-12-10 23:20:03 |
+| wallex | ۱۶۷ | ۱۵۰ | ۱۷ | 2026-12-10 23:20:03 |
+| bitpin | ۵۹۷ | ۵۹۷ | ۰ | 2026-12-10 23:20:03 |
+
+- Bit24 و Kifpool همچنان هیچ ردیف تازه در پنجره ۱۰ دقیقه ندارند؛ تمام ۱٬۲۴۵ ردیف ترکیبی این دو منبع stale هستند.
+- Wallex دارای ۱۷ ردیف خارج از پنجره ۱۰ دقیقه است. quote-only/last-trade semantics باید در سطح دارایی بررسی شود.
+- Bitpin و Nobitex تازه‌اند؛ Bitpin جایگزین مصوب Bit24/Kifpool نیست.
+
+### هشدارهای جاری Supabase (severity warning)
+- دو تابع SECURITY DEFINER در schema عمومی برای نقش anon قابل اجرا گزارش شده‌اند: `public.get_admin_market_listings()` و `public.get_exchange_discovered_market_assets()`. این یافته نیازمند بررسی intent و ACL دقیق است؛ در این نوبت هیچ Grant/Revoke یا تغییر تابع انجام نشد.
+- محافظت رمزهای عبور افشاشده در Auth غیرفعال گزارش شده است؛ تغییر تنظیمات Auth بدون بررسی/تأیید جداگانه انجام نشد.
+- ۱۱ هشدار RLS init-plan درباره ارزیابی تکراری auth/current_setting گزارش شده‌اند؛ این‌ها عمدتاً ریسک کارایی‌اند و نباید با تغییر گروهی Policy بدون تست جایگزین شوند.
+- پاسخ severity=warning استفاده شد؛ نبود یافته critical از این پاسخ استنتاج نمی‌شود.
+
+### اقدام و محدودیت
+- فقط همین فایل مستنداتی روی main به‌روزرسانی می‌شود. هیچ فایل اجرایی، Function، RPC، Migration، Cron، Secret، Grant، Policy، تنظیم Auth یا داده Production تغییر نمی‌کند.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ worker/RPC مالی روی کاربران واقعی اجرا نشد.
+- تغییر اجرایی فوری انتخاب نشد: PR #82 یک preflight venue و شبیه‌ساز آفلاین است، نه provider قیمت تومانی. تغییر provider بدون parser fixture و اثبات رفتار snapshot ناقص خطرناک است.
+
+### گام اجرایی دقیق بعدی
+1. اختلاف شمارش Cron را با فهرست کامل `cron.job` (نام، schedule، active) به‌صورت SELECT حل و در برابر migration/jobهای مورد انتظار تطبیق بده.
+2. در PR #82 گزارش‌های artifact را بررسی کن: تعداد بازارهای فعال دقیق، freshness تکرارشده، depth، min/max order rule، fee و slippage؛ preflight را از tradability و مجوز pair activation جدا نگه دار.
+3. در مسیر Toman چهار Provider مصوب Nobitex/Wallex/Bit24/Kifpool را مستقل از venue preflight Gate.io/KuCoin تست کن؛ Bit24/Kifpool stale همچنان blocker اصلی‌اند.
+4. ۱۷ ردیف Wallex را با `trade_status`, `last_trade_at`, `quote_fetched_at` تفکیک کن؛ quote-only را معامله تازه نمایش نده.
+5. دو تابع SECURITY DEFINER قابل اجرای anon را با تعریف، مالک و ACL دقیق بررسی کن؛ فقط پیشنهاد اصلاح بده و تا تأیید صریح هیچ مجوزی تغییر نکند. برای ۱۱ RLS هشدار، ابتدا plan/بار خواندن را در محیط آزمایشی بسنج.
+6. PR #82 همچنان Draft بماند تا بررسی کامل artifactها و تطبیق order rules انجام شود؛ هیچ merge، pair activation، Deploy یا تغییر Production بدون تأیید صریح کاربر.
