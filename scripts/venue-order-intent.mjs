@@ -217,11 +217,14 @@ export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
     const requestedBase = decimal(executionResult.requested_base_quantity, "requested_base_quantity").units;
     const reportedFilled = decimal(executionResult.filled_base_quantity, "filled_base_quantity").units;
     const remainingBase = decimal(executionResult.remaining_base_quantity, "remaining_base_quantity").units;
+    const feeBps = decimal(plan.executionGate?.quoteFeeBps, "planned_quote_fee_bps").units;
+    const reportedFee = decimal(executionResult.fee_quote, "fee_quote").units;
+    const expectedFee = quoteTotal * feeBps / (10_000n * (10n ** 18n));
     if (reportedFilled !== filledBase || requestedBase !== filledBase + remainingBase ||
         (executionResult.status === "filled" && remainingBase !== 0n) ||
         (executionResult.status === "partial" && remainingBase <= 0n) ||
         decimal(executionResult.quote_quantity, "quote_quantity").units !== quoteTotal ||
-        decimal(executionResult.fee_quote, "fee_quote").units < 0n) {
+        reportedFee < 0n || reportedFee !== expectedFee) {
       return { status: "blocked", reason: "fill_totals_do_not_reconcile", evidence: null };
     }
   } catch {
