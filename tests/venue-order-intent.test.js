@@ -181,3 +181,15 @@ test("rejects simulated fee totals that differ from the reviewed quote-fee polic
     plan, executionResult: { ...simulatedFill(), fee_quote: "99" }
   }).reason, "fill_totals_do_not_reconcile");
 });
+
+
+test("rejects fill prices and quantities that violate the reviewed venue increments", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: {
+    ...simulatedFill(), fills: [{ price: "100000.001", base_quantity: "1", quote_quantity: "100000.001" }]
+  } }).reason, "fill_level_rule_increment_invalid");
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: {
+    ...simulatedFill(), fills: [{ price: "100000", base_quantity: "1.0001", quote_quantity: "100010" }],
+    filled_base_quantity: "1.0001", remaining_base_quantity: "0"
+  } }).reason, "fill_level_rule_increment_invalid");
+});
