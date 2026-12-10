@@ -17,3 +17,22 @@ test("blocks malformed decimal policy values",()=>assert.equal(assessExecutionGa
 test("blocks malformed order-book levels instead of silently skipping them",()=>assert.equal(assessExecutionGate({ ...book, asks:[["101","10"],["bad","2"]], side:"buy", sizeBase:"1" },policy).reason,"invalid-orderbook-level"));
 test("blocks unordered asks before computing size-specific VWAP",()=>assert.equal(assessExecutionGate({ ...book, asks:[["101","0.5"],["100","10"]], side:"buy", sizeBase:"1" },policy).reason,"unordered-ask-book"));
 test("blocks locked books as non-executable",()=>assert.equal(assessExecutionGate({ ...book, bids:[["101","10"]], asks:[["101","10"]], side:"buy", sizeBase:"1" },policy).reason,"invalid-crossed-book"));
+
+test("rounds buy quote cost upward at fixed-point precision boundaries",()=>{
+ const result=assessExecutionGate({
+  ...book, side:"buy", sizeBase:"0.5",
+  bids:[["1.000000000000000001","2"]],
+  asks:[["1.000000000000000003","2"]]
+ },{maxSpreadBps:"10000",maxSlippageBps:"10000"});
+ assert.equal(result.status,"pass");
+ assert.equal(result.quoteAmount,"0.500000000000000002");
+});
+test("rounds sell quote proceeds downward at fixed-point precision boundaries",()=>{
+ const result=assessExecutionGate({
+  ...book, side:"sell", sizeBase:"0.5",
+  bids:[["1.000000000000000001","2"]],
+  asks:[["1.000000000000000003","2"]]
+ },{maxSpreadBps:"10000",maxSlippageBps:"10000"});
+ assert.equal(result.status,"pass");
+ assert.equal(result.quoteAmount,"0.5");
+});
