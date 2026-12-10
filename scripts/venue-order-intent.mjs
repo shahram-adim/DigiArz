@@ -164,3 +164,92 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
   });
   return { status: "ready_for_review", reason: null, dispatchable: false, submissionEnabled: false, plan };
 }
+
+
+/**
+ * Bind a simulated fill report to the exact immutable review plan.
+ * This is evidence construction only: it cannot submit, settle, or persist an order.
+ */
+export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
+  if (!isRecord(plan) || !isRecord(executionResult) ||
+      plan.planStatus !== "review_only" || plan.dispatchable !== false ||
+      plan.submissionEnabled !== false || !isRecord(plan.intent) ||
+      !isRecord(plan.venue) || !isRecord(plan.snapshotEvidence)) {
+    return { status: "blocked", reason: "review_only_plan_and_execution_result_required", evidence: null };
+  }
+  const provenance = plan.snapshotEvidence;
+  if (provenance.hashAlgorithm !== "sha256" ||
+      typeof provenance.snapshotPayloadHash !== "string" ||
+      !/^[a-f0-9]{64}$/.test(provenance.snapshotPayloadHash)) {
+    return { status: "blocked", reason: "snapshot_fingerprint_invalid", evidence: null };
+  }
+  if (!["filled", "partial"].includes(executionResult.status) ||
+      executionResult.provider !== plan.venue.provider ||
+      executionResult.venue_symbol !== plan.venue.symbol ||
+      executionResult.provider_timestamp !== provenance.providerEventTimestamp ||
+      executionResult.side !== plan.intent.side ||
+      executionResult.requested_base_quantity !== plan.intent.quantity ||
+      !Array.isArray(executionResult.fills) || executionResult.fills.length === 0) {
+    return { status: "blocked", reason: "execution_result_does_not_match_review_plan", evidence: null };
+  }
+  let filledBase = 0n, quoteTotal = 0n;
+  const fills = [];
+  try {
+    for (const fill of executionResult.fills) {
+      const price = decimal(fill.price, "fill_price").units;
+      const base = decimal(fill.base_quantity, "fill_base_quantity").units;
+      const quote = decimal(fill.quote_quantity, "fill_quote_quantity").units;
+      if (price <= 0n || base <= 0n || quote <= 0n ||
+          (price * base / (10n ** 18n)) !== quote) {
+        return { status: "blocked", reason: "fill_level_arithmetic_invalid", evidence: null };
+      }
+      filledBase += base;
+      quoteTotal += quote;
+      fills.push({ price: fill.price, baseQuantity: fill.base_quantity, quoteQuantity: fill.quote_quantity });
+    }
+    if (decimal(executionResult.filled_base_quantity, "filled_base_quantity").units !== filledBase ||
+        decimal(executionResult.quote_quantity, "quote_quantity").units !== quoteTotal ||
+        decimal(executionResult.fee_quote, "fee_quote").units < 0n) {
+      return { status: "blocked", reason: "fill_totals_do_not_reconcile", evidence: null };
+    }
+  } catch {
+    return { status: "blocked", reason: "fill_evidence_decimal_invalid", evidence: null };
+  }
+  const evidencePayload = {
+    evidenceVersion: "1",
+    evidenceStatus: "offline_simulation_only",
+    intentId: plan.intent.intentId,
+    idempotencyKey: plan.intent.idempotencyKey,
+    canonicalPairId: plan.intent.canonicalPairId,
+    side: plan.intent.side,
+    venue: { provider: plan.venue.provider, symbol: plan.venue.symbol },
+    snapshot: {
+      hashAlgorithm: provenance.hashAlgorithm,
+      snapshotPayloadHash: provenance.snapshotPayloadHash,
+      providerEventTimestamp: provenance.providerEventTimestamp,
+      observedAt: provenance.observedAt,
+      providerSnapshotId: executionResult.order_book_id ?? null,
+      providerSnapshotHash: executionResult.snapshot_hash ?? null
+    },
+    appliedRules: plan.marketSnapshot.rules,
+    execution: {
+      status: executionResult.status,
+      requestedBaseQuantity: executionResult.requested_base_quantity,
+      filledBaseQuantity: executionResult.filled_base_quantity,
+      remainingBaseQuantity: executionResult.remaining_base_quantity,
+      quoteQuantity: executionResult.quote_quantity,
+      feeQuote: executionResult.fee_quote,
+      fills
+    },
+    dispatchable: false,
+    submissionEnabled: false
+  };
+  const evidenceHash = createHash("sha256")
+    .update(JSON.stringify(evidencePayload), "utf8").digest("hex");
+  return {
+    status: "ready_for_offline_audit",
+    dispatchable: false,
+    submissionEnabled: false,
+    evidence: deepFreeze({ ...evidencePayload, evidenceHashAlgorithm: "sha256", evidenceHash })
+  };
+}
