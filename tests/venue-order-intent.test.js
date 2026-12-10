@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { buildVenueExecutionPlan } from "../scripts/venue-order-intent.mjs";
 
 const intent = {
@@ -83,4 +84,19 @@ test("blocks missing evidence instead of constructing a partial plan", () => {
 test("blocks incomplete rules or one-sided book evidence", () => {
   assert.equal(buildVenueExecutionPlan(input({ snapshot: { ...snapshot, rules: { known: false } } })).reason, "snapshot_rules_or_depth_incomplete");
   assert.equal(buildVenueExecutionPlan(input({ snapshot: { ...snapshot, book: { ...snapshot.book, asks: [] } } })).reason, "snapshot_rules_or_depth_incomplete");
+});
+
+
+test("records a reproducible SHA-256 fingerprint and explicit freshness evidence for the exact snapshot", () => {
+  const result = buildVenueExecutionPlan(input());
+  const expected = createHash("sha256")
+    .update(JSON.stringify(snapshot), "utf8")
+    .digest("hex");
+  assert.equal(result.status, "ready_for_review");
+  assert.equal(result.plan.snapshotEvidence.hashAlgorithm, "sha256");
+  assert.equal(result.plan.snapshotEvidence.snapshotPayloadHash, expected);
+  assert.equal(result.plan.snapshotEvidence.providerEventTimestamp, snapshot.eventTimestamp);
+  assert.equal(result.plan.snapshotEvidence.observedAt, "2026-12-07T10:00:01.000Z");
+  assert.equal(result.plan.snapshotEvidence.maxAgeMs, 60_000);
+  assert.equal(Object.isFrozen(result.plan.snapshotEvidence), true);
 });
