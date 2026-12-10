@@ -34,6 +34,8 @@ on:
       - "scripts/venue-order-intent.mjs"
       - "scripts/venue-ledger-review-binding.mjs"
       - "scripts/venue-ledger-review-binding.test.mjs"
+      - "supabase/tests/venue-ledger-stage-c-setup.sql"
+      - "supabase/tests/venue-ledger-stage-c-assertions.sql"
       - "tests/venue-order-intent.test.js"
       - "tests/venue-selector.test.js"
       - "tests/venue-execution-gate.test.js"
