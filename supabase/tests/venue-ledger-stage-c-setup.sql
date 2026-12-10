@@ -72,14 +72,14 @@ BEGIN
   RAISE EXCEPTION 'invalid_fill_arithmetic';
  END IF;
  IF i.filled_base+p_base>i.requested_base THEN RAISE EXCEPTION 'fill_exceeds_requested_base'; END IF;
- IF i.consumed_amount+CASE WHEN i.side='buy' THEN p_quote+p_fee ELSE p_base END>i.reserved_amount THEN
+ IF i.consumed_amount+(CASE WHEN i.side='buy' THEN p_quote+p_fee ELSE p_base END)>i.reserved_amount THEN
   RAISE EXCEPTION 'fill_exceeds_reservation';
  END IF;
  INSERT INTO venue_fixture.fills(order_id,fill_index,base_quantity,quote_quantity,exact_price,quote_fee,snapshot_hash)
  VALUES(p_order_id,p_fill_index,p_base,p_quote,p_price,p_fee,p_snapshot_hash);
  UPDATE venue_fixture.intents SET filled_base=filled_base+p_base,filled_quote=filled_quote+p_quote,
   fee_paid=fee_paid+p_fee,
-  consumed_amount=consumed_amount+CASE WHEN side='buy' THEN p_quote+p_fee ELSE p_base END,
+  consumed_amount=consumed_amount+(CASE WHEN side='buy' THEN p_quote+p_fee ELSE p_base END),
   status=CASE WHEN filled_base+p_base=requested_base THEN 'filled' ELSE 'open' END
  WHERE order_id=p_order_id;
  RETURN 'applied';
