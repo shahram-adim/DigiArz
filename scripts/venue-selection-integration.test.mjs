@@ -45,6 +45,7 @@ function runGate(adapted, side, quantity) {
   return {
     ...result, pass: result.status === "pass",
     provider: adapted.snapshot.provider, symbol: adapted.snapshot.symbol,
+    eventTimestamp: adapted.snapshot.eventTimestamp,
     quantity, bestExecutablePrice: result.vwap, quoteFunds: result.quoteAmount
   };
 }
@@ -59,6 +60,7 @@ function candidateFromGate(row, gate) {
     identity_valid: true,
     fresh: gate.pass === true,
     sufficient_depth: gate.pass === true,
+    event_timestamp: gate.eventTimestamp,
     spread_bps: gate.spreadBps,
     slippage_bps: gate.slippageBps
   };
@@ -220,4 +222,26 @@ test("requires an explicit freshness policy rather than trusting a candidate fre
   });
   assert.equal(result.status, "blocked");
   assert.equal(result.reason, "explicit_snapshot_freshness_policy_required");
+});
+
+
+test("rejects a passing gate result that was computed from a different provider snapshot timestamp", () => {
+  const row = preflightRow();
+  const adapted = adaptVenuePreflightRow(row);
+  const gate = runGate(adapted, "buy", "1");
+  const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
+  const result = buildVenueExecutionPlan({
+    intent: {
+      intentId: "offline-intent-cross-snapshot", idempotencyKey: "offline-cross-snapshot",
+      canonicalPairId: "asset-base:asset-quote", baseAssetId: "asset-base",
+      quoteAssetId: "asset-quote", side: "buy", orderType: "market", quantity: "1"
+    },
+    selectedCandidate: selected,
+    snapshot: { ...adapted.snapshot, eventTimestamp: "2026-12-07T10:00:10.000Z" },
+    gateResult: gate, policyId: "fixture-policy-v1",
+    freshnessPolicy: { now, maxAgeMs: 60_000 }
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.reason, "execution_gate_intent_or_venue_mismatch");
+  assert.equal(result.dispatchable, false);
 });
