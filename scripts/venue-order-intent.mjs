@@ -178,6 +178,18 @@ export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
     return { status: "blocked", reason: "review_only_plan_and_execution_result_required", evidence: null };
   }
   const provenance = plan.snapshotEvidence;
+  const rules = plan.marketSnapshot?.rules;
+  if (!isRecord(rules)) {
+    return { status: "blocked", reason: "fill_rule_evidence_missing", evidence: null };
+  }
+  let quantityStep, priceStep;
+  try {
+    quantityStep = decimal(rules.quantityStep, "quantity_step").units;
+    priceStep = decimal(rules.priceStep, "price_step").units;
+    if (quantityStep <= 0n || priceStep <= 0n) throw new TypeError("non_positive_step");
+  } catch {
+    return { status: "blocked", reason: "fill_rule_evidence_invalid", evidence: null };
+  }
   if (provenance.hashAlgorithm !== "sha256" ||
       typeof provenance.snapshotPayloadHash !== "string" ||
       !/^[a-f0-9]{64}$/.test(provenance.snapshotPayloadHash)) {
@@ -201,7 +213,10 @@ export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
       const base = decimal(fill.base_quantity, "fill_base_quantity").units;
       const quote = decimal(fill.quote_quantity, "fill_quote_quantity").units;
       if (price <= 0n || base <= 0n || quote <= 0n ||
-          (price * base / (10n ** 18n)) !== quote) {
+          price % priceStep !== 0n || base % quantityStep !== 0n) {
+        return { status: "blocked", reason: "fill_level_rule_increment_invalid", evidence: null };
+      }
+      if ((price * base / (10n ** 18n)) !== quote) {
         return { status: "blocked", reason: "fill_level_arithmetic_invalid", evidence: null };
       }
       filledBase += base;
