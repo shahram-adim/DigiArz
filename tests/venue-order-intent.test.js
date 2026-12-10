@@ -22,6 +22,8 @@ const gate = {
   pass: true, provider: "Gate.io", symbol: "BTC_USDT", side: "buy",
   quantity: "1.000", bestExecutablePrice: "100000", quoteFunds: "100000",
   spreadBps: 4.9975, slippageBps: 0,
+  quoteFeeAsset: "quote", quoteFeeBps: "10",
+  quoteFeeAmount: "100", netQuoteAmount: "100100",
 };
 const input = (overrides = {}) => ({
   intent, selectedCandidate: candidate, snapshot, gateResult: gate,
@@ -58,6 +60,10 @@ test("blocks failed or mismatched size-specific execution gates", () => {
   assert.equal(buildVenueExecutionPlan(input({ gateResult: { ...gate, pass: false } })).reason, "size_specific_execution_gate_not_passed");
   assert.equal(buildVenueExecutionPlan(input({ gateResult: { ...gate, quantity: "2" } })).reason, "execution_gate_intent_or_venue_mismatch");
   assert.equal(buildVenueExecutionPlan(input({ gateResult: { ...gate, provider: "KuCoin" } })).reason, "execution_gate_intent_or_venue_mismatch");
+});
+test("blocks missing or unsupported quote-fee evidence", () => {
+  assert.equal(buildVenueExecutionPlan(input({ gateResult: { ...gate, quoteFeeAsset: "base" } })).reason, "quote_fee_evidence_missing_or_unsupported");
+  assert.equal(buildVenueExecutionPlan(input({ gateResult: { ...gate, quoteFeeAmount: undefined } })).reason, "quote_fee_evidence_missing_or_unsupported");
 });
 test("blocks malformed snapshot timestamps and non-decimal gate metrics", () => {
   assert.equal(buildVenueExecutionPlan(input({ snapshot: { ...snapshot, eventTimestamp: "invalid" } })).reason, "snapshot_timestamp_invalid");
