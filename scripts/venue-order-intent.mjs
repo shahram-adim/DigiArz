@@ -39,11 +39,15 @@ function jsonCopy(value) {
  * gateResult: successful size-specific evaluateVenueExecutionGate result.
  * policyId: explicit identifier/version for the policy fixture supplied to this offline review.
  */
-export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, gateResult, policyId } = {}) {
+export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, gateResult, policyId, freshnessPolicy } = {}) {
   if (!isRecord(intent) || !isRecord(selectedCandidate) || !isRecord(snapshot) || !isRecord(gateResult)) {
     return blocked("missing_or_invalid_inputs");
   }
   if (typeof policyId !== "string" || !policyId.trim()) return blocked("policy_id_required");
+  if (!isRecord(freshnessPolicy) || !Number.isSafeInteger(freshnessPolicy.now) ||
+      !Number.isSafeInteger(freshnessPolicy.maxAgeMs) || freshnessPolicy.maxAgeMs < 0) {
+    return blocked("explicit_snapshot_freshness_policy_required");
+  }
   if (typeof intent.intentId !== "string" || !intent.intentId.trim() ||
       typeof intent.idempotencyKey !== "string" || !intent.idempotencyKey.trim()) return blocked("intent_or_idempotency_identity_missing");
   if (typeof intent.canonicalPairId !== "string" || !intent.canonicalPairId.trim() ||
@@ -75,6 +79,9 @@ export function buildVenueExecutionPlan({ intent, selectedCandidate, snapshot, g
       !Array.isArray(snapshot.book.asks) || !snapshot.book.asks.length) return blocked("snapshot_rules_or_depth_incomplete");
   const eventMs = Date.parse(snapshot.eventTimestamp);
   if (!Number.isFinite(eventMs)) return blocked("snapshot_timestamp_invalid");
+  if (eventMs > freshnessPolicy.now || freshnessPolicy.now - eventMs > freshnessPolicy.maxAgeMs) {
+    return blocked("snapshot_timestamp_future_or_stale");
+  }
   if (gateResult.pass !== true) return blocked("size_specific_execution_gate_not_passed");
   if (gateResult.provider !== provider || gateResult.symbol !== symbol ||
       gateResult.side !== intent.side || gateResult.quantity !== intent.quantity) {
