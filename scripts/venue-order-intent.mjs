@@ -216,7 +216,9 @@ export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
           price % priceStep !== 0n || base % quantityStep !== 0n) {
         return { status: "blocked", reason: "fill_level_rule_increment_invalid", evidence: null };
       }
-      if ((price * base / (10n ** 18n)) !== quote) {
+      const quoteProduct = price * base;
+      // Reject sub-atomic quote values instead of silently truncating them.
+      if (quoteProduct % (10n ** 18n) !== 0n || quoteProduct / (10n ** 18n) !== quote) {
         return { status: "blocked", reason: "fill_level_arithmetic_invalid", evidence: null };
       }
       filledBase += base;
