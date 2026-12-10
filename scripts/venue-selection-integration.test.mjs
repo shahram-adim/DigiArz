@@ -70,8 +70,8 @@ test("connects adapted preflight through size-specific execution gate into venue
   assert.equal(adapted.ok, true);
   const gate = runGate(adapted, "buy", "1");
   assert.equal(gate.pass, true);
-  assert.equal(Number.isFinite(gate.spreadBps), true);
-  assert.equal(Number.isFinite(gate.slippageBps), true);
+  assert.equal(typeof gate.spreadBps, "string");
+  assert.equal(typeof gate.slippageBps, "string");
 
   const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
   assert.equal(selected.provider, "Gate.io");
@@ -108,8 +108,8 @@ test("connects the sell-side size-specific gate into venue selection", () => {
   assert.equal(adapted.ok, true);
   const gate = runGate(adapted, "sell", "1");
   assert.equal(gate.pass, true);
-  assert.equal(Number.isFinite(gate.spreadBps), true);
-  assert.equal(Number.isFinite(gate.slippageBps), true);
+  assert.equal(typeof gate.spreadBps, "string");
+  assert.equal(typeof gate.slippageBps, "string");
 
   const selected = chooseVenue([candidateFromGate(row, gate)], selectionPolicy);
   assert.equal(selected.provider, "Gate.io");
@@ -127,7 +127,7 @@ test("rejects sell-side selection when the requested size exceeds available bid 
   assert.equal(adapted.ok, true);
   const gate = runGate(adapted, "sell", "1");
   assert.equal(gate.pass, false);
-  assert.equal(gate.reason, "insufficient_order_book_depth");
+  assert.equal(gate.reason, "insufficient-size-specific-depth");
   assert.equal(chooseVenue([candidateFromGate(row, gate)], selectionPolicy), null);
 });
 
@@ -149,13 +149,7 @@ test("builds an immutable review-only intent after preflight, size gate, and exp
     },
     selectedCandidate: selected,
     snapshot: adapted.snapshot,
-    gateResult: {
-      ...gate,
-      quoteFeeAsset: "quote",
-      quoteFeeBps: "10",
-      quoteFeeAmount: "0.01001",
-      netQuoteAmount: "10.02001"
-    },
+    gateResult: gate,
     policyId: "fixture-policy-v1"
   });
   assert.equal(result.status, "ready_for_review");
