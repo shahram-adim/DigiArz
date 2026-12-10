@@ -173,3 +173,11 @@ test("attaches the same source snapshot identity and event time to each fill", (
   assert.equal(fill.providerSnapshotId, 12345);
   assert.equal(fill.providerSnapshotHash, "provider-book-hash");
 });
+
+
+test("rejects simulated fee totals that differ from the reviewed quote-fee policy", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  assert.equal(buildOfflineVenueFillEvidence({
+    plan, executionResult: { ...simulatedFill(), fee_quote: "99" }
+  }).reason, "fill_totals_do_not_reconcile");
+});
