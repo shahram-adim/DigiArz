@@ -11,7 +11,9 @@ const run=(overrides={})=>adaptExecutionGateResult({gateResult:gate,gateInput,se
 test("maps passing gate only when exact venue snapshot and intent match",()=>{
  const r=run(); assert.equal(r.pass,true); assert.equal(r.provider,"gateio"); assert.equal(r.symbol,"BTC_USDT");
  assert.equal(r.quantity,"0.5"); assert.equal(r.bestExecutablePrice,"101"); assert.equal(r.quoteFunds,"50.5");
- assert.equal(r.quoteFeeAsset,"quote"); assert.equal(r.quoteFeeAmount,"0.0505"); assert.equal(r.netQuoteAmount,"50.5505");\n assert.equal(r.policyLimits.quoteFeeBps,"10");\n assert.equal(r.dispatchable,false); assert.equal(r.submissionEnabled,false);
+ assert.equal(r.quoteFeeAsset,"quote"); assert.equal(r.quoteFeeAmount,"0.0505"); assert.equal(r.netQuoteAmount,"50.5505");
+ assert.equal(r.policyLimits.quoteFeeBps,"10");
+ assert.equal(r.dispatchable,false); assert.equal(r.submissionEnabled,false);
 });
 test("fails closed when execution gate did not pass",()=>assert.equal(run({gateResult:{...gate,status:"blocked"}}).pass,false));
 test("fails closed when size differs from order intent",()=>assert.equal(run({gateResult:{...gate,sizeBase:"0.4"}}).reason,"gate-intent-mismatch"));
@@ -20,4 +22,6 @@ test("fails closed for malformed gate metrics",()=>assert.equal(run({gateResult:
 test("fails closed when the book differs from the snapshot",()=>assert.equal(run({gateInput:{...gateInput,asks:[["102","10"]]}}).reason,"gate-snapshot-mismatch"));
 test("fails closed when venue identity differs",()=>assert.equal(run({snapshot:{...snapshot,symbol:"ETH_USDT"}}).reason,"snapshot-venue-mismatch"));
 test("fails closed when freshness evidence differs",()=>assert.equal(run({gateResult:{...gate,timestampAgeMs:2000}}).reason,"gate-freshness-mismatch"));
-\ntest("fails closed when quote fee output is missing",()=>assert.equal(run({gateResult:{...gate,quoteFeeAmount:undefined}}).reason,"quote-fee-result-missing-or-policy-mismatch"));\ntest("fails closed when quote fee policy differs from gate result",()=>assert.equal(run({gateResult:{...gate,quoteFeeBps:"20"}}).reason,"quote-fee-result-missing-or-policy-mismatch"));\n
+
+test("fails closed when quote fee output is missing",()=>assert.equal(run({gateResult:{...gate,quoteFeeAmount:undefined}}).reason,"quote-fee-result-missing-or-policy-mismatch"));
+test("fails closed when quote fee policy differs from gate result",()=>assert.equal(run({gateResult:{...gate,quoteFeeBps:"20"}}).reason,"quote-fee-result-missing-or-policy-mismatch"));
