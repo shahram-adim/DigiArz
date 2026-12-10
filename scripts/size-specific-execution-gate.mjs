@@ -41,16 +41,20 @@ function consume(levels, requested, side) {
 export function assessExecutionGate(input, policy) {
   if (!policy || typeof policy !== "object" || policy.maxSpreadBps == null || policy.maxSlippageBps == null)
     return blocked("no-complete-owner-policy");
+  if (policy.quoteFeeBps == null || policy.quoteFeeAsset !== "quote")
+    return blocked("quote-fee-policy-missing-or-unsupported");
   if (!input || !["buy", "sell"].includes(input.side)) return blocked("invalid-side");
   if (input.active !== true || input.identityValid !== true) return blocked("inactive-or-invalid-identity");
   if (!Number.isSafeInteger(input.timestampAgeMs) || input.timestampAgeMs < 0 || input.timestampAgeMs > 60000)
     return blocked("stale-or-unknown-book");
-  let size, maxSpread, maxSlip;
+  let size, maxSpread, maxSlip, quoteFeeBps;
   try {
     size = units(input.sizeBase, "sizeBase");
     maxSpread = units(String(policy.maxSpreadBps), "maxSpreadBps");
     maxSlip = units(String(policy.maxSlippageBps), "maxSlippageBps");
+    quoteFeeBps = units(String(policy.quoteFeeBps), "quoteFeeBps");
   } catch (e) { return blocked("invalid-size-or-policy"); }
+  if (quoteFeeBps > 10000n * SCALE) return blocked("invalid-quote-fee-policy");
   if (size <= 0n) return blocked("non-positive-size");
   let bids = input.bids, asks = input.asks;
   if (!Array.isArray(bids) || !Array.isArray(asks) || !bids.length || !asks.length) return blocked("missing-orderbook");
@@ -81,10 +85,15 @@ export function assessExecutionGate(input, policy) {
   const adverse = input.side === "buy" ? fills.vwap - mid : mid - fills.vwap;
   const slippageBps = (adverse > 0n ? adverse : 0n) * 10000n * SCALE / mid;
   if (slippageBps > maxSlip) return blocked("slippage-limit-exceeded", { spreadBps: fmt(spreadBps), slippageBps: fmt(slippageBps), vwap: fmt(fills.vwap) });
+  const quoteFeeAmount = ceilDiv(fills.quote * quoteFeeBps, 10000n * SCALE);
+  const netQuoteAmount = input.side === "buy" ? fills.quote + quoteFeeAmount : fills.quote - quoteFeeAmount;
+  if (netQuoteAmount < 0n) return blocked("quote-fee-exceeds-sell-proceeds");
   return {
     status: "pass", reason: null, side: input.side, sizeBase: input.sizeBase,
     spreadBps: fmt(spreadBps), slippageBps: fmt(slippageBps),
     vwap: fmt(fills.vwap), quoteAmount: fmt(fills.quote),
+    quoteFeeAsset: "quote", quoteFeeBps: fmt(quoteFeeBps),
+    quoteFeeAmount: fmt(quoteFeeAmount), netQuoteAmount: fmt(netQuoteAmount),
     depthBase: fmt(fills.base), timestampAgeMs: input.timestampAgeMs,
     note: "Offline size-specific gate only; not order authorization."
   };
