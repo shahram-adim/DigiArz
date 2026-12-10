@@ -11,8 +11,6 @@ on:
       - "scripts/venue-order-intent.mjs"
       - "scripts/venue-ledger-review-binding.mjs"
       - "scripts/venue-ledger-review-binding.test.mjs"
-      - "scripts/venue-ledger-review-binding.mjs"
-      - "scripts/venue-ledger-review-binding.test.mjs"
       - "tests/venue-order-intent.test.js"
       - "tests/venue-selector.test.js"
       - "tests/venue-execution-gate.test.js"
