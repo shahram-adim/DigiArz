@@ -74,6 +74,7 @@ export function buildOfflineVenueSelectionReview({
     eligible.push({
       candidate: {
         ...candidate,
+        event_timestamp: snapshot.eventTimestamp,
         execution_gate_pass: true,
         sufficient_depth: true,
         fresh: candidate.fresh === true,
