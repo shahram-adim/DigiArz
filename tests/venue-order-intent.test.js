@@ -10,7 +10,7 @@ const intent = {
 const candidate = {
   provider: "Gate.io", venue_symbol: "BTC_USDT", preflight_pass: true,
   execution_gate_pass: true, active_market: true, identity_valid: true,
-  fresh: true, sufficient_depth: true, spread_bps: "4.9975", slippage_bps: "0",
+  fresh: true, sufficient_depth: true, event_timestamp: "2026-12-07T10:00:00.000Z", spread_bps: "4.9975", slippage_bps: "0",
 };
 const snapshot = {
   provider: "Gate.io", symbol: "BTC_USDT", active: true,
@@ -19,7 +19,7 @@ const snapshot = {
   book: { provider: "Gate.io", symbol: "BTC_USDT", bids: [["99900", "2"]], asks: [["100000", "2"]] },
 };
 const gate = {
-  pass: true, provider: "Gate.io", symbol: "BTC_USDT", side: "buy",
+  pass: true, provider: "Gate.io", symbol: "BTC_USDT", eventTimestamp: "2026-12-07T10:00:00.000Z", side: "buy",
   quantity: "1.000", bestExecutablePrice: "100000", quoteFunds: "100000",
   spreadBps: 4.9975, slippageBps: 0,
   quoteFeeAsset: "quote", quoteFeeBps: "10",
@@ -27,7 +27,7 @@ const gate = {
 };
 const input = (overrides = {}) => ({
   intent, selectedCandidate: candidate, snapshot, gateResult: gate,
-  policyId: "offline-fixture-policy-v1", ...overrides,
+  policyId: "offline-fixture-policy-v1", freshnessPolicy: { now: Date.parse("2026-12-07T10:00:01.000Z"), maxAgeMs: 60_000 }, ...overrides,
 });
 
 test("creates a review-only immutable plan from matching qualified evidence", () => {
