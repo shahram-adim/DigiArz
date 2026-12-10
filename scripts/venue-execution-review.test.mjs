@@ -6,7 +6,7 @@ const book={provider:"gateio",symbol:"BTC_USDT",bids:[["99","10"]],asks:[["101",
 const input={side:"buy",sizeBase:"1",bids:book.bids,asks:book.asks,active:true,identityValid:true,timestampAgeMs:1000};
 const intent={intentId:"intent-1",idempotencyKey:"idem-1",canonicalPairId:"pair-btc-usdt",baseAssetId:"btc",quoteAssetId:"usdt",side:"buy",orderType:"market",quantity:"1"};
 const snapshot={provider:"gateio",symbol:"BTC_USDT",active:true,eventTimestamp:"2026-12-07T10:00:00.000Z",rules:{known:true,quantityStep:"0.001",priceStep:"0.01"},book};
-const candidate={provider:"gateio",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,spread_bps:"200",slippage_bps:"100"};
+const candidate={provider:"gateio",venue_symbol:"BTC_USDT",preflight_pass:true,execution_gate_pass:true,active_market:true,identity_valid:true,fresh:true,sufficient_depth:true,event_timestamp:"2026-12-07T10:00:00.000Z",spread_bps:"200",slippage_bps:"100"};
 const run=(overrides={})=>buildOfflineVenueExecutionReview({gateInput:input,gatePolicy:policy,policyId:"owner-policy-fixture-v1",selectedCandidate:candidate,intent,snapshot,observedAt:"2026-12-07T10:00:01.000Z",...overrides});
 test("runs D to E to B as an immutable review-only plan",()=>{
  const r=run(); assert.equal(r.status,"ready_for_review"); assert.equal(r.plan.policyId,"owner-policy-fixture-v1");
