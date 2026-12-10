@@ -186,6 +186,7 @@ test("rejects simulated fee totals that differ from the reviewed quote-fee polic
 test("rejects sub-atomic quote products instead of accepting truncated fill arithmetic", () => {
   const plan = buildVenueExecutionPlan(input({
     intent: { ...intent, quantity: "0.5" },
+    gateResult: { ...gate, quantity: "0.5" },
     snapshot: {
       ...snapshot,
       rules: { known: true, quantityStep: "0.5", priceStep: "0.000000000000000001" },
