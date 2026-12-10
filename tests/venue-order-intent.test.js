@@ -183,6 +183,28 @@ test("rejects simulated fee totals that differ from the reviewed quote-fee polic
 });
 
 
+test("rejects sub-atomic quote products instead of accepting truncated fill arithmetic", () => {
+  const plan = buildVenueExecutionPlan(input({
+    intent: { ...intent, quantity: "0.5" },
+    snapshot: {
+      ...snapshot,
+      rules: { known: true, quantityStep: "0.5", priceStep: "0.000000000000000001" },
+    },
+  })).plan;
+  assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: {
+    ...simulatedFill(),
+    requested_base_quantity: "0.5",
+    filled_base_quantity: "0.5",
+    quote_quantity: "0.000000000000000001",
+    fee_quote: "0",
+    fills: [{
+      price: "0.000000000000000003",
+      base_quantity: "0.5",
+      quote_quantity: "0.000000000000000001",
+    }],
+  } }).reason, "fill_level_arithmetic_invalid");
+});
+
 test("rejects fill prices and quantities that violate the reviewed venue increments", () => {
   const plan = buildVenueExecutionPlan(input()).plan;
   assert.equal(buildOfflineVenueFillEvidence({ plan, executionResult: {
