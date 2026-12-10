@@ -48,3 +48,24 @@ Any missing venue identity, market status, timestamp, depth, rule/increment, pol
 ## Safety record
 
 No Supabase Production writes, RPC invocations, migrations, pair activations, Cron changes, order-engine changes, deployments, or merges were performed for this report.
+
+## Follow-up verification — 2026-12-10
+
+A focused review of the existing disposable PostgreSQL CI harness confirms that several financial-lifecycle items in the earlier checklist are already exercised against captured, Production-shaped RPC definitions. They must not be reimplemented as duplicate tests:
+
+- `production_market_trade_rpc.sh` verifies the captured `execute_demo_trade` function-definition MD5, authentication, fresh server-side scalar price (caller price ignored), market buy and sell settlement, active reservation protection on both sides, inactive-account/disabled-pair/stale-price rejection, and a two-session wallet race.
+- `production_reservation_parity_races.sh` verifies captured Limit placement, a real captured Limit worker partial fill, cancellation/release accounting, Stop-Limit buy and sell parent-to-child handoff, partial-fill synchronization, child cancellation, and concurrent placement/cancellation.
+- `conditional_orders_catalog_parity.sql` is installed and asserted by the same PostgreSQL 17 CI workflow.
+- The CI workflow provisions a disposable PostgreSQL 17 service and installs the test schema locally in CI. These tests do not target the connected Supabase Production project.
+
+### Remaining venue-specific gap (unchanged)
+
+Those passing lifecycle tests exercise the captured scalar-price Production RPCs. They do **not** prove that a venue-selected order-book snapshot is consumed by `execute_demo_trade` or `process_limit_orders`, nor that venue identity, timestamp, depth, rules, fees, and snapshot provenance are validated and persisted atomically with fills. The existing venue selection/review plan remains explicitly `dispatchable:false` and `submissionEnabled:false`.
+
+Therefore the next implementation is not another generic wallet/Limit/Stop-Limit test suite. It is a separate offline design and test boundary for binding an immutable venue review plan to a disposable order-intent/ledger model, with rejection tests for stale or mismatched snapshots and no path to Production RPC invocation. Any future Production RPC or schema proposal remains a separate owner-approved step.
+
+### Updated evidence boundary
+
+- Existing financial lifecycle coverage: present in disposable CI for the captured Production-shaped RPC snapshot, with the limitations documented above.
+- Venue-aware execution integration: not implemented and not proven.
+- No Production writes/RPC calls, migrations, Cron or engine changes, pair activations, deployment, merge, or publication were performed in this follow-up.
