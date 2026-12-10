@@ -51,7 +51,7 @@ export function adaptExecutionGateResult({ gateResult, gateInput, selectedCandid
   return {
     pass:true, policyId:policyId.trim(),
     policyLimits:{maxSpreadBps:gatePolicy.maxSpreadBps,maxSlippageBps:gatePolicy.maxSlippageBps,quoteFeeBps:gatePolicy.quoteFeeBps,quoteFeeAsset:"quote"},
-    provider, symbol, side:gateResult.side, quantity:gateResult.sizeBase,
+    provider, symbol, eventTimestamp:snapshot.eventTimestamp, side:gateResult.side, quantity:gateResult.sizeBase,
     bestExecutablePrice:gateResult.vwap, quoteFunds:gateResult.quoteAmount,
     quoteFeeAsset:"quote", quoteFeeBps:gateResult.quoteFeeBps,
     quoteFeeAmount:gateResult.quoteFeeAmount, netQuoteAmount:gateResult.netQuoteAmount,
