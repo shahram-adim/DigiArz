@@ -47,7 +47,7 @@ export function applyFill(book,{orderId,fillId,baseQuantity,quoteQuantity}){
  }
  if(o.status!=="open")throw new Error("order_not_open");
  positive(base);positive(quote);
- const fee=mul(quote,o.feeRate);
+ const fee=ceilMul(quote,o.feeRate);
  if(o.side==="buy"){
   if(o.filledQuote+quote>o.quoteBudget)throw new Error("buy_fill_exceeds_quote_budget");
   const debit=quote+fee;if(debit>o.reservedRemaining)throw new Error("buy_fill_exceeds_reserved_quote");
