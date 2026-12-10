@@ -149,3 +149,27 @@ test("never binds fills to a dispatchable or non-review plan", () => {
   assert.equal(buildOfflineVenueFillEvidence({ plan: { ...plan, dispatchable: true }, executionResult: simulatedFill() }).reason,
     "review_only_plan_and_execution_result_required");
 });
+
+
+test("requires snapshot identity and reconciles requested, filled, and remaining base amounts", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  assert.equal(buildOfflineVenueFillEvidence({
+    plan, executionResult: { ...simulatedFill(), order_book_id: null, snapshot_hash: null }
+  }).reason, "execution_result_does_not_match_review_plan");
+  assert.equal(buildOfflineVenueFillEvidence({
+    plan, executionResult: { ...simulatedFill(), remaining_base_quantity: "0.1" }
+  }).reason, "fill_totals_do_not_reconcile");
+  assert.equal(buildOfflineVenueFillEvidence({
+    plan, executionResult: { ...simulatedFill(), status: "partial", remaining_base_quantity: "0" }
+  }).reason, "fill_totals_do_not_reconcile");
+});
+
+test("attaches the same source snapshot identity and event time to each fill", () => {
+  const plan = buildVenueExecutionPlan(input()).plan;
+  const result = buildOfflineVenueFillEvidence({ plan, executionResult: simulatedFill() });
+  const fill = result.evidence.execution.fills[0];
+  assert.equal(fill.fillIndex, 0);
+  assert.equal(fill.providerEventTimestamp, snapshot.eventTimestamp);
+  assert.equal(fill.providerSnapshotId, 12345);
+  assert.equal(fill.providerSnapshotHash, "provider-book-hash");
+});
