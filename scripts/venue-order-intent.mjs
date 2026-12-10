@@ -189,6 +189,7 @@ export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
       executionResult.provider_timestamp !== provenance.providerEventTimestamp ||
       executionResult.side !== plan.intent.side ||
       executionResult.requested_base_quantity !== plan.intent.quantity ||
+      (!executionResult.order_book_id && !executionResult.snapshot_hash) ||
       !Array.isArray(executionResult.fills) || executionResult.fills.length === 0) {
     return { status: "blocked", reason: "execution_result_does_not_match_review_plan", evidence: null };
   }
@@ -205,9 +206,20 @@ export function buildOfflineVenueFillEvidence({ plan, executionResult } = {}) {
       }
       filledBase += base;
       quoteTotal += quote;
-      fills.push({ price: fill.price, baseQuantity: fill.base_quantity, quoteQuantity: fill.quote_quantity });
+      fills.push({
+        fillIndex: fills.length,
+        providerEventTimestamp: provenance.providerEventTimestamp,
+        providerSnapshotId: executionResult.order_book_id ?? null,
+        providerSnapshotHash: executionResult.snapshot_hash ?? null,
+        price: fill.price, baseQuantity: fill.base_quantity, quoteQuantity: fill.quote_quantity
+      });
     }
-    if (decimal(executionResult.filled_base_quantity, "filled_base_quantity").units !== filledBase ||
+    const requestedBase = decimal(executionResult.requested_base_quantity, "requested_base_quantity").units;
+    const reportedFilled = decimal(executionResult.filled_base_quantity, "filled_base_quantity").units;
+    const remainingBase = decimal(executionResult.remaining_base_quantity, "remaining_base_quantity").units;
+    if (reportedFilled !== filledBase || requestedBase !== filledBase + remainingBase ||
+        (executionResult.status === "filled" && remainingBase !== 0n) ||
+        (executionResult.status === "partial" && remainingBase <= 0n) ||
         decimal(executionResult.quote_quantity, "quote_quantity").units !== quoteTotal ||
         decimal(executionResult.fee_quote, "fee_quote").units < 0n) {
       return { status: "blocked", reason: "fill_totals_do_not_reconcile", evidence: null };
