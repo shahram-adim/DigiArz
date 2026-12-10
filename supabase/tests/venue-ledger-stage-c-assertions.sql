@@ -48,6 +48,16 @@ BEGIN
  IF (SELECT count(*) FROM venue_fixture.fills WHERE order_id='ord-2')<>before_count THEN RAISE EXCEPTION 'failed fill mutated fixture'; END IF;
  IF (SELECT venue_fixture.release_remainder('ord-2'))<>200 THEN RAISE EXCEPTION 'reservation remainder mismatch'; END IF;
  IF (SELECT reserved_amount-consumed_amount-released_amount FROM venue_fixture.intents WHERE order_id='ord-2')<>0 THEN RAISE EXCEPTION 'reservation conservation failed'; END IF;
+ PERFORM venue_fixture.bind_review_intent('ord-sell','idem-sell','ada-usdt','ada','usdt','sell',2,
+  'Gate.io','ADA_USDT',now()-interval '1 second',now()-interval '1 second',h,'policy-v1',now(),interval '60 seconds',2);
+ PERFORM venue_fixture.apply_fill('ord-sell',1,0.4,40,100,0.04,h);
+ PERFORM venue_fixture.apply_fill('ord-sell',2,0.6,60,100,0.06,h);
+ IF (SELECT filled_base FROM venue_fixture.intents WHERE order_id='ord-sell')<>1 THEN RAISE EXCEPTION 'sell base fill total mismatch'; END IF;
+ IF (SELECT filled_quote FROM venue_fixture.intents WHERE order_id='ord-sell')<>100 THEN RAISE EXCEPTION 'sell quote proceeds mismatch'; END IF;
+ IF (SELECT fee_paid FROM venue_fixture.intents WHERE order_id='ord-sell')<>0.1 THEN RAISE EXCEPTION 'sell quote fee mismatch'; END IF;
+ IF (SELECT consumed_amount FROM venue_fixture.intents WHERE order_id='ord-sell')<>1 THEN RAISE EXCEPTION 'sell base reservation consumption mismatch'; END IF;
+ IF (SELECT venue_fixture.release_remainder('ord-sell'))<>1 THEN RAISE EXCEPTION 'sell base reservation remainder mismatch'; END IF;
+ IF (SELECT reserved_amount-consumed_amount-released_amount FROM venue_fixture.intents WHERE order_id='ord-sell')<>0 THEN RAISE EXCEPTION 'sell reservation conservation failed'; END IF;
  BEGIN
   INSERT INTO venue_fixture.fills VALUES('ord-1',1,0.001,100,100000,0.1,h,now());
   RAISE EXCEPTION 'duplicate fill index accepted';
