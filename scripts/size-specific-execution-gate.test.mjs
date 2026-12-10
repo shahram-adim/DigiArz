@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assessExecutionGate } from "./size-specific-execution-gate.mjs";
-const policy = { maxSpreadBps: "250", maxSlippageBps: "300" };
+const policy = { maxSpreadBps: "250", maxSlippageBps: "300", quoteFeeBps: "10", quoteFeeAsset: "quote" };
 const book = { active:true, identityValid:true, timestampAgeMs:1000, bids:[["99","10"]], asks:[["101","10"]] };
 test("fails closed without explicit owner policy",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" }).reason,"no-complete-owner-policy"));
 test("passes when requested buy size fits depth and limits",()=>assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },policy).status,"pass"));
@@ -35,4 +35,36 @@ test("rounds sell quote proceeds downward at fixed-point precision boundaries",(
  },{maxSpreadBps:"10000",maxSlippageBps:"10000"});
  assert.equal(result.status,"pass");
  assert.equal(result.quoteAmount,"0.5");
+});
+
+test("blocks when quote-denominated fee policy is missing",()=>{
+ const { quoteFeeBps, quoteFeeAsset, ...withoutFee } = policy;
+ assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },withoutFee).reason,"quote-fee-policy-missing-or-unsupported");
+});
+test("includes rounded-up quote fee in buy debit",()=>{
+ const result=assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },policy);
+ assert.equal(result.status,"pass");
+ assert.equal(result.quoteAmount,"101");
+ assert.equal(result.quoteFeeAmount,"0.101");
+ assert.equal(result.netQuoteAmount,"101.101");
+ assert.equal(result.quoteFeeAsset,"quote");
+});
+test("deducts quote fee from sell proceeds",()=>{
+ const result=assessExecutionGate({ ...book, side:"sell", sizeBase:"1" },policy);
+ assert.equal(result.status,"pass");
+ assert.equal(result.quoteAmount,"99");
+ assert.equal(result.quoteFeeAmount,"0.099");
+ assert.equal(result.netQuoteAmount,"98.901");
+});
+test("requires quote-denominated fee policy and rejects unsupported fee assets",()=>{
+ assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{...policy,quoteFeeAsset:"base"}).reason,"quote-fee-policy-missing-or-unsupported");
+});
+test("blocks fee rates above 100 percent",()=>{
+ assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{...policy,quoteFeeBps:"10000.0001"}).reason,"invalid-quote-fee-policy");
+});
+test("accepts an explicit zero quote fee",()=>{
+ const result=assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{...policy,quoteFeeBps:"0"});
+ assert.equal(result.status,"pass");
+ assert.equal(result.quoteFeeAmount,"0");
+ assert.equal(result.netQuoteAmount,"101");
 });
