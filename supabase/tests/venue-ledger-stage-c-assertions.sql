@@ -29,10 +29,15 @@ BEGIN
  IF (SELECT filled_quote FROM venue_fixture.intents WHERE order_id='ord-1')<>1000 THEN RAISE EXCEPTION 'quote fill total mismatch'; END IF;
  IF (SELECT fee_paid FROM venue_fixture.intents WHERE order_id='ord-1')<>1 THEN RAISE EXCEPTION 'fee total mismatch'; END IF;
  IF (SELECT consumed_amount FROM venue_fixture.intents WHERE order_id='ord-1')<>1001 THEN RAISE EXCEPTION 'consumed total mismatch'; END IF;
+ PERFORM venue_fixture.bind_review_intent('ord-3','idem-3','sol-usdt','sol','usdt','buy',0.01,
+  'Gate.io','SOL_USDT',now()-interval '1 second',now()-interval '1 second',h,'policy-v1',now(),interval '60 seconds',1100);
+ PERFORM venue_fixture.apply_fill('ord-3',1,0.009,900,100000,0.9,h);
+ SELECT count(*) INTO before_count FROM venue_fixture.fills WHERE order_id='ord-3';
  BEGIN
-  PERFORM venue_fixture.apply_fill('ord-1',3,0.001,100,100000,0.1,h);
+  PERFORM venue_fixture.apply_fill('ord-3',2,0.002,200,100000,0.2,h);
   RAISE EXCEPTION 'overfill accepted';
- EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'review_intent_not_open' THEN RAISE; END IF; END;
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'fill_exceeds_requested_base' THEN RAISE; END IF; END;
+ IF (SELECT count(*) FROM venue_fixture.fills WHERE order_id='ord-3')<>before_count THEN RAISE EXCEPTION 'rejected overfill mutated fixture'; END IF;
  PERFORM venue_fixture.bind_review_intent('ord-2','idem-2','eth-usdt','eth','usdt','buy',1,
   'Gate.io','ETH_USDT',now()-interval '1 second',now()-interval '1 second',h,'policy-v1',now(),interval '60 seconds',200);
  SELECT count(*) INTO before_count FROM venue_fixture.fills WHERE order_id='ord-2';
@@ -41,7 +46,7 @@ BEGIN
   RAISE EXCEPTION 'wrong snapshot hash accepted';
  EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'fill_snapshot_hash_mismatch' THEN RAISE; END IF; END;
  IF (SELECT count(*) FROM venue_fixture.fills WHERE order_id='ord-2')<>before_count THEN RAISE EXCEPTION 'failed fill mutated fixture'; END IF;
- IF (SELECT release_remainder('ord-2'))<>200 THEN RAISE EXCEPTION 'reservation remainder mismatch'; END IF;
+ IF (SELECT venue_fixture.release_remainder('ord-2'))<>200 THEN RAISE EXCEPTION 'reservation remainder mismatch'; END IF;
  IF (SELECT reserved_amount-consumed_amount-released_amount FROM venue_fixture.intents WHERE order_id='ord-2')<>0 THEN RAISE EXCEPTION 'reservation conservation failed'; END IF;
  BEGIN
   INSERT INTO venue_fixture.fills VALUES('ord-1',1,0.001,100,100000,0.1,h,now());
