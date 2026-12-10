@@ -43,3 +43,15 @@ The replay's order-book timestamps range from `2026-12-07T08:16:11.356Z` to `202
 - Offline/read-only evidence only; no Supabase writes, RPC execution, market-price updates, pair activation, Cron changes, order submission, deployment, or merge.
 - PR #82 must remain Open + Draft + Unmerged.
 - This report is an audit disposition, not an approval to activate any asset or venue market.
+
+
+## Kifpool ingestion and matching implementation review
+
+Reviewed statically (not executed) the existing migration `supabase/migrations/20261116195749_fix_iran_exchange_sync_gzip_responses.sql` at blob SHA `7f89d113b552896d91101b23e9b4c5b1742428fa`.
+
+- The Kifpool ingestion mapping records the market symbol, IRT quote, display name/title, source URL, and original response payload (including `nameId`). It does not populate canonical chain/network or contract/mint identity fields.
+- The matching path uses CoinGecko ID plus symbol/name comparisons and a curated alias table; fallback matching includes normalized-name equality and substring comparisons. These are catalog-linking heuristics, not proof of an official chain deployment.
+- Consequently, an imported Kifpool observation or a successful CoinGecko match must not be treated as sufficient evidence that the asset's canonical chain/contract is verified or that a venue pair is eligible for trading.
+- This was a static source review only. The migration/function was not run; no database, Cron, market price, pair, or order state was changed.
+
+**Required next gate:** collect an official project/issuer/foundation or exchange source for each candidate's chain and contract/mint (or explicitly document that the asset is native/no-contract where applicable), preserve distinct deployments, then run a fresh read-only venue preflight against current market rules and order books. Keep unresolved candidates fail-closed.
