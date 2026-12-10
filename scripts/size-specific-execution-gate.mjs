@@ -41,8 +41,6 @@ function consume(levels, requested, side) {
 export function assessExecutionGate(input, policy) {
   if (!policy || typeof policy !== "object" || policy.maxSpreadBps == null || policy.maxSlippageBps == null)
     return blocked("no-complete-owner-policy");
-  if (policy.quoteFeeBps == null || policy.quoteFeeAsset !== "quote")
-    return blocked("quote-fee-policy-missing-or-unsupported");
   if (!input || !["buy", "sell"].includes(input.side)) return blocked("invalid-side");
   if (input.active !== true || input.identityValid !== true) return blocked("inactive-or-invalid-identity");
   if (!Number.isSafeInteger(input.timestampAgeMs) || input.timestampAgeMs < 0 || input.timestampAgeMs > 60000)
@@ -52,8 +50,11 @@ export function assessExecutionGate(input, policy) {
     size = units(input.sizeBase, "sizeBase");
     maxSpread = units(String(policy.maxSpreadBps), "maxSpreadBps");
     maxSlip = units(String(policy.maxSlippageBps), "maxSlippageBps");
-    quoteFeeBps = units(String(policy.quoteFeeBps), "quoteFeeBps");
   } catch (e) { return blocked("invalid-size-or-policy"); }
+  if (policy.quoteFeeBps == null || policy.quoteFeeAsset !== "quote")
+    return blocked("quote-fee-policy-missing-or-unsupported");
+  try { quoteFeeBps = units(String(policy.quoteFeeBps), "quoteFeeBps"); }
+  catch { return blocked("invalid-quote-fee-policy"); }
   if (quoteFeeBps > 10000n * SCALE) return blocked("invalid-quote-fee-policy");
   if (size <= 0n) return blocked("non-positive-size");
   let bids = input.bids, asks = input.asks;
