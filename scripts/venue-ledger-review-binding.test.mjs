@@ -30,7 +30,7 @@ const plan = {
   executionGate: { passed: true, side: "buy", quantity: "0.01" },
 };
 const ledgerIntent = {
-  orderId: "ledger-order-1", idempotencyKey: "idem-1",
+  orderId: "ledger-order-1", idempotencyKey: "idem-1", canonicalPairId: "btc-usdt",
   baseAssetId: "btc", quoteAssetId: "usdt", side: "buy", baseQuantity: "0.01",
 };
 
