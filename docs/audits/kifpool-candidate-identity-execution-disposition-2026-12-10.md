@@ -253,3 +253,22 @@ Official issuer sources reviewed:
 - https://app.ondo.finance/
 
 This source cross-check updates documentation only. No candidate JSON, Supabase, prices, pairs, orders, Cron, deployment, merge, or activation was changed.
+
+
+## Independent issuer-register cross-check — Ondo Global Markets (2026-12-11)
+
+A further read-only check against public financial-authority records corroborates the issuer identity stated in Ondo's disclosures:
+
+- The Estonian Financial Supervision and Resolution Authority register lists **Ondo Global Markets (BVI) Limited**, issuer LEI **984500Z0Q6A5E8BE2B61**, issuer website `https://ondo.finance/`, and prospectus registration identifier **BPWO-68** (registered 2025-11-11; the register also lists supplements dated 2026-05-05 and 2026-08-28).
+- The Malta Financial Services Authority hosts the issuer's base prospectus dated 2026-11-11; its issuer section identifies Ondo Global Markets (BVI) Limited and distinguishes it from Ondo Finance Inc., the tokenizer.
+- Ondo's published disclosure site at `https://ondi.finance/` states that Ondo Stocks provide economic exposure and do not confer ownership of or rights to receive the underlying stocks/ETFs/ADRs; it also describes jurisdictional eligibility restrictions. The product page at `https://ondo.finance/ondo-stocks` describes the product and onboarding requirements.
+
+**Scope limitation:** these regulator/issuer records corroborate the issuer and product-level disclosures only. They do not map any of the 58 string-flagged candidate rows to an issuer-issued token, prove an individual chain/contract/mint, establish DigiArz's jurisdictional eligibility, or authorize listing. Keep all 58 fail-closed and outside ordinary crypto-spot admission pending per-asset official documentation and separate legal/product approval.
+
+Sources:
+- Estonia Financial Supervision and Resolution Authority issuer register: https://www.fi.ee/en/investment/registers/registered-public-offerings/ondo-global-markets-bvi-limited
+- Malta Financial Services Authority, Ondo Global Markets (BVI) Limited Base Prospectus dated 11 November 2026: https://www.mfsa.mt/wp-content/uploads/2026/11/Ondo-Global-Markets-BVI-Limited-Base-Prospectus-Document-dated-11-November-2026.pdf
+- Ondo disclosure site: https://ondi.finance/
+- Ondo Stocks product page: https://ondo.finance/ondo-stocks
+
+This is documentation-only research. No candidate JSON, Supabase, prices, pairs, orders, Cron, deployment, merge, or activation was changed.
