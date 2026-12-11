@@ -201,3 +201,36 @@ The 58 flagged rows are named as tokenized equities/ETFs (for example ABTON, BAB
 **Disposition:** keep all 58 flagged rows fail-closed for DigiArz crypto-spot admission until their product type, official issuer documentation, jurisdictional eligibility, and exact on-chain representation are independently established. Do not activate them as ordinary crypto pairs based solely on CoinGecko IDs or venue symbols.
 
 This was an offline/read-only catalog review. No candidate data, Supabase rows, prices, pairs, orders, Cron, deployment, merge, or activation changed.
+
+
+## Fresh read-only venue preflight — 2026-12-11 06:25 UTC (latest completed CI artifact)
+
+Artifact: `kifpool-venue-preflight` (GitHub Actions artifact ID `16493361195`; SHA-256 `c1ae159aef5d94a312a2809d7d4f1685f0d4a5e63bb5c8b5c58f32786247ea74`). The venue report was generated at `2026-12-11T06:25:34.414Z`; repeated Gate.io timestamp diagnostic at `2026-12-11T06:25:50.984Z`.
+
+- Candidate input: 727 unique/unambiguous records; 0 rejected as ambiguous/invalid.
+- Exact active USDT venue markets: 904. All 904 returned positive two-sided books and had known minimum market rules and execution increments.
+- Fresh provider timestamps (≤60 seconds): 772 rows; 132 Gate.io rows failed freshness.
+- By venue: Gate.io 500/632 passed freshness/basic preflight; KuCoin 272/272 passed.
+- The 904 rows represented 647 distinct candidate IDs (CoinGecko ID, falling back to base symbol). 534 IDs had at least one basic preflight-passing venue row; 113 represented IDs had no passing row. 80 of the 727 input candidates had no row in this active USDT market result.
+- Of 772 passing rows, 2 contained both a chain and contract field; neither meets the issuer-controlled official-source identity gate. The other 770 rows lacked at least one of chain/contract.
+- Spread distribution among passing rows: median 0.416%, 90th percentile approximately 2.604%, maximum 51.687%. The basic preflight has no approved spread ceiling and does not calculate fee-inclusive execution for a requested order size.
+ 
+### Repeated stale Gate.io timestamp diagnostic
+
+- 24 of the 132 stale Gate.io markets were sampled over 3 rounds (72 requests; 0 request errors; no missing or future provider timestamps).
+- Only 7/72 observations were within 60 seconds; 65/72 remained stale. This repeated sample supports keeping stale Gate.io observations fail-closed.
+- Do not reuse stale books or infer current tradability from them.
+
+### Historical visible-depth screening of the 2026-12-11 06:25 UTC captured books
+
+Using only the 772 rows that passed the timestamp/basic preflight, quote notionals (USDT) were summed across the captured bid and ask levels:
+
+| Minimum visible quote depth on both sides | Market rows | Gate.io rows | KuCoin rows |
+|---:|---:|---:|---:|
+| 1,000 USDT | 457 | 267 | 190 |
+| 5,000 USDT | 141 | 82 | 59 |
+| 10,000 USDT | 83 | 49 | 34 |
+
+These are captured-book screens, not size-specific VWAP/slippage approvals. They do not apply a spread ceiling, round a requested base quantity to venue increments, establish official chain/contract identity, or prove that a particular order size can execute safely.
+
+**Disposition:** this is a successful read-only discovery/freshness preflight only. No candidate is approved for activation. Require official identity evidence, an approved spread policy, and a fresh requested-size fee-inclusive execution gate before any tradability decision. No Supabase writes, market-price/pair/order changes, Cron changes, deployment, merge, or live order submission occurred.
