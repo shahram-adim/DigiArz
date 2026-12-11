@@ -245,6 +245,9 @@ export async function buildVenuePreflight(candidates, {
     const errors = book?.error ? [book.error] : [];
     const checks = {
       active_market: market.active,
+      // A ticker/CoinGecko ID is not a canonical asset identity. Require chain + contract
+      // before any venue symbol match can be considered a passing tradability preflight.
+      canonical_identity_complete: Boolean(market.chain && market.contract_address),
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
       minimum_rules_known: market.minimum_rules_known === true,
