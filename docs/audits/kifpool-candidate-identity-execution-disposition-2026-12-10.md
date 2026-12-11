@@ -185,3 +185,19 @@ Sources reviewed:
 - CoinGecko CateCoin reference (secondary cross-check): https://www.coingecko.com/en/coins/catecoin
 
 **Outcome:** 2/2 rows have a corroborating external cross-check, but 0/2 meet the issuer-controlled official-source gate on the evidence reviewed here. The remaining 725/727 candidate rows still lack a complete chain + contract/mint pair. This review changes documentation only; no candidate data, Supabase rows, pairs, market prices, orders, Cron, deployment, or activation was changed.
+
+
+## Candidate universe classification screen — 2026-12-11
+
+A deterministic, offline scan of the exact 727-row candidate JSON (assets/kifpool-candidates-2026-12-06.json, blob SHA 9ba4751894b6a9f6d1c0ed2b0623f33e1160cf6d) was run using only the existing coingecko_id and base_symbol strings. No external identity was inferred.
+
+- Total candidate rows: **727**.
+- Rows whose ID/symbol explicitly contains ondo, tokenized-stock, or tokenized-stocks: **58**.
+- Duplicate base symbols in this snapshot: **0**.
+- Rows without a CoinGecko ID: **1** (the previously reviewed CATE Solana row).
+
+The 58 flagged rows are named as tokenized equities/ETFs (for example ABTON, BABAON, JPMON, URAON, and SHOPON). They should be routed to a separate **tokenized-security / legal-and-product-eligibility review**, not silently treated as ordinary crypto-asset candidates. This string-based screen is a triage flag only: it does not establish issuer, backing, legal status, redemption rights, chain, contract, or permission to list/trade. No rows were removed or rewritten.
+
+**Disposition:** keep all 58 flagged rows fail-closed for DigiArz crypto-spot admission until their product type, official issuer documentation, jurisdictional eligibility, and exact on-chain representation are independently established. Do not activate them as ordinary crypto pairs based solely on CoinGecko IDs or venue symbols.
+
+This was an offline/read-only catalog review. No candidate data, Supabase rows, prices, pairs, orders, Cron, deployment, merge, or activation changed.
