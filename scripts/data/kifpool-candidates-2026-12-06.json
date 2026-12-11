@@ -1483,7 +1483,12 @@
   },
   {
     "coingecko_id": "mask-network",
-    "base_symbol": "MASK"
+    "base_symbol": "MASK",
+    "chain": "ethereum",
+    "contract_address": "0x69af81e73a73b40adf4f3d4223cd9b1ece623074",
+    "identity_source_url": "https://stake.mask.io/faqs",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "matchday",
