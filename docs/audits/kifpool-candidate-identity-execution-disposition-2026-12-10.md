@@ -167,3 +167,21 @@ These are captured-book screens, not size-specific VWAP/slippage approvals. Dist
 - The exact-decimal workflow completed its 28-step sequence, including the read-only Kifpool venue/order-book preflight, bounded repeated stale Gate.io timestamp sample, and report upload.
 - This CI success validates the tested code and captured read-only audit workflow only. It does not establish official chain/contract identity, approve any asset for activation, or authorize Production order execution.
 - PR #82 remains Open + Draft + Unmerged. No merge, deployment, Supabase write, market-price/pair/order change, Cron change, or live order submission was performed.
+
+
+## Focused source cross-check — CATE / CATECOIN (2026-12-11)
+
+A read-only public-source cross-check was performed for the only two candidate rows that currently contain both a chain and contract field.
+
+| Candidate row | Cross-check | Disposition |
+|---|---|---|
+| `CATE` / Solana / `Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump` | KuCoin's own Alpha announcement independently states the Solana chain, CATE/USDT instrument, and exact address. Solana Explorer resolves that address as a Catecoin Token-2022 mint but labels it **Not verified**. Search also surfaces other unrelated Solana assets named CATE/Catecoin with different mints; name/ticker collisions are material. | Treat the KuCoin announcement as venue-instrument evidence only. Keep project/issuer identity unverified and require a second issuer-controlled source plus exact market-to-mint mapping before any admission. Do not merge other CATE mints. |
+| `CATECOIN` / BNB / `0xe4fae3faa8300810c835970b9187c268f55d998f` | CoinDesk's CateCoin page independently reports the same BNB BEP-20 address and separately lists other chain deployments. CoinGecko also resolves the BNB ecosystem token, but both are secondary aggregators rather than issuer-controlled proof. | Address/chain cross-check is consistent, but issuer-controlled source and exact venue instrument mapping remain outstanding. Keep unapproved. |
+
+Sources reviewed:
+- KuCoin venue announcement: https://www.kucoin.com/announcement/in-kucoin-alpha-new-listed-token-catecoin-cate
+- Solana Explorer record (shows mint and unverified status): https://explorer.solana.com/address/Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump?cluster=mainnet
+- CoinDesk CateCoin reference (BNB contract and separate deployments): https://www.coindesk.com/price/catecoin
+- CoinGecko CateCoin reference (secondary cross-check): https://www.coingecko.com/en/coins/catecoin
+
+**Outcome:** 2/2 rows have a corroborating external cross-check, but 0/2 meet the issuer-controlled official-source gate on the evidence reviewed here. The remaining 725/727 candidate rows still lack a complete chain + contract/mint pair. This review changes documentation only; no candidate data, Supabase rows, pairs, market prices, orders, Cron, deployment, or activation was changed.
