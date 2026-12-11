@@ -2595,3 +2595,44 @@
 4. ۱۷ ردیف Wallex را با `trade_status`, `last_trade_at`, `quote_fetched_at` تفکیک کن؛ quote-only را معامله تازه نمایش نده.
 5. دو تابع SECURITY DEFINER قابل اجرای anon را با تعریف، مالک و ACL دقیق بررسی کن؛ فقط پیشنهاد اصلاح بده و تا تأیید صریح هیچ مجوزی تغییر نکند. برای ۱۱ RLS هشدار، ابتدا plan/بار خواندن را در محیط آزمایشی بسنج.
 6. PR #82 همچنان Draft بماند تا بررسی کامل artifactها و تطبیق order rules انجام شود؛ هیچ merge، pair activation، Deploy یا تغییر Production بدون تأیید صریح کاربر.
+
+
+## ممیزی شبانه QA مستقل — ۱۲ دسامبر ۲۰۲۶، ۰۲:۵۹ تهران
+
+### مبنای تازه GitHub
+- آخرین main پیش از این ثبت: `39d5668d7048ce510c44ed324f6ab61f62763653` (commit مورخ ۱۰ دسامبر ۲۰۲۶، ۲۳:۲۱ UTC). جست‌وجوی commitهای جدیدتر روی مخزن، commit تازه‌تری روی main نشان نداد.
+- `IMPLEMENTATION_STATUS.md` پیش از ثبت با blob SHA `b78afee35dfd2cb374c95af936038fc4ef888e2b` دوباره دریافت شد. محتوای فعلی فایل دارای تاریخ سربرگ ۲ دسامبر است؛ تاریخ سربرگ با گزارش‌های ممیزی انتهایی هماهنگ نیست و باید در به‌روزرسانی ساختاری بعدی یکپارچه شود، بدون حذف تاریخچه.
+- Push workflow برای HEAD جاری: Exact decimal tests، Run `48671504434`، شماره `4518`، نتیجه completed/success. هر ۲۴ مرحله اصلی تست/رگرسیون از جمله تست هم‌زمانی writer تاریخچه Toman موفق‌اند. این CI روی PostgreSQL ایزوله است و صحت Providerهای قیمت زنده یا Production را اثبات نمی‌کند.
+- Combined status endpoint برای این SHA فهرست status check جداگانه‌ای برنگرداند؛ نتیجه معتبر workflow بالا از endpoint اجراها و جزئیات job دریافت شد.
+
+### Supabase — وضعیت زنده و فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`.
+- Migration ledger: ۶۱ مورد؛ آخرین نسخه `20261206171426 wallex_quote_only_trade_status_corrective`.
+- Edge Function `refresh-toman-market-prices`: فعال، نسخه ۱۳، SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2`.
+- فهرست واقعی `cron.job`: دقیقاً ۱۵ job فعال از ۱۵ مورد؛ شامل jobهای سفارش شرطی، Limit و Stop-Limit (هر دقیقه)، FX، همگام‌سازی دارایی‌ها، Bit24 و `digiarz-toman-provider-refresh` (هر ۵ دقیقه). اختلاف گزارش قبلیِ ۱۸ job با شمارش فعلی حل شد: عدد قابل اتکا در این snapshot برابر ۱۵ است. هیچ job اجرا یا تغییر داده نشد.
+
+### تازگی قیمت — ستون‌های واقعی تأییدشده
+- Query اولیه با فرض نادرست ستون `updated_at` خطا داد. `information_schema.columns` خوانده شد و ستون‌های واقعی timestamp عبارت‌اند از `fetched_at`، `last_trade_at` و `quote_fetched_at`. Query اصلاح‌شده فقط SELECT بود.
+- آخرین snapshot حدود ۱۲ دسامبر ۲۰۲۶، ۰۲:۵۹ تهران (۲۳:۲۹ UTC روز ۱۱ دسامبر)؛ پنجره تازگی ۱۰ دقیقه:
+| صرافی | کل | تازه بر اساس fetched_at | تازه بر اساس quote_fetched_at | آخرین fetched_at UTC |
+|---|---:|---:|---:|---|
+| bit24 | ۱۷۲ | ۰ | ۰ | 2026-12-06 13:45:03 |
+| kifpool | ۱٬۰۷۳ | ۰ | ۰ | 2026-12-06 13:45:03 |
+| nobitex | ۲۲۹ | ۲۲۹ | ۲۲۹ | 2026-12-11 23:30:05 |
+| wallex | ۱۶۷ | ۱۴۸ | ۱۶۷ | 2026-12-11 23:30:05 |
+| bitpin | ۵۹۷ | ۵۹۷ | ۵۹۷ | 2026-12-11 23:30:05 |
+- برای Wallex، اختلاف ۱۹ ردیف بین fetched_at و quote_fetched_at نشان می‌دهد quote observation تازه بودنش با آخرین معامله یکی نیست؛ نباید آن‌ها را به‌عنوان last-trade تازه برچسب زد.
+- Edge Function مستقر نسخه ۱۳ به‌صورت مستقیم خوانده شد: fetcherهای Nobitex، Wallex و Bitpin موجودند؛ fetcherهای Bit24 و Kifpool در سورس مستقر وجود ندارند. این با صفر بودن تازگی ۱٬۲۴۵ ردیف Bit24/Kifpool هم‌راستاست. علت ریشه‌ای توقف از این snapshot به‌تنهایی اثبات نشده؛ Cron فعال بودن به معنی موفقیت HTTP/Provider نیست.
+- تلاش برای خواندن لاگ Edge با فیلد `metadata` نامعتبر بود (لاگ‌استریم اعلام کرد این فیلد وجود ندارد). بنابراین در این نوبت علت HTTP/Provider failure از لاگ‌ها استخراج نشد؛ باید ابتدا schema فیلدهای `logs` و `log_attributes` کشف و سپس query دقیق اجرا شود.
+
+### یافته اولویت‌دار و اقدام بعدی
+1. مانع نمایش قیمت Bit24/Kifpool به‌عنوان live: stale guard در لایه خواندن/نمایش باید با `fetched_at` واقعی کنترل شود؛ تا وقتی Provider تازه نیست، مقدار قدیمی نباید live تلقی شود. تغییر UI/Production در این نوبت انجام نشد.
+2. بررسی log schema و پاسخ HTTP زمان‌بندی‌شده، بدون اجرای مجدد Function یا Cron.
+3. افزودن fixture و تست contract برای هر چهار منبع مصوب (Nobitex، Wallex، Bit24، Kifpool)، شامل snapshot خالی/ناقص، timeout، عدد نامعتبر و حفظ داده قبلی.
+4. اصلاح Edge Function فقط روی شاخه مستقل؛ ابتدا تست parser و persistence در CI، سپس PR. عدم Deploy و عدم Merge حفظ شود.
+5. حفظ تفکیک `fetched_at`، `last_trade_at` و `quote_fetched_at` برای جلوگیری از معرفی quote-only به‌عنوان معامله تازه.
+
+### ایمنی
+- تمام Queryهای موفق Supabase در این نوبت خواندنی بودند؛ دو Query ناموفق صرفاً به علت نام ستون/فیلد نادرست رد شدند.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ worker/RPC مالی اجرا نشد.
+- هیچ Migration، Cron، Secret، Grant، Policy، Deploy، Merge یا انتشار APK انجام نشد.
