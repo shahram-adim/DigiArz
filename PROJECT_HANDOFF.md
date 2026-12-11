@@ -862,3 +862,248 @@ Verified directly against GitHub and Supabase after the previous handoff snapsho
 - PR #47 remains Draft/open/unmerged and mergeable. Physical Android installation, fingerprint enrollment, and login/logout/background-relock acceptance tests remain outstanding. APK is a debug review build, not production-signed.
 - No app code was merged to main; no release/deployment/publishing or Supabase/database/user-financial-data changes were made. This handoff entry is documentation-only.
 - Next: user installs the new APK and checks all three themes, password login, fingerprint enrollment/unlock, logout and relock. Fix only observed issues on PR #47; do not merge without explicit user approval.
+
+## 2026-12-04 — 14-day acceleration, Day 1 close and Day 2 source audit
+
+- Day 1 closed only after exact-head PR #77 workflow run #3624 (47391966257) completed SUCCESS: 28/28 steps, 119 Node/browser tests passed, zero failed. PostgreSQL 17 disposable CI reported exact-decimal type-widening rehearsal PASS, all 14 widened columns preserving exact 18-place values, Market/Limit entrypoint integration PASS, per-fill USDT rounding regression PASS, Stop-Limit and TP/SL lifecycle/race checks PASS, and Toman market-history race/ACL checks PASS.
+- Added exact-price and canonical-asset-ID wallet identity tests; the first wallet fixture failed because it omitted authenticated user_id, then was corrected in commit ad5c1f76ea2557cbc884fbb7a4996010cdf7bd18. The corrected exact-head CI run #3624 passed both tests.
+- Day 2 source audit reconfirmed two deliberate Production-vs-draft differences that must not be silently promoted:
+  1. Captured Production Limit worker snapshot supabase/tests/stop_limit_production_process_limit_orders_snapshot.sql leaves quote gross/fee unquantized (v_gross := v_qty * v_market_price, v_fee := v_gross * v_fee_rate); the draft candidate explicitly rounds both to 8 USDT decimals.
+  2. Applied Stop-Limit migration and captured Production worker use FOR UPDATE OF c,parent SKIP LOCKED; the draft rollout candidate adds child to the lock list. This is a separate concurrency-semantic decision, not an automatic defect finding.
+- Added a Node source-contract regression in commit c935e9308f2680e18957217868fa137ca68c0e7e to pin the live-versus-draft Limit settlement difference. Its exact-head CI result has not yet been observed; do not mark Day 2 complete until it passes.
+- No Production schema/function/data/ACL/RLS/cron/auth/order-engine changes, no merge, no deployment, no APK publication, no paid infrastructure or cost. PR #77 remains Draft/open/unmerged.
+- Next: verify CI for c935e9308f2680e18957217868fa137ca68c0e7e; then continue the source-faithful PostgreSQL/ACL parity audit and explicitly decide the two divergences before any release proposal.
+
+
+## 2026-12-04 — Day 3 canonical-pair schema and RPC contract verification
+
+- The isolated PostgreSQL 17 schema/RLS rehearsal in run #3635 (47394059263) passed on the fixed foreign-key prototype.
+- The next source-parity audit found four nullable columns selected by the dormant adapter but missing from the prototype: `canonical_demo_orders.display_symbol`, `canonical_demo_trades.display_symbol`, and `last_error` on conditional and Stop-Limit rows. Added these only to the draft schema; added an information_schema assertion to the disposable schema verification script.
+- Run #3636 (47394541921) passed after the schema compatibility additions. A subsequent run #3637 exposed a malformed dollar-quoted test block (the SQL assertion was authored with an invalid delimiter); corrected it to a named `$contract$` delimiter. Run #3638/#3639 also exposed a test-harness mistake: adapter input validation throws synchronously, so the contract test must use `assert.throws`, not `assert.rejects`. Corrected in the latest test commit.
+- Added `tests/canonical-pair-rpc-contract.test.js` covering all nine adapter RPC contracts: shared wallet summary; Market; Limit; conditional TP/SL; Stop-Limit; Stop-Limit sell; and three cancellation routes. Tests assert exact decimal-string arguments, canonical UUID identity, invalid-input rejection before any RPC, and wallet reservation conservation.
+- Latest code head: `f88c48723bf4dc996b508460d9a7e34b906d5dee`. Exact-head CI #3640 (run ID 47394997225) completed SUCCESS: 29 successful job steps, zero failed steps. This run includes the named SQL delimiter correction, the corrected synchronous validation assertions, all six new RPC contract tests, and the isolated PostgreSQL 17 schema/RLS rehearsal. The canonical schema/RLS step itself completed SUCCESS.
+- PR #77 remains Draft/open/unmerged. The canonical adapter remains dormant. No RPC SQL implementations, triggers, workers, Production changes, migrations, ACL/Auth/Cron/order-engine changes, merge, deployment, or paid services were introduced.
+- Day 3 is now 100% complete after CI #3640 passed. Latest documentation-only handoff commit: `12b689b6bc21a0b2cd8c7bd7ca4fe6171d9d17c1`. Next: Day 4 begins with isolated PostgreSQL RPC implementation design and test-first development, keeping RPC functions draft-only and enforcing owner derivation, exact numeric strings, idempotency, atomic reservations, and safe locking. Preserve the two unresolved Day 2 Limit-rounding and Stop-Limit-lock semantics as explicit blockers; do not make a release decision from the Day 3 pass.
+
+
+## Live continuation — 2026-12-04 (Day 4 close)
+- Verified live PR #77: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; head `1efc7f645634569337859a935f6c8d60d20d8c53`.
+- GitHub Actions run 3648 (`47396096741`) completed SUCCESS on that exact head. Its single PostgreSQL 17 job passed all 25 substantive steps, including exact-decimal/browser integration, disposable schema widening and rollback/lock-timeout checks, Market/Limit/Stop-Limit/TP-SL lifecycle and two-session race tests, canonical pair schema/RLS rehearsal, and Toman history concurrency.
+- Day 4 wallet-summary RPC prototype is validated in disposable PostgreSQL: `get_my_demo_wallet_summary()` derives owner only from `auth.uid()`, returns exact decimal strings, handles partial reservations and over-reservation, rejects unauthenticated calls, and has checked SECURITY DEFINER/fixed search_path/grants. SQL tests passed in run 3648.
+- Day 4: 100% complete for the wallet-summary RPC prototype and its CI validation. This is a day-stage percentage, not total project completion.
+- No Production SQL/migration, deploy, merge, Auth/RLS/ACL change, Cron/Worker change, order-engine change, or live balance/order mutation was performed.
+- Known blockers remain visible: review exact-decimal Limit gross/fee rounding and Stop-Limit lock scope differences before any rollout; canonical RPCs are still draft-only and adapter remains dormant. PR #77 description also explicitly requires no live UI cutover.
+- Next: Day 5 test-first isolated PostgreSQL implementation of the canonical Market-order RPC, starting with exact reservation/ledger invariants, owner isolation, idempotency, and concurrent duplicate submission. Do not write executable Production migrations or activate the adapter.
+
+
+## Day 5 started — Market-order safety contract (2026-12-04)
+- Added `docs/CANONICAL_MARKET_ORDER_RPC_DAY5_2026-12-04.md` at commit `2cbfc96e0cbb24a1d67edbd85b70bdb7f7a5451c`.
+- Contract review found the current adapter's Market RPC has no client request idempotency key and the order schema has no owner-scoped request-key uniqueness. Trade/ledger idempotency alone cannot prevent duplicate order creation before a trade exists.
+- Execution semantics are also unresolved (pending worker vs immediate fill), as are fee/reservation rounding and slippage policy. Therefore no executable Market-order SQL was authored; proceeding without these definitions would risk duplicate orders or incorrect reservations.
+- Day 5 initial progress: contract gap and acceptance matrix documented; implementation is gated pending test-first adapter/schema changes and explicit execution policy.
+- Current PR #77 head verified as `2cbfc96e0cbb24a1d67edbd85b70bdb7f7a5451c`, open Draft/unmerged. The latest commit is documentation-only; CI for this new head must be checked before claiming validation.
+- Next action: update dormant adapter + Node contract tests to require an owner-scoped idempotency request key, then add matching unique constraint to the draft schema and disposable PostgreSQL tests. Keep all work isolated and no Production changes.
+
+
+## Day 5 implementation checkpoint — 2026-12-04
+- Added required UUID `idempotency_key` validation to dormant adapter `placeMarketOrder`; RPC now sends `p_idempotency_key`. Missing or malformed keys fail before any RPC call.
+- Added owner-scoped `UNIQUE (user_id, idempotency_key)` to the draft canonical order schema. Nullable values preserve existing non-RPC fixtures; new adapter market requests require a valid UUID.
+- Extended Node RPC contract tests to verify exact key forwarding and reject missing/malformed keys before network calls.
+- Extended disposable PostgreSQL schema verification to prove same-owner duplicate request keys are rejected while different owners may independently use the same key.
+- Relevant commits: adapter `ffb19cf58a2ebb93cf15c716535c96e647bc3585`; Node tests `928a93b9ff7be4f602037e4fc0a9327bfe6cc7a7`; schema `f6c7afc4329ca672397131a3aa5bb0489a40b951`; SQL verification `b6717b7928d8d4e59d2c75bd955508d7a123d531`.
+- CI for intermediate commits is running; final validation must be against the final PR head. Do not mark this checkpoint complete until PostgreSQL and Node CI pass.
+- Still blocked: full RPC execution semantics (pending worker vs immediate fill), quote-age/slippage policy, fee and reservation rounding, atomic ledger implementation, and two-session concurrent duplicate/overspend tests. No Market RPC SQL implementation or adapter activation yet.
+
+
+## 2026-12-04 — Day 12 differential CI gates completed on PR #77
+- Current PR #77 head verified as `57027846b79ecce9741c5f2ce9b868aeb9257ef0`; PR remains open, Draft, unmerged.
+- Dedicated PostgreSQL 17 Stop-Limit lock-scope differential run `47402376327` completed SUCCESS on this exact head. It demonstrated both outcomes: parent/conditional-only row locks allow a concurrent child-row update; including the child row in the lock list blocks that update until lock release. This is behavioral evidence only; it does not select the correct Production policy.
+- Full exact-decimal workflow run `47402376266` completed SUCCESS on the same exact head: 29/29 steps, zero failures. It includes Node/browser tests, exact-decimal widening and rollback gates, Market/Limit/Stop-Limit/TP-SL lifecycle tests, real two-session Limit/TP-SL/Stop-Limit and trigger-vs-cancel races, canonical-pair schema/RLS rehearsal, Toman history concurrency, and Day 12 Limit rounding-boundary SQL.
+- Day 12's two current CI gates are green. The broader lock-policy acceptance matrix is not fully exhausted: sibling-child contention, explicit no-starvation/progress under sustained contention, and further parent/child transition permutations remain candidates for additional isolated tests. Keep the semantic decision open until these are reviewed against actual intended behavior.
+- The Limit rounding and Stop-Limit lock differences remain release-review items; passing arithmetic/concurrency fixtures does not authorize promotion of either draft behavior into Production.
+- No Production schema/function/migration/ACL/RLS/cron/auth/order-engine changes, no merge/deployment, and no live user/order/wallet data changes. PR #77 remains Draft/unmerged.
+- Next: extend the isolated Stop-Limit concurrency matrix for sibling-child contention and SKIP LOCKED progress/no-starvation, then review the intended lock policy before any rollout proposal.
+
+
+## 2026-12-04 — Day 12 verified; Day 13 next gate
+
+### Exact-head verification
+- PR #77 remains open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`.
+- Exact head: `cea190c2115bef82d3a7f47a8e7a2aaf3ed64b09`.
+- Exact-decimal + full isolated PostgreSQL 17 lifecycle/concurrency workflow: SUCCESS, run [47403290757](https://github.com/shahram-adim/DigiArz/actions/runs/47403290757).
+- Stop-Limit lock-scope differential workflow: SUCCESS, run [47403290928](https://github.com/shahram-adim/DigiArz/actions/runs/47403290928).
+- Verified live UI dormancy: current `index.html` contains no canonical adapter/bridge references; `tests/canonical-pair-adapter-isolation.test.js` explicitly guards that neither script nor global is loaded by the live page.
+- No merge, deploy, Production SQL, migration, Auth/RLS/ACL, Cron/Worker, order-engine, or asset-import changes.
+
+### Day 12 outcome
+- CI/rehearsal acceptance: 100% complete.
+- Product/rollout decisions remain blocked: Limit gross/fee intermediate rounding and Stop-Limit child-row lock scope. Both alternatives were tested; neither is selected or promoted.
+
+### Day 13 — next safe gate (design/source audit only)
+- Reconcile the Market-order adapter request contract against the draft schema and RPC design, with focus on mandatory owner-scoped idempotency, duplicate-key/different-payload behavior, pending-vs-immediate execution semantics, quote/slippage policy, and exact buy/sell reservation/fee treatment.
+- Produce explicit acceptance tests/contracts before any Market-order SQL implementation.
+- Use disposable PostgreSQL 17 only for rehearsals. Do not deploy, migrate, activate the UI adapter, or alter live order workers.
+- Do not infer unresolved execution/fee policies. Keep PR #77 Draft/unmerged and adapter dormant.
+
+
+### Day 13 static audit result — 2026-12-04
+- Added `docs/DAY13_MARKET_ORDER_CONTRACT_GAP_AUDIT_2026-12-04.md` (commit `fea88ab73ec8b00b7e3c35f9deed98537d8efbfd`).
+- Verified idempotency is currently asymmetric: Market placement sends a required `p_idempotency_key`; Limit, conditional-exit and both Stop-Limit placement paths do not.
+- The RPC contract matrix omits the Market idempotency argument; the current draft RPC SQL implements only the wallet-summary read RPC, not the eight write/cancel RPCs expected by the adapter.
+- Market pending-vs-immediate execution, quote/slippage, reservation and fee/rounding policy remain unresolved. No policy was guessed or promoted.
+- Day 13 static audit is complete; contract correction and isolated idempotency/concurrency tests remain. PR stays Draft/unmerged; adapter remains dormant.
+
+
+## Day 13 verification checkpoint — 2026-12-04 (latest exact head)
+- Latest PR #77 head verified: `df8ac50a36f6d33e94e4cf2411b19780f341eda8`; PR remains open, Draft, unmerged, and mergeable. Branch is 122 commits ahead and 0 behind `main` at this check.
+- Exact-decimal workflow run [47404483576](https://github.com/shahram-adim/DigiArz/actions/runs/47404483576): SUCCESS on this exact head.
+- Day 12 Stop-Limit lock-scope differential run [47404483478](https://github.com/shahram-adim/DigiArz/actions/runs/47404483478): SUCCESS on this exact head.
+- The preceding exact-decimal run [47404396187](https://github.com/shahram-adim/DigiArz/actions/runs/47404396187) failed 5 of 127 Node tests; a subsequent head `df8ac50a...` has both required workflows green. Do not describe the earlier run as green.
+- Updated Day 13 contract fixtures require distinct UUID idempotency keys and assert exact forwarding for all five placement entrypoints (Market, Limit, conditional exit, Stop-Limit, Stop-Limit sell), plus missing-key rejection for the four non-Market entrypoints.
+- Corrected the Day 13 audit: the RPC matrix already includes `p_idempotency_key` for all five placement RPCs; the prior claim that it omitted the Market argument was inaccurate and is withdrawn.
+- Backend draft SQL still defines only `get_my_demo_wallet_summary()`; eight canonical write/cancel RPCs remain unimplemented. Client-side tests do not prove server-side idempotent replay, conflicting-payload rejection, concurrent duplicate serialization, atomic reservations, or ledger conservation.
+- Market pending-vs-immediate execution, quote freshness/slippage, buy/sell reservation, fee and settlement rounding remain unresolved product/accounting decisions. Do not infer them.
+- Day 13 CI acceptance for these two workflows: 100% green on latest exact head. Day 13 overall completion remains gated by backend contract and accounting/concurrency design; no unsupported overall-day percentage claimed.
+- No merge, deployment, Production SQL/migration, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance, permission, or user-data changes. Canonical adapter remains dormant and PR #77 stays Draft.
+- Next safe step: specify server idempotency/replay and atomic shared-ledger acceptance criteria, then implement and test only in disposable PostgreSQL 17 after unresolved execution/fee policies are approved.
+
+
+## Day 13 — idempotency acceptance test gate
+- Added a Node regression guard that checks the canonical draft schema's owner-scoped `UNIQUE (user_id, idempotency_key)` and the disposable PostgreSQL rehearsal proving same-key cross-owner isolation and same-owner duplicate rejection.
+- Expanded the canonical RPC matrix with required server-side acceptance cases: first request, same-payload replay, changed-payload conflict, same-key concurrency, owner isolation, rollback retry, and conditional/Stop-Limit child idempotency.
+- These are contract requirements, not implemented server RPC behavior. The write/cancel RPCs remain absent from draft SQL; do not claim server-side idempotent replay is implemented.
+- The added Node test is expected to run in the existing Exact decimal tests workflow on the PR head. Await exact-head CI before marking it green.
+- No Production, migration, auth/RLS/ACL, Cron/Worker, order-engine, wallet, balance or user-data changes. PR #77 remains Draft/unmerged and adapter dormant.
+
+
+## Day 13 — exact-head CI completion checkpoint — 2026-12-04
+- Rechecked live PR #77: open, Draft, unmerged; head remains `3ca4955fb191b6cc2920d754f19070429d6d086c`; GitHub currently reports mergeable=true. This does not authorize merge.
+- Exact-decimal workflow run [47405219042](https://github.com/shahram-adim/DigiArz/actions/runs/47405219042): SUCCESS on this exact head. All 26 substantive steps completed successfully, including isolated Market/Limit/Stop-Limit/TP-SL lifecycle integrations, two-session race rehearsals, canonical pair schema/RLS rehearsal in disposable PostgreSQL 17, and Toman history concurrency regression.
+- Stop-Limit lock-scope differential run [47405219144](https://github.com/shahram-adim/DigiArz/actions/runs/47405219144): SUCCESS on this exact head.
+- These runs verify the existing isolated candidate/test suite; they do not implement or prove canonical server-side idempotent replay. Draft RPC SQL still contains only the wallet-summary read RPC; eight canonical write/cancel RPCs remain unimplemented.
+- Remaining gates: define/approve Market execution timing, quote freshness/slippage, buy/sell reservation, fee and settlement rounding; then implement and test the server-side idempotency/replay contract and atomic ledger semantics in disposable PostgreSQL only. No assumptions or policy choices are to be made on the owner's behalf.
+- No Production SQL/migration/DML, Auth/RLS/ACL change, Cron/Worker/order-engine change, merge, deployment, wallet/balance/user-data change. Adapter remains dormant; PR #77 remains Draft.
+- Day 13 CI acceptance for the two required workflows: 100% green on exact head. Overall Day 13 readiness remains blocked by unimplemented write/cancel RPCs and unresolved accounting/execution decisions.
+
+
+## Day 13 — handoff correction after docs-only checkpoint — 2026-12-04
+- Correction to the preceding checkpoint: its statement that PR head remained `3ca4955fb191b6cc2920d754f19070429d6d086c` describes the tested code head, not the current PR head after the handoff documentation commit.
+- Current PR #77 head is `49b20e602c9d9d446d98da40d10f0702c5d76c3c`; that commit changes only `PROJECT_HANDOFF.md`. It is 128 commits ahead and 0 behind `main`; PR remains open, Draft, unmerged, and currently mergeable=true.
+- The two successful workflow runs [47405219042](https://github.com/shahram-adim/DigiArz/actions/runs/47405219042) and [47405219144](https://github.com/shahram-adim/DigiArz/actions/runs/47405219144) ran on code head `3ca4955fb191b6cc2920d754f19070429d6d086c`, immediately before the docs-only commit. They are not CI runs on `49b20e6...`. No workflow run or combined status is currently reported for the docs-only head; do not describe the new head as CI-green.
+- No review threads or submitted PR reviews were returned. No code change was made in this checkpoint.
+- The next implementation gate remains server-side idempotent replay and atomic ledger semantics in disposable PostgreSQL; do not proceed to financial write-RPC implementation until execution, quote/slippage, reservation, fee and settlement-rounding policies are explicitly resolved. The existing SQL draft still implements only the wallet-summary read RPC; eight write/cancel RPCs remain absent.
+- No Production or order-engine changes; no merge or deployment. Adapter remains dormant and PR #77 remains Draft.
+
+
+## 2026-12-04 — Day 13 idempotency design and exact-head verification
+- Live PR #77 rechecked: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; tested code head `3ce160e94d44a82c3bd534fde4dd9680c14da1fa`.
+- Added `docs/DAY13_SERVER_IDEMPOTENCY_PROTOCOL_DESIGN_2026-12-04.md`: owner-scoped request keys, same-payload replay, changed-payload conflict, concurrency serialization, atomic rollback, child/worker idempotency, cross-owner isolation, and a disposable PostgreSQL 17 acceptance matrix.
+- Hardened all five dormant adapter placement paths (Market, Limit, Conditional Exit, Stop-Limit buy, Stop-Limit sell) to require and forward UUID idempotency keys; updated Node contract tests and RPC matrix. Added missing UUID keys to five SQL test fixtures after exact-decimal CI exposed the NOT NULL violation.
+- Exact-head CI on `3ce160e94d44a82c3bd534fde4dd9680c14da1fa`: exact-decimal workflow [47410072974](https://github.com/shahram-adim/DigiArz/actions/runs/47410072974) SUCCESS; Stop-Limit lock-scope differential [47410072941](https://github.com/shahram-adim/DigiArz/actions/runs/47410072941) SUCCESS.
+- This verifies adapter key enforcement and the existing isolated suite; it does **not** implement server-side replay/conflict/concurrency behavior. Draft RPC SQL still implements only the wallet-summary read RPC; canonical write/cancel RPCs remain absent.
+- Unresolved gates remain: canonical decimal equivalence, stable replay response, Market execution timing, quote freshness/slippage, buy/sell reservation and fee buffer, settlement rounding, and legacy 8-place USDT behavior. Do not invent these policies or implement financial write RPCs until specified and approved.
+- No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. Adapter remains dormant; PR #77 remains Draft/unmerged.
+- Next safe action: obtain explicit accounting/execution contract decisions, then implement the server-side idempotency protocol and its full race/rollback/ledger tests only in disposable PostgreSQL 17.
+
+## 2026-12-04 — Day 13 idempotency rehearsal CI checkpoint
+- Current PR #77 code head at this checkpoint: `60f5a0064f88bd9e8aa26c97b71d640cd06ca777`; PR remains open, Draft, unmerged.
+- Exact-decimal workflow [47412079674](https://github.com/shahram-adim/DigiArz/actions/runs/47412079674): SUCCESS on this exact head. The Day 13 owner-scoped idempotency protocol rehearsal step completed successfully in disposable PostgreSQL 17.
+- Stop-Limit lock-scope differential [47412080549](https://github.com/shahram-adim/DigiArz/actions/runs/47412080549): SUCCESS on this exact head.
+- The rehearsal is a protocol fixture/simulation only. It does not implement or prove real canonical write/cancel RPC replay, payload conflict handling, concurrency serialization, atomic reservations, or ledger conservation. Draft SQL still has only the wallet-summary read RPC; write/cancel RPCs remain unimplemented.
+- The Day 13 server-side design and financial policy gates remain open: canonical decimal equivalence, stable replay response, Market execution timing, quote freshness/slippage, buy/sell reservation and fee buffer, settlement rounding, and legacy 8-place USDT behavior.
+- No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. PR remains Draft/unmerged and adapter dormant.
+- Next safe step: continue static contract/test design without inventing financial policy; do not implement write RPCs until unresolved execution/accounting decisions are explicitly specified and approved.
+
+
+## 2026-12-04 — latest exact-head CI checkpoint (Day 13 continuation)
+- Rechecked PR #77: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; exact tested head `c7381e2f70aedc800e6d821ad57c30dad9d627d3`.
+- Exact-decimal workflow [47412400921](https://github.com/shahram-adim/DigiArz/actions/runs/47412400921): SUCCESS on this exact head. All 30 steps completed, including disposable PostgreSQL idempotency rehearsal, exact-decimal migration safety/rollback checks, Market/Limit/Stop-Limit/TP-SL lifecycle integrations, independent-session worker/cancel/trigger race tests, and Toman history writer concurrency regression.
+- Stop-Limit lock-scope differential [47412400588](https://github.com/shahram-adim/DigiArz/actions/runs/47412400588): SUCCESS on this exact head.
+- The Day 13 idempotency fixture remains a protocol simulation, not implementation/proof of the canonical write/cancel RPCs. The SQL draft still implements only the wallet-summary read RPC. Financial execution/accounting decisions remain unresolved; do not infer them or build write RPCs until owner approval.
+- No Production SQL/migration/DML, Auth/RLS/ACL, Cron/Worker/order-engine, merge, deployment, or live wallet/order/balance changes. PR #77 remains Draft/unmerged and adapter dormant.
+- Next safe work: continue contract/test audit without financial-policy assumptions; preserve the exact distinction between disposable test evidence and production readiness.
+
+
+## 2026-12-04 — wallet summary contract clarification
+- Updated `docs/CANONICAL_PAIR_RPC_CONTRACT_MATRIX_2026-12-04.md` to match the existing read-only SQL prototype and disposable regression fixture: when reserved funds exceed balance, `available_usdt` is clamped to zero and `over_reserved=true`; otherwise available equals balance minus reserved.
+- This is a read-response contract clarification only. It does not define or authorize financial write behavior, over-reservation repair, or any Production operation.
+- Commit: f8bc5ce5a21d81882aa4daada686330a471405a6. Documentation-only change; no CI result is claimed for this new head.
+- PR #77 remains Draft/unmerged; adapter remains dormant. No Production, migration, Auth/RLS/ACL, Cron/Worker, order-engine, wallet, order or balance changes.
+- Next: verify current PR checks on this documentation head, then continue static RPC/security contract review without inventing unresolved financial policies.
+
+
+## 2026-12-04 — PR #77 CI verification on wallet-summary clarification head
+
+- Verified PR #77 remains open, Draft, and unmerged at commit `73b024737422dfd47f0617192a3687ecafe97faf`.
+- Exact decimal workflow run [47413464794](https://github.com/shahram-adim/DigiArz/actions/runs/47413464794) completed successfully; all 30 steps passed. Coverage included exact-decimal/browser integration, PostgreSQL arithmetic and Toman upsert regressions, disposable schema-widening/rollback rehearsals, Market/Limit/Stop-Limit/TP-SL lifecycle integrations, two-session worker/cancel/trigger race tests, canonical pair schema and RLS rehearsal, Day 13 owner-scoped idempotency rehearsal, and Limit quote-rounding boundaries.
+- Day 12 Stop-Limit lock-scope differential workflow run [47413464784](https://github.com/shahram-adim/DigiArz/actions/runs/47413464784) completed successfully; all job steps passed.
+- These are CI-only/disposable PostgreSQL results. They do not authorize or demonstrate Production migration/deployment, actual Production RPC availability, or financial write-RPC implementation.
+- No merge, publish, Production DDL/DML, migration, grants/RLS change, Cron/Worker/order-engine change, or paid infrastructure was performed.
+
+
+## 2026-12-04 — canonical quote identity static-audit finding
+
+- Reviewed the canonical wallet-summary RPC prototype, canonical schema prototype, schema verification fixture, wallet-summary fixture, RPC contract matrix and Day 13 idempotency design.
+- Static review found that `canonical_market_quotes.provider_asset_id` currently participates in a foreign key to `canonical_demo_pairs(pair_id, base_coingecko_id)`. Therefore it is constrained to equal the canonical CoinGecko ID; it cannot represent a differing provider-native asset ID. The existing schema fixture only tests the CoinGecko-equals-canonical-ID case.
+- Recorded the constraint and required decision in `docs/CANONICAL_PAIR_RPC_CONTRACT_MATRIX_2026-12-04.md`. Before onboarding any provider whose native asset ID differs, explicitly document the canonical-ID interpretation or design a provider-asset mapping and add mismatch tests. No SQL/schema/runtime change was made.
+- The wallet summary prototype remains read-only and owner-filtered via `auth.uid()`; its function has a fixed search_path, no caller-supplied owner argument, and explicit PUBLIC/anon revoke plus authenticated execute grant. This is static review, not a Production security certification.
+- PR #77 remains Draft/unmerged. No Production operation, migration, grants/RLS change, worker/Cron/order-engine change, or paid infrastructure was performed.
+
+
+## 2026-12-05 — owner-approved canonical Market intake prototype checkpoint
+
+- Owner approved the proposed DigiArz Market policy direction: server-side intake, never browser-side execution; enforce quote freshness and a bounded slippage/price guard; reserve funds atomically; enqueue an outbox event for a future isolated worker; preserve idempotency and partial-fill-safe settlement design. The temporary 100 bps buy-side buffer in the current disposable prototype is not a final approved fee/slippage policy and must be revisited before production or broader financial implementation.
+- Added a disposable-PostgreSQL-only `place_canonical_market_order` RPC prototype and tests for buy/sell reservation, invalid/stale quote rejection, insufficient balance, idempotent replay, changed-payload conflict, and one outbox event. The Market RPC test itself reported PASS in CI run [47427391721](https://github.com/shahram-adim/DigiArz/actions/runs/47427391721).
+- Added a two-independent-session Market idempotency race test to the exact-decimal workflow. It asserts one new order and one replay return the same order ID, with one reservation, reserve-ledger entry and outbox row.
+- CI run [47427391721](https://github.com/shahram-adim/DigiArz/actions/runs/47427391721) failed later in the existing generic outbox race: the two sessions could claim other pending rows created by the Market fixture, while the assertion counted only the dedicated race fixture. The test was corrected to claim only its own fixture row `88888888-8888-4888-8888-888888888881`. This is a test-isolation fix; the corrected head still needs fresh CI verification.
+- Latest known code commit before this handoff entry: `a55a36fbc85a72d09f1d655b420b582566e238ca`. PR #77 remains open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`.
+- Day 12 Stop-Limit lock-scope differential run [47427391757](https://github.com/shahram-adim/DigiArz/actions/runs/47427391757) succeeded. The exact-decimal run failed at the generic outbox two-session assertion after the Market intake RPC test had passed; do not describe the overall run as green.
+- No merge, publish, Production SQL/migration/DML, Production Auth/RLS/ACL change, deployed Worker/Cron, existing order-engine change, or paid service/infrastructure was performed. The adapter remains dormant and PR #77 remains unmerged.
+- Next: verify CI on the corrected latest head; repair any further disposable-test failures. Then continue the owner-approved Market path with depth-aware quote/slippage guard and settlement/partial-fill test design. Keep all work isolated in PR/draft SQL and disposable PostgreSQL until separately approved.
+
+
+## Checkpoint «شهرام 390» — 2026-12-05 00:52 (+03:30)
+
+### Verified live state
+- PR #77: open, Draft, unmerged; branch `port/canonical-pair-mainline-2026-12-04`; head `add510158651b60b8044fd118463a4e05793f7e1` at checkpoint time.
+- Exact-decimal workflow run: https://github.com/shahram-adim/DigiArz/actions/runs/47427805873 — was in progress at inspection; Stop-Limit two-session child execution was running.
+- Lock-scope differential run 47427805793: success.
+- In exact-decimal job 145372805292, JavaScript/browser tests and several exact-decimal, Market/Limit, Stop-Limit/TP-SL placement, Limit cancellation, and two-session Limit/TP-SL tests passed.
+- Canonical pair schema/RLS rehearsal failed. Consequently canonical Market two-session idempotency, Day 13 owner-scoped idempotency, provider-native asset mapping, and subsequent rehearsals were skipped in that run. Do not mark Day 13 complete.
+- Day 13 progress estimate communicated to user: approximately 30%, explicitly provisional and based on the unfinished Day 13 validation scope; not a measured whole-project completion percentage.
+
+### 14-day plan commitment and qualification
+- User expects the previously agreed 14-day accelerated completion target to remain the plan. Day 14 is intended for final validation, defect closure, and delivery preparation.
+- Do not claim that only Day 14 remains until Day 13 blockers are resolved and a full scope audit confirms all deliverables. The 14-day target is a plan, not evidence that the full web app, Android APK, assets, security, UI, and QA are complete.
+
+### Safety / next action
+- Continue from the exact latest PR head; inspect the canonical pair schema/RLS failure in workflow logs, fix only the test/draft issue on PR #77, and rerun CI on the resulting commit.
+- Keep PR #77 Draft and unmerged. No Production changes, migrations, deployment, permissions, cron/worker changes, or order-engine changes. No paid services or new infrastructure.
+- Recalculate progress only from verified current CI and scope evidence; never infer completion from elapsed days.
+
+
+## Live checkpoint «شهرام ۳۹۸» — 2026-12-05
+
+### Verified GitHub state
+- PR #77: https://github.com/shahram-adim/DigiArz/pull/77 — open, Draft, unmerged, mergeable.
+- Branch: `port/canonical-pair-mainline-2026-12-04`.
+- Exact head: `c3ecf8e4edac2400d28fa37de6abbff4662aad72`; base `main` at `7f8935901d7944f3818c471aefc626401d1e2d66`.
+- Compare: 241 commits ahead, 0 behind; 40 changed files.
+- Exact-head workflow **Exact decimal tests** run [47480583102](https://github.com/shahram-adim/DigiArz/actions/runs/47480583102): SUCCESS. All job steps passed, including decimal/browser integration, disposable PostgreSQL schema/RLS and rollback rehearsals, Market intake, outbox, owner-scoped idempotency, provider-native mapping, and two-session race suites.
+- Exact-head workflow **Day 12 Stop-Limit lock scope differential** run [47480583163](https://github.com/shahram-adim/DigiArz/actions/runs/47480583163): SUCCESS.
+- The two exact-head check-runs are green. GitHub combined commit status endpoint still reports `pending` with no legacy statuses; do not describe it as a third failed test or infer branch protection requirements without inspecting repository rules.
+
+### Scope boundary / remaining gates
+- The canonical adapter and UI bridge remain dormant; live `index.html` has not been cut over.
+- The draft Market intake RPC and durable outbox are prototype-only. The worker itself, depth-aware executable quote validation, fill/fee settlement, partial-fill lifecycle, cancellation RPC, and remaining canonical order-write RPCs are not complete.
+- The 100 bps buy-side reservation/slippage buffer is explicitly provisional; do not silently treat it as final policy or build worker execution around it without owner confirmation.
+- The last read-only Production fingerprint documented 2026-12-04 found canonical relations/RPCs absent. This is historical evidence and must be refreshed read-only before any future rollout proposal.
+- Earlier source audit still identifies semantic review gates for legacy Limit gross/fee rounding and Stop-Limit lock scope; differential tests describe behavior but do not choose the product/accounting policy.
+- Migration provenance/replay, full shared-ledger lifecycle, independent security/accounting review, and full web/Android/device QA remain separate gates. Green CI does not equal project completion or release readiness.
+
+### Safety
+- No merge, publish, Production SQL/migration/DML, Production permission/Auth/RLS/ACL change, worker/Cron deployment, existing order-engine change, or paid infrastructure was performed in this checkpoint.
+- Keep PR #77 Draft/unmerged and adapter dormant. Continue only with draft files and disposable PostgreSQL rehearsals; do not modify Production or the existing order engine.
+
+### Single next action
+- Continue a test-first, disposable-only implementation/review of the Market worker acceptance contract, beginning with depth-aware quote/slippage inputs and deterministic fill/fee/reservation accounting. Stop before implementing execution behavior where the provisional 100 bps policy or unresolved rounding semantics would require an owner decision.
