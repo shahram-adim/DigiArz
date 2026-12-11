@@ -273,3 +273,25 @@ test("keeps Solana CATE distinct from BNB CATECOIN using source-backed contracts
   assert.equal(report.counts.candidates_unique_unambiguous, 2);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
 });
+
+
+test("attaches order-book fetch failures to the matching venue market", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "FAIL_USDT", base: "FAIL", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "1", min_quote_amount: "1", amount_precision: 2, precision: 2,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return { ok: false, status: 503, json: async () => ({}) };
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{ coingecko_id: "fail-id", base_symbol: "FAIL" }], { fetchImpl });
+  assert.equal(report.markets.length, 1);
+  assert.deepEqual(report.markets[0].errors, ["HTTP 503 for /api/v4/spot/order_book"]);
+  assert.equal(report.markets[0].orderbook, null);
+  assert.equal(report.markets[0].checks.positive_two_sided_orderbook, false);
+  assert.equal(report.markets[0].tradability_preflight_pass, false);
+});
