@@ -44,4 +44,6 @@ These are Git object identifiers for the archived files, not hashes of the origi
 - Git path-history queries for both archived migration filenames returned no commits. Repository code search for migration version `20261206134632` and commit search for the same version returned no results.
 - The historical `docs/MIGRATION_SOURCE_INVENTORY.md` is still generated from main commit `f0f7ad7ae99be8033af25aa251e1eac48652865e` (2026-11-20), so it cannot establish original source provenance for these December files.
 
+- Follow-up on the current PR head `2e733181d9cf0f3e74ce02ae9b59ce08657a10bd`: workflow run `48761641777` (run #4555, `Exact decimal tests`) completed successfully. Its single `exact-decimal` job and all 24 numbered test/rehearsal steps completed successfully. This workflow does not compare the archived Wallex SQL to an independent original source; no downloadable artifacts were published. Treat this as repository regression evidence only, not migration provenance evidence.
+
 **Conclusion:** the ledger-derived SQL and committed Git blobs are internally verified, but independent comparison with the original workstation/CI/deployment source remains unavailable from the inspected repository history and workflow artifacts. Keep the PR Draft and unmerged; do not replay SQL or alter Production migration history.
