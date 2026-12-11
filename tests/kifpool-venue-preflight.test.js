@@ -24,7 +24,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "abc-id", base_symbol: "ABC" }], { fetchImpl });
+  const report = await buildVenuePreflight([{ coingecko_id: "abc-id", base_symbol: "ABC", chain: "test", contract_address: "abc-contract" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.counts.two_sided_books, 1);
   assert.equal(report.counts.preflight_passes, 1);
@@ -32,6 +32,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
   assert.equal(report.markets[0].market_rules.quantity_step, "0.0001");
   assert.equal(report.markets[0].market_rules.price_step, "0.0001");
   assert.equal(report.markets[0].checks.execution_increments_known, true);
+  assert.equal(report.markets[0].checks.canonical_identity_complete, true);
   assert.equal(report.markets[0].orderbook.spread_pct > 0, true);
   assert.equal(report.markets[0].orderbook.order_book_id, 123456);
   assert.deepEqual(report.markets[0].orderbook.bids, [["1.00", "10"]]);
@@ -74,7 +75,7 @@ test("uses KuCoin public Level-2 endpoint and provider event time", async () => 
     } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "xyz-id", base_symbol: "XYZ" }], { fetchImpl });
+  const report = await buildVenuePreflight([{ coingecko_id: "xyz-id", base_symbol: "XYZ", chain: "test", contract_address: "xyz-contract" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.counts.two_sided_books, 1);
   assert.equal(report.counts.preflight_passes, 1);
@@ -98,7 +99,7 @@ test("accepts explicitly reported no-minimum rules but rejects missing rule meta
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const candidate = [{ coingecko_id: "no-minimum-id", base_symbol: "NOMIN" }];
+  const candidate = [{ coingecko_id: "no-minimum-id", base_symbol: "NOMIN", chain: "test", contract_address: "nomin-contract" }];
   const noMinimum = await buildVenuePreflight(candidate, { fetchImpl: makeFetch({
     id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
     min_base_amount: null, min_quote_amount: null, amount_precision: 4, precision: 4,
@@ -149,7 +150,7 @@ test("preserves exact tiny venue minimum decimals without Number precision loss"
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "tiny-id", base_symbol: "TINY" }], { fetchImpl });
+  const report = await buildVenuePreflight([{ coingecko_id: "tiny-id", base_symbol: "TINY", chain: "test", contract_address: "tiny-contract" }], { fetchImpl });
   assert.equal(report.markets[0].checks.minimum_rules_known, true);
   assert.equal(report.markets[0].market_rules.min_base_amount, "0.0000000000000000000000000000000000007");
   assert.equal(report.markets[0].market_rules.min_quote_amount, null);
@@ -172,7 +173,7 @@ test("accepts a one-character ticker only when its canonical identity is supplie
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "vaulta", base_symbol: "A" }], { fetchImpl });
+  const report = await buildVenuePreflight([{ coingecko_id: "vaulta", base_symbol: "A", chain: "test", contract_address: "vaulta-contract" }], { fetchImpl });
   assert.equal(report.counts.candidates_unique_unambiguous, 1);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
   assert.equal(report.counts.exact_active_usdt_markets, 1);
@@ -294,4 +295,25 @@ test("attaches order-book fetch failures to the matching venue market", async ()
   assert.equal(report.markets[0].orderbook, null);
   assert.equal(report.markets[0].checks.positive_two_sided_orderbook, false);
   assert.equal(report.markets[0].tradability_preflight_pass, false);
+});
+
+test("does not pass venue symbol matches without chain and contract identity", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "LEGACY_USDT", base: "LEGACY", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "1", min_quote_amount: "1", amount_precision: 2, precision: 2,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      update: Math.floor(Date.now() / 1000), bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{ coingecko_id: "legacy-id", base_symbol: "LEGACY" }], { fetchImpl });
+  assert.equal(report.counts.exact_active_usdt_markets, 1);
+  assert.equal(report.markets[0].checks.canonical_identity_complete, false);
+  assert.equal(report.counts.preflight_passes, 0);
 });
