@@ -2069,7 +2069,12 @@
   },
   {
     "coingecko_id": "superrare",
-    "base_symbol": "RARE"
+    "base_symbol": "RARE",
+    "chain": "ethereum",
+    "contract_address": "0xba5BDe662c17e2aDFF1075610382B9B691296350",
+    "identity_source_url": "https://docs.superrare.com/whitepapers/master/the-rare-token/token-distribution",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "rats",
