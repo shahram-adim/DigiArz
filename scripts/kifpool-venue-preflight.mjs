@@ -274,6 +274,9 @@ export async function buildVenuePreflight(candidates, {
       // URL/type/date metadata is not proof that the linked source names this exact chain + contract.
       // Keep the gate closed until source content is independently retrieved and matched.
       official_identity_source_content_verified: false,
+      // Base-symbol matching discovers candidate markets but cannot prove which chain/contract the venue lists.
+      // Keep this separate hard gate closed until venue instrument identity is independently verified.
+      venue_instrument_identity_verified: false,
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
       minimum_rules_known: market.minimum_rules_known === true,
@@ -314,7 +317,7 @@ export async function buildVenuePreflight(candidates, {
   };
   return {
     generated_at: new Date(now()).toISOString(),
-    policy: "Read-only discovery only. A pass requires canonical identity fields and independently verified official source content matching the exact chain + contract; URL/type/date metadata alone is insufficient. This is read-only discovery and never authorization to activate a demo pair.",
+    policy: "Read-only discovery only. A pass requires canonical identity fields, independently verified official source content matching the exact chain + contract, and independently verified venue-instrument-to-chain/contract mapping; URL/type/date metadata and base-ticker matches alone are insufficient. This is read-only discovery and never authorization to activate a demo pair.",
     counts, provider_errors: providerErrors, rejected, markets: rows,
   };
 }
