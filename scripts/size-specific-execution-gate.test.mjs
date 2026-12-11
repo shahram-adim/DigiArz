@@ -68,3 +68,8 @@ test("accepts an explicit zero quote fee",()=>{
  assert.equal(result.quoteFeeAmount,"0");
  assert.equal(result.netQuoteAmount,"101");
 });
+
+test("rejects spread and slippage policy limits above 100 percent",()=>{
+ assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{...policy,maxSpreadBps:"10000.0001"}).reason,"invalid-spread-or-slippage-policy");
+ assert.equal(assessExecutionGate({ ...book, side:"buy", sizeBase:"1" },{...policy,maxSlippageBps:"10000.0001"}).reason,"invalid-spread-or-slippage-policy");
+});
