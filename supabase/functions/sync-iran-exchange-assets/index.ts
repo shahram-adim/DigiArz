@@ -119,6 +119,16 @@ Deno.serve(async (req: Request) => {
   });
   if (!adminCheck.ok) return Response.json({ error: "Super administrator access required" }, { status: 403 });
 
+  let adminResult: unknown;
+  try {
+    adminResult = await adminCheck.json();
+  } catch {
+    return Response.json({ error: "Super administrator access required" }, { status: 403 });
+  }
+  if (adminResult !== true) {
+    return Response.json({ error: "Super administrator access required" }, { status: 403 });
+  }
+
   const results: Record<string, unknown>[] = [];
   for (const ex of EXCHANGES) {
     try {
