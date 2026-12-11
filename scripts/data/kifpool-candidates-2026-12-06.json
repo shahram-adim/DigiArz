@@ -660,7 +660,12 @@
   },
   {
     "coingecko_id": "convex-finance",
-    "base_symbol": "CVX"
+    "base_symbol": "CVX",
+    "chain": "ethereum",
+    "contract_address": "0x4e3FBD56CD56c3e72c1403e103b45Db9da5B9D2B",
+    "identity_source_url": "https://docs.convexfinance.com/convexfinance/faq/contract-addresses",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "cryowar-token",
