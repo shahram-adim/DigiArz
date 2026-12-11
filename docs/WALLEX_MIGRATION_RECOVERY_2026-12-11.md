@@ -33,3 +33,15 @@ These are Git object identifiers for the archived files, not hashes of the origi
 ## Inventory reconciliation status
 
 `docs/MIGRATION_SOURCE_INVENTORY.md` remains the historical 40-file repository inventory generated from an earlier `main` commit. It does not include these two newly archived files and is not authoritative for the Production-applied migration set. The two recovered files are supplemental ledger-derived archives on this PR branch; do not silently fold them into the historical inventory or infer that the remaining migration reconciliation is complete.
+
+
+## Follow-up verification (2026-12-11)
+
+- Recomputed Git's blob SHA-1 from each file read back from this branch. Both computed IDs match the IDs above exactly.
+- The latest PR-head workflow run for commit `39402d12e6d03e056ff784c9b4e9d7d17533a728` completed successfully: run `48760724310`, job `exact-decimal`. Its 24 listed steps completed successfully.
+- That workflow runs the repository's exact-decimal/browser and disposable-PostgreSQL regression suite. It does not compare either Wallex migration against an original workstation or deployment source file; its success is not evidence of source-file identity.
+- The workflow run exposes no downloadable artifacts (artifact list empty).
+- Git path-history queries for both archived migration filenames returned no commits. Repository code search for migration version `20261206134632` and commit search for the same version returned no results.
+- The historical `docs/MIGRATION_SOURCE_INVENTORY.md` is still generated from main commit `f0f7ad7ae99be8033af25aa251e1eac48652865e` (2026-11-20), so it cannot establish original source provenance for these December files.
+
+**Conclusion:** the ledger-derived SQL and committed Git blobs are internally verified, but independent comparison with the original workstation/CI/deployment source remains unavailable from the inspected repository history and workflow artifacts. Keep the PR Draft and unmerged; do not replay SQL or alter Production migration history.
