@@ -234,3 +234,22 @@ Using only the 772 rows that passed the timestamp/basic preflight, quote notiona
 These are captured-book screens, not size-specific VWAP/slippage approvals. They do not apply a spread ceiling, round a requested base quantity to venue increments, establish official chain/contract identity, or prove that a particular order size can execute safely.
 
 **Disposition:** this is a successful read-only discovery/freshness preflight only. No candidate is approved for activation. Require official identity evidence, an approved spread policy, and a fresh requested-size fee-inclusive execution gate before any tradability decision. No Supabase writes, market-price/pair/order changes, Cron changes, deployment, merge, or live order submission occurred.
+
+
+## Official issuer product-type cross-check — Ondo tokenized securities (2026-12-11)
+
+A read-only review of Ondo Finance's official product and legal disclosures was performed after the 58-row string-based tokenized-stock triage.
+
+- Ondo describes Ondo Stocks as on-chain tokens providing **economic exposure** to publicly traded stocks and ETFs; its FAQ explicitly distinguishes these tokens from the underlying stocks, ETFs, or ADRs and says holders do not thereby hold or receive the underlying securities.
+- The issuer identifies the token issuer as Ondo Global Markets (BVI) Limited. Its disclosures describe jurisdictional restrictions and eligibility controls; direct mint/redemption requires onboarding and KYC/AML, and is not universally available.
+- Ondo's official product page describes backing arrangements and security-agent / verification-agent protections. Those statements are issuer-level product information, not proof that each of the 58 candidate rows is a genuine Ondo-issued token or that a specific candidate's chain and contract are correct.
+- The 58-row candidate filter was based on CoinGecko ID/base-symbol strings only. It may include tokenized stocks and ETFs, and the filter does not independently prove that all 58 are issued by Ondo or that each is currently supported.
+
+**Disposition:** classify these flagged records as a separate tokenized-security / RWA review cohort, not ordinary crypto-spot assets. Before any DigiArz product decision, require per-asset official issuer listing, exact chain and contract/mint from issuer-controlled documentation, applicable jurisdiction and product eligibility review, and a separate approved product scope. Do not infer ownership of underlying shares or universal redemption rights from a token ticker. All 58 remain fail-closed; no activation.
+
+Official issuer sources reviewed:
+- https://ondo.finance/ondo-stocks
+- https://ondi.finance/
+- https://app.ondo.finance/
+
+This source cross-check updates documentation only. No candidate JSON, Supabase, prices, pairs, orders, Cron, deployment, merge, or activation was changed.
