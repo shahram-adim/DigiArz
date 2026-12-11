@@ -1,0 +1,2794 @@
+{
+  "tables": [
+    {
+      "rls": true,
+      "name": "admin_asset_refresh_limits",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "last_requested_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX admin_asset_refresh_limits_pkey ON private.admin_asset_refresh_limits USING btree (coingecko_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "admin_asset_refresh_limits_pkey",
+          "definition": "PRIMARY KEY (coingecko_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "admin_users",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "granted_by",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX admin_users_pkey ON private.admin_users USING btree (user_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "admin_users_granted_by_fkey",
+          "definition": "FOREIGN KEY (granted_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "admin_users_pkey",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "admin_users_role_check",
+          "definition": "CHECK (role = 'super_admin'::text)"
+        },
+        {
+          "name": "admin_users_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "admin_wallet_adjustments",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "admin_user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "target_user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "direction",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(30,10)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "balance_before",
+          "type": "numeric(30,10)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "balance_after",
+          "type": "numeric(30,10)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX admin_wallet_adjustments_pkey ON private.admin_wallet_adjustments USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "admin_wallet_adjustments_admin_user_id_fkey",
+          "definition": "FOREIGN KEY (admin_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "admin_wallet_adjustments_amount_check",
+          "definition": "CHECK (amount > 0::numeric)"
+        },
+        {
+          "name": "admin_wallet_adjustments_currency_check",
+          "definition": "CHECK (currency = ANY (ARRAY['USDT'::text, 'TOMAN'::text]))"
+        },
+        {
+          "name": "admin_wallet_adjustments_direction_check",
+          "definition": "CHECK (direction = ANY (ARRAY['credit'::text, 'debit'::text]))"
+        },
+        {
+          "name": "admin_wallet_adjustments_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "admin_wallet_adjustments_reason_check",
+          "definition": "CHECK (char_length(reason) >= 5 AND char_length(reason) <= 500)"
+        },
+        {
+          "name": "admin_wallet_adjustments_target_user_id_fkey",
+          "definition": "FOREIGN KEY (target_user_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "crypto_assets_sync_requests",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "page_number",
+          "type": "integer",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX crypto_assets_sync_requests_pkey ON private.crypto_assets_sync_requests USING btree (request_id)",
+        "CREATE INDEX crypto_assets_sync_queued_at_idx ON private.crypto_assets_sync_requests USING btree (queued_at)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "crypto_assets_sync_requests_page_number_check",
+          "definition": "CHECK (page_number > 0)"
+        },
+        {
+          "name": "crypto_assets_sync_requests_pkey",
+          "definition": "PRIMARY KEY (request_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "crypto_assets_sync_state",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "next_page",
+          "type": "integer",
+          "default": "1",
+          "not_null": true
+        },
+        {
+          "name": "scan_complete",
+          "type": "boolean",
+          "default": "false",
+          "not_null": true
+        },
+        {
+          "name": "last_full_sync_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX crypto_assets_sync_state_pkey ON private.crypto_assets_sync_state USING btree (singleton)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "crypto_assets_sync_state_pkey",
+          "definition": "PRIMARY KEY (singleton)"
+        },
+        {
+          "name": "crypto_assets_sync_state_singleton_check",
+          "definition": "CHECK (singleton)"
+        }
+      ]
+    },
+    {
+      "rls": false,
+      "name": "digiarz_pg_net_queue_backup_20261121",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "method",
+          "type": "net.http_method",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "headers",
+          "type": "jsonb",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "body",
+          "type": "bytea",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "timeout_milliseconds",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": null,
+      "force_rls": false,
+      "constraints": null
+    },
+    {
+      "rls": false,
+      "name": "digiarz_pg_net_response_backup_20261121",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "status_code",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "content_type",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "headers",
+          "type": "jsonb",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "timed_out",
+          "type": "boolean",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "error_msg",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": null,
+      "force_rls": false,
+      "constraints": null
+    },
+    {
+      "rls": true,
+      "name": "market_fx_sync_requests",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_fx_sync_requests_pkey ON private.market_fx_sync_requests USING btree (request_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_fx_sync_requests_pkey",
+          "definition": "PRIMARY KEY (request_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_fx_sync_state",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "id",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "last_requested_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_fx_sync_state_pkey ON private.market_fx_sync_state USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_fx_sync_state_id_check",
+          "definition": "CHECK (id = true)"
+        },
+        {
+          "name": "market_fx_sync_state_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_pair_admin_audit",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "pair_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "admin_user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "validation_snapshot",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_pair_admin_audit_pkey ON private.market_pair_admin_audit USING btree (id)",
+        "CREATE INDEX market_pair_admin_audit_pair_created_idx ON private.market_pair_admin_audit USING btree (pair_symbol, created_at DESC)",
+        "CREATE INDEX market_pair_admin_audit_admin_user_idx ON private.market_pair_admin_audit USING btree (admin_user_id) WHERE (admin_user_id IS NOT NULL)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_pair_admin_audit_action_check",
+          "definition": "CHECK (action = ANY (ARRAY['enabled'::text, 'disabled'::text]))"
+        },
+        {
+          "name": "market_pair_admin_audit_admin_user_id_fkey",
+          "definition": "FOREIGN KEY (admin_user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "market_pair_admin_audit_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_price_refresh_control",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "id",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "last_requested_at",
+          "type": "timestamp with time zone",
+          "default": "(now() - '01:00:00'::interval)",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_price_refresh_control_pkey ON private.market_price_refresh_control USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_price_refresh_control_id_check",
+          "definition": "CHECK (id IS TRUE)"
+        },
+        {
+          "name": "market_price_refresh_control_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_price_sync_requests",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "queued_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "default": "'CoinGecko'::text",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_price_sync_requests_pkey ON private.market_price_sync_requests USING btree (request_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_price_sync_requests_pkey",
+          "definition": "PRIMARY KEY (request_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "toman_refresh_scheduler_credentials",
+      "owner": "postgres",
+      "schema": "private",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "token_sha256",
+          "type": "bytea",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX toman_refresh_scheduler_credentials_pkey ON private.toman_refresh_scheduler_credentials USING btree (singleton)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "toman_refresh_scheduler_credentials_pkey",
+          "definition": "PRIMARY KEY (singleton)"
+        },
+        {
+          "name": "toman_refresh_scheduler_credentials_singleton_check",
+          "definition": "CHECK (singleton)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "admin_market_listings",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "added_by",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX admin_market_listings_pkey ON public.admin_market_listings USING btree (coingecko_id)",
+        "CREATE INDEX admin_market_listings_added_by_idx ON public.admin_market_listings USING btree (added_by) WHERE (added_by IS NOT NULL)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "admin_market_listings_added_by_fkey",
+          "definition": "FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "admin_market_listings_coingecko_id_fkey",
+          "definition": "FOREIGN KEY (coingecko_id) REFERENCES crypto_assets(coingecko_id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "admin_market_listings_pkey",
+          "definition": "PRIMARY KEY (coingecko_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "asset_balances",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "asset",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "balance",
+          "type": "numeric(28,8)",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX asset_balances_pkey ON public.asset_balances USING btree (id)",
+        "CREATE UNIQUE INDEX asset_balances_user_asset_unique ON public.asset_balances USING btree (user_id, asset)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "asset_balances_asset_upper",
+          "definition": "CHECK (asset = upper(asset))"
+        },
+        {
+          "name": "asset_balances_nonnegative",
+          "definition": "CHECK (balance >= 0::numeric)"
+        },
+        {
+          "name": "asset_balances_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "asset_balances_user_asset_unique",
+          "definition": "UNIQUE (user_id, asset)"
+        },
+        {
+          "name": "asset_balances_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "bit24_exchange_sync_requests",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "http_status",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "error_message",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX bit24_exchange_sync_requests_pkey ON public.bit24_exchange_sync_requests USING btree (request_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "bit24_exchange_sync_requests_pkey",
+          "definition": "PRIMARY KEY (request_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "coin_review_reports",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "review_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "reporter_user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX coin_review_reports_pkey ON public.coin_review_reports USING btree (id)",
+        "CREATE UNIQUE INDEX coin_review_reports_review_id_reporter_user_id_key ON public.coin_review_reports USING btree (review_id, reporter_user_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "coin_review_reports_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "coin_review_reports_reason_check",
+          "definition": "CHECK (char_length(btrim(reason)) >= 5 AND char_length(btrim(reason)) <= 500)"
+        },
+        {
+          "name": "coin_review_reports_reporter_user_id_fkey",
+          "definition": "FOREIGN KEY (reporter_user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "coin_review_reports_review_id_fkey",
+          "definition": "FOREIGN KEY (review_id) REFERENCES coin_reviews(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "coin_review_reports_review_id_reporter_user_id_key",
+          "definition": "UNIQUE (review_id, reporter_user_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "coin_reviews",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "rating",
+          "type": "smallint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX coin_reviews_pkey ON public.coin_reviews USING btree (id)",
+        "CREATE UNIQUE INDEX coin_reviews_user_id_symbol_key ON public.coin_reviews USING btree (user_id, symbol)",
+        "CREATE INDEX coin_reviews_symbol_created_idx ON public.coin_reviews USING btree (symbol, created_at DESC)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "coin_reviews_comment_check",
+          "definition": "CHECK (char_length(btrim(comment)) >= 5 AND char_length(btrim(comment)) <= 1000)"
+        },
+        {
+          "name": "coin_reviews_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "coin_reviews_rating_check",
+          "definition": "CHECK (rating >= 1 AND rating <= 5)"
+        },
+        {
+          "name": "coin_reviews_symbol_check",
+          "definition": "CHECK (symbol ~ '^[A-Z0-9]{2,20}$'::text)"
+        },
+        {
+          "name": "coin_reviews_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "coin_reviews_user_id_symbol_key",
+          "definition": "UNIQUE (user_id, symbol)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "conditional_orders",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "side",
+          "type": "text",
+          "default": "'sell'::text",
+          "not_null": true
+        },
+        {
+          "name": "order_kind",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "trigger_price",
+          "type": "numeric",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'pending'::text",
+          "not_null": true
+        },
+        {
+          "name": "execution_order_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "executed_price",
+          "type": "numeric",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "last_error",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "triggered_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "executed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "limit_price",
+          "type": "numeric",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX conditional_orders_pkey ON public.conditional_orders USING btree (id)",
+        "CREATE UNIQUE INDEX conditional_orders_order_id_key ON public.conditional_orders USING btree (order_id)",
+        "CREATE INDEX conditional_orders_user_status_created_idx ON public.conditional_orders USING btree (user_id, status, created_at DESC)",
+        "CREATE INDEX conditional_orders_pending_created_idx ON public.conditional_orders USING btree (created_at) WHERE (status = 'pending'::text)",
+        "CREATE INDEX conditional_orders_execution_order_id_idx ON public.conditional_orders USING btree (execution_order_id)",
+        "CREATE INDEX conditional_orders_stop_limit_pending_idx ON public.conditional_orders USING btree (created_at) WHERE ((order_kind = 'stop_limit'::text) AND (status = 'pending'::text))"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "conditional_orders_amount_check",
+          "definition": "CHECK (amount > 0::numeric)"
+        },
+        {
+          "name": "conditional_orders_attempt_count_check",
+          "definition": "CHECK (attempt_count >= 0)"
+        },
+        {
+          "name": "conditional_orders_executed_price_check",
+          "definition": "CHECK (executed_price IS NULL OR executed_price > 0::numeric)"
+        },
+        {
+          "name": "conditional_orders_execution_order_id_fkey",
+          "definition": "FOREIGN KEY (execution_order_id) REFERENCES orders(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "conditional_orders_order_id_fkey",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "conditional_orders_order_id_key",
+          "definition": "UNIQUE (order_id)"
+        },
+        {
+          "name": "conditional_orders_order_kind_check",
+          "definition": "CHECK (order_kind = ANY (ARRAY['take_profit'::text, 'stop_loss'::text, 'stop_limit'::text]))"
+        },
+        {
+          "name": "conditional_orders_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "conditional_orders_side_check",
+          "definition": "CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text]))"
+        },
+        {
+          "name": "conditional_orders_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'triggered'::text, 'filled'::text, 'cancelled'::text, 'rejected'::text]))"
+        },
+        {
+          "name": "conditional_orders_stop_limit_fields_chk",
+          "definition": "CHECK (order_kind = 'stop_limit'::text AND limit_price IS NOT NULL AND limit_price > 0::numeric OR (order_kind = ANY (ARRAY['take_profit'::text, 'stop_loss'::text])) AND limit_price IS NULL)"
+        },
+        {
+          "name": "conditional_orders_symbol_check",
+          "definition": "CHECK (symbol ~ '^[A-Z0-9]{2,15}USDT$'::text)"
+        },
+        {
+          "name": "conditional_orders_trigger_price_check",
+          "definition": "CHECK (trigger_price > 0::numeric)"
+        },
+        {
+          "name": "conditional_orders_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "crypto_asset_catalog_state",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "state_key",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "next_page",
+          "type": "integer",
+          "default": "1",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX crypto_asset_catalog_state_pkey ON public.crypto_asset_catalog_state USING btree (state_key)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "crypto_asset_catalog_state_next_page_check",
+          "definition": "CHECK (next_page >= 1 AND next_page <= 40)"
+        },
+        {
+          "name": "crypto_asset_catalog_state_pkey",
+          "definition": "PRIMARY KEY (state_key)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "crypto_assets",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "image_url",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "market_cap_rank",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "current_price_usd",
+          "type": "numeric(30,12)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(30,2)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "price_change_percentage_24h",
+          "type": "numeric(20,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "market_cap_usd",
+          "type": "numeric(30,2)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "total_volume_usd",
+          "type": "numeric(30,2)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "last_updated",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX crypto_assets_pkey ON public.crypto_assets USING btree (coingecko_id)",
+        "CREATE INDEX crypto_assets_rank_idx ON public.crypto_assets USING btree (market_cap_rank)",
+        "CREATE INDEX crypto_assets_symbol_idx ON public.crypto_assets USING btree (lower(symbol))",
+        "CREATE INDEX crypto_assets_name_idx ON public.crypto_assets USING btree (lower(name))",
+        "CREATE INDEX crypto_assets_market_cap_idx ON public.crypto_assets USING btree (market_cap_usd DESC)",
+        "CREATE INDEX crypto_assets_upper_symbol_active_idx ON public.crypto_assets USING btree (upper(symbol)) WHERE (is_active IS TRUE)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "crypto_assets_pkey",
+          "definition": "PRIMARY KEY (coingecko_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "demo_trading_fees",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "quote_asset",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "maker_fee_rate",
+          "type": "numeric(10,8)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "taker_fee_rate",
+          "type": "numeric(10,8)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "is_enabled",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX demo_trading_fees_pkey ON public.demo_trading_fees USING btree (quote_asset)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "demo_trading_fees_maker_fee_rate_check",
+          "definition": "CHECK (maker_fee_rate >= 0::numeric AND maker_fee_rate <= 0.05)"
+        },
+        {
+          "name": "demo_trading_fees_pkey",
+          "definition": "PRIMARY KEY (quote_asset)"
+        },
+        {
+          "name": "demo_trading_fees_quote_asset_check",
+          "definition": "CHECK (quote_asset ~ '^[A-Z0-9]{2,12}$'::text)"
+        },
+        {
+          "name": "demo_trading_fees_taker_fee_rate_check",
+          "definition": "CHECK (taker_fee_rate >= 0::numeric AND taker_fee_rate <= 0.05)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "demo_trading_pairs",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "pair_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "base_coingecko_id",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "quote_asset",
+          "type": "text",
+          "default": "'USDT'::text",
+          "not_null": true
+        },
+        {
+          "name": "is_enabled",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX demo_trading_pairs_pkey ON public.demo_trading_pairs USING btree (pair_symbol)",
+        "CREATE UNIQUE INDEX demo_trading_pairs_unique_base ON public.demo_trading_pairs USING btree (base_coingecko_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "demo_trading_pairs_base_coingecko_id_fkey",
+          "definition": "FOREIGN KEY (base_coingecko_id) REFERENCES crypto_assets(coingecko_id)"
+        },
+        {
+          "name": "demo_trading_pairs_pkey",
+          "definition": "PRIMARY KEY (pair_symbol)"
+        },
+        {
+          "name": "demo_trading_pairs_quote_check",
+          "definition": "CHECK (quote_asset = 'USDT'::text)"
+        },
+        {
+          "name": "demo_trading_pairs_symbol_format",
+          "definition": "CHECK (pair_symbol ~ '^[A-Z0-9]{2,15}USDT$'::text)"
+        },
+        {
+          "name": "demo_trading_pairs_unique_base",
+          "definition": "UNIQUE (base_coingecko_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "exchange_asset_observations",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "market_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "base_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "quote_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "asset_name",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "coingecko_id",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "match_status",
+          "type": "text",
+          "default": "'pending'::text",
+          "not_null": true
+        },
+        {
+          "name": "source_url",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "source_payload",
+          "type": "jsonb",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "first_seen_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX exchange_asset_observations_pkey ON public.exchange_asset_observations USING btree (id)",
+        "CREATE UNIQUE INDEX exchange_asset_observations_exchange_market_symbol_key ON public.exchange_asset_observations USING btree (exchange, market_symbol)",
+        "CREATE INDEX exchange_asset_observations_symbol_idx ON public.exchange_asset_observations USING btree (upper(base_symbol))",
+        "CREATE INDEX exchange_asset_observations_match_idx ON public.exchange_asset_observations USING btree (match_status, last_seen_at DESC)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "exchange_asset_observations_coingecko_id_fkey",
+          "definition": "FOREIGN KEY (coingecko_id) REFERENCES crypto_assets(coingecko_id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "name": "exchange_asset_observations_exchange_check",
+          "definition": "CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'bitpin'::text, 'ramzinex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'bit24'::text, 'balinex'::text, 'abantether'::text, 'okex'::text, 'tetherland'::text, 'kifpool'::text]))"
+        },
+        {
+          "name": "exchange_asset_observations_exchange_market_symbol_key",
+          "definition": "UNIQUE (exchange, market_symbol)"
+        },
+        {
+          "name": "exchange_asset_observations_match_status_check",
+          "definition": "CHECK (match_status = ANY (ARRAY['pending'::text, 'matched'::text, 'ambiguous'::text, 'unmatched'::text]))"
+        },
+        {
+          "name": "exchange_asset_observations_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "exchange_asset_sync_requests",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "http_status",
+          "type": "integer",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "error_message",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX exchange_asset_sync_requests_pkey ON public.exchange_asset_sync_requests USING btree (request_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "exchange_asset_sync_requests_exchange_check",
+          "definition": "CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'abantether'::text, 'kifpool'::text]))"
+        },
+        {
+          "name": "exchange_asset_sync_requests_pkey",
+          "definition": "PRIMARY KEY (request_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_fx_rates",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "source_updated_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "is_stale",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_fx_rates_pkey ON public.market_fx_rates USING btree (symbol)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_fx_rates_pkey",
+          "definition": "PRIMARY KEY (symbol)"
+        },
+        {
+          "name": "market_fx_rates_price_toman_check",
+          "definition": "CHECK (price_toman > 0::numeric)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_prices",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "price",
+          "type": "numeric(38,18)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_prices_pkey ON public.market_prices USING btree (symbol)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_prices_pkey",
+          "definition": "PRIMARY KEY (symbol)"
+        },
+        {
+          "name": "market_prices_price_check",
+          "definition": "CHECK (price > 0::numeric)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_toman_price_history",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "asset_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "bid_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "ask_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "change_24h_pct",
+          "type": "numeric(18,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "volume_24h_toman",
+          "type": "numeric(38,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "asset_name_fa",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "asset_name_en",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_toman_price_history_pkey ON public.market_toman_price_history USING btree (id)",
+        "CREATE INDEX market_toman_history_lookup_idx ON public.market_toman_price_history USING btree (exchange, asset_symbol, recorded_at DESC)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_toman_price_history_asset_symbol_check",
+          "definition": "CHECK (asset_symbol ~ '^[A-Z0-9]{2,20}$'::text)"
+        },
+        {
+          "name": "market_toman_price_history_exchange_check",
+          "definition": "CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'bit24'::text, 'kifpool'::text, 'iran_market'::text, 'bitpin'::text, 'ramzinex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'balinex'::text, 'abantether'::text, 'okex'::text, 'tetherland'::text]))"
+        },
+        {
+          "name": "market_toman_price_history_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "market_toman_price_history_price_toman_check",
+          "definition": "CHECK (price_toman > 0::numeric)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "market_toman_prices",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "exchange",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "asset_symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "quote_currency",
+          "type": "text",
+          "default": "'TOMAN'::text",
+          "not_null": true
+        },
+        {
+          "name": "price_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "bid_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "ask_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "high_24h_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "low_24h_toman",
+          "type": "numeric(40,22)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "change_24h_pct",
+          "type": "numeric(18,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "volume_24h_toman",
+          "type": "numeric(38,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "asset_name_fa",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "asset_name_en",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "trade_status",
+          "type": "text",
+          "default": "'unknown'::text",
+          "not_null": true
+        },
+        {
+          "name": "last_trade_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "quote_fetched_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX market_toman_prices_pkey ON public.market_toman_prices USING btree (id)",
+        "CREATE UNIQUE INDEX market_toman_prices_exchange_asset_symbol_quote_currency_key ON public.market_toman_prices USING btree (exchange, asset_symbol, quote_currency)",
+        "CREATE INDEX market_toman_prices_symbol_idx ON public.market_toman_prices USING btree (asset_symbol, fetched_at DESC)",
+        "CREATE INDEX market_toman_prices_fetched_idx ON public.market_toman_prices USING btree (fetched_at DESC)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "market_toman_prices_ask_toman_check",
+          "definition": "CHECK (ask_toman IS NULL OR ask_toman > 0::numeric)"
+        },
+        {
+          "name": "market_toman_prices_asset_symbol_check",
+          "definition": "CHECK (asset_symbol ~ '^[A-Z0-9]{2,20}$'::text)"
+        },
+        {
+          "name": "market_toman_prices_bid_toman_check",
+          "definition": "CHECK (bid_toman IS NULL OR bid_toman > 0::numeric)"
+        },
+        {
+          "name": "market_toman_prices_exchange_asset_symbol_quote_currency_key",
+          "definition": "UNIQUE (exchange, asset_symbol, quote_currency)"
+        },
+        {
+          "name": "market_toman_prices_exchange_check",
+          "definition": "CHECK (exchange = ANY (ARRAY['nobitex'::text, 'wallex'::text, 'bit24'::text, 'kifpool'::text, 'iran_market'::text, 'bitpin'::text, 'ramzinex'::text, 'tabdeal'::text, 'ompfinex'::text, 'exir'::text, 'balinex'::text, 'abantether'::text, 'okex'::text, 'tetherland'::text]))"
+        },
+        {
+          "name": "market_toman_prices_high_24h_toman_check",
+          "definition": "CHECK (high_24h_toman IS NULL OR high_24h_toman > 0::numeric)"
+        },
+        {
+          "name": "market_toman_prices_low_24h_toman_check",
+          "definition": "CHECK (low_24h_toman IS NULL OR low_24h_toman > 0::numeric)"
+        },
+        {
+          "name": "market_toman_prices_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "market_toman_prices_price_toman_check",
+          "definition": "CHECK (price_toman > 0::numeric)"
+        },
+        {
+          "name": "market_toman_prices_quote_currency_check",
+          "definition": "CHECK (quote_currency = 'TOMAN'::text)"
+        },
+        {
+          "name": "market_toman_prices_trade_status_check",
+          "definition": "CHECK (trade_status = ANY (ARRAY['last_trade_available'::text, 'no_recent_trade'::text, 'unknown'::text])) NOT VALID"
+        },
+        {
+          "name": "market_toman_prices_volume_24h_toman_check",
+          "definition": "CHECK (volume_24h_toman IS NULL OR volume_24h_toman >= 0::numeric)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "order_reservations",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "asset",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "reserved_amount",
+          "type": "numeric",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "released_amount",
+          "type": "numeric",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'reserved'::text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": true
+        },
+        {
+          "name": "consumed_amount",
+          "type": "numeric",
+          "default": "0",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX order_reservations_pkey ON public.order_reservations USING btree (id)",
+        "CREATE UNIQUE INDEX order_reservations_order_unique ON public.order_reservations USING btree (order_id)",
+        "CREATE INDEX order_reservations_user_status_idx ON public.order_reservations USING btree (user_id, status)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "order_reservations_accounting_check",
+          "definition": "CHECK (consumed_amount >= 0::numeric AND (consumed_amount + released_amount) <= reserved_amount)"
+        },
+        {
+          "name": "order_reservations_amount_check",
+          "definition": "CHECK (released_amount <= reserved_amount)"
+        },
+        {
+          "name": "order_reservations_order_user_fk",
+          "definition": "FOREIGN KEY (order_id, user_id) REFERENCES orders(id, user_id) ON DELETE CASCADE"
+        },
+        {
+          "name": "order_reservations_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "order_reservations_released_amount_check",
+          "definition": "CHECK (released_amount >= 0::numeric)"
+        },
+        {
+          "name": "order_reservations_reserved_amount_check",
+          "definition": "CHECK (reserved_amount > 0::numeric)"
+        },
+        {
+          "name": "order_reservations_status_check",
+          "definition": "CHECK (status = ANY (ARRAY['reserved'::text, 'released'::text, 'consumed'::text]))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "orders",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "side",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "order_type",
+          "type": "text",
+          "default": "'market'::text",
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(24,8)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "price",
+          "type": "numeric(24,8)",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'pending'::text",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": false
+        },
+        {
+          "name": "filled_amount",
+          "type": "numeric",
+          "default": "0",
+          "not_null": true
+        },
+        {
+          "name": "remaining_amount",
+          "type": "numeric",
+          "default": null,
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)",
+        "CREATE UNIQUE INDEX orders_id_user_id_unique ON public.orders USING btree (id, user_id)",
+        "CREATE INDEX orders_limit_active_created_at_idx ON public.orders USING btree (created_at) WHERE ((order_type = 'limit'::text) AND (status = ANY (ARRAY['pending'::text, 'partially_filled'::text])))"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "orders_amount_accounting_chk",
+          "definition": "CHECK ((filled_amount + remaining_amount) = amount)"
+        },
+        {
+          "name": "orders_amount_positive",
+          "definition": "CHECK (amount > 0::numeric)"
+        },
+        {
+          "name": "orders_filled_amount_range_chk",
+          "definition": "CHECK (filled_amount >= 0::numeric AND filled_amount <= amount)"
+        },
+        {
+          "name": "orders_id_user_id_unique",
+          "definition": "UNIQUE (id, user_id)"
+        },
+        {
+          "name": "orders_limit_price_required_chk",
+          "definition": "CHECK (order_type <> 'limit'::text OR price IS NOT NULL)"
+        },
+        {
+          "name": "orders_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "orders_price_positive",
+          "definition": "CHECK (price IS NULL OR price > 0::numeric)"
+        },
+        {
+          "name": "orders_remaining_amount_range_chk",
+          "definition": "CHECK (remaining_amount >= 0::numeric AND remaining_amount <= amount)"
+        },
+        {
+          "name": "orders_side_check",
+          "definition": "CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text]))"
+        },
+        {
+          "name": "orders_status_valid",
+          "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'partially_filled'::text, 'triggered'::text, 'filled'::text, 'cancelled'::text, 'rejected'::text]))"
+        },
+        {
+          "name": "orders_type_valid",
+          "definition": "CHECK (order_type = ANY (ARRAY['market'::text, 'limit'::text, 'conditional'::text]))"
+        },
+        {
+          "name": "orders_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "profiles",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "deactivated_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "profiles_id_fkey",
+          "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "profiles_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "toman_market_refresh_lease",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "default": "true",
+          "not_null": true
+        },
+        {
+          "name": "lease_token",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "lease_until",
+          "type": "timestamp with time zone",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "acquired_at",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "not_null": true
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX toman_market_refresh_lease_pkey ON public.toman_market_refresh_lease USING btree (singleton)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "toman_market_refresh_lease_pkey",
+          "definition": "PRIMARY KEY (singleton)"
+        },
+        {
+          "name": "toman_market_refresh_lease_singleton_check",
+          "definition": "CHECK (singleton)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "trades",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "side",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(24,8)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "price",
+          "type": "numeric(24,8)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": false
+        },
+        {
+          "name": "order_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX trades_pkey ON public.trades USING btree (id)",
+        "CREATE INDEX trades_order_id_created_at_idx ON public.trades USING btree (order_id, created_at)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "trades_amount_positive",
+          "definition": "CHECK (amount > 0::numeric)"
+        },
+        {
+          "name": "trades_order_id_fk",
+          "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "trades_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "trades_price_positive",
+          "definition": "CHECK (price > 0::numeric)"
+        },
+        {
+          "name": "trades_side_valid",
+          "definition": "CHECK (side = ANY (ARRAY['buy'::text, 'sell'::text]))"
+        },
+        {
+          "name": "trades_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "transactions",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(24,8)",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "transaction_type",
+          "type": "text",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "default": null,
+          "not_null": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX transactions_pkey ON public.transactions USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "transactions_amount_nonzero",
+          "definition": "CHECK (amount <> 0::numeric)"
+        },
+        {
+          "name": "transactions_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "transactions_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "name": "wallets",
+      "owner": "postgres",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "not_null": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "not_null": true
+        },
+        {
+          "name": "balance_usdt",
+          "type": "numeric(24,8)",
+          "default": "200",
+          "not_null": true
+        },
+        {
+          "name": "balance_irr",
+          "type": "numeric(24,0)",
+          "default": "500000000",
+          "not_null": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "not_null": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX wallets_pkey ON public.wallets USING btree (id)",
+        "CREATE UNIQUE INDEX wallets_user_id_key ON public.wallets USING btree (user_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "wallets_nonnegative_balance",
+          "definition": "CHECK (balance_usdt >= 0::numeric AND balance_irr >= 0::numeric)"
+        },
+        {
+          "name": "wallets_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "wallets_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "wallets_user_id_key",
+          "definition": "UNIQUE (user_id)"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "name": "View own profile",
+      "check": null,
+      "roles": [
+        "public"
+      ],
+      "table": "profiles",
+      "using": "(auth.uid() = id)",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Authenticated users can view market prices",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "market_prices",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Allow public read FX rates",
+      "check": null,
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "table": "market_fx_rates",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Authenticated users can read Toman market prices",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "market_toman_prices",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Authenticated users can read Toman market history",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "market_toman_price_history",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "crypto_assets_public_read",
+      "check": null,
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "table": "crypto_assets",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Users can view own order reservations",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "order_reservations",
+      "using": "(auth.uid() = user_id)",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "market_prices_anon_public_read",
+      "check": null,
+      "roles": [
+        "anon"
+      ],
+      "table": "market_prices",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "demo_trading_pairs_public_read",
+      "check": null,
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "table": "demo_trading_pairs",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Users can view own asset balances",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "asset_balances",
+      "using": "((auth.uid() = user_id) AND current_account_is_active())",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "View own orders",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "orders",
+      "using": "((auth.uid() = user_id) AND current_account_is_active())",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "View own trades",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "trades",
+      "using": "((auth.uid() = user_id) AND current_account_is_active())",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "View own transactions",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "transactions",
+      "using": "((auth.uid() = user_id) AND current_account_is_active())",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "View own wallet",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "wallets",
+      "using": "((auth.uid() = user_id) AND current_account_is_active())",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Public can read coin reviews",
+      "check": null,
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "table": "coin_reviews",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "Users can create own coin reviews",
+      "check": "((auth.uid() = user_id) AND current_account_is_active())",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "coin_reviews",
+      "using": null,
+      "schema": "public",
+      "command": "INSERT"
+    },
+    {
+      "name": "Users can update own coin reviews",
+      "check": "((auth.uid() = user_id) AND current_account_is_active())",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "coin_reviews",
+      "using": "((auth.uid() = user_id) AND current_account_is_active())",
+      "schema": "public",
+      "command": "UPDATE"
+    },
+    {
+      "name": "Users can delete own coin reviews",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "coin_reviews",
+      "using": "(auth.uid() = user_id)",
+      "schema": "public",
+      "command": "DELETE"
+    },
+    {
+      "name": "Users can report coin reviews",
+      "check": "((auth.uid() = reporter_user_id) AND current_account_is_active())",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "coin_review_reports",
+      "using": null,
+      "schema": "public",
+      "command": "INSERT"
+    },
+    {
+      "name": "conditional_orders_select_own",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "conditional_orders",
+      "using": "(( SELECT auth.uid() AS uid) = user_id)",
+      "schema": "public",
+      "command": "SELECT"
+    },
+    {
+      "name": "admin_market_listings_public_read",
+      "check": null,
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "table": "admin_market_listings",
+      "using": "true",
+      "schema": "public",
+      "command": "SELECT"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "guard_active_account_orders",
+      "table": "orders",
+      "schema": "public",
+      "definition": "CREATE TRIGGER guard_active_account_orders BEFORE INSERT ON orders FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes()"
+    },
+    {
+      "name": "guard_active_account_trades",
+      "table": "trades",
+      "schema": "public",
+      "definition": "CREATE TRIGGER guard_active_account_trades BEFORE INSERT ON trades FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes()"
+    },
+    {
+      "name": "guard_active_account_transactions",
+      "table": "transactions",
+      "schema": "public",
+      "definition": "CREATE TRIGGER guard_active_account_transactions BEFORE INSERT ON transactions FOR EACH ROW EXECUTE FUNCTION private.guard_active_account_writes()"
+    },
+    {
+      "name": "admin_market_listing_unique_ticker",
+      "table": "admin_market_listings",
+      "schema": "public",
+      "definition": "CREATE TRIGGER admin_market_listing_unique_ticker BEFORE INSERT OR UPDATE OF coingecko_id ON admin_market_listings FOR EACH ROW EXECUTE FUNCTION private.enforce_unique_admin_market_listing_symbol()"
+    },
+    {
+      "name": "trg_auto_list_verified_exchange_asset",
+      "table": "exchange_asset_observations",
+      "schema": "public",
+      "definition": "CREATE TRIGGER trg_auto_list_verified_exchange_asset AFTER INSERT OR UPDATE OF match_status, coingecko_id, is_active ON exchange_asset_observations FOR EACH ROW EXECUTE FUNCTION private.auto_list_verified_exchange_asset()"
+    }
+  ]
+}
