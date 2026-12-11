@@ -72,3 +72,12 @@ A read-only inspection of the homepage HTML confirms:
 - The public page does not expose the complete catalog or chain/contract mapping in the retrieved HTML.
 
 This supports prioritizing a complete public catalog/API schema extraction, but does not authorize importing 3,000 assets, infer every displayed asset's network, or mark any DigiArz pair tradable. Homepage rows are evidence of displayed trading UI only; contract identity and current executable market conditions remain separate checks.
+
+
+## Re-check of first-party homepage evidence (15:40 local, 2026-12-11)
+
+The currently retrieved first-party homepage HTML exposes the developer documentation link at navigation item 63, targeting `https://api.kifpool.app/reference`. The target is titled "Scalar API Reference" but returns no readable document lines in this inspection.
+
+The same homepage currently renders a small popular-market list with BTC, ETH, USDT, USDC, BNB, XRP, SOL, TRX, HYPE, and ZEC and links each row to buy/sell UI. It also displays a first-party marketing claim of "3,000+" assets. This is useful evidence that those ten symbols appear in the homepage trading UI, but it is not a complete catalog, API contract, chain/contract map, or proof of live order-book liquidity/execution.
+
+Decision remains fail-closed: do not ingest the claimed 3,000+ count as verified assets; do not activate pairs from symbols alone. Next required artifact is the actual OpenAPI schema from the linked Scalar reference (or direct first-party confirmation of its schema URL), followed by exact instrument-to-chain/contract matching.
