@@ -272,3 +272,36 @@ Sources:
 - Ondo Stocks product page: https://ondo.finance/ondo-stocks
 
 This is documentation-only research. No candidate JSON, Supabase, prices, pairs, orders, Cron, deployment, merge, or activation was changed.
+
+
+## Targeted official-site review of the two records with chain/contract fields — 2026-12-11
+
+A read-only web review was performed for the two candidate rows previously found to contain chain and contract/mint values. This is an evidence classification update, not activation approval.
+
+### CATE — Solana mint
+
+- Candidate mint: `Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump`.
+- The site `https://catearmy.com/` calls itself a community hub and publishes this mint as the Solana CATE contract. Its FAQ repeats the same mint and warns that other CATE-named tokens are distinct.
+- The source is useful for disambiguation, but the reviewed page identifies itself as a community hub; it does not establish that it is an issuer-controlled project/foundation registry. Therefore this remains **community-source corroboration, not issuer-grade identity proof**.
+- A separate official site for the 2021 CateCoin project, `https://catecoin.com/`, describes a multichain token and displays a shortened contract matching the BNB candidate, not the Solana mint. This independently reinforces that the two CATE records must not be collapsed by ticker.
+
+### CATECOIN — BNB Smart Chain
+
+- Candidate contract: `0xe4fae3faa8300810c835970b9187c268f55d998f`.
+- The project site `https://catecoin.com/` describes CateCoin as released in 2021, identifies it as multichain (BNB, Ethereum and Base), and displays a shortened BNB contract whose visible prefix/suffix match the candidate address.
+- This is **official-site corroboration of project/network and partial contract string**, but the page extraction did not expose the full address. Exact full-address confirmation against the project's linked explorer/audit document is still required before marking the identity verified.
+
+### Disposition
+
+- Do not merge the Solana CATE and 2021 BNB CateCoin identities; ticker/name collision is confirmed by the project's own multichain site and the separate Solana community hub.
+- Keep the Solana CATE row awaiting issuer-grade evidence.
+- Keep the BNB CATECOIN row pending exact full-address confirmation from the official site's linked explorer/audit source.
+- Neither row is approved for pair activation or trading. Fresh market rules, requested-size fee-inclusive execution, and policy gates remain separate requirements.
+
+Sources reviewed:
+- https://catearmy.com/ (community hub; publishes Solana mint)
+- https://catearmy.com/faq/ (community FAQ; same mint and disambiguation)
+- https://catecoin.com/ (project site; 2021 multichain CateCoin and shortened contract)
+- https://www.coinbase.com/price/catecoin (secondary cross-check of BNB/Ethereum/Base address listings; not used as issuer proof)
+
+Documentation-only change. No candidate JSON, Supabase, market prices, pairs, orders, Cron, deployment, merge, or activation was changed.
