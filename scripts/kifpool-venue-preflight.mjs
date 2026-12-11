@@ -41,7 +41,7 @@ const OFFICIAL_IDENTITY_SOURCE_TYPES = new Set([
   "official_exchange_asset_network_registry",
 ]);
 function validUtcDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date.getTime() <= Date.now();
 }
@@ -49,7 +49,7 @@ function hasOfficialIdentityEvidence(row) {
   if (!OFFICIAL_IDENTITY_SOURCE_TYPES.has(row.identity_source_type) || !validUtcDate(row.identity_verified_at)) return false;
   try {
     const url = new URL(row.identity_source_url);
-    return url.protocol === "https:" && Boolean(url.hostname) && !/(^|\\.)coingecko\\.com$/i.test(url.hostname);
+    return url.protocol === "https:" && Boolean(url.hostname) && !/(^|\.)coingecko\.com$/i.test(url.hostname);
   } catch { return false; }
 }
 function minimumRuleMetadataKnown(record, fields) {
