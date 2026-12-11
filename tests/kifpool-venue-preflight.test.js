@@ -324,7 +324,7 @@ test("does not pass venue symbol matches without chain and contract identity", a
   assert.equal(report.counts.preflight_passes, 0);
 });
 
-test("fails closed when canonical identity lacks allowed official dated HTTPS evidence", async () => {
+test("fails closed until official source content is independently matched to chain and contract", async () => {
   const fetchImpl = async url => {
     const u = new URL(url);
     if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
@@ -348,11 +348,12 @@ test("fails closed when canonical identity lacks allowed official dated HTTPS ev
     { identity_source_type: "official_project_token_registry", identity_source_url: "https://project.example/token", identity_verified_at: "2999-01-01" },
   ]) {
     const report = await buildVenuePreflight([{ ...base, ...evidence }], { fetchImpl });
-    assert.equal(report.markets[0].checks.official_identity_source_verified, false);
+    assert.equal(report.markets[0].checks.official_identity_evidence_metadata_present, false);
     assert.equal(report.counts.preflight_passes, 0);
   }
   const valid = await buildVenuePreflight([{ ...base, identity_source_type: "official_project_token_registry",
     identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-11" }], { fetchImpl });
-  assert.equal(valid.markets[0].checks.official_identity_source_verified, true);
-  assert.equal(valid.counts.preflight_passes, 1);
+  assert.equal(valid.markets[0].checks.official_identity_evidence_metadata_present, true);
+  assert.equal(valid.markets[0].checks.official_identity_source_content_verified, false);
+  assert.equal(valid.counts.preflight_passes, 0);
 });
