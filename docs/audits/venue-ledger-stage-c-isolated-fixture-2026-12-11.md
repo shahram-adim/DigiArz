@@ -1,7 +1,7 @@
 # Venue ledger Stage C — isolated PostgreSQL fixture
 
 Date: 2026-12-11
-Status: isolated fixture and immutability assertions passed CI; no Production integration.
+Status: sell-proceeds fixture extension committed; CI validation pending; no Production integration.
 
 ## Scope
 This stage adds a dedicated `venue_fixture` schema created only inside a fresh PostgreSQL 17 GitHub Actions service. It is independent of the captured Production-shaped RPC schema and does not import or invoke `execute_demo_trade`, `process_limit_orders`, Supabase clients, secrets, or provider order-entry APIs.
@@ -29,14 +29,14 @@ This stage adds a dedicated `venue_fixture` schema created only inside a fresh P
 - The fixture stores a caller-supplied `canonical_pair_id`, asset IDs, provider, and venue symbol; it does not resolve them against an authoritative canonical asset registry or venue-instrument mapping. Arbitrary non-empty identities are not proof of official chain/contract or provider mapping.
 - The SQL fixture does not consume or cryptographically verify the JavaScript review-plan artifact produced by `bindVenuePlanToLedgerReview`; the test inserts its fields as function arguments. The JS binding tests are a separate layer.
 - The fixture's test-only triggers protect intent identity fields and block deletion of intents plus update/delete of evidence and accepted fills. They do not establish protection against privileged trigger disabling, table replacement, or arbitrary superuser intervention.
-- Sell-side proceeds are not credited to the quote wallet in this fixture; it validates base-asset reservation consumption/release only. It is not a complete buy/sell settlement engine.
+- The fixture now credits sell-side net quote proceeds (quote quantity less quote fee) to the seller's quote wallet. This remains a deliberately small fixture model, not a complete buy/sell settlement engine.
 - It does not exercise Production RPCs, current live schema, RLS, grants, role ownership, venue order submission, or actual market execution.
 
 ## Required next stage
 1. Define a canonical asset/pair registry contract with exact chain + contract/mint (or documented native-asset identity) and a first-party venue instrument ID mapping. Ticker/name alone must never authorize a mapping.
 2. Bind the immutable review-plan payload/hash to the fixture intent through a single validated boundary; reject any pair, asset, side, quantity, provider, symbol, policy, timestamp, or snapshot-hash mismatch.
-3. Complete sell-side quote-proceeds and fee accounting in a separate explicitly scoped fixture, preserving exact-decimal conservation.
-4. Add adversarial identity-binding tests for pair/base/quote/side/provider/symbol/policy/timestamps/increments, and bind the immutable review-plan payload/hash at one validated boundary.
+3. Add adversarial identity-binding tests for pair/base/quote/side/provider/symbol/policy/timestamps/increments, and bind the immutable review-plan payload/hash at one validated boundary.
+4. Expand rollback and balance-conservation assertions across failed sell settlement and missing quote-wallet cases.
 5. Keep all work disposable/offline until a separate owner-approved Production proposal exists.
 
 ## Safety
