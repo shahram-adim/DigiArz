@@ -198,7 +198,12 @@
   },
   {
     "coingecko_id": "arbitrum",
-    "base_symbol": "ARB"
+    "base_symbol": "ARB",
+    "chain": "arbitrum-one",
+    "contract_address": "0x912CE59144191C1204E64559FE8253a0e49E6548",
+    "identity_source_url": "https://docs.arbitrum.foundation/deployment-addresses",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "ai-rig-complex",
