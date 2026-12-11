@@ -60,3 +60,15 @@ The separately discoverable https://docs.kifpool.io/ landing page and its quicks
 - The inspected pages do not establish a first-party ownership link from `kifpool.me` to either alternate host.
 
 Therefore this inspection does not change the fail-closed decision: no adapter endpoint, venue instrument mapping, chain/contract identity, or tradability claim is promoted from these pages. The official Scalar page remains the only developer-documentation destination linked from the Kifpool homepage, and its schema is not extractable in this review.
+
+
+## First-party homepage market/catalog evidence (2026-12-11)
+
+A read-only inspection of the homepage HTML confirms:
+
+- The developer API link is present in the first-party navigation and is labelled for price and market information.
+- The homepage advertises "3,000+" digital assets / the largest number of tradable assets; this is a first-party marketing claim, not a machine-readable catalog count.
+- The homepage exposes a small popular-assets sample with symbols including BTC, ETH, USDT, USDC, BNB, XRP, SOL, TRX, HYPE, and ZEC, with buy/sell links for those displayed rows.
+- The public page does not expose the complete catalog or chain/contract mapping in the retrieved HTML.
+
+This supports prioritizing a complete public catalog/API schema extraction, but does not authorize importing 3,000 assets, infer every displayed asset's network, or mark any DigiArz pair tradable. Homepage rows are evidence of displayed trading UI only; contract identity and current executable market conditions remain separate checks.
