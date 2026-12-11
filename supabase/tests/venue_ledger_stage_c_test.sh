@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -euxo pipefail
 export PGPASSWORD="${PGPASSWORD:-postgres}"
 DB_NAME="${DB_NAME:-venue_stage_c_test}"
 PSQL=(psql -X -h "${DB_HOST:-localhost}" -p "${DB_PORT:-5432}" -U "${DB_USER:-postgres}" -d "$DB_NAME" -v ON_ERROR_STOP=1)
