@@ -270,7 +270,10 @@ export async function buildVenuePreflight(candidates, {
       // A ticker/CoinGecko ID is not a canonical asset identity. Require chain + contract
       // before any venue symbol match can be considered a passing tradability preflight.
       canonical_identity_complete: Boolean(market.chain && market.contract_address),
-      official_identity_source_verified: hasOfficialIdentityEvidence(market),
+      official_identity_evidence_metadata_present: hasOfficialIdentityEvidence(market),
+      // URL/type/date metadata is not proof that the linked source names this exact chain + contract.
+      // Keep the gate closed until source content is independently retrieved and matched.
+      official_identity_source_content_verified: false,
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
       minimum_rules_known: market.minimum_rules_known === true,
@@ -311,7 +314,7 @@ export async function buildVenuePreflight(candidates, {
   };
   return {
     generated_at: new Date(now()).toISOString(),
-    policy: "Read-only discovery only. A pass requires canonical identity fields and dated HTTPS evidence from an allowed official source type; it is not authorization to activate a demo pair.",
+    policy: "Read-only discovery only. A pass requires canonical identity fields and independently verified official source content matching the exact chain + contract; URL/type/date metadata alone is insufficient. This is read-only discovery and never authorization to activate a demo pair.",
     counts, provider_errors: providerErrors, rejected, markets: rows,
   };
 }
