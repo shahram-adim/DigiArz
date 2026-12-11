@@ -495,8 +495,9 @@
     "base_symbol": "CATE",
     "chain": "solana",
     "contract_address": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
-    "identity_source_url": "https://www.kucoin.com/announcement/in-kucoin-alpha-new-listed-token-catecoin-cate",
-    "identity_verified_at": "2026-12-07"
+    "identity_source_url": "https://cate.meme/",
+    "identity_verified_at": "2026-12-11",
+    "identity_source_type": "official_project_token_registry"
   },
   {
     "coingecko_id": "catecoin",
