@@ -36,6 +36,22 @@ function precisionIncrement(value) {
 function knownPositiveIncrement(value) {
   return positiveDecimalString(value) !== null;
 }
+const OFFICIAL_IDENTITY_SOURCE_TYPES = new Set([
+  "official_project_token_registry", "official_issuer_documentation",
+  "official_exchange_asset_network_registry",
+]);
+function validUtcDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date.getTime() <= Date.now();
+}
+function hasOfficialIdentityEvidence(row) {
+  if (!OFFICIAL_IDENTITY_SOURCE_TYPES.has(row.identity_source_type) || !validUtcDate(row.identity_verified_at)) return false;
+  try {
+    const url = new URL(row.identity_source_url);
+    return url.protocol === "https:" && Boolean(url.hostname) && !/(^|\\.)coingecko\\.com$/i.test(url.hostname);
+  } catch { return false; }
+}
 function minimumRuleMetadataKnown(record, fields) {
   // Explicit null or exact decimal zero means no minimum; preserve all positive
   // provider decimals as strings so tiny values never pass through IEEE-754.
@@ -92,7 +108,11 @@ function candidateIndex(input) {
       ? `contract:${chain}:${normalizedContract}`
       : `coingecko:${id}`;
     if (!groups.has(base)) groups.set(base, []);
-    groups.get(base).push({ identity_key, coingecko_id: id, chain: hasChain ? chain : null, contract_address: hasChain ? contract_address : null });
+    groups.get(base).push({ identity_key, coingecko_id: id, chain: hasChain ? chain : null,
+      contract_address: hasChain ? contract_address : null,
+      identity_source_type: row?.identity_source_type ?? null,
+      identity_source_url: row?.identity_source_url ?? null,
+      identity_verified_at: row?.identity_verified_at ?? null });
     if (!identitySymbols.has(identity_key)) identitySymbols.set(identity_key, new Set());
     identitySymbols.get(identity_key).add(base);
   }
@@ -110,7 +130,9 @@ function candidateIndex(input) {
       rejected.push({ base_symbol, coingecko_id: candidate.coingecko_id, reason: "ambiguous_canonical_identity_symbols", base_symbols: symbols });
       continue;
     }
-    unique.push({ base_symbol, coingecko_id: candidate.coingecko_id, chain: candidate.chain, contract_address: candidate.contract_address });
+    unique.push({ base_symbol, coingecko_id: candidate.coingecko_id, chain: candidate.chain,
+      contract_address: candidate.contract_address, identity_source_type: ids[0].identity_source_type,
+      identity_source_url: ids[0].identity_source_url, identity_verified_at: ids[0].identity_verified_at });
   }
   return { unique, rejected };
 }
@@ -248,6 +270,7 @@ export async function buildVenuePreflight(candidates, {
       // A ticker/CoinGecko ID is not a canonical asset identity. Require chain + contract
       // before any venue symbol match can be considered a passing tradability preflight.
       canonical_identity_complete: Boolean(market.chain && market.contract_address),
+      official_identity_source_verified: hasOfficialIdentityEvidence(market),
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
       minimum_rules_known: market.minimum_rules_known === true,
@@ -288,7 +311,7 @@ export async function buildVenuePreflight(candidates, {
   };
   return {
     generated_at: new Date(now()).toISOString(),
-    policy: "Read-only discovery only. A pass is a preflight signal, not authorization to activate a demo pair.",
+    policy: "Read-only discovery only. A pass requires canonical identity fields and dated HTTPS evidence from an allowed official source type; it is not authorization to activate a demo pair.",
     counts, provider_errors: providerErrors, rejected, markets: rows,
   };
 }
