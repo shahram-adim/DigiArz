@@ -18,3 +18,18 @@ Both files are verbatim recoveries of the SQL statement arrays stored in the liv
 - No schema, data, migration history, Cron, Worker, Auth, order engine, or Production setting was changed.
 - Do not run `supabase db push`, replay either migration, or mark any migration applied based only on this archive.
 - This branch and its Draft PR are archival proposals only; keep unmerged pending manifest/hash/provenance review.
+
+## Repository archive integrity (Git blob IDs)
+
+The following blob IDs were read back from the PR branch after archival. They identify the exact committed file contents in Git:
+
+| File | Git blob SHA-1 |
+|---|---|
+| `supabase/migrations/20261206134632_wallex_quote_only_trade_status.sql` | `762025d83331e6ff36cd02b8918a606e9c9eae47` |
+| `supabase/migrations/20261206171426_wallex_quote_only_trade_status_corrective.sql` | `0a2de9f38579981377cfcc0a6f0cd9f7e41fb6ed` |
+
+These are Git object identifiers for the archived files, not hashes of the original workstation/CI artifacts and not an independent comparison against the raw Production statement bytes.
+
+## Inventory reconciliation status
+
+`docs/MIGRATION_SOURCE_INVENTORY.md` remains the historical 40-file repository inventory generated from an earlier `main` commit. It does not include these two newly archived files and is not authoritative for the Production-applied migration set. The two recovered files are supplemental ledger-derived archives on this PR branch; do not silently fold them into the historical inventory or infer that the remaining migration reconciliation is complete.
