@@ -305,3 +305,23 @@ Sources reviewed:
 - https://www.coinbase.com/price/catecoin (secondary cross-check of BNB/Ethereum/Base address listings; not used as issuer proof)
 
 Documentation-only change. No candidate JSON, Supabase, market prices, pairs, orders, Cron, deployment, merge, or activation was changed.
+
+
+## Machine-queue policy re-evaluation — 2026-12-11
+
+The repository's strict `build-kifpool-identity-enrichment-queue.mjs` policy was applied directly to the current 727-row candidate JSON at this commit. Exact result: **727 total; 2 rows have chain + contract/mint fields; 725 have neither; 0 meet the queue's complete official-source criteria**. There are no partial chain/contract pairs in this snapshot. This is a deterministic re-evaluation of the checked-in candidate file, not a live venue or Production query.
+
+The two rows are:
+
+- **CATE / Solana:** the candidate file currently cites a KuCoin Alpha announcement and a verification date, but has no explicit `identity_source_type`. The strict queue therefore leaves it awaiting official-source review. The separate CateArmy page is a community hub and does not upgrade the row to issuer-grade evidence.
+- **CATECOIN / BNB:** the candidate file cites CoinGecko, which the strict queue explicitly treats as secondary-only evidence. The project site corroborates the BNB network and only a shortened contract string; the full candidate address is not completely exposed in the reviewed page text. Keep the row pending exact full-address confirmation from an issuer-linked explorer/audit record.
+
+**No admission decision changes:** both rows remain `awaiting_official_source_review`; 725 other rows remain without chain/contract identity. No ticker-based inference, pair activation, trading enablement, Production mutation, or order-engine/Cron change is permitted by this report.
+
+Reproduction command from repository root:
+
+```sh
+node scripts/build-kifpool-identity-enrichment-queue.mjs assets/kifpool-candidates-2026-12-06.json /tmp/kifpool-identity-enrichment-queue.json
+```
+
+This is documentation-only. Candidate data and all runtime/Production state remain unchanged.
