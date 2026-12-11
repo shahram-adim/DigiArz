@@ -39,6 +39,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
   assert.equal(report.markets[0].market_rules.price_step, "0.0001");
   assert.equal(report.markets[0].checks.execution_increments_known, true);
   assert.equal(report.markets[0].checks.canonical_identity_complete, true);
+  assert.equal(report.markets[0].checks.venue_instrument_identity_verified, false);
   assert.equal(report.markets[0].orderbook.spread_pct > 0, true);
   assert.equal(report.markets[0].orderbook.order_book_id, 123456);
   assert.deepEqual(report.markets[0].orderbook.bids, [["1.00", "10"]]);
@@ -355,5 +356,6 @@ test("fails closed until official source content is independently matched to cha
     identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-11" }], { fetchImpl });
   assert.equal(valid.markets[0].checks.official_identity_evidence_metadata_present, true);
   assert.equal(valid.markets[0].checks.official_identity_source_content_verified, false);
+  assert.equal(valid.markets[0].checks.venue_instrument_identity_verified, false);
   assert.equal(valid.counts.preflight_passes, 0);
 });
