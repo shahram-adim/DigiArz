@@ -129,3 +129,34 @@ All five workflows for commit `b57c4880d2b93d3b7cb248db49d852454e2ecb89` complet
 ### Decision
 
 Keep all candidate pairs inactive. Next work is to obtain the first-party OpenAPI schema from the homepage-linked Scalar reference and independently verify venue instrument ID → chain + contract/mint mapping. No Production/Supabase writes, migration, Cron/order-engine changes, merge, or deployment were performed.
+
+
+## Completed exact-decimal run and refreshed venue preflight (12:23 UTC, 2026-12-11)
+
+The latest workflow run for PR #82 head `8fca6f09c3ddc8d7e9a815ba98f28922000b88b0` completed successfully. All five workflows for this exact commit are now green:
+- Candidate identity audit: success.
+- Offline Kifpool execution audit tests: success.
+- Offline venue execution simulator tests: success.
+- Offline reservation ledger lifecycle tests: success.
+- Exact-decimal tests: success.
+
+The exact-decimal workflow completed the isolated Market/Limit, Stop-Limit, TP/SL, reservation, cancellation, two-session race, atomic migration rehearsal, and read-only venue preflight stages. These are isolated tests/rehearsals, not a Production rollout.
+
+The latest generated `kifpool-venue-preflight` artifact was downloaded and inspected:
+- Candidate rows: 727; unique/unambiguous: 727; rejected ambiguous/invalid: 0.
+- Exact active USDT venue markets: 904 (Gate.io 632; KuCoin 272).
+- Two-sided order books: 904.
+- Known execution minimum/step rules: 904.
+- Provider timestamps known and no older than 60 seconds: 751.
+- Final tradability preflight passes: 0.
+
+A refreshed bounded Gate.io diagnostic sampled 24 stale-flagged markets over three rounds (72 requests):
+- Request errors: 0.
+- Missing timestamps: 0.
+- Fresh observations within 60 seconds: 21.
+- Stale observations over 60 seconds: 51.
+- Future timestamps: 0.
+
+The change from the earlier snapshot (762 fresh books and 5/67 in the repeated diagnostic) is a new time-specific observation, not a reason to relax the freshness gate. The 904 markets remain Gate.io/KuCoin venue observations, not Kifpool listings or DigiArz-approved assets. Zero passes remains the correct fail-closed result because exact official source content and venue instrument → chain + contract/mint identity mapping are not yet independently proven.
+
+No Production/Supabase writes, migrations, pair activation, Cron/order-engine changes, merge, or deployment were performed. PR #82 remains open and Draft.
