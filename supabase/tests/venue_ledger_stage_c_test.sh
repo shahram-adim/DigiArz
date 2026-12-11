@@ -15,6 +15,14 @@ SQL
 "${PSQL[@]}" -Atc "SELECT reserved||':'||consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='buyer:buy-1'" | grep -qx '300.000000000000000000:210.210000000000000000:0.000000000000000000:89.790000000000000000'
 "${PSQL[@]}" -Atc "SELECT venue_fixture.apply_fill('buyer:buy-1',3,'buy-fill-2',0.1,10,100,0,'$HASH')" | grep -qx duplicate
 if "${PSQL[@]}" -c "SELECT venue_fixture.apply_fill('buyer:buy-1',2,'buy-fill-new',0.1,10,100,0,'$HASH')" >/dev/null 2>&1; then echo "duplicate fill index unexpectedly accepted"; exit 1; fi
+# Bound identity and evidence/fill records must not be rewritable.
+if "${PSQL[@]}" -c "UPDATE venue_fixture.intents SET canonical_pair_id='other-pair' WHERE order_id='buyer:buy-1'" >/dev/null 2>&1; then echo "intent identity mutation unexpectedly accepted"; exit 1; fi
+if "${PSQL[@]}" -c "DELETE FROM venue_fixture.intents WHERE order_id='buyer:buy-1'" >/dev/null 2>&1; then echo "intent deletion unexpectedly accepted"; exit 1; fi
+if "${PSQL[@]}" -c "UPDATE venue_fixture.evidence SET venue_symbol='OTHER_USDT' WHERE order_id='buyer:buy-1'" >/dev/null 2>&1; then echo "evidence mutation unexpectedly accepted"; exit 1; fi
+if "${PSQL[@]}" -c "DELETE FROM venue_fixture.evidence WHERE order_id='buyer:buy-1'" >/dev/null 2>&1; then echo "evidence deletion unexpectedly accepted"; exit 1; fi
+if "${PSQL[@]}" -c "UPDATE venue_fixture.fills SET exact_price=999 WHERE provider_fill_id='buy-fill-1'" >/dev/null 2>&1; then echo "fill mutation unexpectedly accepted"; exit 1; fi
+if "${PSQL[@]}" -c "DELETE FROM venue_fixture.fills WHERE provider_fill_id='buy-fill-1'" >/dev/null 2>&1; then echo "fill deletion unexpectedly accepted"; exit 1; fi
+
 BEFORE=$("${PSQL[@]}" -Atc "SELECT count(*)||':'||(SELECT consumed FROM venue_fixture.reservations WHERE order_id='buyer:buy-1') FROM venue_fixture.fills WHERE order_id='buyer:buy-1'")
 if "${PSQL[@]}" -c "SELECT venue_fixture.apply_fill('buyer:buy-1',3,'bad-hash-fill',0.1,10,100,0,'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')" >/dev/null 2>&1; then echo "hash mismatch unexpectedly accepted"; exit 1; fi
 AFTER=$("${PSQL[@]}" -Atc "SELECT count(*)||':'||(SELECT consumed FROM venue_fixture.reservations WHERE order_id='buyer:buy-1') FROM venue_fixture.fills WHERE order_id='buyer:buy-1'")
