@@ -125,7 +125,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM venue_fixture.fills WHERE provider_fill_id=p_provider_fill_id) THEN
     RETURN 'duplicate';
   END IF;
-  IF p_base <= 0 OR p_base > v_intent.remaining_base OR p_quote <= 0 OR p_price <= 0 OR p_fee < 0 THEN
+  IF p_base <= 0 OR p_base > v_intent.remaining_base OR p_quote <= 0 OR p_price <= 0 OR p_fee < 0 OR p_fee > p_quote THEN
     RAISE EXCEPTION 'invalid_fill_amount_or_price';
   END IF;
   IF p_hash IS DISTINCT FROM (SELECT snapshot_sha256 FROM venue_fixture.evidence WHERE order_id=p_order_id) THEN
@@ -140,6 +140,11 @@ BEGIN
     WHERE order_id=p_order_id;
   UPDATE venue_fixture.reservations SET consumed=consumed+v_consume, remaining=remaining-v_consume
     WHERE order_id=p_order_id;
+  IF v_intent.side='sell' THEN
+    UPDATE venue_fixture.wallets SET available=available+(p_quote-p_fee)
+      WHERE owner_id=split_part(p_order_id,':',1) AND asset_id=v_intent.quote_asset_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'missing_quote_proceeds_wallet'; END IF;
+  END IF;
   RETURN 'applied';
 END $$;
 
