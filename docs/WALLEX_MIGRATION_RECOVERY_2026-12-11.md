@@ -52,3 +52,6 @@ These are Git object identifiers for the archived files, not hashes of the origi
 
 
 - Follow-up on current PR head `49f78a1c2e2b1ae6df73e7b7aaccd092dabb3d00`: PR workflow run `48764903253` (run #4557, `Exact decimal tests`) completed successfully. The `exact-decimal` job and all 24 numbered test/rehearsal steps passed, including two-session Limit, TP-SL, Stop-Limit and Toman-history concurrency regressions. No downloadable artifacts were produced. This is regression evidence only and does not establish independent original-source identity for either archived Wallex migration.
+
+
+- Follow-up on PR head `a75723a8e8e1c7c8dd9ead446a50b4ab29293666`: workflow run `48765364255` (run #4558, `Exact decimal tests`) completed successfully. All 24 numbered test/rehearsal steps passed, including two-session Limit, TP-SL, Stop-Limit and Toman-history concurrency regressions. No downloadable artifacts were published. This confirms repository regression tests only; independent original-source identity for the two ledger-derived Wallex SQL files remains unverified.
