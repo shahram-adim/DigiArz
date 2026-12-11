@@ -129,7 +129,12 @@
   },
   {
     "coingecko_id": "alchemix",
-    "base_symbol": "ALCX"
+    "base_symbol": "ALCX",
+    "chain": "ethereum",
+    "contract_address": "0xdbdb4d16eda451d0503b854cf79d55697f90c8df",
+    "identity_source_url": "https://app.blockworks.com/projects/alchemix/disclosures",
+    "identity_source_type": "official_issuer_documentation",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "aleo",
