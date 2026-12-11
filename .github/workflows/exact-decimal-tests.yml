@@ -308,4 +308,12 @@ jobs:
             gateio-repeated-book-diagnostic.json
           if-no-files-found: warn
 
+      - name: Run disposable venue-evidence ledger Stage C assertions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_venue_stage_c_test;"
+          psql -h localhost -U postgres -d digiarz_venue_stage_c_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/venue-ledger-stage-c-assertions.sql
+
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.
