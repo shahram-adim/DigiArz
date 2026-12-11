@@ -310,7 +310,12 @@
   },
   {
     "coingecko_id": "basic-attention-token",
-    "base_symbol": "BAT"
+    "base_symbol": "BAT",
+    "chain": "ethereum",
+    "contract_address": "0x0D8775F648430679A709E98d2b0Cb6250d2887EF",
+    "identity_source_url": "https://basicattentiontoken.org/FAQ/",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "batching-ai",
