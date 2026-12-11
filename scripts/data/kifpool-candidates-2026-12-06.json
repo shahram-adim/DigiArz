@@ -939,7 +939,12 @@
   },
   {
     "coingecko_id": "harvest-finance",
-    "base_symbol": "FARM"
+    "base_symbol": "FARM",
+    "chain": "ethereum",
+    "contract_address": "0xa0246c9032bc3a600820415ae600c6388619a14d",
+    "identity_source_url": "https://harvest.finance/docs/how-it-works/contract-addresses",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "fartcoin",
