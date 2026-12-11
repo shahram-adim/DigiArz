@@ -1,0 +1,23 @@
+name: Catalog sync admin guard regression
+
+on:
+  push:
+    branches:
+      - test/catalog-sync-admin-boolean-guard-2026-12-11
+  pull_request:
+    branches:
+      - audit/admin-rpc-boolean-guard-2026-12-11
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run isolated catalog authorization regression
+        run: node --test tests/sync-asset-admin-guard.test.js
