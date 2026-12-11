@@ -121,7 +121,12 @@
   },
   {
     "coingecko_id": "akash-network",
-    "base_symbol": "AKT"
+    "base_symbol": "AKT",
+    "chain": "solana",
+    "contract_address": "5d3fjPDdkYbtYcAMR9PC2TANaEyhzuyP8JxTEwqjVgBZ",
+    "identity_source_url": "https://akash.network/docs/learn/akash-migrate/mainnet/",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "alanyaspor-fan-token",
