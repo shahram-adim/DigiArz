@@ -56,6 +56,8 @@ export function assessExecutionGate(input, policy) {
   try { quoteFeeBps = units(String(policy.quoteFeeBps), "quoteFeeBps"); }
   catch { return blocked("invalid-quote-fee-policy"); }
   if (quoteFeeBps > 10000n * SCALE) return blocked("invalid-quote-fee-policy");
+  if (maxSpread > 10000n * SCALE || maxSlip > 10000n * SCALE)
+    return blocked("invalid-spread-or-slippage-policy");
   if (size <= 0n) return blocked("non-positive-size");
   let bids = input.bids, asks = input.asks;
   if (!Array.isArray(bids) || !Array.isArray(asks) || !bids.length || !asks.length) return blocked("missing-orderbook");
