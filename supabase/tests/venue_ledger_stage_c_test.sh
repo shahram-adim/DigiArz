@@ -12,7 +12,7 @@ SQL
 "${PSQL[@]}" -Atc "SELECT venue_fixture.apply_fill('buyer:buy-1',1,'buy-fill-1',1,100,100,0.1,'$HASH')" | grep -qx applied
 "${PSQL[@]}" -Atc "SELECT venue_fixture.apply_fill('buyer:buy-1',2,'buy-fill-2',1,110,110,0.11,'$HASH')" | grep -qx applied
 "${PSQL[@]}" -Atc "SELECT filled_base||':'||remaining_base||':'||status FROM venue_fixture.intents WHERE order_id='buyer:buy-1'" | grep -qx '2.000000000000000000:0.000000000000000000:filled'
-"${PSQL[@]}" -Atc "SELECT reserved||':'||consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='buyer:buy-1'" | grep -qx '300.000000000000000000:210.210000000000000000:0:89.790000000000000000'
+"${PSQL[@]}" -Atc "SELECT reserved||':'||consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='buyer:buy-1'" | grep -qx '300.000000000000000000:210.210000000000000000:0.000000000000000000:89.790000000000000000'
 "${PSQL[@]}" -Atc "SELECT venue_fixture.apply_fill('buyer:buy-1',3,'buy-fill-2',0.1,10,100,0,'$HASH')" | grep -qx duplicate
 if "${PSQL[@]}" -c "SELECT venue_fixture.apply_fill('buyer:buy-1',2,'buy-fill-new',0.1,10,100,0,'$HASH')" >/dev/null 2>&1; then echo "duplicate fill index unexpectedly accepted"; exit 1; fi
 BEFORE=$("${PSQL[@]}" -Atc "SELECT count(*)||':'||(SELECT consumed FROM venue_fixture.reservations WHERE order_id='buyer:buy-1') FROM venue_fixture.fills WHERE order_id='buyer:buy-1'")
@@ -22,7 +22,7 @@ AFTER=$("${PSQL[@]}" -Atc "SELECT count(*)||':'||(SELECT consumed FROM venue_fix
 if "${PSQL[@]}" -c "SELECT venue_fixture.bind_intent('buyer:stale','idem-stale','btc-usdt','btc','usdt','buy',1,'Gate.io','BTC_USDT',clock_timestamp()-interval '5 minutes',clock_timestamp(),interval '60 seconds','$HASH','fixture-policy-v1',0.001,0.01,'USDT',10)" >/dev/null 2>&1; then echo "stale snapshot accepted"; exit 1; fi
 if "${PSQL[@]}" -c "SELECT venue_fixture.bind_intent('buyer:future','idem-future','btc-usdt','btc','usdt','buy',1,'Gate.io','BTC_USDT',clock_timestamp()+interval '5 minutes',clock_timestamp(),interval '60 seconds','$HASH','fixture-policy-v1',0.001,0.01,'USDT',10)" >/dev/null 2>&1; then echo "future snapshot accepted"; exit 1; fi
 "${PSQL[@]}" -c "SELECT venue_fixture.close_intent('buyer:buy-1')" >/dev/null
-"${PSQL[@]}" -Atc "SELECT consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='buyer:buy-1'" | grep -qx '210.210000000000000000:89.790000000000000000:0'
+"${PSQL[@]}" -Atc "SELECT consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='buyer:buy-1'" | grep -qx '210.210000000000000000:89.790000000000000000:0.000000000000000000'
 "${PSQL[@]}" -Atc "SELECT available FROM venue_fixture.wallets WHERE owner_id='buyer' AND asset_id='USDT'" | grep -qx '789.790000000000000000'
 "${PSQL[@]}" <<'SQL'
 SELECT venue_fixture.bind_intent('seller:sell-1','idem-sell-1','btc-usdt','btc','usdt','sell',1,'KuCoin','BTC-USDT',clock_timestamp()-interval '2 seconds',clock_timestamp(),interval '60 seconds','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','fixture-policy-v1',0.001,0.01,'BTC',1);
