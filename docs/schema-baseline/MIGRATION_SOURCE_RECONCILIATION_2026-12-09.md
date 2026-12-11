@@ -1,5 +1,10 @@
 # Migration source reconciliation — 2026-12-09
 
+> **Current authoritative classification (2026-12-09 row-by-row reconciliation):** 61 applied versions total; 55 SQL bodies recovered directly from Production ledger payloads and archived with manifest integrity checks; 4 Toman snapshots and 1 Wallex corrective copy have unverified deployed-byte parity/provenance; 1 first Wallex migration source (`20261206134632`) remains missing. Thus 60/61 have a candidate body/copy, but only 55 are direct ledger-payload recoveries. **Replay remains BLOCKED.**
+>
+> **Reading note:** The earlier sections below headed “Count reconciliation”, “Applied ledger versions with no exact-version SQL file”, and “Candidate timestamp-renamed counterparts” preserve an earlier comparison against the 40-file active migration directory. Their “43 missing” count is an exact-filename gap against that directory, **not** the number of unrecovered SQL bodies. Use the later “Row-by-row 61-version source reconciliation” section and its six-later-rows table for current source status. Do not infer deployed-byte parity from archive integrity or filename similarity.
+
+
 ## Status
 
 **BLOCKED — no authoritative, complete 61-row ledger export or original deployment bundle is present in this repository.** This report reconciles the captured counts and the current repository tree without inventing SQL source or treating similar filenames as equivalent.
