@@ -1,0 +1,62 @@
+name: Kifpool 71-asset depth shortlist repeat (read-only)
+
+on:
+  push:
+    branches:
+      - feat/kifpool-venue-readonly-preflight-2026-12-06
+    paths:
+      - assets/kifpool-71-depth-shortlist-2026-12-07.json
+      - .github/workflows/kifpool-71-shortlist-repeat.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kifpool-71-shortlist-repeat
+  cancel-in-progress: true
+
+jobs:
+  repeat-public-venue-recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout isolated PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate canonical shortlist
+        shell: bash
+        run: |
+          jq -e 'length == 71 and (map(.coingecko_id) | unique | length == 71) and (map(.base_symbol) | unique | length == 71)' assets/kifpool-71-depth-shortlist-2026-12-07.json >/dev/null
+          echo "Validated 71 unique canonical assets and base symbols"
+      - name: Capture three independent public venue snapshots
+        shell: bash
+        run: |
+          for round in 1 2 3; do
+            node scripts/kifpool-venue-preflight.mjs < assets/kifpool-71-depth-shortlist-2026-12-07.json > "kifpool-71-round-${round}.json"
+            jq -e '.counts.candidates_unique_unambiguous == 71 and (.provider_errors | length == 0)' "kifpool-71-round-${round}.json" >/dev/null
+            if [ "$round" -lt 3 ]; then sleep 35; fi
+          done
+      - name: Summarize repeat freshness and stable market rows
+        shell: bash
+        run: |
+          jq -n --slurpfile r1 kifpool-71-round-1.json --slurpfile r2 kifpool-71-round-2.json --slurpfile r3 kifpool-71-round-3.json '
+            {generated_at:(now|todate),
+             rounds:[$r1[0],$r2[0],$r3[0]] | map({generated_at,counts,provider_errors}),
+             stable_pass_market_rows:([$r1[0].markets[],$r2[0].markets[],$r3[0].markets[]] | group_by(.provider + ":" + .venue_symbol + ":" + .coingecko_id) | map(select(length==3 and all(.[]; .tradability_preflight_pass==true))) | length),
+             stable_pass_assets:([$r1[0].markets[],$r2[0].markets[],$r3[0].markets[]] | group_by(.provider + ":" + .venue_symbol + ":" + .coingecko_id) | map(select(length==3 and all(.[]; .tradability_preflight_pass==true)) | .[0].coingecko_id) | unique | length),
+             provider_errors_total:([$r1[0].provider_errors,$r2[0].provider_errors,$r3[0].provider_errors] | map(length) | add)}' > kifpool-71-repeat-summary.json
+          cat kifpool-71-repeat-summary.json
+      - name: Upload three-round read-only evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-71-depth-shortlist-repeat-evidence
+          path: |
+            kifpool-71-round-1.json
+            kifpool-71-round-2.json
+            kifpool-71-round-3.json
+            kifpool-71-repeat-summary.json
+          if-no-files-found: error
+          retention-days: 7

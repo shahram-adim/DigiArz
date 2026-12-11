@@ -1,0 +1,40 @@
+name: Gate.io stale 143-market independent recheck (read-only)
+
+on:
+  push:
+    branches:
+      - feat/kifpool-venue-readonly-preflight-2026-12-06
+    paths:
+      - assets/gateio-stale-143-recheck-2026-12-07.json
+      - .github/workflows/gateio-stale-143-recheck.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateio-stale-143-recheck
+  cancel-in-progress: true
+
+jobs:
+  public-venue-recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Independently recheck the exact 143 stale Gate.io markets
+        run: |
+          node scripts/kifpool-venue-preflight.mjs < assets/gateio-stale-143-recheck-2026-12-07.json > gateio-stale-143-recheck-report.json
+      - name: Upload independent capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: gateio-stale-143-recheck-report
+          path: gateio-stale-143-recheck-report.json
+          if-no-files-found: error
+          retention-days: 7
+
+# Public endpoints only; no database, pair activation, Cron, deployment, or order-engine writes.

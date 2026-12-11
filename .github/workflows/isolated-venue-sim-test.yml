@@ -1,0 +1,101 @@
+name: Offline venue execution simulator tests
+on:
+  pull_request:
+    paths:
+      - "scripts/isolated-venue-execution-sim.mjs"
+      - "scripts/isolated-venue-execution-sim.test.mjs"
+      - "scripts/venue-selection-integration.test.mjs"
+      - "scripts/venue-execution-gate.mjs"
+      - "scripts/venue-preflight-adapter.mjs"
+      - "scripts/venue-selector.mjs"
+      - "scripts/venue-order-intent.mjs"
+      - "scripts/venue-ledger-review-binding.mjs"
+      - "scripts/venue-ledger-review-binding.test.mjs"
+      - "supabase/tests/venue-ledger-stage-c-setup.sql"
+      - "supabase/tests/venue-ledger-stage-c-assertions.sql"
+      - "tests/venue-order-intent.test.js"
+      - "tests/venue-selector.test.js"
+      - "tests/venue-execution-gate.test.js"
+      - "tests/venue-preflight-adapter.test.js"
+      - "scripts/kifpool-venue-execution-replay.mjs"
+      - "scripts/size-specific-execution-gate.mjs"
+      - "scripts/size-specific-execution-gate.test.mjs"
+      - ".github/workflows/isolated-venue-sim-test.yml"
+  push:
+    branches:
+      - "feat/kifpool-venue-readonly-preflight-2026-12-06"
+    paths:
+      - "scripts/isolated-venue-execution-sim.mjs"
+      - "scripts/isolated-venue-execution-sim.test.mjs"
+      - "scripts/venue-selection-integration.test.mjs"
+      - "scripts/venue-execution-gate.mjs"
+      - "scripts/venue-preflight-adapter.mjs"
+      - "scripts/venue-selector.mjs"
+      - "scripts/venue-order-intent.mjs"
+      - "scripts/venue-ledger-review-binding.mjs"
+      - "scripts/venue-ledger-review-binding.test.mjs"
+      - "supabase/tests/venue-ledger-stage-c-setup.sql"
+      - "supabase/tests/venue-ledger-stage-c-assertions.sql"
+      - "tests/venue-order-intent.test.js"
+      - "tests/venue-selector.test.js"
+      - "tests/venue-execution-gate.test.js"
+      - "tests/venue-preflight-adapter.test.js"
+      - "scripts/kifpool-venue-execution-replay.mjs"
+      - "scripts/size-specific-execution-gate.mjs"
+      - "scripts/size-specific-execution-gate.test.mjs"
+      - ".github/workflows/isolated-venue-sim-test.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run isolated simulator tests
+        run: node --test scripts/isolated-venue-execution-sim.test.mjs scripts/venue-selection-integration.test.mjs tests/venue-execution-gate.test.js tests/venue-preflight-adapter.test.js tests/venue-selector.test.js tests/venue-order-intent.test.js scripts/size-specific-execution-gate.test.mjs scripts/venue-ledger-review-binding.test.mjs
+      - name: Download captured three-round public fixture
+        uses: actions/download-artifact@v4
+        with:
+          name: kifpool-452-shortlist-repeat-evidence
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 47778531761
+          path: /tmp/kifpool-repeat
+      - name: Replay 1000-USDT buy and sell for 111 shortlisted venue markets
+        run: node scripts/kifpool-venue-execution-replay.mjs /tmp/kifpool-repeat/kifpool-452-round-1.json /tmp/kifpool-repeat/kifpool-452-round-2.json /tmp/kifpool-repeat/kifpool-452-round-3.json kifpool-78-execution-replay.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-78-execution-replay-evidence
+          path: kifpool-78-execution-replay.json
+          retention-days: 7
+
+  venue-ledger-stage-c:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digiarz_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d digiarz_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create disposable venue fixture database
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_venue_stage_c_test;"
+      - name: Run isolated venue evidence and ledger accounting assertions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d digiarz_venue_stage_c_test -v ON_ERROR_STOP=1 -f supabase/tests/venue-ledger-stage-c-assertions.sql

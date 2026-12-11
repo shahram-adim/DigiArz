@@ -1,0 +1,54 @@
+name: Kifpool 10-market repeat liquidity snapshot (read-only)
+
+# Explicitly limited to the curated 8-market fixture; never expands into the full candidate universe automatically.
+# Repeated public snapshots only; no writes, activation, secrets, or production integrations.
+
+on:
+  push:
+    branches:
+      - feat/kifpool-venue-readonly-preflight-2026-12-06
+    paths:
+      - assets/kifpool-10-liquidity-repeat-check-2026-12-07.json
+      - .github/workflows/kifpool-10-repeat-snapshots.yml
+
+permissions:
+  contents: read
+
+jobs:
+  repeat-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Capture three independent public order-book snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p repeat-snapshots
+          for round in 1 2 3; do
+            echo "Starting snapshot ${round}/3 at $(date -u +%FT%TZ)"
+            node scripts/kifpool-venue-preflight.mjs < assets/kifpool-10-liquidity-repeat-check-2026-12-07.json > "repeat-snapshots/round-${round}.json"
+            if [ "$round" -lt 3 ]; then sleep 35; fi
+          done
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const reports = [1,2,3].map(n => JSON.parse(fs.readFileSync(`repeat-snapshots/round-${n}.json`, 'utf8')));
+          const summary = {
+            generated_at: new Date().toISOString(),
+            policy: 'Three read-only snapshots, 35 seconds apart. No activation authorization.',
+            rounds: reports.map((r,i) => ({round:i+1, generated_at:r.generated_at, counts:r.counts, provider_errors:r.provider_errors})),
+            markets: reports.flatMap((r,i) => r.markets.map(m => ({round:i+1, coingecko_id:m.coingecko_id, base_symbol:m.base_symbol, provider:m.provider, venue_symbol:m.venue_symbol, checks:m.checks, spread_pct:m.orderbook?.spread_pct ?? null, quote_age_ms:m.orderbook?.quote_age_ms ?? null, order_book_id:m.orderbook?.order_book_id ?? null, bids:m.orderbook?.bids ?? [], asks:m.orderbook?.asks ?? [], market_rules:m.market_rules})))
+          };
+          fs.writeFileSync('repeat-snapshots/summary.json', JSON.stringify(summary,null,2)+'\n');
+          NODE
+      - name: Upload repeat snapshot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-10-repeat-snapshots
+          path: repeat-snapshots/
+          retention-days: 7
