@@ -1604,7 +1604,12 @@
   },
   {
     "coingecko_id": "marinade",
-    "base_symbol": "MNDE"
+    "base_symbol": "MNDE",
+    "chain": "solana",
+    "contract_address": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+    "identity_source_url": "https://docs.marinade.finance/developers/contract-addresses/",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "mobilecoin",
