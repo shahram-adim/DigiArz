@@ -30,6 +30,7 @@ SQL
 "${PSQL[@]}" -Atc "SELECT venue_fixture.apply_fill('seller:sell-1',1,'sell-fill-1',0.4,40,100,0.04,'$HASH')" | grep -qx applied
 "${PSQL[@]}" -c "SELECT venue_fixture.close_intent('seller:sell-1')" >/dev/null
 "${PSQL[@]}" -Atc "SELECT consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='seller:sell-1'" | grep -qx '0.400000000000000000:0.600000000000000000:0.000000000000000000'
+"${PSQL[@]}" -Atc "SELECT available FROM venue_fixture.wallets WHERE owner_id='seller' AND asset_id='BTC'" | grep -qx '1.600000000000000000'
 bind_race() { "${PSQL[@]}" -c "SELECT venue_fixture.bind_intent('buyer:race','idem-race','btc-usdt','btc','usdt','buy',1,'Gate.io','BTC_USDT',clock_timestamp()-interval '1 second',clock_timestamp(),interval '60 seconds','$HASH','fixture-policy-v1',0.001,0.01,'USDT',10)" >/dev/null 2>&1; }
 bind_race & A=$!
 bind_race & B=$!
