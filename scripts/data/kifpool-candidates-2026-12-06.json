@@ -1063,7 +1063,12 @@
   },
   {
     "coingecko_id": "goldfinch",
-    "base_symbol": "GFI"
+    "base_symbol": "GFI",
+    "chain": "ethereum",
+    "contract_address": "0xdab396cCF3d84Cf2D07C4454e10C8A6F5b008D2b",
+    "identity_source_url": "https://docs.goldfinch.finance/goldfinch/goldfinch-v1/protocol-mechanics/gfi-token",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "goldfish-gold",
@@ -1071,7 +1076,12 @@
   },
   {
     "coingecko_id": "aavegotchi",
-    "base_symbol": "GHST"
+    "base_symbol": "GHST",
+    "chain": "base",
+    "contract_address": "0xcd2f22236dd9dfe2356d7c543161d4d260fd9bcb",
+    "identity_source_url": "https://docs.aavegotchi.com/own/tokens/ghst-token",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "gamercoin",
@@ -1840,7 +1850,12 @@
   },
   {
     "coingecko_id": "orbs",
-    "base_symbol": "ORBS"
+    "base_symbol": "ORBS",
+    "chain": "ethereum",
+    "contract_address": "0xff56cc6b1e6ded347aa0b7676c85ab0b3d08b0fa",
+    "identity_source_url": "https://www.orbs.com/orbs-token-integrity/",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "orion-money",
