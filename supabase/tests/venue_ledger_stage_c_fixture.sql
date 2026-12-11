@@ -58,6 +58,20 @@ CREATE TABLE venue_fixture.fills (
   PRIMARY KEY (order_id, fill_index)
 );
 
+-- Test-only immutability guards: lifecycle counters may change, but bound
+-- intent identity, evidence, and accepted fill records cannot be rewritten.
+CREATE FUNCTION venue_fixture.reject_immutable_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'immutable_venue_evidence_record'; END $;
+CREATE FUNCTION venue_fixture.protect_intent_identity() RETURNS trigger
+LANGUAGE plpgsql AS $ BEGIN
+ IF ROW(NEW.order_id,NEW.idempotency_key,NEW.canonical_pair_id,NEW.base_asset_id,NEW.quote_asset_id,NEW.side,NEW.requested_base)
+ IS DISTINCT FROM ROW(OLD.order_id,OLD.idempotency_key,OLD.canonical_pair_id,OLD.base_asset_id,OLD.quote_asset_id,OLD.side,OLD.requested_base)
+ THEN RAISE EXCEPTION 'immutable_venue_intent_identity'; END IF; RETURN NEW; END $;
+CREATE TRIGGER immutable_intent_identity BEFORE UPDATE ON venue_fixture.intents FOR EACH ROW EXECUTE FUNCTION venue_fixture.protect_intent_identity();
+CREATE TRIGGER immutable_intent_delete BEFORE DELETE ON venue_fixture.intents FOR EACH ROW EXECUTE FUNCTION venue_fixture.reject_immutable_mutation();
+CREATE TRIGGER immutable_evidence_update BEFORE UPDATE OR DELETE ON venue_fixture.evidence FOR EACH ROW EXECUTE FUNCTION venue_fixture.reject_immutable_mutation();
+CREATE TRIGGER immutable_fill_update BEFORE UPDATE OR DELETE ON venue_fixture.fills FOR EACH ROW EXECUTE FUNCTION venue_fixture.reject_immutable_mutation();
+
 CREATE FUNCTION venue_fixture.bind_intent(
   p_order_id text, p_idempotency_key text, p_pair text, p_base text, p_quote text,
   p_side text, p_quantity numeric, p_provider text, p_symbol text,
