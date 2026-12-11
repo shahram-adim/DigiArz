@@ -158,3 +158,12 @@ Using only the 776 rows that passed the timestamp/basic preflight, quote notiona
 | 10,000 USDT | 84 | 48 | 36 |
 
 These are captured-book screens, not size-specific VWAP/slippage approvals. Distinct candidate IDs are CoinGecko IDs where present, otherwise base symbols; they are not verified unique on-chain assets. No candidate is approved for activation. This run was read-only and did not alter Supabase, market prices, pairs, orders, Cron, deployment, or merge.
+
+
+## CI completion — 2026-12-11 06:04 UTC
+
+- Workflow run: [exact-decimal](https://github.com/shahram-adim/DigiArz/actions/runs/48725084557), head commit `4ac669626e89f939c25bdef1bc249ea2041b668d`.
+- Final result: **success**. All 6 check-runs completed successfully: `exact-decimal`, `offline-tests`, `lifecycle-tests`, `identity-audit`, `venue-ledger-stage-c`, and `offline-audit-tests`.
+- The exact-decimal workflow completed its 28-step sequence, including the read-only Kifpool venue/order-book preflight, bounded repeated stale Gate.io timestamp sample, and report upload.
+- This CI success validates the tested code and captured read-only audit workflow only. It does not establish official chain/contract identity, approve any asset for activation, or authorize Production order execution.
+- PR #82 remains Open + Draft + Unmerged. No merge, deployment, Supabase write, market-price/pair/order change, Cron change, or live order submission was performed.
