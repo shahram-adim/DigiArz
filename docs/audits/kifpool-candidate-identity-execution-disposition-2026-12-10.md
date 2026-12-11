@@ -76,3 +76,20 @@ Artifact: `kifpool-venue-preflight` (GitHub Actions artifact ID `16451909249`; S
 - The 141 Gate.io rows that failed freshness remain fail-closed. Do not reuse old order books or infer current tradability from them.
 
 **Disposition:** this is a successful read-only market discovery/freshness preflight, not authorization to activate pairs. Before any candidate can be called tradable, require official chain/contract identity evidence, a configured spread policy, requested-size depth/slippage evaluation, and a fresh size-specific execution gate. No Production state, prices, pairs, orders, or Cron were changed.
+
+
+## Historical visible-depth screening of the captured preflight books
+
+Using only the 763 rows that passed the timestamp/basic preflight in the artifact above, I summed the captured bid-side and ask-side quote notionals (USDT) across the available order-book levels. This is a bounded historical screen, not a current quote or a size-specific execution simulation.
+
+| Minimum visible quote depth on **both** sides | Market rows | Distinct candidate IDs* |
+|---:|---:|---:|
+| 1,000 USDT | 462 | 316 |
+| 5,000 USDT | 153 | 111 |
+| 10,000 USDT | 89 | 65 |
+
+At the 1,000-USDT threshold, Gate.io contributed 265 rows and KuCoin 197. Only one of the 763 basic-pass rows carried both chain and contract fields; that identity remains unverified against an official source. The spread distribution across the 763 rows had a median of approximately 0.419%, a 90th percentile of approximately 2.678%, and a maximum of approximately 62.729%.
+
+*Distinct candidate IDs count CoinGecko IDs where present, otherwise base symbols; this is not a count of verified unique on-chain assets.
+
+**Limitations:** this calculation sums only the levels captured in the historical artifact. It does not apply an approved spread ceiling, prove complete book depth, round requested base quantity to venue increments, compute fee-inclusive VWAP/slippage for a specific order, or establish official chain/contract identity. It must not be used as a tradability list or activation approval. A fresh, size-specific execution gate remains mandatory at decision time.
