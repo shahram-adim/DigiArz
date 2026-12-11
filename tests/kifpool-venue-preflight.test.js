@@ -5,6 +5,12 @@ import { buildVenuePreflight } from "../scripts/kifpool-venue-preflight.mjs";
 function response(data) {
   return { ok: true, status: 200, json: async () => data };
 }
+function buildWithFixtureEvidence(candidates, options) {
+  return buildVenuePreflight(candidates.map(row => row?.chain && row?.contract_address
+    ? { ...row, identity_source_type: "official_project_token_registry",
+        identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-11" }
+    : row), options);
+}
 test("matches exact active USDT markets and requires fresh two-sided order books", async () => {
   const fetchImpl = async url => {
     const u = new URL(url);
@@ -24,7 +30,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "abc-id", base_symbol: "ABC", chain: "test", contract_address: "abc-contract" }], { fetchImpl });
+  const report = await buildWithFixtureEvidence([{ coingecko_id: "abc-id", base_symbol: "ABC", chain: "test", contract_address: "abc-contract" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.counts.two_sided_books, 1);
   assert.equal(report.counts.preflight_passes, 1);
@@ -48,7 +54,7 @@ test("rejects ambiguous base symbols and refuses to call ticker freshness an ord
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { coingecko_id: "one", base_symbol: "DUP" },
     { coingecko_id: "two", base_symbol: "DUP" },
     { coingecko_id: "", base_symbol: "X" },
@@ -75,7 +81,7 @@ test("uses KuCoin public Level-2 endpoint and provider event time", async () => 
     } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "xyz-id", base_symbol: "XYZ", chain: "test", contract_address: "xyz-contract" }], { fetchImpl });
+  const report = await buildWithFixtureEvidence([{ coingecko_id: "xyz-id", base_symbol: "XYZ", chain: "test", contract_address: "xyz-contract" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.counts.two_sided_books, 1);
   assert.equal(report.counts.preflight_passes, 1);
@@ -100,7 +106,7 @@ test("accepts explicitly reported no-minimum rules but rejects missing rule meta
     throw new Error("unexpected URL " + url);
   };
   const candidate = [{ coingecko_id: "no-minimum-id", base_symbol: "NOMIN", chain: "test", contract_address: "nomin-contract" }];
-  const noMinimum = await buildVenuePreflight(candidate, { fetchImpl: makeFetch({
+  const noMinimum = await buildWithFixtureEvidence(candidate, { fetchImpl: makeFetch({
     id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
     min_base_amount: null, min_quote_amount: null, amount_precision: 4, precision: 4,
   }) });
@@ -108,7 +114,7 @@ test("accepts explicitly reported no-minimum rules but rejects missing rule meta
   assert.equal(noMinimum.markets[0].market_rules.min_base_amount, null);
   assert.equal(noMinimum.counts.preflight_passes, 1);
 
-  const missingRules = await buildVenuePreflight(candidate, { fetchImpl: makeFetch({
+  const missingRules = await buildWithFixtureEvidence(candidate, { fetchImpl: makeFetch({
     id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
   }) });
   assert.equal(missingRules.markets[0].checks.minimum_rules_known, false);
@@ -124,7 +130,7 @@ test("rejects one canonical asset mapped to multiple base symbols", async () => 
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { coingecko_id: "same-canonical-id", base_symbol: "CATE" },
     { coingecko_id: "same-canonical-id", base_symbol: "CATECOIN" },
   ], { fetchImpl });
@@ -150,7 +156,7 @@ test("preserves exact tiny venue minimum decimals without Number precision loss"
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "tiny-id", base_symbol: "TINY", chain: "test", contract_address: "tiny-contract" }], { fetchImpl });
+  const report = await buildWithFixtureEvidence([{ coingecko_id: "tiny-id", base_symbol: "TINY", chain: "test", contract_address: "tiny-contract" }], { fetchImpl });
   assert.equal(report.markets[0].checks.minimum_rules_known, true);
   assert.equal(report.markets[0].market_rules.min_base_amount, "0.0000000000000000000000000000000000007");
   assert.equal(report.markets[0].market_rules.min_quote_amount, null);
@@ -173,7 +179,7 @@ test("accepts a one-character ticker only when its canonical identity is supplie
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "vaulta", base_symbol: "A", chain: "test", contract_address: "vaulta-contract" }], { fetchImpl });
+  const report = await buildWithFixtureEvidence([{ coingecko_id: "vaulta", base_symbol: "A", chain: "test", contract_address: "vaulta-contract" }], { fetchImpl });
   assert.equal(report.counts.candidates_unique_unambiguous, 1);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
   assert.equal(report.counts.exact_active_usdt_markets, 1);
@@ -191,7 +197,7 @@ test("quarantines the known CATE Solana versus CATECOIN BNB identity collision",
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { coingecko_id: "catecoin", base_symbol: "CATE" },
     { coingecko_id: "catecoin", base_symbol: "CATECOIN" },
   ], { fetchImpl });
@@ -217,7 +223,7 @@ test("uses chain and contract as canonical identity when CoinGecko IDs are share
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { coingecko_id: "shared-id", base_symbol: "CATE", chain: "solana", contract_address: "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump" },
     { coingecko_id: "shared-id", base_symbol: "CATECOIN", chain: "bnb", contract_address: "0xe4fae3faa8300810c835970b9187c268f55d998f" },
   ], { fetchImpl });
@@ -234,7 +240,7 @@ test("rejects incomplete chain-contract identity instead of falling back to Coin
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: [] });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { coingecko_id: "shared-id", base_symbol: "CATE", chain: "solana" },
   ], { fetchImpl });
   assert.equal(report.counts.candidates_unique_unambiguous, 0);
@@ -251,7 +257,7 @@ test("accepts chain-contract canonical identity without a CoinGecko ID", async (
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { base_symbol: "CATE", chain: "solana", contract_address: "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump" },
   ], { fetchImpl });
   assert.equal(report.counts.candidates_unique_unambiguous, 1);
@@ -267,7 +273,7 @@ test("keeps Solana CATE distinct from BNB CATECOIN using source-backed contracts
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([
+  const report = await buildWithFixtureEvidence([
     { base_symbol: "CATE", chain: "solana", contract_address: "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump" },
     { coingecko_id: "catecoin", base_symbol: "CATECOIN", chain: "bnb", contract_address: "0xe4fae3faa8300810c835970b9187c268f55d998f" },
   ], { fetchImpl });
@@ -289,7 +295,7 @@ test("attaches order-book fetch failures to the matching venue market", async ()
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "fail-id", base_symbol: "FAIL" }], { fetchImpl });
+  const report = await buildWithFixtureEvidence([{ coingecko_id: "fail-id", base_symbol: "FAIL" }], { fetchImpl });
   assert.equal(report.markets.length, 1);
   assert.deepEqual(report.markets[0].errors, ["HTTP 503 for /api/v4/spot/order_book"]);
   assert.equal(report.markets[0].orderbook, null);
@@ -312,8 +318,41 @@ test("does not pass venue symbol matches without chain and contract identity", a
     if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
     throw new Error("unexpected URL " + url);
   };
-  const report = await buildVenuePreflight([{ coingecko_id: "legacy-id", base_symbol: "LEGACY" }], { fetchImpl });
+  const report = await buildWithFixtureEvidence([{ coingecko_id: "legacy-id", base_symbol: "LEGACY" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.markets[0].checks.canonical_identity_complete, false);
   assert.equal(report.counts.preflight_passes, 0);
+});
+
+test("fails closed when canonical identity lacks allowed official dated HTTPS evidence", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "EVIDENCE_USDT", base: "EVIDENCE", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "1", min_quote_amount: "1", amount_precision: 2, precision: 2,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      update: Math.floor(Date.now() / 1000), bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const base = { coingecko_id: "evidence-id", base_symbol: "EVIDENCE", chain: "ethereum",
+    contract_address: "0x0000000000000000000000000000000000000001" };
+  for (const evidence of [
+    { identity_source_type: "coingecko_fallback", identity_source_url: "https://www.coingecko.com/en/coins/example", identity_verified_at: "2026-12-11" },
+    { identity_source_type: "official_project_token_registry", identity_source_url: "http://project.example/token", identity_verified_at: "2026-12-11" },
+    { identity_source_type: "official_project_token_registry", identity_source_url: "https://project.example/token", identity_verified_at: "not-a-date" },
+    { identity_source_type: "official_project_token_registry", identity_source_url: "https://project.example/token", identity_verified_at: "2999-01-01" },
+  ]) {
+    const report = await buildVenuePreflight([{ ...base, ...evidence }], { fetchImpl });
+    assert.equal(report.markets[0].checks.official_identity_source_verified, false);
+    assert.equal(report.counts.preflight_passes, 0);
+  }
+  const valid = await buildVenuePreflight([{ ...base, identity_source_type: "official_project_token_registry",
+    identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-11" }], { fetchImpl });
+  assert.equal(valid.markets[0].checks.official_identity_source_verified, true);
+  assert.equal(valid.counts.preflight_passes, 1);
 });
