@@ -33,7 +33,7 @@ if "${PSQL[@]}" -c "SELECT venue_fixture.bind_intent('buyer:future','idem-future
 "${PSQL[@]}" -Atc "SELECT consumed||':'||released||':'||remaining FROM venue_fixture.reservations WHERE order_id='buyer:buy-1'" | grep -qx '210.210000000000000000:89.790000000000000000:0.000000000000000000'
 "${PSQL[@]}" -Atc "SELECT available FROM venue_fixture.wallets WHERE owner_id='buyer' AND asset_id='USDT'" | grep -qx '789.790000000000000000'
 "${PSQL[@]}" <<'SQL'
-SELECT venue_fixture.bind_intent('seller:sell-1','idem-sell-1','btc-usdt','btc','usdt','sell',1,'KuCoin','BTC-USDT',clock_timestamp()-interval '2 seconds',clock_timestamp(),interval '60 seconds','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','fixture-policy-v1',0.001,0.01,'BTC',1);
+SELECT venue_fixture.bind_intent('seller:sell-1','idem-sell-1','btc-usdt','btc','USDT','sell',1,'KuCoin','BTC-USDT',clock_timestamp()-interval '2 seconds',clock_timestamp(),interval '60 seconds','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','fixture-policy-v1',0.001,0.01,'BTC',1);
 SQL
 "${PSQL[@]}" -Atc "SELECT venue_fixture.apply_fill('seller:sell-1',1,'sell-fill-1',0.4,40,100,0.04,'$HASH')" | grep -qx applied
 "${PSQL[@]}" -c "SELECT venue_fixture.close_intent('seller:sell-1')" >/dev/null
