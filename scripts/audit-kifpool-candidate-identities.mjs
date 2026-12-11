@@ -39,15 +39,15 @@ const normalized = rows.map((row, index) => {
   try { sourceHost = new URL(source).hostname.toLowerCase(); } catch {}
   const secondaryOnlySource = sourceHost === 'coingecko.com' || sourceHost.endsWith('.coingecko.com');
   let validVerifiedDate = false;
-  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(verifiedAt)) {
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(verifiedAt)) {
     try { validVerifiedDate = new Date(`${verifiedAt}T00:00:00.000Z`).toISOString().slice(0, 10) === verifiedAt; } catch {}
   }
   if (hasChain && hasContract) {
-    if (!/^https:\\/\\//i.test(source)) issues.push({index, code:'missing_or_non_https_identity_source'});
+    if (!source.toLowerCase().startsWith('https://')) issues.push({index, code:'missing_or_non_https_identity_source'});
     if (secondaryOnlySource) issues.push({index, code:'secondary_source_cannot_verify_identity'});
     if (!validOfficialSourceType) issues.push({index, code:'missing_or_unsupported_official_source_type'});
     if (!validVerifiedDate) issues.push({index, code:'missing_or_invalid_identity_verified_at'});
-    if (/^https:\\/\\//i.test(source) && !secondaryOnlySource && validOfficialSourceType && validVerifiedDate) sourceBacked++;
+    if (source.toLowerCase().startsWith('https://') && !secondaryOnlySource && validOfficialSourceType && validVerifiedDate) sourceBacked++;
   }
   return {index, symbol: row.base_symbol ?? null, coingecko_id: id || null,
     chain: chain || null, contract_address: contract || null,
