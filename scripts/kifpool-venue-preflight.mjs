@@ -63,7 +63,7 @@ async function mapLimit(items, limit, fn) {
       const i = next++;
       if (i >= items.length) return;
       try { out[i] = await fn(items[i]); }
-      catch (error) { out[i] = { error: String(error?.message ?? error) }; }
+      catch (error) { out[i] = { provider: items[i]?.provider, venue_symbol: items[i]?.venue_symbol, error: String(error?.message ?? error) }; }
     }
   });
   await Promise.all(workers);
