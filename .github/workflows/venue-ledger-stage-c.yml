@@ -1,0 +1,44 @@
+name: Isolated venue ledger Stage C tests
+on:
+  pull_request:
+    paths:
+      - "supabase/tests/venue_ledger_stage_c_fixture.sql"
+      - "supabase/tests/venue_ledger_stage_c_test.sh"
+      - ".github/workflows/venue-ledger-stage-c.yml"
+  push:
+    branches:
+      - "test/venue-ledger-stage-c-isolated-2026-12-11"
+    paths:
+      - "supabase/tests/venue_ledger_stage_c_fixture.sql"
+      - "supabase/tests/venue_ledger_stage_c_test.sh"
+      - ".github/workflows/venue-ledger-stage-c.yml"
+permissions:
+  contents: read
+jobs:
+  venue-ledger-stage-c:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: venue_stage_c_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d venue_stage_c_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm isolated PostgreSQL service
+        run: psql --version && pg_isready -h localhost -p 5432 -U postgres -d venue_stage_c_test
+        env:
+          PGPASSWORD: postgres
+      - name: Run venue-evidence and ledger invariant assertions
+        run: bash supabase/tests/venue_ledger_stage_c_test.sh
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: venue_stage_c_test
