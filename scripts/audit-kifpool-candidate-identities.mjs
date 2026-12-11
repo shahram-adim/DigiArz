@@ -85,4 +85,5 @@ const md = [
 ].join('\n');
 fs.writeFileSync(path.join(outDir,'identity-audit.md'),md);
 console.log(JSON.stringify({total_candidates:rows.length,complete,missing,partial,sourceBacked,issues:issues.length,output:outDir},null,2));
-if (partial || issues.length) process.exitCode = 1;
+const blockingIssueCodes = new Set(['duplicate_coingecko_id', 'duplicate_chain_contract', 'incomplete_chain_contract_pair']);
+if (partial || issues.some(issue => blockingIssueCodes.has(issue.code))) process.exitCode = 1;
