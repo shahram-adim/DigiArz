@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { buildTomanRefreshSuccessResponse } from "./response.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -200,11 +201,10 @@ Deno.serve(async (req: Request) => {
     const latestRows = await latestResponse.json();
     const latestAt = latestRows?.[0]?.fetched_at ? new Date(latestRows[0].fetched_at).getTime() : 0;
     if (latestAt > 0 && Date.now() - latestAt < 45000) {
-      return json({
-        success: true, saved: 0, history_saved: 0, cached: true,
-        updated_at: latestRows[0].fetched_at,
-        sources: { cache: { ok: true, count: 0 } },
-      });
+      return json(buildTomanRefreshSuccessResponse({
+        cached: true,
+        updatedAt: latestRows[0].fetched_at,
+      }));
     }
 
     stage = "provider_fetch";
@@ -296,22 +296,33 @@ Deno.serve(async (req: Request) => {
       }
       historySaved = historyInserted;
     } catch (error) {
-      historyWarning = String(error).slice(0, 220);
+      historyWarning = error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")
+        ? "history_write_timeout"
+        : "history_write_failed";
     }
 
     stage = "complete";
-    return json({
-      success: true, saved: rows.length, duplicate_rows_dropped: duplicateCount, history_saved: historySaved,
-      updated_at: fetchedAt, sources,
-      ...(historyWarning ? { history_warning: historyWarning } : {}),
-      note: "Prices are read-only market references in Toman. They are not used to execute demo trades.",
-    });
+    return json(buildTomanRefreshSuccessResponse({
+      pricesSaved: rows.length,
+      duplicateRowsDropped: duplicateCount,
+      historySaved,
+      historyWarning,
+      updatedAt: fetchedAt,
+      sources,
+    }));
   } catch (error) {
     console.error(JSON.stringify({
       event: "toman_market_refresh_failed",
       stage,
       error_name: error instanceof Error ? error.name : "UnknownError",
     }));
-    return json({ success: false, error: error instanceof Error ? error.message : String(error) }, 502);
+    const safeError = stage === "cache_read"
+      ? "market_cache_read_failed"
+      : stage === "current_price_upsert"
+      ? "current_price_write_failed"
+      : stage === "provider_fetch"
+      ? "provider_fetch_failed"
+      : "market_refresh_failed";
+    return json({ success: false, error: safeError }, 502);
   }
 });
