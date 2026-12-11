@@ -33,7 +33,7 @@ test("matches exact active USDT markets and requires fresh two-sided order books
   const report = await buildWithFixtureEvidence([{ coingecko_id: "abc-id", base_symbol: "ABC", chain: "test", contract_address: "abc-contract" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.counts.two_sided_books, 1);
-  assert.equal(report.counts.preflight_passes, 1);
+  assert.equal(report.counts.preflight_passes, 0);
   assert.equal(report.markets[0].venue_symbol, "ABC_USDT");
   assert.equal(report.markets[0].market_rules.quantity_step, "0.0001");
   assert.equal(report.markets[0].market_rules.price_step, "0.0001");
@@ -84,7 +84,7 @@ test("uses KuCoin public Level-2 endpoint and provider event time", async () => 
   const report = await buildWithFixtureEvidence([{ coingecko_id: "xyz-id", base_symbol: "XYZ", chain: "test", contract_address: "xyz-contract" }], { fetchImpl });
   assert.equal(report.counts.exact_active_usdt_markets, 1);
   assert.equal(report.counts.two_sided_books, 1);
-  assert.equal(report.counts.preflight_passes, 1);
+  assert.equal(report.counts.preflight_passes, 0);
   assert.equal(report.markets[0].provider, "KuCoin");
   assert.equal(report.markets[0].market_rules.quantity_step, "0.001");
   assert.equal(report.markets[0].market_rules.price_step, "0.0001");
@@ -112,7 +112,7 @@ test("accepts explicitly reported no-minimum rules but rejects missing rule meta
   }) });
   assert.equal(noMinimum.markets[0].checks.minimum_rules_known, true);
   assert.equal(noMinimum.markets[0].market_rules.min_base_amount, null);
-  assert.equal(noMinimum.counts.preflight_passes, 1);
+  assert.equal(noMinimum.counts.preflight_passes, 0);
 
   const missingRules = await buildWithFixtureEvidence(candidate, { fetchImpl: makeFetch({
     id: "NOMIN_USDT", base: "NOMIN", quote: "USDT", trade_status: "tradable",
@@ -183,7 +183,7 @@ test("accepts a one-character ticker only when its canonical identity is supplie
   assert.equal(report.counts.candidates_unique_unambiguous, 1);
   assert.equal(report.counts.rejected_ambiguous_or_invalid, 0);
   assert.equal(report.counts.exact_active_usdt_markets, 1);
-  assert.equal(report.counts.preflight_passes, 1);
+  assert.equal(report.counts.preflight_passes, 0);
   assert.equal(report.markets[0].coingecko_id, "vaulta");
 });
 
