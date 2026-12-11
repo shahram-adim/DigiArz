@@ -81,3 +81,15 @@ The currently retrieved first-party homepage HTML exposes the developer document
 The same homepage currently renders a small popular-market list with BTC, ETH, USDT, USDC, BNB, XRP, SOL, TRX, HYPE, and ZEC and links each row to buy/sell UI. It also displays a first-party marketing claim of "3,000+" assets. This is useful evidence that those ten symbols appear in the homepage trading UI, but it is not a complete catalog, API contract, chain/contract map, or proof of live order-book liquidity/execution.
 
 Decision remains fail-closed: do not ingest the claimed 3,000+ count as verified assets; do not activate pairs from symbols alone. Next required artifact is the actual OpenAPI schema from the linked Scalar reference (or direct first-party confirmation of its schema URL), followed by exact instrument-to-chain/contract matching.
+
+
+## First-party market page verification (15:4x local, 2026-12-11)
+
+A fresh read-only fetch of https://kifpool.me/ confirms:
+
+- The homepage's developer section links directly to https://api.kifpool.app/reference (navigation item 63), establishing first-party link provenance for that Scalar reference.
+- The homepage renders a visible market/trading list with BTC, ETH, USDT, USDC, BNB, XRP, SOL, TRX, HYPE, and ZEC; the visible rows link to buy/sell UI and show prices/24h changes.
+- The homepage markets section advertises "3,000+" digital assets. This is a first-party marketing/catalog-size claim, not a complete downloadable asset catalog.
+- The homepage content does not expose the chain/network + contract/mint identity for each venue instrument. The linked Scalar page still yields no readable OpenAPI paths or schema in this inspection.
+
+Decision: treat the visible symbols as first-party evidence of homepage market UI only. Do not promote them to verified DigiArz spot pairs without venue instrument IDs, chain + contract/mint identity, active status, and independent fresh two-sided executable-book checks. The "3,000+" claim is not an import count.
