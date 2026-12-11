@@ -48,3 +48,15 @@ Not proven:
 ## Safety boundary
 
 Read-only public-site inspection and documentation only. No account login, API key, trade permission, order submission, Production/Supabase writes, pair activation, Cron/order-engine changes, merge, or deployment.
+
+
+## Follow-up inspection — alternate documentation host (2026-12-11)
+
+The separately discoverable https://docs.kifpool.io/ landing page and its quickstart were inspected. The landing page advertises REST, WebSocket, SDK, HMAC authentication, payment gateway, and sandbox documentation; its quickstart uses `https://api.kifpool.io/v2/market/ticker?symbol=BTCUSDT` and gives example ticker fields. However:
+
+- The official homepage's developer link still resolves to `api.kifpool.app/reference`, not `docs.kifpool.io`.
+- The alternate quickstart's API host is `api.kifpool.io`, also different from the first-party linked host.
+- The quickstart's sample response is illustrative text and is not a live response or a schema contract.
+- The inspected pages do not establish a first-party ownership link from `kifpool.me` to either alternate host.
+
+Therefore this inspection does not change the fail-closed decision: no adapter endpoint, venue instrument mapping, chain/contract identity, or tradability claim is promoted from these pages. The official Scalar page remains the only developer-documentation destination linked from the Kifpool homepage, and its schema is not extractable in this review.
