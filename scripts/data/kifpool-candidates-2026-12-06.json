@@ -782,7 +782,12 @@
   },
   {
     "coingecko_id": "dodo",
-    "base_symbol": "DODO"
+    "base_symbol": "DODO",
+    "chain": "ethereum",
+    "contract_address": "0x43Dfc4159D86F3A37A5A4B3D4580b888ad7d4DDd",
+    "identity_source_url": "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/contracts-address/ethereum",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "dog-4",
@@ -2114,7 +2119,12 @@
   },
   {
     "coingecko_id": "rocket-pool",
-    "base_symbol": "RPL"
+    "base_symbol": "RPL",
+    "chain": "ethereum",
+    "contract_address": "0xD33526068D116cE69F19A9ee46F0bd304F21A51f",
+    "identity_source_url": "https://docs.rocketpool.net/en/protocol/contracts-integrations",
+    "identity_source_type": "official_project_token_registry",
+    "identity_verified_at": "2026-12-11"
   },
   {
     "coingecko_id": "researchcoin",
