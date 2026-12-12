@@ -1,0 +1,36 @@
+name: Authenticated SECURITY DEFINER race characterization
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  race-characterization:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digiarz_auth_race_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d digiarz_auth_race_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Characterize deactivation, conditional cancellation/trigger, and refresh throttle races
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_auth_race_test
+        run: bash supabase/tests/auth_definer_race_characterization.sh

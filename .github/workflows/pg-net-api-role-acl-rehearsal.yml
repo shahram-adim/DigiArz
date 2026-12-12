@@ -1,0 +1,51 @@
+name: pg_net API-role ACL rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/tests/pg_net_api_role_acl_rehearsal.sql'
+      - 'supabase/tests/fixtures/dependency_catalog_rehearsal_2026-12-05.sql'
+      - '.github/workflows/pg-net-api-role-acl-rehearsal.yml'
+
+jobs:
+  pg-net-acl:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digiarz_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d digiarz_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create isolated fixture database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE digiarz_pg_net_acl_test;"
+      - name: Load inert source-shaped pg_net fixture
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_pg_net_acl_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/fixtures/dependency_catalog_rehearsal_2026-12-05.sql
+      - name: Rehearse API-role isolation and postgres worker privileges; rollback
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_pg_net_acl_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/pg_net_api_role_acl_rehearsal.sql

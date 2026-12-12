@@ -1,0 +1,56 @@
+name: pg_net v0.20.4 real-worker ACL rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/tests/pg_net_v0204_runtime_acl_rehearsal.sh'
+      - 'supabase/drafts/pg_net_v0204_post_install_acl_reconcile.sql'
+      - '.github/workflows/pg-net-v0204-runtime-acl-rehearsal.yml'
+
+jobs:
+  pg-net-v0204-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build upstream pg_net v0.20.4 into disposable PostgreSQL 17 image
+        run: |
+          cat > Dockerfile.pg-net-rehearsal <<'DOCKER'
+          FROM postgres:17
+          RUN apt-get update && apt-get install -y --no-install-recommends \
+              build-essential postgresql-server-dev-17 libcurl4-openssl-dev libicu-dev \
+              git curl python3 ca-certificates \
+              && rm -rf /var/lib/apt/lists/*
+          RUN git clone --depth 1 --branch v0.20.4 https://github.com/supabase/pg_net.git /tmp/pg_net \
+              && cd /tmp/pg_net \
+              && make \
+              && make install \
+              && curl -fsSL https://raw.githubusercontent.com/supabase/pg_net/v0.20.0/sql/pg_net.sql \
+                 -o /usr/share/postgresql/17/extension/pg_net--0.20.0.sql \
+              && rm -rf /tmp/pg_net
+          DOCKER
+          docker build -f Dockerfile.pg-net-rehearsal -t digiarz-pg-net-v0204-rehearsal .
+      - name: Start real pg_net background worker
+        run: |
+          docker run -d --name pgnet-v0204 \
+            -e POSTGRES_PASSWORD=postgres \
+            -p 5432:5432 \
+            digiarz-pg-net-v0204-rehearsal \
+            -c shared_preload_libraries=pg_net \
+            -c pg_net.username=postgres \
+            -c pg_net.database_name=postgres
+          for i in $(seq 1 60); do
+            if docker exec pgnet-v0204 pg_isready -U postgres -d postgres; then exit 0; fi
+            sleep 2
+          done
+          docker logs pgnet-v0204
+          exit 1
+      - name: Run real-worker, API-role isolation, extension-update and reinstall tests
+        run: bash supabase/tests/pg_net_v0204_runtime_acl_rehearsal.sh
+      - name: Capture disposable PostgreSQL logs
+        if: always()
+        run: docker logs pgnet-v0204 || true
+      - name: Remove disposable database container
+        if: always()
+        run: docker rm -f pgnet-v0204 || true

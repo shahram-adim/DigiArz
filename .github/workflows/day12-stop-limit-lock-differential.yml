@@ -1,0 +1,38 @@
+name: Day 12 Stop-Limit lock scope differential
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lock-scope:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: digiarz_day12_lock_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d digiarz_day12_lock_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Rehearse parent-only and parent-plus-child row lock behavior
+        env:
+          PGPASSWORD: postgres
+          DB_NAME: digiarz_day12_lock_test
+        run: |
+          psql -h localhost -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 -f supabase/tests/day12_stop_limit_lock_scope_setup.sql
+          bash supabase/tests/day12_stop_limit_lock_scope_race.sh
