@@ -86,3 +86,18 @@ test('admin authorization guard executes fail-closed behavior for real response 
   assert.equal(allowed.providerCalls, 1, 'authorized path may proceed to provider work');
   assert.equal(allowed.databaseWrites, 1, 'authorized path may proceed to database writes');
 });
+
+test('catalog sync keeps caller authorization separate from service-role writes', () => {
+  const guardStart = source.indexOf('const adminCheck = await fetch(');
+  const parseBody = source.indexOf('await adminCheck.json()', guardStart);
+  const exactTrueGuard = source.indexOf('if (adminResult !== true)', parseBody);
+  const exchangeLoop = source.indexOf('for (const ex of EXCHANGES)', exactTrueGuard);
+  const privilegedWrite = source.indexOf('/rest/v1/exchange_asset_observations', exchangeLoop);
+
+  assert.ok(guardStart >= 0 && parseBody > guardStart && exactTrueGuard > parseBody);
+  assert.match(source.slice(guardStart, parseBody), /apikey:\s*anonKey/);
+  assert.match(source.slice(guardStart, parseBody), /Authorization:\s*auth/);
+  assert.ok(exchangeLoop > exactTrueGuard, 'provider iteration follows authorization');
+  assert.ok(privilegedWrite > exactTrueGuard, 'service-role table writes follow authorization');
+  assert.match(source.slice(privilegedWrite - 500, privilegedWrite + 500), /Authorization:\s*`Bearer \$\{serviceKey\}`/);
+});
