@@ -54,7 +54,7 @@ test('admin authorization guard executes fail-closed behavior for real response 
       static json(body, init) { return { status: init.status, body }; }
     }
     const execute = new Function('fetch', 'Response', 'supabaseUrl', 'anonKey', 'auth', 'provider', 'write',
-      'return (async () => {' + guardSource + '\\nawait provider(); await write(); return { status: 200, authorized: true }; })();');
+      'return (async () => {' + guardSource + '\nawait provider(); await write(); return { status: 200, authorized: true }; })();');
     const result = await execute(
       fetchMock,
       MockResponse,
