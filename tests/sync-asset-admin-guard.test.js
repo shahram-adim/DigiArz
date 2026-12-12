@@ -31,3 +31,37 @@ test('catalog sync completes authorization before any provider iteration', () =>
   assert.ok(exactTrueGuard > parseBody);
   assert.ok(exchangeLoop > exactTrueGuard, 'provider iteration follows exact-true authorization');
 });
+
+
+test('admin authorization guard executes fail-closed behavior for real response cases', async () => {
+  const guardStart = source.indexOf('const adminCheck = await fetch(');
+  const guardEnd = source.indexOf('const results:', guardStart);
+  assert.ok(guardStart >= 0 && guardEnd > guardStart, 'authorization guard boundaries exist');
+  const guardSource = source.slice(guardStart, guardEnd).replace('let adminResult: unknown;', 'let adminResult;');
+
+  const runGuard = async (response) => {
+    let calls = 0;
+    const fetchMock = async (url, options) => {
+      calls += 1;
+      assert.match(url, /\/rest\/v1\/rpc\/is_current_user_super_admin$/);
+      assert.equal(options.method, 'POST');
+      assert.equal(options.headers.Authorization, 'Bearer test-user-token');
+      return response;
+    };
+    class MockResponse {
+      static json(body, init) { return { status: init.status, body }; }
+    }
+    const execute = new Function('fetch', 'Response', 'supabaseUrl', 'anonKey', 'auth',
+      'return (async () => {' + guardSource + '\nreturn { status: 200, authorized: true }; })();');
+    const result = await execute(fetchMock, MockResponse, 'https://example.supabase.co', 'anon-key', 'Bearer test-user-token');
+    assert.equal(calls, 1, 'exactly one authorization RPC call is made');
+    return result;
+  };
+
+  assert.equal((await runGuard({ ok: false, json: async () => true })).status, 403, 'HTTP failure denies access');
+  assert.equal((await runGuard({ ok: true, json: async () => { throw new Error('bad JSON'); } })).status, 403, 'malformed JSON denies access');
+  assert.equal((await runGuard({ ok: true, json: async () => false })).status, 403, 'false denies access');
+  assert.equal((await runGuard({ ok: true, json: async () => null })).status, 403, 'null denies access');
+  assert.equal((await runGuard({ ok: true, json: async () => 'true' })).status, 403, 'string true denies access');
+  assert.deepEqual(await runGuard({ ok: true, json: async () => true }), { status: 200, authorized: true }, 'only boolean true authorizes access');
+});
