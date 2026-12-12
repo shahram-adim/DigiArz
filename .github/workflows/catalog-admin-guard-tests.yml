@@ -3,10 +3,9 @@ name: Catalog sync admin guard regression
 on:
   push:
     branches:
-      - audit/admin-rpc-boolean-guard-2026-12-11
+      - fix/catalog-admin-guard-regression-stack-2026-12-12
   pull_request:
     branches:
-      - audit/kifpool-graphql-identity-fields-2026-12-11
       - audit/admin-rpc-boolean-guard-2026-12-11
 
 permissions:
