@@ -1,0 +1,53 @@
+name: Disposable schema baseline replay
+
+on:
+  push:
+    branches: [audit/new-user-wallet-seed-toman-2026-12-08]
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/schema-baseline/CANDIDATE_APPLICATION_SCHEMA_2026-12-08.sql"
+      - "supabase/tests/schema_baseline_disposable_prerequisites.sql"
+      - "supabase/tests/schema_baseline_disposable_verify.sql"
+      - ".github/workflows/schema-baseline-disposable-replay.yml"
+  workflow_dispatch:
+
+jobs:
+  disposable-schema-replay:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare explicitly test-only external contracts
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_schema_replay_test;"
+          psql -h localhost -U postgres -d digiarz_schema_replay_test -v ON_ERROR_STOP=1 -f supabase/tests/schema_baseline_disposable_prerequisites.sql
+      - name: Replay application-only candidate in disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_schema_replay_test -v ON_ERROR_STOP=1 -f docs/schema-baseline/CANDIDATE_APPLICATION_SCHEMA_2026-12-08.sql
+      - name: Verify reconstructed catalog inventory and view security options
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d digiarz_schema_replay_test -v ON_ERROR_STOP=1 -f supabase/tests/schema_baseline_disposable_verify.sql

@@ -1,0 +1,7763 @@
+{
+  "roles": [
+    {
+      "name": "anon",
+      "inherit": true,
+      "can_login": false,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "authenticated",
+      "inherit": true,
+      "can_login": false,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "authenticator",
+      "inherit": false,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "dashboard_user",
+      "inherit": true,
+      "can_login": false,
+      "create_db": true,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": true,
+      "replication": true,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "pgbouncer",
+      "inherit": true,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "service_role",
+      "inherit": true,
+      "can_login": false,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": true,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_admin",
+      "inherit": true,
+      "can_login": true,
+      "create_db": true,
+      "superuser": true,
+      "bypass_rls": true,
+      "create_role": true,
+      "replication": true,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_auth_admin",
+      "inherit": false,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": true,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_etl_admin",
+      "inherit": true,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": true,
+      "create_role": false,
+      "replication": true,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_functions_admin",
+      "inherit": false,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": true,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_privileged_role",
+      "inherit": true,
+      "can_login": false,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_read_only_user",
+      "inherit": true,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": true,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_realtime_admin",
+      "inherit": false,
+      "can_login": false,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_replication_admin",
+      "inherit": true,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": false,
+      "replication": true,
+      "valid_until": null,
+      "connection_limit": -1
+    },
+    {
+      "name": "supabase_storage_admin",
+      "inherit": false,
+      "can_login": true,
+      "create_db": false,
+      "superuser": false,
+      "bypass_rls": false,
+      "create_role": true,
+      "replication": false,
+      "valid_until": null,
+      "connection_limit": -1
+    }
+  ],
+  "memberships": [
+    {
+      "role": "anon",
+      "member": "authenticator",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "anon",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "anon",
+      "member": "supabase_realtime_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "authenticated",
+      "member": "authenticator",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "authenticated",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "authenticated",
+      "member": "supabase_realtime_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "authenticator",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "authenticator",
+      "member": "supabase_storage_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "pg_create_subscription",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_monitor",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_monitor",
+      "member": "supabase_etl_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_monitor",
+      "member": "supabase_read_only_user",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_read_all_data",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_read_all_data",
+      "member": "supabase_etl_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_read_all_data",
+      "member": "supabase_read_only_user",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": true
+    },
+    {
+      "role": "pg_signal_backend",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "service_role",
+      "member": "authenticator",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "service_role",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": true,
+      "inherit_option": true
+    },
+    {
+      "role": "service_role",
+      "member": "supabase_realtime_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": false
+    },
+    {
+      "role": "supabase_privileged_role",
+      "member": "postgres",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": true
+    },
+    {
+      "role": "supabase_privileged_role",
+      "member": "supabase_etl_admin",
+      "grantor": "supabase_admin",
+      "set_option": true,
+      "admin_option": false,
+      "inherit_option": true
+    }
+  ],
+  "expanded_type_grants": [
+    {
+      "type": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_users",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_market_listings",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "asset_balances",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "coin_review_reports",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "coin_reviews",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "conditional_orders",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_assets",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_fx_rates",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_prices",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_toman_performance",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_toman_prices",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "order_reservations",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "orders",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "profiles",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "trades",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "transactions",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "wallets",
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "type": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    }
+  ],
+  "expanded_schema_grants": [
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "CREATE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "private",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "public",
+      "grantee": "PUBLIC",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "public",
+      "grantee": "pg_database_owner",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "CREATE"
+    },
+    {
+      "schema": "public",
+      "grantee": "pg_database_owner",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "pg_database_owner",
+      "grantable": false,
+      "privilege": "USAGE"
+    }
+  ],
+  "expanded_function_grants": [
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_list_users",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_list_users",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "auto_activate_verified_exchange_pairs",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "auto_list_verified_exchange_asset",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "enforce_unique_admin_market_listing_symbol",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "guard_active_account_writes",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "is_current_user_super_admin",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "is_current_user_super_admin",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "is_super_admin",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "request_market_price_overflow",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "try_parse_jsonb",
+      "identity": "p_content text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_add_market_listing",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_add_market_listing",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_add_market_listing",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_adjust_wallet",
+      "identity": "p_user_id uuid, p_currency text, p_direction text, p_amount numeric, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_disable_market_pair",
+      "identity": "p_coingecko_id text, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_disable_market_pair",
+      "identity": "p_coingecko_id text, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_disable_market_pair",
+      "identity": "p_coingecko_id text, p_reason text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_enable_market_pair",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_enable_market_pair",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_enable_market_pair",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_exchange_asset_sync_report",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_exchange_asset_sync_report",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_exchange_asset_sync_report",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_list_users",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_list_users",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_list_users",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_remove_market_listing",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_remove_market_listing",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_remove_market_listing",
+      "identity": "p_coingecko_id text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_request_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_request_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_request_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_review_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_review_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_review_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "admin_search_market_assets",
+      "identity": "p_search text, p_limit integer",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "admin_search_market_assets",
+      "identity": "p_search text, p_limit integer",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "admin_search_market_assets",
+      "identity": "p_search text, p_limit integer",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "cancel_conditional_exit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "cancel_conditional_exit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "cancel_conditional_exit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "cancel_limit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "cancel_limit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "cancel_limit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "cancel_stop_limit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "cancel_stop_limit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "cancel_stop_limit_order",
+      "identity": "p_order_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "claim_admin_asset_refresh",
+      "identity": "p_coingecko_id text, p_admin_user_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "claim_admin_asset_refresh",
+      "identity": "p_coingecko_id text, p_admin_user_id uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "current_account_is_active",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "current_account_is_active",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "current_account_is_active",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "deactivate_my_account",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "deactivate_my_account",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "deactivate_my_account",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "execute_demo_trade",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "execute_demo_trade",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "execute_demo_trade",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "get_admin_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "function": "get_admin_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "get_admin_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "get_admin_market_listings",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "get_crypto_assets",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "function": "get_crypto_assets",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "get_crypto_assets",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "get_crypto_assets",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "get_crypto_market",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text, p_trade_only boolean",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "function": "get_crypto_market",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text, p_trade_only boolean",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "get_crypto_market",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text, p_trade_only boolean",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "get_crypto_market",
+      "identity": "p_search text, p_limit integer, p_offset integer, p_sort text, p_trade_only boolean",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "get_demo_trading_fee_rate",
+      "identity": "p_quote_asset text, p_liquidity_type text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "get_demo_trading_fee_rate",
+      "identity": "p_quote_asset text, p_liquidity_type text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "get_demo_trading_fee_rate",
+      "identity": "p_quote_asset text, p_liquidity_type text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "get_exchange_discovered_market_assets",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "function": "get_exchange_discovered_market_assets",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "get_exchange_discovered_market_assets",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "get_exchange_discovered_market_assets",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "get_my_order_reservations",
+      "identity": "p_order_ids uuid[]",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "get_my_order_reservations",
+      "identity": "p_order_ids uuid[]",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "get_my_order_reservations",
+      "identity": "p_order_ids uuid[]",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "is_current_user_super_admin",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "is_current_user_super_admin",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "is_current_user_super_admin",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "is_toman_refresh_scheduler_token_valid",
+      "identity": "p_token text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "is_toman_refresh_scheduler_token_valid",
+      "identity": "p_token text",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "new_user_setup",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "new_user_setup",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "place_conditional_exit_order",
+      "identity": "p_symbol text, p_order_kind text, p_amount numeric, p_trigger_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "place_conditional_exit_order",
+      "identity": "p_symbol text, p_order_kind text, p_amount numeric, p_trigger_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "place_conditional_exit_order",
+      "identity": "p_symbol text, p_order_kind text, p_amount numeric, p_trigger_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "place_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_limit_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "place_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_limit_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "place_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_limit_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "place_stop_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_stop_price numeric, p_limit_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "place_stop_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_stop_price numeric, p_limit_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "place_stop_limit_order",
+      "identity": "p_symbol text, p_side text, p_amount numeric, p_stop_price numeric, p_limit_price numeric",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "process_bit24_exchange_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "process_bit24_exchange_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "process_conditional_orders",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "process_conditional_orders",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "process_iran_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "process_iran_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "process_limit_orders",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "process_limit_orders",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "process_stop_limit_orders",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "process_stop_limit_orders",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "reactivate_my_account",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "reactivate_my_account",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "reactivate_my_account",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "record_toman_market_price_history",
+      "identity": "p_rows jsonb, p_recorded_at timestamp with time zone",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "record_toman_market_price_history",
+      "identity": "p_rows jsonb, p_recorded_at timestamp with time zone",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "recover_stale_crypto_assets_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "recover_stale_crypto_assets_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "refresh_crypto_assets",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "refresh_crypto_assets",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "refresh_crypto_assets_toman",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "refresh_crypto_assets_toman",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "refresh_market_fx_rate",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "refresh_market_fx_rate",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "refresh_market_prices",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "release_toman_market_refresh_lease",
+      "identity": "p_lease_token uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "release_toman_market_refresh_lease",
+      "identity": "p_lease_token uuid",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "request_bit24_exchange_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "request_bit24_exchange_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "request_iran_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "request_iran_exchange_asset_sync",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "request_market_price_refresh",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "function": "request_market_price_refresh",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "request_market_price_refresh",
+      "identity": "",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "function": "try_acquire_toman_market_refresh_lease",
+      "identity": "p_lease_token uuid, p_lease_seconds integer",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    },
+    {
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "function": "try_acquire_toman_market_refresh_lease",
+      "identity": "p_lease_token uuid, p_lease_seconds integer",
+      "grantable": false,
+      "privilege": "EXECUTE"
+    }
+  ],
+  "expanded_relation_grants": [
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_asset_refresh_limits",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_users",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_wallet_adjustments",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_queue_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "digiarz_pg_net_response_backup_20261121",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_sync_state",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_pair_admin_audit",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_pair_admin_audit_id_seq",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_refresh_control",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_price_sync_requests",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "toman_refresh_scheduler_credentials",
+      "schema": "private",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "admin_market_listings",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "asset_balances",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "bit24_exchange_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_review_reports",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "coin_reviews",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "conditional_orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_asset_catalog_state",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "crypto_assets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_fees",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "demo_trading_pairs",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_observations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "exchange_asset_observations_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "exchange_asset_sync_requests",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_fx_rates",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_prices_with_toman",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "v",
+      "object": "market_toman_performance",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_price_history",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_price_history_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "market_toman_prices",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "S",
+      "object": "market_toman_prices_id_seq",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "USAGE"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "order_reservations",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "orders",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "anon",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "profiles",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "toman_market_refresh_lease",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "trades",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "transactions",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "postgres",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "authenticated",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "DELETE"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "INSERT"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "MAINTAIN"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "REFERENCES"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "SELECT"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRIGGER"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "TRUNCATE"
+    },
+    {
+      "kind": "r",
+      "object": "wallets",
+      "schema": "public",
+      "grantee": "service_role",
+      "grantor": "postgres",
+      "grantable": false,
+      "privilege": "UPDATE"
+    }
+  ]
+}

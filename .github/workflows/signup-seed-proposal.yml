@@ -1,0 +1,39 @@
+name: Signup wallet seed proposal rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/tests/new_user_wallet_seed_toman_proposal.sql"
+      - ".github/workflows/signup-seed-proposal.yml"
+
+jobs:
+  signup-seed-rehearsal:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated signup seed, rollback, and trigger security rehearsal
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_signup_seed_test;"
+          psql -h localhost -U postgres -d digiarz_signup_seed_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/new_user_wallet_seed_toman_proposal.sql
