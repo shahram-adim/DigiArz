@@ -3,7 +3,7 @@ name: Catalog sync admin guard regression
 on:
   push:
     branches:
-      - fix/catalog-admin-guard-regression-stack-2026-12-12
+      - fix/catalog-admin-guard-workflow-trigger-2026-12-12
   pull_request:
     branches:
       - audit/admin-rpc-boolean-guard-2026-12-11
