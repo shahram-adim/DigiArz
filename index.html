@@ -107,6 +107,7 @@ body.light-theme .volatility-panel,body.light-theme .gainers-panel{background:#f
 .toman-table td[dir=ltr]{text-align:left}
 .toman-source{display:inline-block;padding:4px 7px;border:1px solid #39404a;border-radius:6px;color:#d5d9df}
 .toman-stale{color:var(--red)}.toman-fresh{color:var(--green)}
+.toman-trade-status{display:block;font-weight:800}.toman-trade-status.no-trade{color:var(--red)}.toman-trade-status.has-trade{color:var(--green)}.toman-trade-meta{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.7}
 @media(max-width:700px){.toman-toolbar{grid-template-columns:1fr}.toman-table{min-width:980px}}
 
 /* Per-approved-source coverage and freshness; based only on persisted snapshots. */
@@ -2162,7 +2163,7 @@ body.light-theme #tab-markets .market-board-v34 .coin .price-toman{color:#805a0a
   <div class="toman-toolbar"><input id="tomanSearch" type="search" aria-label="جست‌وجوی ارز در بازار تومانی" placeholder="جست‌وجوی نماد؛ مثل BTC، ETH یا USDT" dir="auto"><button id="tomanRefreshBtn"><span class="icon-tab"><i data-lucide="refresh-cw"></i>دریافت قیمت‌های تازه</span></button></div>
   <div id="tomanMarketStatus" class="market-note" aria-live="polite">برای دریافت داده، دکمه به‌روزرسانی را بزنید. ابتدا migration و تابع سرور باید نصب شده باشند.</div>
   <div id="tomanSourceHealth" class="toman-source-health" aria-label="وضعیت داده ذخیره‌شده منابع موردتأیید" aria-live="polite"><div class="toman-source-health-card" data-tone="warn"><strong>منابع موردتأیید</strong><small>در انتظار خواندن داده‌های ذخیره‌شده…</small></div></div>
-  <div class="toman-table-wrap"><table class="toman-table"><thead><tr><th>قیمت (تومان)</th><th>نماد و لوگو</th><th>نام فارسی</th><th>منبع</th><th>بهترین خرید</th><th>بهترین فروش</th><th>۲۴ ساعت</th><th>۷ روز</th><th>۳۰ روز</th><th>۹۰ روز</th><th>۱ سال</th><th>حجم ۲۴ساعته</th><th>تازگی</th></tr></thead><tbody id="tomanMarketBody"><tr><td colspan="13" class="muted">هنوز داده‌ای بارگذاری نشده است.</td></tr></tbody></table></div>
+  <div class="toman-table-wrap"><table class="toman-table"><thead><tr><th>قیمت (تومان)</th><th>نماد و لوگو</th><th>نام فارسی</th><th>منبع</th><th>بهترین خرید</th><th>بهترین فروش</th><th>۲۴ ساعت</th><th>۷ روز</th><th>۳۰ روز</th><th>۹۰ روز</th><th>۱ سال</th><th>حجم ۲۴ساعته</th><th>تازگی</th><th>وضعیت آخرین معامله / قیمت‌های خریدوفروش</th></tr></thead><tbody id="tomanMarketBody"><tr><td colspan="14" class="muted">هنوز داده‌ای بارگذاری نشده است.</td></tr></tbody></table></div>
   <div class="chart-caption">نوبیتکس قیمت ریالی را در سمت سرور به تومان تبدیل می‌کند؛ سایر منابع طبق واحد اعلام‌شده نرمال‌سازی می‌شوند. بازده تاریخی فقط با snapshot واقعی محاسبه می‌شود. قیمت‌های قدیمی یا فاقد منبع، مجوز معامله نیستند.</div>
  </section>
 
@@ -3343,7 +3344,7 @@ function showTomanStatus(message,type=''){const el=$('tomanMarketStatus');if(!el
 function percentCell(value){if(value===null||value===undefined||!Number.isFinite(Number(value)))return '—';const n=Number(value);return `<span style="color:${n>0?'var(--green)':n<0?'var(--red)':'var(--muted)'}">${n>0?'+':''}${formatNum(n,2)}%</span>`}
 async function loadTomanMarket(){
  const body=$('tomanMarketBody');if(!body)return;
- body.innerHTML='<tr><td colspan="13" class="muted">در حال دریافت داده‌های تومانی…</td></tr>';
+ body.innerHTML='<tr><td colspan="14" class="muted">در حال دریافت داده‌های تومانی…</td></tr>';
  const q=($('tomanSearch')?.value||'').trim().toUpperCase();
  let data;
  try{
@@ -3351,11 +3352,19 @@ async function loadTomanMarket(){
  }catch(_){
   tomanMarketHasFreshRows=false;
   renderTomanSourceHealth([],true);
-  body.innerHTML='<tr><td colspan="13" class="muted">دریافت داده‌های بازار تومانی ناموفق بود؛ اتصال را بررسی و دوباره تلاش کنید.</td></tr>';
+  body.innerHTML='<tr><td colspan="14" class="muted">دریافت داده‌های بازار تومانی ناموفق بود؛ اتصال را بررسی و دوباره تلاش کنید.</td></tr>';
   showTomanStatus('خواندن قیمت‌های تومانی ناموفق بود؛ تازگی داده‌ها قابل تأیید نیست.','err');
   return false;
  }
  const rows=(data||[]);
+ let wallexTradeMeta=new Map(),tradeMetaReadFailed=false;
+ try{
+  const metaRows=await fetchAllSupabaseRows(()=>supabaseClient.from('market_toman_prices').select('exchange,asset_symbol,trade_status,last_trade_at,quote_fetched_at').eq('exchange','wallex'));
+  for(const meta of metaRows||[]){
+   const key=String(meta.exchange||'').toLowerCase()+'|'+String(meta.asset_symbol||'').toUpperCase();
+   wallexTradeMeta.set(key,meta);
+  }
+ }catch(_){tradeMetaReadFailed=true;}
  renderTomanSourceHealth(rows,false);
  tomanMarketHasFreshRows=rows.some(r=>r.is_stale===false);
  tomanAssetNames=new Map();
@@ -3370,12 +3379,18 @@ async function loadTomanMarket(){
  }
  for(const [symbol,item] of nameCandidates)tomanAssetNames.set(symbol,item.name);
  const filtered=rows.filter(r=>!q||String(r.asset_symbol||'').toUpperCase().includes(q)||String(r.asset_name_fa||'').toUpperCase().includes(q));
- if(!filtered.length){body.innerHTML='<tr><td colspan="13" class="muted">داده‌ای برای این جست‌وجو وجود ندارد. ابتدا «دریافت قیمت‌های تازه» را اجرا کنید.</td></tr>';renderMarkets();return true;}
+ if(!filtered.length){body.innerHTML='<tr><td colspan="14" class="muted">داده‌ای برای این جست‌وجو وجود ندارد. ابتدا «دریافت قیمت‌های تازه» را اجرا کنید.</td></tr>';renderMarkets();return true;}
  body.innerHTML=filtered.map(r=>{
    const freshnessKnown=typeof r.is_stale==='boolean',stale=r.is_stale!==false,stamp=r.fetched_at?new Date(r.fetched_at):null;
    const age=stamp?Math.max(0,Math.floor((Date.now()-stamp.getTime())/60000)):null;
    const freshness=!freshnessKnown?'<span class="toman-stale">وضعیت نامشخص</span>':stale?`<span class="toman-stale">قدیمی · ${age} دقیقه</span>`:'<span class="toman-fresh">تازه</span>';
-   return `<tr><td dir="ltr">${formatNum(r.price_toman,0)}</td><td><span class="history-asset">${coinLogo(r.asset_symbol,'asset-logo')} <b dir="ltr">${safeText(r.asset_symbol)}</b></span></td><td>${safeText(r.asset_name_fa||'—')}</td><td><span class="toman-source">${safeText(tomanExchangeNames[r.exchange]||r.exchange)}</span></td><td dir="ltr">${r.bid_toman?formatNum(r.bid_toman,0):'—'}</td><td dir="ltr">${r.ask_toman?formatNum(r.ask_toman,0):'—'}</td><td>${percentCell(r.change_24h_pct)}</td><td>${percentCell(r.return_7d_pct)}</td><td>${percentCell(r.return_30d_pct)}</td><td>${percentCell(r.return_90d_pct)}</td><td>${percentCell(r.return_365d_pct)}</td><td dir="ltr">${r.volume_24h_toman?formatNum(r.volume_24h_toman,0):'—'}</td><td>${freshness}</td></tr>`;
+   const meta=String(r.exchange||'').toLowerCase()==='wallex'?wallexTradeMeta.get('wallex|'+String(r.asset_symbol||'').toUpperCase()):null;
+   const tradeStatus=meta?.trade_status==='no_recent_trade'?'no-trade':meta?.trade_status==='last_trade_available'?'has-trade':'unknown';
+   const tradeLabel=tradeMetaReadFailed?'خواندن وضعیت معامله ناموفق':tradeStatus==='no-trade'?'معامله تازه ثبت نشده':tradeStatus==='has-trade'?'آخرین معامله موجود':'وضعیت معامله نامشخص';
+   const tradeTime=meta?.last_trade_at?formatExchangeSyncDate(meta.last_trade_at):'زمان آخرین معامله ثبت نشده';
+   const quoteTime=meta?.quote_fetched_at?formatExchangeSyncDate(meta.quote_fetched_at):'زمان قیمت خریدوفروش ثبت نشده';
+   const tradeCell=String(r.exchange||'').toLowerCase()==='wallex'?'<span class="toman-trade-status '+tradeStatus+'">'+tradeLabel+'</span><small class="toman-trade-meta">آخرین معامله: '+safeText(tradeTime)+' · به‌روزرسانی Bid/Ask: '+safeText(quoteTime)+'</small>': '<span class="toman-trade-status unknown">اطلاعات تفکیک معامله در دسترس نیست</span>';
+   return `<tr><td dir="ltr">${formatNum(r.price_toman,0)}</td><td><span class="history-asset">${coinLogo(r.asset_symbol,'asset-logo')} <b dir="ltr">${safeText(r.asset_symbol)}</b></span></td><td>${safeText(r.asset_name_fa||'—')}</td><td><span class="toman-source">${safeText(tomanExchangeNames[r.exchange]||r.exchange)}</span></td><td dir="ltr">${r.bid_toman?formatNum(r.bid_toman,0):'—'}</td><td dir="ltr">${r.ask_toman?formatNum(r.ask_toman,0):'—'}</td><td>${percentCell(r.change_24h_pct)}</td><td>${percentCell(r.return_7d_pct)}</td><td>${percentCell(r.return_30d_pct)}</td><td>${percentCell(r.return_90d_pct)}</td><td>${percentCell(r.return_365d_pct)}</td><td dir="ltr">${r.volume_24h_toman?formatNum(r.volume_24h_toman,0):'—'}</td><td>${freshness}</td><td>${tradeCell}</td></tr>`;
  }).join('');
  renderMarkets();
  const summary=summarizeTomanMarketRows(filtered);
@@ -3394,7 +3409,10 @@ async function refreshTomanMarket(){
    const summary=Object.entries(data.sources||{}).map(([k,v])=>`${tomanExchangeNames[k]||k}: ${v.ok?'OK ('+v.count+')':'ناموفق'}`).join(' | ');
    const loaded=await loadTomanMarket();
    if(loaded===false){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما بازخوانی جدول ناموفق بود. ${summary}`,'err');return;}
-   showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد. ${summary}`, 'ok');
+   const quoteOnlyFailed=Number(data.wallex_quote_only_failed)||0;
+   const quoteOnlyInfo=` به‌روزرسانی مظنهٔ بدون معامله: ${Number(data.wallex_quote_only_succeeded)||0}/${Number(data.wallex_quote_only_requests)||0} موفق.`;
+   if(quoteOnlyFailed){showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد، اما ${quoteOnlyFailed} به‌روزرسانی مظنهٔ والکس ناموفق بود. ${summary}${quoteOnlyInfo}`,'err');}
+   else{showTomanStatus(`ذخیره ${data.saved} قیمت انجام شد. ${summary}${quoteOnlyInfo}`, 'ok');}
  }catch(e){showTomanStatus('به‌روزرسانی بازار تومانی انجام نشد: '+(e.message||String(e)), 'err')}
  finally{btn.disabled=false}
 }
