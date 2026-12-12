@@ -1820,6 +1820,12 @@ body.luxury-theme .theme-choice-group button.active{background:linear-gradient(1
 @media(max-width:420px){.golden-entry-nav{align-items:flex-start}.golden-entry-brand{font-size:18px}.golden-entry-mark{width:37px;height:37px}.golden-entry-status{padding:8px}.golden-entry-art{min-height:290px}.golden-entry-actions{display:grid;grid-template-columns:1fr}.golden-entry-actions button{width:100%}}
 @media(prefers-reduced-motion:no-preference){.golden-portal-ring{animation:portalBreath 7s ease-in-out infinite}.golden-portal-orbit{animation:portalOrbit 18s linear infinite}@keyframes portalBreath{0%,100%{filter:brightness(.96);transform:rotate(9deg) scale(1)}50%{filter:brightness(1.14);transform:rotate(9deg) scale(1.018)}}@keyframes portalOrbit{to{transform:rotate(336deg)}}}
 
+
+.golden-entry-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.golden-entry-feature{padding:13px 15px;border:1px solid rgba(209,180,124,.18);border-radius:13px;background:rgba(255,255,255,.025);color:#dce5ef;font-size:12px;line-height:1.9}
+.golden-entry-feature strong{display:block;color:#f0d18d;font-size:12px;margin-bottom:3px}
+@media(max-width:620px){.golden-entry-features{grid-template-columns:1fr;gap:7px}.golden-entry-feature{padding:10px 12px}}
+
 </style>
 <style>
 .pwa-install-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;margin:0 0 14px;border:1px solid rgba(240,185,11,.45);border-radius:14px;background:linear-gradient(110deg,rgba(240,185,11,.10),rgba(24,26,32,.96));box-shadow:0 8px 24px rgba(0,0,0,.12)}
@@ -2073,6 +2079,7 @@ body.light-theme #tab-markets .market-board-v34 .coin .price-toman{color:#805a0a
    <div class="golden-art-caption">STEP INTO THE MARKET</div>
   </div>
  </div>
+ <div class="golden-entry-features" id="goldenEntryFeatures"><div class="golden-entry-feature"><strong>بازار رمزارزها</strong>نمایش دارایی‌ها و اطلاعات بازار</div><div class="golden-entry-feature"><strong>سرمایه کاملاً مجازی</strong>تمرین بدون جابه‌جایی پول واقعی</div><div class="golden-entry-feature"><strong>تمرین معامله‌گری</strong>آشنایی عملی با سفارش‌های آزمایشی</div></div>
  <div class="golden-entry-bottom"><span><strong>تمرین با پول مجازی</strong> · بدون جابه‌جایی پول واقعی</span><span>@DigiArzMarket</span></div>
 </section>
 
@@ -4218,8 +4225,8 @@ document.addEventListener('DOMContentLoaded', () => {
  const auth = document.getElementById('authView');
  if (login && auth) login.addEventListener('click', () => auth.scrollIntoView({behavior:'smooth',block:'center'}));
  if (explore) explore.addEventListener('click', () => {
-  const note = document.querySelector('.golden-entry-note');
-  if (note) { note.textContent = 'قیمت‌های بازار را مشاهده کن و سفارش‌های آزمایشی را با موجودی مجازی تمرین کن؛ بدون واریز یا برداشت پول واقعی.'; note.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  const features = document.getElementById('goldenEntryFeatures');
+  if (features) features.scrollIntoView({behavior:'smooth',block:'center'});
  });
 });
 </script>
