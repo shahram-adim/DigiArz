@@ -45,7 +45,7 @@ test('admin authorization guard executes fail-closed behavior for real response 
     let databaseWrites = 0;
     const fetchMock = async (url, options) => {
       authorizationCalls += 1;
-      assert.match(url, /\\/rest\\/v1\\/rpc\\/is_current_user_super_admin$/);
+      assert.ok(url.endsWith('/rest/v1/rpc/is_current_user_super_admin'), 'calls only the admin authorization RPC');
       assert.equal(options.method, 'POST');
       assert.equal(options.headers.Authorization, 'Bearer test-user-token');
       return response;
