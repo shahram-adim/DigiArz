@@ -58,10 +58,21 @@ test('admin authorization guard executes fail-closed behavior for real response 
     return result;
   };
 
-  assert.equal((await runGuard({ ok: false, json: async () => true })).status, 403, 'HTTP failure denies access');
-  assert.equal((await runGuard({ ok: true, json: async () => { throw new Error('bad JSON'); } })).status, 403, 'malformed JSON denies access');
-  assert.equal((await runGuard({ ok: true, json: async () => false })).status, 403, 'false denies access');
-  assert.equal((await runGuard({ ok: true, json: async () => null })).status, 403, 'null denies access');
-  assert.equal((await runGuard({ ok: true, json: async () => 'true' })).status, 403, 'string true denies access');
-  assert.deepEqual(await runGuard({ ok: true, json: async () => true }), { status: 200, authorized: true }, 'only boolean true authorizes access');
+  for (const [label, response] of [
+    ['HTTP failure', { ok: false, json: async () => true }],
+    ['malformed JSON', { ok: true, json: async () => { throw new Error('bad JSON'); } }],
+    ['false', { ok: true, json: async () => false }],
+    ['null', { ok: true, json: async () => null }],
+    ['string true', { ok: true, json: async () => 'true' }],
+  ]) {
+    const denied = await runGuard(response);
+    assert.equal(denied.result.status, 403, label + ' denies access');
+    assert.equal(denied.providerCalls, 0, label + ' makes zero provider calls');
+    assert.equal(denied.databaseWrites, 0, label + ' makes zero database writes');
+  }
+
+  const allowed = await runGuard({ ok: true, json: async () => true });
+  assert.deepEqual(allowed.result, { status: 200, authorized: true }, 'only boolean true authorizes access');
+  assert.equal(allowed.providerCalls, 1, 'authorized path may proceed to provider work');
+  assert.equal(allowed.databaseWrites, 1, 'authorized path may proceed to database writes');
 });
