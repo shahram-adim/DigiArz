@@ -40,10 +40,12 @@ test('admin authorization guard executes fail-closed behavior for real response 
   const guardSource = source.slice(guardStart, guardEnd).replace('let adminResult: unknown;', 'let adminResult;');
 
   const runGuard = async (response) => {
-    let calls = 0;
+    let authorizationCalls = 0;
+    let providerCalls = 0;
+    let databaseWrites = 0;
     const fetchMock = async (url, options) => {
-      calls += 1;
-      assert.match(url, /\/rest\/v1\/rpc\/is_current_user_super_admin$/);
+      authorizationCalls += 1;
+      assert.match(url, /\\/rest\\/v1\\/rpc\\/is_current_user_super_admin$/);
       assert.equal(options.method, 'POST');
       assert.equal(options.headers.Authorization, 'Bearer test-user-token');
       return response;
@@ -51,11 +53,19 @@ test('admin authorization guard executes fail-closed behavior for real response 
     class MockResponse {
       static json(body, init) { return { status: init.status, body }; }
     }
-    const execute = new Function('fetch', 'Response', 'supabaseUrl', 'anonKey', 'auth',
-      'return (async () => {' + guardSource + '\nreturn { status: 200, authorized: true }; })();');
-    const result = await execute(fetchMock, MockResponse, 'https://example.supabase.co', 'anon-key', 'Bearer test-user-token');
-    assert.equal(calls, 1, 'exactly one authorization RPC call is made');
-    return result;
+    const execute = new Function('fetch', 'Response', 'supabaseUrl', 'anonKey', 'auth', 'provider', 'write',
+      'return (async () => {' + guardSource + '\\nawait provider(); await write(); return { status: 200, authorized: true }; })();');
+    const result = await execute(
+      fetchMock,
+      MockResponse,
+      'https://example.supabase.co',
+      'anon-key',
+      'Bearer test-user-token',
+      async () => { providerCalls += 1; },
+      async () => { databaseWrites += 1; }
+    );
+    assert.equal(authorizationCalls, 1, 'exactly one authorization RPC call is made');
+    return { result, providerCalls, databaseWrites };
   };
 
   for (const [label, response] of [
