@@ -30,6 +30,14 @@ jobs:
           node-version: 20
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
+      - name: Verify live read-only Bit24 and Kifpool provider contracts
+        env:
+          BIT24_API_KEY: ${{ secrets.BIT24_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node tests/toman-provider-live-contract.cjs
+      - name: Audit live Gate.io and KuCoin order rules for enabled demo pairs
+        run: node tests/live-venue-order-rules-audit.cjs
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
           PGPASSWORD: postgres
@@ -38,7 +46,8 @@ jobs:
           sudo apt-get install -y postgresql-client
           psql -h localhost -U postgres -d digiarz_test -v ON_ERROR_STOP=1 \
             -f supabase/tests/exact_decimal_arithmetic.sql \
-            -f supabase/tests/toman_market_upsert_idempotency.sql
+            -f supabase/tests/toman_market_upsert_idempotency.sql \
+            -f supabase/tests/market_prices_with_toman_micro_price_precision.sql
       - name: Rehearse exact-decimal schema widening in disposable PostgreSQL
         env:
           PGPASSWORD: postgres
@@ -279,5 +288,171 @@ jobs:
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_history_race_test;"
           DB_NAME=digiarz_toman_history_race_test bash supabase/tests/toman_market_history_atomicity.sh
+
+      - name: Apply and verify fractional USD-to-Toman fallback view migration in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_usd_toman_view_test;"
+          psql -h localhost -U postgres -d digiarz_usd_toman_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/market_prices_with_toman_view_migration_setup.sql \
+            -f supabase/drafts/2026-12-05_preserve_fractional_toman_in_usd_fallback_view.sql \
+            -f supabase/tests/market_prices_with_toman_view_migration_verify.sql
+
+      - name: Rehearse additive freshness-gated exact Toman fallback for enabled demo pairs
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_usd_toman_exact_view_test;"
+          psql -h localhost -U postgres -d digiarz_usd_toman_exact_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/market_prices_with_toman_exact_setup.sql \
+            -f supabase/drafts/2026-12-05_add_versioned_fractional_toman_view.sql \
+            -f supabase/tests/market_prices_with_toman_exact_verify.sql
+
+      - name: Rehearse exact Toman provider price precision widening
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            -f supabase/tests/toman_price_precision_widening_verify.sql
+
+      - name: Verify Toman precision widening rejects out-of-range values atomically
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_negative_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_negative_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_preflight_negative.sql
+          if psql -h localhost -U postgres -d digiarz_toman_price_precision_negative_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            > /tmp/digiarz-toman-precision-negative.log 2>&1; then
+            cat /tmp/digiarz-toman-precision-negative.log
+            echo "Expected numeric(40,22) capacity preflight rejection."
+            exit 1
+          fi
+          cat /tmp/digiarz-toman-precision-negative.log
+          if ! grep -Eiq 'exceed numeric\(40,22\) capacity' /tmp/digiarz-toman-precision-negative.log; then
+            echo "Toman precision migration failed for an unexpected reason."
+            exit 1
+          fi
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_negative_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
+
+      - name: Verify Toman precision widening rolls back after dependent-object failure
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_atomic_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_atomic_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_atomic_blocker.sql
+          if psql -h localhost -U postgres -d digiarz_toman_price_precision_atomic_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            > /tmp/digiarz-toman-precision-atomic.log 2>&1; then
+            cat /tmp/digiarz-toman-precision-atomic.log
+            echo "Expected dependent-view DDL failure."
+            exit 1
+          fi
+          cat /tmp/digiarz-toman-precision-atomic.log
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_atomic_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
+
+      - name: Verify Toman precision widening honors lock timeout atomically
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_lock_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql
+          PGAPPNAME=digiarz_toman_precision_lock_blocker psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test \
+            -v ON_ERROR_STOP=1 -c "BEGIN; LOCK TABLE public.market_toman_prices IN ACCESS SHARE MODE; SELECT pg_sleep(8); COMMIT;" \
+            > /tmp/digiarz-toman-precision-lock-blocker.log 2>&1 &
+          LOCK_PID=$!
+          LOCK_READY=0
+          for attempt in $(seq 1 40); do
+            ACTIVE=$(psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -At \
+              -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='digiarz_toman_precision_lock_blocker' AND state='active' AND query LIKE '%pg_sleep(8)%';")
+            if [ "$ACTIVE" = "1" ]; then LOCK_READY=1; break; fi
+            sleep 0.25
+          done
+          if [ "$LOCK_READY" != "1" ]; then
+            cat /tmp/digiarz-toman-precision-lock-blocker.log
+            kill "$LOCK_PID" || true
+            echo "Timed out waiting for Toman precision lock blocker."
+            exit 1
+          fi
+          if psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
+            -f supabase/drafts/2026-12-03_toman_price_precision_widening.sql \
+            > /tmp/digiarz-toman-precision-lock.log 2>&1; then
+            cat /tmp/digiarz-toman-precision-lock.log
+            wait "$LOCK_PID"
+            echo "Expected Toman precision lock_timeout rejection."
+            exit 1
+          fi
+          cat /tmp/digiarz-toman-precision-lock.log
+          if ! grep -Eiq 'lock timeout|canceling statement due to lock timeout' /tmp/digiarz-toman-precision-lock.log; then
+            wait "$LOCK_PID"
+            echo "Toman precision migration failed for a reason other than lock timeout."
+            exit 1
+          fi
+          wait "$LOCK_PID"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_lock_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_verify_unchanged.sql
+
+      - name: Rehearse Toman precision widening with dependent performance view
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_price_precision_view_test;"
+          psql -h localhost -U postgres -d digiarz_toman_price_precision_view_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_view_setup.sql \
+            -f supabase/migrations/20261204103000_widen_toman_price_precision_preserve_view.sql \
+            -f supabase/tests/toman_price_precision_widening_verify.sql \
+            -f supabase/tests/toman_price_precision_widening_view_verify.sql
+
+      - name: Reconcile already-widened Production Toman schema without rewriting numeric columns
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_precision_existing_test;"
+          psql -h localhost -U postgres -d digiarz_toman_precision_existing_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_price_precision_widening_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_already_applied_setup.sql \
+            -f supabase/tests/toman_price_precision_widening_view_setup.sql \
+            -f supabase/migrations/20261204103000_widen_toman_price_precision_preserve_view.sql \
+            -f supabase/tests/toman_price_precision_widening_verify.sql \
+            -f supabase/tests/toman_price_precision_widening_view_verify.sql
+
+      - name: Rehearse Vault-backed Toman scheduler and protect order Cron jobs
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_scheduler_test;"
+          psql -h localhost -U postgres -d digiarz_toman_scheduler_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/toman_scheduler_migration_setup.sql \
+            -f supabase/migrations/20261204110000_add_vault_backed_toman_refresh_scheduler.sql \
+            -f supabase/tests/toman_scheduler_migration_verify.sql
+
+      - name: Run atomic Toman refresh lease two-session regression
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_refresh_lease_test;"
+          DB_NAME=digiarz_toman_refresh_lease_test bash supabase/tests/toman_market_refresh_lease_atomicity.sh
+
+      - name: Rehearse admin market read RPC authorization and anonymous ACL hardening
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_admin_market_rpc_security_test;"
+          psql -h localhost -U postgres -d digiarz_admin_market_rpc_security_test -v ON_ERROR_STOP=1 \
+            -f supabase/tests/admin_market_read_rpcs_security_setup.sql \
+            -f supabase/drafts/2026-12-03_harden_admin_market_read_rpcs.sql \
+            -f supabase/tests/admin_market_read_rpcs_security_verify.sql
 
 # TP/SL conditional worker diagnostics are enabled in the isolated CI fixture.

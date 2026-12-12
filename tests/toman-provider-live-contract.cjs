@@ -1,0 +1,180 @@
+const assert = require("node:assert/strict");
+
+async function request(url, init, label, parseBody = JSON.parse) {
+  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`${label} HTTP ${response.status}: ${body.slice(0, 500)}`);
+  }
+  let payload;
+  try { payload = parseBody(body); }
+  catch { throw new Error(`${label} returned non-JSON response: ${body.slice(0, 300)}`); }
+  return payload;
+}
+
+(async () => {
+  const bit24Endpoint = "https://pro.bit24.cash/api/v3/markets";
+  const bit24First = await request(bit24Endpoint + "?per_page=100&page=1", {}, "Bit24 public markets page 1");
+  assert.ok(Array.isArray(bit24First?.data?.results), "Bit24 public data.results missing");
+  const bit24LastPage = Number.parseInt(String(bit24First.data.last_page ?? ""), 10);
+  const bit24Total = Number.parseInt(String(bit24First.data.total_data ?? ""), 10);
+  assert.ok(Number.isInteger(bit24LastPage) && bit24LastPage >= 1 && bit24LastPage <= 20,
+    "Bit24 public last_page metadata invalid");
+  assert.ok(Number.isInteger(bit24Total) && bit24Total >= bit24First.data.results.length,
+    "Bit24 public total_data metadata invalid");
+  const bit24Rest = await Promise.all(Array.from({ length: bit24LastPage - 1 }, async (_, index) => {
+    const pageNumber = index + 2;
+    const page = await request(bit24Endpoint + "?per_page=100&page=" + pageNumber, {},
+      "Bit24 public markets page " + pageNumber);
+    assert.ok(Array.isArray(page?.data?.results)
+      && Number.parseInt(String(page?.data?.current_page ?? ""), 10) === pageNumber,
+      "Bit24 public page pagination contract mismatch");
+    return page.data.results;
+  }));
+  const bit24Markets = [...bit24First.data.results, ...bit24Rest.flat()];
+  assert.equal(bit24Markets.length, bit24Total, "Bit24 public page count differs from total_data");
+  const bit24ActiveIrt = bit24Markets.filter(market =>
+    String(market?.quote_coin?.symbol ?? market?.quote_coin_symbol ?? "").toUpperCase() === "IRT"
+    && market?.is_active !== false && market?.is_active !== 0 && market?.is_active !== "0"
+    && /^[0-9]+(?:[.][0-9]+)?$/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
+    && /[1-9]/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
+  );
+  assert.ok(bit24ActiveIrt.length > 0, "Bit24 public feed has no active priced IRT markets");
+  const bit24Scales = bit24ActiveIrt.map(market =>
+    String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1]?.length ?? 0
+  );
+  const bit24Significant = bit24ActiveIrt.map(market =>
+    (String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1] ?? "").replace(/0+$/, "").length
+  );
+  console.log(`Bit24 public precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; raw_over_10=${bit24Scales.filter(scale => scale > 10).length}; significant_over_10=${bit24Significant.filter(scale => scale > 10).length}; active_priced_irt_markets=${bit24ActiveIrt.length}`);
+  console.log("Bit24 public market contract PASS: no API key; pages=" + bit24LastPage + "; markets=" + bit24Markets.length);
+  if (process.env.BIT24_API_KEY) {
+    console.log("Bit24 optional authenticated wallet endpoint configured; not required for public market prices.");
+  } else {
+    console.log("Bit24 authenticated account endpoint not configured; public market feed remains independently validated.");
+  }
+
+  const { KIFPOOL_HEADER_COINS_QUERY, parseKifpoolGraphQLText } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
+  const kifpoolBody = {
+    operationName: "headerCoins",
+    variables: { search: "", offset: 0, limit: 2000 },
+    extensions: {
+      persistedQuery: {
+        version: 1,
+        sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c"
+      }
+    }
+  };
+  const kifpoolRequest = body => request(
+    "https://kifpool.me/api/graphql",
+    {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        origin: "https://kifpool.me",
+        referer: "https://kifpool.me/markets",
+        "user-agent": "DigiArz-readonly-contract-check/1.0"
+      },
+      body: JSON.stringify(body)
+    },
+    "Kifpool headerCoins GraphQL",
+    parseKifpoolGraphQLText
+  );
+  let kifpool = await kifpoolRequest(kifpoolBody);
+  if ((kifpool?.errors ?? []).some(error => error?.extensions?.code === "PERSISTED_QUERY_NOT_FOUND")) {
+    kifpool = await kifpoolRequest({ ...kifpoolBody, query: KIFPOOL_HEADER_COINS_QUERY });
+  }
+  assert.ok(!Array.isArray(kifpool?.errors) || kifpool.errors.length === 0,
+    `Kifpool GraphQL errors after APQ retry: ${JSON.stringify(kifpool?.errors ?? []).slice(0, 500)}`);
+  console.log("Kifpool live fields:", JSON.stringify({ topLevelKeys: Object.keys(kifpool || {}), dataKeys: Object.keys(kifpool?.data || {}), coinListKeys: Object.keys(kifpool?.data?.coinList || {}), errors: kifpool?.errors }));
+  const coins = kifpool?.data?.coinList?.coins;
+  assert.ok(Array.isArray(coins) && coins.length > 0, "Kifpool data.coinList.coins is missing or empty");
+  const priced = coins.filter((coin) => /^\d+(?:\.\d+)?$/.test(String(coin?.priceSellIRT ?? "")));
+  assert.ok(priced.length > 0, "Kifpool coins do not expose decimal-string priceSellIRT");
+  const kifpoolDecimals = priced.map(coin => ({ symbol: String(coin?.symbol ?? ""), value: String(coin.priceSellIRT), fraction: String(coin.priceSellIRT).split(".")[1] ?? "" }));
+  const kifpoolScales = kifpoolDecimals.map(item => item.fraction.length);
+  const significantScales = kifpoolDecimals.map(item => item.fraction.replace(/0+$/, "").length);
+  const overScaleSamples = kifpoolDecimals.filter(item => item.fraction.length > 10).slice(0, 12).map(({ symbol, value }) => ({ symbol, value }));
+  console.log(`Kifpool price precision audit: max_fractional_digits=${Math.max(...kifpoolScales)}; raw_over_10=${kifpoolScales.filter(scale => scale > 10).length}; max_nontrailing_fractional_digits=${Math.max(...significantScales)}; significant_over_10=${significantScales.filter(scale => scale > 10).length}; sampled_prices=${kifpoolScales.length}`);
+  console.log("Kifpool >10-digit raw price samples:", JSON.stringify(overScaleSamples));
+
+  // Optional read-only join against the active, uniquely matched Production catalog.
+  // This is deliberately skipped when the GitHub Actions secrets are not configured.
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (supabaseUrl && serviceRoleKey) {
+    const catalogUrl = new URL("/rest/v1/exchange_asset_observations", supabaseUrl);
+    catalogUrl.searchParams.set("select", "base_symbol,coingecko_id,match_status,is_active");
+    catalogUrl.searchParams.set("exchange", "eq.kifpool");
+    catalogUrl.searchParams.set("match_status", "eq.matched");
+    catalogUrl.searchParams.set("coingecko_id", "not.is.null");
+    catalogUrl.searchParams.set("is_active", "eq.true");
+    const catalog = [];
+    for (let offset = 0; ; offset += 1000) {
+      const response = await fetch(catalogUrl.toString(), {
+        headers: {
+          apikey: serviceRoleKey,
+          authorization: "Bearer " + serviceRoleKey,
+          "Range-Unit": "items",
+          Range: offset + "-" + (offset + 999),
+        },
+        signal: AbortSignal.timeout(15000),
+      });
+      const body = await response.text();
+      if (!response.ok) throw new Error("Supabase Kifpool catalog HTTP " + response.status + ": " + body.slice(0, 300));
+      const page = JSON.parse(body);
+      assert.ok(Array.isArray(page), "Supabase Kifpool catalog page is not an array");
+      catalog.push(...page);
+      if (page.length < 1000) break;
+      if (offset >= 9000) throw new Error("Supabase Kifpool catalog exceeded safe pagination limit");
+    }
+    const unique = new Map();
+    const ambiguous = new Set();
+    for (const asset of catalog) {
+      const symbol = String(asset?.base_symbol ?? "").trim().toUpperCase();
+      const id = String(asset?.coingecko_id ?? "").trim();
+      if (!symbol || !id || asset?.match_status !== "matched" || asset?.is_active !== true) continue;
+      if (unique.has(symbol) && unique.get(symbol) !== id) ambiguous.add(symbol);
+      else unique.set(symbol, id);
+    }
+    const matchedPrices = priced.filter(coin => {
+      const symbol = String(coin?.symbol ?? "").trim().toUpperCase();
+      return unique.has(symbol) && !ambiguous.has(symbol);
+    });
+    const matchedFractions = matchedPrices.map(coin => String(coin.priceSellIRT).split(".")[1] ?? "");
+    const matchedNonTrailing = matchedFractions.map(value => value.replace(/0+$/, ""));
+    const roundedToTen = value => {
+      const [whole, fraction = ""] = String(value).split(".");
+      const digits = fraction.padEnd(11, "0");
+      let units = BigInt(whole) * 10000000000n + BigInt(digits.slice(0, 10) || "0");
+      if (digits[10] >= "5") units += 1n;
+      const roundedWhole = units / 10000000000n;
+      const roundedFraction = String(units % 10000000000n).padStart(10, "0");
+      return roundedWhole + "." + roundedFraction;
+    };
+    const roundedSamples = matchedPrices
+      .filter(coin => String(coin.priceSellIRT) !== roundedToTen(coin.priceSellIRT))
+      .slice(0, 12)
+      .map(coin => ({ symbol: coin.symbol, raw: String(coin.priceSellIRT), numeric_30_10: roundedToTen(coin.priceSellIRT) }));
+    console.log(
+      "Kifpool matched-catalog precision audit: " +
+      JSON.stringify({
+        active_unique_matched_catalog_rows: unique.size - ambiguous.size,
+        ambiguous_symbols: ambiguous.size,
+        matched_prices: matchedPrices.length,
+        raw_over_10: matchedFractions.filter(value => value.length > 10).length,
+        nontrailing_fraction_over_10: matchedNonTrailing.filter(value => value.length > 10).length,
+        max_fractional_digits: Math.max(0, ...matchedFractions.map(value => value.length)),
+        changed_by_numeric_30_10_rounding: matchedPrices.filter(coin => String(coin.priceSellIRT) !== roundedToTen(coin.priceSellIRT)).length,
+        samples: roundedSamples,
+      })
+    );
+  } else {
+    console.log("Kifpool matched-catalog precision audit SKIPPED: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured.");
+  }
+  console.log(`Kifpool live contract PASS: ${coins.length} coins; ${priced.length} with priceSellIRT`);
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

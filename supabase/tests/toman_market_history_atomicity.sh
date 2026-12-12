@@ -45,7 +45,7 @@ CREATE INDEX market_toman_history_lookup_idx
 SQL
 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
-  -f supabase/drafts/2026-11-30_atomic_toman_history_writer.sql
+  -f supabase/migrations/20261203120000_add_atomic_toman_market_history_writer.sql
 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -v ON_ERROR_STOP=1 <<'SQL'
 CREATE FUNCTION public.digiarz_test_pause_toman_history_insert()
@@ -157,6 +157,7 @@ DECLARE
   v_function_oid oid;
   v_security_definer boolean;
   v_owner text;
+  v_payload jsonb;
 BEGIN
   SELECT count(*), max(price_toman)
   INTO v_count, v_price
@@ -217,6 +218,46 @@ BEGIN
   END IF;
   IF NOT pg_catalog.has_function_privilege('service_role', v_function_oid, 'EXECUTE') THEN
     RAISE EXCEPTION 'service_role cannot execute the atomic history function';
+  END IF;
+
+  -- Reject malformed batches atomically and preserve existing rows.
+  BEGIN
+    PERFORM public.record_toman_market_price_history(
+      '[{"exchange":"not-approved","asset_symbol":"BTC","price_toman":1}]'::jsonb,
+      '2026-11-30T12:00:00Z'::timestamptz
+    );
+    RAISE EXCEPTION 'unapproved exchange unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.record_toman_market_price_history(
+      '[{"exchange":"nobitex","asset_symbol":"BTC","price_toman":-1}]'::jsonb,
+      '2026-11-30T12:00:00Z'::timestamptz
+    );
+    RAISE EXCEPTION 'negative price unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM public.record_toman_market_price_history('{"not":"an array"}'::jsonb, NULL);
+    RAISE EXCEPTION 'non-array payload unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    SELECT pg_catalog.jsonb_agg(
+      pg_catalog.jsonb_build_object('exchange','nobitex','asset_symbol','BTC','price_toman',1)
+    ) INTO v_payload
+    FROM pg_catalog.generate_series(1, 5001);
+    PERFORM public.record_toman_market_price_history(v_payload, NULL);
+    RAISE EXCEPTION 'oversized payload unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  SELECT count(*) INTO v_count FROM public.market_toman_price_history;
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'invalid payload changed history rows; expected 3, found %', v_count;
   END IF;
 END
 $verify$;

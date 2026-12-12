@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { KIFPOOL_HEADER_COINS_QUERY, parseKifpoolGraphQLText } from "../refresh-toman-market-prices/approved-providers.mjs";
 
 const KIFPOOL_BODY = {
   operationName: "headerCoins",
@@ -122,25 +123,37 @@ Deno.serve(async (req: Request) => {
   const results: Record<string, unknown>[] = [];
   for (const ex of EXCHANGES) {
     try {
-      const response = ex.kind === "kifpool"
-        ? await fetch(ex.url, {
-            method: "POST",
-            headers: {
-              accept: "application/json",
-              "content-type": "application/json",
-              origin: "https://kifpool.me",
-              referer: "https://kifpool.me/markets",
-              "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
-            },
-            body: JSON.stringify(KIFPOOL_BODY),
-            signal: AbortSignal.timeout(15000),
-          })
-        : await fetch(ex.url, {
-            headers: { accept: "application/json", "user-agent": "DigiArz-market-catalog/1.0" },
-            signal: AbortSignal.timeout(12000),
-          });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
+      let payload: unknown;
+      if (ex.kind === "kifpool") {
+        const requestInit = (body: Record<string, unknown>): RequestInit => ({
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+            origin: "https://kifpool.me",
+            referer: "https://kifpool.me/markets",
+            "user-agent": "Mozilla/5.0 DigiArz-market-catalog/1.0",
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(15000),
+        });
+        let response = await fetch(ex.url, requestInit(KIFPOOL_BODY));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        payload = parseKifpoolGraphQLText(await response.text());
+        const errors = (payload as { errors?: Array<{ extensions?: { code?: string } }> })?.errors ?? [];
+        if (errors.some(error => error.extensions?.code === "PERSISTED_QUERY_NOT_FOUND")) {
+          response = await fetch(ex.url, requestInit({ ...KIFPOOL_BODY, query: KIFPOOL_HEADER_COINS_QUERY }));
+          if (!response.ok) throw new Error(`APQ retry HTTP ${response.status}`);
+          payload = parseKifpoolGraphQLText(await response.text());
+        }
+      } else {
+        const response = await fetch(ex.url, {
+          headers: { accept: "application/json", "user-agent": "DigiArz-market-catalog/1.0" },
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        payload = await response.json();
+      }
       if (ex.kind === "kifpool" && (!payload?.data?.coinList?.coins || payload?.errors?.length)) {
         throw new Error("Kifpool persisted GraphQL market query failed");
       }
