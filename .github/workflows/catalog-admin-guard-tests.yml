@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - audit/kifpool-graphql-identity-fields-2026-12-11
+      - audit/admin-rpc-boolean-guard-2026-12-11
 
 permissions:
   contents: read
