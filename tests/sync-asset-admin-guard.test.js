@@ -37,7 +37,7 @@ test('admin authorization guard executes fail-closed behavior for real response 
   const guardStart = source.indexOf('const adminCheck = await fetch(');
   const guardEnd = source.indexOf('const results:', guardStart);
   assert.ok(guardStart >= 0 && guardEnd > guardStart, 'authorization guard boundaries exist');
-  const guardSource = source.slice(guardStart, guardEnd);
+  const guardSource = source.slice(guardStart, guardEnd).replace('let adminResult: unknown;', 'let adminResult;');
 
   const runGuard = async (response) => {
     let calls = 0;
