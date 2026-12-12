@@ -1,7 +1,7 @@
 -- Disposable PostgreSQL CI fixtures only; never run against Supabase Production.
 INSERT INTO public.profiles(id,is_active) VALUES
  ('75000000-0000-0000-0000-000000000005',true),
- ('76000000-0000-0000-0000-000000000006',false);
+ ('76000000-0000-0000-0000-000000000006',true);
 INSERT INTO public.demo_trading_pairs VALUES ('BTCUSDT','USDT',true);
 INSERT INTO public.market_prices VALUES ('BTCUSDT',12.000000000000000001,now());
 INSERT INTO public.wallets(user_id,balance_usdt) VALUES
@@ -19,6 +19,8 @@ INSERT INTO public.conditional_orders(id,order_id,user_id,symbol,side,order_kind
 INSERT INTO public.order_reservations(id,order_id,user_id,asset,reserved_amount,consumed_amount,released_amount,status) VALUES
  ('75000000-0000-0000-0000-000000000215','75000000-0000-0000-0000-000000000015','75000000-0000-0000-0000-000000000005','BTC',1.000000000000000001,0,0,'reserved'),
  ('76000000-0000-0000-0000-000000000226','76000000-0000-0000-0000-000000000026','76000000-0000-0000-0000-000000000006','BTC',1.000000000000000001,0,0,'reserved');
+-- Model a user becoming inactive after the conditional order was accepted.
+UPDATE public.profiles SET is_active=false WHERE id='76000000-0000-0000-0000-000000000006';
 
 CREATE OR REPLACE FUNCTION public.cancel_conditional_exit_order(p_order_id uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''

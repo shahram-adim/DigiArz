@@ -1,0 +1,368 @@
+{
+  "snapshot_date": "2026-12-04",
+  "project_ref": "gfoaubfilhttnwjykaox",
+  "source": "Supabase applied migration ledger read-only snapshot on 2026-12-04; first 55 SQL bodies recovered from ledger statements, last four Toman source snapshots copied from the rollout branch associated with the applied versions.",
+  "production_mutations": false,
+  "warning": "Evidence manifest only. Recovered SQL is not a replay set; do not move into supabase/migrations or run db push.",
+  "count": 59,
+  "entries": [
+    {
+      "version": "20261113153808",
+      "ledger_name": "approved_wallet_defaults_fees_and_coin_reviews",
+      "archive_path": "supabase/recovered_migrations/20261113153808_approved_wallet_defaults_fees_and_coin_reviews.sql",
+      "git_blob_sha": "651f4374cdd5822094c575aedc6d99247a37725a"
+    },
+    {
+      "version": "20261113154323",
+      "ledger_name": "assign_confirmed_super_admin",
+      "archive_path": "supabase/recovered_migrations/20261113154323_assign_confirmed_super_admin.sql",
+      "git_blob_sha": "a34c1513a744922ab9f3310f02381a37fc92f24e"
+    },
+    {
+      "version": "20261113154736",
+      "ledger_name": "secure_admin_wallet_management",
+      "archive_path": "supabase/recovered_migrations/20261113154736_secure_admin_wallet_management.sql",
+      "git_blob_sha": "fdbef08c57ce2081fc020165a10ac90ac13fcec3"
+    },
+    {
+      "version": "20261113154750",
+      "ledger_name": "add_admin_role_probe",
+      "archive_path": "supabase/recovered_migrations/20261113154750_add_admin_role_probe.sql",
+      "git_blob_sha": "2882a9abd73b3c0fbad0b29feded86baaf4c22f5"
+    },
+    {
+      "version": "20261113154844",
+      "ledger_name": "use_toman_units_in_admin_credit_ui",
+      "archive_path": "supabase/recovered_migrations/20261113154844_use_toman_units_in_admin_credit_ui.sql",
+      "git_blob_sha": "30a9e0492eac77aa6c2b560abb30b9874014be9c"
+    },
+    {
+      "version": "20261113154926",
+      "ledger_name": "move_admin_privilege_logic_to_private_schema",
+      "archive_path": "supabase/recovered_migrations/20261113154926_move_admin_privilege_logic_to_private_schema.sql",
+      "git_blob_sha": "677db72788af34cb7a5c20516dd0b65ba2e97876"
+    },
+    {
+      "version": "20261113161641",
+      "ledger_name": "enforce_active_accounts_in_demo_trade_and_limit_engine",
+      "archive_path": "supabase/recovered_migrations/20261113161641_enforce_active_accounts_in_demo_trade_and_limit_engine.sql",
+      "git_blob_sha": "7ee139c0290038f36510fdb5582b7527bf931ad2"
+    },
+    {
+      "version": "20261113162051",
+      "ledger_name": "add_demo_take_profit_stop_loss_engine",
+      "archive_path": "supabase/recovered_migrations/20261113162051_add_demo_take_profit_stop_loss_engine.sql",
+      "git_blob_sha": "77c9a95e014c8fc50019c6bcdd4e431ad439ace1"
+    },
+    {
+      "version": "20261113162130",
+      "ledger_name": "lock_market_price_during_conditional_execution",
+      "archive_path": "supabase/recovered_migrations/20261113162130_lock_market_price_during_conditional_execution.sql",
+      "git_blob_sha": "67ff3c4e69c945f361261bdd5abca08bc36ff45d"
+    },
+    {
+      "version": "20261113162154",
+      "ledger_name": "record_conditional_reservation_consumption",
+      "archive_path": "supabase/recovered_migrations/20261113162154_record_conditional_reservation_consumption.sql",
+      "git_blob_sha": "06290a2d779543a9d8e5bfc31ad7785c83a31a1b"
+    },
+    {
+      "version": "20261113162233",
+      "ledger_name": "index_conditional_execution_order_reference",
+      "archive_path": "supabase/recovered_migrations/20261113162233_index_conditional_execution_order_reference.sql",
+      "git_blob_sha": "fab6beaf37bccde30e182c139722161dbbb8353b"
+    },
+    {
+      "version": "20261113163743",
+      "ledger_name": "20261113170000_recover_stalled_crypto_asset_sync",
+      "archive_path": "supabase/recovered_migrations/20261113163743_recover_stalled_crypto_asset_sync.sql",
+      "git_blob_sha": "cf23c521d98d18da9bb252a990fa94a641fc2697"
+    },
+    {
+      "version": "20261113163947",
+      "ledger_name": "20261113171000_add_admin_curated_market_assets",
+      "archive_path": "supabase/recovered_migrations/20261113163947_add_admin_curated_market_assets.sql",
+      "git_blob_sha": "efc4b35c35850d37a3092cb640a54dbcb690fe54"
+    },
+    {
+      "version": "20261113164521",
+      "ledger_name": "20261113172000_harden_admin_market_listing_access",
+      "archive_path": "supabase/recovered_migrations/20261113164521_harden_admin_market_listing_access.sql",
+      "git_blob_sha": "e68470ec3eb35336b2bc23ef1bc4575e60cf6e01"
+    },
+    {
+      "version": "20261113165725",
+      "ledger_name": "20261113180000_add_admin_pair_activation_engine",
+      "archive_path": "supabase/recovered_migrations/20261113165725_add_admin_pair_activation_engine.sql",
+      "git_blob_sha": "b5523a6e5586c100010a103fc76785d6a7f36c25"
+    },
+    {
+      "version": "20261113165747",
+      "ledger_name": "20261113180500_fix_market_price_decimal_parser",
+      "archive_path": "supabase/recovered_migrations/20261113165747_fix_market_price_decimal_parser.sql",
+      "git_blob_sha": "5f3d1862e30275270616d74bd4b27b7f6221a576"
+    },
+    {
+      "version": "20261113165806",
+      "ledger_name": "20261113181000_show_live_prices_for_curated_assets",
+      "archive_path": "supabase/recovered_migrations/20261113165806_show_live_prices_for_curated_assets.sql",
+      "git_blob_sha": "9331cf8a880b405ebdcbe24491bb6e4532defce1"
+    },
+    {
+      "version": "20261113170056",
+      "ledger_name": "20261113182000_rate_limit_manual_market_refresh",
+      "archive_path": "supabase/recovered_migrations/20261113170056_rate_limit_manual_market_refresh.sql",
+      "git_blob_sha": "3051bd3e23062e120b276f1c0c9284787a5f9c50"
+    },
+    {
+      "version": "20261113170216",
+      "ledger_name": "20261113183000_index_market_pair_admin_audit",
+      "archive_path": "supabase/recovered_migrations/20261113170216_index_market_pair_admin_audit.sql",
+      "git_blob_sha": "884fa1694ac397bb9dd47912f5e3090531ed0e50"
+    },
+    {
+      "version": "20261113170328",
+      "ledger_name": "20261113184000_prevent_curated_ticker_collisions",
+      "archive_path": "supabase/recovered_migrations/20261113170328_prevent_curated_ticker_collisions.sql",
+      "git_blob_sha": "af4d05c790c78598e0adb9d5ee55911d8eea0dfc"
+    },
+    {
+      "version": "20261113173506",
+      "ledger_name": "admin_on_demand_crypto_asset_refresh",
+      "archive_path": "supabase/recovered_migrations/20261113173506_admin_on_demand_crypto_asset_refresh.sql",
+      "git_blob_sha": "db84357735e79c03b554bff29a79d8cacd9a92d2"
+    },
+    {
+      "version": "20261113175312",
+      "ledger_name": "allow_existing_pair_in_admin_asset_listing",
+      "archive_path": "supabase/recovered_migrations/20261113175312_allow_existing_pair_in_admin_asset_listing.sql",
+      "git_blob_sha": "9a706ed923a15fb7663d5bf53500fc5aa688c094"
+    },
+    {
+      "version": "20261113181827",
+      "ledger_name": "add_stop_limit_order_engine",
+      "archive_path": "supabase/recovered_migrations/20261113181827_add_stop_limit_order_engine.sql",
+      "git_blob_sha": "a30f673bd2ba14954eeddb2d9af0b7a80c36ecbd"
+    },
+    {
+      "version": "20261114143035",
+      "ledger_name": "get_my_order_reservations_rpc",
+      "archive_path": "supabase/recovered_migrations/20261114143035_get_my_order_reservations_rpc.sql",
+      "git_blob_sha": "9c9064fc9b953c38f04a0c1f004eb2fa45d3692f"
+    },
+    {
+      "version": "20261115101709",
+      "ledger_name": "create_exchange_asset_observations",
+      "archive_path": "supabase/recovered_migrations/20261115101709_create_exchange_asset_observations.sql",
+      "git_blob_sha": "085e6835888f659d7aef2b5a0a738a2ea072d832"
+    },
+    {
+      "version": "20261115102729",
+      "ledger_name": "schedule_iran_exchange_asset_sync",
+      "archive_path": "supabase/recovered_migrations/20261115102729_schedule_iran_exchange_asset_sync.sql",
+      "git_blob_sha": "d0f5726b6c7a3ff1fc6342bc6e7a5e0c054163e7"
+    },
+    {
+      "version": "20261115102927",
+      "ledger_name": "fix_exchange_sync_response_json_cast",
+      "archive_path": "supabase/recovered_migrations/20261115102927_fix_exchange_sync_response_json_cast.sql",
+      "git_blob_sha": "d02e6c5ec05a918be3b34c4e4f4d9a672c8f8d0b"
+    },
+    {
+      "version": "20261115103227",
+      "ledger_name": "auto_list_verified_exchange_assets",
+      "archive_path": "supabase/recovered_migrations/20261115103227_auto_list_verified_exchange_assets.sql",
+      "git_blob_sha": "cd8b1752cedc4259211b9c731b870ebed5244ff0"
+    },
+    {
+      "version": "20261115103507",
+      "ledger_name": "schedule_bit24_exchange_asset_sync",
+      "archive_path": "supabase/recovered_migrations/20261115103507_schedule_bit24_exchange_asset_sync.sql",
+      "git_blob_sha": "553d72accb556923d2a5ff002577cf36727f7059"
+    },
+    {
+      "version": "20261115105721",
+      "ledger_name": "admin_exchange_asset_sync_monitoring",
+      "archive_path": "supabase/recovered_migrations/20261115105721_admin_exchange_asset_sync_monitoring.sql",
+      "git_blob_sha": "0dabd0251e5b7437e265b63260d910f59db82762"
+    },
+    {
+      "version": "20261115105956",
+      "ledger_name": "restrict_exchange_sync_worker_execution",
+      "archive_path": "supabase/recovered_migrations/20261115105956_restrict_exchange_sync_worker_execution.sql",
+      "git_blob_sha": "de1bda33782e5a7920df872a57e574a995158c4d"
+    },
+    {
+      "version": "20261115125926",
+      "ledger_name": "expand_market_price_precision_for_micro_assets",
+      "archive_path": "supabase/recovered_migrations/20261115125926_expand_market_price_precision_for_micro_assets.sql",
+      "git_blob_sha": "ce454e40a8947b34836134c52fc6cb89eb14d5d2"
+    },
+    {
+      "version": "20261115130430",
+      "ledger_name": "fetch_coin_gecko_market_price_overflow_ids",
+      "archive_path": "supabase/recovered_migrations/20261115130430_fetch_coin_gecko_market_price_overflow_ids.sql",
+      "git_blob_sha": "fac4210c92b496d4bf619e298c12d2a7306be74e"
+    },
+    {
+      "version": "20261115134357",
+      "ledger_name": "add_kifpool_to_scheduled_exchange_asset_sync",
+      "archive_path": "supabase/recovered_migrations/20261115134357_add_kifpool_to_scheduled_exchange_asset_sync.sql",
+      "git_blob_sha": "b352ac09364bdc00b329ace4f6b01d7b13ff08db"
+    },
+    {
+      "version": "20261115134855",
+      "ledger_name": "avoid_relisting_unchanged_exchange_asset_matches",
+      "archive_path": "supabase/recovered_migrations/20261115134855_avoid_relisting_unchanged_exchange_asset_matches.sql",
+      "git_blob_sha": "d6843d2fa2b58063366886172478da95d08b5ee3"
+    },
+    {
+      "version": "20261115135818",
+      "ledger_name": "prefer_kifpool_coingecko_id_with_exact_asset_name",
+      "archive_path": "supabase/recovered_migrations/20261115135818_prefer_kifpool_coingecko_id_with_exact_asset_name.sql",
+      "git_blob_sha": "b2be0fb64c71e32bfd30dd33df6c2d24f9b6f15c"
+    },
+    {
+      "version": "20261115140035",
+      "ledger_name": "preserve_kifpool_exact_id_matches_in_unmatched_fallback",
+      "archive_path": "supabase/recovered_migrations/20261115140035_preserve_kifpool_exact_id_matches_in_unmatched_fallback.sql",
+      "git_blob_sha": "8df0b66d649833bd9c905a02ed1f5a109a822086"
+    },
+    {
+      "version": "20261115142131",
+      "ledger_name": "allow_verified_kifpool_legacy_name_aliases",
+      "archive_path": "supabase/recovered_migrations/20261115142131_allow_verified_kifpool_legacy_name_aliases.sql",
+      "git_blob_sha": "255752ef8f5927c0f34debd98e67cb1dc97fa148"
+    },
+    {
+      "version": "20261115142357",
+      "ledger_name": "allow_verified_kifpool_kishu_short_name_alias",
+      "archive_path": "supabase/recovered_migrations/20261115142357_allow_verified_kifpool_kishu_short_name_alias.sql",
+      "git_blob_sha": "ba38000e0784000446c7435ad2caea26dea31095"
+    },
+    {
+      "version": "20261115142521",
+      "ledger_name": "allow_verified_kifpool_cfg_jup_exact_id_aliases",
+      "archive_path": "supabase/recovered_migrations/20261115142521_allow_verified_kifpool_cfg_jup_exact_id_aliases.sql",
+      "git_blob_sha": "8bc26f6c97d2d5f3e0f20f419748b9d99398e220"
+    },
+    {
+      "version": "20261115142620",
+      "ledger_name": "prioritize_exact_name_matches_for_kifpool_assets",
+      "archive_path": "supabase/recovered_migrations/20261115142620_prioritize_exact_name_matches_for_kifpool_assets.sql",
+      "git_blob_sha": "3921fb10a70bf475c21db30581b989d1c3903490"
+    },
+    {
+      "version": "20261115143015",
+      "ledger_name": "allow_verified_kifpool_rebrand_aliases",
+      "archive_path": "supabase/recovered_migrations/20261115143015_allow_verified_kifpool_rebrand_aliases.sql",
+      "git_blob_sha": "b47c46e10c0f4511ffd41240009197994d6fcc16"
+    },
+    {
+      "version": "20261115143050",
+      "ledger_name": "allow_verified_kifpool_additional_name_aliases",
+      "archive_path": "supabase/recovered_migrations/20261115143050_allow_verified_kifpool_additional_name_aliases.sql",
+      "git_blob_sha": "8da0ef3ff9737716dec3c7b3b3a53235faa8daee"
+    },
+    {
+      "version": "20261115143223",
+      "ledger_name": "allow_verified_kifpool_exact_id_name_aliases_batch",
+      "archive_path": "supabase/recovered_migrations/20261115143223_allow_verified_kifpool_exact_id_name_aliases_batch.sql",
+      "git_blob_sha": "59d6d59beb13b671aad9a2d3c75225b87ce7026d"
+    },
+    {
+      "version": "20261115143450",
+      "ledger_name": "allow_verified_kifpool_legacy_coin_id_transition",
+      "archive_path": "supabase/recovered_migrations/20261115143450_allow_verified_kifpool_legacy_coin_id_transition.sql",
+      "git_blob_sha": "e8b0a3b2720494303b5a7178e7ddd17647c9cdc6"
+    },
+    {
+      "version": "20261115143827",
+      "ledger_name": "bound_stop_limit_invalid_reservation_retries",
+      "archive_path": "supabase/recovered_migrations/20261115143827_bound_stop_limit_invalid_reservation_retries.sql",
+      "git_blob_sha": "6a2bd9075f229742ce4b8c7f32c7815b5bcb24ed"
+    },
+    {
+      "version": "20261116195749",
+      "ledger_name": "fix_iran_exchange_sync_gzip_responses",
+      "archive_path": "supabase/recovered_migrations/20261116195749_fix_iran_exchange_sync_gzip_responses.sql",
+      "git_blob_sha": "b1c33d8de6113c3a8db29d0f7d238068b9dcb17e"
+    },
+    {
+      "version": "20261116195814",
+      "ledger_name": "deduplicate_iran_exchange_sync_rows",
+      "archive_path": "supabase/recovered_migrations/20261116195814_deduplicate_iran_exchange_sync_rows.sql",
+      "git_blob_sha": "905404c9c087b3478a5c786e9de1240e9f3f91ef"
+    },
+    {
+      "version": "20261116200009",
+      "ledger_name": "auto_list_unmatched_iran_exchange_assets",
+      "archive_path": "supabase/recovered_migrations/20261116200009_auto_list_unmatched_iran_exchange_assets.sql",
+      "git_blob_sha": "f2310c38d54d6427b3103e9c37697088ed762fdf"
+    },
+    {
+      "version": "20261116201639",
+      "ledger_name": "auto_activate_verified_exchange_pairs",
+      "archive_path": "supabase/recovered_migrations/20261116201639_auto_activate_verified_exchange_pairs.sql",
+      "git_blob_sha": "c72379b6f02276606d37b450c03a0234c036c035"
+    },
+    {
+      "version": "20261116203709",
+      "ledger_name": "limit_primary_coingecko_batch_to_515_ids",
+      "archive_path": "supabase/recovered_migrations/20261116203709_limit_primary_coingecko_batch_to_515_ids.sql",
+      "git_blob_sha": "c6a87ad809b275eee5a2efa30721d13afd57c1ce"
+    },
+    {
+      "version": "20261116205451",
+      "ledger_name": "stagger_market_price_overflow_and_refresh_exchange_discovery",
+      "archive_path": "supabase/recovered_migrations/20261116205451_stagger_market_price_overflow_and_refresh_exchange_discovery.sql",
+      "git_blob_sha": "eb407a3e3cc2aabcb126ac7216f7f8fb7627f369"
+    },
+    {
+      "version": "20261121045434",
+      "ledger_name": "digiarz_backpressure_and_exchange_sync_bloat_guards",
+      "archive_path": "supabase/recovered_migrations/20261121045434_digiarz_backpressure_and_exchange_sync_bloat_guards.sql",
+      "git_blob_sha": "856347511f59116d1fbbef1fad860f40c00c34f7"
+    },
+    {
+      "version": "20261121045531",
+      "ledger_name": "snapshot_pg_net_unlogged_queue_before_recovery",
+      "archive_path": "supabase/recovered_migrations/20261121045531_snapshot_pg_net_unlogged_queue_before_recovery.sql",
+      "git_blob_sha": "745e9edee1fd4808846445d493b91bf1d8fa6641"
+    },
+    {
+      "version": "20261121050216",
+      "ledger_name": "temporarily_throttle_exchange_asset_processors_20261121",
+      "archive_path": "supabase/recovered_migrations/20261121050216_temporarily_throttle_exchange_asset_processors_20261121.sql",
+      "git_blob_sha": "a6cd1c547e93ebbe4e6db8f720c161b95cf982e0"
+    },
+    {
+      "version": "20261203120000",
+      "ledger_name": "add_atomic_toman_market_history_writer",
+      "archive_path": "supabase/recovered_migrations/20261203120000_add_atomic_toman_market_history_writer.sql",
+      "git_blob_sha": "05487624f2cd556b4ca7e4d5520d90cc69f6d3bc",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    },
+    {
+      "version": "20261203121500",
+      "ledger_name": "add_atomic_toman_refresh_lease",
+      "archive_path": "supabase/recovered_migrations/20261203121500_add_atomic_toman_refresh_lease.sql",
+      "git_blob_sha": "ce3c1dadff3e645bfcc78e53da0b8750423fbeab",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    },
+    {
+      "version": "20261204103000",
+      "ledger_name": "widen_toman_price_precision_preserve_view",
+      "archive_path": "supabase/recovered_migrations/20261204103000_widen_toman_price_precision_preserve_view.sql",
+      "git_blob_sha": "f54f09e020b0d7acb3a5065f9ee9a0c135bef526",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    },
+    {
+      "version": "20261204110000",
+      "ledger_name": "add_vault_backed_toman_refresh_scheduler",
+      "archive_path": "supabase/recovered_migrations/20261204110000_add_vault_backed_toman_refresh_scheduler.sql",
+      "git_blob_sha": "48ec565bbd76cca6a739b05d8ef18ce931dbf629",
+      "source_note": "SQL source snapshot copied from the PR #76 Toman rollout branch associated with this applied ledger version. The Production migration ledger stores version/name, not SQL bytes; exact deployed statement parity is unverified."
+    }
+  ]
+}
