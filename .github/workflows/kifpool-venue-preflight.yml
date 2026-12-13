@@ -7,6 +7,7 @@ on:
     paths:
       - assets/kifpool-candidates-2026-12-06.json
       - scripts/kifpool-venue-preflight.mjs
+      - tests/kifpool-venue-preflight.test.js
       - .github/workflows/kifpool-venue-preflight.yml
 
 permissions:
@@ -27,6 +28,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Run offline identity and venue preflight tests
+        run: node --test tests/kifpool-venue-preflight.test.js
       - name: Run read-only public venue checks
         run: |
           node scripts/kifpool-venue-preflight.mjs < assets/kifpool-candidates-2026-12-06.json > kifpool-venue-preflight-report.json
