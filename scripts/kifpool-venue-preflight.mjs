@@ -105,12 +105,10 @@ async function verifyOfficialIdentitySource(candidate, fetchImpl, timeoutMs) {
       return { verified: false, reason: "exact_contract_not_found_in_source_content" };
     }
     const normalizedContent = content.toLowerCase().replace(/[^a-z0-9-]+/g, " ");
-    const chainMatch = chainEvidenceTerms(candidate.chain).some(term => {
-      const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\    const chainMatch = chainEvidenceTerms(candidate.chain).some(term =>
-      normalizedContent.includes(term.toLowerCase())
-    );");
-      return new RegExp(`(?:^| )${escaped}(?: |$)`).test(normalizedContent);
-    });
+    const paddedContent = ` ${normalizedContent} `;
+    const chainMatch = chainEvidenceTerms(candidate.chain).some(term =>
+      paddedContent.includes(` ${term.toLowerCase()} `)
+    );
     if (!chainMatch) return { verified: false, reason: "chain_not_found_in_source_content" };
     return {
       verified: true, reason: "exact_chain_and_contract_found",
