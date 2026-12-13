@@ -80,3 +80,11 @@ Official references checked: Bitpin SDK WebSocket, TypeScript, Market data, Conf
 - SDK FAQ confirms there is no Bitpin testnet; calls reach the real exchange: https://bitpin-dev.github.io/bitpin-sdk/faq/
 
 **Execution status:** NOT RUN. This repository workflow can run isolated integration tests, but it is not a controlled WebSocket client environment. No public live socket handshake or subscription has been performed by this change. Do not treat CI success as a WebSocket connectivity or 175-market capacity result. A live probe must be run separately in a controlled, read-only environment and recorded using the execution template above.
+
+
+## Latest bounded connectivity attempt (2026-12-13)
+
+- Attempted a single unauthenticated TLS/WebSocket HTTP Upgrade handshake to the documented public endpoint `centrifugo.bitpin.org:443/connection/websocket`.
+- Outcome: **NOT RUN / environment blocked before connection**. The execution environment could not resolve the hostname (`Temporary failure in name resolution`); no TCP/TLS connection, WebSocket handshake, subscription, or market-data request reached Bitpin.
+- No retries, credentials, private endpoints, account data, or trading actions were used.
+- This is an environment/network limitation, not evidence that Bitpin is unavailable or that the provider protocol failed. Re-run the one-symbol handshake from a controlled network-enabled runner before any fan-out test.
