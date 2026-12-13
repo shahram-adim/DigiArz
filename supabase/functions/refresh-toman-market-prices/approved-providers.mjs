@@ -182,6 +182,17 @@ export function parseBit24PublicMarkets(payload, fetchedAt, matchedCatalog) {
   return rows;
 }
 
+export function hasWallexTradableMarket(stats) {
+  if (!stats || typeof stats !== "object") return false;
+  const bid = decimalStringOrNull(stats.bidPrice, { positive: true });
+  const ask = decimalStringOrNull(stats.askPrice, { positive: true });
+  const bidCount = String(stats.bidCount ?? "").trim();
+  const askCount = String(stats.askCount ?? "").trim();
+  if (bid === null || ask === null) return false;
+  if (!/^[1-9]\\d*$/.test(bidCount) || !/^[1-9]\\d*$/.test(askCount)) return false;
+  return true;
+}
+
 export function hasNobitexTradableOrderBook(payload, symbol, now = Date.now()) {
   if (payload?.status !== "ok") return false;
   const market = String(symbol ?? "").trim().toUpperCase();
