@@ -54,6 +54,30 @@ async function request(url, init, label, parseBody = JSON.parse) {
     console.log("Bit24 authenticated account endpoint not configured; public market feed remains independently validated.");
   }
 
+  // Official Kifpool REST quickstart documents public ticker prices as decimal strings.
+  // Probe both the likely Toman quote and the documented USDT example without
+  // making either endpoint a hard dependency until its live contract is verified.
+  for (const symbol of ["BTCIRT", "BTCUSDT"]) {
+    try {
+      const response = await fetch("https://api.kifpool.io/v2/market/ticker?symbol=" + encodeURIComponent(symbol), {
+        headers: { accept: "application/json", "user-agent": "DigiArz-readonly-contract-check/1.0" },
+        signal: AbortSignal.timeout(10000)
+      });
+      const body = await response.text();
+      let payload = null;
+      try { payload = JSON.parse(body); } catch {}
+      const exactStringPrice = typeof payload?.price === "string"
+        && /^\\d+(?:\\.\\d+)?$/.test(payload.price);
+      console.log("Kifpool REST ticker probe:", JSON.stringify({
+        symbol, http_status: response.status, exact_string_price: exactStringPrice,
+        price_sample: exactStringPrice ? payload.price : null,
+        response_keys: payload && typeof payload === "object" ? Object.keys(payload) : []
+      }));
+    } catch (error) {
+      console.log("Kifpool REST ticker probe unavailable:", JSON.stringify({ symbol, error: String(error?.name ?? "Error") }));
+    }
+  }
+
   const { KIFPOOL_HEADER_COINS_QUERY, parseKifpoolGraphQLText } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
   const kifpoolBody = {
     operationName: "headerCoins",
