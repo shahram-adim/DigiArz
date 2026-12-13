@@ -198,8 +198,12 @@ export function hasNobitexTradableOrderBook(payload, symbol, now = Date.now()) {
   const market = String(symbol ?? "").trim().toUpperCase();
   if (!/^[A-Z0-9]{2,20}IRT$/.test(market)) return false;
   const book = payload[market];
-  if (!Array.isArray(book?.bids) || book.bids.length === 0
-      || !Array.isArray(book?.asks) || book.asks.length === 0) return false;
+  const hasPositiveLevel = (levels) => Array.isArray(levels) && levels.some((level) =>
+    Array.isArray(level) && level.length >= 2
+      && decimalStringOrNull(level[0], { positive: true }) !== null
+      && decimalStringOrNull(level[1], { positive: true }) !== null
+  );
+  if (!hasPositiveLevel(book?.bids) || !hasPositiveLevel(book?.asks)) return false;
   const updated = Number.parseInt(String(book.lastUpdate ?? ""), 10);
   if (!Number.isSafeInteger(updated) || updated <= 0) return false;
   return updated <= now + 30000 && now - updated <= 120000;
