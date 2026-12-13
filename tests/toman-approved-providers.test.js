@@ -8,6 +8,7 @@ const providers = () => providersPromise ??= import('../supabase/functions/refre
 test('Bitpin Toman parser requires an active market, exact fresh ticker, valid tick precision, and a non-crossed two-sided book', async () => {
   const { parseBitpinTomanMarkets } = await providers();
   const now = 1765000000000;
+  const catalog = [{ base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched', is_active: true }];
   const markets = { status: 200, body: [
     { symbol: 'BTC_IRT', base: 'BTC', quote: 'IRT', tradable: true, suspended: false, price_precision: 0, base_amount_precision: 8 },
     { symbol: 'ETH_IRT', base: 'ETH', quote: 'IRT', tradable: false, suspended: false, price_precision: 0, base_amount_precision: 8 },
@@ -20,7 +21,7 @@ test('Bitpin Toman parser requires an active market, exact fresh ticker, valid t
   const books = { BTC_IRT: { status: 200, body: {
     bids: [['3140000000', '0.05']], asks: [['3150000000', '0.01']],
   } } };
-  const rows = parseBitpinTomanMarkets(markets, tickers, books, new Date(now).toISOString(), now);
+  const rows = parseBitpinTomanMarkets(markets, tickers, books, catalog, new Date(now).toISOString(), now);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].exchange, 'bitpin');
   assert.equal(rows[0].asset_symbol, 'BTC');
@@ -28,14 +29,18 @@ test('Bitpin Toman parser requires an active market, exact fresh ticker, valid t
   assert.equal(rows[0].bid_toman, '3140000000');
   assert.equal(rows[0].ask_toman, '3150000000');
   assert.equal(rows[0].high_24h_toman, '3200000000');
+  assert.throws(() => parseBitpinTomanMarkets(markets, tickers, books, [
+    ...catalog,
+    { base_symbol: 'BTC', coingecko_id: 'wrapped-bitcoin', match_status: 'matched', is_active: true },
+  ], new Date(now).toISOString(), now), /no fresh, active, two-sided/);
   assert.throws(() => parseBitpinTomanMarkets(markets, tickers, {
     BTC_IRT: { status: 200, body: { bids: [['3150000000', '1']], asks: [['3140000000', '1']] } },
-  }, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
+  }, catalog, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
   assert.throws(() => parseBitpinTomanMarkets(markets, tickers, {
     BTC_IRT: { status: 200, body: { bids: [['3140000000', '0']], asks: [['3150000000', '1']] } },
-  }, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
+  }, catalog, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
   const stale = { status: 200, body: [{ symbol: 'BTC_IRT', price: '3145737420', timestamp: (now - 121000) / 1000 }] };
-  assert.throws(() => parseBitpinTomanMarkets(markets, stale, books, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
+  assert.throws(() => parseBitpinTomanMarkets(markets, stale, books, catalog, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
 });
 
 test('Wallex markets require positive two-sided prices and nonzero side counts', async () => {
