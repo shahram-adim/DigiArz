@@ -124,7 +124,7 @@ async function fetchWallex(fetchedAt: string) {
   return rows;
 }
 
-async function fetchBit24(fetchedAt: string) {
+async function fetchBit24(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
   // Public, read-only Bit24 market feed; does not require an account API key.
   // Only symbols with one active, uniquely matched CoinGecko catalog identity are persisted.
   const catalogUrl = new URL("/rest/v1/exchange_asset_observations", supabaseUrl);
@@ -317,7 +317,7 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt),
       fetchWallex(fetchedAt),
-      fetchBit24(fetchedAt),
+      fetchBit24(fetchedAt, supabaseUrl, serviceHeaders),
       fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
     const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
