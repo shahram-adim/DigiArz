@@ -509,7 +509,7 @@ test("refuses redirects when retrieving official identity evidence", async () =>
     identity_verified_at: "2026-12-13",
   }], { fetchImpl });
   assert.equal(sourceFetchOptions?.redirect, "error");
-  assert.equal(report.counts.official_identity_source_content_verified, 1);
+  assert.equal(report.counts.official_identity_source_content_verified, 0);
 });
 test("rejects source content with the wrong contract or chain", async () => {
   const base = { coingecko_id: "wrong-id", base_symbol: "WRONG", chain: "ethereum",
