@@ -353,7 +353,7 @@ test("fails closed until official source content is independently matched to cha
     assert.equal(report.counts.preflight_passes, 0);
   }
   const valid = await buildVenuePreflight([{ ...base, identity_source_type: "official_project_token_registry",
-    identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-11" }], { fetchImpl });
+    identity_source_url: "https://cate.meme/token", identity_verified_at: "2026-12-11" }], { fetchImpl });
   assert.equal(valid.markets[0].checks.official_identity_evidence_metadata_present, true);
   assert.equal(valid.markets[0].checks.official_identity_source_content_verified, false);
   assert.equal(valid.markets[0].checks.venue_instrument_identity_verified, false);
