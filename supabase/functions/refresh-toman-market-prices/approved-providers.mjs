@@ -238,8 +238,9 @@ export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderboo
       && (String(level[0]).split(".")[1] ?? "").length <= market.price_precision
       && (Number.isInteger(market.base_amount_precision)
         ? (String(level[1]).split(".")[1] ?? "").length <= market.base_amount_precision : false);
-    const bids = Array.isArray(book?.bids) ? book.bids.filter(validLevel) : [];
-    const asks = Array.isArray(book?.asks) ? book.asks.filter(validLevel) : [];
+    // Fail closed if the exchange's best (first) level is malformed; do not skip it and promote a worse level.
+    const bids = Array.isArray(book?.bids) && book.bids.length && validLevel(book.bids[0]) ? [book.bids[0]] : [];
+    const asks = Array.isArray(book?.asks) && book.asks.length && validLevel(book.asks[0]) ? [book.asks[0]] : [];
     if (!bids.length || !asks.length) continue;
     const bestBid = decimalStringOrNull(bids[0][0], { positive: true });
     const bestAsk = decimalStringOrNull(asks[0][0], { positive: true });
