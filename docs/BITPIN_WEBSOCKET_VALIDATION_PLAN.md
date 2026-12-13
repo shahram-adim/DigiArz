@@ -56,3 +56,17 @@ Stop the probe and mark it FAIL (not a retry loop) if any of these occur:
 - The client cannot prove that stale data is withheld during reconnect and resynchronization.
 
 Do not retain full market payloads, IP addresses, tokens, cookies, or connection secrets in the report. A bounded public-data probe is not evidence of production readiness; runtime activation still requires separate review and approval.
+
+
+## SDK-specific implementation constraints (verified against official docs)
+
+- The official SDK documents one WebSocket connection carrying all subscribed channels; close that shared connection through the client lifecycle, not by creating one connection per symbol.
+- Each distinct watch (method + symbol + timeframe) has its own update queue. Assign exactly one consumer task to each watch; multiple tasks awaiting the same watch split updates and therefore are not a broadcast mechanism.
+- `watch_ticker(symbol)` subscribes to `market:<symbol>` and emits ticker updates on trades. `watch_order_book(symbol)` subscribes to `orderbook:<symbol>` and emits when the book changes. These are separate watches and require separate single-consumer loops.
+- The SDK documents an initial REST snapshot followed by WebSocket updates; the provider pushes order-book updates only when the book changes. A quiet channel must not be interpreted as a frozen-but-fresh book: enforce a local freshness deadline and stale gate.
+- Watch calls support a timeout and raise `RequestTimeout` when no update arrives in time. Treat timeout as stale and trigger the controlled resynchronization path; do not silently reuse the previous book as fresh.
+- TypeScript SDK explicitly does not offer `watchTickers` bulk streaming. Do not design around a bulk ticker subscription API.
+- Public REST order-book default limit is 60 requests/minute/IP. A 175-symbol cold bootstrap requiring one snapshot per symbol cannot be assumed to complete in one minute; schedule bounded batches and keep not-yet-bootstrapped symbols unavailable.
+- Documentation confirms a shared connection, but does not publish a maximum channel/subscription count or guarantee throughput for 175 markets. Capacity remains an empirical, unverified gate.
+
+Official references checked: Bitpin SDK WebSocket, TypeScript, Market data, Configuration, and Rate limits documentation.
