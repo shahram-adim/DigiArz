@@ -5,6 +5,20 @@ const assert = require('node:assert/strict');
 let providersPromise;
 const providers = () => providersPromise ??= import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
 
+test('Nobitex market is eligible only with a fresh two-sided public order book', async () => {
+  const { hasNobitexTradableOrderBook } = await providers();
+  const now = 1765000000000;
+  const valid = { status: 'ok', BTCIRT: {
+    lastUpdate: String(now - 5000), bids: [['900', '1']], asks: [['901', '2']],
+  } };
+  assert.equal(hasNobitexTradableOrderBook(valid, 'BTCIRT', now), true);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, asks: [] } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, bids: [] } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, lastUpdate: String(now - 121000) } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ status: 'error', BTCIRT: valid.BTCIRT }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook(valid, 'BTC-USDT', now), false);
+});
+
 test('decimal parsing preserves exact provider strings and rejects invalid or negative prices', async () => {
   const { decimalStringOrNull } = await providers();
   assert.equal(decimalStringOrNull('001234.56007800', { positive: true }), '1234.56007800');
@@ -134,6 +148,9 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
   assert.ok(source.includes('parseKifpoolGraphQLText(rawBody)'));
   assert.ok(source.includes('parseJsonNumericTokensAsStrings(await response.text())'));
+  assert.ok(source.includes('https://apiv2.nobitex.ir/v3/orderbook/all'));
+  assert.ok(source.includes('stats?.isClosed !== false'));
+  assert.ok(source.includes('hasNobitexTradableOrderBook(orderbooks, asset + "IRT")'));
 });
 
 test('Toman market UI displays the four owner-approved providers and prioritizes their Persian asset names', () => {
