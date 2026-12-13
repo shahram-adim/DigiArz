@@ -48,8 +48,8 @@
       "base_symbol": "RPL",
       "chain": "ethereum",
       "contract_address": "0xD33526068D116cE69F19A9ee46F0bd304F21A51f",
-      "identity_source_type": "official_project_token_registry",
-      "identity_source_url": "https://docs.rocketpool.net/en/protocol/contracts-integrations",
+      "identity_source_type": "official_project_contract_registry",
+      "identity_source_url": "https://docs.rocketpool.net/en/protocol/contracts-integrations.html",
       "identity_verified_at": "2026-12-13"
     }
   ],
@@ -57,5 +57,6 @@
     "This evidence register is not yet wired into scripts/kifpool-venue-preflight.mjs source-content verification; that gate intentionally remains false.",
     "Venue instrument-to-chain/contract mapping remains a separate requirement.",
     "Current preflight report still has preflight_passes=0; no asset is approved for activation."
-  ]
+  ],
+  "audit_note": "All six URLs were re-opened and their published content checked against the listed token symbol, chain, and contract/mint address on 2026-12-13. RPL uses the explicit Token Contracts table on the .html documentation page."
 }
