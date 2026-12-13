@@ -169,28 +169,13 @@ export function parseKifpoolCoins(payload, matchedCatalog, fetchedAt) {
     throw new Error("Kifpool returned an invalid persisted GraphQL response");
   }
   if (!Array.isArray(matchedCatalog)) throw new Error("Kifpool matched-asset catalog is unavailable");
-  const bySymbol = new Map();
-  const ambiguous = new Set();
-  for (const asset of matchedCatalog) {
-    const symbol = String(asset?.base_symbol ?? "").trim().toUpperCase();
-    const id = String(asset?.coingecko_id ?? "").trim();
-    if (!symbol || !id || asset?.match_status !== "matched") continue;
-    if (bySymbol.has(symbol) && bySymbol.get(symbol) !== id) ambiguous.add(symbol);
-    else bySymbol.set(symbol, id);
-  }
-  const rows = [];
-  for (const coin of coins) {
-    const symbol = String(coin?.symbol ?? "").trim().toUpperCase();
-    if (!symbol || ambiguous.has(symbol) || !bySymbol.has(symbol)) continue;
-    const parsed = row("kifpool", symbol, coin?.priceSellIRT, fetchedAt, {
-      change: coin?.priceChangePercent,
-      nameFa: coin?.faName ?? coin?.nameFa,
-      nameEn: coin?.name ?? coin?.title,
-    });
-    if (parsed) rows.push(parsed);
-  }
-  if (!rows.length) throw new Error("Kifpool returned no valid prices for uniquely matched catalog assets");
-  return rows;
+
+  // The live GraphQL Float values exhibit binary-float artifacts and Kifpool
+  // publishes no verified per-market tick-size/decimal contract for priceSellIRT.
+  // Preserve the raw response for diagnostics, but never publish unverified prices.
+  throw new Error(
+    "Kifpool price feed blocked: priceSellIRT precision/tick-size contract is unverified"
+  );
 }
 
 
