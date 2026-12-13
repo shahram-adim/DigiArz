@@ -72,7 +72,7 @@ async function request(url, init, label, parseBody = JSON.parse) {
       let payload = null;
       try { payload = JSON.parse(body); } catch {}
       const exactStringPrice = typeof payload?.price === "string"
-        && /^\\d+(?:\\.\\d+)?$/.test(payload.price);
+        && /^\d+(?:\.\d+)?$/.test(payload.price);
       console.log("Kifpool REST ticker probe:", JSON.stringify({
         symbol, http_status: response.status, exact_string_price: exactStringPrice,
         price_sample: exactStringPrice ? payload.price : null,
