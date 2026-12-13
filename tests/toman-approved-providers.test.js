@@ -58,13 +58,29 @@ test('Bit24 public market adapter needs no API key and preserves exact IRT ticke
     { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, is_active: 1, each_price: '3000' },
     { base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, is_active: 0, each_price: '20' },
     { base_coin: { symbol: 'DOGE' }, quote_coin: { symbol: 'IRT' }, is_active: 1, each_price: '0' },
+    { base_coin: { symbol: 'XRP' }, quote_coin: { symbol: 'IRT' }, each_price: '50000' },
+    { base_coin: { symbol: 'BNB' }, quote_coin: { symbol: 'IRT' }, is_active: null, each_price: '90000000' },
+    { base_coin: { symbol: 'PI' }, quote_coin: { symbol: 'IRT' }, is_active: '0', each_price: '1000' },
   ] } }, '2026-12-01T00:00:00.000Z', [
     { base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched', is_active: true },
     { base_symbol: 'SOL', coingecko_id: 'solana', match_status: 'matched', is_active: true },
     { base_symbol: 'DOGE', coingecko_id: 'dogecoin', match_status: 'matched', is_active: true },
+    { base_symbol: 'XRP', coingecko_id: 'ripple', match_status: 'matched', is_active: true },
+    { base_symbol: 'BNB', coingecko_id: 'binancecoin', match_status: 'matched', is_active: true },
+    { base_symbol: 'PI', coingecko_id: 'pi-network', match_status: 'matched', is_active: true },
   ]);
   assert.equal(rows.length, 1);
+  assert.deepEqual(rows.map(row => row.asset_symbol), ['BTC']);
   assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.throws(() => parseBit24PublicMarkets({ data: { results: [
+    { base_coin: { symbol: 'XRP' }, quote_coin: { symbol: 'IRT' }, each_price: '50000' },
+    { base_coin: { symbol: 'BNB' }, quote_coin: { symbol: 'IRT' }, is_active: null, each_price: '90000000' },
+    { base_coin: { symbol: 'PI' }, quote_coin: { symbol: 'IRT' }, is_active: '0', each_price: '1000' },
+  ] } }, 'now', [
+    { base_symbol: 'XRP', coingecko_id: 'ripple', match_status: 'matched', is_active: true },
+    { base_symbol: 'BNB', coingecko_id: 'binancecoin', match_status: 'matched', is_active: true },
+    { base_symbol: 'PI', coingecko_id: 'pi-network', match_status: 'matched', is_active: true },
+  ]), /no uniquely matched active IRT markets/);
   assert.equal(rows[0].price_toman, '987654321.123456789');
   assert.equal(rows[0].asset_name_fa, 'بیت‌کوین');
   assert.equal(rows[0].change_24h_pct, '-1.25');
