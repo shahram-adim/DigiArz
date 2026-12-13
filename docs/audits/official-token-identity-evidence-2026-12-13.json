@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-13",
+  "purpose": "Read-only canonical token identity evidence register. This file records official issuer/project documentation that explicitly identifies the token and its chain/address. It does not authorize asset activation or order execution.",
+  "source_policy": "Official project/issuer documentation only; no CoinGecko or exchange metadata used as official identity evidence.",
+  "verified_assets": [
+    {
+      "base_symbol": "ARB",
+      "chain": "arbitrum",
+      "contract_address": "0x912CE59144191C1204E64559FE8253a0e49E6548",
+      "identity_source_type": "official_issuer_documentation",
+      "identity_source_url": "https://docs.arbitrum.foundation/deployment-addresses",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "BAT",
+      "chain": "ethereum",
+      "contract_address": "0x0D8775F648430679A709E98d2b0Cb6250d2887EF",
+      "identity_source_type": "official_project_token_documentation",
+      "identity_source_url": "https://basicattentiontoken.org/faq/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "CVX",
+      "chain": "ethereum",
+      "contract_address": "0x4e3FBD56CD56c3e72c1403e103b45Db9da5B9D2B",
+      "identity_source_type": "official_project_contract_registry",
+      "identity_source_url": "https://docs.convexfinance.com/convexfinance/faq/contract-addresses",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "DODO",
+      "chain": "ethereum",
+      "contract_address": "0x43Dfc4159D86F3A37A5A4B3D4580b888ad7d4DDd",
+      "identity_source_type": "official_project_contract_registry",
+      "identity_source_url": "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/contracts-address/ethereum",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "FARM",
+      "chain": "ethereum",
+      "contract_address": "0xa0246c9032bc3a600820415ae600c6388619a14d",
+      "identity_source_type": "official_project_token_registry",
+      "identity_source_url": "https://harvest.finance/docs/how-it-works/contract-addresses",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "GFI",
+      "chain": "ethereum",
+      "contract_address": "0xdab396cCF3d84Cf2D07C4454e10C8A6F5b008D2b",
+      "identity_source_type": "official_issuer_documentation",
+      "identity_source_url": "https://docs.goldfinch.finance/goldfinch/goldfinch-v1/protocol-mechanics/gfi-token",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "MASK",
+      "chain": "ethereum",
+      "contract_address": "0x69af81e73a73b40adf4f3d4223cd9b1ece623074",
+      "identity_source_type": "official_project_documentation",
+      "identity_source_url": "https://stake.mask.io/faqs",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "MNDE",
+      "chain": "solana",
+      "contract_address": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+      "identity_source_type": "official_project_token_registry",
+      "identity_source_url": "https://docs.marinade.finance/the-mnde-token/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "ORBS",
+      "chain": "ethereum",
+      "contract_address": "0xff56Cc6b1E6dEd347aA0B7676C85AB0B3D08B0FA",
+      "identity_source_type": "official_project_contract_repository",
+      "identity_source_url": "https://github.com/orbs-network/orbs-token",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "RARE",
+      "chain": "ethereum",
+      "contract_address": "0xba5BDe662c17e2aDFF1075610382B9B691296350",
+      "identity_source_type": "official_issuer_documentation",
+      "identity_source_url": "https://help.superrare.com/en/articles/10658642-everything-rare",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "RPL",
+      "chain": "ethereum",
+      "contract_address": "0xD33526068D116cE69F19A9ee46F0bd304F21A51f",
+      "identity_source_type": "official_project_contract_registry",
+      "identity_source_url": "https://docs.rocketpool.net/en/protocol/contracts-integrations.html",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "CATE",
+      "chain": "solana",
+      "contract_address": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+      "identity_source_type": "official_project_token_page",
+      "identity_source_url": "https://cate.meme/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "JUP",
+      "chain": "solana",
+      "contract_address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "identity_source_type": "official_project_api_documentation",
+      "identity_source_url": "https://github.com/jup-ag/docs/blob/main/tokens/index.mdx",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "ALCX",
+      "chain": "ethereum",
+      "contract_address": "0xdbdb4d16eda451d0503b854cf79d55697f90c8df",
+      "identity_source_type": "official_project_contract_repository",
+      "identity_source_url": "https://raw.githubusercontent.com/alchemix-finance/deployments/master/mainnet/AlchemixToken.json",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "CATECOIN",
+      "chain": "bnb",
+      "contract_address": "0xe4fae3faa8300810c835970b9187c268f55d998f",
+      "identity_source_type": "official_project_token_page",
+      "identity_source_url": "https://catecoin.com/",
+      "identity_verified_at": "2026-12-13"
+    }
+  ],
+  "limitations": [
+    "Official source metadata is now checked against live HTTPS response content in the read-only preflight, with an explicit host allowlist and exact chain plus contract matching.",
+    "A source-content match does not establish that the venue's own instrument registry matches the same chain and contract; that remains a separate gate.",
+    "All fifteen candidate identities have official source references recorded, but individual sources can still fail live content verification and no asset is automatically approved.",
+    "Current preflight pass count remains zero until both source-content and venue-instrument identity checks, plus all market and book rules, pass."
+  ],
+  "audit_note": "All fifteen of fifteen candidate identities now have official project/issuer source references recorded. ALCX is supported by the Alchemix Finance official deployments repository mainnet/AlchemixToken.json artifact. CATECOIN BNB is supported by catecoin.com's BNB-chain description and its PancakeSwap outbound link, whose outputCurrency query contains the complete contract address. CATE Solana remains a distinct asset and identity. This register is not itself a machine-verifiable content proof and does not satisfy the strict source-content gate. No activation decision is implied. The read-only preflight now fetches the allowlisted source URL and requires the exact contract plus chain identifier to appear in the response body; failure, timeout, mismatch, or unapproved host keeps the gate closed."
+}

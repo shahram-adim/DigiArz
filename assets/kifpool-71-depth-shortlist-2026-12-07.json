@@ -1,0 +1,286 @@
+[
+  {
+    "coingecko_id": "aethir",
+    "base_symbol": "ATH"
+  },
+  {
+    "coingecko_id": "akash-network",
+    "base_symbol": "AKT"
+  },
+  {
+    "coingecko_id": "aleo",
+    "base_symbol": "ALEO"
+  },
+  {
+    "coingecko_id": "algorand",
+    "base_symbol": "ALGO"
+  },
+  {
+    "coingecko_id": "anime",
+    "base_symbol": "ANIME"
+  },
+  {
+    "coingecko_id": "arbitrum",
+    "base_symbol": "ARB"
+  },
+  {
+    "coingecko_id": "aria-ai",
+    "base_symbol": "ARIA"
+  },
+  {
+    "coingecko_id": "audiera",
+    "base_symbol": "BEAT"
+  },
+  {
+    "coingecko_id": "bio-protocol",
+    "base_symbol": "BIO"
+  },
+  {
+    "coingecko_id": "bittensor",
+    "base_symbol": "TAO"
+  },
+  {
+    "coingecko_id": "bitway",
+    "base_symbol": "BTW"
+  },
+  {
+    "coingecko_id": "bonk",
+    "base_symbol": "BONK"
+  },
+  {
+    "coingecko_id": "bubblemaps",
+    "base_symbol": "BMT"
+  },
+  {
+    "coingecko_id": "canton-network",
+    "base_symbol": "CC"
+  },
+  {
+    "coingecko_id": "celestia",
+    "base_symbol": "TIA"
+  },
+  {
+    "coingecko_id": "centrifuge",
+    "base_symbol": "CFG"
+  },
+  {
+    "coingecko_id": "chip-2",
+    "base_symbol": "CHIP"
+  },
+  {
+    "coingecko_id": "concrete",
+    "base_symbol": "CT"
+  },
+  {
+    "coingecko_id": "conflux-token",
+    "base_symbol": "CFX"
+  },
+  {
+    "coingecko_id": "dash",
+    "base_symbol": "DASH"
+  },
+  {
+    "coingecko_id": "debridge",
+    "base_symbol": "DBR"
+  },
+  {
+    "coingecko_id": "decentraland",
+    "base_symbol": "MANA"
+  },
+  {
+    "coingecko_id": "deep",
+    "base_symbol": "DEEP"
+  },
+  {
+    "coingecko_id": "dodo",
+    "base_symbol": "DODO"
+  },
+  {
+    "coingecko_id": "espresso",
+    "base_symbol": "ESP"
+  },
+  {
+    "coingecko_id": "fartcoin",
+    "base_symbol": "FARTCOIN"
+  },
+  {
+    "coingecko_id": "fight",
+    "base_symbol": "FIGHT"
+  },
+  {
+    "coingecko_id": "flare-networks",
+    "base_symbol": "FLR"
+  },
+  {
+    "coingecko_id": "flock-2",
+    "base_symbol": "FLOCK"
+  },
+  {
+    "coingecko_id": "gas",
+    "base_symbol": "GAS"
+  },
+  {
+    "coingecko_id": "grass",
+    "base_symbol": "GRASS"
+  },
+  {
+    "coingecko_id": "hyperliquid",
+    "base_symbol": "HYPE"
+  },
+  {
+    "coingecko_id": "infinex-2",
+    "base_symbol": "INX"
+  },
+  {
+    "coingecko_id": "infinit",
+    "base_symbol": "IN"
+  },
+  {
+    "coingecko_id": "intuition",
+    "base_symbol": "TRUST"
+  },
+  {
+    "coingecko_id": "jupiter",
+    "base_symbol": "JUP"
+  },
+  {
+    "coingecko_id": "katana-network-token",
+    "base_symbol": "KAT"
+  },
+  {
+    "coingecko_id": "kite",
+    "base_symbol": "KITE"
+  },
+  {
+    "coingecko_id": "kryll",
+    "base_symbol": "KRL"
+  },
+  {
+    "coingecko_id": "lab",
+    "base_symbol": "LAB"
+  },
+  {
+    "coingecko_id": "lighter",
+    "base_symbol": "LIT"
+  },
+  {
+    "coingecko_id": "mag7-ssi",
+    "base_symbol": "MAG7SSI"
+  },
+  {
+    "coingecko_id": "marinade",
+    "base_symbol": "MNDE"
+  },
+  {
+    "coingecko_id": "megaeth",
+    "base_symbol": "MEGA"
+  },
+  {
+    "coingecko_id": "meteora",
+    "base_symbol": "MET"
+  },
+  {
+    "coingecko_id": "micron-technology-ondo-tokenized-stock",
+    "base_symbol": "MUON"
+  },
+  {
+    "coingecko_id": "monad",
+    "base_symbol": "MON"
+  },
+  {
+    "coingecko_id": "moo-deng",
+    "base_symbol": "MOODENG"
+  },
+  {
+    "coingecko_id": "neosoul",
+    "base_symbol": "DNA"
+  },
+  {
+    "coingecko_id": "nimiq-2",
+    "base_symbol": "NIM"
+  },
+  {
+    "coingecko_id": "official-trump",
+    "base_symbol": "TRUMP"
+  },
+  {
+    "coingecko_id": "optimism",
+    "base_symbol": "OP"
+  },
+  {
+    "coingecko_id": "pepe",
+    "base_symbol": "PEPE"
+  },
+  {
+    "coingecko_id": "pharos-network",
+    "base_symbol": "PROS"
+  },
+  {
+    "coingecko_id": "pi-network",
+    "base_symbol": "PI"
+  },
+  {
+    "coingecko_id": "plasma",
+    "base_symbol": "XPL"
+  },
+  {
+    "coingecko_id": "sentient",
+    "base_symbol": "SENT"
+  },
+  {
+    "coingecko_id": "shiba-inu",
+    "base_symbol": "SHIB"
+  },
+  {
+    "coingecko_id": "sky",
+    "base_symbol": "SKY"
+  },
+  {
+    "coingecko_id": "sleepless-ai",
+    "base_symbol": "AI"
+  },
+  {
+    "coingecko_id": "soon-2",
+    "base_symbol": "SOON"
+  },
+  {
+    "coingecko_id": "spx6900",
+    "base_symbol": "SPX"
+  },
+  {
+    "coingecko_id": "starknet",
+    "base_symbol": "STRK"
+  },
+  {
+    "coingecko_id": "superrare",
+    "base_symbol": "RARE"
+  },
+  {
+    "coingecko_id": "thetanuts-finance",
+    "base_symbol": "NUTS"
+  },
+  {
+    "coingecko_id": "unifai-network",
+    "base_symbol": "UAI"
+  },
+  {
+    "coingecko_id": "uranium",
+    "base_symbol": "XU3O8"
+  },
+  {
+    "coingecko_id": "usd-coin",
+    "base_symbol": "USDC"
+  },
+  {
+    "coingecko_id": "velo",
+    "base_symbol": "VELO"
+  },
+  {
+    "coingecko_id": "world-liberty-financial",
+    "base_symbol": "WLFI"
+  },
+  {
+    "coingecko_id": "zelcash",
+    "base_symbol": "FLUX"
+  }
+]

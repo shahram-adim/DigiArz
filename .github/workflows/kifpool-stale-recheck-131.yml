@@ -1,0 +1,40 @@
+name: Kifpool stale 131-market live recheck (read-only)
+
+on:
+  push:
+    branches:
+      - feat/kifpool-venue-readonly-preflight-2026-12-06
+    paths:
+      - assets/kifpool-stale-recheck-131-2026-12-07.json
+      - .github/workflows/kifpool-stale-recheck-131.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kifpool-stale-131-recheck
+  cancel-in-progress: true
+
+jobs:
+  public-venue-recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Recheck 131 candidates against public venue metadata and order books
+        run: |
+          node scripts/kifpool-venue-preflight.mjs < assets/kifpool-stale-recheck-131-2026-12-07.json > kifpool-stale-recheck-131-report.json
+      - name: Upload live recheck report
+        uses: actions/upload-artifact@v4
+        with:
+          name: kifpool-stale-recheck-131-report
+          path: kifpool-stale-recheck-131-report.json
+          if-no-files-found: error
+          retention-days: 7
+
+# Second independent capture: confirm provider timestamps on the same candidates.
