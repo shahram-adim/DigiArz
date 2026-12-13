@@ -70,3 +70,13 @@ Do not retain full market payloads, IP addresses, tokens, cookies, or connection
 - Documentation confirms a shared connection, but does not publish a maximum channel/subscription count or guarantee throughput for 175 markets. Capacity remains an empirical, unverified gate.
 
 Official references checked: Bitpin SDK WebSocket, TypeScript, Market data, Configuration, and Rate limits documentation.
+
+
+## Canonical references and test-environment limitation
+
+- WebSocket lifecycle, channel mapping, one-consumer-per-watch queues, REST bootstrap, and timeout behavior: https://bitpin-dev.github.io/bitpin-sdk/websocket/
+- TypeScript capability list, including the explicit absence of `watchTickers`: https://bitpin-dev.github.io/bitpin-sdk/typescript/
+- Official API specification (domains, public/private endpoint classification, and REST rate-limit defaults): https://github.com/bitpin-dev/bitpin-sdk/blob/main/spec/bitpin.yaml
+- SDK FAQ confirms there is no Bitpin testnet; calls reach the real exchange: https://bitpin-dev.github.io/bitpin-sdk/faq/
+
+**Execution status:** NOT RUN. This repository workflow can run isolated integration tests, but it is not a controlled WebSocket client environment. No public live socket handshake or subscription has been performed by this change. Do not treat CI success as a WebSocket connectivity or 175-market capacity result. A live probe must be run separately in a controlled, read-only environment and recorded using the execution template above.
