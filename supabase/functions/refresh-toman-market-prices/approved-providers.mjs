@@ -185,7 +185,7 @@ export function parseBit24PublicMarkets(payload, fetchedAt, matchedCatalog) {
 function compareDecimalStrings(left, right) {
   const normalize = (value) => {
     const [whole, fraction = ""] = value.split(".");
-    return { whole: whole.replace(/^0+(?=\\d)/, ""), fraction };
+    return { whole: whole.replace(/^0+(?=\d)/, ""), fraction };
   };
   const a = normalize(left), b = normalize(right);
   if (a.whole.length !== b.whole.length) return a.whole.length < b.whole.length ? -1 : 1;
