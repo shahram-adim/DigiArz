@@ -359,3 +359,92 @@ test("fails closed until official source content is independently matched to cha
   assert.equal(valid.markets[0].checks.venue_instrument_identity_verified, false);
   assert.equal(valid.counts.preflight_passes, 0);
 });
+
+
+test("verifies Gate.io instrument identity against the public currency chain and contract registry", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "ABC_USDT", base: "ABC", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "0.1", min_quote_amount: "5", amount_precision: 4, precision: 4,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      id: 7, update: Math.floor(Date.now() / 1000),
+      bids: [["1.00", "10"]], asks: [["1.01", "10"]],
+    });
+    if (u.pathname === "/api/v4/spot/currencies/ABC") return response({
+      currency: "ABC", chains: [{ name: "ETH", addr: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd" }],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildWithFixtureEvidence([{
+    coingecko_id: "abc-id", base_symbol: "ABC", chain: "ethereum",
+    contract_address: "0xABCDEFabcdefABCDEFabcdefABCDEFabcdefABCD",
+  }], { fetchImpl });
+  assert.equal(report.markets[0].checks.venue_instrument_identity_verified, true);
+  assert.equal(report.markets[0].venue_identity_evidence.matched, true);
+  // Matching exchange metadata alone cannot replace independent issuer-source verification.
+  assert.equal(report.markets[0].checks.official_identity_source_content_verified, false);
+  assert.equal(report.counts.preflight_passes, 0);
+});
+
+test("verifies KuCoin instrument identity against its public currency chain and contract registry", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [{
+      symbol: "XYZ-USDT", baseCurrency: "XYZ", quoteCurrency: "USDT", enableTrading: true,
+      baseMinSize: "0.01", quoteMinSize: "1", baseIncrement: "0.001",
+      quoteIncrement: "0.0001", priceIncrement: "0.0001", minFunds: "1",
+    }] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    if (u.pathname === "/api/v1/market/orderbook/level2_20") return response({
+      code: "200000", data: { time: Date.now(), bids: [["2.00", "20"]], asks: [["2.01", "20"]] },
+    });
+    if (u.pathname === "/api/v3/currencies/XYZ") return response({
+      code: "200000", data: { currency: "XYZ", chains: [{
+        chainId: "eth", contractAddress: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+      }] },
+    });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildWithFixtureEvidence([{
+    coingecko_id: "xyz-id", base_symbol: "XYZ", chain: "ethereum",
+    contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+  }], { fetchImpl });
+  assert.equal(report.markets[0].checks.venue_instrument_identity_verified, true);
+  assert.equal(report.markets[0].venue_identity_evidence.matched, true);
+  assert.equal(report.markets[0].checks.official_identity_source_content_verified, false);
+  assert.equal(report.counts.preflight_passes, 0);
+});
+
+test("rejects an exchange currency registry whose contract differs from the candidate", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "BAD_USDT", base: "BAD", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "1", min_quote_amount: "1", amount_precision: 4, precision: 4,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      id: 9, update: Math.floor(Date.now() / 1000),
+      bids: [["1.00", "10"]], asks: [["1.01", "10"]],
+    });
+    if (u.pathname === "/api/v4/spot/currencies/BAD") return response({
+      currency: "BAD", chains: [{ name: "ETH", addr: "0x1111111111111111111111111111111111111111" }],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildWithFixtureEvidence([{
+    coingecko_id: "bad-id", base_symbol: "BAD", chain: "ethereum",
+    contract_address: "0x2222222222222222222222222222222222222222",
+  }], { fetchImpl });
+  assert.equal(report.markets[0].checks.venue_instrument_identity_verified, false);
+  assert.equal(report.counts.preflight_passes, 0);
+});
