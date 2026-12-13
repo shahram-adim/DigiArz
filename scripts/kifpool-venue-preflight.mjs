@@ -48,11 +48,22 @@ function validUtcDate(value) {
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value && date.getTime() <= Date.now();
 }
+const OFFICIAL_IDENTITY_HOSTS = new Set([
+  "docs.arbitrum.foundation", "basicattentiontoken.org", "docs.convexfinance.com",
+  "docs.dodoex.io", "harvest.finance", "docs.goldfinch.finance", "stake.mask.io",
+  "docs.marinade.finance", "github.com", "help.superrare.com", "docs.rocketpool.net",
+  "cate.meme", "raw.githubusercontent.com", "catecoin.com",
+]);
 function hasOfficialIdentityEvidence(row) {
   if (!OFFICIAL_IDENTITY_SOURCE_TYPES.has(row.identity_source_type) || !validUtcDate(row.identity_verified_at)) return false;
   try {
     const url = new URL(row.identity_source_url);
-    return url.protocol === "https:" && Boolean(url.hostname) && !/(^|\.)coingecko\.com$/i.test(url.hostname);
+    if (url.protocol !== "https:" || !OFFICIAL_IDENTITY_HOSTS.has(url.hostname.toLowerCase())) return false;
+    if (url.hostname.toLowerCase() === "github.com" &&
+        !/^\/(?:orbs-network\/orbs-token|jup-ag\/docs)(?:\/|$)/i.test(url.pathname)) return false;
+    if (url.hostname.toLowerCase() === "raw.githubusercontent.com" &&
+        !/^\/alchemix-finance\/deployments\/master\/mainnet\/AlchemixToken\.json$/i.test(url.pathname)) return false;
+    return true;
   } catch { return false; }
 }
 function chainEvidenceTerms(chain) {
