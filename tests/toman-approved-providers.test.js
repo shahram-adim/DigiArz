@@ -58,7 +58,11 @@ test('Bit24 public market adapter needs no API key and preserves exact IRT ticke
     { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, is_active: 1, each_price: '3000' },
     { base_coin: { symbol: 'SOL' }, quote_coin: { symbol: 'IRT' }, is_active: 0, each_price: '20' },
     { base_coin: { symbol: 'DOGE' }, quote_coin: { symbol: 'IRT' }, is_active: 1, each_price: '0' },
-  ] } }, '2026-12-01T00:00:00.000Z');
+  ] } }, '2026-12-01T00:00:00.000Z', [
+    { base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched', is_active: true },
+    { base_symbol: 'SOL', coingecko_id: 'solana', match_status: 'matched', is_active: true },
+    { base_symbol: 'DOGE', coingecko_id: 'dogecoin', match_status: 'matched', is_active: true },
+  ]);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].asset_symbol, 'BTC');
   assert.equal(rows[0].price_toman, '987654321.123456789');
