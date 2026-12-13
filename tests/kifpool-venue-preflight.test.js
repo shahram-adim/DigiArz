@@ -8,7 +8,7 @@ function response(data) {
 function buildWithFixtureEvidence(candidates, options) {
   return buildVenuePreflight(candidates.map(row => row?.chain && row?.contract_address
     ? { ...row, identity_source_type: "official_project_token_registry",
-        identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-11" }
+        identity_source_url: "https://docs.arbitrum.foundation/deployment-addresses", identity_verified_at: "2026-12-11" }
     : row), options);
 }
 test("matches exact active USDT markets and requires fresh two-sided order books", async () => {
@@ -447,4 +447,81 @@ test("rejects an exchange currency registry whose contract differs from the cand
   }], { fetchImpl });
   assert.equal(report.markets[0].checks.venue_instrument_identity_verified, false);
   assert.equal(report.counts.preflight_passes, 0);
+});
+
+
+test("verifies exact chain and contract from an allowlisted official source response", async () => {
+  const base = { coingecko_id: "verified-id", base_symbol: "VERIFY", chain: "ethereum",
+    contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd" };
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.hostname === "docs.arbitrum.foundation") return {
+      ok: true, status: 200,
+      text: async () => "Ethereum mainnet token contract: 0xABCDEFabcdefABCDEFabcdefABCDEFabcdefABCD",
+      json: async () => ({}),
+    };
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([{
+      id: "VERIFY_USDT", base: "VERIFY", quote: "USDT", trade_status: "tradable",
+      min_base_amount: "1", min_quote_amount: "1", amount_precision: 2, precision: 2,
+    }]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v4/spot/order_book") return response({
+      update: Math.floor(Date.now() / 1000), bids: [["1.00", "10"]], asks: [["1.01", "12"]],
+    });
+    if (u.pathname === "/api/v4/spot/currencies/VERIFY") return response({
+      currency: "VERIFY", chains: [{ name: "ETH", addr: base.contract_address }],
+    });
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{
+    ...base, identity_source_type: "official_issuer_documentation",
+    identity_source_url: "https://docs.arbitrum.foundation/deployment-addresses",
+    identity_verified_at: "2026-12-13",
+  }], { fetchImpl });
+  assert.equal(report.markets[0].checks.official_identity_source_content_verified, true);
+  assert.equal(report.markets[0].official_identity_source_evidence.reason, "exact_chain_and_contract_found");
+  assert.equal(report.markets[0].checks.venue_instrument_identity_verified, true);
+  assert.equal(report.counts.official_identity_source_content_verified, 1);
+});
+
+test("rejects source content with the wrong contract or chain", async () => {
+  const base = { coingecko_id: "wrong-id", base_symbol: "WRONG", chain: "ethereum",
+    contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    identity_source_type: "official_issuer_documentation",
+    identity_source_url: "https://docs.arbitrum.foundation/deployment-addresses",
+    identity_verified_at: "2026-12-13" };
+  const fetchImpl = async url => {
+    if (new URL(url).hostname === "docs.arbitrum.foundation") return {
+      ok: true, status: 200, text: async () => "Solana mint: 0x1111111111111111111111111111111111111111",
+    };
+    if (new URL(url).pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (new URL(url).pathname === "/api/v4/spot/tickers") return response([]);
+    if (new URL(url).pathname === "/api/v2/symbols") return response({ data: [] });
+    if (new URL(url).pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([base], { fetchImpl });
+  assert.equal(report.markets.length, 0);
+  assert.equal(report.counts.official_identity_source_content_verified, 0);
+});
+
+test("rejects an unapproved source hostname even when metadata otherwise looks valid", async () => {
+  const fetchImpl = async url => {
+    const u = new URL(url);
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{
+    coingecko_id: "untrusted-id", base_symbol: "UNTRUSTED", chain: "ethereum",
+    contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    identity_source_type: "official_project_token_registry",
+    identity_source_url: "https://project.example/token", identity_verified_at: "2026-12-13",
+  }], { fetchImpl });
+  assert.equal(report.counts.preflight_passes, 0);
+  assert.equal(report.markets.length, 0);
 });
