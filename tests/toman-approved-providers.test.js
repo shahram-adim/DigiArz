@@ -26,6 +26,10 @@ test('decimal parsing preserves exact provider strings and rejects invalid or ne
   assert.equal(decimalStringOrNull('0', { positive: true }), null);
   assert.equal(decimalStringOrNull('-1.25', { positive: true }), null);
   assert.equal(decimalStringOrNull('1e-8', { positive: true }), null);
+  assert.equal(decimalStringOrNull('1,234,567.89', { positive: true }), '1234567.89');
+  assert.equal(decimalStringOrNull('1,2', { positive: true }), null);
+  assert.equal(decimalStringOrNull('12,34.56', { positive: true }), null);
+  assert.equal(decimalStringOrNull('1,,234', { positive: true }), null);
 });
 
 test('rial to toman scaling shifts the decimal point exactly without floating point conversion', async () => {
