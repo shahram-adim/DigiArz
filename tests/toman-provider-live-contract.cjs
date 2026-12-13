@@ -82,7 +82,7 @@ async function request(url, init, label, parseBody = JSON.parse) {
         response_keys: payload && typeof payload === "object" ? Object.keys(payload) : []
       }));
     } catch (error) {
-      console.log("Kifpool REST ticker probe unavailable:", JSON.stringify({ symbol, error: String(error?.name ?? "Error") }));
+      console.log("Kifpool REST ticker probe unavailable:", JSON.stringify({ symbol, error: String(error?.name ?? "Error"), message: String(error?.message ?? "").slice(0, 240), cause_code: String(error?.cause?.code ?? "").slice(0, 80), cause_message: String(error?.cause?.message ?? "").slice(0, 160) }));
     }
   }
 
