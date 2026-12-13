@@ -5,6 +5,31 @@ const assert = require('node:assert/strict');
 let providersPromise;
 const providers = () => providersPromise ??= import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
 
+test('Wallex markets require positive two-sided prices and nonzero side counts', async () => {
+  const { hasWallexTradableMarket, decimalStringOrNull } = await providers();
+  const valid = {
+    bidPrice: '987654321.12345678901234567890',
+    askPrice: '987654322.00000000000000000001',
+    bidCount: '3',
+    askCount: '2',
+  };
+  assert.equal(hasWallexTradableMarket(valid), true);
+  assert.equal(decimalStringOrNull(valid.bidPrice, { positive: true }), '987654321.12345678901234567890');
+  for (const invalid of [
+    { ...valid, bidPrice: undefined },
+    { ...valid, askPrice: undefined },
+    { ...valid, bidPrice: '0' },
+    { ...valid, askPrice: '-1' },
+    { ...valid, bidCount: undefined },
+    { ...valid, askCount: undefined },
+    { ...valid, bidCount: '0' },
+    { ...valid, askCount: '0' },
+    { ...valid, bidCount: '1.5' },
+    { ...valid, askCount: 'not-a-count' },
+    null,
+  ]) assert.equal(hasWallexTradableMarket(invalid), false);
+});
+ 
 test('Nobitex market is eligible only with a fresh two-sided public order book', async () => {
   const { hasNobitexTradableOrderBook } = await providers();
   const now = 1765000000000;
