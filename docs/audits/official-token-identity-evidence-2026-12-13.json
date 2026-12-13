@@ -58,5 +58,5 @@
     "Venue instrument-to-chain/contract mapping remains a separate requirement.",
     "Current preflight report still has preflight_passes=0; no asset is approved for activation."
   ],
-  "audit_note": "All six URLs were re-opened and their published content checked against the listed token symbol, chain, and contract/mint address on 2026-12-13. RPL uses the explicit Token Contracts table on the .html documentation page."
+  "audit_note": "All six official pages were re-opened on 2026-12-13 and the listed token symbols and contract/mint addresses were checked against their published content. Chain is explicit in the ARB, FARM, MNDE and RPL registries; GFI links its token contract through Etherscan; the SuperRare article gives the RARE contract but does not itself state the chain. Therefore this register is an audit aid only and must not be treated as passing the strict source-content gate."
 }
