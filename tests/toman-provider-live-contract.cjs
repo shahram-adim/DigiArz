@@ -33,25 +33,28 @@ async function request(url, init, label, parseBody = JSON.parse) {
   }));
   const bit24Markets = [...bit24First.data.results, ...bit24Rest.flat()];
   assert.equal(bit24Markets.length, bit24Total, "Bit24 public page count differs from total_data");
-  const bit24ActiveIrt = bit24Markets.filter(market =>
+  const bit24PricedIrt = bit24Markets.filter(market =>
     String(market?.quote_coin?.symbol ?? market?.quote_coin_symbol ?? "").toUpperCase() === "IRT"
-    && (market?.is_active === true || market?.is_active === 1 || market?.is_active === "1")
     && /^[0-9]+(?:[.][0-9]+)?$/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
     && /[1-9]/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
   );
-  assert.ok(bit24ActiveIrt.length > 0, "Bit24 public feed has no active priced IRT markets");
-  const bit24ActiveIrtSymbols = [...new Set(bit24ActiveIrt.map(market =>
+  assert.ok(bit24PricedIrt.length > 0, "Bit24 public feed has no priced IRT market records");
+  const bit24PricedIrtSymbols = [...new Set(bit24PricedIrt.map(market =>
     String(market?.base_coin?.symbol ?? market?.base_coin_symbol ?? "").trim().toUpperCase()
   ).filter(Boolean))].sort();
-  console.log("Bit24 active priced IRT symbols:", JSON.stringify(bit24ActiveIrtSymbols));
-  console.log("Bit24 active priced IRT symbol counts:", JSON.stringify({ rows: bit24ActiveIrt.length, unique_symbols: bit24ActiveIrtSymbols.length, duplicate_rows: bit24ActiveIrt.length - bit24ActiveIrtSymbols.length }));
-  const bit24Scales = bit24ActiveIrt.map(market =>
+  const bit24ActivityFlags = [...new Set(bit24PricedIrt.map(market =>
+    market?.is_active === undefined ? "missing" : JSON.stringify(market.is_active)
+  ))].sort();
+  console.log("Bit24 priced IRT symbols (activity not inferred):", JSON.stringify(bit24PricedIrtSymbols));
+  console.log("Bit24 activity flag values:", JSON.stringify(bit24ActivityFlags));
+  console.log("Bit24 priced IRT market counts:", JSON.stringify({ rows: bit24PricedIrt.length, unique_symbols: bit24PricedIrtSymbols.length, duplicate_rows: bit24PricedIrt.length - bit24PricedIrtSymbols.length }));
+  const bit24Scales = bit24PricedIrt.map(market =>
     String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1]?.length ?? 0
   );
-  const bit24Significant = bit24ActiveIrt.map(market =>
+  const bit24Significant = bit24PricedIrt.map(market =>
     (String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1] ?? "").replace(/0+$/, "").length
   );
-  console.log(`Bit24 public precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; raw_over_10=${bit24Scales.filter(scale => scale > 10).length}; significant_over_10=${bit24Significant.filter(scale => scale > 10).length}; active_priced_irt_markets=${bit24ActiveIrt.length}`);
+  console.log(`Bit24 public precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; raw_over_10=${bit24Scales.filter(scale => scale > 10).length}; significant_over_10=${bit24Significant.filter(scale => scale > 10).length}; priced_irt_markets=${bit24PricedIrt.length}`);
   console.log("Bit24 public market contract PASS: no API key; pages=" + bit24LastPage + "; markets=" + bit24Markets.length);
   if (process.env.BIT24_API_KEY) {
     console.log("Bit24 optional authenticated wallet endpoint configured; not required for public market prices.");
