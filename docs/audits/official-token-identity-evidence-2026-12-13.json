@@ -91,13 +91,29 @@
       "identity_source_type": "official_project_contract_registry",
       "identity_source_url": "https://docs.rocketpool.net/en/protocol/contracts-integrations.html",
       "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "CATE",
+      "chain": "solana",
+      "contract_address": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+      "identity_source_type": "official_project_token_page",
+      "identity_source_url": "https://cate.meme/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "JUP",
+      "chain": "solana",
+      "contract_address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "identity_source_type": "official_project_api_documentation",
+      "identity_source_url": "https://github.com/jup-ag/docs/blob/main/tokens/index.mdx",
+      "identity_verified_at": "2026-12-13"
     }
   ],
   "limitations": [
     "This evidence register is an audit aid only and is not yet wired into scripts/kifpool-venue-preflight.mjs source-content verification; that gate intentionally remains false.",
     "Venue instrument-to-chain/contract mapping remains a separate requirement.",
-    "Four of the fifteen venue-matched identities remain without an accepted official project source in this audit: ALCX, CATE, CATECOIN, JUP.",
+    "Two of the fifteen venue-matched identities remain without an accepted official project source in this audit: ALCX and CATECOIN. The CateCoin BNB website currently exposes only a truncated contract string, so it is not accepted as exact-address proof.",
     "Current preflight report remains preflight_passes=0; no asset is approved for activation."
   ],
-  "audit_note": "Eleven of fifteen candidate identities now have an official project/issuer source recorded. Sources were checked for matching token symbol and contract/mint address; this register is not itself a machine-verifiable content proof and does not satisfy the strict source-content gate. BAT also has a Solana bridged representation; this record is specifically the Ethereum contract. No activation decision is implied."
+  "audit_note": "Thirteen of fifteen candidate identities now have an official project/issuer source recorded. CATE is the Solana deployment documented by cate.meme and is distinct from the older multichain CateCoin brand; the latter's website truncates its displayed contract address and is not accepted here. JUP's mint is explicitly shown in Jupiter's official Token API documentation example. This register is not itself a machine-verifiable content proof and does not satisfy the strict source-content gate. No activation decision is implied."
 }
