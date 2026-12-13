@@ -126,10 +126,10 @@
     }
   ],
   "limitations": [
-    "This evidence register is an audit aid only and is not yet wired into scripts/kifpool-venue-preflight.mjs source-content verification; that gate intentionally remains false.",
-    "Venue instrument-to-chain/contract mapping remains a separate requirement.",
-    "All fifteen venue-matched identities now have an official project/issuer source recorded; this does not imply that all are tradable or approved for activation.",
-    "Current preflight report remains preflight_passes=0; no asset is approved for activation."
+    "Official source metadata is now checked against live HTTPS response content in the read-only preflight, with an explicit host allowlist and exact chain plus contract matching.",
+    "A source-content match does not establish that the venue's own instrument registry matches the same chain and contract; that remains a separate gate.",
+    "All fifteen candidate identities have official source references recorded, but individual sources can still fail live content verification and no asset is automatically approved.",
+    "Current preflight pass count remains zero until both source-content and venue-instrument identity checks, plus all market and book rules, pass."
   ],
-  "audit_note": "All fifteen of fifteen candidate identities now have official project/issuer source references recorded. ALCX is supported by the Alchemix Finance official deployments repository mainnet/AlchemixToken.json artifact. CATECOIN BNB is supported by catecoin.com's BNB-chain description and its PancakeSwap outbound link, whose outputCurrency query contains the complete contract address. CATE Solana remains a distinct asset and identity. This register is not itself a machine-verifiable content proof and does not satisfy the strict source-content gate. No activation decision is implied."
+  "audit_note": "All fifteen of fifteen candidate identities now have official project/issuer source references recorded. ALCX is supported by the Alchemix Finance official deployments repository mainnet/AlchemixToken.json artifact. CATECOIN BNB is supported by catecoin.com's BNB-chain description and its PancakeSwap outbound link, whose outputCurrency query contains the complete contract address. CATE Solana remains a distinct asset and identity. This register is not itself a machine-verifiable content proof and does not satisfy the strict source-content gate. No activation decision is implied. The read-only preflight now fetches the allowlisted source URL and requires the exact contract plus chain identifier to appear in the response body; failure, timeout, mismatch, or unapproved host keeps the gate closed."
 }
