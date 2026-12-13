@@ -101,8 +101,8 @@ function row(exchange, symbol, price, fetchedAt, fields = {}) {
     asset_symbol: asset,
     quote_currency: "TOMAN",
     price_toman: priceToman,
-    bid_toman: null,
-    ask_toman: null,
+    bid_toman: decimalStringOrNull(fields.bid, { positive: true }),
+    ask_toman: decimalStringOrNull(fields.ask, { positive: true }),
     high_24h_toman: decimalStringOrNull(fields.high, { positive: true }),
     low_24h_toman: decimalStringOrNull(fields.low, { positive: true }),
     change_24h_pct: decimalStringOrNull(fields.change),
@@ -179,6 +179,70 @@ export function parseBit24PublicMarkets(payload, fetchedAt, matchedCatalog) {
     if (parsed) { rows.push(parsed); seen.add(base); }
   }
   if (!rows.length) throw new Error("Bit24 public feed returned no uniquely matched active IRT markets");
+  return rows;
+}
+
+function compareDecimalStrings(left, right) {
+  const normalize = (value) => {
+    const [whole, fraction = ""] = value.split(".");
+    return { whole: whole.replace(/^0+(?=\\d)/, ""), fraction };
+  };
+  const a = normalize(left), b = normalize(right);
+  if (a.whole.length !== b.whole.length) return a.whole.length < b.whole.length ? -1 : 1;
+  if (a.whole !== b.whole) return a.whole < b.whole ? -1 : 1;
+  const width = Math.max(a.fraction.length, b.fraction.length);
+  const af = a.fraction.padEnd(width, "0"), bf = b.fraction.padEnd(width, "0");
+  return af === bf ? 0 : af < bf ? -1 : 1;
+}
+
+export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderbooksBySymbol, fetchedAt, now = Date.now()) {
+  const markets = marketsPayload?.status === 200 && Array.isArray(marketsPayload?.body)
+    ? marketsPayload.body : null;
+  const tickers = tickersPayload?.status === 200 && Array.isArray(tickersPayload?.body)
+    ? tickersPayload.body : null;
+  if (!markets?.length || !tickers || !orderbooksBySymbol || typeof orderbooksBySymbol !== "object") {
+    throw new Error("Bitpin public markets, tickers, or order books are unavailable");
+  }
+  const tickerBySymbol = new Map(tickers.map((ticker) => [String(ticker?.symbol ?? "").toUpperCase(), ticker]));
+  const rows = [];
+  const seen = new Set();
+  for (const market of markets) {
+    const symbol = String(market?.symbol ?? "").toUpperCase();
+    const match = /^([A-Z0-9]{2,20})_IRT$/.exec(symbol);
+    if (!match || market?.base !== match[1] || market?.quote !== "IRT"
+        || market?.tradable !== true || market?.suspended !== false
+        || !Number.isInteger(market?.price_precision) || market.price_precision < 0 || market.price_precision > 18) continue;
+    const asset = match[1];
+    if (seen.has(asset)) continue;
+    const ticker = tickerBySymbol.get(symbol);
+    const price = decimalStringOrNull(ticker?.price, { positive: true });
+    if (price === null || (price.split(".")[1] ?? "").length > market.price_precision) continue;
+    const timestamp = Number(ticker?.timestamp);
+    if (!Number.isFinite(timestamp) || timestamp <= 0
+        || timestamp * 1000 > now + 30000 || now - timestamp * 1000 > 120000) continue;
+    const bookPayload = orderbooksBySymbol[symbol];
+    const book = bookPayload?.status === 200 ? bookPayload.body : null;
+    const validLevel = (level) => Array.isArray(level) && level.length >= 2
+      && decimalStringOrNull(level[0], { positive: true }) !== null
+      && decimalStringOrNull(level[1], { positive: true }) !== null
+      && (String(level[0]).split(".")[1] ?? "").length <= market.price_precision
+      && (Number.isInteger(market.base_amount_precision)
+        ? (String(level[1]).split(".")[1] ?? "").length <= market.base_amount_precision : false);
+    const bids = Array.isArray(book?.bids) ? book.bids.filter(validLevel) : [];
+    const asks = Array.isArray(book?.asks) ? book.asks.filter(validLevel) : [];
+    if (!bids.length || !asks.length) continue;
+    const bestBid = decimalStringOrNull(bids[0][0], { positive: true });
+    const bestAsk = decimalStringOrNull(asks[0][0], { positive: true });
+    if (bestBid === null || bestAsk === null || compareDecimalStrings(bestBid, bestAsk) >= 0) continue;
+    const parsed = row("bitpin", asset, price, fetchedAt, {
+      bid: bestBid,
+      ask: bestAsk,
+      high: ticker?.high,
+      low: ticker?.low,
+    });
+    if (parsed) { rows.push(parsed); seen.add(asset); }
+  }
+  if (!rows.length) throw new Error("Bitpin returned no fresh, active, two-sided IRT markets");
   return rows;
 }
 
