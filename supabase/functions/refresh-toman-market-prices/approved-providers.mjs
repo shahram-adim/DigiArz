@@ -178,6 +178,18 @@ export function parseBit24PublicMarkets(payload, fetchedAt, matchedCatalog) {
   return rows;
 }
 
+export function hasNobitexTradableOrderBook(payload, symbol, now = Date.now()) {
+  if (payload?.status !== "ok") return false;
+  const market = String(symbol ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{2,20}IRT$/.test(market)) return false;
+  const book = payload[market];
+  if (!Array.isArray(book?.bids) || book.bids.length === 0
+      || !Array.isArray(book?.asks) || book.asks.length === 0) return false;
+  const updated = Number.parseInt(String(book.lastUpdate ?? ""), 10);
+  if (!Number.isSafeInteger(updated) || updated <= 0) return false;
+  return updated <= now + 30000 && now - updated <= 120000;
+}
+
 export function parseKifpoolCoins(payload, matchedCatalog, fetchedAt) {
   const coins = payload?.data?.coinList?.coins;
   if (!Array.isArray(coins) || payload?.errors?.length) {
