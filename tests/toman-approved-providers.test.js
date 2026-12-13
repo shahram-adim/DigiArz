@@ -69,25 +69,13 @@ test('Bit24 public market adapter needs no API key and preserves exact IRT ticke
 });
 
 
-test('Kifpool adapter admits only unique matched CoinGecko catalog assets with positive priceSellIRT', async () => {
+test('Kifpool price feed fails closed until priceSellIRT precision/tick-size is verified', async () => {
   const { parseKifpoolCoins } = await providers();
-  const rows = parseKifpoolCoins({ data: { coinList: { coins: [
+  assert.throws(() => parseKifpoolCoins({ data: { coinList: { coins: [
     { symbol: 'BTC', priceSellIRT: '123456.123456789', priceChangePercent: '0.25', name: 'Bitcoin' },
-    { symbol: 'XYZ', priceSellIRT: '20' },
-    { symbol: 'DUP', priceSellIRT: '30' },
-    { symbol: 'ETH', priceSellIRT: '0' },
-  ] } } }, [
+  ] } }, [
     { base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched' },
-    { base_symbol: 'XYZ', coingecko_id: 'xyz-coin', match_status: 'pending' },
-    { base_symbol: 'DUP', coingecko_id: 'dup-one', match_status: 'matched' },
-    { base_symbol: 'DUP', coingecko_id: 'dup-two', match_status: 'matched' },
-    { base_symbol: 'ETH', coingecko_id: 'ethereum', match_status: 'matched' },
-  ], '2026-12-01T00:00:00.000Z');
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].asset_symbol, 'BTC');
-  assert.equal(rows[0].price_toman, '123456.123456789');
-  assert.equal(rows[0].bid_toman, null);
-  assert.equal(rows[0].ask_toman, null);
+  ], '2026-12-01T00:00:00.000Z'), /precision\/tick-size contract is unverified/);
 });
 
 test('Kifpool adapter rejects malformed GraphQL payloads and never falls back to symbol-only matching', async () => {
