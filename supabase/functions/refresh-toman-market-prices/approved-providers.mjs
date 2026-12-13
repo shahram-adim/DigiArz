@@ -42,7 +42,7 @@ export function decimalStringOrNull(value, { positive = false, nonNegative = fal
   const input = String(value).trim();
   // Accept either plain digits or correctly grouped thousands separators;
   // never turn malformed grouping such as "1,2" into a different price.
-  if (!/^-?(?:\\d+|\\d{1,3}(?:,\\d{3})+)(?:\\.\\d+)?$/.test(input)) return null;
+  if (!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(input)) return null;
   const raw = input.replace(/,/g, "");
   if (!DECIMAL.test(raw)) return null;
   const normalized = raw.replace(/^(-?)0+(?=\d)/, "$1");
