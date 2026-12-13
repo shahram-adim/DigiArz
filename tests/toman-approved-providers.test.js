@@ -39,6 +39,10 @@ test('Nobitex market is eligible only with a fresh two-sided public order book',
   assert.equal(hasNobitexTradableOrderBook(valid, 'BTCIRT', now), true);
   assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, asks: [] } }, 'BTCIRT', now), false);
   assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, bids: [] } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, bids: [['0', '1']] } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, asks: [['901', '0']] } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, bids: [['bad', '1']] } }, 'BTCIRT', now), false);
+  assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, asks: [['901']] } }, 'BTCIRT', now), false);
   assert.equal(hasNobitexTradableOrderBook({ ...valid, BTCIRT: { ...valid.BTCIRT, lastUpdate: String(now - 121000) } }, 'BTCIRT', now), false);
   assert.equal(hasNobitexTradableOrderBook({ status: 'error', BTCIRT: valid.BTCIRT }, 'BTCIRT', now), false);
   assert.equal(hasNobitexTradableOrderBook(valid, 'BTC-USDT', now), false);
