@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, buildTomanRefreshStatus, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, hasNobitexTradableOrderBook, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -73,11 +73,14 @@ async function fetchNobitex(fetchedAt: string) {
   if (payload?.status !== "ok" || !payload?.stats || typeof payload.stats !== "object") {
     throw new Error("Nobitex returned an invalid market-stats response");
   }
+  const orderbooks = await getJson("https://apiv2.nobitex.ir/v3/orderbook/all", "Nobitex order books");
+  if (orderbooks?.status !== "ok") throw new Error("Nobitex returned an invalid public order-book response");
   const rows = [];
   for (const [market, stats] of Object.entries(payload.stats as Record<string, any>)) {
     const match = /^([A-Z0-9]{2,20})-RLS$/i.exec(market);
-    if (!match) continue;
+    if (!match || stats?.isClosed !== false) continue;
     const asset = match[1].toUpperCase();
+    if (!hasNobitexTradableOrderBook(orderbooks, asset + "IRT")) continue;
     const rialToToman = (value: unknown) => rialToTomanString(value);
     const row = makeRow("nobitex", asset, {
       price: rialToToman(stats.latest),
