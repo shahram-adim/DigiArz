@@ -40,6 +40,11 @@ async function request(url, init, label, parseBody = JSON.parse) {
     && /[1-9]/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
   );
   assert.ok(bit24ActiveIrt.length > 0, "Bit24 public feed has no active priced IRT markets");
+  const bit24ActiveIrtSymbols = [...new Set(bit24ActiveIrt.map(market =>
+    String(market?.base_coin?.symbol ?? market?.base_coin_symbol ?? "").trim().toUpperCase()
+  ).filter(Boolean))].sort();
+  console.log("Bit24 active priced IRT symbols:", JSON.stringify(bit24ActiveIrtSymbols));
+  console.log("Bit24 active priced IRT symbol counts:", JSON.stringify({ rows: bit24ActiveIrt.length, unique_symbols: bit24ActiveIrtSymbols.length, duplicate_rows: bit24ActiveIrt.length - bit24ActiveIrtSymbols.length }));
   const bit24Scales = bit24ActiveIrt.map(market =>
     String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1]?.length ?? 0
   );
