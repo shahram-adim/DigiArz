@@ -213,7 +213,17 @@ export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderboo
     idsBySymbol.get(symbol).add(id);
   }
   const approved = new Set([...idsBySymbol].filter(([, ids]) => ids.size === 1).map(([symbol]) => symbol));
-  const tickerBySymbol = new Map(tickers.map((ticker) => [String(ticker?.symbol ?? "").toUpperCase(), ticker]));
+  const tickersBySymbol = new Map();
+  for (const ticker of tickers) {
+    const tickerSymbol = String(ticker?.symbol ?? "").toUpperCase();
+    if (!tickerSymbol) continue;
+    if (!tickersBySymbol.has(tickerSymbol)) tickersBySymbol.set(tickerSymbol, []);
+    tickersBySymbol.get(tickerSymbol).push(ticker);
+  }
+  // A symbol must resolve to exactly one ticker; never silently choose one duplicate.
+  const tickerBySymbol = new Map(
+    [...tickersBySymbol].filter(([, matches]) => matches.length === 1).map(([symbol, matches]) => [symbol, matches[0]]),
+  );
   const rows = [];
   const seen = new Set();
   for (const market of markets) {
