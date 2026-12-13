@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, buildTomanRefreshStatus, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, hasNobitexTradableOrderBook, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, hasNobitexTradableOrderBook, hasWallexTradableMarket, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -110,6 +110,7 @@ async function fetchWallex(fetchedAt: string) {
     const quote = String(item?.quoteAsset || (symbol.endsWith("TMN") ? "TMN" : symbol.endsWith("IRT") ? "IRT" : "")).toUpperCase();
     if (!match || !["TMN", "IRT"].includes(quote)) continue;
     const stats = item?.stats || {};
+    if (!hasWallexTradableMarket(stats)) continue;
     const row = makeRow("wallex", match[1], {
       price: decimalOrNull(stats.lastPrice),
       bid: decimalOrNull(stats.bidPrice),
