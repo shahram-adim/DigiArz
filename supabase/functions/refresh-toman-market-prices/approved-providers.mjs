@@ -195,7 +195,7 @@ function compareDecimalStrings(left, right) {
   return af === bf ? 0 : af < bf ? -1 : 1;
 }
 
-export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderbooksBySymbol, fetchedAt, now = Date.now()) {
+export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderbooksBySymbol, matchedCatalog, fetchedAt, now = Date.now()) {
   const markets = marketsPayload?.status === 200 && Array.isArray(marketsPayload?.body)
     ? marketsPayload.body : null;
   const tickers = tickersPayload?.status === 200 && Array.isArray(tickersPayload?.body)
@@ -203,13 +203,23 @@ export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderboo
   if (!markets?.length || !tickers || !orderbooksBySymbol || typeof orderbooksBySymbol !== "object") {
     throw new Error("Bitpin public markets, tickers, or order books are unavailable");
   }
+  if (!Array.isArray(matchedCatalog)) throw new Error("Bitpin uniquely matched active catalog is required");
+  const idsBySymbol = new Map();
+  for (const asset of matchedCatalog) {
+    const symbol = String(asset?.base_symbol ?? "").trim().toUpperCase();
+    const id = String(asset?.coingecko_id ?? "").trim();
+    if (!symbol || !id || asset?.match_status !== "matched" || asset?.is_active !== true) continue;
+    if (!idsBySymbol.has(symbol)) idsBySymbol.set(symbol, new Set());
+    idsBySymbol.get(symbol).add(id);
+  }
+  const approved = new Set([...idsBySymbol].filter(([, ids]) => ids.size === 1).map(([symbol]) => symbol));
   const tickerBySymbol = new Map(tickers.map((ticker) => [String(ticker?.symbol ?? "").toUpperCase(), ticker]));
   const rows = [];
   const seen = new Set();
   for (const market of markets) {
     const symbol = String(market?.symbol ?? "").toUpperCase();
     const match = /^([A-Z0-9]{2,20})_IRT$/.exec(symbol);
-    if (!match || market?.base !== match[1] || market?.quote !== "IRT"
+    if (!match || market?.base !== match[1] || market?.quote !== "IRT" || !approved.has(match[1])
         || market?.tradable !== true || market?.suspended !== false
         || !Number.isInteger(market?.price_precision) || market.price_precision < 0 || market.price_precision > 18) continue;
     const asset = match[1];
