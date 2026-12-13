@@ -185,12 +185,19 @@ export function parseKifpoolCoins(payload, matchedCatalog, fetchedAt) {
   }
   if (!Array.isArray(matchedCatalog)) throw new Error("Kifpool matched-asset catalog is unavailable");
   const sourceSymbols = new Set(coins.map(coin => String(coin?.symbol ?? "").trim().toUpperCase()).filter(Boolean));
-  const matchedSymbols = new Set();
+  const idsBySymbol = new Map();
   for (const asset of matchedCatalog) {
     const symbol = String(asset?.base_symbol ?? "").trim().toUpperCase();
     const id = String(asset?.coingecko_id ?? "").trim();
-    if (symbol && id && asset?.match_status === "matched" && sourceSymbols.has(symbol)) matchedSymbols.add(symbol);
+    if (!symbol || !id || asset?.match_status !== "matched" || !sourceSymbols.has(symbol)) continue;
+    if (!idsBySymbol.has(symbol)) idsBySymbol.set(symbol, new Set());
+    idsBySymbol.get(symbol).add(id);
   }
+  // A ticker symbol is not a canonical identity: reject symbols mapped to
+  // multiple CoinGecko IDs, even when every catalog row says "matched".
+  const matchedSymbols = new Set(
+    [...idsBySymbol].filter(([, ids]) => ids.size === 1).map(([symbol]) => symbol),
+  );
   if (!matchedSymbols.size) {
     throw new Error("Kifpool returned no valid prices for uniquely matched catalog assets");
   }
