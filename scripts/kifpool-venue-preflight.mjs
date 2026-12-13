@@ -38,7 +38,10 @@ function knownPositiveIncrement(value) {
 }
 const OFFICIAL_IDENTITY_SOURCE_TYPES = new Set([
   "official_project_token_registry", "official_issuer_documentation",
-  "official_exchange_asset_network_registry",
+  "official_exchange_asset_network_registry", "official_project_token_documentation",
+  "official_project_contract_registry", "official_project_documentation",
+  "official_project_contract_repository", "official_project_api_documentation",
+  "official_project_token_page",
 ]);
 function validUtcDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
