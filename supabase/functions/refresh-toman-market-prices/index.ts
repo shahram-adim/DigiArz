@@ -126,7 +126,22 @@ async function fetchWallex(fetchedAt: string) {
 
 async function fetchBit24(fetchedAt: string) {
   // Public, read-only Bit24 market feed; does not require an account API key.
-  // The endpoint is also used by Bit24's public market-list integration.
+  // Only symbols with one active, uniquely matched CoinGecko catalog identity are persisted.
+  const catalogUrl = new URL("/rest/v1/exchange_asset_observations", supabaseUrl);
+  catalogUrl.searchParams.set("select", "base_symbol,coingecko_id,match_status,is_active");
+  catalogUrl.searchParams.set("exchange", "eq.bit24");
+  catalogUrl.searchParams.set("match_status", "eq.matched");
+  catalogUrl.searchParams.set("coingecko_id", "not.is.null");
+  catalogUrl.searchParams.set("is_active", "eq.true");
+  const catalogResponse = await fetch(catalogUrl.toString(), {
+    headers: { ...serviceHeaders, Range: "0-999", "Range-Unit": "items" },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!catalogResponse.ok) throw new Error("Bit24 matched-asset catalog HTTP " + catalogResponse.status);
+  const matchedCatalog = await catalogResponse.json();
+  if (!Array.isArray(matchedCatalog) || matchedCatalog.length >= 1000) {
+    throw new Error("Bit24 matched-asset catalog page is invalid or exceeds the safe bound");
+  }
   const endpoint = "https://pro.bit24.cash/api/v3/markets";
   const first = await getJson(endpoint + "?per_page=100&page=1", "Bit24 public markets");
   if (!Array.isArray(first?.data?.results)) {
@@ -153,7 +168,7 @@ async function fetchBit24(fetchedAt: string) {
   if (allMarkets.length !== totalRows) {
     throw new Error("Bit24 public pagination returned " + allMarkets.length + " of " + totalRows + " markets");
   }
-  return parseBit24PublicMarkets({ data: { results: allMarkets } }, fetchedAt);
+  return parseBit24PublicMarkets({ data: { results: allMarkets } }, fetchedAt, matchedCatalog);
 }
 
 async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
