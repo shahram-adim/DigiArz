@@ -9,6 +9,20 @@ Status: design only; provider remains disabled.
 - Bitpin does not provide a testnet. Any live validation must be explicitly bounded, read-only, and stop immediately on unexpected authentication, rate-limit, or protocol responses.
 - This plan does not authorize production deployment, Edge Function changes, cron/worker changes, or order-engine changes.
 
+## First gate: public REST contract before WebSocket
+
+Before any WebSocket work, validate the simpler documented public REST path for one IRT market. This avoids assuming that a WebSocket connection is necessary to prove a tradable public market-data contract.
+
+- Market catalog: `GET https://api.bitpin.org/api/v1/mkt/markets/` (public; no token). Confirm the exact market symbol, active/tradable state, and `precision.price` / `precision.amount` tick sizes from the returned market object.
+- Tickers: `GET https://api.bitpin.org/api/v1/mkt/tickers/` (public; no token). Match exactly one ticker to the selected market; preserve numeric values as decimal strings and validate timestamp/freshness.
+- Order book: `GET https://api.bitpin.org/api/v1/mth/orderbook/{symbol}/` (public; no token). Fetch one snapshot only; require positive best bid and ask, bid strictly below ask, and exact precision compliance.
+- Official default limits are 200 market-catalog requests/minute/IP, 300 ticker requests/minute/IP, and 60 order-book requests/minute/IP. Do not poll per-symbol tickers if the all-market ticker endpoint suffices. Keep the initial probe to one market and a single order-book request.
+- Alternate official domains are `api.bitpin.ir` and `api.bitpin.market`; use one domain consistently for REST and WebSocket. A DNS failure on one hostname is an environment limitation; do not retry in a tight loop or infer exchange downtime.
+- Hard stop if market symbol/active/precision fields are missing, ticker cannot be uniquely matched, timestamp is absent/stale, the book is one-sided/crossed, or response numeric precision cannot be retained exactly.
+- This REST gate remains public and read-only. Never call private suspensions, account, wallet, or order endpoints. Passing this gate permits only a separately reviewed small-cohort test; it does not authorize runtime activation or production deployment.
+
+Official first-party contract: https://github.com/bitpin-dev/bitpin-sdk/blob/main/spec/bitpin.yaml and https://bitpin-dev.github.io/bitpin-sdk/market-data/.
+
 ## Staged validation
 
 1. **Single-symbol handshake** — connect to the documented public Centrifugo WebSocket endpoint; subscribe to one known IRT market's ticker and order-book channels. Record only connection outcome, channel names, message types, and local receive timestamps. Do not record credentials or account data.
