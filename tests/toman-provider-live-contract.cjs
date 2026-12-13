@@ -35,7 +35,7 @@ async function request(url, init, label, parseBody = JSON.parse) {
   assert.equal(bit24Markets.length, bit24Total, "Bit24 public page count differs from total_data");
   const bit24ActiveIrt = bit24Markets.filter(market =>
     String(market?.quote_coin?.symbol ?? market?.quote_coin_symbol ?? "").toUpperCase() === "IRT"
-    && market?.is_active !== false && market?.is_active !== 0 && market?.is_active !== "0"
+    && (market?.is_active === true || market?.is_active === 1 || market?.is_active === "1")
     && /^[0-9]+(?:[.][0-9]+)?$/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
     && /[1-9]/.test(String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? ""))
   );
