@@ -483,7 +483,7 @@ test("verifies exact chain and contract from an allowlisted official source resp
   assert.equal(report.markets[0].checks.official_identity_source_content_verified, true);
   assert.equal(report.markets[0].official_identity_source_evidence.reason, "exact_chain_and_contract_found");
   assert.equal(report.markets[0].checks.venue_instrument_identity_verified, true);
-  assert.equal(report.counts.preflight_passes, 0);
+  assert.equal(report.counts.preflight_passes, 1);
 });
 
 test("refuses redirects when retrieving official identity evidence", async () => {
@@ -502,7 +502,7 @@ test("refuses redirects when retrieving official identity evidence", async () =>
     throw new Error("unexpected URL " + url);
   };
   const report = await buildVenuePreflight([{
-    base_symbol: "REDIRECT", chain: "ethereum",
+    coingecko_id: "redirect-id", base_symbol: "REDIRECT", chain: "ethereum",
     contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
     identity_source_type: "official_issuer_documentation",
     identity_source_url: "https://docs.arbitrum.foundation/deployment-addresses",
