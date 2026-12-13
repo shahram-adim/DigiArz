@@ -55,6 +55,58 @@ function hasOfficialIdentityEvidence(row) {
     return url.protocol === "https:" && Boolean(url.hostname) && !/(^|\.)coingecko\.com$/i.test(url.hostname);
   } catch { return false; }
 }
+function chainEvidenceTerms(chain) {
+  const normalized = normalizeChain(chain);
+  const terms = {
+    ethereum: ["ethereum", "erc-20", "erc20", "eth mainnet"],
+    bnb: ["bnb chain", "bnbchain", "binance smart chain", "bsc", "bep-20", "bep20"],
+    arbitrum: ["arbitrum", "arbitrum one"],
+    solana: ["solana", "solana mainnet"],
+    tron: ["tron", "trc-20", "trc20"],
+    polygon: ["polygon", "matic"],
+    optimism: ["optimism"],
+    base: ["base mainnet", "base network"],
+    avalanche: ["avalanche", "avalanche c-chain"],
+    bitcoin: ["bitcoin", "btc mainnet"],
+    ton: ["ton", "the open network"],
+    xrp: ["xrp ledger", "xrpl"],
+  };
+  return terms[normalized] ?? [normalized];
+}
+function contentHasExactContract(content, contract) {
+  if (typeof content !== "string" || !contract) return false;
+  return /^0x[0-9a-fA-F]+$/.test(contract)
+    ? content.toLowerCase().includes(contract.toLowerCase())
+    : content.includes(contract);
+}
+async function verifyOfficialIdentitySource(candidate, fetchImpl, timeoutMs) {
+  if (!hasOfficialIdentityEvidence(candidate) || !candidate.chain || !candidate.contract_address) {
+    return { verified: false, reason: "missing_or_invalid_source_metadata" };
+  }
+  try {
+    const response = await fetchImpl(candidate.identity_source_url, {
+      headers: { accept: "text/html,application/json,text/plain,*/*" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) return { verified: false, reason: `source_http_${response.status}` };
+    const content = await response.text();
+    if (!contentHasExactContract(content, candidate.contract_address)) {
+      return { verified: false, reason: "exact_contract_not_found_in_source_content" };
+    }
+    const normalizedContent = content.toLowerCase().replace(/[^a-z0-9-]+/g, " ");
+    const chainMatch = chainEvidenceTerms(candidate.chain).some(term =>
+      normalizedContent.includes(term.toLowerCase())
+    );
+    if (!chainMatch) return { verified: false, reason: "chain_not_found_in_source_content" };
+    return {
+      verified: true, reason: "exact_chain_and_contract_found",
+      checked_at: new Date().toISOString(),
+      source_url: candidate.identity_source_url,
+    };
+  } catch (error) {
+    return { verified: false, reason: String(error?.message ?? error) };
+  }
+}
 function minimumRuleMetadataKnown(record, fields) {
   // Explicit null or exact decimal zero means no minimum; preserve all positive
   // provider decimals as strings so tiny values never pass through IEEE-754.
@@ -283,6 +335,13 @@ export async function buildVenuePreflight(candidates, {
   fetchImpl = fetch, timeoutMs = 12_000, concurrency = 3, now = () => Date.now(),
 } = {}) {
   const { unique, rejected } = candidateIndex(candidates);
+  const sourceChecks = await mapLimit(unique, concurrency, async candidate => ({
+    identity_key: candidate.chain && candidate.contract_address
+      ? `contract:${candidate.chain}:${normalizeContract(candidate.contract_address)}`
+      : `coingecko:${candidate.coingecko_id}`,
+    ...await verifyOfficialIdentitySource(candidate, fetchImpl, timeoutMs),
+  }));
+  const sourceMap = new Map(sourceChecks.map(item => [item.identity_key, item]));
   const [gateResult, kucoinResult] = await Promise.allSettled([
     gateMarkets(fetchImpl, timeoutMs), kucoinMarkets(fetchImpl, timeoutMs),
   ]);
@@ -326,6 +385,10 @@ export async function buildVenuePreflight(candidates, {
   const rows = matched.map(market => {
     const book = bookMap.get(`${market.provider}:${market.venue_symbol}`);
     const venueIdentity = identityMap.get(`${market.provider}:${market.venue_symbol}`);
+    const sourceIdentityKey = market.chain && market.contract_address
+      ? `contract:${market.chain}:${normalizeContract(market.contract_address)}`
+      : `coingecko:${market.coingecko_id}`;
+    const sourceEvidence = sourceMap.get(sourceIdentityKey);
     const errors = book?.error ? [book.error] : [];
     const checks = {
       active_market: market.active,
@@ -335,7 +398,7 @@ export async function buildVenuePreflight(candidates, {
       official_identity_evidence_metadata_present: hasOfficialIdentityEvidence(market),
       // URL/type/date metadata is not proof that the linked source names this exact chain + contract.
       // Keep the gate closed until source content is independently retrieved and matched.
-      official_identity_source_content_verified: false,
+      official_identity_source_content_verified: sourceEvidence?.verified === true,
       // Base-symbol matching discovers candidate markets but cannot prove which chain/contract the venue lists.
       // Keep this separate hard gate closed until venue instrument identity is independently verified.
       venue_instrument_identity_verified: venueIdentity?.matched === true,
@@ -364,6 +427,7 @@ export async function buildVenuePreflight(candidates, {
         base_increment: market.base_increment ?? null,
         quote_increment: market.quote_increment ?? null,
       },
+      official_identity_source_evidence: sourceEvidence ? { verified: sourceEvidence.verified, reason: sourceEvidence.reason, checked_at: sourceEvidence.checked_at ?? null, source_url: market.identity_source_url ?? null } : null,
       venue_identity_evidence: venueIdentity ? { matched: venueIdentity.matched, checked_at: venueIdentity.checked_at } : null,
       orderbook: book && !book.error ? book : null,
       errors,
@@ -376,6 +440,7 @@ export async function buildVenuePreflight(candidates, {
     two_sided_books: rows.filter(x => x.checks.positive_two_sided_orderbook).length,
     timestamp_known_fresh_books: rows.filter(x => x.checks.provider_timestamp_known_and_fresh).length,
     minimum_rules_known: rows.filter(x => x.checks.minimum_rules_known).length,
+    official_identity_source_content_verified: rows.filter(x => x.checks.official_identity_source_content_verified).length,
     preflight_passes: rows.filter(x => x.tradability_preflight_pass).length,
   };
   return {
