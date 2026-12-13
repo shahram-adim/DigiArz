@@ -73,7 +73,7 @@ test('Kifpool price feed fails closed until priceSellIRT precision/tick-size is 
   const { parseKifpoolCoins } = await providers();
   assert.throws(() => parseKifpoolCoins({ data: { coinList: { coins: [
     { symbol: 'BTC', priceSellIRT: '123456.123456789', priceChangePercent: '0.25', name: 'Bitcoin' },
-  ] } }, [
+  ] } } }, [
     { base_symbol: 'BTC', coingecko_id: 'bitcoin', match_status: 'matched' },
   ], '2026-12-01T00:00:00.000Z'), /precision\/tick-size contract is unverified/);
 });
