@@ -31,3 +31,28 @@ Status: design only; provider remains disabled.
 ## Current decision
 
 The existing Bitpin parser and its tests remain isolated from runtime. This document defines the next validation work; it does not activate Bitpin or assert that the live connection/capacity has passed.
+
+
+## Execution record template (required before any live probe)
+
+Record the following in a local, non-production test report:
+
+- Test date/time (UTC), client/runtime version, and network environment.
+- Exact public endpoint hostname and documented channel names used.
+- Symbol cohort size (start with 1; do not jump directly to 175).
+- Whether the public connection and each subscription were acknowledged.
+- Snapshot timestamp, first update receive time, and measured update-age distribution.
+- Whether decimal payloads were preserved as strings without numeric conversion.
+- Disconnect/reconnect outcome and proof that publication stayed blocked until a fresh snapshot was installed.
+- Final outcome: PASS, FAIL, or NOT RUN; include the reason for any NOT RUN result.
+
+## Hard stop conditions
+
+Stop the probe and mark it FAIL (not a retry loop) if any of these occur:
+
+- The endpoint requests credentials or redirects to an authenticated/private flow.
+- A subscription is rejected, channel identity is unexpected, or payload shape differs from the documented contract.
+- Rate limiting, repeated disconnects, malformed/crossed/one-sided books, or stale data occurs.
+- The client cannot prove that stale data is withheld during reconnect and resynchronization.
+
+Do not retain full market payloads, IP addresses, tokens, cookies, or connection secrets in the report. A bounded public-data probe is not evidence of production readiness; runtime activation still requires separate review and approval.
