@@ -160,6 +160,49 @@ function quoteAssessment({ bid, ask, bids, asks, providerTime, capturedAt }) {
     two_sided_depth: Boolean(bestBid && bestAsk && bidSize && askSize),
   };
 }
+function normalizeChain(value) {
+  const raw = String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const aliases = {
+    eth:"ethereum",erc20:"ethereum",ethereum:"ethereum",
+    bsc:"bnb",bep20:"bnb",bnb:"bnb",
+    arbitrum:"arbitrum",arbitrumone:"arbitrum",
+    sol:"solana",solana:"solana",
+    tron:"tron",trc20:"tron",
+    polygon:"polygon",matic:"polygon",
+    optimism:"optimism",base:"base",
+    avax:"avalanche",avalanchec:"avalanche",
+    btc:"bitcoin",bitcoin:"bitcoin",
+    ton:"ton",theopennetwork:"ton",
+    xrp:"xrp",xrpledger:"xrp",
+  };
+  return aliases[raw] ?? raw;
+}
+function normalizeContract(value) {
+  const raw = String(value ?? "").trim();
+  return /^0x[0-9a-fA-F]+$/.test(raw) ? raw.toLowerCase() : raw;
+}
+function venueIdentityMatches(candidate, provider, payload) {
+  const chain = normalizeChain(candidate.chain);
+  const contract = normalizeContract(candidate.contract_address);
+  if (!chain || !contract) return false;
+  const rows = provider === "Gate.io"
+    ? (Array.isArray(payload?.chains) ? payload.chains : [])
+    : (Array.isArray(payload?.data?.chains) ? payload.data.chains : []);
+  return rows.some(row => {
+    const venueChain = provider === "Gate.io" ? row?.name : (row?.chainId ?? row?.chainName);
+    const venueContract = provider === "Gate.io" ? row?.addr : row?.contractAddress;
+    return normalizeChain(venueChain) === chain &&
+      Boolean(venueContract) && normalizeContract(venueContract) === contract;
+  });
+}
+async function gateCurrencyIdentity(market, fetchImpl, timeoutMs) {
+  return getJson(`${GATE}/spot/currencies/${encodeURIComponent(market.base_symbol)}`, fetchImpl, timeoutMs);
+}
+async function kucoinCurrencyIdentity(market, fetchImpl, timeoutMs) {
+  const payload = await getJson(`${KUCOIN}/api/v3/currencies/${encodeURIComponent(market.base_symbol)}`, fetchImpl, timeoutMs);
+  if (payload?.code !== "200000") throw new Error("KuCoin currency API returned a non-success code");
+  return payload;
+}
 async function gateMarkets(fetchImpl, timeoutMs) {
   const [pairs, tickers] = await Promise.all([
     getJson(`${GATE}/spot/currency_pairs`, fetchImpl, timeoutMs),
@@ -262,8 +305,24 @@ export async function buildVenuePreflight(candidates, {
     return { provider: market.provider, venue_symbol: market.venue_symbol, ...book };
   });
   const bookMap = new Map(books.map(x => [`${x.provider}:${x.venue_symbol}`, x]));
+  const identityRows = await mapLimit(
+    matched.filter(x => x.active && x.chain && x.contract_address),
+    concurrency,
+    async market => {
+      const payload = market.provider === "Gate.io"
+        ? await gateCurrencyIdentity(market, fetchImpl, timeoutMs)
+        : await kucoinCurrencyIdentity(market, fetchImpl, timeoutMs);
+      return {
+        provider: market.provider, venue_symbol: market.venue_symbol,
+        matched: venueIdentityMatches(market, market.provider, payload),
+        checked_at: new Date(now()).toISOString(),
+      };
+    },
+  );
+  const identityMap = new Map(identityRows.map(x => [`${x.provider}:${x.venue_symbol}`, x]));
   const rows = matched.map(market => {
     const book = bookMap.get(`${market.provider}:${market.venue_symbol}`);
+    const venueIdentity = identityMap.get(`${market.provider}:${market.venue_symbol}`);
     const errors = book?.error ? [book.error] : [];
     const checks = {
       active_market: market.active,
@@ -276,7 +335,7 @@ export async function buildVenuePreflight(candidates, {
       official_identity_source_content_verified: false,
       // Base-symbol matching discovers candidate markets but cannot prove which chain/contract the venue lists.
       // Keep this separate hard gate closed until venue instrument identity is independently verified.
-      venue_instrument_identity_verified: false,
+      venue_instrument_identity_verified: venueIdentity?.matched === true,
       positive_two_sided_orderbook: Boolean(book?.two_sided_depth),
       provider_timestamp_known_and_fresh: Boolean(book?.timestamp_fresh_within_60s),
       minimum_rules_known: market.minimum_rules_known === true,
@@ -302,6 +361,7 @@ export async function buildVenuePreflight(candidates, {
         base_increment: market.base_increment ?? null,
         quote_increment: market.quote_increment ?? null,
       },
+      venue_identity_evidence: venueIdentity ? { matched: venueIdentity.matched, checked_at: venueIdentity.checked_at } : null,
       orderbook: book && !book.error ? book : null,
       errors,
     };
