@@ -97,6 +97,7 @@ async function verifyOfficialIdentitySource(candidate, fetchImpl, timeoutMs) {
   try {
     const response = await fetchImpl(candidate.identity_source_url, {
       headers: { accept: "text/html,application/json,text/plain,*/*" },
+      redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) return { verified: false, reason: `source_http_${response.status}` };
