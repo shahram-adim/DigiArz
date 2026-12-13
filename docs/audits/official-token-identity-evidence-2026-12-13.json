@@ -13,6 +13,30 @@
       "identity_verified_at": "2026-12-13"
     },
     {
+      "base_symbol": "BAT",
+      "chain": "ethereum",
+      "contract_address": "0x0D8775F648430679A709E98d2b0Cb6250d2887EF",
+      "identity_source_type": "official_project_token_documentation",
+      "identity_source_url": "https://basicattentiontoken.org/faq/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "CVX",
+      "chain": "ethereum",
+      "contract_address": "0x4e3FBD56CD56c3e72c1403e103b45Db9da5B9D2B",
+      "identity_source_type": "official_project_contract_registry",
+      "identity_source_url": "https://docs.convexfinance.com/convexfinance/faq/contract-addresses",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "DODO",
+      "chain": "ethereum",
+      "contract_address": "0x43Dfc4159D86F3A37A5A4B3D4580b888ad7d4DDd",
+      "identity_source_type": "official_project_contract_registry",
+      "identity_source_url": "https://docs.dodoex.io/en/developer/contracts/dodo-v1-v2/contracts-address/ethereum",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
       "base_symbol": "FARM",
       "chain": "ethereum",
       "contract_address": "0xa0246c9032bc3a600820415ae600c6388619a14d",
@@ -29,11 +53,27 @@
       "identity_verified_at": "2026-12-13"
     },
     {
+      "base_symbol": "MASK",
+      "chain": "ethereum",
+      "contract_address": "0x69af81e73a73b40adf4f3d4223cd9b1ece623074",
+      "identity_source_type": "official_project_documentation",
+      "identity_source_url": "https://stake.mask.io/faqs",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
       "base_symbol": "MNDE",
       "chain": "solana",
       "contract_address": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
       "identity_source_type": "official_project_token_registry",
       "identity_source_url": "https://docs.marinade.finance/the-mnde-token/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "ORBS",
+      "chain": "ethereum",
+      "contract_address": "0xff56Cc6b1E6dEd347aA0B7676C85AB0B3D08B0FA",
+      "identity_source_type": "official_project_contract_repository",
+      "identity_source_url": "https://github.com/orbs-network/orbs-token",
       "identity_verified_at": "2026-12-13"
     },
     {
@@ -54,9 +94,10 @@
     }
   ],
   "limitations": [
-    "This evidence register is not yet wired into scripts/kifpool-venue-preflight.mjs source-content verification; that gate intentionally remains false.",
+    "This evidence register is an audit aid only and is not yet wired into scripts/kifpool-venue-preflight.mjs source-content verification; that gate intentionally remains false.",
     "Venue instrument-to-chain/contract mapping remains a separate requirement.",
-    "Current preflight report still has preflight_passes=0; no asset is approved for activation."
+    "Four of the fifteen venue-matched identities remain without an accepted official project source in this audit: ALCX, CATE, CATECOIN, JUP.",
+    "Current preflight report remains preflight_passes=0; no asset is approved for activation."
   ],
-  "audit_note": "All six official pages were re-opened on 2026-12-13 and the listed token symbols and contract/mint addresses were checked against their published content. Chain is explicit in the ARB, FARM, MNDE and RPL registries; GFI links its token contract through Etherscan; the SuperRare article gives the RARE contract but does not itself state the chain. Therefore this register is an audit aid only and must not be treated as passing the strict source-content gate."
+  "audit_note": "Eleven of fifteen candidate identities now have an official project/issuer source recorded. Sources were checked for matching token symbol and contract/mint address; this register is not itself a machine-verifiable content proof and does not satisfy the strict source-content gate. BAT also has a Solana bridged representation; this record is specifically the Ethereum contract. No activation decision is implied."
 }
