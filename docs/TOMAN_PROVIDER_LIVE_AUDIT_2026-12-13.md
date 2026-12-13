@@ -6,10 +6,10 @@ Status: evidence recorded; neither provider is approved for runtime activation b
 
 - Repository: `shahram-adim/DigiArz`
 - Pull request: #94 — remains open and Draft.
-- Commit tested: `092ecfe654c902f253ed69f8977c36aaa402358e`
-- GitHub Actions run: `49126360765` (`Exact decimal tests`)
+- Commit tested: `93c406f16164cc7779575c1ac183a47807af8f16`
+- GitHub Actions run: `49127984257` (`Exact decimal tests`, run #4641)
 - Job: `exact-decimal`
-- Result: job completed successfully. The live-contract step is an evidence-gathering check; its success does not mean every provider passed the tradability gate.
+- Result: job completed successfully (all 28 steps passed). The live-contract step is an evidence-gathering check; its success does not mean every provider passed the tradability gate. The optional Production catalog join was skipped because the required environment variables were not configured; no Production catalog was queried.
 
 ## Bit24 public markets
 
@@ -45,4 +45,4 @@ Status: evidence recorded; neither provider is approved for runtime activation b
 
 ## Safety boundary
 
-This audit changes documentation only. It does not authorize Production writes, schema migrations, deployment, cron/worker changes, order-engine changes, private API access, or provider runtime activation. PR #94 must remain open, Draft, and unmerged.
+This audit records evidence and adds an isolated read-only CI contract check only. It does not authorize Production writes, schema migrations, deployment, cron/worker changes, order-engine changes, private API access, or provider runtime activation. PR #94 must remain open, Draft, and unmerged.
