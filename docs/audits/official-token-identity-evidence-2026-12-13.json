@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-13",
+  "purpose": "Read-only canonical token identity evidence register. This file records official issuer/project documentation that explicitly identifies the token and its chain/address. It does not authorize asset activation or order execution.",
+  "source_policy": "Official project/issuer documentation only; no CoinGecko or exchange metadata used as official identity evidence.",
+  "verified_assets": [
+    {
+      "base_symbol": "ARB",
+      "chain": "arbitrum",
+      "contract_address": "0x912CE59144191C1204E64559FE8253a0e49E6548",
+      "identity_source_type": "official_issuer_documentation",
+      "identity_source_url": "https://docs.arbitrum.foundation/deployment-addresses",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "FARM",
+      "chain": "ethereum",
+      "contract_address": "0xa0246c9032bc3a600820415ae600c6388619a14d",
+      "identity_source_type": "official_project_token_registry",
+      "identity_source_url": "https://harvest.finance/docs/how-it-works/contract-addresses",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "GFI",
+      "chain": "ethereum",
+      "contract_address": "0xdab396cCF3d84Cf2D07C4454e10C8A6F5b008D2b",
+      "identity_source_type": "official_issuer_documentation",
+      "identity_source_url": "https://docs.goldfinch.finance/goldfinch/goldfinch-v1/protocol-mechanics/gfi-token",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "MNDE",
+      "chain": "solana",
+      "contract_address": "MNDEFzGvMt87ueuHvVU9VcTqsAP5b3fTGPsHuuPA5ey",
+      "identity_source_type": "official_project_token_registry",
+      "identity_source_url": "https://docs.marinade.finance/the-mnde-token/",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "RARE",
+      "chain": "ethereum",
+      "contract_address": "0xba5BDe662c17e2aDFF1075610382B9B691296350",
+      "identity_source_type": "official_issuer_documentation",
+      "identity_source_url": "https://help.superrare.com/en/articles/10658642-everything-rare",
+      "identity_verified_at": "2026-12-13"
+    },
+    {
+      "base_symbol": "RPL",
+      "chain": "ethereum",
+      "contract_address": "0xD33526068D116cE69F19A9ee46F0bd304F21A51f",
+      "identity_source_type": "official_project_token_registry",
+      "identity_source_url": "https://docs.rocketpool.net/en/protocol/contracts-integrations",
+      "identity_verified_at": "2026-12-13"
+    }
+  ],
+  "limitations": [
+    "This evidence register is not yet wired into scripts/kifpool-venue-preflight.mjs source-content verification; that gate intentionally remains false.",
+    "Venue instrument-to-chain/contract mapping remains a separate requirement.",
+    "Current preflight report still has preflight_passes=0; no asset is approved for activation."
+  ]
+}
