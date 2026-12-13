@@ -2678,3 +2678,40 @@
 3. stale guard در لایه query/UI بر مبنای `fetched_at` و آستانه روشن اعمال و تست شود؛ stale data هرگز live نام‌گذاری نشود.
 4. برای لاگ‌ها ابتدا schema واقعی `logs` و کلیدهای `log_attributes` کشف شود؛ سپس نتیجه هر Provider از payload داخلی Function تفکیک گردد.
 5. Lease در شاخه مستقل پیاده‌سازی و با تست رقابت/timeout و آزادسازی در تمام مسیرهای خروجی پوشش داده شود؛ تا پایان تست و بازبینی، Deploy/merge ممنوع بماند.
+
+
+## ممیزی زنده نوبت دوم QA — ۱۴ دسامبر ۲۰۲۶، ۰۲:۰۰ تهران
+
+### مبنای تازه GitHub و تغییرات از نوبت قبل
+- جست‌وجوی commitهای اخیر مخزن نشان داد آخرین commit شاخه پیش‌فرض/main همچنان `21526fb5ebf689ae79e4a3329b0371d95fcc6c38` با پیام ممیزی ۱۳ دسامبر و زمان ۱۲ دسامبر ۲۰۲۶، ۲۲:۳۶ UTC است؛ commit جدیدتری روی main در نتایج زنده دیده نشد.
+- فایل حاضر پیش از تغییر با blob SHA برابر `35bcca8cc192197b4f190a7853db6bc0af431c8c` دریافت شد.
+- CI مربوط به HEAD فعلی main: Exact decimal tests، run `49035281207`، شماره `4582`، completed/success. این نتیجه تست‌های ایزوله را تأیید می‌کند، نه سلامت Providerهای Production.
+- PR #94 با عنوان Restore Bit24 and Kifpool Toman price feeds همچنان Open/Draft/Unmerged و base آن main است. پیشرفت مهم: Bit24 public contract در CI پاس شده؛ Kifpool به‌علت ابهام precision عمداً fail-closed شده است. آخرین CI مستندشده در بدنه PR موفق بوده، اما اجرای push برای SHA جاری PR در این بررسی برنگشت؛ CI HEAD جاری PR را نباید تأییدشده تلقی کرد.
+- PRهای #88 و #91 نیز Draft باقی‌اند و پیشنهاد اصلاح کنترل ادمین کاتالوگ را نگه می‌دارند؛ هیچ‌کدام به main منتقل نشده‌اند.
+
+### یافته اولویت‌دار امنیتی در main — کنترل مجوز کاتالوگ
+- فایل زنده `supabase/functions/sync-iran-exchange-assets/index.ts` با blob SHA `daf7b877de88d461abc4f6afcfa84ae9e8df15e6` دریافت شد.
+- مسیر فعلی پس از فراخوانی RPC `is_current_user_super_admin` فقط `adminCheck.ok` را بررسی می‌کند و بدنه JSON پاسخ را به boolean دقیق `true` محدود نمی‌کند؛ پس پاسخ HTTP 2xx با بدنه false/نامعتبر از کنترل فعلی عبور می‌کند. این یک نقص دفاع در عمق در سورس main است؛ exploit یا رفتار مستقرشده در Production با این بررسی اثبات نشده است.
+- PR #88 پیشنهاد می‌کند پاسخ JSON parse و فقط مقدار دقیق boolean true پذیرفته شود؛ PR #91 آزمون‌های رفتاری برای HTTP failure، JSON خراب، false، null، رشته "true" و true دقیق و صفر provider/write در مسیرهای ردشده اضافه می‌کند. هر دو هنوز Draft هستند.
+- اولویت این نقص از stale-price issue بالاتر است، چون guard پیش از provider iteration و مسیرهای نوشتن privileged قرار دارد. اقدام امن بعدی: بررسی کامل diff/وابستگی PR #88 و #91، تأیید تست‌های همان HEAD و بازبینی مستقل؛ تا آن زمان هیچ Merge/Deploy یا تغییر مجوز انجام نشود.
+
+### Supabase — وضعیت و داده زنده
+- پروژه `gfoaubfilhttnwjykaox` از API پروژه: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`.
+- Migration ledger مستقیماً خوانده شد: ۶۱ migration؛ آخرین نسخه `20261206171426 wallex_quote_only_trade_status_corrective`.
+- Cron واقعی با SELECT مستقیم از `cron.job`: دقیقاً ۱۵ job و همگی active. سه worker سفارش Limit، Conditional و Stop-Limit همچنان هر دقیقه زمان‌بندی شده‌اند؛ هیچ‌کدام اجرا یا تغییر داده نشدند.
+- جدول `market_toman_prices` با ستون واقعی `fetched_at` فقط خوانده شد. خروجی پنجره ۱۰ دقیقه: Bit24=۰/۱۷۲، Kifpool=۰/۱٬۰۷۳، Nobitex=۲۲۹/۲۲۹، Wallex=۱۴۲/۱۶۷، Bitpin=۵۹۷/۵۹۷. آخرین fetch ثبت‌شده برای Bit24/Kifpool برابر `2026-12-06 13:45:03 UTC` است؛ ۱٬۲۴۵ ردیف این دو منبع stale باقی مانده‌اند.
+- سورس نسخه مستقر Edge Function `refresh-toman-market-prices` همچنان version 13 با SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2` است. PR #94 هنوز در Production مستقر نشده است.
+- schema لاگ با `mapKeys(log_attributes)` کشف شد؛ تلاش‌های اولیه با ستون‌های ناموجود `log_type` و `level` رد شدند. لاگ Function برای همین بازه عمدتاً Boot/Log/Shutdown و reason=`EarlyDrop` را نشان می‌دهد؛ فیلد پیام application در این query مشخص نبود. بنابراین علت دقیق شکست provider از این خروجی اثبات نشد؛ از روی EarlyDrop به‌تنهایی نتیجه‌گیری علت ریشه‌ای نمی‌کنیم.
+- Security issues در severity=critical هیچ یافته‌ای برنگرداند و هر سه check وضعیت complete داشتند. این نتیجه هشدارهای warning را رد نمی‌کند؛ بررسی severity=warning قبلی همچنان شامل ۲۳ SECURITY DEFINER قابل اجرا برای authenticated و هشدارهای RLS است.
+
+### اقدام این نوبت و گام بعدی
+1. نقص guard در `sync-iran-exchange-assets` را به‌عنوان P1 ثبت کن؛ PR #88 و #91 را روی HEAD دقیق بررسی کن و قبل از هر تغییر، regression ثابت کند تمام پاسخ‌های غیر از boolean true پیش از provider loop رد می‌شوند.
+2. برای PR #94، گیت fail-closed دقت Kifpool حفظ شود؛ Bit24 باید با 145/146 overlap کاتالوگ فعال و 30 نماد خارج از کاتالوگ reconciliation شود. هیچ قیمت Kifpool با precision حدسی گرد یا منتشر نشود.
+3. stale guard خواندنی/UI بر اساس `fetched_at` جداگانه طراحی شود؛ داده ۶ دسامبر نباید live نمایش داده شود.
+4. لاگ‌های داخلی Function را با کلیدهای موجود واقعی و متن/فیلدهای ثبت‌شده در log stream کشف کن؛ از نسبت‌دادن EarlyDrop به خطای provider بدون شواهد خودداری شود.
+5. هر اصلاح فقط روی شاخه مستقل و با CI روی SHA دقیق؛ PRها Draft بمانند تا review. بدون تأیید صریح هیچ Merge، Deploy، migration، تغییر Grant/Policy/Auth، Cron یا فعال‌سازی دارایی انجام نشود.
+
+### ایمنی
+- فقط GitHub read و SELECTهای Supabase اجرا شدند؛ هیچ write به Production انجام نشد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
+- هیچ Migration، Cron، Secret، Grant، Policy، تنظیم Auth، Deploy، Merge یا انتشار APK انجام نشد.
