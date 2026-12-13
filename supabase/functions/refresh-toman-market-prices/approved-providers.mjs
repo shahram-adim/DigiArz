@@ -159,8 +159,9 @@ export function parseBit24PublicMarkets(payload, fetchedAt, matchedCatalog) {
     const quote = String(market?.quote_coin?.symbol ?? market?.quote_coin_symbol ?? "").trim().toUpperCase();
     const base = String(market?.base_coin?.symbol ?? market?.base_coin_symbol ?? "").trim().toUpperCase();
     const active = market?.is_active;
+    // Fail closed: an omitted or unknown activity flag is not proof that a market is tradable.
     if (quote !== "IRT" || !approved.has(base) || seen.has(base)
-        || active === false || active === 0 || active === "0") continue;
+        || !(active === true || active === 1 || active === "1")) continue;
     const stats = market?.market_24h_information ?? {};
     const parsed = row("bit24", base,
       market?.each_price ?? market?.last_price ?? stats?.last_price, fetchedAt, {
