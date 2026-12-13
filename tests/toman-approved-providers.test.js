@@ -67,11 +67,18 @@ test('rial to toman scaling shifts the decimal point exactly without floating po
 
 test('Bit24 adapter accepts active IRT markets only and preserves exact each_price strings', async () => {
   const { parseBit24Markets, parseBit24ActiveMarkets, parseBit24PublicMarkets } = await providers();
-  const activeMarkets = parseBit24ActiveMarkets({ success: true, data: { asset: [{ markets: [
-    { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 },
-    { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', is_active: 0 },
-    { base_coin_symbol: 'ETH', quote_coin_symbol: 'USDT', is_active: 1 },
-  ] }] } });
+  const activeMarkets = parseBit24ActiveMarkets({ success: true, data: { asset: [{
+    balance: '987654321.123456789',
+    available_balance: '123456789.987654321',
+    in_orders: '42',
+    markets: [
+      { base_coin_symbol: 'BTC', quote_coin_symbol: 'IRT', is_active: 1 },
+      { base_coin_symbol: 'SOL', quote_coin_symbol: 'IRT', is_active: 0 },
+      { base_coin_symbol: 'ETH', quote_coin_symbol: 'USDT', is_active: 1 },
+    ],
+  }] } });
+  assert.deepEqual([...activeMarkets], ['BTC:IRT']);
+  assert.equal([...activeMarkets].some(value => /balance|available_balance|in_orders/i.test(value)), false);
   const rows = parseBit24Markets({ success: true, data: { results: [
     { base_coin: { symbol: 'BTC', fa_name: 'بیت‌کوین', name: 'Bitcoin' }, quote_coin: { symbol: 'IRT' }, each_price: '987654321.123456789', margin_order_status: { index: 0 }, bot_order_status: { index: 0 }, market_24h_information: { change_percent: '-1.25', quote_volume: '123456', max_price: '1000000000', min_price: '900000000' } },
     { base_coin: { symbol: 'ETH' }, quote_coin: { symbol: 'USDT' }, each_price: '3000' },
