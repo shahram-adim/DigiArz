@@ -486,6 +486,31 @@ test("verifies exact chain and contract from an allowlisted official source resp
   assert.equal(report.counts.official_identity_source_content_verified, 1);
 });
 
+test("refuses redirects when retrieving official identity evidence", async () => {
+  let sourceFetchOptions = null;
+  const fetchImpl = async (url, options = {}) => {
+    const u = new URL(url);
+    if (u.hostname === "docs.arbitrum.foundation") {
+      sourceFetchOptions = options;
+      return { ok: true, status: 200, text: async () =>
+        "Ethereum mainnet contract: 0xabcdefabcdefabcdefabcdefabcdefabcdefabcd" };
+    }
+    if (u.pathname === "/api/v4/spot/currency_pairs") return response([]);
+    if (u.pathname === "/api/v4/spot/tickers") return response([]);
+    if (u.pathname === "/api/v2/symbols") return response({ data: [] });
+    if (u.pathname === "/api/v1/market/allTickers") return response({ code: "200000", data: { ticker: [] } });
+    throw new Error("unexpected URL " + url);
+  };
+  const report = await buildVenuePreflight([{
+    base_symbol: "REDIRECT", chain: "ethereum",
+    contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    identity_source_type: "official_issuer_documentation",
+    identity_source_url: "https://docs.arbitrum.foundation/deployment-addresses",
+    identity_verified_at: "2026-12-13",
+  }], { fetchImpl });
+  assert.equal(sourceFetchOptions?.redirect, "error");
+  assert.equal(report.counts.official_identity_source_content_verified, 1);
+});
 test("rejects source content with the wrong contract or chain", async () => {
   const base = { coingecko_id: "wrong-id", base_symbol: "WRONG", chain: "ethereum",
     contract_address: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
