@@ -169,6 +169,16 @@ export function parseKifpoolCoins(payload, matchedCatalog, fetchedAt) {
     throw new Error("Kifpool returned an invalid persisted GraphQL response");
   }
   if (!Array.isArray(matchedCatalog)) throw new Error("Kifpool matched-asset catalog is unavailable");
+  const sourceSymbols = new Set(coins.map(coin => String(coin?.symbol ?? "").trim().toUpperCase()).filter(Boolean));
+  const matchedSymbols = new Set();
+  for (const asset of matchedCatalog) {
+    const symbol = String(asset?.base_symbol ?? "").trim().toUpperCase();
+    const id = String(asset?.coingecko_id ?? "").trim();
+    if (symbol && id && asset?.match_status === "matched" && sourceSymbols.has(symbol)) matchedSymbols.add(symbol);
+  }
+  if (!matchedSymbols.size) {
+    throw new Error("Kifpool returned no valid prices for uniquely matched catalog assets");
+  }
 
   // The live GraphQL Float values exhibit binary-float artifacts and Kifpool
   // publishes no verified per-market tick-size/decimal contract for priceSellIRT.
