@@ -106,12 +106,14 @@ test('Kifpool adapter rejects malformed GraphQL payloads and never falls back to
 
 test('Kifpool adapter rejects symbols mapped to multiple canonical asset IDs', async () => {
   const { parseKifpoolCoins } = await providers();
-  assert.throws(() => parseKifpoolCoins({ data: { coinList: { coins: [
-    { symbol: 'ABC', priceSellIRT: '1' },
-  ] } }, [
-    { base_symbol: 'ABC', coingecko_id: 'asset-one', match_status: 'matched' },
-    { base_symbol: 'ABC', coingecko_id: 'asset-two', match_status: 'matched' },
-  ], 'now'), /no valid prices/);
+  assert.throws(() => parseKifpoolCoins(
+    { data: { coinList: { coins: [{ symbol: 'ABC', priceSellIRT: '1' }] } } },
+    [
+      { base_symbol: 'ABC', coingecko_id: 'asset-one', match_status: 'matched' },
+      { base_symbol: 'ABC', coingecko_id: 'asset-two', match_status: 'matched' },
+    ],
+    'now',
+  ), /no valid prices/);
 });
 
 test('Edge Function queries only matched Kifpool assets and paginates the full mapping catalog', () => {
