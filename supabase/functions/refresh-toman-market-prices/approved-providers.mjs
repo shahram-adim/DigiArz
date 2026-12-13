@@ -39,7 +39,11 @@ export function parseKifpoolGraphQLText(rawText) {
 
 export function decimalStringOrNull(value, { positive = false, nonNegative = false } = {}) {
   if (value === null || value === undefined || value === "") return null;
-  const raw = String(value).trim().replace(/,/g, "");
+  const input = String(value).trim();
+  // Accept either plain digits or correctly grouped thousands separators;
+  // never turn malformed grouping such as "1,2" into a different price.
+  if (!/^-?(?:\\d+|\\d{1,3}(?:,\\d{3})+)(?:\\.\\d+)?$/.test(input)) return null;
+  const raw = input.replace(/,/g, "");
   if (!DECIMAL.test(raw)) return null;
   const normalized = raw.replace(/^(-?)0+(?=\d)/, "$1");
   if (positive && (normalized.startsWith("-") || !/[1-9]/.test(normalized))) return null;
