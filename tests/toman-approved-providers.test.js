@@ -39,6 +39,9 @@ test('Bitpin Toman parser requires an active market, exact fresh ticker, valid t
   assert.throws(() => parseBitpinTomanMarkets(markets, tickers, {
     BTC_IRT: { status: 200, body: { bids: [['3140000000', '0']], asks: [['3150000000', '1']] } },
   }, catalog, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
+  assert.throws(() => parseBitpinTomanMarkets(markets, tickers, {
+    BTC_IRT: { status: 200, body: { bids: [['bad', '1'], ['3140000000', '1']], asks: [['3150000000', '1']] } },
+  }, catalog, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
   const stale = { status: 200, body: [{ symbol: 'BTC_IRT', price: '3145737420', timestamp: (now - 121000) / 1000 }] };
   assert.throws(() => parseBitpinTomanMarkets(markets, stale, books, catalog, new Date(now).toISOString(), now), /no fresh, active, two-sided/);
 });
