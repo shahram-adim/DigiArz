@@ -25,6 +25,8 @@ test('Bit24 public order-book parser preserves exact decimal strings and rejects
     { data: { buy_orders: [{ price: '1', amount: '0' }], sell_orders: [{ price: '2', amount: '1' }] } },
     { data: { buy_orders: [{ price: '2', amount: '1' }], sell_orders: [{ price: '2', amount: '1' }] } },
     { data: { buy_orders: [{ price: '3', amount: '1' }], sell_orders: [{ price: '2', amount: '1' }] } },
+    { data: { buy_orders: [{ price: '1', amount: '1' }, { price: '2', amount: '1' }], sell_orders: [{ price: '3', amount: '1' }] } },
+    { data: { buy_orders: [{ price: '1', amount: '1' }], sell_orders: [{ price: '3', amount: '1' }, { price: '2', amount: '1' }] } },
   ]) assert.throws(() => parseBit24OrderBook(invalid));
 });
 
