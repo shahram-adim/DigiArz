@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { parseBit24OrderBook } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
 
 async function request(url, init, label, parseBody = JSON.parse) {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
@@ -56,6 +57,28 @@ async function request(url, init, label, parseBody = JSON.parse) {
   );
   console.log(`Bit24 public precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; raw_over_10=${bit24Scales.filter(scale => scale > 10).length}; significant_over_10=${bit24Significant.filter(scale => scale > 10).length}; priced_irt_markets=${bit24PricedIrt.length}`);
   console.log("Bit24 public catalog read PASS (tradability NOT PROVEN: activity flag missing; two-sided book and tick-size contract unverified): no API key; pages=" + bit24LastPage + "; markets=" + bit24Markets.length);
+
+  // Independently probe a public IRT L2 book. This validates current response
+  // shape and exact decimal strings only; it does not prove tick size/freshness.
+  const bit24Book = await request(
+    "https://pro.bit24.cash/api/v3/markets/BTC-IRT/order-books",
+    {},
+    "Bit24 public BTC-IRT order book"
+  );
+  const parsedBit24Book = parseBit24OrderBook(bit24Book);
+  assert.ok(parsedBit24Book.bids.length > 0 && parsedBit24Book.asks.length > 0,
+    "Bit24 live BTC-IRT order book must expose both sides");
+  assert.equal(parsedBit24Book.freshnessVerified, false);
+  assert.equal(parsedBit24Book.tickSizeVerified, false);
+  console.log("Bit24 live BTC-IRT order-book contract (exact strings, both sides, ordered levels, uncrossed; freshness/tick size unverified):",
+    JSON.stringify({
+      bids: parsedBit24Book.bids.length,
+      asks: parsedBit24Book.asks.length,
+      bestBid: parsedBit24Book.bestBid.price,
+      bestAsk: parsedBit24Book.bestAsk.price,
+      freshnessVerified: parsedBit24Book.freshnessVerified,
+      tickSizeVerified: parsedBit24Book.tickSizeVerified
+    }));
   if (process.env.BIT24_API_KEY) {
     console.log("Bit24 optional authenticated wallet endpoint configured; not required for public market prices.");
   } else {
