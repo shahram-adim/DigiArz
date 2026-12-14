@@ -273,7 +273,7 @@ export function hasWallexTradableMarket(stats) {
   const ask = decimalStringOrNull(stats.askPrice, { positive: true });
   const bidCount = String(stats.bidCount ?? "").trim();
   const askCount = String(stats.askCount ?? "").trim();
-  if (bid === null || ask === null) return false;
+  if (bid === null || ask === null || compareDecimalStrings(bid, ask) >= 0) return false;
   if (!/^[1-9]\d*$/.test(bidCount) || !/^[1-9]\d*$/.test(askCount)) return false;
   return true;
 }
