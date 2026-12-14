@@ -81,3 +81,11 @@ This section supersedes the earlier CI counts above where they differ.
 - **Bit24: blocked** — explicit public activity/tradability evidence is still absent.
 - **Kifpool: blocked** — precision/tick-size remains unverified and the observed values exceed the supported significant scale; do not round, truncate, or guess.
 - PR #94 remains open, Draft, and unmerged.
+
+## Kifpool documentation cross-check — 2026-12-14
+
+- The currently indexed Kifpool developer quickstart documents one unauthenticated REST ticker example for `BTCUSDT`, returning `price` as a decimal string. It does not document an IRT market example, market-list/tradability metadata, price tick size, quantity step size, or the precision contract for GraphQL `priceSellIRT`.
+- This documentation therefore does not validate the observed GraphQL IRT price precision and cannot be used to infer an executable IRT market. The sample is evidence only for the documented BTCUSDT ticker shape, not a provider-wide contract.
+- The quickstart also contains example credential-like strings in its illustrative authentication section; they were not used, copied into project configuration, or treated as real credentials.
+- Sources reviewed: Kifpool developer documentation home (`https://docs.kifpool.io/`) and quickstart (`https://docs.kifpool.io/blog/api-quickstart.html`).
+- Decision unchanged: Kifpool remains blocked/fail-closed pending authoritative documentation or a verified public contract for IRT market identity, bid/ask or executable order book, tick/lot sizes, and exact price precision.
