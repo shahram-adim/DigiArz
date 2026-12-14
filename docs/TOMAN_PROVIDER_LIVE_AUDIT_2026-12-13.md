@@ -104,3 +104,11 @@ This section records the actual read-only provider output from the latest comple
 - **Bit24: blocked** — no authoritative public activity/tradability signal; do not infer tradability from price presence.
 - **Kifpool: blocked** — precision/tick-size contract remains unverified and sampled values exceed supported significant scale; do not round, truncate, or guess.
 - PR #94 remains Open, Draft, and Unmerged. No Production, Cron/Worker, deployment, migration, or order-engine changes were performed.
+
+## Latest HEAD verification — CI run #4650 (2026-12-14)
+
+- Tested PR HEAD: `1fb80b97def196a3d0d373e03a96ba7fa52f2b00`.
+- GitHub Actions run `49224848100` completed SUCCESS. The `exact-decimal` job completed successfully; Node test suite: 114 passed, 0 failed. Exact-decimal arithmetic, PostgreSQL upsert and migration rehearsals, Market/Limit/Stop-Limit/TP-SL lifecycle and concurrency regressions, history-writer concurrency, and read-only provider contract checks all completed successfully.
+- Bit24 public `/api/v3/markets`: 351 markets across 4 pages; 175 priced IRT rows / 175 unique symbols. Activity flag remains missing on all priced IRT rows. Maximum raw fractional scale 16; 175 values have more than 10 raw fractional digits, but zero have more than 10 significant non-trailing fractional digits. The separate authenticated SDK schema is not applicable to this public endpoint; Bit24 remains blocked.
+- Kifpool GraphQL: 1,219 coins; 1,218 have `priceSellIRT`. This run found 294 of 1,218 sampled values with more than 10 significant fractional digits (maximum significant scale 21). Public REST probes for `BTCIRT` and `BTCUSDT` failed before HTTP because the runner could not resolve `api.kifpool.io` (`ENOTFOUND`); this is a runner DNS limitation, not evidence of provider outage. Kifpool remains fail-closed; no rounding, truncation, or inferred tick size is allowed.
+- The live contract job validates read-only probes and fail-closed behavior only; it does not establish tradability or authorize provider activation. PR #94 remains Open / Draft / Unmerged. No Production writes, migrations, deployment, secrets, Cron/Worker changes, or order-engine actions were performed.
