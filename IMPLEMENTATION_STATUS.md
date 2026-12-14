@@ -2715,3 +2715,48 @@
 - فقط GitHub read و SELECTهای Supabase اجرا شدند؛ هیچ write به Production انجام نشد.
 - هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
 - هیچ Migration، Cron، Secret، Grant، Policy، تنظیم Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+
+## ممیزی زنده نوبت دوم QA — ۱۵ دسامبر ۲۰۲۶، ۰۲:۱۵ تهران
+
+### مبنای تازه و تغییرات از آخرین نوبت
+- HEAD زنده main پیش از این ثبت: `f144d047803ee9b0dd4ac7c93c84dc1a307e5c4b` — `docs(qa): record Dec 14 security and provider audit`.
+- `IMPLEMENTATION_STATUS.md` پیش از تغییر با blob SHA `6ff02334e49b93b43d50ffbb0d2c970a113b9e5e` دریافت شد؛ آخرین بخش ثبت‌شده مربوط به ممیزی ۱۴ دسامبر بود.
+- هیچ کد اجرایی جدیدی روی main از ممیزی قبلی مشاهده نشد؛ PRهای امنیت و Provider به‌صورت جداگانه بازبینی شدند تا کار تکراری انجام نشود.
+
+### اصلاح وضعیت واقعی PRهای امنیتی
+- PR #88 همچنان Draft/Open/Unmerged است؛ head `ec111f865a0da836388884c47f027d09154a1fd8`. تغییر پیشنهادی پاسخ RPC را parse می‌کند و فقط boolean دقیق `true` را می‌پذیرد؛ همه مقادیر دیگر پیش از حلقه Provider به 403 منتهی می‌شوند.
+- PR #91 همچنان Draft/Open/Unmerged است؛ head `96802360c3bfdbdc0b35c379e85dadcf9d903939`. آزمون رفتاری mocked برای HTTP failure، JSON خراب، false، null، رشته "true" و true دقیق تعریف شده و مسیرهای ردشده باید صفر فراخوانی Provider و صفر write داشته باشند.
+- اجرای push روی SHA دقیق PR #88 موفق بود: run `49001863586`, run #36.
+- اجرای push روی SHA دقیق PR #91 موفق بود: run `49002250830`, run #42.
+- این دو نتیجه، تست ایزوله روی branchها هستند؛ نه تست runtime روی Supabase و نه رفع نقص در main. بنابراین نقص guard در main همچنان باز و P1 است؛ PRها را بدون review/اجازه Merge نکن.
+
+### PR #94 — وضعیت جدید CI و قرارداد Provider
+- PR #94 همچنان Draft/Open/Unmerged است؛ CI دقیق‌تر در آخرین اجرای قابل مشاهده Exact decimal tests run `49172938720` (#4643) موفق شد.
+- Kifpool venue preflight run #30 با موفقیت پایان یافت؛ اجراهای قبلی #27–#29 شکست خوردند و #26 لغو شد. نتیجه موفق جدید باید همراه با محدودیت‌های DNS/precision قبلی تفسیر شود، نه به‌عنوان تأیید فعال‌سازی.
+- آخرین نتیجه زنده قراردادی ثبت‌شده در PR: Bit24 کاتالوگ ۳۵۱ بازار/۱۷۵ ردیف IRT قیمت‌دار داشت، اما فیلد `is_active` در تمام ردیف‌های قیمت‌دار غایب بود؛ فقط یک probe دفتر سفارش BTC-IRT با ۴۵ سطح bid و ۴۵ سطح ask موفق شد. freshness و tick/lot per-market اثبات نشده‌اند.
+- Kifpool GraphQL تعداد ۱٬۲۱۹ coin (۱٬۲۱۸ دارای priceSellIRT) برگرداند؛ ۲۷۹ نمونه بیش از ۱۰ رقم اعشار معنادار داشتند و REST ticker با DNS ENOTFOUND مواجه شد. همچنان fail-closed؛ هیچ rounding یا activation مجاز نیست.
+
+### Supabase — خواندن فقط‌خواندنی
+- پروژه در API همچنان قابل دسترس گزارش شد؛ Migration ledger و Issues/security در این نوبت دوباره خوانده شدند. هیچ DDL/DML اجرا نشد.
+- Query مستقیم `cron.job`: ۱۵ job، هر ۱۵ فعال.
+- Query مستقیم `market_toman_prices` بر اساس `fetched_at` و پنجره ۱۰ دقیقه:
+  - Bit24: ۰/۱۷۲ تازه؛ آخرین fetch `2026-12-06 13:45:03 UTC`.
+  - Kifpool: ۰/۱٬۰۷۳ تازه؛ آخرین fetch `2026-12-06 13:45:03 UTC`.
+  - Bitpin: ۵۹۷/۵۹۷ تازه؛ آخرین fetch `2026-12-14 22:45:03 UTC`.
+  - Nobitex: ۲۳۲/۲۳۲ تازه؛ آخرین fetch `2026-12-14 22:45:03 UTC`.
+  - Wallex: ۱۵۵/۱۶۷ تازه؛ آخرین fetch `2026-12-14 22:45:03 UTC`.
+- مجموع Bit24 و Kifpool همچنان ۱٬۲۴۵ ردیف قدیمی است. نسبت به snapshot قبلی، تعداد تازه Nobitex از ۲۲۹ به ۲۳۲ و Wallex از ۱۵۱ به ۱۵۵ تغییر کرده؛ این‌ها شمارش لحظه‌ای‌اند، نه تضمین پوشش پایدار.
+- Cronهای worker مالی صرفاً شمرده شدند؛ هیچ‌کدام اجرا نشدند.
+- بررسی Security issues با severity=warning انجام شد؛ یافته‌های جزئی باید بر اساس خروجی جاری remediation شوند. هیچ Grant/Policy/Auth یا تنظیم امنیتی تغییر نکرد.
+
+### تصمیم این نوبت و گام بعد
+1. اصلاح پیشنهادی guard آماده و تست‌های branch سبز است؛ گام بعد بازبینی مستقل diff و اجرای آن در محیط Edge Function کاملاً ایزوله است. تا آن زمان main آسیب‌پذیر از نظر دفاع در عمق باقی می‌ماند؛ Merge/Deploy نیازمند تأیید صریح است.
+2. برای PR #94، فعال‌سازی Bit24 منوط به منبع معتبر active/tradable، freshness و tick/lot برای هر بازار است؛ Kifpool منوط به قرارداد precision قابل اتکا و رفع DNS/endpoint است.
+3. UI باید قیمت‌های دارای `fetched_at` قدیمی را stale نشان دهد و آن‌ها را live/قابل معامله جلوه ندهد؛ این کنترل هنوز روی main اثبات نشده است.
+4. لاگ‌های Function باید با کلیدهای واقعی log_attributes و eventهای application استخراج شوند؛ HTTP 200 و Boot/Shutdown به‌تنهایی موفقیت Provider نیستند.
+
+### ایمنی
+- فقط GitHub read و SELECTهای غیرمالی روی Supabase اجرا شدند.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
+- هیچ Migration، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
