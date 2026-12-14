@@ -211,6 +211,18 @@ export function parseBit24OrderBook(payload) {
   });
   const bids = parseSide(book.buy_orders, "buy");
   const asks = parseSide(book.sell_orders, "sell");
+  // The adapter treats level zero as best; reject unordered books rather than
+  // silently selecting a non-best quote.
+  for (let index = 1; index < bids.length; index += 1) {
+    if (compareDecimalStrings(bids[index - 1].price, bids[index].price) < 0) {
+      throw new Error("Bit24 buy_orders must be sorted by descending price");
+    }
+  }
+  for (let index = 1; index < asks.length; index += 1) {
+    if (compareDecimalStrings(asks[index - 1].price, asks[index].price) > 0) {
+      throw new Error("Bit24 sell_orders must be sorted by ascending price");
+    }
+  }
   if (compareDecimalStrings(bids[0].price, asks[0].price) >= 0) {
     throw new Error("Bit24 best bid must be strictly below best ask");
   }
