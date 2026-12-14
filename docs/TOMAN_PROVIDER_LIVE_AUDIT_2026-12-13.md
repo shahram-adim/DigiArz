@@ -66,3 +66,18 @@ This section supersedes the earlier CI counts above where they differ.
 - **Bit24: blocked** — the public feed still has no explicit activity flag. Do not infer active status from a positive price, symbol uniqueness, or the separate authenticated SDK schema.
 - **Kifpool: blocked** — the GraphQL price precision/tick-size contract remains unverified; do not round, truncate, or guess a tick size. The documented public REST example does not establish IRT coverage or resolve the runner DNS limitation.
 - PR #94 remains open, Draft, and unmerged. CI success is not permission to merge, deploy, migrate, change Cron/Worker behavior, or touch the order engine.
+
+## Follow-up verification — CI run #4647 (2026-12-14)
+
+- The workflow maintenance update is now exercised by a completed green run: `actions/checkout@v5` and `actions/setup-node@v7` ran on Node.js 24, with `package-manager-cache: false`. The prior Node.js 20 deprecation warning is no longer present in this run's setup steps.
+- Node test suite: 114 passed, 0 failed. All database integration and concurrency steps completed successfully, including Limit worker/cancel races, TP/SL races, Stop-Limit trigger/cancel races, parent/child lifecycle, captured Production worker retry regression, and atomic Toman history writer concurrency.
+- Bit24 public read-only probe: 351 markets across 4 pages; 175 priced IRT markets and 175 unique symbols, no duplicates. The activity flag remains missing on all observed rows. Precision audit: max raw fractional scale 16, 175 raw values over 10 places, but zero significant values over 10 places. Public contract probe passed; activity/tradability remains unproven, so provider stays blocked.
+- Kifpool GraphQL read-only probe: 1,219 coins, 1,218 with `priceSellIRT`. Updated precision audit: 300 of 1,218 sampled values have more than 10 significant fractional digits; maximum significant scale 20. Samples include floating-point-looking tails such as `231968.72209999998` and `36474.553100000005`. REST probes for `BTCIRT` and `BTCUSDT` still fail before HTTP because the runner cannot resolve `api.kifpool.io` (`ENOTFOUND`); this is a runner DNS limitation, not proof of provider outage.
+- Kifpool matched-catalog precision reconciliation remains skipped because CI has no `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`; no Production catalog was queried and no secrets were added.
+- These are read-only evidence updates. CI green status does not establish provider tradability or authorize activation, merge, deployment, migrations, Production changes, Cron/Worker changes, or order-engine changes.
+
+## Provider decision after run #4647
+
+- **Bit24: blocked** — explicit public activity/tradability evidence is still absent.
+- **Kifpool: blocked** — precision/tick-size remains unverified and the observed values exceed the supported significant scale; do not round, truncate, or guess.
+- PR #94 remains open, Draft, and unmerged.
