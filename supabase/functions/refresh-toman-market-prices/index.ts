@@ -321,7 +321,8 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt),
       fetchWallex(fetchedAt),
-      fetchBit24(fetchedAt, supabaseUrl, serviceHeaders),
+      // Bit24's public v3 feed currently proves only a last-price snapshot; it does not yet prove a fresh two-sided book or exact tick-size contract. Keep it out of persisted market prices until those gates are verified.
+      Promise.reject(new Error("Bit24 provider blocked: public feed lacks verified two-sided order book and exact tick-size contract")),
       fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
     const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
