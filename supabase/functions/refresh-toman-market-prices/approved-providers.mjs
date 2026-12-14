@@ -195,6 +195,36 @@ function compareDecimalStrings(left, right) {
   return af === bf ? 0 : af < bf ? -1 : 1;
 }
 
+export function parseBit24OrderBook(payload) {
+  const book = payload?.data;
+  if (!book || !Array.isArray(book.buy_orders) || !Array.isArray(book.sell_orders)
+      || book.buy_orders.length === 0 || book.sell_orders.length === 0) {
+    throw new Error("Bit24 order book requires non-empty buy_orders[] and sell_orders[]");
+  }
+  const parseSide = (levels, side) => levels.map((level, index) => {
+    const price = decimalStringOrNull(level?.price, { positive: true });
+    const amount = decimalStringOrNull(level?.amount, { positive: true });
+    if (price === null || amount === null) {
+      throw new Error(`Bit24 ${side} level ${index} has an invalid positive price or amount`);
+    }
+    return { price, amount };
+  });
+  const bids = parseSide(book.buy_orders, "buy");
+  const asks = parseSide(book.sell_orders, "sell");
+  if (compareDecimalStrings(bids[0].price, asks[0].price) >= 0) {
+    throw new Error("Bit24 best bid must be strictly below best ask");
+  }
+  return {
+    bids,
+    asks,
+    bestBid: bids[0],
+    bestAsk: asks[0],
+    // Bit24 fixture exposes no exchange timestamp or tick-size metadata.
+    freshnessVerified: false,
+    tickSizeVerified: false,
+  };
+}
+
 export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderbooksBySymbol, matchedCatalog, fetchedAt, now = Date.now()) {
   const markets = marketsPayload?.status === 200 && Array.isArray(marketsPayload?.body)
     ? marketsPayload.body : null;
