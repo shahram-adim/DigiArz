@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const { parseBit24OrderBook } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
 
 async function request(url, init, label, parseBody = JSON.parse) {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
@@ -14,6 +13,7 @@ async function request(url, init, label, parseBody = JSON.parse) {
 }
 
 (async () => {
+  const { parseBit24OrderBook } = await import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
   const bit24Endpoint = "https://pro.bit24.cash/api/v3/markets";
   const bit24First = await request(bit24Endpoint + "?per_page=100&page=1", {}, "Bit24 public markets page 1");
   assert.ok(Array.isArray(bit24First?.data?.results), "Bit24 public data.results missing");
