@@ -55,7 +55,7 @@ async function request(url, init, label, parseBody = JSON.parse) {
     (String(market?.each_price ?? market?.last_price ?? market?.market_24h_information?.last_price ?? "").split(".")[1] ?? "").replace(/0+$/, "").length
   );
   console.log(`Bit24 public precision audit: max_fractional_digits=${Math.max(...bit24Scales)}; raw_over_10=${bit24Scales.filter(scale => scale > 10).length}; significant_over_10=${bit24Significant.filter(scale => scale > 10).length}; priced_irt_markets=${bit24PricedIrt.length}`);
-  console.log("Bit24 public market contract PASS: no API key; pages=" + bit24LastPage + "; markets=" + bit24Markets.length);
+  console.log("Bit24 public catalog read PASS (tradability NOT PROVEN: activity flag missing; two-sided book and tick-size contract unverified): no API key; pages=" + bit24LastPage + "; markets=" + bit24Markets.length);
   if (process.env.BIT24_API_KEY) {
     console.log("Bit24 optional authenticated wallet endpoint configured; not required for public market prices.");
   } else {
@@ -205,7 +205,7 @@ async function request(url, init, label, parseBody = JSON.parse) {
   } else {
     console.log("Kifpool matched-catalog precision audit SKIPPED: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured.");
   }
-  console.log(`Kifpool live contract PASS: ${coins.length} coins; ${priced.length} with priceSellIRT`);
+  console.log(`Kifpool GraphQL payload observed (tradability BLOCKED: ${kifpoolScales.filter(scale => scale > 10).length} prices exceed 10 fractional digits; exact tick-size and active matched-catalog checks remain unverified): ${coins.length} coins; ${priced.length} with priceSellIRT`);
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;
