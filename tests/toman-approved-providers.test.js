@@ -5,6 +5,29 @@ const assert = require('node:assert/strict');
 let providersPromise;
 const providers = () => providersPromise ??= import('../supabase/functions/refresh-toman-market-prices/approved-providers.mjs');
 
+test('Bit24 public order-book parser preserves exact decimal strings and rejects unsafe books', async () => {
+  const { parseBit24OrderBook, parseJsonNumericTokensAsStrings } = await providers();
+  const raw = '{"data":{"buy_orders":[{"price":"22013033278","amount":"0.0957061"},{"price":22007555161,"amount":0.077515}],"sell_orders":[{"price":"22040329769","amount":"0.00000288"},{"price":22042844022,"amount":0.1135061}]}}';
+  const parsed = parseBit24OrderBook(parseJsonNumericTokensAsStrings(raw));
+  assert.equal(parsed.bestBid.price, '22013033278');
+  assert.equal(parsed.bestBid.amount, '0.0957061');
+  assert.equal(parsed.bestAsk.price, '22040329769');
+  assert.equal(parsed.bestAsk.amount, '0.00000288');
+  assert.equal(parsed.bids.length, 2);
+  assert.equal(parsed.asks.length, 2);
+  assert.equal(parsed.freshnessVerified, false);
+  assert.equal(parsed.tickSizeVerified, false);
+
+  for (const invalid of [
+    { data: { buy_orders: [], sell_orders: [{ price: '2', amount: '1' }] } },
+    { data: { buy_orders: [{ price: '1', amount: '1' }], sell_orders: [] } },
+    { data: { buy_orders: [{ price: 'bad', amount: '1' }], sell_orders: [{ price: '2', amount: '1' }] } },
+    { data: { buy_orders: [{ price: '1', amount: '0' }], sell_orders: [{ price: '2', amount: '1' }] } },
+    { data: { buy_orders: [{ price: '2', amount: '1' }], sell_orders: [{ price: '2', amount: '1' }] } },
+    { data: { buy_orders: [{ price: '3', amount: '1' }], sell_orders: [{ price: '2', amount: '1' }] } },
+  ]) assert.throws(() => parseBit24OrderBook(invalid));
+});
+
 test('Bitpin Toman parser requires an active market, exact fresh ticker, valid tick precision, and a non-crossed two-sided book', async () => {
   const { parseBitpinTomanMarkets } = await providers();
   const now = 1765000000000;
