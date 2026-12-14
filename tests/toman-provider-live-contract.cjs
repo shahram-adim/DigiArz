@@ -229,6 +229,50 @@ async function request(url, init, label, parseBody = JSON.parse) {
     console.log("Kifpool matched-catalog precision audit SKIPPED: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured.");
   }
   console.log(`Kifpool GraphQL payload observed (tradability BLOCKED: ${kifpoolScales.filter(scale => scale > 10).length} prices exceed 10 fractional digits; exact tick-size and active matched-catalog checks remain unverified): ${coins.length} coins; ${priced.length} with priceSellIRT`);
+
+  
+  // One bounded, unauthenticated Bitpin BTC/IRT REST probe. This is
+  // read-only and deliberately non-blocking for CI network/DNS limitations.
+  // A pass validates one live public contract only; catalog mapping and
+  // provider-wide/runtime approval remain separate gates.
+  try {
+    const bitpinBase = "https://api.bitpin.org";
+    const bitpinMarkets = await request(bitpinBase + "/api/v1/mkt/markets/", {}, "Bitpin public market catalog");
+    const bitpinTickers = await request(bitpinBase + "/api/v1/mkt/tickers/", {}, "Bitpin public tickers");
+    assert.ok(Array.isArray(bitpinMarkets), "Bitpin public market catalog is not an array");
+    assert.ok(Array.isArray(bitpinTickers), "Bitpin public tickers are not an array");
+    const btcMarkets = bitpinMarkets.filter(market => market?.symbol === "BTC_IRT");
+    assert.equal(btcMarkets.length, 1, "Bitpin BTC_IRT market must resolve exactly once");
+    const btcMarket = btcMarkets[0];
+    assert.equal(btcMarket.base, "BTC");
+    assert.equal(btcMarket.quote, "IRT");
+    assert.equal(btcMarket.tradable, true, "Bitpin BTC_IRT is not marked tradable");
+    assert.equal(btcMarket.suspended, false, "Bitpin BTC_IRT is suspended");
+    assert.ok(Number.isInteger(btcMarket.price_precision) && btcMarket.price_precision >= 0,
+      "Bitpin BTC_IRT price_precision missing");
+    assert.ok(Number.isInteger(btcMarket.base_amount_precision) && btcMarket.base_amount_precision >= 0,
+      "Bitpin BTC_IRT base_amount_precision missing");
+    const btcTickers = bitpinTickers.filter(ticker => ticker?.symbol === "BTC_IRT");
+    assert.equal(btcTickers.length, 1, "Bitpin BTC_IRT ticker must resolve exactly once");
+    const btcBook = await request(
+      bitpinBase + "/api/v1/mth/orderbook/BTC_IRT/",
+      {}, "Bitpin public BTC_IRT order book"
+    );
+    const bitpinNow = Date.now();
+    const bitpinRows = parseBitpinTomanMarkets(
+      { status: 200, body: bitpinMarkets },
+      { status: 200, body: bitpinTickers },
+      { BTC_IRT: { status: 200, body: btcBook } },
+      [{ base_symbol: "BTC", coingecko_id: "bitcoin", match_status: "matched", is_active: true }],
+      new Date(bitpinNow).toISOString(),
+      bitpinNow
+    );
+    assert.equal(bitpinRows.length, 1, "Bitpin BTC_IRT live contract did not produce exactly one validated row");
+    console.log("Bitpin one-symbol public REST probe PASS (BTC_IRT active/tradable, ticker fresh, exact price/amount precision, two-sided uncrossed book); canonical Production catalog mapping NOT checked; provider runtime remains disabled.");
+  } catch (error) {
+    console.log("Bitpin one-symbol public REST probe BLOCKED (no activation; network/API/schema/market gate not passed): " +
+      String(error?.message ?? error).slice(0, 500));
+  }
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;
