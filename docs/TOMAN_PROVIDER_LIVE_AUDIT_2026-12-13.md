@@ -89,3 +89,18 @@ This section supersedes the earlier CI counts above where they differ.
 - The quickstart also contains example credential-like strings in its illustrative authentication section; they were not used, copied into project configuration, or treated as real credentials.
 - Sources reviewed: Kifpool developer documentation home (`https://docs.kifpool.io/`) and quickstart (`https://docs.kifpool.io/blog/api-quickstart.html`).
 - Decision unchanged: Kifpool remains blocked/fail-closed pending authoritative documentation or a verified public contract for IRT market identity, bid/ask or executable order book, tick/lot sizes, and exact price precision.
+
+## Latest live CI verification — run #4649 (2026-12-14)
+
+This section records the actual read-only provider output from the latest completed run on PR HEAD `f579185977b245946f7c92a9f631428b0cfcb50b` and supersedes earlier provider sample counts where they differ.
+
+- GitHub Actions run `49224195526` completed SUCCESS. The `exact-decimal` job completed SUCCESS; 114 Node tests passed and 0 failed. The PostgreSQL schema-widening rehearsal, atomic rollback/lock-timeout checks, Market/Limit/Stop-Limit/TP-SL lifecycle and concurrency tests, captured Production-function regression rehearsal, and atomic Toman history-writer concurrency check all passed in isolated CI.
+- Bit24 public `/api/v3/markets`: 351 markets across 4 pages; 175 priced IRT rows, 175 unique symbols, no duplicate rows. Activity flag values were `missing` for all priced IRT rows. Raw fractional scale reached 16, but zero prices had more than 10 significant non-trailing fractional digits. The public read-only contract probe passed; absence of an authoritative public activity flag still blocks tradability approval. The separate authenticated SDK endpoint/schema remains inapplicable to this public endpoint.
+- Kifpool GraphQL: 1,219 coins; 1,218 had `priceSellIRT`. This run sampled 1,218 prices and found 279 values with more than 10 significant fractional digits; maximum significant scale was 21. Example raw values include `295034.91479999997`, `232230.16079999998`, and `81793.60919999999`. REST probes for `BTCIRT` and `BTCUSDT` could not resolve `api.kifpool.io` from the GitHub runner (`ENOTFOUND`); this is a runner DNS limitation, not evidence of provider outage. Matched-catalog reconciliation was skipped because no Supabase environment variables were configured; no Production catalog or secrets were accessed.
+- Provider contract checks passing means the read-only probes and fail-closed assertions ran successfully. It does not mean either provider passed its tradability gate.
+
+### Decision after run #4649
+
+- **Bit24: blocked** — no authoritative public activity/tradability signal; do not infer tradability from price presence.
+- **Kifpool: blocked** — precision/tick-size contract remains unverified and sampled values exceed supported significant scale; do not round, truncate, or guess.
+- PR #94 remains Open, Draft, and Unmerged. No Production, Cron/Worker, deployment, migration, or order-engine changes were performed.
