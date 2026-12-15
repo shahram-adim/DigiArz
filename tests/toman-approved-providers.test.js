@@ -327,7 +327,7 @@ test('Kifpool raw JSON parser preserves the exact numeric token for priceSellIRT
 
 test('all provider JSON numeric tokens are preserved as decimal strings without altering quoted text', async () => {
   const { parseJsonNumericTokensAsStrings, decimalStringOrNull } = await providers();
-  const raw = '{"lastPrice":123456789.12345678901234567890,"quoteVolume":1e-8,"active":1,"note":"price 123456789.12345678901234567890 and \\\"quoted\\\""}';
+  const raw = '{"lastPrice":123456789.12345678901234567890,"quoteVolume":1e-8,"active":1,"note":"price 123456789.12345678901234567890 and \\"quoted\\""}';
   const parsed = parseJsonNumericTokensAsStrings(raw);
   assert.equal(parsed.lastPrice, '123456789.12345678901234567890');
   assert.equal(parsed.quoteVolume, '1e-8');
@@ -343,10 +343,10 @@ test('Toman refresh rows never blanket-label an execution without verified trade
   const fs = require('node:fs');
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
-  const makeRow = source.match(/function makeRow\\([\\s\\S]*?\\n}\\n/);
+  const makeRow = source.match(/function makeRow\([\s\S]*?\n}\n/);
   assert.ok(makeRow, 'makeRow helper must remain inspectable');
   assert.doesNotMatch(makeRow[0], /trade_status|last_trade_at|last_trade_available/,
     'price snapshot creation must not fabricate execution status or trade timestamps');
-  assert.doesNotMatch(source, /trade_status\\s*:\\s*["']last_trade_available["']/,
+  assert.doesNotMatch(source, /trade_status\s*:\s*["']last_trade_available["']/,
     'provider refresh must not blanket-label every price row as recently traded');
 });
