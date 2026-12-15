@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { isBitpinMarketActive } from "./bitpin-market-status.mjs";
 
 const KIFPOOL_BODY = {
   operationName: "headerCoins",
@@ -99,7 +100,7 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
     out.set(market, {
       exchange: exchange.id, market_symbol: market, base_symbol: base,
       quote_symbol: quote, asset_name: typeof name === "string" ? name.slice(0,120) : null,
-      source_url: exchange.url, source_payload: o, is_active: exchange.id === "bitpin" ? activeRaw === true && suspendedRaw === false : !inactive,
+      source_url: exchange.url, source_payload: o, is_active: exchange.id === "bitpin" ? isBitpinMarketActive(o) : !inactive,
     });
   }
   return [...out.values()];
