@@ -10,8 +10,8 @@ test('catalog sync requires exact boolean true from admin RPC before provider it
   const loop = source.indexOf('for (const ex of EXCHANGES)', start);
   assert.ok(start >= 0 && loop > start);
   const guard = source.slice(start, loop);
-  assert.match(guard, /if\\s*\\(!adminCheck\\.ok\\)/);
-  assert.match(guard, /await adminCheck\\.json\\(\\)/);
-  assert.match(guard, /adminResult\\s*!==\\s*true/);
-  assert.match(guard, /catch\\s*\\{[\\s\\S]*status:\\s*403/);
+  assert.match(guard, /if\s*\(!adminCheck\.ok\)/);
+  assert.match(guard, /await adminCheck\.json\(\)/);
+  assert.match(guard, /adminResult\s*!==\s*true/);
+  assert.match(guard, /catch\s*\{[\s\\S]*status:\s*403/);
 });
