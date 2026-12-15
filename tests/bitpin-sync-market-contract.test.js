@@ -11,8 +11,8 @@ const source = fs.readFileSync(
 );
 
 test('Bitpin catalog sync reads public markets, not ticker statistics', () => {
-  assert.match(source, /id: "bitpin", url: "https:\\/\\/api\\.bitpin\\.org\\/api\\/v1\\/mkt\\/markets\\//);
-  assert.doesNotMatch(source, /id: "bitpin", url: "https:\\/\\/api\\.bitpin\\.ir\\/api\\/v1\\/mkt\\/tickers\\//);
+  assert.ok(source.includes('id: "bitpin", url: "https://api.bitpin.org/api/v1/mkt/markets/'));
+  assert.ok(!source.includes('id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/tickers/'));
 });
 
 test('Bitpin public market fixture accepts only explicit tradable and unsuspended booleans', () => {
