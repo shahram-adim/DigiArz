@@ -144,3 +144,13 @@ This section records the actual read-only provider output from the latest comple
 - This discovery narrows the Bit24 blocker: an official authenticated market/asset schema exists, but no approved credential path is currently available. It does not clear the runtime activation gate.
 - First-party source: `https://docs.bit24.cash/` (sections “اطلاعات دارایی” and “لیست بازارها”; the docs state that API calls require `X-BIT24-APIKEY`).
 - No Production changes, secrets, private API calls, migrations, deployment, Cron/Worker changes, or order-engine changes were performed. PR #94 remains Open/Draft/Unmerged.
+
+
+## Kifpool Testnet and credential-scope clarification — 2026-12-15
+
+- The first-party Kifpool Best Practices page explicitly recommends testing against `https://testnet-api.kifpool.io` before production use. The page does not document a testnet market-data schema, IRT market coverage, GraphQL `priceSellIRT`, or price/amount tick-size semantics.
+- The first-party API quickstart documents one unauthenticated public ticker example for `BTCUSDT`, with `price` represented as a decimal string. It also describes selecting Read access when creating an API key and warns against putting secrets in public code. The credential-like values shown in the page are illustrative and were not used.
+- The first-party Best Practices page says Read-only access does not require Trade permission and recommends a separate API key per service. This supports a least-privilege design if authenticated Kifpool data is ever needed; it does not justify creating or using a key now.
+- Decision: no testnet probe was run from this research pass, no Kifpool key was created or used, and no endpoint schema was inferred from the generic Testnet recommendation. Keep Kifpool fail-closed until a documented or independently verified IRT price contract, exact precision/tick-size, canonical market identity, and fresh two-sided market data are available.
+- Sources: `https://docs.kifpool.io/blog/best-practices.html` and `https://docs.kifpool.io/blog/api-quickstart.html`.
+- No code/runtime changes, secrets, Production changes, migrations, deployment, Cron/Worker changes, or order-engine actions. PR #94 remains Open/Draft/Unmerged.
