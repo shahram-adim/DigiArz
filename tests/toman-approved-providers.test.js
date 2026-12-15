@@ -54,6 +54,12 @@ test('Bitpin Toman parser requires an active market, exact fresh ticker, valid t
   assert.equal(rows[0].bid_toman, '3140000000');
   assert.equal(rows[0].ask_toman, '3150000000');
   assert.equal(rows[0].high_24h_toman, '3200000000');
+  const duplicateMarkets = { status: 200, body: [
+    ...markets.body,
+    { ...markets.body[0], price_precision: 1 },
+  ] };
+  assert.throws(() => parseBitpinTomanMarkets(duplicateMarkets, tickers, books, catalog,
+    new Date(now).toISOString(), now), /no fresh, active, two-sided/);
   const duplicateTickers = { status: 200, body: [
     ...tickers.body,
     { ...tickers.body[0], price: '3145737421' },
