@@ -14,7 +14,7 @@ const KIFPOOL_BODY = {
 const EXCHANGES = [
   { id: "nobitex", url: "https://apiv2.nobitex.ir/v2/options", kind: "nobitex" },
   { id: "wallex", url: "https://api.wallex.ir/v1/markets", kind: "markets" },
-  { id: "bitpin", url: "https://api.bitpin.ir/api/v1/mkt/tickers/", kind: "markets" },
+  { id: "bitpin", url: "https://api.bitpin.org/api/v1/mkt/markets/", kind: "markets" },
   { id: "ramzinex", url: "https://api.ramzinex.ir/exchange/api/v1.0/exchange/pairs", kind: "markets" },
   { id: "tabdeal", url: "https://api-web.tabdeal.org/r/plots/currencies/dynamic-info/", kind: "markets" },
   { id: "ompfinex", url: "https://api.ompfinex.com/v2/market", kind: "markets" },
@@ -92,13 +92,14 @@ function extract(exchange: typeof EXCHANGES[number], payload: unknown) {
       ? /^[A-Z][A-Z0-9_-]{0,39}$/.test(market)
       : /^[A-Z0-9_-]{2,40}$/.test(market);
     if (!validMarket) continue;
-    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","status","state"]);
-    const inactive = activeRaw === false || activeRaw === 0 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
+    const activeRaw = get(o, ["is_active","active","enabled","isEnabled","tradable","status","state"]);
+    const suspendedRaw = get(o, ["suspended","is_suspended","isSuspended"]);
+    const inactive = activeRaw === false || activeRaw === 0 || suspendedRaw === true || suspendedRaw === 1 || ["inactive","disabled","delisted","closed","false"].includes(String(activeRaw).toLowerCase());
     const name = get(o, ["name","title","fullName","full_name"]);
     out.set(market, {
       exchange: exchange.id, market_symbol: market, base_symbol: base,
       quote_symbol: quote, asset_name: typeof name === "string" ? name.slice(0,120) : null,
-      source_url: exchange.url, source_payload: o, is_active: !inactive,
+      source_url: exchange.url, source_payload: o, is_active: exchange.id === "bitpin" ? activeRaw === true && suspendedRaw === false : !inactive,
     });
   }
   return [...out.values()];
