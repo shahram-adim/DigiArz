@@ -154,3 +154,13 @@ This section records the actual read-only provider output from the latest comple
 - Decision: no testnet probe was run from this research pass, no Kifpool key was created or used, and no endpoint schema was inferred from the generic Testnet recommendation. Keep Kifpool fail-closed until a documented or independently verified IRT price contract, exact precision/tick-size, canonical market identity, and fresh two-sided market data are available.
 - Sources: `https://docs.kifpool.io/blog/best-practices.html` and `https://docs.kifpool.io/blog/api-quickstart.html`.
 - No code/runtime changes, secrets, Production changes, migrations, deployment, Cron/Worker changes, or order-engine actions. PR #94 remains Open/Draft/Unmerged.
+
+
+## Bitpin live probe and Production catalog reconciliation — 2026-12-15
+
+- GitHub Actions run #4685 on HEAD `0b10b0ad794a198d9fedbe2a0eb40d679f22a826` completed SUCCESS. Its read-only public Bitpin probe validated five distinct IRT order books: `BTC_IRT`, `ACNON_IRT`, `ADA_IRT`, `ANTON_IRT`, and `APEX_IRT`. The probe explicitly reported `canonicalProductionCatalogMapping=NOT_CHECKED` and `providerRuntime=DISABLED`; this is endpoint/book evidence only, not approval to publish prices.
+- A subsequent read-only Production SELECT against `exchange_asset_observations` found **zero Bitpin observations overall** (grouped counts returned no `bitpin` row). Therefore none of the five probed markets currently has an authoritative Bitpin catalog mapping in Production.
+- Cross-exchange symbol lookups are not sufficient substitutes for Bitpin identity: `BTC` is ambiguous in Bit24; `ADA` has matched rows in other exchanges (and duplicate Bit24 observations); `ACNON` is matched in Kifpool to `accenture-ondo-tokenized-stock`; `APEX` is matched in Tabdeal to `apex-token-2`; `ANTON` had no observation in the queried catalog results. These are leads only and must not be auto-copied to Bitpin.
+- Current Production catalog totals from the same read-only audit: AbanTether 950 observations / 732 active matched; Bit24 351 / 291; EXIR 59 / 15; Kifpool 1,272 / 1,122; Nobitex 358 / 263; OMPFinex 482 / 0; Tabdeal 1,149 / 335; Wallex 373 / 279. Bitpin is absent.
+- Decision: keep Bitpin runtime disabled until its own exchange observations are created/reconciled through the separately authorized catalog workflow, and each market passes canonical identity, active status, precision/tick-size, freshness, and two-sided-book checks. No Production rows were inserted or updated; no migration, deployment, Cron/Worker or order-engine change was made.
+- PR #94 remains Open / Draft / Unmerged. CI success does not authorize catalog writes or provider activation.
