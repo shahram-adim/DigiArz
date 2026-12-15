@@ -29,7 +29,7 @@ test('Bitpin public market fixture accepts only explicit tradable and unsuspende
 });
 
 test('catalog sync delegates Bitpin activity to the tested pure contract', () => {
-  assert.match(source, /import \\{ isBitpinMarketActive \\} from "\.\\/bitpin-market-status\\.mjs"/);
-  assert.match(source, /exchange\\.id === "bitpin" \\? isBitpinMarketActive\\(o\\) : !inactive/);
-  assert.match(source, /source_payload: o/);
+  assert.ok(source.includes('import { isBitpinMarketActive } from "./bitpin-market-status.mjs";'));
+  assert.ok(source.includes('is_active: exchange.id === "bitpin" ? isBitpinMarketActive(o) : !inactive,'));
+  assert.ok(source.includes("source_payload: o"));
 });
