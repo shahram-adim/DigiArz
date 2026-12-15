@@ -31,6 +31,8 @@ jobs:
           package-manager-cache: false
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
+      - name: Run Cloudflare market proxy security tests
+        run: node --test tests/cloudflare-market-proxy.test.mjs
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
           PGPASSWORD: postgres
