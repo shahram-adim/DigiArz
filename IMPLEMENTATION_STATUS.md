@@ -2766,3 +2766,47 @@
 - متادیتای زنده PR #88 نشان می‌دهد base آن `audit/kifpool-graphql-identity-fields-2026-12-11` است، نه `main`. بنابراین PR #88 یک PR زنجیره‌ای/stacked است و مستقیماً قابل ادغام در main نیست.
 - PR #91 نیز بر شاخه `audit/admin-rpc-boolean-guard-2026-12-11` (head پیشنهادی PR #88) بنا شده است؛ ترتیب بازبینی/انتقال باید با حفظ وابستگی‌ها و مقایسه diff نهایی نسبت به main انجام شود.
 - این نکته مانع انتشار ناخواسته یا گم‌شدن patch هنگام ادغام است؛ هر دو PR Draft باقی بمانند تا زنجیره به یک PR نهایی هدف‌گیرنده main تبدیل یا به‌صورت آگاهانه بازپایه‌گذاری شود. هیچ branch یا PR تغییر داده نشد.
+
+## ممیزی شبانه QA — ۱۶ دسامبر ۲۰۲۶، ۰۲:۲۶ تهران
+
+### مبنای تازه
+- GitHub: HEAD زنده main پیش از این ثبت f3241001c62cd77100f9c7eefe60127eaba75242؛ آخرین Commitهای ۱۵ دسامبر ac6512b6، 71b491a0 و f3241001 بودند.
+- فایل جاری با blob SHA 1fe879f4c93b1c7b75ece5edf485c72f05dcae5c خوانده شد.
+- CI push روی HEAD قبلی main: run 49412323758 (#4664)، Exact decimal tests، SUCCESS.
+
+### اقدام امنیتی کم‌خطر — PR #95
+- نقص candidate در supabase/functions/sync-iran-exchange-assets/index.ts روی main با blob SHA daf7b877de88d461abc4f6afcfa84ae9e8df15e6 دوباره تأیید شد: فقط adminCheck.ok کنترل می‌شد و پاسخ RPC به boolean دقیق true محدود نبود.
+- شاخه مستقل fix/mainline-catalog-admin-boolean-guard-2026-12-16 مستقیماً از HEAD تازه main ساخته شد.
+- منبع در شاخه PR پاسخ JSON را parse می‌کند و فقط adminResult === true را مجاز می‌داند؛ JSON خراب و هر مقدار دیگر قبل از حلقه Provider با 403 رد می‌شود.
+- تست tests/sync-asset-admin-guard.test.js و workflow محدود به همین شاخه اضافه شد.
+- PR #95 با base مستقیم main ایجاد شد: Draft/Open/Unmerged؛ head 99f4fa7ff8377cf5782b206812b2eccdab3fa8cf.
+- لینک: https://github.com/shahram-adim/DigiArz/pull/95
+- فایل‌های شاخه پس از commit مجدداً دریافت و SHA/محتوا بررسی شدند. matcherهای اولیهٔ بیش‌ازحد escape‌شده پیش از PR اصلاح شدند.
+- Workflow push روی SHA نهایی PR در زمان ثبت در حال اجرا بود: run 49668657809 (#3). نتیجه هنوز در دسترس نبود؛ PASS ادعا نشود.
+- PRهای #88 و #91 همچنان Draft و stacked هستند؛ PR #95 مسیر مستقل و مستقیم به main است.
+
+### وضعیت زنده Supabase
+- Project gfoaubfilhttnwjykaox: ACTIVE_HEALTHY، PostgreSQL 17.11.0.018، منطقه us-west-2.
+- Cron واقعی از cron.job: ۱۵ مورد فعال. workerهای سفارش فقط خوانده شدند و اجرا نشدند.
+- ستون‌های واقعی market_toman_prices از information_schema خوانده شدند؛ نام کلید Provider برابر exchange است، نه source. Query اولیه با ستون اشتباه source شکست خورد و هیچ تغییری ایجاد نکرد.
+- شمارش تازه در پنجره ۱۰ دقیقه بر اساس fetched_at:
+  - bit24: ۰/۱۷۲؛ آخرین fetch 2026-12-06 13:45:03 UTC
+  - kifpool: ۰/۱٬۰۷۳؛ آخرین fetch 2026-12-06 13:45:03 UTC
+  - bitpin: ۵۹۷/۵۹۷
+  - nobitex: ۲۳۲/۲۳۲
+  - wallex: ۱۵۷/۱۶۷
+- در نتیجه ۱٬۲۴۵ ردیف Bit24/Kifpool هنوز stale هستند و نباید live تلقی شوند.
+- Edge Function مستقر refresh-toman-market-prices نسخه ۱۳ و SHA-256 برابر 76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2 است؛ deploy نشده است.
+- Security warning جاری: دو تابع SECURITY DEFINER برای anon، محافظت گذرواژه افشاشده غیرفعال، ۱۱ هشدار RLS init-plan و ۲۳ تابع SECURITY DEFINER برای authenticated. هیچ مجوز/Auth/Policy تغییر نکرد.
+
+### تست، ریسک و گام بعدی
+1. نتیجه workflow run 49668657809 را بررسی کن؛ در صورت شکست، لاگ همان job را بخوان و فقط روی شاخه PR اصلاح کن.
+2. بازبینی مستقل PR #95؛ تست mocked/static به‌تنهایی تست runtime یا اثبات exploitability نیست.
+3. تا review و تأیید صریح، PR را Draft نگه دار؛ Merge/Deploy انجام نده.
+4. در PR #94، Kifpool تا اثبات قرارداد precision/tick-size رسمی fail-closed بماند؛ Bit24 نیازمند تطبیق ۳۰ نماد خارج از کاتالوگ و اثبات active/tradable و freshness است.
+5. UI stale-price guard بر اساس fetched_at هنوز نیازمند بررسی و تست است.
+
+### ایمنی
+- فقط GitHub branch/PR و SELECTهای خواندنی Supabase انجام شد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
+- هیچ Production DDL/DML، Migration، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
