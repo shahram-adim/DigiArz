@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildTomanPriceUpsertRequest, buildTomanRefreshStatus, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
-import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, hasNobitexTradableOrderBook, hasWallexTradableMarket, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
+import { decimalStringOrNull, isSuperAdminRpcResult, parseBit24PublicMarkets, parseBitpinTomanMarkets, hasNobitexTradableOrderBook, hasWallexTradableMarket, parseKifpoolCoins, parseJsonNumericTokensAsStrings, parseKifpoolGraphQLText, rialToTomanString } from "./approved-providers.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -125,6 +125,102 @@ async function fetchWallex(fetchedAt: string) {
     if (row) rows.push(row);
   }
   if (!rows.length) throw new Error("Wallex returned no TMN/IRT-quoted crypto markets");
+  return rows;
+}
+
+
+async function fetchBitpin(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
+  // Public, read-only Bitpin feeds. Only canonical, uniquely matched catalog
+  // identities may reach the parser; no account key or private suspension API is used.
+  const catalogUrl = new URL("/rest/v1/exchange_asset_observations", supabaseUrl);
+  catalogUrl.searchParams.set("select", "base_symbol,coingecko_id,match_status,is_active");
+  catalogUrl.searchParams.set("exchange", "eq.bitpin");
+  catalogUrl.searchParams.set("match_status", "eq.matched");
+  catalogUrl.searchParams.set("coingecko_id", "not.is.null");
+  catalogUrl.searchParams.set("is_active", "eq.true");
+  const matchedCatalog: any[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const response = await fetch(catalogUrl.toString(), {
+      headers: { ...serviceHeaders, Range: `${offset}-${offset + 999}`, "Range-Unit": "items" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error("Bitpin matched-asset catalog HTTP " + response.status);
+    const page = await response.json();
+    if (!Array.isArray(page)) throw new Error("Bitpin matched-asset catalog returned an invalid page");
+    matchedCatalog.push(...page);
+    if (page.length < 1000) break;
+    if (offset >= 9000) throw new Error("Bitpin matched-asset catalog exceeded the safe pagination limit");
+  }
+  if (!matchedCatalog.length) throw new Error("Bitpin matched-asset catalog is empty; provider remains fail-closed");
+
+  const origin = "https://api.bitpin.org";
+  const [markets, tickers] = await Promise.all([
+    getJson(origin + "/api/v1/mkt/markets/", "Bitpin public markets"),
+    getJson(origin + "/api/v1/mkt/tickers/", "Bitpin public tickers"),
+  ]);
+  if (!Array.isArray(markets) || !Array.isArray(tickers)) {
+    throw new Error("Bitpin public markets or tickers response is invalid");
+  }
+
+  const idsBySymbol = new Map<string, Set<string>>();
+  for (const asset of matchedCatalog) {
+    const symbol = String(asset?.base_symbol ?? "").trim().toUpperCase();
+    const id = String(asset?.coingecko_id ?? "").trim();
+    if (!symbol || !id || asset?.match_status !== "matched" || asset?.is_active !== true) continue;
+    if (!idsBySymbol.has(symbol)) idsBySymbol.set(symbol, new Set());
+    idsBySymbol.get(symbol)!.add(id);
+  }
+  const approved = new Set([...idsBySymbol].filter(([, ids]) => ids.size === 1).map(([symbol]) => symbol));
+  const marketCounts = new Map<string, number>();
+  for (const market of markets) {
+    const symbol = String(market?.symbol ?? "").toUpperCase();
+    if (/^[A-Z0-9]{2,20}_IRT$/.test(symbol)) marketCounts.set(symbol, (marketCounts.get(symbol) ?? 0) + 1);
+  }
+  const tickerCounts = new Map<string, number>();
+  for (const ticker of tickers) {
+    const symbol = String(ticker?.symbol ?? "").toUpperCase();
+    if (symbol) tickerCounts.set(symbol, (tickerCounts.get(symbol) ?? 0) + 1);
+  }
+  const now = Date.now();
+  const candidates = markets.filter(market => {
+    const symbol = String(market?.symbol ?? "").toUpperCase();
+    const match = /^([A-Z0-9]{2,20})_IRT$/.exec(symbol);
+    if (!match || marketCounts.get(symbol) !== 1 || market?.base !== match[1] || market?.quote !== "IRT"
+        || !approved.has(match[1]) || market?.tradable !== true || market?.suspended !== false
+        || !Number.isInteger(market?.price_precision) || market.price_precision < 0 || market.price_precision > 18
+        || !Number.isInteger(market?.base_amount_precision) || market.base_amount_precision < 0
+        || tickerCounts.get(symbol) !== 1) return false;
+    const ticker = tickers.find(item => String(item?.symbol ?? "").toUpperCase() === symbol);
+    const timestamp = Number.parseInt(String(ticker?.timestamp ?? ""), 10);
+    return Number.isSafeInteger(timestamp) && timestamp > 0
+      && timestamp * 1000 <= now + 30000 && now - timestamp * 1000 <= 120000;
+  }).sort((a, b) => {
+    if (a.symbol === "BTC_IRT") return -1;
+    if (b.symbol === "BTC_IRT") return 1;
+    return String(a.symbol).localeCompare(String(b.symbol));
+  }).slice(0, 5);
+  if (!candidates.length) throw new Error("Bitpin has no fresh, uniquely matched active IRT markets");
+
+  const orderbooks: Record<string, any> = {};
+  for (const market of candidates) {
+    const symbol = String(market.symbol).toUpperCase();
+    try {
+      orderbooks[symbol] = {
+        status: 200,
+        body: await getJson(origin + "/api/v1/mth/orderbook/" + encodeURIComponent(symbol) + "/", "Bitpin " + symbol + " order book"),
+      };
+    } catch {
+      // A failed book blocks only that candidate; the parser still fails closed.
+    }
+  }
+  const rows = parseBitpinTomanMarkets(
+    { status: 200, body: markets },
+    { status: 200, body: tickers },
+    orderbooks,
+    matchedCatalog,
+    fetchedAt,
+  );
+  if (rows.length < 3) throw new Error("Bitpin requires at least three independently valid matched IRT order books; got " + rows.length);
   return rows;
 }
 
@@ -321,11 +417,12 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt),
       fetchWallex(fetchedAt),
+      fetchBitpin(fetchedAt, supabaseUrl, serviceHeaders),
       // Bit24's public v3 feed currently proves only a last-price snapshot; it does not yet prove a fresh two-sided book or exact tick-size contract. Keep it out of persisted market prices until those gates are verified.
       Promise.reject(new Error("Bit24 provider blocked: public feed lacks verified two-sided order book and exact tick-size contract")),
       fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
-    const sourceNames = ["nobitex", "wallex", "bit24", "kifpool"];
+    const sourceNames = ["nobitex", "wallex", "bitpin", "bit24", "kifpool"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];
