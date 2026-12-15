@@ -255,6 +255,24 @@ async function request(url, init, label, parseBody = JSON.parse) {
       const bitpinTickers = await request(bitpinBase + "/api/v1/mkt/tickers/", {}, "Bitpin public tickers");
       assert.ok(Array.isArray(bitpinMarkets), "Bitpin public market catalog is not an array");
       assert.ok(Array.isArray(bitpinTickers), "Bitpin public tickers are not an array");
+      const irtRows = bitpinMarkets.filter(market =>
+        /^[A-Z0-9]{2,20}_IRT$/.test(String(market?.symbol ?? "").toUpperCase())
+      );
+      const fieldPresent = (market, key) => Object.prototype.hasOwnProperty.call(market ?? {}, key);
+      console.log("Bitpin public raw IRT market schema (field-presence counts only; no values): " +
+        JSON.stringify({
+          irt_rows: irtRows.length,
+          base_present: irtRows.filter(m => fieldPresent(m, "base")).length,
+          quote_present: irtRows.filter(m => fieldPresent(m, "quote")).length,
+          tradable_present: irtRows.filter(m => fieldPresent(m, "tradable")).length,
+          tradable_true: irtRows.filter(m => m?.tradable === true).length,
+          suspended_present: irtRows.filter(m => fieldPresent(m, "suspended")).length,
+          suspended_false: irtRows.filter(m => m?.suspended === false).length,
+          price_precision_present: irtRows.filter(m => fieldPresent(m, "price_precision")).length,
+          base_amount_precision_present: irtRows.filter(m => fieldPresent(m, "base_amount_precision")).length,
+          active_present: irtRows.filter(m => fieldPresent(m, "active")).length,
+          precision_present: irtRows.filter(m => fieldPresent(m, "precision")).length,
+        }));
       const counts = new Map();
       for (const market of bitpinMarkets) {
         const symbol = String(market?.symbol ?? "").toUpperCase();
