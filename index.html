@@ -2288,7 +2288,7 @@ async function invokeMarketData(options={}){
  }catch(proxyError){
   // Until the custom Worker hostname is deployed, preserve the existing direct route.
   if(!navigator.onLine)throw proxyError;
-  return await invokeMarketData(options);
+  return await supabaseClient.functions.invoke('market-data',options);
  }
  let payload={};
  try{payload=await response.json()}catch(_){}
