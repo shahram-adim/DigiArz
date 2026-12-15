@@ -57,11 +57,12 @@ test('Toman source health escapes unexpected source identifiers before rendering
   assert.ok(!element.innerHTML.includes('<img src=x'));
 });
 
-test('Toman market copy names the approved sources without claiming the old Bitpin path is approved', () => {
-  assert.ok(html.includes('منابع موردتأیید این بخش: نوبیتکس، والکس، بیت‌۲۴ و کیف پول من.'));
-  assert.ok(html.includes('جایگزین بیت‌۲۴ یا کیف پول من محسوب نمی‌شود'));
+test('Toman market copy distinguishes monitored price sources from verified tradable providers', () => {
+  assert.ok(html.includes('منابع پایش قیمت این بخش: نوبیتکس، والکس، بیت‌۲۴ و کیف پول من.'));
+  assert.ok(html.includes('کیف پول من فعلاً فقط منبع قیمت است'));
+  assert.ok(html.includes('تا تأیید قرارداد دقت قیمت و امکان اجرای سفارش'));
+  assert.ok(html.includes('منبع اضافیِ خارج از فهرست پایش‌شده است'));
   assert.ok(!html.includes('قیمت‌ها از فیدهای عمومی نوبیتکس، والکس و بیت‌پین دریافت می‌شوند.'));
-  assert.ok(html.includes('پوشش و تازگی snapshot هر منبع'));
 });
 
 test('Toman source-health copy discloses session-bound refresh and the missing server scheduler', () => {
