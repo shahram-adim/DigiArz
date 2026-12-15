@@ -264,8 +264,10 @@ test('Edge Function queries only matched Kifpool assets and paginates the full m
   assert.ok(source.includes('endpoint + "?per_page=100&page=1"'));
   assert.ok(source.includes("remainingPages.flat()"));
   assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
-  assert.match(source, /\["nobitex", "wallex", "bit24", "kifpool"\]/);
-  assert.doesNotMatch(source, /fetchBitpin|bitpin/);
+  assert.match(source, /fetchBitpin\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.match(source, /\["nobitex", "wallex", "bitpin", "bit24", "kifpool"\]/);
+  assert.match(source, /Bitpin matched-asset catalog is empty/);
+  assert.match(source, /at least three independently valid matched IRT order books/);
   assert.doesNotMatch(source, /Number\(|Number\.isFinite/);
   assert.ok(source.includes('parseKifpoolGraphQLText(rawBody)'));
   assert.ok(source.includes('parseJsonNumericTokensAsStrings(await response.text())'));
