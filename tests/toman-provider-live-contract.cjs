@@ -1,7 +1,19 @@
 const assert = require("node:assert/strict");
 
 async function request(url, init, label, parseBody = JSON.parse) {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) });
+  let response;
+  let lastError;
+  // Public exchange APIs can briefly stall; retry one read-only probe once.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await fetch(url, { ...init, signal: AbortSignal.timeout(30000) });
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 1) throw new Error(`${label} network probe failed after one retry: ${String(error?.name ?? "Error")}: ${String(error?.message ?? error).slice(0, 240)}`);
+    }
+  }
+  if (!response) throw lastError ?? new Error(`${label} returned no response`);
   const body = await response.text();
   if (!response.ok) {
     throw new Error(`${label} HTTP ${response.status}: ${body.slice(0, 500)}`);
