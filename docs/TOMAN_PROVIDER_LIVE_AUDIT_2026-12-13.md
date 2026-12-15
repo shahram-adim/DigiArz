@@ -132,3 +132,15 @@ This section records the actual read-only provider output from the latest comple
 - This CI success confirms the workflow and fail-closed checks ran successfully. It does not prove either provider is tradable or clear the documented provider gates.
 - Provider decisions are unchanged: Bit24 remains blocked pending authoritative public active-market and tick/lot precision evidence; Kifpool remains blocked pending an authoritative IRT `priceSellIRT` precision/tick-size contract and independently verifiable executable two-sided data. No rounding, truncation, or inferred market status is permitted.
 - PR #94 remains Open / Draft / Unmerged. No Production reads or writes, secrets, migrations, deployments, Cron/Worker changes, or order-engine changes were performed for this verification.
+
+
+## Official Bit24 API documentation clarification — 2026-12-15
+
+- First-party documentation at `https://docs.bit24.cash/` explicitly documents the authenticated market-list endpoint `GET https://rest.bit24.cash/pro/capi/v2/markets?quote_coin_symbol=IRT&page=1&per_page=40`; it requires the `X-BIT24-APIKEY` header and is limited to 250 requests/minute.
+- The documented market-list response includes `base_coin_decimal`, `quote_coin_decimal`, `each_price`, and canonical base/quote symbols. The documentation defines the decimal fields as the number of decimal places, not as an explicit price tick-size/lot-step contract; do not equate decimal places with an executable tick-size without confirmation.
+- The same first-party documentation's authenticated asset-list endpoint `GET /asset/capi/v1/wallet/assets` shows nested `markets[]` entries with `base_coin_symbol`, `quote_coin_symbol`, and `is_active` (example values include IRT and USDT markets). This validates the schema concept used by the existing `parseBit24ActiveMarkets()` helper, but it does not make these fields available on the unauthenticated public v3 feed.
+- The currently wired DigiArz `fetchBit24()` still calls only the unauthenticated public `/api/v3/markets` endpoint and does not call either authenticated endpoint. Therefore the public adapter remains correctly fail-closed.
+- Safe next step requires explicit approval for a dedicated least-privilege/read-only Bit24 API key and permission to store it as a secret; no key was requested, created, used, or added. Even with that approval, verify the key's permissions, response schema, market activity, price/amount precision, and fresh two-sided order book before enabling the provider.
+- This discovery narrows the Bit24 blocker: an official authenticated market/asset schema exists, but no approved credential path is currently available. It does not clear the runtime activation gate.
+- First-party source: `https://docs.bit24.cash/` (sections “اطلاعات دارایی” and “لیست بازارها”; the docs state that API calls require `X-BIT24-APIKEY`).
+- No Production changes, secrets, private API calls, migrations, deployment, Cron/Worker changes, or order-engine changes were performed. PR #94 remains Open/Draft/Unmerged.
