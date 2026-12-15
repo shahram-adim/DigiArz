@@ -123,3 +123,12 @@ This section records the actual read-only provider output from the latest comple
 - Direct documentation-tool fetches of `https://api.kifpool.io/v2/exchange-info` and `https://pro.bit24.cash/api/v3/markets` were inaccessible in the documentation browser; this is a tooling-access limitation, not evidence of endpoint failure or provider outage.
 - Decision unchanged: Bit24 and Kifpool remain blocked/fail-closed. Do not infer activity, round/truncate Kifpool values, or claim tradability without authoritative per-market metadata and fresh two-sided executable market evidence.
 - PR #94 remains Open / Draft / Unmerged. No Production reads/writes, secrets, migrations, deployments, Cron/Worker changes, or order-engine changes were performed in this documentation update.
+
+
+## Latest HEAD verification — 2026-12-15 (run 49509636171)
+
+- Current PR HEAD: `8ca7e0b2aed3ed78d9e13d816be3f26d4a983321`.
+- GitHub Actions run `49509636171` (`Exact decimal tests`) completed SUCCESS for this exact HEAD. The `exact-decimal` job completed successfully; all 25 primary steps passed, including exact-decimal/browser integration, PostgreSQL arithmetic and Toman upsert regressions, disposable schema-widening preflight/rollback/lock-timeout rehearsals, isolated Market/Limit/Stop-Limit/TP-SL lifecycle checks, two-session cancellation/trigger race tests, atomic Toman history-writer concurrency, and read-only live Bit24/Kifpool provider contract checks.
+- This CI success confirms the workflow and fail-closed checks ran successfully. It does not prove either provider is tradable or clear the documented provider gates.
+- Provider decisions are unchanged: Bit24 remains blocked pending authoritative public active-market and tick/lot precision evidence; Kifpool remains blocked pending an authoritative IRT `priceSellIRT` precision/tick-size contract and independently verifiable executable two-sided data. No rounding, truncation, or inferred market status is permitted.
+- PR #94 remains Open / Draft / Unmerged. No Production reads or writes, secrets, migrations, deployments, Cron/Worker changes, or order-engine changes were performed for this verification.
