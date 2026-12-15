@@ -266,12 +266,21 @@ export function parseBitpinTomanMarkets(marketsPayload, tickersPayload, orderboo
   const tickerBySymbol = new Map(
     [...tickersBySymbol].filter(([, matches]) => matches.length === 1).map(([symbol, matches]) => [symbol, matches[0]]),
   );
+  // Duplicate public market rows are ambiguous even when they carry the same symbol.
+  // Exclude every duplicate rather than silently accepting whichever row appears first.
+  const marketCountsBySymbol = new Map();
+  for (const market of markets) {
+    const symbol = String(market?.symbol ?? "").toUpperCase();
+    if (/^[A-Z0-9]{2,20}_IRT$/.test(symbol)) {
+      marketCountsBySymbol.set(symbol, (marketCountsBySymbol.get(symbol) ?? 0) + 1);
+    }
+  }
   const rows = [];
   const seen = new Set();
   for (const market of markets) {
     const symbol = String(market?.symbol ?? "").toUpperCase();
     const match = /^([A-Z0-9]{2,20})_IRT$/.exec(symbol);
-    if (!match || market?.base !== match[1] || market?.quote !== "IRT" || !approved.has(match[1])
+    if (!match || marketCountsBySymbol.get(symbol) !== 1 || market?.base !== match[1] || market?.quote !== "IRT" || !approved.has(match[1])
         || market?.tradable !== true || market?.suspended !== false
         || !Number.isInteger(market?.price_precision) || market.price_precision < 0 || market.price_precision > 18) continue;
     const asset = match[1];
