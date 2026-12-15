@@ -337,3 +337,16 @@ test('all provider JSON numeric tokens are preserved as decimal strings without 
   assert.equal(decimalStringOrNull(parsed.quoteVolume, { positive: true }), null);
   assert.throws(() => parseJsonNumericTokensAsStrings('{"price":01}'), SyntaxError);
 });
+
+
+test('Toman refresh rows never blanket-label an execution without verified trade evidence', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  const makeRow = source.match(/function makeRow\\([\\s\\S]*?\\n}\\n/);
+  assert.ok(makeRow, 'makeRow helper must remain inspectable');
+  assert.doesNotMatch(makeRow[0], /trade_status|last_trade_at|last_trade_available/,
+    'price snapshot creation must not fabricate execution status or trade timestamps');
+  assert.doesNotMatch(source, /trade_status\\s*:\\s*["']last_trade_available["']/,
+    'provider refresh must not blanket-label every price row as recently traded');
+});
