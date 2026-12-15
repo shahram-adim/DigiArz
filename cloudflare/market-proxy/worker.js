@@ -6,14 +6,14 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 function cors(origin) {
-  const allowed = ALLOWED_ORIGINS.has(origin) ? origin : "https://digiarz-market.ir";
-  return {
-    "Access-Control-Allow-Origin": allowed,
+  const headers = {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
+  if (ALLOWED_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
 }
 
 export default {
