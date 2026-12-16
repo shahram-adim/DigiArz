@@ -2810,3 +2810,56 @@
 - فقط GitHub branch/PR و SELECTهای خواندنی Supabase انجام شد.
 - هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
 - هیچ Production DDL/DML، Migration، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+
+## ممیزی شبانه ۱۷ دسامبر ۲۰۲۶ — بررسی امنیت main و تازگی بازار
+
+### وضعیت زنده در شروع ممیزی
+- مخزن عمومی `shahram-adim/DigiArz` و default branch برابر `main` است.
+- HEAD واقعی main پیش از این ثبت: `9ab2aa4d9c61c44ad61d88928716c21eaa9a2c05` (کامیت مستنداتی ۱۶ دسامبر).
+- SHA فایل پیش از تغییر: `0c0ba5289f126039c1cca8c413bb6c1dbeba0aaf`.
+- Supabase پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`.
+- Migrationهای ثبت‌شده: ۶۱؛ آخرین نسخه `20261206171426`.
+- Edge Functions فعال: ۸ مورد؛ `sync-iran-exchange-assets` نسخه ۱۰ و `refresh-toman-market-prices` نسخه ۱۳.
+
+### یافته امنیتی تأییدشده
+- سورس فعلی main در `supabase/functions/sync-iran-exchange-assets/index.ts` با blob SHA `daf7b877de88d461abc4f6afcfa84ae9e8df15e6` هنوز فقط `adminCheck.ok` را بررسی می‌کند و پاسخ JSON را به boolean دقیق `true` محدود نمی‌کند.
+- PR #95 مستقیماً بر مبنای main ساخته شده و Draft/Open/Unmerged است؛ base SHA آن `f3241001c62cd77100f9c7eefe60127eaba75242` است. main اکنون یک کامیت مستنداتی جلوتر است؛ قبل از هر تصمیم ادغام، base و diff باید دوباره تطبیق داده شوند.
+- PR #95 روی SHA `99f4fa7ff8377cf5782b206812b2eccdab3fa8cf` دو اجرای CI موفق دارد: push run `49668657809` و pull_request run `49668671991`.
+- تست موجود `tests/sync-asset-admin-guard.test.js` ساختار/ترتیب متن سورس را بررسی می‌کند؛ این تست، اجرای رفتاری handler با mockهای HTTP و اثبات صفر بودن side effectها نیست. گام بعدی باید تست واحد واقعی با dependency injection یا استخراج تابع guard و mock fetch باشد.
+- نسخه مستقر Supabase از این Function هنوز نسخه ۱۰ با SHA-256 برابر `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است و متن زنده آن نیز guard دقیق boolean را ندارد. هیچ Deploy انجام نشد؛ ریسک در Production باقی است.
+
+### تازگی داده‌های قیمت — SELECT فقط‌خواندنی
+Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و `fetched_at` اجرا شد؛ پنجره تازگی ۱۰ دقیقه:
+- bit24: ۰/۱۷۲ تازه؛ آخرین fetch: `2026-12-06 13:45:03.049+00`.
+- kifpool: ۰/۱٬۰۷۳ تازه؛ آخرین fetch: `2026-12-06 13:45:03.049+00`.
+- bitpin: ۵۹۷/۵۹۷ تازه؛ آخرین fetch: `2026-12-16 22:55:02.493+00`.
+- nobitex: ۲۳۲/۲۳۲ تازه؛ آخرین fetch: `2026-12-16 22:55:02.493+00`.
+- wallex: ۱۴۸/۱۶۷ تازه؛ آخرین fetch: `2026-12-16 22:55:02.493+00`.
+- در مجموع ۱٬۲۴۵ ردیف Bit24/Kifpool stale هستند و نباید live نمایش داده شوند.
+
+### وضعیت هشدارهای Supabase
+- ۲ تابع SECURITY DEFINER برای anon قابل اجرا هستند: `get_admin_market_listings()` و `get_exchange_discovered_market_assets()`.
+- ۲۳ تابع SECURITY DEFINER برای authenticated قابل اجرا گزارش شده‌اند؛ این یافته نیازمند بررسی موردبه‌مورد قرارداد دسترسی است و نباید با revoke گروهی و بدون تحلیل حل شود.
+- محافظت رمزهای افشاشده غیرفعال است.
+- ۱۱ هشدار RLS init-plan وجود دارد.
+- دسته‌های Security/Performance/Health در Advisor پاسخ کامل دادند؛ یافته‌های warning بالا همچنان باز هستند.
+
+### اقدام این نوبت و تست‌ها
+- تغییر کد اجرایی انجام نشد؛ PR #95 از قبل اصلاح پیشنهادی را دارد و تکرار آن در main بدون review/اجازه ادغام مجاز نیست.
+- CI واقعی PR #95: هر دو run شماره‌های ۳ و ۴ با نتیجه SUCCESS.
+- CI روی push کامیت فعلی main: run `49668754760` برای Exact decimal tests با نتیجه SUCCESS.
+- تست runtime روی Supabase Production اجرا نشد.
+- فقط فایل `IMPLEMENTATION_STATUS.md` به‌روزرسانی مستنداتی می‌شود.
+
+### ریسک‌ها و دستور بعدی
+1. PR #95 را از نظر تست رفتاری تقویت کن؛ ورودی‌های true/false/null/string/JSON خراب/HTTP غیرموفق و عدم فراخوانی provider/write باید با mock واقعی آزموده شوند.
+2. base PR #95 را با main جاری تطبیق بده؛ فقط تغییر مستنداتی جلوتر بودن main نباید باعث فرض خودکار عدم تعارض شود.
+3. تا تأیید صریح، Merge یا Deploy انجام نشود؛ نقص guard در main و Edge Function مستقر هنوز باز است.
+4. مسیر stale-price UI را در کد فرانت‌اند پیدا و با تست مرزی بررسی کن؛ قیمت‌های قدیمی Bit24/Kifpool باید stale/غیرقابل معامله علامت‌گذاری شوند.
+5. علت توقف fetch دو Provider را از لاگ‌های زمان‌بندی و پاسخ‌های upstream مشخص کن؛ هیچ worker مالی روی کاربران واقعی اجرا نشود.
+
+### ایمنی
+- فقط خواندن GitHub، CI metadata، Supabase project/functions/migrations/advisors و یک SELECT آماری روی قیمت بازار انجام شد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد.
+- هیچ Worker/RPC مالی، Migration، DDL/DML، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
