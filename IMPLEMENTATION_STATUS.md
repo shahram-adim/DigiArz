@@ -2863,3 +2863,41 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 - فقط خواندن GitHub، CI metadata، Supabase project/functions/migrations/advisors و یک SELECT آماری روی قیمت بازار انجام شد.
 - هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد.
 - هیچ Worker/RPC مالی، Migration، DDL/DML، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+## ممیزی شبانه ۱۸ دسامبر ۲۰۲۶ — بازاعتبارسنجی stale-price و guard ادمین
+
+### وضعیت زنده GitHub و تغییرات از نوبت قبل
+- آخرین commit شاخه main در شروع این نوبت: `4892778f921c65a3cb27a8b382f7ceffb3a02207` با پیام `docs(qa): record Dec 17 live security and freshness audit` (ثبت در ۱۶ دسامبر 22:56 UTC).
+- فایل `IMPLEMENTATION_STATUS.md` پیش از این تغییر SHA برابر `69e79290c9c1f2c9d4d6a6e44b3c3b4b0aab0b72` داشت؛ این نوبت ابتدا همان فایل و سورس جاری main دوباره fetch شدند.
+- آخرین push workflow قابل بازیابی برای commit فوق: Exact decimal tests، run `49926143192` / شماره `4695`، نتیجه `success`.
+- تغییر اجرایی جدیدی از آخرین نوبت در main مشاهده نشد؛ کارهای مستنداتی ممیزی قبلی تکرار نشدند.
+
+### یافته‌های تازه و تأییدشده
+- `index.html` در main با blob SHA `bf1f944e4a92c35b912a0007a21b352a1e1996e2`، دارای منطق نمایش وضعیت منبع بر پایه `is_stale` است؛ خلاصه سلامت نیز فقط ردیف‌های `is_stale === false` را تازه می‌شمارد. با این حال این بررسی ایستا اثبات نمی‌کند که همه مسیرهای انتخاب قیمت برای سفارش نیز همان guard را اعمال می‌کنند؛ آن مسیر باید جداگانه دنبال شود.
+- SELECT فقط‌خواندنی روی `public.market_toman_prices` در ۱۸ دسامبر، پنجره ۱۰ دقیقه:
+  - bit24: ۰/۱۷۲ تازه؛ آخرین دریافت `2026-12-06 13:45:03.049+00`.
+  - kifpool: ۰/۱٬۰۷۳ تازه؛ آخرین دریافت همان زمان.
+  - bitpin: ۵۹۷/۵۹۷ تازه.
+  - nobitex: ۲۳۲/۲۳۲ تازه.
+  - wallex: ۱۵۷/۱۶۷ تازه.
+  - جمع Bit24/Kifpool stale: ۱٬۲۴۵ ردیف؛ بدون timestamp مفقود در این پنج منبع.
+- Supabase همچنان `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018` در `us-west-2`؛ ۶۱ migration ثبت‌شده و آخرین نسخه `20261206171426`.
+- Edge Function مستقر `sync-iran-exchange-assets` همچنان نسخه ۱۰ با SHA-256 `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است. سورس مستقر پس از بررسی HTTP status موفق، بدنه RPC `is_current_user_super_admin` را parse و به boolean دقیق `true` محدود نمی‌کند؛ بنابراین guard در Production هنوز حل نشده است.
+- هشدارهای Advisor در بررسی جاری: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ تابع برای authenticated، ۱۱ هشدار RLS init-plan و leaked-password protection غیرفعال. این‌ها هشدارهای lint هستند و به‌تنهایی اثبات exploitability هر تابع نیستند؛ باید امضا/منطق/مصرف هر تابع جداگانه بررسی شود.
+
+### اقدام و تست واقعی این نوبت
+- کد اجرایی تغییر نکرد؛ تکرار guard پیشنهادی در main بدون تکمیل review/مجوز ادغام انجام نشد.
+- Workflow push روی commit مستنداتی موجود، run `49926143192` (#4695)، با conclusion برابر `success` گزارش شد؛ این نتیجه تست‌های exact-decimal است و پوشش تست runtime برای guard ادمین محسوب نمی‌شود.
+- SELECT تازگی قیمت‌ها و خواندن وضعیت پروژه، migrationها، Edge Functionها و Advisor انجام شد.
+- یک درخواست fetch فایل تست با مسیر حدسی `tests/sync-asset-admin-guard.test.js` پاسخ 404 داد؛ هیچ فایل یا مخزنی تغییر نکرد و از آن به‌عنوان تست موجود نتیجه‌گیری نشد.
+
+### گام بعدی اولویت‌دار
+1. در مسیرهای ثبت/ارسال سفارش بازار، محل انتخاب قیمت را از `index.html` تا RPC دنبال کن و تستی اضافه کن که stale یا timestamp نامعتبر را در لحظه سفارش رد کند؛ صرف نمایش برچسب stale کافی نیست.
+2. تست رفتاری guard ادمین را با mock پاسخ‌های HTTP 200 و bodyهای `true`, `false`, `null`, string، JSON خراب و عدم فراخوانی provider/write تکمیل کن؛ فقط روی شاخه PR.
+3. علت توقف Bit24/Kifpool را از لاگ‌های مرتبط با sync job به‌صورت read-only پیدا کن؛ اجرای دستی Worker یا تغییر Cron بدون مجوز ممنوع.
+4. PR امنیتی را با main جاری و CI تازه بازبینی کن؛ تا تأیید صریح، Merge/Deploy انجام نشود.
+
+### ایمنی
+- فقط GitHub read/fetch، CI metadata، Supabase metadata/Advisor و SELECT آماری خواندنی اجرا شد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
+- هیچ Production DDL/DML، Migration، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
