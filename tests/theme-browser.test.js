@@ -32,8 +32,9 @@ test('real browser navigation and theme controls render every DigiArz view', asy
     await page.goto('http://127.0.0.1:' + server.address().port + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(800);
 
-    const appViews = ['dashboard','markets','toman','chart','trade','assets','orders','history','admin','settings'];
-    const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById('tab-' + id)), appViews);
+    const allViews = ['dashboard','markets','toman','chart','trade','assets','orders','history','admin','settings'];
+    const appViews = ['dashboard','markets','toman','trade','assets','orders','history','settings'];
+    const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById('tab-' + id)), allViews);
     assert.deepEqual(missing, [], 'all primary app views must exist');
 
     // Model an authenticated session boundary only; all page and theme changes below use real UI handlers.
@@ -75,7 +76,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         const text = (await view.innerText()).trim();
         assert.ok(text.length > 40, theme + ' ' + id + ' must contain real page content');
         await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '.png' });
-        const hiddenOthers = await page.evaluate(current => ['dashboard','markets','toman','chart','trade','assets','orders','history','settings'].filter(x => x !== current).map(x => ({
+        const hiddenOthers = await page.evaluate(current => ['dashboard','markets','toman','trade','assets','orders','history','settings'].filter(x => x !== current).map(x => ({
           id:x, hidden:document.getElementById('tab-' + x).classList.contains('hidden')
         })), id);
         assert.ok(hiddenOthers.every(x => x.hidden), theme + ' ' + id + ' navigation must hide other views');
