@@ -2901,3 +2901,26 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 - فقط GitHub read/fetch، CI metadata، Supabase metadata/Advisor و SELECT آماری خواندنی اجرا شد.
 - هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی اجرا نشد.
 - هیچ Production DDL/DML، Migration، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+
+## ممیزی شبانه ۱۹ دسامبر ۲۰۲۶ — تغییرات تم و وضعیت CI/Supabase
+
+### GitHub و جلوگیری از تکرار
+- شاخه `main` دوباره از GitHub خوانده شد؛ جدیدترین commit مشاهده‌شده `a7cf124f274b603ec12efb53d3660f2a5adc2c4c` با عنوان `fix(ui): restore theme cascade across auth dashboard and market (#111)` است.
+- تغییرات پس از ممیزی قبلی شامل اصلاح آبشار CSS تم در صفحه ورود، داشبورد و بازار (#111)، رفع نام‌گذاری artifact برای rerunهای GitHub Pages، و لایه تم سراسری (#109) بوده‌اند؛ بنابراین افزودن مجدد CSS مشابه یا بازنویسی همان بخش‌ها در این نوبت تکرار محسوب می‌شد و انجام نشد.
+- CI مربوط به آخرین commit بررسی شد: GitHub Pages run `50351566735` موفق، Android APK run `50351566770` موفق، و Exact decimal tests run `50351566804` موفق. این موفقیت‌ها به‌تنهایی تست بصری همه صفحات/همه سه تم در دستگاه Android واقعی را ثابت نمی‌کنند.
+
+### Supabase — وضعیت تازه و فقط‌خواندنی
+- پروژه `gfoaubfilhttnwjykaox` در زمان بررسی `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018` و منطقه `us-west-2` گزارش شد.
+- فهرست Migrationها و Edge Functionها خوانده شد. `sync-iran-exchange-assets` همچنان نسخه ۱۰ با SHA-256 `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است؛ `refresh-toman-market-prices` نسخه ۱۳ با SHA-256 `76b5df3bcc2de1bbf54eea0ae23b5a54aa5478d4a4de5b78fa303b818756c2a2` گزارش شد.
+- بررسی Issues/Advisor همچنان ۲ هشدار SECURITY DEFINER قابل اجرا برای anon (شامل `get_admin_market_listings()` و `get_exchange_discovered_market_assets()`)، ۲۳ مورد برای authenticated، ۱۱ هشدار RLS init-plan و غیرفعال بودن leaked-password protection را نشان داد. این هشدارها نیازمند ارزیابی موردی‌اند؛ هیچ Grant/Policy/Auth تغییر نکرد.
+- این نوبت SELECT تازه‌ای روی داده‌های قیمت اجرا نشد؛ بنابراین آمار تازگی قبلی Bit24/Kifpool را به‌عنوان وضعیت امروز بازتأیید نمی‌کنیم.
+
+### تصمیم و اقدام
+- شکاف اولویت‌دار فعلی همچنان تضمین stale-price در مرز backend/RPC و صحت guard دقیق super-admin است؛ ولی تغییر اجرایی در این نوبت اعمال نشد، چون مسیر کامل UI→RPC و تست رفتاری ایزوله در این اجرا تأیید نشد و تغییر حدسی در کد مالی/امنیتی مناسب نبود.
+- آخرین commit تم (#111) شامل selectorهای پرقدرت و `!important` است. CI سبز است، اما تست رگرسیون بصری/دسترس‌پذیری واقعی برای همه صفحه‌ها و تم‌ها در این گزارش اثبات نشده است؛ بررسی مرورگر و viewportهای Android همچنان لازم است.
+- دستور بعدی: (۱) تست رفتاری mock برای پاسخ RPC super-admin شامل true/false/null/string/JSON خراب و HTTP غیرموفق، (۲) trace و تست timestamp مرزی stale-price از انتخاب قیمت تا RPC بدون اجرای RPC مالی Production، (۳) بررسی اسکرین‌شات/DOM برای هر سه تم در ورود، داشبورد، بازار، معامله و کیف پول در viewport موبایل و دسکتاپ.
+
+### ایمنی
+- فقط خواندن GitHub، CI metadata، وضعیت پروژه، migration metadata، Edge Function metadata و Advisor/Issues انجام شد.
+- هیچ داده مالی یا کاربر واقعی تغییر نکرد؛ هیچ Worker/RPC مالی، Migration، DDL/DML، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار دستی انجام نشد.
