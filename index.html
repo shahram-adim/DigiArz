@@ -4609,5 +4609,106 @@ body #tab-dashboard #dashboardMarketPreview .da-market-toman{color:var(--app-acc
 }
 </style>
 
+
+
+<style id="digiarz-theme-conflict-fix-20261218">
+/* Final authoritative theme layer. Keep legacy component rules from leaking fixed palettes. */
+body.dark-theme{
+ --bg:#080d18;--panel:#111a29;--panel2:#172338;--line:#293950;--text:#edf3fc;
+ --muted:#9aabc1;--field:#0c1524;--soft:#101b2c;--yellow:#e5c46f;
+}
+body.light-theme{
+ --bg:#ffffff;--panel:#ffffff;--panel2:#f7faff;--line:#dce5ef;--text:#1c293a;
+ --muted:#68788d;--field:#ffffff;--soft:#f7faff;--yellow:#98701e;
+}
+body.luxury-theme{
+ --bg:#071725;--panel:rgba(13,39,57,.88);--panel2:rgba(20,57,77,.82);
+ --line:rgba(111,164,185,.36);--text:#edf7fb;--muted:#a8c0ce;
+ --field:rgba(4,24,38,.86);--soft:rgba(13,39,57,.72);--yellow:#e5c47a;
+}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+body .top{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;border-color:var(--line)!important}
+body .brand,body .section-title h2,body .auth-headline,body .auth-benefit{color:var(--text)!important}
+body .tag,body .auth-kicker{color:var(--yellow)!important;border-color:var(--line)!important}
+body .card,body .stat,body .trade-box,body .coin,body .asset-row,
+body .performance-item,body .indicator-panel,body .fx-box,body .setting-row,
+body .orderbook-side,body .gainer-card,body .top-assets-panel,body .top-asset-card,
+body .volatility-panel,body .volatility-stat,body .review-row,body .news-item,
+body .toman-source-health-card,body .reference-mini,body .market-categories .category-btn,
+body .auth-form,body .auth-security,body .notice,body .dashboard-activity-row{
+ background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important;
+}
+body .stat,body .performance-item,body .asset-row,body .trade-box,body .setting-row,
+body .orderbook-side,body .gainer-card,body .top-asset-card,body .volatility-stat,
+body .review-row,body .news-item,body .reference-mini{box-shadow:var(--app-shadow)!important}
+body .hero,body .volatility-panel,body .gainers-panel{
+ background:var(--panel2)!important;color:var(--text)!important;border-color:var(--line)!important;
+}
+body .hero-label,body .hero-sub,body .auth-copy,body .auth-intro,
+body .auth-security,body .market-note,body .chart-caption,
+body .muted,body .small.muted{color:var(--muted)!important}
+body .auth{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:var(--app-shadow)!important}
+body .auth-visual{
+ background:linear-gradient(145deg,var(--panel2),var(--panel))!important;
+ border-color:var(--line)!important;color:var(--text)!important;
+}
+body .auth-visual:after{border-color:var(--line)!important;box-shadow:0 0 0 25px color-mix(in srgb,var(--app-border) 18%,transparent),0 0 0 55px color-mix(in srgb,var(--app-border) 12%,transparent)!important}
+body .auth-benefit,body .auth-benefit i,body .auth-brand{color:var(--text)!important;border-color:var(--line)!important}
+body input,body select,body textarea,body .review-form textarea{
+ background:var(--field)!important;color:var(--text)!important;border-color:var(--line)!important;
+}
+body input::placeholder,body textarea::placeholder{color:var(--muted)!important}
+body .tabs{
+ background:color-mix(in srgb,var(--bg) 96%,transparent)!important;
+ border-color:var(--line)!important;box-shadow:var(--app-shadow)!important;
+}
+body .tabs button,body .timeframes button,body .chart-types button,
+body .secondary,body .theme-switch{
+ background:var(--panel2)!important;color:var(--text)!important;border-color:var(--line)!important;
+}
+body .tabs button.active,body .timeframes button.active,body .chart-types button.active,
+body .market-categories .category-btn.active{
+ background:var(--yellow)!important;color:#101820!important;border-color:var(--yellow)!important;
+}
+body .coin:hover,body .coin.selected,body .category-btn.active,
+body .gainer-card:hover,body .top-asset-card:hover{
+ background:var(--panel2)!important;border-color:var(--yellow)!important;
+}
+body .coin .price-usd,body .coin-identity,body .price-stack,
+body .asset-row-main,body .asset-symbol,body .dashboard-shortcuts button,
+body .orderbook-row,body .toman-table td{color:var(--text)!important}
+body .coin .price-toman,body .price-toman,body .fx-price,
+body .detail-price,body .chart-price{color:var(--yellow)!important}
+body .toman-table th{background:var(--panel2)!important;color:var(--muted)!important}
+body .toman-table-wrap,body .toman-table td,body .detail-section{border-color:var(--line)!important}
+body #priceChart,body #volumeChart{background:var(--panel)!important;border-color:var(--line)!important}
+body .dashboard-shortcuts button{background:var(--panel)!important;border-color:var(--line)!important}
+body .dashboard-shortcuts button svg,body .coin-icon{color:var(--yellow)!important}
+body .top-assets-panel,body .top-assets-strip{background:var(--panel)!important}
+body .top-asset-card{background:var(--panel2)!important}
+body .notice.warn{background:#4a3a16!important;color:#ffe39a!important}
+body .notice.err{background:#4a2029!important;color:#ffd5db!important}
+body .notice.ok{background:#123b2b!important;color:#c4f6dd!important}
+body .buy{background:#159b72!important;color:#fff!important}
+body .sell{background:#d94358!important;color:#fff!important}
+body button:not(.secondary):not(.buy):not(.sell):not(.favorite-btn):not(.tabs button):not(.timeframes button):not(.chart-types button):not(.theme-switch){
+ border-color:var(--line);
+}
+body.light-theme .auth-visual{background:linear-gradient(145deg,#f1f7ff,#fff 72%,#eaf3ff)!important}
+body.light-theme .auth-headline,body.light-theme .auth-benefit{color:#1c293a!important}
+body.luxury-theme .auth-visual{
+ background:linear-gradient(145deg,rgba(29,66,91,.96),rgba(7,23,37,.98))!important;
+}
+body.luxury-theme .auth-headline,body.luxury-theme .auth-benefit{color:#edf7fb!important}
+body.luxury-theme .card,body.luxury-theme .stat,body.luxury-theme .trade-box,
+body.luxury-theme .coin,body.luxury-theme .asset-row,body.luxury-theme .tabs{
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+@media(max-width:700px){
+ body .top,body .tabs{max-width:100vw}
+ body .auth,body .auth-form,body .auth-visual{min-width:0}
+}
+</style>
+
 </body>
 </html>
