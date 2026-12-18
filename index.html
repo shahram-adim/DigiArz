@@ -4710,5 +4710,71 @@ body.luxury-theme .coin,body.luxury-theme .asset-row,body.luxury-theme .tabs{
 }
 </style>
 
+
+<style id="digiarz-theme-page-surfaces-20261218">
+/* Align page-specific hero surfaces with the active global theme tokens. */
+body #authView .auth-reference-visual,
+body #authView .auth-visual{
+ color:var(--app-text)!important;
+ border-color:var(--app-border)!important;
+}
+body #authView .ref-brandbar,
+body #authView .ref-market-copy,
+body #authView .ref-coin-row,
+body #authView .ref-live-pill{
+ color:inherit;
+ border-color:var(--app-border);
+}
+body #tab-dashboard .da-v2-hero,
+body #tab-dashboard .da-v2-hero-art,
+body #tab-markets .market-hero-v34,
+body #tab-trade .trade-workspace-banner-v35{
+ color:var(--app-text)!important;
+ border-color:var(--app-border)!important;
+}
+body #tab-dashboard .da-v2-hero,
+body #tab-markets .market-hero-v34,
+body #tab-trade .trade-workspace-banner-v35{
+ background:var(--app-surface-2)!important;
+ box-shadow:var(--app-shadow);
+}
+body #tab-dashboard .da-v2-hero :is(h1,h2,h3,p,span,strong,small),
+body #tab-markets .market-hero-v34 :is(h1,h2,h3,p,span,strong,small),
+body #tab-trade .trade-workspace-banner-v35 :is(h1,h2,h3,p,span,strong,small){
+ color:inherit;
+}
+body #tab-dashboard .da-v2-hero :is(p,small),
+body #tab-markets .market-hero-v34 :is(p,small),
+body #tab-trade .trade-workspace-banner-v35 :is(p,small){
+ color:var(--app-muted);
+}
+body #tab-dashboard .da-v2-hero :is(.da-v2-eyebrow,em),
+body #tab-markets .market-hero-v34 :is(.market-hero-kicker,.market-hero-pills),
+body #tab-trade .trade-workspace-banner-v35 :is(.trade-workspace-kicker,.trade-workspace-badges){
+ color:var(--app-accent);
+}
+body.luxury-theme #authView .auth-reference-visual,
+body.luxury-theme #authView .auth-visual,
+body.luxury-theme #tab-dashboard .da-v2-hero,
+body.luxury-theme #tab-markets .market-hero-v34,
+body.luxury-theme #tab-trade .trade-workspace-banner-v35{
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+body.light-theme #tab-dashboard .da-v2-hero,
+body.light-theme #tab-markets .market-hero-v34,
+body.light-theme #tab-trade .trade-workspace-banner-v35{
+ background:linear-gradient(145deg,#fff,#f5f9ff)!important;
+}
+@media(max-width:700px){
+ body #authView .auth-reference-visual,
+ body #authView .auth-visual,
+ body #tab-dashboard .da-v2-hero,
+ body #tab-markets .market-hero-v34,
+ body #tab-trade .trade-workspace-banner-v35{
+  min-width:0;max-width:100%;box-sizing:border-box;
+ }
+}
+</style>
+
 </body>
 </html>
