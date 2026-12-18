@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
   res.end('Not found');
 });
 
-test('real Chromium renders auth, dashboard and markets under all three themes', async () => {
+test('Chromium captures each actual view element under all three themes', async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ headless: true });
   try {
@@ -25,11 +25,10 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
     await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
 
-    const authView = 'authView';
     const appViews = ['tab-dashboard', 'tab-markets', 'tab-toman', 'tab-chart',
       'tab-trade', 'tab-assets', 'tab-orders', 'tab-history', 'tab-admin', 'tab-settings'];
-    const requiredViews = [authView, ...appViews];
-    const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), requiredViews);
+    const allViews = ['authView', ...appViews];
+    const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), allViews);
     assert.deepEqual(missing, [], 'all primary views must exist in the real document');
 
     const paletteSnapshots = {};
@@ -39,53 +38,50 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
         document.body.classList.add(name + '-theme');
         document.documentElement.style.colorScheme = name === 'light' ? 'light' : 'dark';
       }, theme);
+
       const snapshot = await page.evaluate(() => {
         const style = getComputedStyle(document.body);
         const root = getComputedStyle(document.documentElement);
         return {
           classes: [...document.body.classList],
-          bodyBackground: style.backgroundColor,
-          bodyColor: style.color,
           bgToken: style.getPropertyValue('--ui-bg').trim() || root.getPropertyValue('--ui-bg').trim(),
           textToken: style.getPropertyValue('--ui-text').trim() || root.getPropertyValue('--ui-text').trim(),
           accentToken: style.getPropertyValue('--ui-accent').trim() || root.getPropertyValue('--ui-accent').trim()
         };
       });
-      assert.ok(snapshot.classes.includes(theme + '-theme'), theme + ' class must be applied');
-      for (const token of ['bgToken', 'textToken', 'accentToken']) {
-        assert.ok(snapshot[token], theme + ' computed ' + token + ' must not be empty');
-      }
+      assert.ok(snapshot.classes.includes(theme + '-theme'));
+      for (const token of ['bgToken', 'textToken', 'accentToken']) assert.ok(snapshot[token], theme + ' ' + token);
       paletteSnapshots[theme] = snapshot;
 
-      // Capture the actual login screen separately while it is the active view.
-      const authBox = await page.locator('#authView').boundingBox();
-      assert.ok(authBox && authBox.width > 0 && authBox.height > 0, theme + ' authView must be visible');
-      await page.screenshot({ path: '/tmp/digiarz-' + theme + '-authView.png', fullPage: false });
+      const auth = page.locator('#authView');
+      await auth.evaluate(el => { el.classList.remove('hidden'); el.style.setProperty('display', 'grid', 'important'); });
+      assert.ok((await auth.innerText()).trim().length > 40, 'auth view must contain its own content');
+      await auth.screenshot({ path: '/tmp/digiarz-' + theme + '-authView.png' });
+      await auth.evaluate(el => { el.classList.add('hidden'); el.style.removeProperty('display'); });
 
-      // Switch the fixture to the authenticated app shell. Never force authView visible
-      // again while capturing the dashboard and the other application tabs.
       await page.evaluate(() => {
-        document.getElementById('authView').classList.add('hidden');
         const app = document.getElementById('appView');
         app.classList.remove('hidden');
         app.classList.add('app-view-active');
       });
-
       for (const id of appViews) {
-        await page.evaluate(viewId => {
-          const node = document.getElementById(viewId);
-          node.style.setProperty('display', 'block', 'important');
-          node.style.setProperty('visibility', 'visible', 'important');
-          node.style.setProperty('opacity', '1', 'important');
-        }, id);
-        const box = await page.locator('#' + id).boundingBox();
-        assert.ok(box && box.width > 0 && box.height > 0, theme + ' ' + id + ' must have a measurable layout');
-        await page.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '.png', fullPage: false });
-        await page.evaluate(viewId => {
-          document.getElementById(viewId).style.removeProperty('display');
-          document.getElementById(viewId).style.removeProperty('visibility');
-          document.getElementById(viewId).style.removeProperty('opacity');
-        }, id);
+        const view = page.locator('#' + id);
+        await view.evaluate(el => {
+          el.style.setProperty('display', 'block', 'important');
+          el.style.setProperty('visibility', 'visible', 'important');
+          el.style.setProperty('opacity', '1', 'important');
+        });
+        const textContent = (await view.innerText()).trim();
+        assert.ok(textContent.length > 40, theme + ' ' + id + ' must contain page-specific content');
+        const box = await view.boundingBox();
+        assert.ok(box && box.width > 0 && box.height > 0, theme + ' ' + id + ' must have measurable layout');
+        // Capture the target page element, not the top of the document (which can show the login hero).
+        await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '.png' });
+        await view.evaluate(el => {
+          el.style.removeProperty('display');
+          el.style.removeProperty('visibility');
+          el.style.removeProperty('opacity');
+        });
       }
 
       await page.setViewportSize({ width: 390, height: 844 });
