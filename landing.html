@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e11">
+<meta name="description" content="DigiArz؛ محیط آزمایشی معامله‌گری با نمایش بازار و سرمایه مجازی. بدون واریز، برداشت یا معامله با پول واقعی.">
+<title>DigiArz | بازار واقعی، سرمایه آزمایشی</title>
+<style>
+:root{color-scheme:dark;--bg:#090b0f;--panel:#12161d;--gold:#f0b90b;--muted:#a9b0bb;--line:#2b3039;--green:#0ecb81}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(240,185,11,.11),transparent 34%),radial-gradient(ellipse at 10% 35%,rgba(28,92,125,.14),transparent 35%),var(--bg);color:#f5f6f8;font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--gold)}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#aeb4bd;font-weight:500;line-height:1}
+nav{display:flex;gap:24px;color:#c5cad2;font-size:13px}.nav-cta,.primary{background:linear-gradient(110deg,#ffe16a,#f0b90b 55%,#d99b1d);color:#111;font-weight:900;border-radius:12px;padding:11px 20px;display:inline-block}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:55px;align-items:center;padding:90px 0 75px;min-height:570px}
+.eyebrow{display:inline-flex;gap:9px;align-items:center;border:1px solid rgba(240,185,11,.35);border-radius:30px;padding:5px 13px;color:#f6d76b;font-size:12px;background:rgba(240,185,11,.06)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+h1{font-size:clamp(36px,5.2vw,62px);line-height:1.45;margin:20px 0 15px;letter-spacing:-1.5px}h1 span{color:var(--gold)}
+.lead{font-size:17px;color:#c0c6d0;max-width:620px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin:28px 0 18px}.secondary{border:1px solid #444b56;border-radius:12px;padding:10px 19px;color:#e5e8ed}
+.note{font-size:12px;color:#929aa6}
+.visual{position:relative;border:1px solid rgba(240,185,11,.24);border-radius:28px;padding:24px;background:linear-gradient(145deg,rgba(28,32,40,.96),rgba(12,15,20,.98));box-shadow:0 28px 90px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.05);overflow:hidden}
+.visual:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(240,185,11,.12);filter:blur(55px);top:-140px;left:-90px}
+.visual-top{display:flex;justify-content:space-between;align-items:center;color:#c4cad3;font-size:12px}.tag{color:var(--green);border:1px solid rgba(14,203,129,.3);border-radius:20px;padding:3px 9px}
+.balance{margin:27px 0 8px;color:#9da5b1;font-size:12px}.amount{font-size:34px;font-weight:900;direction:ltr;text-align:right}.amount b{font-size:15px;color:var(--gold);margin-right:7px}
+.chart{height:145px;margin:22px 0 12px;position:relative;border-bottom:1px solid #333a44;background:repeating-linear-gradient(to bottom,transparent 0 35px,rgba(255,255,255,.06) 36px)}
+.chart svg{width:100%;height:100%;overflow:visible}.chart-meta{display:flex;justify-content:space-between;color:#838c99;font-size:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#191e26;border:1px solid #292f39;border-radius:13px;padding:12px}.stat small{display:block;color:#929ba8;font-size:10px}.stat strong{font-size:14px;color:#f1d16a}
+section{padding:65px 0;border-top:1px solid rgba(255,255,255,.06)}.section-head{text-align:center;max-width:680px;margin:0 auto 35px}.section-head h2{font-size:30px;margin:0 0 8px}.section-head p{color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(145deg,#151a22,#101319);border:1px solid var(--line);border-radius:18px;padding:23px}.icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(240,185,11,.1);color:var(--gold);font-size:20px}.card h3{font-size:16px;margin:14px 0 5px}.card p{font-size:13px;color:var(--muted);margin:0}
+.balance-band{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid rgba(240,185,11,.25);background:linear-gradient(110deg,rgba(240,185,11,.1),rgba(20,24,31,.9));border-radius:22px;padding:25px 30px}.balance-band h3{margin:0;font-size:19px}.balance-band p{margin:4px 0 0;color:var(--muted);font-size:12px}.funds{display:flex;gap:12px;flex-wrap:wrap}.fund{background:#0c1016;border:1px solid #373d47;border-radius:13px;padding:10px 16px;text-align:center}.fund small{display:block;color:#a6aeb9;font-size:10px}.fund strong{color:var(--gold);font-size:18px}
+.safety{border:1px solid rgba(14,203,129,.25);background:rgba(14,203,129,.055);border-radius:18px;padding:22px;display:flex;gap:14px;align-items:flex-start}.safety b{color:#8ce7c2}.safety p{margin:3px 0 0;color:#b5c1c8;font-size:13px}
+.final{text-align:center;padding:65px 20px 80px}.final h2{font-size:30px;margin:0 0 10px}.final p{color:var(--muted);margin:0 0 22px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:#858d99;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:800px){nav{display:none}.hero{grid-template-columns:1fr;gap:28px;padding:55px 0}.visual{max-width:570px;width:100%;margin:auto}.grid{grid-template-columns:1fr 1fr}.balance-band{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.hero{padding-top:40px}.grid{grid-template-columns:1fr}.section-head h2,.final h2{font-size:25px}.balance-band{padding:20px}.amount{font-size:29px}header{height:66px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="./">DigiArz <small>DEMO MARKET</small></a><nav><a href="#features">امکانات</a><a href="#demo">سرمایه آزمایشی</a><a href="#safety">امنیت و شفافیت</a></nav><a class="nav-cta" href="./">ورود به محیط آزمایشی</a></header>
+<main>
+<div class="hero">
+<div><div class="eyebrow"><i class="dot"></i> محیط آزمایشی معامله‌گری</div><h1>بازار واقعی؛<br><span>سرمایه کاملاً آزمایشی</span></h1><p class="lead">بازار رمزارزها را دنبال کن، با اعتبار مجازی تمرین کن و تصمیم‌های معاملاتی‌ات را در یک محیط آزمایشی بسنج؛ بدون به‌خطرانداختن پول واقعی.</p><div class="actions"><a class="primary" href="./">ورود به DigiArz</a><a class="secondary" href="#features">آشنایی با امکانات</a></div><p class="note">DigiArz در وضعیت فعلی یک محیط نمایشی است؛ قیمت‌ها ممکن است با تأخیر یا قطعی منبع روبه‌رو شوند.</p></div>
+<div class="visual" aria-label="نمای گرافیکی محیط آزمایشی"><div class="visual-top"><span>نمای نمونه بازار</span><span class="tag">DEMO</span></div><div class="balance">اعتبار مجازی نمونه</div><div class="amount">200.00 <b>USD</b></div><div class="chart"><svg viewBox="0 0 500 150" preserveAspectRatio="none" role="img" aria-label="نمودار تزئینی"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0b90b" stop-opacity=".28"/><stop offset="1" stop-color="#f0b90b" stop-opacity="0"/></linearGradient></defs><path d="M0 120 C35 115 42 88 75 96 S115 118 145 82 S190 91 220 65 S260 76 290 53 S330 71 360 42 S405 55 430 28 S470 42 500 12 L500 150 L0 150Z" fill="url(#area)"/><path d="M0 120 C35 115 42 88 75 96 S115 118 145 82 S190 91 220 65 S260 76 290 53 S330 71 360 42 S405 55 430 28 S470 42 500 12" fill="none" stroke="#f0b90b" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div><div class="chart-meta"><span>نمایش گرافیکی</span><span>داده نمونه؛ نه قیمت لحظه‌ای</span></div><div class="stats"><div class="stat"><small>نوع حساب</small><strong>آزمایشی</strong></div><div class="stat"><small>ریسک پول واقعی</small><strong>ندارد</strong></div><div class="stat"><small>هدف</small><strong>تمرین</strong></div></div></div>
+</div>
+<section id="features"><div class="section-head"><h2>برای یادگیری، نه ریسک‌کردن</h2><p>ابزارهایی برای آشنایی با فضای بازار و تمرین تصمیم‌گیری در حساب مجازی.</p></div><div class="grid">
+<article class="card"><div class="icon">↗</div><h3>پیگیری بازار</h3><p>نمایش اطلاعات بازار رمزارزها از منابع داده متصل؛ دسترس‌پذیری و تازگی داده به وضعیت سرویس منبع وابسته است.</p></article>
+<article class="card"><div class="icon">◎</div><h3>اعتبار مجازی</h3><p>تمرین با موجودی نمایشی و بدون نیاز به واریز وجه یا اتصال کیف پول واقعی.</p></article>
+<article class="card"><div class="icon">⌁</div><h3>تمرین معامله</h3><p>آشنایی با مفاهیم سفارش‌گذاری در محدوده قابلیت‌هایی که در نسخه آزمایشی فعال شده‌اند.</p></article>
+<article class="card"><div class="icon">◷</div><h3>بررسی تصمیم‌ها</h3><p>نتیجه تمرین‌ها را در محیط نمایشی مرور کن و با رفتار بازار بهتر آشنا شو.</p></article>
+<article class="card"><div class="icon">⌘</div><h3>تجربه ساده</h3><p>رابط فارسی و واکنش‌گرا برای استفاده در موبایل و دسکتاپ.</p></article>
+<article class="card"><div class="icon">◇</div><h3>شفافیت در ماهیت</h3><p>اعتبار داخل سامانه مجازی است و ارزش نقدی یا قابلیت برداشت ندارد.</p></article>
+</div></section>
+<section id="demo"><div class="balance-band"><div><h3>شروع تمرین با اعتبار نمایشی</h3><p>موجودی پیش‌فرض طراحی‌شده برای حساب آزمایشی؛ مقدار نهایی تابع تنظیمات حساب است.</p></div><div class="funds"><div class="fund"><small>اعتبار دلاری</small><strong>200 USD</strong></div><div class="fund"><small>اعتبار تومانی</small><strong>50,000,000 تومان</strong></div></div></div></section>
+<section id="safety"><div class="safety"><div class="icon">✓</div><div><b>نکته مهم درباره پول و معاملات</b><p>DigiArz در نسخه فعلی محیط آزمایشی است. این صفحه هیچ واریز، برداشت، نگهداری دارایی یا معامله واقعی ارائه نمی‌کند. اعتبار مجازی قابل خریدوفروش یا نقدکردن نیست. نمایش قیمت نیز تضمین‌کننده تازگی یا در دسترس‌بودن دائمی داده‌ها نیست.</p></div></div></section>
+<div class="final"><h2>آماده‌ای بازار را بدون ریسک پول واقعی تمرین کنی؟</h2><p>وارد محیط آزمایشی شو و با مفاهیم بازار آشنا شو.</p><a class="primary" href="./">ورود به DigiArz</a></div>
+</main>
+<footer><span>© DigiArz — محیط آزمایشی معامله‌گری</span><span>بازار واقعی؛ سرمایه کاملاً آزمایشی</span></footer>
+</div>
+</body>
+</html>
