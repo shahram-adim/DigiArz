@@ -55,9 +55,15 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
       }
       paletteSnapshots[theme] = snapshot;
 
-      // The authenticated application is intentionally hidden until login.
-      // Reveal its real app container in the isolated visual fixture before measuring tab layouts.
-      await page.evaluate(() => document.getElementById('appView').classList.add('app-view-active'));
+      // Isolated authenticated-page fixture: remove the login screen and reveal the real app shell.
+      // The previous fixture left #authView visible and only toggled app-view-active,
+      // so every screenshot actually captured the login screen instead of its target tab.
+      await page.evaluate(() => {
+        document.getElementById('authView').classList.add('hidden');
+        const app = document.getElementById('appView');
+        app.classList.remove('hidden');
+        app.classList.add('app-view-active');
+      });
 
       for (const id of requiredViews) {
         await page.evaluate(viewId => {
