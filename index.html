@@ -2027,6 +2027,64 @@ body.light-theme #tab-markets .market-board-v34 .coin .price-toman{color:#805a0a
 
 </style>
 
+
+<!-- DigiArz unified UI recovery: single token layer for every view and all themes -->
+<style id="digiarz-global-theme-recovery">
+:root{--ui-bg:#080e1b;--ui-surface:#101d32;--ui-surface-2:#142541;--ui-card:#13233b;--ui-text:#edf3ff;--ui-muted:#9aabc4;--ui-border:rgba(126,157,205,.24);--ui-accent:#e6c46f;--ui-accent-2:#8bb8ff;--ui-shadow:0 14px 34px rgba(0,0,0,.22);--ui-field:#0c1930;--ui-nav:rgba(8,17,32,.96)}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:var(--ui-bg);color:var(--ui-text);font-family:inherit}
+body.dark-theme{--ui-bg:#080e1b;--ui-surface:#101d32;--ui-surface-2:#142541;--ui-card:#13233b;--ui-text:#edf3ff;--ui-muted:#9aabc4;--ui-border:rgba(126,157,205,.24);--ui-accent:#e6c46f;--ui-accent-2:#8bb8ff;--ui-shadow:0 14px 34px rgba(0,0,0,.22);--ui-field:#0c1930;--ui-nav:rgba(8,17,32,.96)}
+body.light-theme{color-scheme:light;--ui-bg:#f7f9fd;--ui-surface:#fff;--ui-surface-2:#f1f5fc;--ui-card:#fff;--ui-text:#17243a;--ui-muted:#61718a;--ui-border:rgba(76,103,145,.2);--ui-accent:#b88624;--ui-accent-2:#356fc0;--ui-shadow:0 12px 30px rgba(35,57,91,.09);--ui-field:#f5f8fd;--ui-nav:rgba(255,255,255,.97)}
+body.luxury-theme{color-scheme:dark;--ui-bg:#071a2a;--ui-surface:rgba(13,43,64,.94);--ui-surface-2:rgba(20,59,82,.9);--ui-card:rgba(17,52,73,.94);--ui-text:#eef8fc;--ui-muted:#a9c3d1;--ui-border:rgba(126,184,205,.3);--ui-accent:#e8cd8b;--ui-accent-2:#8fc7e8;--ui-shadow:0 16px 38px rgba(0,0,0,.24);--ui-field:rgba(5,29,46,.9);--ui-nav:rgba(5,23,37,.97)}
+body .card,body .stat,body .trade-box,body .coin,body .performance-item,body .indicator-panel,body .fx-box,body .setting-row,body .orderbook-side,body .gainer-card,body .asset-row,body .dashboard-panel,body .dashboard-activity-panel,body .da-market-glass,body .market-board-v34,body .orders-center-v36,body .da-v2-account-card,body .da-v2-market-list,body .toman-source-health-card{background:var(--ui-card)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;box-shadow:var(--ui-shadow)!important}
+body .card *,body .stat *,body .trade-box *,body .coin *,body .dashboard-panel *,body .dashboard-activity-panel *,body .da-market-glass *,body .market-board-v34 *,body .orders-center-v36 *,body .da-v2-account-card *,body .da-v2-market-list *{color:inherit}
+body h1,body h2,body h3,body h4,body .section-title,body .market-head,body .market-board-head{color:var(--ui-text)}
+body .muted,body small,body .muted-text,body .coin-source,body .coin-symbol-en,body .coin-volume{color:var(--ui-muted)}
+body input,body select,body textarea,body .search-input{background:var(--ui-field)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important}
+body input::placeholder,body textarea::placeholder{color:var(--ui-muted)!important;opacity:.85}
+body button,body .btn{color:var(--ui-text)}
+body .tabs button,body .market-categories button,body .theme-choice-group button,body .mobile-bottom-nav button{background:var(--ui-surface-2);color:var(--ui-text);border-color:var(--ui-border)}
+body .tabs button.active,body .market-categories button.active,body .theme-choice-group button.active{background:var(--ui-accent)!important;color:#142033!important;border-color:var(--ui-accent)!important}
+body .auth-form,body #authView .auth-form,body .auth-security,body .auth-top-banner,body .auth-visual,body .auth-reference-visual{background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)}
+body #authView,body .auth{color:var(--ui-text)}
+body .auth-form h1,body .auth-form h2,body .auth-form label,body .auth-form p,body .auth-security,body .auth-benefit{color:var(--ui-text)!important}
+body .auth-kicker,body .auth-brand span,body .auth-form-toolbar{color:var(--ui-accent)!important}
+body .market-hero-v34,body .market-board-v34,body .market-section-caption,body .market-summary,body .market-tools,body .da-market-toolbar,body .da-market-results-head{color:var(--ui-text)}
+body .market-list,body .da-v2-market-list,body #marketList{width:100%;max-width:100%;min-width:0}
+body .market-list>*,body .da-v2-market-list>*,body #marketList>*{max-width:100%;min-width:0}
+body .mobile-bottom-nav{background:var(--ui-nav)!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important;box-shadow:0 -8px 28px rgba(0,0,0,.16)}
+body .mobile-bottom-nav *{color:inherit}
+body .mobile-bottom-nav button{min-width:0;white-space:normal}
+body .pos,body .positive{color:#20b987!important}body .neg,body .negative{color:#e36c7b!important}
+body.light-theme .card,body.light-theme .stat,body.light-theme .trade-box,body.light-theme .coin,body.light-theme .performance-item,body.light-theme .indicator-panel,body.light-theme .fx-box,body.light-theme .setting-row,body.light-theme .orderbook-side,body.light-theme .gainer-card,body.light-theme .asset-row,body.light-theme .dashboard-panel,body.light-theme .dashboard-activity-panel,body.light-theme .da-market-glass,body.light-theme .market-board-v34,body.light-theme .orders-center-v36,body.light-theme .da-v2-account-card,body.light-theme .da-v2-market-list{background:#fff!important;color:#17243a!important}
+body.light-theme .card *,body.light-theme .stat *,body.light-theme .trade-box *,body.light-theme .coin *,body.light-theme .dashboard-panel *,body.light-theme .da-market-glass *,body.light-theme .market-board-v34 *,body.light-theme .orders-center-v36 *,body.light-theme .da-v2-account-card *,body.light-theme .da-v2-market-list *{color:inherit}
+body.light-theme .muted,body.light-theme small,body.light-theme .coin-source,body.light-theme .coin-symbol-en{color:#61718a!important}
+body.light-theme .auth-form,body.light-theme #authView .auth-form,body.light-theme .auth-security,body.light-theme .auth-top-banner,body.light-theme .auth-visual,body.light-theme .auth-reference-visual{background:#fff!important;color:#17243a!important}
+body.light-theme .auth-form h1,body.light-theme .auth-form h2,body.light-theme .auth-form label,body.light-theme .auth-form p,body.light-theme .auth-security,body.light-theme .auth-benefit{color:#17243a!important}
+body.luxury-theme .card,body.luxury-theme .stat,body.luxury-theme .trade-box,body.luxury-theme .coin,body.luxury-theme .performance-item,body.luxury-theme .indicator-panel,body.luxury-theme .fx-box,body.luxury-theme .setting-row,body.luxury-theme .orderbook-side,body.luxury-theme .gainer-card,body.luxury-theme .asset-row,body.luxury-theme .dashboard-panel,body.luxury-theme .dashboard-activity-panel,body.luxury-theme .da-market-glass,body.luxury-theme .market-board-v34,body.luxury-theme .orders-center-v36,body.luxury-theme .da-v2-account-card,body.luxury-theme .da-v2-market-list{background:linear-gradient(145deg,rgba(20,58,78,.94),rgba(8,31,48,.96))!important;color:#eef8fc!important}
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body{padding-left:0!important;padding-right:0!important}
+ .container,.app,.app-shell,.main,.main-content,#app,#appRoot,.page-content{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+ main,section,.tab-content,.view,.dashboard-panel,.market-board-v34,.orders-center-v36{min-width:0;max-width:100%;box-sizing:border-box}
+ .market-hero-v34,.market-board-v34,.da-market-glass,.da-market-toolbar,.da-market-results-head,.market-tools,.market-summary,.market-list,#marketList,.da-v2-market-list{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+ .market-list>*,#marketList>*,.da-v2-market-list>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ .market-list .coin,.market-list .asset-row,.da-v2-market-list .coin,.da-v2-market-list .asset-row{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ .market-hero-v34,.market-board-v34,.da-market-glass{padding-left:12px!important;padding-right:12px!important}
+ .market-tools,.da-market-toolbar{display:flex;flex-wrap:wrap;gap:8px}
+ .market-tools input,.da-market-toolbar input,.da-market-search{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ .market-categories,.da-market-filters{display:flex;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+ .market-categories::-webkit-scrollbar,.da-market-filters::-webkit-scrollbar{display:none}
+ .mobile-bottom-nav{left:0!important;right:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box;padding-left:max(4px,env(safe-area-inset-left))!important;padding-right:max(4px,env(safe-area-inset-right))!important}
+ .mobile-bottom-nav button,.mobile-bottom-nav .nav-item{flex:1 1 0!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:11px!important}
+ .mobile-bottom-nav button span,.mobile-bottom-nav .nav-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .auth-reference-layout,#authView{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+ .auth-reference-layout{grid-template-columns:minmax(0,1fr)!important}
+ .auth-form,.auth-visual,.auth-reference-visual{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ .dashboard-market-preview,.dashboard-activity-grid,.asset-summary-grid,.trade-grid,.trade-market-grid{grid-template-columns:minmax(0,1fr)!important;min-width:0}
+}
+@media(min-width:761px){.container,.app-shell,.main-content,#app,#appRoot{max-width:1440px;margin-left:auto;margin-right:auto}}
+</style>
 </head>
 <body>
 <div class="wrap">
