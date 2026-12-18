@@ -4898,3 +4898,57 @@ html body.luxury-theme #tab-markets .market-board-v34 .coin>.favorite-btn{color:
 
 </body>
 </html>
+
+
+<!-- Theme audit correction: auth hero and remaining light dashboard controls must inherit the active palette. -->
+<style id="digiarz-auth-and-control-theme-audit-fix">
+body.light-theme.auth-page-active #authView .auth-visual,
+body.light-theme #authView .auth-visual{
+ background:linear-gradient(145deg,#ffffff 0%,#fffdf8 58%,#f8f7f2 100%)!important;
+ color:#182033!important;border-color:rgba(184,134,36,.24)!important;
+}
+body.light-theme #authView .ref-market-copy h1{color:#182033!important}
+body.light-theme #authView .ref-market-copy h1 span{color:#b88624!important}
+body.light-theme #authView .ref-market-copy>p,
+body.light-theme #authView .ref-coin-row{color:#344054!important}
+body.light-theme #authView .ref-live-pill{background:#fff!important;color:#344054!important;border-color:rgba(184,134,36,.35)!important}
+body.light-theme #authView .ref-live-pill b{color:#b88624!important}
+body.light-theme #authView .auth-scene{filter:none!important}
+body.light-theme #authView .auth-visual :is(.auth-benefit,.auth-copy,.auth-headline){color:#182033!important}
+body.luxury-theme.auth-page-active #authView .auth-visual,
+body.luxury-theme #authView .auth-visual{
+ background:radial-gradient(ellipse at 18% 12%,rgba(116,133,235,.24),transparent 42%),linear-gradient(145deg,#111a3d 0%,#0b1028 62%,#151d49 100%)!important;
+ color:#f2f3ff!important;border-color:rgba(168,185,255,.32)!important;
+}
+body.luxury-theme #authView .ref-market-copy h1{color:#f2f3ff!important}
+body.luxury-theme #authView .ref-market-copy h1 span{color:#e7d19a!important}
+body.luxury-theme #authView .ref-market-copy>p,
+body.luxury-theme #authView .ref-coin-row{color:#dce2ff!important}
+body.luxury-theme #authView .ref-live-pill{background:rgba(20,27,60,.9)!important;color:#f2f3ff!important;border-color:rgba(168,185,255,.4)!important}
+body.luxury-theme #authView .ref-live-pill b{color:#a8b9ff!important}
+body.light-theme #authView .auth-form{background:rgba(255,255,255,.98)!important;color:#182033!important;border-color:rgba(184,134,36,.2)!important}
+body.light-theme #authView .auth-form h2,
+body.light-theme #authView .auth-form label{color:#182033!important}
+body.light-theme #authView .auth-form .auth-intro,
+body.light-theme #authView .auth-form .auth-form-secure{color:#687287!important}
+body.light-theme #authView .auth-form input{background:#fff!important;color:#182033!important;border-color:rgba(184,134,36,.25)!important}
+body.light-theme #authView #loginBtn{background:linear-gradient(135deg,#c99a35,#a97818)!important;color:#fff!important}
+body.light-theme #authView #signupBtn{background:#fff!important;color:#182033!important;border-color:rgba(184,134,36,.28)!important}
+body.light-theme #authView .auth-security,
+body.light-theme #authView #recoveryPanel{background:#fffdf8!important;color:#687287!important;border-color:rgba(184,134,36,.2)!important}
+body.light-theme #authView .auth-top-banner{background:#fff!important;color:#182033!important;border-color:rgba(184,134,36,.2)!important}
+body.light-theme #authView .auth-top-banner-mark{background:linear-gradient(145deg,#d4aa50,#a97818)!important;color:#fff!important}
+body.light-theme #authView .auth-top-banner-live{background:#fff!important;color:#344054!important;border-color:rgba(184,134,36,.25)!important}
+body.light-theme #tab-dashboard :is(.market-categories .category-btn,.market-tools-primary button,.market-tools-primary select,.market-tools-primary input,.market-search,.market-filter,.market-sort){
+ background:#fff!important;color:#344054!important;border-color:rgba(184,134,36,.2)!important;
+}
+body.light-theme #tab-dashboard .market-categories .category-btn.active{
+ background:#fff5dc!important;color:#805b12!important;border-color:#d6ad54!important;
+}
+body.light-theme #tab-dashboard :is(.show-more,.load-more,.market-load-more){
+ background:#fff!important;color:#344054!important;border:1px solid rgba(184,134,36,.22)!important;
+}
+body.luxury-theme #tab-dashboard :is(.market-categories .category-btn,.market-tools-primary button,.market-tools-primary select,.market-tools-primary input,.market-search,.market-filter,.market-sort){
+ background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+}
+</style>
