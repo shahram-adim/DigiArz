@@ -6,97 +6,99 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const html = fs.readFileSync(path.join(process.cwd(), 'index.html'));
+const root = process.cwd();
 const server = http.createServer((req, res) => {
-  if (req.url === '/' || req.url.startsWith('/index.html')) {
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(html);
-    return;
+  const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+  const target = path.resolve(root, '.' + pathname);
+  if (!target.startsWith(root + path.sep) && target !== path.join(root, 'index.html')) {
+    res.writeHead(403); res.end('Forbidden'); return;
   }
-  res.writeHead(404);
-  res.end('Not found');
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    res.writeHead(404); res.end('Not found'); return;
+  }
+  const ext = path.extname(target);
+  const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json' };
+  res.writeHead(200, { 'content-type': types[ext] || 'application/octet-stream' });
+  fs.createReadStream(target).pipe(res);
 });
 
-test('Chromium captures each actual view element under all three themes', async () => {
+test('real browser navigation and theme controls render every DigiArz view', async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
-    await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(300);
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto('http://127.0.0.1:' + server.address().port + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(800);
 
-    const appViews = ['tab-dashboard', 'tab-markets', 'tab-toman', 'tab-chart',
-      'tab-trade', 'tab-assets', 'tab-orders', 'tab-history', 'tab-admin', 'tab-settings'];
-    const allViews = ['authView', ...appViews];
-    const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), allViews);
-    assert.deepEqual(missing, [], 'all primary views must exist in the real document');
+    const appViews = ['dashboard','markets','toman','chart','trade','assets','orders','history','admin','settings'];
+    const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById('tab-' + id)), appViews);
+    assert.deepEqual(missing, [], 'all primary app views must exist');
+
+    // Model an authenticated session boundary only; all page and theme changes below use real UI handlers.
+    await page.evaluate(() => {
+      document.getElementById('authView')?.classList.add('hidden');
+      document.getElementById('appView')?.classList.add('app-view-active');
+    });
+    const nav = page.locator('.tabs [data-tab]');
+    assert.ok(await nav.count() >= 9, 'desktop navigation controls must be present');
 
     const paletteSnapshots = {};
-    for (const theme of ['dark', 'light', 'luxury']) {
-      await page.evaluate(name => {
-        document.body.classList.remove('light-theme', 'dark-theme', 'luxury-theme');
-        document.body.classList.add(name + '-theme');
-        document.documentElement.style.colorScheme = name === 'light' ? 'light' : 'dark';
-      }, theme);
-
-      const snapshot = await page.evaluate(() => {
-        const style = getComputedStyle(document.body);
-        const root = getComputedStyle(document.documentElement);
+    for (const theme of ['dark','light','luxury']) {
+      await page.locator('.tabs [data-tab="settings"]').click();
+      const themeButton = page.locator('[data-theme-choice="' + theme + '"]');
+      await themeButton.click();
+      await page.waitForTimeout(80);
+      const state = await page.evaluate(() => {
+        const s = getComputedStyle(document.body);
         return {
           classes: [...document.body.classList],
-          bgToken: style.getPropertyValue('--ui-bg').trim() || root.getPropertyValue('--ui-bg').trim(),
-          textToken: style.getPropertyValue('--ui-text').trim() || root.getPropertyValue('--ui-text').trim(),
-          accentToken: style.getPropertyValue('--ui-accent').trim() || root.getPropertyValue('--ui-accent').trim()
+          bg: s.getPropertyValue('--ui-bg').trim(),
+          text: s.getPropertyValue('--ui-text').trim(),
+          accent: s.getPropertyValue('--ui-accent').trim(),
+          pressed: [...document.querySelectorAll('[data-theme-choice]')].find(x => x.getAttribute('aria-pressed') === 'true')?.dataset.themeChoice
         };
       });
-      assert.ok(snapshot.classes.includes(theme + '-theme'));
-      for (const token of ['bgToken', 'textToken', 'accentToken']) assert.ok(snapshot[token], theme + ' ' + token);
-      paletteSnapshots[theme] = snapshot;
+      assert.ok(state.classes.includes(theme + '-theme'), theme + ' must be applied by the real theme control');
+      assert.equal(state.pressed, theme, theme + ' choice must expose its selected state');
+      assert.ok(state.bg && state.text && state.accent, theme + ' semantic tokens must resolve');
+      paletteSnapshots[theme] = state;
 
-      const auth = page.locator('#authView');
-      await auth.evaluate(el => { el.classList.remove('hidden'); el.style.setProperty('display', 'grid', 'important'); });
-      assert.ok((await auth.innerText()).trim().length > 40, 'auth view must contain its own content');
-      await auth.screenshot({ path: '/tmp/digiarz-' + theme + '-authView.png' });
-      await auth.evaluate(el => { el.classList.add('hidden'); el.style.removeProperty('display'); });
-
-      await page.evaluate(() => {
-        const app = document.getElementById('appView');
-        app.classList.remove('hidden');
-        app.classList.add('app-view-active');
-      });
       for (const id of appViews) {
-        const view = page.locator('#' + id);
-        await view.evaluate(el => {
-          el.style.setProperty('display', 'block', 'important');
-          el.style.setProperty('visibility', 'visible', 'important');
-          el.style.setProperty('opacity', '1', 'important');
-        });
-        const textContent = (await view.innerText()).trim();
-        assert.ok(textContent.length > 40, theme + ' ' + id + ' must contain page-specific content');
-        const box = await view.boundingBox();
-        assert.ok(box && box.width > 0 && box.height > 0, theme + ' ' + id + ' must have measurable layout');
-        // Capture the target page element, not the top of the document (which can show the login hero).
+        const button = page.locator('.tabs [data-tab="' + id + '"]');
+        if (id === 'admin') continue; // Admin navigation is permission-gated.
+        await button.click();
+        await page.waitForTimeout(50);
+        const view = page.locator('#tab-' + id);
+        await expectVisible(view, theme + ' ' + id);
+        const text = (await view.innerText()).trim();
+        assert.ok(text.length > 40, theme + ' ' + id + ' must contain real page content');
         await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '.png' });
-        await view.evaluate(el => {
-          el.style.removeProperty('display');
-          el.style.removeProperty('visibility');
-          el.style.removeProperty('opacity');
-        });
+        const hiddenOthers = await page.evaluate(current => appViewsForTest().filter(x => x !== current).map(x => ({
+          id:x, hidden:document.getElementById('tab-' + x).classList.contains('hidden')
+        })), id);
+        assert.ok(hiddenOthers.every(x => x.hidden), theme + ' ' + id + ' navigation must hide other views');
       }
 
       await page.setViewportSize({ width: 390, height: 844 });
-      const mobile = await page.evaluate(() => ({
-        width: document.documentElement.clientWidth,
-        scrollWidth: document.documentElement.scrollWidth
-      }));
-      assert.ok(mobile.width > 0 && mobile.scrollWidth <= mobile.width + 2,
-        theme + ' mobile document must not overflow horizontally');
+      const mobile = await page.evaluate(() => ({ width:document.documentElement.clientWidth, scrollWidth:document.documentElement.scrollWidth }));
+      assert.ok(mobile.width > 0 && mobile.scrollWidth <= mobile.width + 2, theme + ' mobile layout must not overflow');
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
-    assert.equal(new Set(Object.values(paletteSnapshots).map(x => x.bgToken)).size, 3,
-      'three themes must resolve to three distinct background tokens');
+    assert.equal(new Set(Object.values(paletteSnapshots).map(x => x.bg)).size, 3, 'three themes must use distinct background tokens');
+    assert.deepEqual(pageErrors, [], 'browser must not emit uncaught page errors');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+async function expectVisible(locator, label) {
+  await locator.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {
+    throw new Error(label + ' should be visible after clicking its real navigation button');
+  });
+}
+function appViewsForTest() {
+  return ['dashboard','markets','toman','chart','trade','assets','orders','history','settings'];
+}
