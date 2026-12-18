@@ -4951,4 +4951,45 @@ body.light-theme #tab-dashboard :is(.show-more,.load-more,.market-load-more){
 body.luxury-theme #tab-dashboard :is(.market-categories .category-btn,.market-tools-primary button,.market-tools-primary select,.market-tools-primary input,.market-search,.market-filter,.market-sort){
  background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
 }
+
+/* Final dashboard surface audit: legacy wallet and market cards must obey all three theme palettes. */
+html body.dark-theme #tab-dashboard :is(.da-v2-account-card,.da-v2-account-stats>div,.da-v2-trust-row),
+html body.light-theme #tab-dashboard :is(.da-v2-account-card,.da-v2-account-stats>div,.da-v2-trust-row),
+html body.luxury-theme #tab-dashboard :is(.da-v2-account-card,.da-v2-account-stats>div,.da-v2-trust-row){
+ background:var(--ui-surface)!important;color:var(--ui-text)!important;
+ border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;
+}
+html body.dark-theme #tab-dashboard .da-v2-balance-main,
+html body.light-theme #tab-dashboard .da-v2-balance-main,
+html body.luxury-theme #tab-dashboard .da-v2-balance-main{
+ background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;
+ color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+}
+html body.dark-theme #tab-dashboard .da-v2-account-stats>div,
+html body.light-theme #tab-dashboard .da-v2-account-stats>div,
+html body.luxury-theme #tab-dashboard .da-v2-account-stats>div{
+ background:var(--ui-surface-2)!important;border-color:var(--ui-border)!important;
+}
+html body.dark-theme #tab-dashboard :is(.da-v2-refresh,.da-v2-wallet-link),
+html body.light-theme #tab-dashboard :is(.da-v2-refresh,.da-v2-wallet-link),
+html body.luxury-theme #tab-dashboard :is(.da-v2-refresh,.da-v2-wallet-link){
+ background:var(--ui-surface-2)!important;color:var(--ui-accent-2)!important;
+ border:1px solid var(--ui-border)!important;
+}
+html body.dark-theme #tab-dashboard :is(.da-v2-account-card,.da-v2-balance-main,.da-v2-account-stats,.da-v2-trust-row) :is(span,strong,small,b),
+html body.light-theme #tab-dashboard :is(.da-v2-account-card,.da-v2-balance-main,.da-v2-account-stats,.da-v2-trust-row) :is(span,strong,small,b),
+html body.luxury-theme #tab-dashboard :is(.da-v2-account-card,.da-v2-balance-main,.da-v2-account-stats,.da-v2-trust-row) :is(span,strong,small,b){
+ color:var(--ui-text)!important;
+}
+html body.dark-theme #tab-dashboard .da-v2-account-card :is(.da-v2-kicker,.da-v2-trust-row svg),
+html body.light-theme #tab-dashboard .da-v2-account-card :is(.da-v2-kicker,.da-v2-trust-row svg),
+html body.luxury-theme #tab-dashboard .da-v2-account-card :is(.da-v2-kicker,.da-v2-trust-row svg){
+ color:var(--ui-accent)!important;
+}
+html body.dark-theme #tab-dashboard :is(#dashboardMarketPreview>.da-market-coin-card,.da-v2-market-list>.coin),
+html body.light-theme #tab-dashboard :is(#dashboardMarketPreview>.da-market-coin-card,.da-v2-market-list>.coin),
+html body.luxury-theme #tab-dashboard :is(#dashboardMarketPreview>.da-market-coin-card,.da-v2-market-list>.coin){
+ background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;
+ color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;
+}
 </style>
