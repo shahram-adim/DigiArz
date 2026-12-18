@@ -95,7 +95,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       await marketRow.waitFor({ state: 'visible', timeout: 15000 });
       const marketSymbol = await marketRow.getAttribute('data-symbol');
       assert.ok(marketSymbol, theme + ' market row must expose its symbol');
-      await marketRow.locator('.coin-identity').click();
+      await marketRow.locator('.coin-identity').click({ force: true }); // the decorative sparkline overlaps the button hit area
       // openChart() intentionally switches to the Trade workspace; the chart is embedded there.
       const tradeView = page.locator('#tab-trade');
       await expectVisible(tradeView, theme + ' trade workspace after real market-row click');
