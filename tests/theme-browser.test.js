@@ -66,6 +66,28 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.ok(state.bg && state.text && state.accent, theme + ' semantic tokens must resolve');
       paletteSnapshots[theme] = state;
 
+      // Exercise the authentication screen under the same live theme state.
+      // The app shell is hidden only to expose the real auth markup for capture.
+      await page.evaluate(() => {
+        document.getElementById('appView')?.classList.remove('app-view-active');
+        document.getElementById('authView')?.classList.remove('hidden');
+      });
+      const auth = page.locator('#authView');
+      await expectVisible(auth, theme + ' authentication');
+      const authTheme = await page.evaluate(() => ({
+        theme: ['dark','light','luxury'].find(x => document.body.classList.contains(x + '-theme')),
+        bg: getComputedStyle(document.body).getPropertyValue('--ui-bg').trim(),
+        text: getComputedStyle(document.body).getPropertyValue('--ui-text').trim()
+      }));
+      assert.equal(authTheme.theme, theme, theme + ' authentication must inherit the selected theme');
+      assert.ok(authTheme.bg && authTheme.text, theme + ' authentication theme tokens must resolve');
+      assert.ok((await auth.innerText()).trim().length > 40, theme + ' authentication must render real content');
+      await auth.screenshot({ path: '/tmp/digiarz-' + theme + '-auth.png' });
+      await page.evaluate(() => {
+        document.getElementById('authView')?.classList.add('hidden');
+        document.getElementById('appView')?.classList.add('app-view-active');
+      });
+
       for (const id of appViews) {
         const button = page.locator('.tabs [data-tab="' + id + '"]');
         if (id === 'admin') continue; // Admin navigation is permission-gated.
