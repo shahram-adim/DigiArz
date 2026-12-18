@@ -539,3 +539,14 @@ test('approved three-theme page composition and current dashboard surfaces are r
   assert.match(html, /#tab-dashboard \.dashboard-market-preview\.da-v2-market-list\{grid-template-columns:minmax\(0,1fr\)!important\}/);
   assert.match(html, /#tab-markets \.market-board-v34 \.coin/);
 });
+
+test('three theme palettes cover authenticated panels, navigation, inputs and coin-row chrome', () => {
+  assert.match(html, /id="digiarz-all-surfaces-theme-completion-20261218"/);
+  for (const theme of ['light','luxury']) {
+    assert.match(html, new RegExp('body\\.' + theme + '-theme #appView'));
+  }
+  assert.match(html, /\.setting-row/);
+  assert.match(html, /\.mobile-bottom-nav/);
+  assert.match(html, /#tab-markets \.favorite-btn,#tab-dashboard \.da-market-favorite\{display:none!important\}/);
+  assert.match(html, /#tab-markets \.coin-icon,#tab-dashboard \.da-market-logo,\.asset-logo/);
+});
