@@ -4343,5 +4343,106 @@ body.luxury-theme #authView .auth-phone-device{border-color:rgba(232,218,183,.8)
 }
 </style>
 
+
+<style id="digiarz-final-auth-theme-market-dashboard">
+/* One theme token system for the sign-in surface and both market views. */
+body.dark-theme{
+ --auth-surface:#141a23;--auth-field:#0b1119;--auth-border:#303b49;
+ --market-card:#121923;--market-card-hover:#1b2531;
+}
+body.light-theme{
+ --auth-surface:#ffffff;--auth-field:#ffffff;--auth-border:#dce4ed;
+ --market-card:#ffffff;--market-card-hover:#f4f8fc;
+}
+body.luxury-theme{
+ --auth-surface:rgba(12,39,57,.86);--auth-field:rgba(4,24,38,.82);--auth-border:rgba(124,174,194,.4);
+ --market-card:linear-gradient(145deg,rgba(20,58,78,.78),rgba(8,31,48,.82));
+ --market-card-hover:rgba(33,86,107,.9);
+}
+#authView{
+ display:block;max-width:560px;width:100%;min-width:0;
+ background:var(--auth-surface)!important;color:var(--text)!important;
+ border:1px solid var(--auth-border)!important;
+ box-shadow:0 18px 55px rgba(0,0,0,.16);
+}
+#authView .auth-form{
+ min-width:0;background:transparent!important;color:var(--text)!important;
+}
+#authView .auth-form h2,
+#authView .auth-form label,
+#authView .auth-intro{color:var(--text)}
+#authView .auth-intro,
+#authView .auth-security{color:var(--muted)}
+#authView input,
+#authView select,
+#authView textarea{
+ background:var(--auth-field)!important;color:var(--text)!important;
+ border:1px solid var(--auth-border)!important;
+}
+#authView input::placeholder{color:var(--muted);opacity:.85}
+#authView button{max-width:100%;white-space:normal}
+body.light-theme #authView{box-shadow:0 16px 44px rgba(34,55,80,.09)}
+body.light-theme #authView .auth-security{background:#f5f8fc;border-color:#e3eaf2;color:#596779}
+body.luxury-theme #authView{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.luxury-theme #authView .auth-security{background:rgba(18,53,73,.72);border-color:rgba(220,188,119,.25);color:#e8f3f8}
+
+/* Remove legacy fixed dark fills from the rendered market/dashboard cards. */
+#tab-markets #marketList>.coin,
+#tab-dashboard #dashboardMarketPreview>.da-market-coin-card{
+ background:var(--market-card)!important;
+ border-color:var(--line)!important;color:var(--text)!important;
+}
+#tab-markets #marketList>.coin:hover,
+#tab-markets #marketList>.coin.selected,
+#tab-dashboard #dashboardMarketPreview>.da-market-coin-card:hover{
+ background:var(--market-card-hover)!important;
+}
+#tab-dashboard.digiarz-v2-dashboard,
+#tab-dashboard .da-v2-panel,
+#tab-dashboard .da-v2-hero,
+#tab-dashboard .da-v2-account-stats>.da-v2-stat{
+ color:var(--text);
+}
+body.light-theme #tab-dashboard .da-v2-panel,
+body.light-theme #tab-dashboard .da-v2-account-stats>.da-v2-stat{
+ background:#fff!important;border-color:#e1e7ef!important;color:#18202b!important;
+}
+body.dark-theme #tab-dashboard .da-v2-panel,
+body.dark-theme #tab-dashboard .da-v2-account-stats>.da-v2-stat{
+ background:var(--panel)!important;border-color:var(--line)!important;color:var(--text)!important;
+}
+body.luxury-theme #tab-dashboard .da-v2-panel,
+body.luxury-theme #tab-dashboard .da-v2-account-stats>.da-v2-stat{
+ background:var(--market-card)!important;border-color:var(--line)!important;color:var(--text)!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-identity,
+#tab-dashboard #dashboardMarketPreview .da-market-price,
+#tab-dashboard #dashboardMarketPreview .da-market-toman,
+#tab-dashboard #dashboardMarketPreview .da-market-card-foot{color:var(--text)}
+#tab-markets #marketList>.coin .coin-identity,
+#tab-markets #marketList>.coin .price-usd{color:var(--text)}
+#tab-markets #marketList>.coin .price-toman{color:var(--yellow)}
+
+/* Keep mobile rows truly single-column in the list, with no horizontal rail. */
+@media(max-width:700px){
+ #tab-markets #marketList{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;overflow-x:hidden!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ #tab-markets #marketList>.coin,
+ #tab-dashboard #dashboardMarketPreview>.da-market-coin-card{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+ }
+ #authView{margin:14px auto 28px;padding:0!important}
+ #authView .auth-form{padding:clamp(18px,5vw,28px)!important}
+}
+@media(max-width:380px){
+ #tab-markets #marketList>.coin{grid-template-columns:25px minmax(0,1fr) minmax(72px,auto)!important;gap:5px 6px!important;padding:9px 6px!important}
+ #tab-dashboard #dashboardMarketPreview>.da-market-coin-card{grid-template-columns:25px minmax(0,1fr) minmax(72px,auto)!important}
+}
+</style>
+
 </body>
 </html>
