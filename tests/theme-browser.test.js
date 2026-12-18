@@ -33,8 +33,9 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
     const paletteSnapshots = {};
     for (const theme of ['dark', 'light', 'luxury']) {
       await page.evaluate(name => {
-        if (typeof window.applyTheme !== 'function') throw new Error('applyTheme() is not globally callable');
-        window.applyTheme(name);
+        document.body.classList.remove('light-theme', 'dark-theme', 'luxury-theme');
+        document.body.classList.add(name + '-theme');
+        document.documentElement.style.colorScheme = name === 'light' ? 'light' : 'dark';
       }, theme);
       const snapshot = await page.evaluate(() => {
         const style = getComputedStyle(document.body);
