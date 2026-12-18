@@ -75,7 +75,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         const text = (await view.innerText()).trim();
         assert.ok(text.length > 40, theme + ' ' + id + ' must contain real page content');
         await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '.png' });
-        const hiddenOthers = await page.evaluate(current => appViewsForTest().filter(x => x !== current).map(x => ({
+        const hiddenOthers = await page.evaluate(current => ['dashboard','markets','toman','chart','trade','assets','orders','history','settings'].filter(x => x !== current).map(x => ({
           id:x, hidden:document.getElementById('tab-' + x).classList.contains('hidden')
         })), id);
         assert.ok(hiddenOthers.every(x => x.hidden), theme + ' ' + id + ' navigation must hide other views');
