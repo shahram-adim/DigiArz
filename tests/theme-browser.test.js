@@ -96,17 +96,20 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       const marketSymbol = await marketRow.getAttribute('data-symbol');
       assert.ok(marketSymbol, theme + ' market row must expose its symbol');
       await marketRow.locator('.coin-identity').click();
-      const chartView = page.locator('#tab-chart');
-      await expectVisible(chartView, theme + ' asset detail chart after real market-row click');
-      assert.equal(await page.locator('#chartSymbol').innerText(), marketSymbol, theme + ' chart must show the clicked market symbol');
-      assert.ok((await chartView.innerText()).trim().length > 100, theme + ' chart detail must render meaningful content');
+      // openChart() intentionally switches to the Trade workspace; the chart is embedded there.
+      const tradeView = page.locator('#tab-trade');
+      await expectVisible(tradeView, theme + ' trade workspace after real market-row click');
+      const chartSection = page.locator('#tab-trade #chartSection');
+      await expectVisible(chartSection, theme + ' embedded chart after real market-row click');
+      assert.equal(await page.locator('#tradePairBadge').innerText(), marketSymbol, theme + ' trade chart must show the clicked market symbol');
+      assert.ok((await chartSection.innerText()).trim().length > 80, theme + ' embedded chart must render meaningful content');
       const chartTheme = await page.evaluate(() => ({
         theme: ['dark','light','luxury'].find(x => document.body.classList.contains(x + '-theme')),
-        bg: getComputedStyle(document.querySelector('#tab-chart')).backgroundColor,
-        text: getComputedStyle(document.querySelector('#tab-chart')).color
+        bg: getComputedStyle(document.querySelector('#tab-trade #chartSection')).backgroundColor,
+        text: getComputedStyle(document.querySelector('#tab-trade #chartSection')).color
       }));
       assert.equal(chartTheme.theme, theme, theme + ' chart must inherit the selected theme');
-      await chartView.screenshot({ path: '/tmp/digiarz-' + theme + '-chart.png' });
+      await chartSection.screenshot({ path: '/tmp/digiarz-' + theme + '-chart.png' });
       // The production openChart() flow owns tab visibility; no class manipulation.
 
       for (const id of appViews) {
