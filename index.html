@@ -4830,6 +4830,40 @@ body #tab-markets :is(#marketList>.coin,.market-board-v34 .coin){background:var(
  body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) *{min-width:0}
  body :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35){max-width:100%!important;overflow-wrap:anywhere}
 }
+
+/* Light-theme visual audit: remove remaining legacy dark dashboard wallet and trade table surfaces. */
+body.light-theme #tab-dashboard .da-v2-account-card,
+body.light-theme #tab-dashboard .da-v2-balance-main,
+body.light-theme #tab-dashboard .da-v2-trust-row,
+body.light-theme #tab-dashboard .dashboard-activity-center,
+body.light-theme #tab-dashboard .dashboard-activity-panel,
+body.light-theme #tab-dashboard .dashboard-activity-panel-head,
+body.light-theme #tab-dashboard .dashboard-activity-row,
+body.light-theme #tab-dashboard .dashboard-activity-grid{
+ background:var(--ui-surface)!important;color:var(--ui-text)!important;
+ border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;
+}
+body.light-theme #tab-dashboard .da-v2-account-card :is(h2,span,strong,small,b),
+body.light-theme #tab-dashboard .da-v2-balance-main :is(span,strong,small),
+body.light-theme #tab-dashboard .dashboard-activity-center :is(h2,strong,span,small,b){
+ color:var(--ui-text)!important;
+}
+body.light-theme #tab-dashboard .da-v2-account-stats>div,
+body.light-theme #tab-dashboard .dashboard-activity-panel,
+body.light-theme #tab-dashboard .dashboard-activity-row{
+ background:var(--ui-surface-2)!important;border-color:var(--ui-border)!important;
+}
+body.light-theme #tab-trade :is(table,thead,tbody,tr,td),
+body.light-theme #tab-trade :is(.orderbook,.order-book,.orderbook-table,.trade-history-table,.market-trades-table){
+ background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+}
+body.light-theme #tab-trade :is(th,.orderbook-mid){
+ background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;
+}
+body.light-theme #tab-trade table tbody tr:nth-child(even),
+body.light-theme #tab-trade table tbody tr:nth-child(odd){
+ background:var(--ui-surface)!important;color:var(--ui-text)!important;
+}
 </style>
 
 
