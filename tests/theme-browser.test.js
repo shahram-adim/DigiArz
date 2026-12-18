@@ -88,11 +88,17 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         document.getElementById('appView')?.classList.add('app-view-active');
       });
 
-      // The asset-detail chart is intentionally opened from a market row,
-      // not a primary navigation tab. Expose its real section for theme audit.
-      await page.evaluate(() => document.getElementById('tab-chart')?.classList.remove('hidden'));
+      // Open an actual market row through its production click handler.
+      // openChart() routes to Trade and loads the selected asset detail/chart.
+      await page.locator('.tabs [data-tab="markets"]').click();
+      const marketRow = page.locator('#tab-markets .market-list .coin').first();
+      await marketRow.waitFor({ state: 'visible', timeout: 15000 });
+      const marketSymbol = await marketRow.getAttribute('data-symbol');
+      assert.ok(marketSymbol, theme + ' market row must expose its symbol');
+      await marketRow.locator('.coin-identity').click();
       const chartView = page.locator('#tab-chart');
-      await expectVisible(chartView, theme + ' asset detail chart');
+      await expectVisible(chartView, theme + ' asset detail chart after real market-row click');
+      assert.equal(await page.locator('#chartSymbol').innerText(), marketSymbol, theme + ' chart must show the clicked market symbol');
       assert.ok((await chartView.innerText()).trim().length > 100, theme + ' chart detail must render meaningful content');
       const chartTheme = await page.evaluate(() => ({
         theme: ['dark','light','luxury'].find(x => document.body.classList.contains(x + '-theme')),
@@ -101,7 +107,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       }));
       assert.equal(chartTheme.theme, theme, theme + ' chart must inherit the selected theme');
       await chartView.screenshot({ path: '/tmp/digiarz-' + theme + '-chart.png' });
-      await page.evaluate(() => document.getElementById('tab-chart')?.classList.add('hidden'));
+      // The production openChart() flow owns tab visibility; no class manipulation.
 
       for (const id of appViews) {
         const button = page.locator('.tabs [data-tab="' + id + '"]');
