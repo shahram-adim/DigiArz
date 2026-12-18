@@ -4806,5 +4806,85 @@ body.luxury-theme #tab-dashboard .da-market-filters button.active{
 }
 
 </style>
+
+<style id="digiarz-all-surfaces-theme-completion-20261218">
+/* Apply the selected palette to every authenticated surface, not only the dashboard. */
+body.dark-theme #appView :is(.card,.stat,.trade-box,.performance-item,.indicator-panel,.fx-box,.orderbook-side,.asset-row,.setting-row,.modal-content,.gainer-card,.admin-user-card,.notice,.daily-ad-card,.market-board-v34){
+ color:#edf3fc;border-color:#293950;
+}
+body.light-theme #appView :is(.card,.stat,.trade-box,.performance-item,.indicator-panel,.fx-box,.orderbook-side,.asset-row,.setting-row,.modal-content,.gainer-card,.admin-user-card,.notice,.daily-ad-card,.market-board-v34,.da-v2-panel,.da-v2-stat,.da-v2-account-card,.da-market-glass,.da-market-coin-card){
+ background:rgba(255,255,255,.62)!important;color:#20364a!important;
+ border:1px solid rgba(255,255,255,.84)!important;
+ box-shadow:0 12px 34px rgba(62,91,112,.085),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+body.light-theme #appView :is(.card,.stat,.trade-box,.performance-item,.indicator-panel,.fx-box,.orderbook-side,.asset-row,.setting-row,.modal-content,.gainer-card,.admin-user-card,.notice,.daily-ad-card,.market-board-v34){
+ color:#20364a!important;
+}
+body.light-theme #appView :is(.muted,.small,.chart-caption,.market-note,.auth-intro){color:#687d90!important}
+body.light-theme #appView button:not(.buy):not(.sell):not(.danger){
+ background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(232,240,247,.9))!important;
+ color:#29445d!important;border:1px solid rgba(190,207,221,.46)!important;
+ box-shadow:0 5px 15px rgba(44,72,96,.055)!important;
+}
+body.light-theme #appView button.secondary,
+body.light-theme #appView .tabs button,
+body.light-theme #appView .timeframes button{
+ background:rgba(255,255,255,.76)!important;color:#526b80!important;
+ border:1px solid rgba(190,207,221,.38)!important;box-shadow:none!important;
+}
+body.light-theme #appView .tabs button.active,
+body.light-theme #appView .timeframes button.active{
+ background:linear-gradient(135deg,#e5edf5,#fff)!important;color:#24486d!important;border-color:#cbdceb!important;
+}
+body.light-theme #appView input,body.light-theme #appView select,body.light-theme #appView textarea{
+ background:rgba(255,255,255,.84)!important;color:#20364a!important;border-color:#dce7ef!important;
+}
+body.luxury-theme #appView :is(.card,.stat,.trade-box,.performance-item,.indicator-panel,.fx-box,.orderbook-side,.asset-row,.setting-row,.modal-content,.gainer-card,.admin-user-card,.notice,.daily-ad-card,.market-board-v34,.da-v2-panel,.da-v2-stat,.da-v2-account-card,.da-market-glass,.da-market-coin-card){
+ background:linear-gradient(145deg,rgba(34,43,91,.72),rgba(16,23,55,.82))!important;color:#f0f1ff!important;
+ border:1px solid rgba(145,157,220,.24)!important;border-radius:16px!important;
+ box-shadow:0 14px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045)!important;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+body.luxury-theme #appView button:not(.buy):not(.sell):not(.danger){
+ background:linear-gradient(135deg,#c9bdff,#9587e8)!important;color:#17152f!important;
+ border:1px solid rgba(226,220,255,.5)!important;
+}
+body.luxury-theme #appView button.secondary,
+body.luxury-theme #appView .tabs button,
+body.luxury-theme #appView .timeframes button{
+ background:rgba(35,44,88,.76)!important;color:#e6e8ff!important;border:1px solid rgba(145,157,220,.24)!important;
+}
+body.luxury-theme #appView .tabs button.active,
+body.luxury-theme #appView .timeframes button.active{
+ background:linear-gradient(135deg,#c9bdff,#9587e8)!important;color:#17152f!important;
+}
+body.luxury-theme #appView input,body.luxury-theme #appView select,body.luxury-theme #appView textarea{
+ background:rgba(13,19,48,.82)!important;color:#f0f1ff!important;border-color:rgba(145,157,220,.34)!important;
+}
+body.light-theme #appView .mobile-bottom-nav,
+body.light-theme #appView .bottom-nav{
+ background:rgba(255,255,255,.92)!important;border-color:rgba(190,207,221,.5)!important;
+ color:#29445d!important;box-shadow:0 -8px 28px rgba(35,55,80,.08)!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+body.luxury-theme #appView .mobile-bottom-nav,
+body.luxury-theme #appView .bottom-nav{
+ background:rgba(11,16,38,.94)!important;border-color:rgba(145,157,220,.28)!important;color:#e6e8ff!important;
+}
+#tab-markets .market-board-v34 .coin,#tab-markets #marketList>.coin{
+ border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+}
+#tab-markets .coin-icon,#tab-dashboard .da-market-logo,.asset-logo{
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+#tab-markets .favorite-btn,#tab-dashboard .da-market-favorite{display:none!important}
+#tab-markets .market-board-v34,#tab-dashboard .da-market-glass{min-width:0;max-width:100%;overflow:hidden}
+@media(max-width:760px){
+ #appView.app-view-active{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ #appView .mobile-bottom-nav{padding-bottom:env(safe-area-inset-bottom)}
+ #tab-markets .market-board-v34 .coin{width:100%;max-width:100%;min-width:0}
+}
+</style>
 </body>
 </html>
