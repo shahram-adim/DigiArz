@@ -28,6 +28,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install Chromium for real theme rendering tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
