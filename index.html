@@ -4776,191 +4776,61 @@ body.light-theme #tab-trade .trade-workspace-banner-v35{
 }
 </style>
 
-<style id="digiarz-theme-authoritative-final-20261218">
-/* One last, token-driven theme layer. It intentionally follows every legacy style block. */
+<style id="digiarz-unified-theme-system-20261218">
+/* One semantic theme contract: UI palette is the source of truth. */
 html body.dark-theme,html body.light-theme,html body.luxury-theme{
- background:var(--app-bg)!important;color:var(--app-text)!important;
+ --app-bg:var(--ui-bg);--app-surface:var(--ui-surface);--app-surface-2:var(--ui-surface-2);--app-field:var(--ui-field);
+ --app-border:var(--ui-border);--app-text:var(--ui-text);--app-muted:var(--ui-muted);--app-accent:var(--ui-accent-2);
+ --app-nav:var(--ui-surface);--app-shadow:var(--ui-shadow);
+ --bg:var(--ui-bg)!important;--panel:var(--ui-surface)!important;--panel2:var(--ui-surface-2)!important;
+ --line:var(--ui-border)!important;--text:var(--ui-text)!important;--muted:var(--ui-muted)!important;
+ --field:var(--ui-field)!important;--soft:var(--ui-card)!important;--yellow:var(--ui-accent)!important;
+ --accent:var(--ui-accent-2)!important;--surface-shadow:var(--ui-shadow)!important;
+ color-scheme:inherit;background-color:var(--ui-bg)!important;color:var(--ui-text)!important;
 }
-body :is(#app,.app-shell,main,.main-content,#authView,#tab-dashboard,#tab-markets,#tab-trade,#tab-wallet,#tab-orders,#tab-account,#tab-settings){
- color:var(--app-text);
+html,body{max-width:100%;min-height:100%;overflow-x:hidden}
+body{background-color:var(--ui-bg)!important;color:var(--ui-text)!important}
+body #app,body .wrap,body main,body .app-shell,body .main-content{min-width:0;max-width:100%;color:var(--ui-text)}
+body :is(#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings){color:var(--ui-text)!important}
+body :is(#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings)
+ :is(.card,.panel,.stat,.trade-box,.asset-row,.coin,.performance-item,.indicator-panel,.fx-box,.setting-row,.orderbook-side,.gainer-card,.top-assets-panel,.top-asset-card,.volatility-panel,.volatility-stat,.review-row,.news-item,.reference-mini,.dashboard-activity-row,.market-categories,.detail-section,.dashboard-panel,.toman-source-health-card,.modal-content,.notice,.chart-panel,.order-panel,.history-panel,.wallet-panel,.account-panel,.admin-panel,.settings-panel,.da-v2-panel,.da-v2-stat,.da-v2-quick-grid button,.da-market-glass,.da-market-coin-card){
+ background:var(--ui-surface)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow);
 }
-body :is(.card,.stat,.trade-box,.asset-row,.coin,.performance-item,.indicator-panel,.fx-box,.setting-row,.orderbook-side,.gainer-card,.top-assets-panel,.top-asset-card,.volatility-panel,.volatility-stat,.review-row,.news-item,.toman-source-health-card,.reference-mini,.dashboard-activity-row,.market-categories,.auth-form,.auth-security,.auth-reference-visual,.ref-market-copy,.ref-coin-row){
- background:var(--app-surface)!important;color:var(--app-text)!important;
- border-color:var(--app-border)!important;box-shadow:var(--app-shadow);
+body :is(#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings)
+ :is(.hero,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35,.market-board-head,.market-section-caption,.gainers-panel){
+ background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;
 }
-body :is(.hero,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35,.auth-visual,.auth-reference-visual){
- background:linear-gradient(145deg,var(--app-surface-2),var(--app-surface))!important;
- color:var(--app-text)!important;border:1px solid var(--app-border)!important;
- box-shadow:var(--app-shadow)!important;
-}
-body :is(.auth-headline,.auth-benefit,.auth-brand,.ref-brandbar,.ref-market-copy,.ref-coin-row,.ref-live-pill,
-.da-v2-hero h1,.da-v2-hero h2,.market-hero-v34 h1,.market-hero-v34 h2,.trade-workspace-banner-v35 h1,.trade-workspace-banner-v35 h2){
- color:var(--app-text)!important;
-}
-body :is(.muted,.small.muted,.hero-sub,.hero-label,.market-note,.chart-caption,.auth-copy,.auth-intro,.auth-security,
-.da-v2-hero p,.da-v2-hero small,.market-hero-v34 p,.market-hero-v34 small,.trade-workspace-banner-v35 p,.trade-workspace-banner-v35 small){
- color:var(--app-muted)!important;
-}
-body :is(.tag,.auth-kicker,.da-v2-eyebrow,.market-hero-kicker,.trade-workspace-kicker,.price-toman,.fx-price,.detail-price,.chart-price){
- color:var(--app-accent)!important;
-}
-body :is(input,select,textarea,.review-form textarea){
- background:var(--app-field)!important;color:var(--app-text)!important;
- border-color:var(--app-border)!important;
-}
-body :is(input,textarea)::placeholder{color:var(--app-muted)!important;opacity:.9}
-body :is(.tabs,.top,.header,.page-header,.section-header,.bottom-nav,.mobile-nav){
- background:var(--app-nav)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body :is(.tabs button,.timeframes button,.chart-types button,.secondary,.theme-switch){
- background:var(--app-surface-2)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
-}
-body :is(.tabs button.active,.timeframes button.active,.chart-types button.active,.market-categories .category-btn.active){
- background:var(--app-accent)!important;color:var(--app-bg)!important;border-color:var(--app-accent)!important;
-}
-body.light-theme :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35){
- background:linear-gradient(145deg,#ffffff,#f2f7ff)!important;
-}
-body.luxury-theme :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35){
- background:linear-gradient(145deg,rgba(24,64,88,.94),rgba(7,23,37,.98))!important;
- backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-}
-body.dark-theme :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35){
- background:linear-gradient(145deg,#172338,#0c1422)!important;
-}
+body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) :is(h1,h2,h3,h4,h5,label,.title,.section-title,.section-title strong,.market-section-caption strong){color:var(--ui-text)!important}
+body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) :is(.muted,.small,.caption,.description,.helper-text,.market-note,.chart-caption,.auth-copy,.auth-intro,.auth-security,.hero-sub,.hero-label){color:var(--ui-muted)!important}
+body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) :is(.tag,.auth-kicker,.da-v2-eyebrow,.market-hero-kicker,.trade-workspace-kicker,.price-toman,.fx-price,.detail-price,.chart-price){color:var(--ui-accent)!important}
+body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) :is(input,select,textarea,.review-form textarea,.market-search,.market-tools-primary input,.market-tools-primary select){background:var(--ui-field)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+body :is(input,textarea)::placeholder{color:var(--ui-muted)!important;opacity:.9}
+body :is(button,.button,.btn){border-color:var(--ui-border)}
+body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) :is(button.secondary,.secondary,.tabs button,.timeframes button,.chart-types button,.market-categories .category-btn,.theme-switch){background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+body :is(.tabs button.active,.timeframes button.active,.chart-types button.active,.market-categories .category-btn.active,.mobile-bottom-nav button.active,.mobile-nav button.active){background:var(--ui-accent-2)!important;color:#fff!important;border-color:var(--ui-accent-2)!important}
+body :is(.tabs,.top,.header,.page-header,.section-header,.bottom-nav,.mobile-nav,.mobile-bottom-nav){background:var(--ui-surface)!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important}
+body :is(table,thead,tbody,tr,th,td){border-color:var(--ui-border)}
+body :is(th,.toman-table th,.orderbook-mid){background:var(--ui-surface-2)!important;color:var(--ui-text)!important}
+body :is(td,tr,.table-wrap){color:var(--ui-text)}
+body :is(.notice,.notice.info,.notice.warn){background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+body :is(.positive,.buy-side,.text-success){color:var(--ui-positive,#19bd87)!important}
+body :is(.negative,.sell-side,.text-danger){color:var(--ui-negative,#f06478)!important}
+body #authView.auth-reference-layout{background:var(--ui-bg)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important}
+body #authView :is(.auth-reference-visual,.auth-visual){background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-bg))!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important}
+body #authView .auth-form{background:linear-gradient(145deg,var(--ui-surface),var(--ui-bg))!important;border:1px solid var(--ui-border)!important;color:var(--ui-text)!important;box-shadow:var(--ui-shadow)!important}
+body #authView .auth-form input{background:var(--ui-field)!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important}
+body #authView .auth-form .auth-actions button{background:var(--ui-accent-2)!important;color:#fff!important;border-color:var(--ui-accent-2)!important}
+body #authView .auth-form .auth-actions #signupBtn{background:var(--ui-surface-2)!important;color:var(--ui-text)!important;border-color:var(--ui-border)!important}
+body #tab-dashboard :is(.da-v2-hero,.da-market-glass,.da-market-coin-card,.da-v2-panel,.da-v2-account-stats>.da-v2-stat){background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important;box-shadow:var(--ui-shadow)!important}
+body #tab-markets :is(.market-hero-v34,.market-categories,.volatility-panel,.gainers-panel,.market-board-head,.market-section-caption){background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important}
+body #tab-markets :is(#marketList>.coin,.market-board-v34 .coin){background:var(--ui-surface)!important;border-color:var(--ui-border)!important;color:var(--ui-text)!important}
 @media(max-width:700px){
- body :is(#authView,#tab-dashboard,#tab-markets,#tab-trade,#tab-wallet,#tab-orders,#tab-account,#tab-settings){
-  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
- }
- body :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35){
-  min-width:0!important;max-width:100%!important;overflow-wrap:anywhere;
- }
+ body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ body :is(#authView,#tab-dashboard,#tab-markets,#tab-toman,#tab-chart,#tab-trade,#tab-assets,#tab-orders,#tab-history,#tab-admin,#tab-settings) *{min-width:0}
+ body :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-art,.market-hero-v34,.trade-workspace-banner-v35){max-width:100%!important;overflow-wrap:anywhere}
 }
 </style>
 
-
-<style id="digiarz-theme-cascade-override-20261218">
-/* Fix: legacy ID-scoped !important rules were outranking the previous global theme layer. */
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout{
- background:var(--app-bg)!important;color:var(--app-text)!important;
- border:1px solid var(--app-border)!important;box-shadow:var(--app-shadow)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout .auth-reference-visual{
- background:linear-gradient(145deg,var(--app-surface-2),var(--app-bg) 72%)!important;
- border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout .auth-form{
- background:linear-gradient(145deg,var(--app-surface),var(--app-bg))!important;
- border:1px solid var(--app-border)!important;color:var(--app-text)!important;
- box-shadow:var(--app-shadow)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-brand-lockup,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-brand-lockup strong,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-monogram,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-market-copy h1 span,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-kicker,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form h2{
- color:var(--app-accent)!important;text-shadow:none!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-brand-lockup em,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-market-copy>p,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-coin-row,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-intro,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .field label,
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-security{
- color:var(--app-muted)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-live-pill{
- background:var(--app-surface-2)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form input{
- background:var(--app-field)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form input::placeholder{
- color:var(--app-muted)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-actions button{
- background:var(--app-accent)!important;color:var(--app-bg)!important;border-color:var(--app-accent)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-actions #signupBtn{
- background:var(--app-surface-2)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form #forgotBtn{
- color:var(--app-accent)!important;border-color:var(--app-border)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-security{
- border-top-color:var(--app-border)!important;
-}
-
-/* Dashboard v2: replace fixed navy gradients with the selected theme surfaces. */
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-glass,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-coin-card,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-quick-grid button,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-panel,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-account-stats>.da-v2-stat{
- background:linear-gradient(145deg,var(--app-surface-2),var(--app-surface))!important;
- border-color:var(--app-border)!important;color:var(--app-text)!important;
- box-shadow:var(--app-shadow)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero h1,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero h2,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero p,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-coin-card,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-identity,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-price,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-toman{
- color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-toolbar,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-search,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-sort{
- background:var(--app-field)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-
-/* Market page: outrank the old #tab-markets-scoped fixed-color components. */
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-categories,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .volatility-panel,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .gainers-panel,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-board-head,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-section-caption{
- background:linear-gradient(145deg,var(--app-surface-2),var(--app-surface))!important;
- border-color:var(--app-border)!important;color:var(--app-text)!important;
- box-shadow:var(--app-shadow);
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34 h1,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34 h2,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34 p,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-section-caption strong{
- color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-categories .category-btn{
- background:var(--app-surface-2)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-categories .category-btn.active{
- background:var(--app-accent)!important;border-color:var(--app-accent)!important;color:var(--app-bg)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-tools-primary input,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-tools-primary select{
- background:var(--app-field)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets #marketList>.coin,
-body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-board-v34 .coin{
- background:var(--app-surface)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
-}
-body.light-theme #authView.auth-reference-layout .ref-earth{
- filter:drop-shadow(0 12px 24px rgba(36,58,86,.14))!important;
-}
-body.luxury-theme #authView.auth-reference-layout .ref-earth{
- filter:drop-shadow(0 14px 28px rgba(0,0,0,.32))!important;
-}
-@media(max-width:700px){
- body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout,
- body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard,
- body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets{min-width:0!important;max-width:100%!important}
-}
-</style>
 
 </body>
 </html>
