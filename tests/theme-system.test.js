@@ -1,0 +1,46 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const themeBlock = html.match(/<style id="digiarz-unified-theme-system-20261218">([\s\S]*?)<\/style>/)?.[1] || '';
+
+test('unified theme system defines complete palettes for all three themes', () => {
+  assert.ok(themeBlock, 'unified theme stylesheet exists');
+  const requiredTokens = [
+    '--ui-bg', '--ui-surface', '--ui-surface-2', '--ui-card', '--ui-field',
+    '--ui-border', '--ui-text', '--ui-muted', '--ui-accent', '--ui-accent-2',
+    '--ui-shadow', '--ui-positive', '--ui-negative'
+  ];
+  for (const theme of ['dark-theme', 'light-theme', 'luxury-theme']) {
+    const rule = theme === 'dark-theme'
+      ? themeBlock.match(/:root\s*\{([^}]*)\}/)?.[1]
+      : themeBlock.match(new RegExp('body\\.' + theme + '\\s*\\{([^}]*)\\}'))?.[1];
+    assert.ok(rule, theme + ' palette rule exists');
+    for (const token of requiredTokens) {
+      assert.ok(rule.includes(token + ':'), theme + ' defines ' + token);
+    }
+  }
+});
+
+test('unified theme layer explicitly covers every primary application view', () => {
+  assert.ok(themeBlock, 'unified theme stylesheet exists');
+  const views = [
+    'tab-dashboard', 'tab-markets', 'tab-toman', 'tab-chart', 'tab-trade',
+    'tab-assets', 'tab-orders', 'tab-history', 'tab-admin', 'tab-settings'
+  ];
+  for (const view of views) {
+    assert.ok(themeBlock.includes('#' + view), 'theme layer covers #' + view);
+  }
+  assert.match(themeBlock, /--app-bg\s*:\s*var\(--ui-bg\)/, 'legacy app tokens bridge to canonical UI tokens');
+  assert.match(themeBlock, /--bg\s*:\s*var\(--ui-bg\)/, 'legacy component tokens bridge to canonical UI tokens');
+  assert.match(themeBlock, /#authView/, 'authentication view is covered');
+});
+
+test('unified theme system retains mobile layout safeguards', () => {
+  assert.match(themeBlock, /@media\s*\(max-width\s*:\s*700px\)/, 'mobile breakpoint exists');
+  for (const view of ['tab-dashboard', 'tab-markets', 'tab-trade', 'tab-settings']) {
+    assert.ok(themeBlock.includes('#' + view), 'mobile-covered view is present: ' + view);
+  }
+});
