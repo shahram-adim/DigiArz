@@ -88,6 +88,21 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         document.getElementById('appView')?.classList.add('app-view-active');
       });
 
+      // The asset-detail chart is intentionally opened from a market row,
+      // not a primary navigation tab. Expose its real section for theme audit.
+      await page.evaluate(() => document.getElementById('tab-chart')?.classList.remove('hidden'));
+      const chartView = page.locator('#tab-chart');
+      await expectVisible(chartView, theme + ' asset detail chart');
+      assert.ok((await chartView.innerText()).trim().length > 100, theme + ' chart detail must render meaningful content');
+      const chartTheme = await page.evaluate(() => ({
+        theme: ['dark','light','luxury'].find(x => document.body.classList.contains(x + '-theme')),
+        bg: getComputedStyle(document.querySelector('#tab-chart')).backgroundColor,
+        text: getComputedStyle(document.querySelector('#tab-chart')).color
+      }));
+      assert.equal(chartTheme.theme, theme, theme + ' chart must inherit the selected theme');
+      await chartView.screenshot({ path: '/tmp/digiarz-' + theme + '-chart.png' });
+      await page.evaluate(() => document.getElementById('tab-chart')?.classList.add('hidden'));
+
       for (const id of appViews) {
         const button = page.locator('.tabs [data-tab="' + id + '"]');
         if (id === 'admin') continue; // Admin navigation is permission-gated.
