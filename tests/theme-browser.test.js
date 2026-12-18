@@ -59,7 +59,7 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
       // Reveal its real app container in the isolated visual fixture before measuring tab layouts.
       await page.evaluate(() => document.getElementById('appView').classList.add('app-view-active'));
 
-      for (const id of ['authView', 'tab-dashboard', 'tab-markets']) {
+      for (const id of requiredViews) {
         await page.evaluate(viewId => {
           const node = document.getElementById(viewId);
           node.style.setProperty('display', 'block', 'important');
