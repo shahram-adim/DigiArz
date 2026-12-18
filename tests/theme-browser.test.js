@@ -25,8 +25,10 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
     await page.goto('http://127.0.0.1:' + server.address().port, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
 
-    const requiredViews = ['authView', 'tab-dashboard', 'tab-markets', 'tab-toman', 'tab-chart',
+    const authView = 'authView';
+    const appViews = ['tab-dashboard', 'tab-markets', 'tab-toman', 'tab-chart',
       'tab-trade', 'tab-assets', 'tab-orders', 'tab-history', 'tab-admin', 'tab-settings'];
+    const requiredViews = [authView, ...appViews];
     const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), requiredViews);
     assert.deepEqual(missing, [], 'all primary views must exist in the real document');
 
@@ -55,9 +57,13 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
       }
       paletteSnapshots[theme] = snapshot;
 
-      // Isolated authenticated-page fixture: remove the login screen and reveal the real app shell.
-      // The previous fixture left #authView visible and only toggled app-view-active,
-      // so every screenshot actually captured the login screen instead of its target tab.
+      // Capture the actual login screen separately while it is the active view.
+      const authBox = await page.locator('#authView').boundingBox();
+      assert.ok(authBox && authBox.width > 0 && authBox.height > 0, theme + ' authView must be visible');
+      await page.screenshot({ path: '/tmp/digiarz-' + theme + '-authView.png', fullPage: false });
+
+      // Switch the fixture to the authenticated app shell. Never force authView visible
+      // again while capturing the dashboard and the other application tabs.
       await page.evaluate(() => {
         document.getElementById('authView').classList.add('hidden');
         const app = document.getElementById('appView');
@@ -65,7 +71,7 @@ test('real Chromium renders auth, dashboard and markets under all three themes',
         app.classList.add('app-view-active');
       });
 
-      for (const id of requiredViews) {
+      for (const id of appViews) {
         await page.evaluate(viewId => {
           const node = document.getElementById(viewId);
           node.style.setProperty('display', 'block', 'important');
