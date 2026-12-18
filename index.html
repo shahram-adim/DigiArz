@@ -4838,5 +4838,129 @@ body.dark-theme :is(.auth-visual,.auth-reference-visual,.da-v2-hero,.da-v2-hero-
 }
 </style>
 
+
+<style id="digiarz-theme-cascade-override-20261218">
+/* Fix: legacy ID-scoped !important rules were outranking the previous global theme layer. */
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout{
+ background:var(--app-bg)!important;color:var(--app-text)!important;
+ border:1px solid var(--app-border)!important;box-shadow:var(--app-shadow)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout .auth-reference-visual{
+ background:linear-gradient(145deg,var(--app-surface-2),var(--app-bg) 72%)!important;
+ border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout .auth-form{
+ background:linear-gradient(145deg,var(--app-surface),var(--app-bg))!important;
+ border:1px solid var(--app-border)!important;color:var(--app-text)!important;
+ box-shadow:var(--app-shadow)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-brand-lockup,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-brand-lockup strong,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-monogram,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-market-copy h1 span,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-kicker,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form h2{
+ color:var(--app-accent)!important;text-shadow:none!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-brand-lockup em,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-market-copy>p,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-coin-row,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-intro,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .field label,
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-security{
+ color:var(--app-muted)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .ref-live-pill{
+ background:var(--app-surface-2)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form input{
+ background:var(--app-field)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form input::placeholder{
+ color:var(--app-muted)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-actions button{
+ background:var(--app-accent)!important;color:var(--app-bg)!important;border-color:var(--app-accent)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-actions #signupBtn{
+ background:var(--app-surface-2)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form #forgotBtn{
+ color:var(--app-accent)!important;border-color:var(--app-border)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #authView .auth-form .auth-security{
+ border-top-color:var(--app-border)!important;
+}
+
+/* Dashboard v2: replace fixed navy gradients with the selected theme surfaces. */
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-glass,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-coin-card,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-quick-grid button,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-panel,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-account-stats>.da-v2-stat{
+ background:linear-gradient(145deg,var(--app-surface-2),var(--app-surface))!important;
+ border-color:var(--app-border)!important;color:var(--app-text)!important;
+ box-shadow:var(--app-shadow)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero h1,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero h2,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-v2-hero p,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-coin-card,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-identity,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-price,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-toman{
+ color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-toolbar,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-search,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard .da-market-sort{
+ background:var(--app-field)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+
+/* Market page: outrank the old #tab-markets-scoped fixed-color components. */
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-categories,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .volatility-panel,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .gainers-panel,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-board-head,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-section-caption{
+ background:linear-gradient(145deg,var(--app-surface-2),var(--app-surface))!important;
+ border-color:var(--app-border)!important;color:var(--app-text)!important;
+ box-shadow:var(--app-shadow);
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34 h1,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34 h2,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-hero-v34 p,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-section-caption strong{
+ color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-categories .category-btn{
+ background:var(--app-surface-2)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-categories .category-btn.active{
+ background:var(--app-accent)!important;border-color:var(--app-accent)!important;color:var(--app-bg)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-tools-primary input,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-tools-primary select{
+ background:var(--app-field)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets #marketList>.coin,
+body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets .market-board-v34 .coin{
+ background:var(--app-surface)!important;border-color:var(--app-border)!important;color:var(--app-text)!important;
+}
+body.light-theme #authView.auth-reference-layout .ref-earth{
+ filter:drop-shadow(0 12px 24px rgba(36,58,86,.14))!important;
+}
+body.luxury-theme #authView.auth-reference-layout .ref-earth{
+ filter:drop-shadow(0 14px 28px rgba(0,0,0,.32))!important;
+}
+@media(max-width:700px){
+ body:is(.dark-theme,.light-theme,.luxury-theme) #authView.auth-reference-layout,
+ body:is(.dark-theme,.light-theme,.luxury-theme) #tab-dashboard,
+ body:is(.dark-theme,.light-theme,.luxury-theme) #tab-markets{min-width:0!important;max-width:100%!important}
+}
+</style>
+
 </body>
 </html>
