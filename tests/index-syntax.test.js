@@ -524,3 +524,18 @@ test('Stop-Limit active list reads child Limit execution state with same-user sc
   assert.ok(body.includes("if(childResult.error)"), 'child read failures are shown without hiding the parent order');
   assert.ok(body.includes("else if(!child)"), 'missing child rows produce an explicit review state');
 });
+
+
+test('approved three-theme page composition and current dashboard surfaces are restored', () => {
+  assert.match(html, /id="digiarz-approved-layout-20261121"/);
+  assert.match(html, /#authView\.auth-reference-layout\{display:flex!important;flex-direction:column!important/);
+  assert.match(html, /\.wrap:has\(#authView:not\(\.hidden\)\)>\.top\{display:none!important\}/);
+  assert.match(html, /body\.light-theme\{--bg:#edf3f7/);
+  assert.match(html, /body\.luxury-theme\{[\s\S]*?--bg:#0c1024/);
+  assert.match(html, /id="digiarz-current-dashboard-theme-completion-20261218"/);
+  for (const theme of ['dark','light','luxury']) {
+    assert.match(html, new RegExp('body\\.' + theme + '-theme #tab-dashboard'));
+  }
+  assert.match(html, /#tab-dashboard \.dashboard-market-preview\.da-v2-market-list\{grid-template-columns:minmax\(0,1fr\)!important\}/);
+  assert.match(html, /#tab-markets \.market-board-v34 \.coin/);
+});
