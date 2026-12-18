@@ -2688,6 +2688,7 @@ function handleCoinLogoError(img){
  if(img.classList.contains('asset-logo')&&holder?.classList.contains('asset-detail-head')){const fallback=document.createElement('span');fallback.className='asset-logo coin-logo-fallback';fallback.textContent=symbol.slice(0,1)||'؟';fallback.setAttribute('aria-label',`نماد ${symbol}`);img.replaceWith(fallback);return}
  img.style.display='none';if(holder){holder.classList.add('coin-logo-fallback');holder.textContent=symbol.slice(0,1)||'؟';holder.setAttribute('aria-label',`نماد ${symbol}`)}
 }
+window.handleCoinLogoError=handleCoinLogoError;
 function coinLogo(symbol,sizeClass='coin-icon',imageUrl=''){const clean=cleanCoinSymbol(symbol),custom=safeCoinImageUrl(imageUrl)||getCoinLogoImageUrl(clean),initial=custom||logoUrl(clean);return `<span class="${sizeClass}" aria-label="لوگوی ${safeText(clean)}"><img src="${safeText(initial)}" data-symbol="${safeText(clean)}" data-custom-image-url="${custom?'1':'0'}" data-image-url="${safeText(custom)}" data-fallback-index="0" alt="${safeText(clean)}" loading="lazy" decoding="async" onerror="handleCoinLogoError(this)"></span>`}
 function updateQuickTradeEstimate(side){
  const symbol=String($(side+'Symbol')?.value||'').trim().toUpperCase(),amount=Number($(side+'Amount')?.value),root=$(side+'Estimate');if(!root)return;
