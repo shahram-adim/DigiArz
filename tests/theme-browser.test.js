@@ -60,7 +60,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       }
     });
 
-    const nav = page.locator('.tabs [data-tab]');
+    // Use a deterministic, explicitly-labelled FX fixture so visual snapshots exercise valid Toman rendering without touching Supabase or Production data.\n    await page.evaluate(() => window.__DigiArzTest.seedFx(600000));\n    assert.match(await page.locator('#fxRate').innerText(), /600,000|۶۰۰٬۰۰۰|۶۰۰,۰۰۰/ , 'FX fixture must render the seeded Toman rate');\n    assert.match(await page.locator('#dashboardFxRate').innerText(), /600,000|۶۰۰٬۰۰۰|۶۰۰,۰۰۰/, 'dashboard must render the seeded valid FX rate');\n\n    const nav = page.locator('.tabs [data-tab]');
     assert.ok(await nav.count() >= 9, 'desktop navigation controls must be present');
 
     const paletteSnapshots = {};
