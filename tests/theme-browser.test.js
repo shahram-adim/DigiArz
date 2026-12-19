@@ -177,6 +177,23 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         if (id === 'markets' || id === 'trade') {
           await view.scrollIntoViewIfNeeded();
           await page.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '-mobile.png' });
+          if (id === 'trade') {
+            const finalSubmit = page.locator('#tab-trade .trade-entry-grid-v35 .trade-box button[type="submit"]').last();
+            assert.ok(await finalSubmit.count() > 0, theme + ' trade form must expose a final submit control');
+            await finalSubmit.scrollIntoViewIfNeeded();
+            const clearance = await page.evaluate(() => {
+              const submit = document.querySelector('#tab-trade .trade-entry-grid-v35 .trade-box button[type="submit"]:last-of-type');
+              const nav = document.querySelector('.mobile-bottom-nav');
+              if (!submit || !nav) return null;
+              const submitRect = submit.getBoundingClientRect();
+              const navRect = nav.getBoundingClientRect();
+              return { submitBottom: submitRect.bottom, navTop: navRect.top, visible: submitRect.height > 0 };
+            });
+            assert.ok(clearance && clearance.visible, theme + ' final trade submit must be visible after scrolling');
+            assert.ok(clearance.submitBottom <= clearance.navTop + 2,
+              theme + ' final trade submit must clear the fixed mobile navigation after scrolling');
+            await page.screenshot({ path: '/tmp/digiarz-' + theme + '-trade-mobile-final.png' });
+          }
         }
         await page.setViewportSize({ width: 1440, height: 1000 });
         const hiddenOthers = await page.evaluate(current => ['dashboard','markets','toman','trade','assets','orders','history','settings'].filter(x => x !== current).map(x => ({
