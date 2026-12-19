@@ -41,3 +41,9 @@ test('unified theme system retains mobile layout safeguards', () => {
     assert.ok(themeBlock.includes('#' + view), 'mobile-covered view is present: ' + view);
   }
 });
+
+
+test('mobile trade orderbook stays readable and luxury navigation is not all-gold', () => {
+  assert.match(themeBlock, /#tab-trade \.orderbook-grid\s*,[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/, 'mobile orderbook stacks both sides for readable columns');
+  assert.match(themeBlock, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'luxury active navigation uses the indigo accent token');
+});
