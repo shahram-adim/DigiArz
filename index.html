@@ -5311,4 +5311,22 @@ html body #tab-markets .market-board-v34 .market-list>.coin>.price-stack{
 </style>
 
 
-
+<!-- DIGIARZ-MARKET-ROW-HEIGHT-HARD-CAP-20261219 -->
+<style id="digiarz-market-row-height-hard-cap">
+/* Prevent legacy theme rules from stretching each market asset into a tall empty card. */
+html body #tab-markets #marketList>.coin,
+html body #tab-markets .market-board-v34 .market-list>.coin{
+ height:76px!important;min-height:76px!important;max-height:76px!important;
+ grid-template-rows:1fr!important;align-content:center!important;
+ overflow:hidden!important;
+}
+html body #tab-markets #marketList>.coin>*,
+html body #tab-markets .market-board-v34 .market-list>.coin>*{min-height:0!important}
+@media(max-width:650px){
+ html body #tab-markets #marketList>.coin,
+ html body #tab-markets .market-board-v34 .market-list>.coin{
+  height:78px!important;min-height:78px!important;max-height:78px!important;
+  grid-template-rows:1fr 1fr!important;overflow:hidden!important;
+ }
+}
+</style>
