@@ -2092,6 +2092,155 @@ body.luxury-theme .mobile-bottom-nav button{background:transparent!important;col
 body.luxury-theme .mobile-bottom-nav button.active{background:linear-gradient(135deg,rgba(168,185,255,.18),rgba(168,185,255,.06))!important;color:var(--ui-accent-2)!important;box-shadow:inset 0 0 0 1px rgba(168,185,255,.24)!important;border-color:rgba(168,185,255,.24)!important}
 </style>
 
+
+<!-- DigiArz visual refinement: market asset layout, horizontal category icons, softer luxury palette -->
+<style id="digiarz-market-assets-luxury-refinement-20261219">
+/* Market categories: horizontal icon + label controls, with a clean single-row scroller on phones */
+#tab-markets .market-categories{
+ display:flex!important;flex-wrap:nowrap!important;align-items:stretch;gap:9px;
+ overflow-x:auto;overflow-y:hidden;padding:3px 1px 9px;margin:14px 0;
+ scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;
+}
+#tab-markets .market-categories .category-btn{
+ flex:0 0 auto;min-width:0;min-height:44px;display:inline-flex!important;
+ flex-direction:row!important;align-items:center;justify-content:center;gap:8px;
+ padding:9px 14px;white-space:nowrap;border-radius:11px;
+}
+#tab-markets .market-categories .category-btn svg{width:17px;height:17px;flex:0 0 17px}
+#tab-markets .market-categories .category-btn span{white-space:nowrap}
+/* Owned-assets rows: identity, balances and action stay aligned instead of forcing a full-width button */
+#tab-assets #assetList .asset-row{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto!important;
+ align-items:center;gap:12px;padding:13px 14px;border-radius:13px;
+}
+#tab-assets #assetList .asset-row-main{display:flex;align-items:center;gap:9px;min-width:0}
+#tab-assets #assetList .asset-row .price-stack{min-width:0;align-items:flex-start;overflow-wrap:anywhere}
+#tab-assets #assetList .asset-row>[data-open-market]{
+ grid-column:auto!important;width:auto!important;min-width:92px;white-space:nowrap;
+ padding:9px 12px;font-size:11px;border-radius:9px;
+}
+#tab-assets .asset-summary-grid .stat{min-width:0;overflow-wrap:anywhere}
+#tab-assets .asset-summary-grid .value{overflow-wrap:anywhere;line-height:1.7}
+@media(max-width:650px){
+ #tab-assets #assetList .asset-row{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;
+  gap:9px 12px;padding:11px!important;
+ }
+ #tab-assets #assetList .asset-row>[data-open-market]{
+  grid-column:1/-1!important;width:100%!important;min-height:38px;
+ }
+ #tab-assets #assetList .asset-symbol{gap:7px;font-size:12px}
+ #tab-assets #assetList .asset-logo{width:29px;height:29px;flex:0 0 29px}
+ #tab-assets #assetList .price-stack{font-size:10px}
+ #tab-assets #assetList .price-stack .price-usd,
+ #tab-assets #assetList .price-stack .price-toman{font-size:10px;line-height:1.7}
+ #tab-assets .asset-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+ #tab-assets .asset-summary-grid .stat{padding:10px}
+ #tab-assets .asset-summary-grid .value{font-size:15px}
+}
+/* Luxury becomes a visibly lighter indigo-blue glass theme, not a near-black variant */
+body.luxury-theme{
+ color-scheme:light!important;
+ --bg:#eaf1f8!important;
+ --panel:rgba(255,255,255,.82)!important;
+ --panel2:rgba(238,244,252,.9)!important;
+ --line:rgba(104,126,166,.24)!important;
+ --text:#263653!important;
+ --muted:#687b99!important;
+ --field:rgba(255,255,255,.94)!important;
+ --soft:rgba(230,239,250,.72)!important;
+ --yellow:#b18a43!important;
+ --green:#16866e!important;
+ --red:#c65368!important;
+ background:radial-gradient(ellipse at 12% 4%,rgba(164,193,232,.48),transparent 36%),radial-gradient(ellipse at 88% 18%,rgba(205,190,228,.35),transparent 32%),linear-gradient(145deg,#edf3fa,#dfeaf6 54%,#f4f1f8)!important;
+ color:var(--text)!important;
+}
+body.luxury-theme .top,
+body.luxury-theme .card,
+body.luxury-theme .stat,
+body.luxury-theme .trade-box,
+body.luxury-theme .coin,
+body.luxury-theme .performance-item,
+body.luxury-theme .indicator-panel,
+body.luxury-theme .fx-box,
+body.luxury-theme .setting-row,
+body.luxury-theme .orderbook-side,
+body.luxury-theme .gainer-card,
+body.luxury-theme .asset-row{
+ background:rgba(255,255,255,.76)!important;
+ border-color:rgba(112,135,174,.22)!important;
+ color:#293a59!important;
+ box-shadow:0 7px 22px rgba(65,88,128,.07),inset 0 1px 0 rgba(255,255,255,.88)!important;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+body.luxury-theme .top{background:rgba(247,250,255,.86)!important}
+body.luxury-theme .hero,
+body.luxury-theme .market-hero-v34{
+ background:linear-gradient(120deg,rgba(218,231,247,.96),rgba(226,230,247,.94) 58%,rgba(246,239,222,.92))!important;
+ border:1px solid rgba(133,151,190,.28)!important;
+ box-shadow:0 12px 30px rgba(73,95,137,.09)!important;
+}
+body.luxury-theme .hero-title,
+body.luxury-theme .market-hero-v34 h1,
+body.luxury-theme .brand,
+body.luxury-theme h2,
+body.luxury-theme h3,
+body.luxury-theme .market-hero-v34 p,
+body.luxury-theme .hero-sub,
+body.luxury-theme .hero-label{color:#2c3d5d!important}
+body.luxury-theme .market-hero-kicker,
+body.luxury-theme .market-hero-mark,
+body.luxury-theme .market-hero-pills svg{color:#92723b!important}
+body.luxury-theme .market-hero-pills span{background:rgba(255,255,255,.58)!important;border-color:rgba(112,135,174,.2)!important;color:#425675!important}
+body.luxury-theme button{
+ background:linear-gradient(135deg,#d9e4f4,#c9d8ee)!important;
+ color:#2d4164!important;border:1px solid rgba(111,133,173,.28)!important;
+ box-shadow:0 3px 10px rgba(67,89,132,.07)!important;
+}
+body.luxury-theme button.secondary,
+body.luxury-theme .tabs button,
+body.luxury-theme .timeframes button{
+ background:rgba(255,255,255,.72)!important;color:#435879!important;
+ border-color:rgba(112,135,174,.24)!important;box-shadow:none!important;
+}
+body.luxury-theme .tabs button.active,
+body.luxury-theme .timeframes button.active{
+ background:linear-gradient(135deg,#d7e3f5,#c5d6ef)!important;color:#253b60!important;
+ border-color:#aabedc!important;
+}
+body.luxury-theme input,
+body.luxury-theme select,
+body.luxury-theme textarea{
+ background:rgba(255,255,255,.9)!important;color:#293a59!important;
+ border-color:rgba(112,135,174,.28)!important;
+}
+body.luxury-theme input::placeholder,
+body.luxury-theme textarea::placeholder{color:#8190a8!important}
+body.luxury-theme .price-usd,
+body.luxury-theme .stat .value,
+body.luxury-theme .price-stack,
+body.luxury-theme .coin-en,
+body.luxury-theme .coin .price{color:#293a59!important}
+body.luxury-theme .price-toman{color:#92723b!important}
+body.luxury-theme .market-board-v34{background:rgba(255,255,255,.34)!important;border-color:rgba(112,135,174,.2)!important}
+body.luxury-theme .market-board-v34 .market-head{background:rgba(255,255,255,.55)!important;color:#687b99!important}
+body.luxury-theme .market-board-unit,
+body.luxury-theme .tag{background:rgba(219,204,165,.25)!important;color:#806638!important;border-color:rgba(177,138,67,.25)!important}
+body.luxury-theme .notice{background:rgba(255,255,255,.78)!important;color:#435675!important;border-color:rgba(112,135,174,.2)!important}
+body.luxury-theme #priceChart,
+body.luxury-theme #volumeChart{background:#f8fbff!important;border-color:rgba(112,135,174,.22)!important}
+body.luxury-theme .auth-form,
+body.luxury-theme #authView .auth-form{
+ background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(235,242,251,.92))!important;
+ color:#293a59!important;box-shadow:0 12px 32px rgba(65,88,128,.08)!important;
+}
+body.luxury-theme .auth-form h2,
+body.luxury-theme .auth-headline,
+body.luxury-theme .auth-intro,
+body.luxury-theme .auth-security{color:#435675!important}
+body.luxury-theme .auth-security{background:rgba(226,236,248,.72)!important;border-color:rgba(112,135,174,.2)!important}
+</style>
+
 </head>
 <body>
 <div class="wrap">
