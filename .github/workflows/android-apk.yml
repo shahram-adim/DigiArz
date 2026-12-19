@@ -17,6 +17,7 @@ on:
   push:
     branches:
       - main
+      - fix/unify-all-page-theme-tokens-20261218
     paths:
       - "index.html"
       - "manifest.webmanifest"
