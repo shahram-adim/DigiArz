@@ -5414,4 +5414,27 @@ html body.light-theme #tab-markets .market-section-caption,
 html body.light-theme #tab-markets .market-board-head{
  color:#20283a!important;
 }
+
+/* Visual audit follow-up: keep asset rows clean and favorite controls frameless across themes. */
+.coin,
+.asset-row,
+#tab-markets .coin,
+#tab-assets .asset-row,
+#tab-dashboard .coin {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.coin { border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent) !important; }
+.coin:hover,
+.coin.selected { border-color: transparent !important; }
+.favorite-btn {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 5px !important;
+}
+.favorite-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.asset-row { border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent) !important; }
 </style>
