@@ -6124,12 +6124,14 @@ body.light-theme #tab-trade .trade-entry-grid-v35 .trade-estimate{
  }
 }
 </style>
+<style id="digiarz-mobile-trade-safe-area-wrap-fix">
 /* Ensure the page can scroll the final trade controls completely above fixed mobile navigation. */
 @media(max-width:650px){
  html body:has(.mobile-bottom-nav [data-tab="trade"].active) .wrap{
   padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))!important;
  }
 }
+</style>
 
 
 <!-- DIGIARZ-LIGHT-DASHBOARD-FAVORITE-GLASS-FIX-20261219 -->
