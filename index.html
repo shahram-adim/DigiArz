@@ -2075,6 +2075,21 @@ body.dark-theme .hero,body.dark-theme .auth,body.light-theme .hero,body.light-th
 body.dark-theme .top .brand,body.light-theme .top .brand,body.luxury-theme .top .brand{color:var(--ui-text)!important}
 body.dark-theme .top button,body.light-theme .top button,body.luxury-theme .top button{border-color:var(--ui-border)!important}
 @media(max-width:700px){body.dark-theme .card,body.light-theme .card,body.luxury-theme .card{box-shadow:var(--ui-shadow)!important}body.dark-theme .mobile-bottom-nav,body.light-theme .mobile-bottom-nav,body.luxury-theme .mobile-bottom-nav{backdrop-filter:blur(18px)}}
+
+/* Mobile visual corrections from real-device viewport review */
+@media(max-width:520px){
+  body.dark-theme #tab-trade .orderbook-grid,
+  body.light-theme #tab-trade .orderbook-grid,
+  body.luxury-theme #tab-trade .orderbook-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  body.dark-theme #tab-trade .orderbook-row,
+  body.light-theme #tab-trade .orderbook-row,
+  body.luxury-theme #tab-trade .orderbook-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:9px 10px!important;font-size:10px!important}
+  body.dark-theme #tab-trade .orderbook-row span,
+  body.light-theme #tab-trade .orderbook-row span,
+  body.luxury-theme #tab-trade .orderbook-row span{min-width:0;overflow-wrap:anywhere}
+}
+body.luxury-theme .mobile-bottom-nav button{background:transparent!important;color:var(--ui-muted)!important;box-shadow:none!important;border-color:transparent!important}
+body.luxury-theme .mobile-bottom-nav button.active{background:linear-gradient(135deg,rgba(168,185,255,.18),rgba(168,185,255,.06))!important;color:var(--ui-accent-2)!important;box-shadow:inset 0 0 0 1px rgba(168,185,255,.24)!important;border-color:rgba(168,185,255,.24)!important}
 </style>
 
 </head>
