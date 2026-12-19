@@ -5764,3 +5764,21 @@ body.light-theme #tab-trade .trade-entry-grid-v35 .trade-estimate{
   padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))!important;
  }
 }
+
+
+<!-- DIGIARZ-LIGHT-DASHBOARD-FAVORITE-GLASS-FIX-20261219 -->
+<style id="digiarz-light-dashboard-favorite-glass-fix">
+/* Match dashboard favorite stars to the warm white-and-gold light palette. */
+html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-favorite{
+  background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)!important;
+  color:#b88624!important;
+  border:1px solid rgba(184,134,36,.28)!important;
+  border-radius:50%!important;
+  box-shadow:0 3px 10px rgba(145,105,35,.10)!important;
+}
+html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-favorite[aria-pressed="true"]{
+  background:linear-gradient(145deg,#fff4d6 0%,#ffedbd 100%)!important;
+  color:#936414!important;
+  border-color:rgba(184,134,36,.48)!important;
+}
+</style>
