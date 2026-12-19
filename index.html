@@ -5099,4 +5099,51 @@ html body.luxury-theme #tab-dashboard :is(#dashboardMarketPreview>.da-market-coi
  background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;
  color:var(--ui-text)!important;border-color:var(--ui-border)!important;box-shadow:var(--ui-shadow)!important;
 }
+
+/* DIGIARZ-MARKET-ROW-DENSITY-AND-THEME-FINAL */
+html body #tab-markets .market-board-v34 .market-list,
+html body #tab-markets .market-list{
+ display:flex!important;flex-direction:column!important;gap:8px!important;
+}
+html body #tab-markets .market-board-v34 .market-list>.coin,
+html body #tab-markets .market-list>.coin{
+ min-height:68px!important;padding:10px 12px!important;gap:9px!important;
+ border:1px solid var(--ui-border)!important;border-radius:13px!important;
+ background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;
+ color:var(--ui-text)!important;box-shadow:var(--ui-shadow)!important;
+ transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+html body #tab-markets .market-board-v34 .market-list>.coin:hover,
+html body #tab-markets .market-list>.coin:hover,
+html body #tab-markets .market-board-v34 .market-list>.coin.selected,
+html body #tab-markets .market-list>.coin.selected{
+ border-color:var(--ui-accent)!important;
+ background:var(--ui-surface-2)!important;
+}
+html body #tab-markets .market-list .coin-identity,
+html body #tab-markets .market-list .coin-identity b,
+html body #tab-markets .market-list .coin .price-usd{
+ color:var(--ui-text)!important;
+}
+html body #tab-markets .market-list .coin-identity .coin-en,
+html body #tab-markets .market-list .coin .coin-volume{
+ color:var(--ui-muted)!important;
+}
+html body #tab-markets .market-list .coin .price-toman{
+ color:var(--ui-accent-2)!important;
+}
+html body #tab-markets .market-list .coin .favorite-btn{
+ color:var(--ui-accent)!important;border-color:var(--ui-border)!important;
+ background:transparent!important;
+}
+html body #tab-markets .market-list .coin .coin-change{
+ border:1px solid var(--ui-border)!important;
+}
+@media(max-width:700px){
+ html body #tab-markets .market-board-v34 .market-list>.coin,
+ html body #tab-markets .market-list>.coin{
+  min-height:62px!important;padding:8px 9px!important;gap:6px 8px!important;
+  border-radius:11px!important;
+ }
+}
 </style>
