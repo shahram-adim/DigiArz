@@ -5724,12 +5724,12 @@ body.light-theme #tab-trade .trade-entry-grid-v35 .trade-estimate{
 /* Keep the entire order form reachable above the persistent mobile navigation. */
 @media(max-width:650px){
  html body #tab-trade{
-  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
-  scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))!important;
+  scroll-padding-bottom:calc(192px + env(safe-area-inset-bottom,0px))!important;
   overflow:visible!important;
  }
  html body #tab-trade .trade-entry-grid-v35{
-  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))!important;
   scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
  }
  html body #tab-trade .trade-entry-grid-v35 .trade-box{
@@ -5758,3 +5758,9 @@ body.light-theme #tab-trade .trade-entry-grid-v35 .trade-estimate{
  }
 }
 </style>
+/* Ensure the page can scroll the final trade controls completely above fixed mobile navigation. */
+@media(max-width:650px){
+ html body:has(.mobile-bottom-nav [data-tab="trade"].active) .wrap{
+  padding-bottom:calc(184px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
