@@ -5044,6 +5044,31 @@ html body #tab-assets .asset-row .favorite-btn {
 }
 </style>
 
+
+<!-- DigiArz final frameless market asset controls -->
+<style id="digiarz-final-frameless-market-assets">
+html body #tab-markets #marketList>.coin,
+html body #tab-markets .market-board-v34 .market-list>.coin,
+html body #tab-assets .asset-row,
+html body .asset-row {
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html body #tab-markets #marketList>.coin,
+html body #tab-markets .market-board-v34 .market-list>.coin {
+  border-bottom:1px solid color-mix(in srgb,var(--line) 42%,transparent)!important;
+}
+html body #tab-markets #marketList>.coin>.favorite-btn,
+html body #tab-markets .market-board-v34 .market-list>.coin>.favorite-btn,
+html body .favorite-btn {
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .favorite-btn:focus-visible {outline:2px solid var(--yellow)!important;outline-offset:3px!important}
+</style>
 </body>
 </html>
 
