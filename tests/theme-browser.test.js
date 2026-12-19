@@ -52,8 +52,9 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       currentWalletUsdt = '12.50000000';
       marketRows = [];
       currentFxIsValid = false;
-      // Trigger the same renderer through its registered UI event; renderAssets is closure-scoped.
-      document.getElementById('assetSort')?.dispatchEvent(new Event('change', { bubbles: true }));
+      // Invoke the production renderer directly: this fixture validates rendered output,
+      // and must not depend on when the app's DOM event listeners finish initializing.
+      renderAssets();
       const rows = document.querySelectorAll('#assetList .asset-row');
       if (rows.length !== 3) throw new Error('Assets fixture must render BTC and ETH holdings plus wallet-backed USDT');
       const renderedAssets = document.querySelector('#assetList')?.innerText || '';
