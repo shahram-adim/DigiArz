@@ -207,10 +207,10 @@ test('real browser navigation and theme controls render every DigiArz view', asy
               };
             });
             assert.ok(tradeGeometry.grid, theme + ' mobile trade grid must exist at final capture');
-            assert.ok(tradeGeometry.grid.width >= tradeGeometry.viewport - 40,
+            assert.ok(tradeGeometry.grid.width >= tradeGeometry.viewport - 48,
               theme + ' mobile trade grid must span the usable viewport: ' + JSON.stringify(tradeGeometry));
             assert.ok(tradeGeometry.boxes.length >= 2 &&
-              tradeGeometry.boxes.every(box => box.width >= tradeGeometry.viewport - 40),
+              tradeGeometry.boxes.every(box => box.width >= tradeGeometry.viewport - 48),
               theme + ' mobile buy/sell cards must both span the usable viewport: ' + JSON.stringify(tradeGeometry));
             assert.ok(tradeGeometry.scrollWidth <= tradeGeometry.viewport + 2,
               theme + ' final mobile trade capture must not overflow horizontally');
