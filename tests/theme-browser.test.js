@@ -52,7 +52,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       currentWalletUsdt = '12.50000000';
       marketRows = [];
       currentFxIsValid = false;
-      renderAssets();
+      // Trigger the same renderer through its registered UI event; renderAssets is closure-scoped.
+      document.getElementById('assetSort')?.dispatchEvent(new Event('change', { bubbles: true }));
       const rows = document.querySelectorAll('#assetList .asset-row');
       if (rows.length !== 2) throw new Error('Assets fixture did not render both seeded holdings');
       if (!document.querySelector('#assetList')?.innerText.includes('BTC')) {
