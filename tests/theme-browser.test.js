@@ -94,6 +94,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       // Exercise the authentication screen under the same live theme state.
       // The app shell is hidden only to expose the real auth markup for capture.
       await page.evaluate(() => {
+        document.body.classList.remove('dashboard-page-active');
+        document.body.classList.add('auth-page-active');
         document.getElementById('appView')?.classList.remove('app-view-active');
         document.getElementById('authView')?.classList.remove('hidden');
       });
@@ -109,6 +111,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.ok((await auth.innerText()).trim().length > 40, theme + ' authentication must render real content');
       await auth.screenshot({ path: '/tmp/digiarz-' + theme + '-auth.png' });
       await page.evaluate(() => {
+        document.body.classList.remove('auth-page-active');
+        document.body.classList.add('dashboard-page-active');
         document.getElementById('authView')?.classList.add('hidden');
         document.getElementById('appView')?.classList.add('app-view-active');
       });
