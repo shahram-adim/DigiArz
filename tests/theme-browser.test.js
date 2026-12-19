@@ -138,7 +138,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.ok(chartMobile.width > 0 && chartMobile.scrollWidth <= chartMobile.width + 2,
         theme + ' embedded chart mobile layout must not overflow horizontally');
       assert.ok(chartMobile.chartWidth > 0, theme + ' embedded chart must remain visible on mobile');
-      await chartSection.screenshot({ path: '/tmp/digiarz-' + theme + '-chart-mobile.png' });
+      await chartSection.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: '/tmp/digiarz-' + theme + '-chart-mobile.png' });
       await page.setViewportSize({ width: 1440, height: 1000 });
       // The production openChart() flow owns tab visibility; no class manipulation.
 
@@ -163,7 +164,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
           theme + ' ' + id + ' mobile layout must not overflow horizontally');
         assert.ok(mobileView.viewWidth > 0, theme + ' ' + id + ' must retain a visible mobile content area');
         if (id === 'markets' || id === 'trade') {
-          await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '-mobile.png' });
+          await view.scrollIntoViewIfNeeded();
+          await page.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '-mobile.png' });
         }
         await page.setViewportSize({ width: 1440, height: 1000 });
         const hiddenOthers = await page.evaluate(current => ['dashboard','markets','toman','trade','assets','orders','history','settings'].filter(x => x !== current).map(x => ({
