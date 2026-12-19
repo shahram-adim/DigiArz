@@ -5085,6 +5085,23 @@ html body .favorite-btn {
 }
 html body .favorite-btn:focus-visible {outline:2px solid var(--yellow)!important;outline-offset:3px!important}
 </style>
+
+<!-- DIGIARZ-LUXURY-MOBILE-TRADE-GRID-SPAN-FIX-20261219 -->
+<style id="digiarz-luxury-mobile-trade-grid-span-fix">
+/* The trade-entry grid was occupying only the first track of its parent on mobile. */
+@media(max-width:650px){
+ html body #tab-trade .trade-entry-grid-v35{
+  grid-column:1 / -1!important;
+  justify-self:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+ }
+ html body #tab-trade .trade-entry-grid-v35>.trade-box{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+ }
+}
+</style>
 </body>
 </html>
 
