@@ -6124,6 +6124,23 @@ body.light-theme #tab-trade .trade-entry-grid-v35 .trade-estimate{
  }
 }
 </style>
+<style id="digiarz-mobile-trade-single-column-final">
+@media(max-width:650px){
+ html body #tab-trade .trade-entry-grid-v35{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  width:100%!important;
+ }
+ html body #tab-trade .trade-entry-grid-v35>.trade-box,
+ html body #tab-trade .trade-entry-grid-v35 .trade-box{
+  grid-column:1/-1!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+ }
+}
+</style>
 <style id="digiarz-mobile-trade-safe-area-wrap-fix">
 /* Ensure the page can scroll the final trade controls completely above fixed mobile navigation. */
 @media(max-width:650px){
