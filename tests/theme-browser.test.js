@@ -55,7 +55,11 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       // Trigger the same renderer through its registered UI event; renderAssets is closure-scoped.
       document.getElementById('assetSort')?.dispatchEvent(new Event('change', { bubbles: true }));
       const rows = document.querySelectorAll('#assetList .asset-row');
-      if (rows.length !== 2) throw new Error('Assets fixture did not render both seeded holdings');
+      if (rows.length !== 3) throw new Error('Assets fixture must render BTC and ETH holdings plus wallet-backed USDT');
+      const renderedAssets = document.querySelector('#assetList')?.innerText || '';
+      for (const symbol of ['BTC', 'ETH', 'USDT']) {
+        if (!renderedAssets.includes(symbol)) throw new Error('Assets fixture is missing ' + symbol + ' holding');
+      }
       if (!document.querySelector('#assetList')?.innerText.includes('BTC')) {
         throw new Error('Assets fixture is missing the BTC holding');
       }
