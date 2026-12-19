@@ -123,7 +123,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       // Do not capture an empty chart while the production request is still pending.
       await page.waitForFunction(() => {
         const message = document.getElementById('chartMessage')?.textContent || '';
-        return /\\d+ کندل دریافت شد|نمودار بارگذاری نشد:/.test(message);
+        return /\d+ کندل دریافت شد|نمودار بارگذاری نشد:/.test(message);
       }, { timeout: 30000 });
       assert.equal(await page.locator('#tradePairBadge').innerText(), marketSymbol, theme + ' trade chart must show the clicked market symbol');
       assert.ok((await chartSection.innerText()).trim().length > 80, theme + ' embedded chart must render meaningful content');
