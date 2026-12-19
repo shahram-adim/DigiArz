@@ -5717,3 +5717,44 @@ body.light-theme #tab-trade .trade-entry-grid-v35 .trade-estimate{
   color:#667085!important;
 }
 </style>
+
+
+<!-- DIGIARZ-MOBILE-TRADE-SAFE-AREA-FINAL-20261219 -->
+<style id="digiarz-mobile-trade-safe-area-final">
+/* Keep the entire order form reachable above the persistent mobile navigation. */
+@media(max-width:650px){
+ html body #tab-trade{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
+  overflow:visible!important;
+ }
+ html body #tab-trade .trade-entry-grid-v35{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;
+ }
+ html body #tab-trade .trade-entry-grid-v35 .trade-box{
+  position:relative!important;z-index:1!important;
+  min-height:0!important;padding-bottom:22px!important;
+ }
+ html body #tab-trade .trade-entry-grid-v35 .trade-box>button,
+ html body #tab-trade .trade-entry-grid-v35 .trade-box button[type="submit"]{
+  display:block!important;width:100%!important;min-height:48px!important;
+  position:relative!important;z-index:2!important;
+ }
+ html body #tab-trade .trade-entry-grid-v35 .trade-box :is(input,select){
+  box-sizing:border-box!important;max-width:100%!important;
+ }
+ html body.luxury-theme #tab-trade .trade-entry-grid-v35 .trade-box{
+  background:linear-gradient(145deg,rgba(24,34,76,.98),rgba(14,22,55,.98))!important;
+  border:1px solid rgba(132,157,255,.28)!important;
+  color:#f4f6ff!important;
+ }
+ html body.luxury-theme #tab-trade .trade-entry-grid-v35 .trade-box .field>label{
+  color:#e7ebff!important;
+ }
+ html body.luxury-theme #tab-trade .trade-entry-grid-v35 .trade-box :is(input,select){
+  background:rgba(255,255,255,.08)!important;color:#fff!important;
+  border-color:rgba(160,177,255,.32)!important;
+ }
+}
+</style>
