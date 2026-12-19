@@ -122,6 +122,17 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         const text = (await view.innerText()).trim();
         assert.ok(text.length > 40, theme + ' ' + id + ' must contain real page content');
         await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '.png' });
+        // Check every individual view at a phone viewport, not only the final settings page.
+        await page.setViewportSize({ width: 390, height: 844 });
+        const mobileView = await page.evaluate(() => ({
+          width: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          viewWidth: document.querySelector('main')?.getBoundingClientRect().width || 0
+        }));
+        assert.ok(mobileView.width > 0 && mobileView.scrollWidth <= mobileView.width + 2,
+          theme + ' ' + id + ' mobile layout must not overflow horizontally');
+        assert.ok(mobileView.viewWidth > 0, theme + ' ' + id + ' must retain a visible mobile content area');
+        await page.setViewportSize({ width: 1440, height: 1000 });
         const hiddenOthers = await page.evaluate(current => ['dashboard','markets','toman','trade','assets','orders','history','settings'].filter(x => x !== current).map(x => ({
           id:x, hidden:document.getElementById('tab-' + x).classList.contains('hidden')
         })), id);
