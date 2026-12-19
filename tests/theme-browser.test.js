@@ -178,11 +178,11 @@ test('real browser navigation and theme controls render every DigiArz view', asy
           await view.scrollIntoViewIfNeeded();
           await page.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '-mobile.png' });
           if (id === 'trade') {
-            const finalSubmit = page.locator('#tab-trade .trade-entry-grid-v35 .trade-box button[type="submit"]').last();
+            const finalSubmit = page.locator('#tab-trade .trade-entry-grid-v35 .trade-box #buyBtn, #tab-trade .trade-entry-grid-v35 .trade-box #sellBtn').last();
             assert.ok(await finalSubmit.count() > 0, theme + ' trade form must expose a final submit control');
             await finalSubmit.scrollIntoViewIfNeeded();
             const clearance = await page.evaluate(() => {
-              const submit = document.querySelector('#tab-trade .trade-entry-grid-v35 .trade-box button[type="submit"]:last-of-type');
+              const submit = document.querySelector('#tab-trade .trade-entry-grid-v35 .trade-box #buyBtn, #tab-trade .trade-entry-grid-v35 .trade-box #sellBtn:last-of-type');
               const nav = document.querySelector('.mobile-bottom-nav');
               if (!submit || !nav) return null;
               const submitRect = submit.getBoundingClientRect();
