@@ -29,7 +29,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.goto('http://127.0.0.1:' + server.address().port + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:' + server.address().port + '/index.html?test=1', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(800);
 
     const allViews = ['dashboard','markets','toman','chart','trade','assets','orders','history','admin','settings'];
@@ -45,16 +45,10 @@ test('real browser navigation and theme controls render every DigiArz view', asy
     // Seed deterministic, non-sensitive demo holdings for the Assets visual fixture.
     // This exercises the production renderer without a live Supabase account or Production data.
     await page.evaluate(() => {
-      assetRows = [
+      window.__DigiArzTest.seedAssets([
         { asset: 'BTC', balance: '0.12500000' },
         { asset: 'ETH', balance: '2.50000000' }
-      ];
-      currentWalletUsdt = '12.50000000';
-      marketRows = [];
-      currentFxIsValid = false;
-      // Invoke the production renderer directly: this fixture validates rendered output,
-      // and must not depend on when the app's DOM event listeners finish initializing.
-      renderAssets();
+      ], '12.50000000');
       const rows = document.querySelectorAll('#assetList .asset-row');
       if (rows.length !== 3) throw new Error('Assets fixture must render BTC and ETH holdings plus wallet-backed USDT');
       const renderedAssets = document.querySelector('#assetList')?.innerText || '';
