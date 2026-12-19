@@ -39,6 +39,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
 
     // Model an authenticated session boundary only; all page and theme changes below use real UI handlers.
     await page.evaluate(() => {
+      document.body.classList.remove('auth-page-active');
+      document.body.classList.add('dashboard-page-active');
       document.getElementById('authView')?.classList.add('hidden');
       document.getElementById('appView')?.classList.add('app-view-active');
     });
