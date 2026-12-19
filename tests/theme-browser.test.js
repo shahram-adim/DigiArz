@@ -110,6 +110,17 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       }));
       assert.equal(chartTheme.theme, theme, theme + ' chart must inherit the selected theme');
       await chartSection.screenshot({ path: '/tmp/digiarz-' + theme + '-chart.png' });
+      // Verify the actual embedded chart workspace at phone width as a separate surface.
+      await page.setViewportSize({ width: 390, height: 844 });
+      const chartMobile = await page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        chartWidth: document.querySelector('#tab-trade #chartSection')?.getBoundingClientRect().width || 0
+      }));
+      assert.ok(chartMobile.width > 0 && chartMobile.scrollWidth <= chartMobile.width + 2,
+        theme + ' embedded chart mobile layout must not overflow horizontally');
+      assert.ok(chartMobile.chartWidth > 0, theme + ' embedded chart must remain visible on mobile');
+      await page.setViewportSize({ width: 1440, height: 1000 });
       // The production openChart() flow owns tab visibility; no class manipulation.
 
       for (const id of appViews) {
@@ -139,6 +150,29 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         assert.ok(hiddenOthers.every(x => x.hidden), theme + ' ' + id + ' navigation must hide other views');
       }
 
+      // Admin is permission-gated in production. Test its real mobile view only when
+      // the current test session is actually granted the admin navigation control.
+      const adminButton = page.locator('.tabs [data-tab="admin"]');
+      const adminAvailable = await adminButton.isVisible();
+      if (adminAvailable) {
+        await adminButton.click();
+        const adminView = page.locator('#tab-admin');
+        await expectVisible(adminView, theme + ' authorized admin view');
+        assert.ok((await adminView.innerText()).trim().length > 40, theme + ' admin view must render meaningful content');
+        await page.setViewportSize({ width: 390, height: 844 });
+        const adminMobile = await page.evaluate(() => ({
+          width: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          viewWidth: document.querySelector('#tab-admin')?.getBoundingClientRect().width || 0
+        }));
+        assert.ok(adminMobile.width > 0 && adminMobile.scrollWidth <= adminMobile.width + 2,
+          theme + ' authorized admin mobile layout must not overflow horizontally');
+        assert.ok(adminMobile.viewWidth > 0, theme + ' authorized admin view must remain visible on mobile');
+        await adminView.screenshot({ path: '/tmp/digiarz-' + theme + '-admin.png' });
+      } else {
+        assert.equal(await page.locator('#adminTabBtn').evaluate(el => getComputedStyle(el).display), 'none',
+          theme + ' admin navigation must remain hidden without authorization');
+      }
       await page.setViewportSize({ width: 390, height: 844 });
       const mobile = await page.evaluate(() => ({ width:document.documentElement.clientWidth, scrollWidth:document.documentElement.scrollWidth }));
       assert.ok(mobile.width > 0 && mobile.scrollWidth <= mobile.width + 2, theme + ' mobile layout must not overflow');
