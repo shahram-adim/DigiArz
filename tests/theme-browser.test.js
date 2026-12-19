@@ -42,6 +42,24 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       document.getElementById('authView')?.classList.add('hidden');
       document.getElementById('appView')?.classList.add('app-view-active');
     });
+    // Seed deterministic, non-sensitive demo holdings for the Assets visual fixture.
+    // This exercises the production renderer without a live Supabase account or Production data.
+    await page.evaluate(() => {
+      assetRows = [
+        { asset: 'BTC', balance: '0.12500000' },
+        { asset: 'ETH', balance: '2.50000000' }
+      ];
+      currentWalletUsdt = '12.50000000';
+      marketRows = [];
+      currentFxIsValid = false;
+      renderAssets();
+      const rows = document.querySelectorAll('#assetList .asset-row');
+      if (rows.length !== 2) throw new Error('Assets fixture did not render both seeded holdings');
+      if (!document.querySelector('#assetList')?.innerText.includes('BTC')) {
+        throw new Error('Assets fixture is missing the BTC holding');
+      }
+    });
+
     const nav = page.locator('.tabs [data-tab]');
     assert.ok(await nav.count() >= 9, 'desktop navigation controls must be present');
 
