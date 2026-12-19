@@ -2238,8 +2238,8 @@ body.dark-theme .top button,body.light-theme .top button,body.luxury-theme .top 
   <div id="marketCategories" class="market-categories"></div>
   <div class="market-tools market-tools-primary"><input id="marketSearch" type="search" aria-label="جست‌وجوی ارز در بازار" placeholder="جست‌وجوی نماد؛ مثل BTC یا ETH" dir="auto"><select id="marketCurrencyMode" aria-label="واحد نمایش قیمت"><option value="both">نمایش دلار و تومان</option><option value="usd">فقط دلار</option><option value="toman">فقط تومان</option></select><select id="marketSort" aria-label="مرتب‌سازی فهرست بازار"><option value="symbol">مرتب‌سازی: نماد</option><option value="change-desc">بیشترین افزایش ۲۴ ساعته</option><option value="change-asc">بیشترین کاهش ۲۴ ساعته</option><option value="price-desc">قیمت: بیشترین</option><option value="price-asc">قیمت: کمترین</option><option value="volume-desc">بیشترین حجم معاملات ۲۴ ساعته</option></select></div>
   <div class="volatility-panel" aria-live="polite"><div class="volatility-title">نمای نوسان بازار در ۲۴ ساعت گذشته</div><div class="volatility-grid"><div class="volatility-stat"><small>میانگین تغییر بازار</small><strong id="marketAvgChange">—</strong></div><div class="volatility-stat"><small>بیشترین افزایش</small><strong id="marketTopGain">—</strong></div><div class="volatility-stat"><small>بیشترین کاهش</small><strong id="marketTopLoss">—</strong></div></div><div class="volatility-updated" id="marketTickerUpdated">در انتظار دریافت داده‌های ۲۴ ساعته بازارهای جهانی</div></div>
-  <section class="gainers-panel" aria-live="polite"><div class="gainers-head"><strong><i data-lucide="trending-up" aria-hidden="true"></i> ۵ ارز با بیشترین افزایش</strong><small>درصد تغییر ۲۴ ساعته</small></div><div id="topGainersList" class="gainers-grid"><div class="muted small">در انتظار دریافت اطلاعات بازار…</div></div><button type="button" id="allGainersBtn" class="gainers-more"><i data-lucide="arrow-left" aria-hidden="true"></i> مشاهده همه ارزهای افزایشی</button></section>
-  <section class="gainers-panel losers-panel" aria-live="polite"><div class="gainers-head"><strong><i data-lucide="trending-down" aria-hidden="true"></i> ۵ ارز با بیشترین کاهش</strong><small>درصد تغییر ۲۴ ساعته</small></div><div id="topLosersList" class="gainers-grid"><div class="muted small">در انتظار دریافت اطلاعات بازار…</div></div><button type="button" id="allLosersBtn" class="gainers-more"><i data-lucide="arrow-left" aria-hidden="true"></i> مشاهده همه ارزهای کاهشی</button></section>
+
+
   <section class="top-assets-panel" aria-live="polite"><div class="gainers-head"><strong>۱۰ ارز برتر بازار</strong><small>بر اساس حجم معاملات ۲۴ ساعته · پیمایش افقی</small></div><div id="topAssetsList" class="top-assets-strip"><div class="muted small">در انتظار دریافت اطلاعات بازار…</div></div></section>
   
   <div class="market-board-v34"><div class="market-board-head"><div><strong>فهرست دارایی‌ها</strong><small>برای مشاهده جزئیات و نمودار، یک ارز را انتخاب کن</small></div><span class="market-board-unit">قیمت مرجع · USDT</span></div><div class="market-head">لوگو و نام فارسی ارز / واحد قیمت دلخواه — برای ورود به صفحه اختصاصی، روی لوگو یا نام ارز بزنید</div><div id="marketList" class="market-list"><div class="muted small">در حال دریافت قیمت‌ها…</div></div><div id="autoMarketStatus" class="market-note" aria-live="polite">فهرست ارزها پس از ورود به‌صورت خودکار با بازار به‌روزرسانی می‌شود.</div></div>
@@ -5311,48 +5311,4 @@ html body #tab-markets .market-board-v34 .market-list>.coin>.price-stack{
 </style>
 
 
-<!-- DIGIARZ-TOP-GAINERS-COMPACT-CARDS-20261219 -->
-<style id="digiarz-top-gainers-compact-cards">
-/* Compact the actual four-child gainers/losers rows; prevent inherited button sizing from creating empty panels. */
-html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card{
- display:grid!important;
- grid-template-columns:36px minmax(0,1fr) auto auto!important;
- grid-template-rows:minmax(42px,auto)!important;
- align-items:center!important;align-content:center!important;
- justify-content:stretch!important;
- width:100%!important;height:auto!important;min-height:56px!important;
- max-height:72px!important;box-sizing:border-box!important;
- padding:7px 10px!important;margin:0!important;gap:8px!important;
- line-height:1.35!important;overflow:hidden!important;
- background:linear-gradient(145deg,var(--ui-surface-2),var(--ui-surface))!important;
- color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;
- border-radius:11px!important;box-shadow:none!important;
-}
-html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>.coin-icon{
- grid-column:1!important;grid-row:1!important;width:30px!important;height:30px!important;
- min-width:30px!important;max-width:30px!important;margin:0!important;
-}
-html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>span:nth-child(2){
- grid-column:2!important;grid-row:1!important;display:grid!important;gap:2px!important;
- min-width:0!important;align-content:center!important;overflow:hidden!important;
-}
-html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>strong{
- grid-column:3!important;grid-row:1!important;white-space:nowrap!important;
- font-size:11px!important;line-height:1.3!important;
-}
-html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>span:nth-child(4){
- grid-column:4!important;grid-row:1!important;white-space:nowrap!important;
- font-size:9px!important;line-height:1.3!important;
-}
-html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card.loser-card>strong{color:var(--red)!important}
-@media(max-width:520px){
- html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card{
-  grid-template-columns:32px minmax(0,1fr) auto!important;
-  min-height:52px!important;max-height:64px!important;padding:6px 8px!important;gap:7px!important;
- }
- html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>.coin-icon{grid-column:1!important;width:27px!important;height:27px!important;min-width:27px!important}
- html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>span:nth-child(2){grid-column:2!important}
- html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>strong{grid-column:3!important}
- html body #tab-markets :is(#topGainersList,#topLosersList)>.gainer-card>span:nth-child(4){display:none!important}
-}
-</style>
+
