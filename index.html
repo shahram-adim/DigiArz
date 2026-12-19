@@ -5974,3 +5974,19 @@ html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-favorite
   border-color:rgba(184,134,36,.48)!important;
 }
 </style>
+
+<style id="digiarz-dashboard-auth-chrome-isolation-20261219">
+/* Never leave any login-only chrome above/beside the dashboard after a valid session. */
+body.dashboard-page-active .auth-top-banner,
+body.dashboard-page-active #loginDailyAd,
+body.dashboard-page-active #authView {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.auth-page-active #appView {
+  display: none !important;
+  visibility: hidden !important;
+}
+</style>
+<!-- DigiArz dashboard auth chrome isolation -->
