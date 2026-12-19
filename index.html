@@ -5147,3 +5147,27 @@ html body #tab-markets .market-list .coin .coin-change{
  }
 }
 </style>
+
+
+<!-- DIGIARZ-LUXURY-MARKET-PRICE-CHIP-NEUTRALIZE-20261219 -->
+<style id="digiarz-luxury-market-price-chip-neutralize">
+/* Market prices are typography, not gold-filled badges. Keep the row surface calm. */
+html body.dark-theme #tab-markets .market-list .coin :is(.price-usd,.price-toman),
+html body.light-theme #tab-markets .market-list .coin :is(.price-usd,.price-toman),
+html body.luxury-theme #tab-markets .market-list .coin :is(.price-usd,.price-toman),
+html body.dark-theme #tab-markets .market-board-v34 .coin :is(.price-usd,.price-toman),
+html body.light-theme #tab-markets .market-board-v34 .coin :is(.price-usd,.price-toman),
+html body.luxury-theme #tab-markets .market-board-v34 .coin :is(.price-usd,.price-toman){
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;
+}
+html body.luxury-theme #tab-markets .market-list .coin .price-usd,
+html body.luxury-theme #tab-markets .market-board-v34 .coin .price-usd{color:var(--ui-text)!important}
+html body.luxury-theme #tab-markets .market-list .coin .price-toman,
+html body.luxury-theme #tab-markets .market-board-v34 .coin .price-toman{color:var(--ui-accent-2)!important}
+html body.luxury-theme #tab-markets .market-list .coin .coin-source,
+html body.luxury-theme #tab-markets .market-board-v34 .coin .coin-source,
+html body.luxury-theme #tab-markets .market-list .coin .coin-volume,
+html body.luxury-theme #tab-markets .market-board-v34 .coin .coin-volume{color:var(--ui-muted)!important}
+</style>
