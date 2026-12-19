@@ -192,6 +192,28 @@ test('real browser navigation and theme controls render every DigiArz view', asy
             assert.ok(clearance && clearance.visible, theme + ' final trade submit must be visible after scrolling');
             assert.ok(clearance.submitBottom <= clearance.navTop + 2,
               theme + ' final trade submit must clear the fixed mobile navigation after scrolling');
+            const tradeGeometry = await page.evaluate(() => {
+              const grid = document.querySelector('#tab-trade .trade-entry-grid-v35');
+              const boxes = [...document.querySelectorAll('#tab-trade .trade-entry-grid-v35 .trade-box')];
+              const rect = el => {
+                const r = el.getBoundingClientRect();
+                return { left: r.left, right: r.right, width: r.width, top: r.top, bottom: r.bottom };
+              };
+              return {
+                viewport: document.documentElement.clientWidth,
+                scrollWidth: document.documentElement.scrollWidth,
+                grid: grid ? rect(grid) : null,
+                boxes: boxes.map(rect)
+              };
+            });
+            assert.ok(tradeGeometry.grid, theme + ' mobile trade grid must exist at final capture');
+            assert.ok(tradeGeometry.grid.width >= tradeGeometry.viewport - 40,
+              theme + ' mobile trade grid must span the usable viewport: ' + JSON.stringify(tradeGeometry));
+            assert.ok(tradeGeometry.boxes.length >= 2 &&
+              tradeGeometry.boxes.every(box => box.width >= tradeGeometry.viewport - 40),
+              theme + ' mobile buy/sell cards must both span the usable viewport: ' + JSON.stringify(tradeGeometry));
+            assert.ok(tradeGeometry.scrollWidth <= tradeGeometry.viewport + 2,
+              theme + ' final mobile trade capture must not overflow horizontally');
             await page.screenshot({ path: '/tmp/digiarz-' + theme + '-trade-mobile-final.png' });
           }
         }
