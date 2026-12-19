@@ -5003,6 +5003,47 @@ body.luxury-theme #authView #recoveryPanel{
 }
 </style>
 
+
+<!-- DIGIARZ-UNFRAMED-MARKET-ASSET-ROWS-20261219 -->
+<style id="digiarz-unframed-market-asset-rows">
+/* Final cascade override: market rows stay flat; only a quiet separator remains. */
+html body #tab-markets .market-board-v34 .market-list>.coin,
+html body #tab-markets .market-list>.coin,
+html body #tab-markets #marketList>.coin,
+html body #tab-assets .asset-row,
+html body #tab-dashboard .da-v2-market-list>.coin,
+html body #tab-dashboard #dashboardMarketPreview>.da-market-coin-card {
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+ background-image:none!important;
+}
+html body #tab-markets .market-board-v34 .market-list>.coin,
+html body #tab-markets .market-list>.coin,
+html body #tab-markets #marketList>.coin,
+html body #tab-assets .asset-row {
+ border-bottom:1px solid color-mix(in srgb,var(--ui-border) 42%,transparent)!important;
+}
+html body #tab-markets .market-board-v34 .market-list>.coin:hover,
+html body #tab-markets .market-list>.coin:hover,
+html body #tab-markets #marketList>.coin:hover,
+html body #tab-markets .market-board-v34 .market-list>.coin.selected,
+html body #tab-markets .market-list>.coin.selected {
+ border-color:color-mix(in srgb,var(--ui-border) 42%,transparent)!important;
+ box-shadow:none!important;
+ background:color-mix(in srgb,var(--ui-accent) 4%,transparent)!important;
+}
+html body #tab-markets .market-list>.coin>.favorite-btn,
+html body #tab-markets #marketList>.coin>.favorite-btn,
+html body #tab-assets .asset-row .favorite-btn {
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+}
+</style>
+
 </body>
 </html>
 
