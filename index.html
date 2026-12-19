@@ -6183,3 +6183,11 @@ body.auth-page-active #appView {
 }
 </style>
 <!-- DigiArz dashboard auth chrome isolation -->
+
+<style id="digiarz-mobile-trade-remove-duplicate-scroll-gap-20261219">
+/* The outer app shell already reserves room for the fixed bottom nav; avoid stacking a second large spacer inside the trade view. */
+@media(max-width:650px){
+ html body #tab-trade{padding-bottom:0!important;scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
+ html body #tab-trade .trade-entry-grid-v35{padding-bottom:0!important;scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
+}
+</style>
