@@ -5171,3 +5171,36 @@ html body.luxury-theme #tab-markets .market-board-v34 .coin .coin-source,
 html body.luxury-theme #tab-markets .market-list .coin .coin-volume,
 html body.luxury-theme #tab-markets .market-board-v34 .coin .coin-volume{color:var(--ui-muted)!important}
 </style>
+
+
+<!-- DIGIARZ-MARKET-FAVORITE-CELL-FIX-20261219 -->
+<style id="digiarz-market-favorite-cell-fix">
+/* Keep the favorite control intrinsic-sized; it must never stretch into a gold rail. */
+html body #tab-markets #marketList>.coin{
+ display:grid!important;
+ grid-template-columns:36px minmax(0,1fr) 76px minmax(118px,auto) minmax(145px,auto)!important;
+ align-items:center!important;
+}
+html body #tab-markets #marketList>.coin>.favorite-btn{
+ width:34px!important;min-width:34px!important;max-width:34px!important;
+ height:34px!important;min-height:34px!important;padding:0!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ justify-self:start!important;align-self:center!important;
+ background:transparent!important;background-image:none!important;
+ border:1px solid var(--ui-border)!important;border-radius:9px!important;
+ box-shadow:none!important;flex:none!important;
+}
+html body #tab-markets #marketList>.coin>.favorite-btn svg,
+html body #tab-markets #marketList>.coin>.favorite-btn i{width:17px!important;height:17px!important}
+@media(max-width:650px){
+ html body #tab-markets #marketList>.coin{
+  grid-template-columns:minmax(0,1fr) 38px!important;
+  grid-template-rows:auto auto!important;gap:9px 8px!important;
+ }
+ html body #tab-markets #marketList>.coin>.favorite-btn{grid-column:2!important;grid-row:1!important;justify-self:end!important}
+ html body #tab-markets #marketList>.coin>.coin-identity{grid-column:1!important;grid-row:1!important}
+ html body #tab-markets #marketList>.coin>.coin-sparkline{display:none!important}
+ html body #tab-markets #marketList>.coin>.coin-change-wrap{grid-column:2!important;grid-row:2!important}
+ html body #tab-markets #marketList>.coin>.price-stack{grid-column:1!important;grid-row:2!important;align-items:flex-start!important}
+}
+</style>
