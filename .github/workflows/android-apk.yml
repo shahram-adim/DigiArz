@@ -115,3 +115,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+
+# Launcher icon resource path corrected for existing Capacitor mipmap folders.
