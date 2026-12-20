@@ -58,5 +58,5 @@ test('Ice Blue Glass uses a light-blue glass palette', () => {
     assert.ok(block.includes(token), 'Ice Blue Glass defines ' + token);
   }
   assert.match(block, /color-scheme:light/, 'final palette uses a light color scheme');
-  assert.match(html, /luxury:'اوبسیدین پلاتینیوم'/, 'theme switch names the redesigned theme');
+  assert.match(html, /luxury:'آبی یخی شیشه‌ای'/, 'theme switch names the redesigned Ice Blue Glass theme');
 });
