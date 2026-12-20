@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#020713"/><stop offset=".55" stop-color="#071a32"/><stop offset="1" stop-color="#02050b"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#1689d8" stop-opacity=".55"/><stop offset="1" stop-color="#1689d8" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff3a0"/><stop offset=".28" stop-color="#ffc62d"/><stop offset=".62" stop-color="#d88705"/><stop offset="1" stop-color="#fff0a0"/></linearGradient>
+ <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#183c60"/><stop offset="1" stop-color="#06101d"/></linearGradient>
+ <filter id="shine"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<rect width="900" height="900" fill="url(#bg)"/>
+<circle cx="185" cy="210" r="290" fill="url(#glow)"/>
+<circle cx="175" cy="215" r="204" fill="#061d35" stroke="#52b9ff" stroke-width="4"/>
+<path d="M25 168Q70 90 140 70l55 30 25 48-38 26-15 51-57 17-44 66-48-28zM190 35l75 34 27 59-42 38-37-15-9-56-36-25zM95 285l75-32 58 26 19 75-54 57-58-27zM300 180l55 40-12 78-49 24-34-46z" fill="#527e75" opacity=".8"/>
+<circle cx="175" cy="215" r="204" fill="none" stroke="#d7efff" stroke-opacity=".35" stroke-width="2"/>
+<path d="M20 640L170 470l85 92 90-140 90 218" fill="none" stroke="#0a7dce" stroke-width="3" opacity=".55"/>
+<g opacity=".6" fill="#122b46"><path d="M0 700h900v110H0z"/><path d="M20 690l28-140 30 140zm70 0 18-205 38 205zm95 0 28-255 38 255zm580 0 22-230 34 230zm75 0 22-160 38 160z"/></g>
+<path d="M0 755Q200 710 420 770T900 735" fill="none" stroke="url(#gold)" stroke-width="4"/>
+<g transform="translate(405 50)">
+ <path d="M15 20Q240 -45 465 15l45 75Q270 22 0 102z" fill="none" stroke="url(#gold)" stroke-width="13"/>
+ <text x="0" y="175" font-family="Arial,sans-serif" font-size="118" font-weight="900" fill="url(#gold)" stroke="#6b3b00" stroke-width="2">Digi</text>
+ <text x="220" y="175" font-family="Arial,sans-serif" font-size="118" font-weight="900" fill="#e9eef6">Arz</text>
+ <path d="M0 196Q230 222 470 190" stroke="url(#gold)" stroke-width="5" fill="none"/>
+</g>
+<g transform="translate(60 285) rotate(-8 205 280)">
+ <rect x="0" y="0" width="390" height="575" rx="48" fill="#02060b" stroke="url(#gold)" stroke-width="10"/>
+ <rect x="14" y="16" width="362" height="540" rx="37" fill="url(#screen)" stroke="#5d9ec9" stroke-width="2"/>
+ <rect x="145" y="25" width="100" height="9" rx="5" fill="#05090e"/>
+ <text x="195" y="104" text-anchor="middle" font-family="Arial" font-size="48" font-weight="bold" fill="#ffd34e">DigiArz</text>
+ <rect x="35" y="130" width="105" height="42" rx="20" fill="url(#gold)"/><text x="88" y="158" text-anchor="middle" font-size="23" font-weight="bold" fill="#111">Spot</text>
+ <text x="180" y="158" font-size="20" fill="#eaf3ff">Futures</text><text x="285" y="158" font-size="20" fill="#eaf3ff">Margin</text>
+ <text x="45" y="226" font-size="29" fill="#fff">₿ BTC/USDT</text>
+ <text x="45" y="280" font-size="42" font-weight="bold" fill="#00dfa0">67,432.18</text>
+ <text x="45" y="319" font-size="25" fill="#00dfa0">+2.45%</text>
+ <path d="M40 435L75 390 108 415 140 360 172 390 205 330 240 370 272 310 305 340 350 280" stroke="#0bd59b" stroke-width="7" fill="none"/>
+ <path d="M35 450H350M35 370H350M35 290H350" stroke="#8ab5d7" opacity=".2"/>
+ <rect x="35" y="480" width="145" height="58" rx="16" fill="#00b879"/><text x="107" y="518" text-anchor="middle" font-size="25" font-weight="bold" fill="#fff">↑ خرید</text>
+ <rect x="195" y="480" width="155" height="58" rx="16" fill="#e52b43"/><text x="272" y="518" text-anchor="middle" font-size="25" font-weight="bold" fill="#fff">↓ فروش</text>
+</g>
+<g transform="translate(485 290)" font-family="Arial,sans-serif" text-anchor="end">
+ <text x="355" y="0" font-size="39" font-weight="bold" fill="#fff">بازار واقعی؛</text><text x="355" y="52" font-size="39" font-weight="bold" fill="url(#gold)">سرمایه کاملاً آزمایشی</text>
+ <text x="355" y="112" font-size="25" fill="#edf3fb">تجربه معامله‌گری در یک محیط حرفه‌ای</text><text x="355" y="148" font-size="25" fill="#edf3fb">با پول مجازی، بدون ریسک واقعی</text>
+ <g transform="translate(0 195)"><rect x="0" y="0" width="355" height="76" rx="38" fill="#080d16" stroke="url(#gold)" stroke-width="3"/><text x="320" y="48" font-size="25" fill="#fff">📈 مشاهده قیمت‌های لحظه‌ای</text></g>
+ <g transform="translate(0 285)"><rect x="0" y="0" width="355" height="76" rx="38" fill="#080d16" stroke="url(#gold)" stroke-width="3"/><text x="320" y="48" font-size="25" fill="#fff">⚡ معامله سریع و حرفه‌ای</text></g>
+ <g transform="translate(0 375)"><rect x="0" y="0" width="355" height="76" rx="38" fill="#080d16" stroke="url(#gold)" stroke-width="3"/><text x="320" y="48" font-size="25" fill="#fff">🎓 آموزش و یادگیری آسان</text></g>
+ <g transform="translate(0 465)"><rect x="0" y="0" width="355" height="76" rx="38" fill="#080d16" stroke="url(#gold)" stroke-width="3"/><text x="320" y="48" font-size="25" fill="#fff">🛡 بدون ریسک سرمایه واقعی</text></g>
+</g>
+<path d="M0 790H900" stroke="url(#gold)" stroke-width="3"/>
+<g fill="#f7e5a0" font-family="Arial,sans-serif" text-anchor="middle"><text x="145" y="835" font-size="25">◉ پشتیبانی حرفه‌ای</text><text x="450" y="835" font-size="25">◎ دسترسی آسان</text><text x="745" y="835" font-size="25">◇ طرح‌های متنوع</text></g>
+<rect x="30" y="855" width="420" height="38" rx="19" fill="url(#gold)"/><text x="240" y="883" text-anchor="middle" font-size="26" font-weight="bold" fill="#111">همین حالا شروع کن!</text>
+<text x="700" y="883" text-anchor="middle" font-size="25" fill="#fff">@DigiArzMarket</text>
+</svg>
