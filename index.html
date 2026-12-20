@@ -2290,7 +2290,8 @@ body.luxury-theme .tabs button.active,body.luxury-theme .timeframes button.activ
 @media(max-width:370px){.trade-category-nav-grid>a{gap:6px;padding:8px}.trade-category-icon{flex-basis:29px;width:29px;height:29px}.trade-category-copy b{font-size:9px}.trade-category-copy small{font-size:7px}}
 </style>
 <style id="digiarz-pull-refresh-and-icon-states">
-#globalRefreshBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 11px;border:1px solid var(--ui-border,rgba(190,160,90,.28));border-radius:12px;background:var(--ui-surface-2,rgba(255,255,255,.06));color:var(--ui-text,inherit);font:700 12px inherit;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+#globalRefreshBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 11px;border:1px solid var(--ui-border,rgba(190,160,90,.28));border-radius:12px;background:var(--ui-surface-2,rgba(255,255,255,.06));color:var(--ui-text,inherit);font:inherit;font-size:12px;font-weight:800;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+body.auth-page-active #globalRefreshBtn{display:none}
 #globalRefreshBtn svg{width:17px;height:17px;flex:0 0 17px}
 #globalRefreshBtn:active{transform:scale(.96)}
 #globalRefreshBtn:disabled{opacity:.72;cursor:progress}
@@ -2312,7 +2313,7 @@ body :is(.tabs button.active,.mobile-bottom-nav button.active,.trade-category-na
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div><div class="brand">Digi<span>Arz</span><span class="tag">DEMO</span></div><div class="muted small">تجربه حرفه‌ای معاملات رمزارز</div></div><div class="top-actions"><button id="themeToggleTop" class="theme-switch theme-switch-top" type="button" aria-label="تغییر پوسته" title="تغییر پوسته"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-label">روشن</span></button><button id="logoutBtn" class="secondary hidden">خروج</button></div><button id="globalRefreshBtn" type="button" class="secondary" aria-label="به‌روزرسانی صفحه" title="به‌روزرسانی همین صفحه"><i data-lucide="refresh-cw" aria-hidden="true"></i><span class="global-refresh-label">رفرش</span></button></header>
+<header class="top"><div><div class="brand">Digi<span>Arz</span><span class="tag">DEMO</span></div><div class="muted small">تجربه حرفه‌ای معاملات رمزارز</div></div><div class="top-actions"><button id="themeToggleTop" class="theme-switch theme-switch-top" type="button" aria-label="تغییر پوسته" title="تغییر پوسته"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-label">روشن</span></button><button id="logoutBtn" class="secondary hidden">خروج</button><button id="globalRefreshBtn" type="button" class="secondary" aria-label="به‌روزرسانی صفحه" title="به‌روزرسانی همین صفحه"><i data-lucide="refresh-cw" aria-hidden="true"></i><span class="global-refresh-label">رفرش</span></button></div></header>
 
 <aside id="pwaInstallBanner" class="pwa-install-banner hidden" role="region" aria-label="نصب برنامه DigiArz">
  <div class="pwa-install-copy"><strong>نصب DigiArz روی گوشی</strong><span>نسخه قابل نصب برای این دستگاه آماده است.</span></div>
