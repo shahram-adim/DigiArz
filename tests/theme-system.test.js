@@ -49,14 +49,14 @@ test('mobile trade orderbook stays readable and luxury navigation uses muted jad
 });
 
 
-test('Obsidian Platinum is graphite, platinum and muted jade without blue or gold accents', () => {
+test('Ice Blue Glass uses a light-blue glass palette', () => {
   const start = html.indexOf('<style id="digiarz-obsidian-platinum-jade-final">');
   const end = html.indexOf('</style>', start);
   assert.ok(start >= 0 && end > start, 'final authoritative Obsidian Platinum palette exists');
   const block = html.slice(start, end);
-  for (const token of ['--ui-bg:#101619', '--ui-surface:#1b2428', '--ui-accent:#c2ccca', '--ui-accent-2:#78b49e']) {
-    assert.ok(block.includes(token), 'Obsidian Platinum defines ' + token);
+  for (const token of ['--ui-bg:#eaf5ff', '--ui-surface:rgba(255,255,255,.72)', '--ui-accent:#267fbd', '--ui-accent-2:#459bd4']) {
+    assert.ok(block.includes(token), 'Ice Blue Glass defines ' + token);
   }
-  assert.doesNotMatch(block, /#(?:0b1028|a8b9ff|e7d19a|12334a|8fc7e8)/i, 'final palette excludes legacy blue, lavender and gold color values');
+  assert.match(block, /color-scheme:light/, 'final palette uses a light color scheme');
   assert.match(html, /luxury:'اوبسیدین پلاتینیوم'/, 'theme switch names the redesigned theme');
 });
