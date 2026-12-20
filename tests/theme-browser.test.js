@@ -82,13 +82,13 @@ test('real browser navigation and theme controls render every DigiArz view', asy
           classes: [...document.body.classList],
           bg: s.getPropertyValue('--ui-bg').trim(),
           text: s.getPropertyValue('--ui-text').trim(),
-          accent: s.getPropertyValue('--ui-accent').trim(),
+          accent: s.getPropertyValue('--ui-accent').trim(),\n          accent2: s.getPropertyValue('--ui-accent-2').trim(),
           pressed: [...document.querySelectorAll('[data-theme-choice]')].find(x => x.getAttribute('aria-pressed') === 'true')?.dataset.themeChoice
         };
       });
       assert.ok(state.classes.includes(theme + '-theme'), theme + ' must be applied by the real theme control');
       assert.equal(state.pressed, theme, theme + ' choice must expose its selected state');
-      assert.ok(state.bg && state.text && state.accent, theme + ' semantic tokens must resolve');
+      assert.ok(state.bg && state.text && state.accent, theme + ' semantic tokens must resolve');\n      if (theme === 'luxury') {\n        assert.equal(state.bg, '#101619', 'Obsidian Platinum background is graphite, not blue');\n        assert.equal(state.accent2, '#78b49e', 'Obsidian Platinum active accents are muted jade');\n      }
       paletteSnapshots[theme] = state;
 
       // Exercise the authentication screen under the same live theme state.
