@@ -7507,3 +7507,58 @@ html body .favorite-btn svg {
   box-shadow:none!important;filter:none!important;
 }
 </style>
+
+
+<!-- DIGIARZ-AUTH-OBSIDIAN-ASSET-ROWS-FRAMELESS-V3-20261220 -->
+<style id="digiarz-auth-obsidian-asset-rows-frameless-v3">
+/* Correct the actual legacy auth hero classes used by the rendered login screen. */
+html body.luxury-theme #authView .auth-visual{
+  background:radial-gradient(ellipse at 18% 12%,rgba(120,180,158,.10),transparent 42%),linear-gradient(145deg,#202a2e,#182125 72%,#151e22)!important;
+  border-color:rgba(190,205,203,.14)!important;color:#e8efed!important;
+}
+html body.luxury-theme #authView .auth-visual::before,
+html body.luxury-theme #authView .auth-visual::after{
+  border-color:rgba(190,205,203,.16)!important;
+  box-shadow:none!important;background:transparent!important;
+}
+html body.luxury-theme #authView .auth-visual :is(.auth-brand,.auth-brand span,.auth-kicker,.auth-headline,.auth-copy,.auth-benefit){
+  color:#e8efed!important;-webkit-text-fill-color:#e8efed!important;text-shadow:none!important;
+}
+html body.luxury-theme #authView .auth-visual :is(.auth-brand span,.auth-kicker,.auth-benefit i){
+  color:#9bcbb5!important;-webkit-text-fill-color:#9bcbb5!important;border-color:rgba(120,180,158,.25)!important;
+}
+html body.luxury-theme #authView .auth-visual :is(img,svg){
+  filter:grayscale(.72) saturate(.28) brightness(.92)!important;
+}
+html body.luxury-theme #authView .auth-visual :is(.auth-coin,.auth-coin-card,.auth-asset-chip,.coin-chip){
+  background:rgba(255,255,255,.035)!important;border-color:rgba(190,205,203,.13)!important;
+}
+/* Asset list cards use additional wrappers in the legacy asset view. Remove their frames too. */
+html body #tab-assets .asset-row,
+html body #tab-assets #assetList>.asset-row,
+html body #tab-assets .asset-list>.asset-row,
+html body #tab-assets [data-asset-row],
+html body #tab-assets .asset-item,
+html body #tab-assets .asset-card,
+html body #tab-assets .asset-list-item,
+html body.luxury-theme #tab-assets .asset-row,
+html body.luxury-theme #tab-assets #assetList>.asset-row,
+html body.luxury-theme #tab-assets .asset-item,
+html body.luxury-theme #tab-assets .asset-card,
+html body.luxury-theme #tab-assets .asset-list-item{
+  border:0!important;border-color:transparent!important;outline:0!important;
+  box-shadow:none!important;
+}
+html body #tab-assets .asset-row:is(:hover,:focus,:focus-within,.active,.selected),
+html body #tab-assets .asset-item:is(:hover,:focus,:focus-within,.active,.selected),
+html body #tab-assets .asset-card:is(:hover,:focus,:focus-within,.active,.selected){
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+/* Keep asset rows visually separated by whitespace, not enclosing boxes. */
+html body #tab-assets .asset-row,
+html body #tab-assets .asset-item,
+html body #tab-assets .asset-card,
+html body #tab-assets .asset-list-item{
+  border-radius:0!important;background:transparent!important;
+}
+</style>
