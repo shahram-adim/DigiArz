@@ -5926,6 +5926,33 @@ body.luxury-theme #authView .ref-live-pill b{color:#d8c49a!important}
 
 
 
+
+<!-- DIGIARZ-FAVORITE-FRAME-HIGH-SPECIFICITY-FIX-20261220 -->
+<style id="digiarz-favorite-frame-high-specificity-fix">
+/* Neutralize the more-specific legacy market-row button rules. */
+html body #tab-markets .market-board-v34 .market-list>.coin>button.favorite-btn,
+html body #tab-markets .market-board-v34 .market-list>.coin>button.favorite-btn:is(:hover,:focus,:focus-visible,:active,.is-favorite,[aria-pressed="true"]),
+html body #tab-markets #marketList>.coin>button.favorite-btn,
+html body #tab-markets #marketList>.coin>button.favorite-btn:is(:hover,:focus,:focus-visible,:active,.is-favorite,[aria-pressed="true"]),
+html body #tab-assets .asset-row button.favorite-btn,
+html body #tab-dashboard #dashboardMarketPreview button.da-market-favorite,
+html body #tab-dashboard #dashboardMarketPreview button.da-market-favorite:is(:hover,:focus,:focus-visible,:active,[aria-pressed="true"]) {
+  -webkit-appearance:none!important;appearance:none!important;
+  border:0!important;border-width:0!important;border-color:transparent!important;
+  outline:0!important;outline-offset:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;filter:none!important;
+}
+html body #tab-markets .market-board-v34 .market-list>.coin>button.favorite-btn:focus-visible,
+html body #tab-markets #marketList>.coin>button.favorite-btn:focus-visible {outline:0!important}
+html body #tab-markets .market-board-v34 .market-list>.coin>button.favorite-btn>svg,
+html body #tab-markets .market-board-v34 .market-list>.coin>button.favorite-btn>i,
+html body #tab-markets #marketList>.coin>button.favorite-btn>svg,
+html body #tab-markets #marketList>.coin>button.favorite-btn>i {
+  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
+}
+</style>
+
 </html>
 
 
