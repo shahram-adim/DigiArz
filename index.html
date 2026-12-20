@@ -2507,7 +2507,11 @@ body:not(.light-theme):not(.luxury-theme) #authView #signupBtn{color:#e5edf8!imp
       </div>
       <div class="auth-phone-foot"><span>قیمت‌های واقعی بازار</span><span>معاملات با پول مجازی</span></div>
      </section>
-      <div class="auth-form">
+      
+    </div>
+   </div>
+  </div>
+ </div><div class="auth-form">
        <div class="auth-form-toolbar"><span class="auth-form-secure"><i data-lucide="shield-check"></i> ورود امن و آزمایشی</span><button id="authThemeToggle" type="button" aria-label="تغییر حالت نمایش"><span class="auth-theme-icon" aria-hidden="true">☾</span><span id="authThemeLabel">حالت روشن</span></button></div>
        <div class="auth-kicker">خوش آمدید به DigiArz</div><h2>ورود به حساب کاربری</h2><div class="auth-intro">برای ادامه وارد حساب خود شوید؛ اگر حساب ندارید، ثبت‌نام کنید.</div>
        <div class="field"><label for="email">آدرس ایمیل</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr"></div>
@@ -2524,10 +2528,6 @@ body:not(.light-theme):not(.luxury-theme) #authView #signupBtn{color:#e5edf8!imp
        <div id="authMsg" class="notice hidden" role="status"></div>
        <div class="auth-security"><i data-lucide="lock-keyhole"></i><span>حساب کاربری برای ورود امن است؛ معاملات این نسخه صرفاً آزمایشی هستند و پول واقعی جابه‌جا نمی‌شود.</span></div>
       </div>
-    </div>
-   </div>
-  </div>
- </div>
  <div class="ref-daily-promo" aria-label="تبلیغ روزانه">
   <div class="ref-gift">🎁</div><div class="ref-promo-tag">ویژه کاربران</div><div class="ref-promo-copy"><strong>تبلیغ روزانه</strong><span>فرصت استثنایی، فقط ۲۴ ساعت!</span></div><div class="ref-clock">◷<b>24</b></div>
  </div>
@@ -8164,4 +8164,23 @@ html body.luxury-theme #authView.auth-reference-layout .auth-reference-visual :i
  html body.auth-page-active #authView .ref-daily-promo{padding:10px!important;font-size:11px!important}
  html body.auth-page-active #authView .ref-demo-footer{font-size:10px!important;padding:8px!important}
 }
+</style>
+
+<!-- DIGIARZ-AUTH-FORM-BELOW-HERO-V11 -->
+<style id="digiarz-auth-form-below-hero-v11">
+html body.auth-page-active #authView.auth-reference-layout{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body.auth-page-active #authView .auth-reference-visual{order:0!important;width:100%!important}
+html body.auth-page-active #authView>.auth-form{
+ order:1!important;display:block!important;position:relative!important;width:min(100% - 32px,560px)!important;
+ margin:26px auto 34px!important;padding:clamp(20px,4vw,34px)!important;
+ border:1px solid rgba(236,185,76,.42)!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#0b1a2c,#07101d 65%,#0b1727)!important;
+ color:#f7f4ed!important;box-shadow:0 20px 60px rgba(0,0,0,.48),0 0 32px rgba(232,174,59,.10)!important;
+}
+html body.auth-page-active #authView>.auth-form :is(h2,.auth-kicker,.auth-intro,label,.auth-security,.auth-form-secure){color:#f4e8cc!important}
+html body.auth-page-active #authView>.auth-form h2{font-size:clamp(22px,3vw,30px)!important}
+html body.auth-page-active #authView>.auth-form input{min-height:48px!important;border-radius:11px!important;background:#020b17!important;color:white!important;border:1px solid rgba(190,207,229,.32)!important}
+html body.auth-page-active #authView>.auth-form #loginBtn{background:linear-gradient(135deg,#fff0b0,#dca52f 55%,#ffdc78)!important;color:#241600!important;border:1px solid #ffdc78!important}
+html body.auth-page-active #authView>.auth-form :is(#signupBtn,#forgotBtn,#saveNewPassword){border:1px solid rgba(236,194,108,.38)!important}
+@media(max-width:760px){html body.auth-page-active #authView>.auth-form{width:calc(100% - 20px)!important;margin:14px auto 20px!important;padding:18px!important}}
 </style>
