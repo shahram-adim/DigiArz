@@ -339,38 +339,27 @@ test('login screen uses the Obsidian Platinum palette without changing auth beha
   assert.ok(!signupBody.includes('full_name') && !signupBody.includes('fullName'), 'signup does not read or submit a name');
 });
 
-test('login screen embeds a live market phone preview with rotating crypto tickers', () => {
-  assert.match(html, /class="auth-phone-preview"/);
-  assert.match(html, /id="authMiniChart"/);
-  assert.match(html, /id="authCoinTrack"/);
-  assert.match(html, /async function refreshAuthMiniChart\(\)/);
-  assert.match(html, /async function refreshAuthCoinPrices\(\)/);
-  assert.match(html, /authCoinRotationTimer=setInterval/);
-  assert.match(html, /fetchBinanceKlines\('BTCUSDT','5m',36\)/);
-  assert.match(html, /fetchBinanceResponse\('\/api\/v3\/ticker\/24hr\?symbol='/);
-  assert.match(html, /body:not\(\.light-theme\) #authView\.auth/);
-  assert.match(html, /body:not\(\.light-theme\) #authView \.auth-form/);
+test('login screen renders the official standalone poster and keeps the real auth form', () => {
+  const start = html.indexOf('<section id="authView"');
+  const end = html.indexOf('</section>', start);
+  assert.ok(start >= 0 && end > start, 'authentication section exists');
+  const auth = html.slice(start, end);
+  assert.match(auth, /class="auth-exact-poster"/);
+  assert.match(auth, /digiarz-login-poster\\.svg/);
+  assert.match(auth, /class="auth-form"/);
+  for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg']) {
+    assert.match(auth, new RegExp('id="' + id + '"'), 'auth control remains: ' + id);
+  }
 });
 
-test('reference login has its branded market header, live coin list and working theme switch', () => {
-  assert.match(html, /class="ref-brandbar"/);
-  assert.match(html, /class="ref-live-pill"/);
-  assert.match(html, /class="ref-coin-list"/);
-  for (const symbol of ['BTCUSDT','ETHUSDT','USDTUSDT','SOLUSDT']) {
-    assert.match(html, new RegExp('data-ref-market="' + symbol + '"'));
-  }
-  assert.match(html, /id="authThemeToggle"/);
-  assert.match(html, /id="authThemeLabel"/);
-  assert.match(html, /\$\('authThemeToggle'\)\?\.addEventListener\('click',cycleTheme\)/);
-  assert.match(html, /const authThemeButton=\$\('authThemeToggle'\)/);
-  assert.match(html, /@media\(max-width:760px\)[\s\S]*?#authView\.auth\{display:flex;flex-direction:column/);
-  assert.ok(html.lastIndexOf('<!-- DIGIARZ-OBSIDIAN-PLATINUM-JADE-THEME-20261220 -->') > html.indexOf('<!-- DIGIARZ-LOGIN-PREMIUM-REFINEMENT-20261220 -->'), 'final Obsidian Platinum palette overrides the earlier reference colors');
-  for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg','recoveryPanel','newPassword','confirmPassword','saveNewPassword']) {
-    assert.match(html, new RegExp('id="' + id + '"'), 'existing auth control remains: ' + id);
-  }
-  assert.doesNotMatch(html, /id="fullName"/, 'registration no longer asks for first or last name');
-  assert.match(html, /async function signup\(\)[\s\S]*?auth\.signUp\(\{email,password,options:\{emailRedirectTo:/, 'signup uses email, password and the supported redirect option');
-  assert.doesNotMatch(html, /full_name:name|\$\('fullName'\)/, 'signup does not read or submit a name');
+test('reference login uses the official poster without legacy hero markup', () => {
+  const start = html.indexOf('<section id="authView"');
+  const end = html.indexOf('</section>', start);
+  assert.ok(start >= 0 && end > start, 'authentication section exists');
+  const auth = html.slice(start, end);
+  assert.match(auth, /digiarz-login-poster\\.svg/);
+  assert.doesNotMatch(auth, /class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
+  assert.match(auth, /class="auth-form"/);
 });
 
 
@@ -401,17 +390,14 @@ test('three visual themes are selectable, persisted, and backward-compatible', (
 });
 
 
-test('reference login hero keeps the globe, handset and floating branded crypto coins together', () => {
-  assert.match(html, /class="auth-scene ref-scene"/);
-  assert.match(html, /class="auth-earth ref-earth"/);
-  assert.match(html, /id="refGlobeClip"/);
-  assert.match(html, /class="auth-phone-device ref-phone"/);
-  assert.match(html, /class="auth-floating-coin auth-floating-coin-btc ref-gold-coin"/);
-  assert.match(html, /class="auth-floating-coin auth-floating-coin-eth ref-gold-coin"/);
-  assert.match(html, /class="ref-usdt-coin"/);
-  assert.match(html, /assets\.coincap\.io\/assets\/icons\/(?:btc|eth|sol|usdt)@2x\.png/);
-  assert.match(html, /authCoinLogoUrl\(coin\.label\)/);
-  assert.match(html, /auth-coin-chip img/);
+test('legacy globe, handset and floating coin hero is absent from the login screen', () => {
+  const start = html.indexOf('<section id="authView"');
+  const end = html.indexOf('</section>', start);
+  assert.ok(start >= 0 && end > start, 'authentication section exists');
+  const auth = html.slice(start, end);
+  assert.match(auth, /digiarz-login-poster\\.svg/);
+  assert.doesNotMatch(auth, /class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
+  assert.match(auth, /class="auth-form"/);
 });
 
 test('login mini chart renders real five-minute candles without depending on a chart CDN', () => {
