@@ -2719,7 +2719,26 @@ async function loadQuickTradeReservations(){
  }
  quickTradeReservationState='ok';
 }
-async function loadDashboard(){const labels=['کیف پول','بازار','تاریخچه معاملات','سفارش‌ها','دارایی‌ها'],tasks=[loadWallet(),loadMarkets(),loadHistory(),loadAllOrders(),loadAssets()],results=await Promise.allSettled(tasks);try{await loadQuickTradeReservations()}catch(e){quickTradeReservationState='error';console.warn('Could not load order reservations',e)}dashboardLoadErrors=results.map((result,index)=>result.status==='rejected'?{section:labels[index],message:String(result.reason?.message||result.reason||'خطای نامشخص')}:null).filter(Boolean);if(dashboardLoadErrors.length)console.warn('Dashboard sections failed:',dashboardLoadErrors);renderAssets();renderMarkets();renderDashboardSummary();renderDashboardActivity()}
+let dashboardLoadPromise=null;
+function loadDashboard(){
+ if(dashboardLoadPromise)return dashboardLoadPromise;
+ const labels=['کیف پول','بازار','تاریخچه معاملات','سفارش‌ها','دارایی‌ها'];
+ dashboardLoadErrors=[];
+ renderAssets();renderMarkets();renderDashboardSummary();renderDashboardActivity();
+ const tasks=[loadWallet,loadMarkets,loadHistory,loadAllOrders,loadAssets].map((task,index)=>
+  Promise.resolve().then(task).catch(error=>{
+   dashboardLoadErrors.push({section:labels[index],message:String(error?.message||error||'خطای نامشخص')});
+   console.warn('DigiArz dashboard section failed:',labels[index],error);
+  })
+ );
+ dashboardLoadPromise=(async()=>{
+  await Promise.all(tasks);
+  try{await loadQuickTradeReservations()}
+  catch(error){quickTradeReservationState='error';console.warn('Could not load order reservations',error)}
+  renderAssets();renderMarkets();renderDashboardSummary();renderDashboardActivity();
+ })().finally(()=>{dashboardLoadPromise=null});
+ return dashboardLoadPromise;
+}
 async function loadWallet(){const {data:userData,error:userError}=await supabaseClient.auth.getUser();if(userError||!userData.user)throw userError||new Error('کاربر وارد نشده است.');const {data,error}=await supabaseClient.from('wallets').select('balance_usdt').eq('user_id',userData.user.id).maybeSingle();if(error)throw error;if(!data){currentWalletUsdt=0;$('usdtBalance').textContent='ساخته نشده';return}currentWalletUsdt=String(data.balance_usdt??'0');$('usdtBalance').textContent=formatNum(currentWalletUsdt,8)+' USDT'}
 async function fetchAllSupabaseRows(queryFactory,pageSize=1000){
  const all=[];let offset=0;
