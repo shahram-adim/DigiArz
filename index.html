@@ -7053,3 +7053,68 @@ html body #tab-markets #marketList>.coin .price-toman{
  }
 }
 </style>
+
+
+<!-- DIGIARZ-MOBILE-VERTICAL-SCROLL-RECOVERY-20261220 -->
+<style id="digiarz-mobile-vertical-scroll-recovery">
+/* Restore native vertical page scrolling in Android WebView and mobile browsers. */
+html{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+html body{
+  position:relative!important;
+  height:auto!important;
+  min-height:100vh!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  touch-action:pan-y pan-x!important;
+  overscroll-behavior-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body.dashboard-page-active,
+body.auth-page-active{
+  height:auto!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+}
+body.dashboard-page-active #appView{
+  display:block;
+  position:relative!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  touch-action:pan-y!important;
+}
+body.dashboard-page-active #appView>section[id^="tab-"]:not(.hidden){
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:clip!important;
+  overflow-y:visible!important;
+  touch-action:pan-y!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body.auth-page-active #authView{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  touch-action:pan-y!important;
+}
+@media(max-width:700px){
+  html,html body{
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  body.dashboard-page-active #appView{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+</style>
