@@ -50,7 +50,7 @@ test('mobile trade orderbook stays readable and luxury navigation uses muted jad
 
 
 test('Ice Blue Glass uses a light-blue glass palette', () => {
-  const start = html.indexOf('<style id="digiarz-obsidian-platinum-jade-final">');
+  const start = html.indexOf('<style id="digiarz-ice-blue-glass-final">');
   const end = html.indexOf('</style>', start);
   assert.ok(start >= 0 && end > start, 'final authoritative Obsidian Platinum palette exists');
   const block = html.slice(start, end);
