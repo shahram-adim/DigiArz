@@ -2736,9 +2736,9 @@ const ORDER_INPUT_MAX_FRACTION_DIGITS=8; // Raise to 18 only after the coordinat
 function readExactInput(id,label){const raw=$(id).value;try{const parsed=DigiDecimal.parseDecimal(raw,{maxFractionDigits:ORDER_INPUT_MAX_FRACTION_DIGITS,maxIntegerDigits:16});if(parsed.coefficient<=0n)throw new Error('positive');return DigiDecimal.toString(parsed)}catch(_){throw new Error(label+' باید عدد مثبت با حداکثر ۱۶ رقم صحیح و '+ORDER_INPUT_MAX_FRACTION_DIGITS+' رقم اعشار باشد؛ از نماد علمی استفاده نکنید.')}}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initClient(){if(!window.supabase?.createClient)throw new Error('کتابخانه اتصال بارگذاری نشد؛ اینترنت را بررسی کنید.');supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
-async function signup(){const btn=$('signupBtn');btn.disabled=true;hideMessage(authMsg);try{const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!email||!email.includes('@'))throw new Error('آدرس ایمیل معتبر وارد کنید.');if(password.length<6)throw new Error('رمز عبور باید حداقل ۶ کاراکتر باشد.');const {data,error}=await supabaseClient.auth.signUp({email,password,emailRedirectTo:location.href});if(error)throw error;if(data.session){showMessage(authMsg,'ثبت‌نام موفق بود.','ok');await showApp(data.session)}else showMessage(authMsg,'ثبت‌نام انجام شد. لینک تأیید را از ایمیل باز کنید و سپس وارد شوید.','ok')}catch(e){showMessage(authMsg,'ثبت‌نام انجام نشد: '+(e.message||String(e)),'err')}finally{btn.disabled=false}}
-async function login(){const btn=$('loginBtn');btn.disabled=true;showMessage(authMsg,'در حال بررسی اطلاعات ورود…','warn');try{if(!supabaseClient)throw new Error('اتصال سامانه آماده نیست؛ صفحه را تازه‌سازی کنید.');const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!email||!password)throw new Error('ایمیل و رمز عبور را وارد کنید.');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('ورود انجام نشد؛ نشست معتبر از سرور دریافت نشد.');showMessage(authMsg,'ورود تأیید شد؛ در حال بارگذاری حساب…','ok');await showApp(data.session)}catch(e){console.error('DigiArz login failed:',e);showMessage(authMsg,'ورود انجام نشد: '+(e?.message||String(e)||'خطای نامشخص'),'err')}finally{btn.disabled=false}}
-async function forgotPassword(){hideMessage(authMsg);try{const email=$('email').value.trim().toLowerCase();if(!email||!email.includes('@'))throw new Error('ابتدا ایمیل خود را وارد کنید.');const redirectTo=location.origin+location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;showMessage(authMsg,'اگر این ایمیل در DigiArz ثبت شده باشد، لینک بازیابی برای آن ارسال می‌شود. صندوق ورودی و پوشه هرزنامه را بررسی کنید.','ok')}catch(e){showMessage(authMsg,'ارسال لینک بازیابی ناموفق بود: '+(e.message||String(e)),'err')}}
+async function signup(){const btn=$('signupBtn');if(btn.disabled)return;btn.disabled=true;hideMessage(authMsg);try{if(!supabaseClient)throw new Error('اتصال سامانه آماده نیست؛ صفحه را تازه‌سازی کنید.');const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('آدرس ایمیل معتبر وارد کنید.');if(password.length<8)throw new Error('رمز عبور باید حداقل ۸ کاراکتر باشد.');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){showMessage(authMsg,'ثبت‌نام موفق بود.','ok');await showApp(data.session)}else showMessage(authMsg,'ثبت‌نام انجام شد. لینک تأیید را از ایمیل باز کنید و سپس وارد شوید.','ok')}catch(e){showMessage(authMsg,'ثبت‌نام انجام نشد: '+(e?.message||String(e)),'err')}finally{btn.disabled=false}}
+async function login(){const btn=$('loginBtn');if(btn.disabled)return;btn.disabled=true;showMessage(authMsg,'در حال بررسی اطلاعات ورود…','warn');try{if(!supabaseClient)throw new Error('اتصال سامانه آماده نیست؛ صفحه را تازه‌سازی کنید.');const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('آدرس ایمیل را به‌درستی وارد کنید.');if(!password)throw new Error('رمز عبور را وارد کنید.');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error('ورود انجام نشد؛ نشست معتبر از سرور دریافت نشد.');showMessage(authMsg,'ورود تأیید شد؛ در حال بارگذاری حساب…','ok');await showApp(data.session)}catch(e){console.error('DigiArz login failed:',e);document.body.classList.add('auth-page-active');document.body.classList.remove('dashboard-page-active');authView.classList.remove('hidden');authView.removeAttribute('aria-hidden');authView.style.removeProperty('display');appView.classList.add('hidden');appView.classList.remove('app-view-active');appView.style.removeProperty('display');showMessage(authMsg,'ورود انجام نشد: '+(e?.message||String(e)||'خطای نامشخص'),'err')}finally{btn.disabled=false}}
+async function forgotPassword(){const btn=$('forgotBtn');if(btn.disabled)return;btn.disabled=true;hideMessage(authMsg);try{if(!supabaseClient)throw new Error('اتصال سامانه آماده نیست؛ صفحه را تازه‌سازی کنید.');const email=$('email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('ابتدا آدرس ایمیل معتبر را وارد کنید.');const redirectTo=location.origin+location.pathname;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;showMessage(authMsg,'اگر این ایمیل در DigiArz ثبت شده باشد، لینک بازیابی برای آن ارسال می‌شود. صندوق ورودی و پوشه هرزنامه را بررسی کنید.','ok')}catch(e){showMessage(authMsg,'ارسال لینک بازیابی ناموفق بود: '+(e?.message||String(e)),'err')}finally{btn.disabled=false}}
 function showRecoveryForm(){
  document.body.classList.add('auth-page-active');document.body.classList.remove('dashboard-page-active');
  isRecoveryMode=true;
@@ -2791,7 +2791,47 @@ async function saveNewPassword(){
   showMessage(authMsg,'تغییر رمز عبور انجام نشد: '+(e.message||String(e)),'err');
  }finally{btn.disabled=false}
 }
-async function showApp(session){if(isRecoveryMode||!session?.user?.id)return;document.body.classList.remove('auth-page-active');document.body.classList.add('dashboard-page-active');authView.classList.add('hidden');authView.setAttribute('aria-hidden','true');authView.style.setProperty('display','none','important');appView.classList.remove('hidden');appView.classList.add('app-view-active');appView.style.setProperty('display','block','important');if(appLoadPromise)return appLoadPromise;appLoadPromise=(async()=>{const {data:profile,error}=await supabaseClient.from('profiles').select('is_active,deactivated_at').eq('id',session.user.id).maybeSingle();if(error)throw error;const active=!!profile&&profile.is_active!==false;isSuperAdmin=false;if(active){const roleResult=await supabaseClient.rpc('is_current_user_super_admin');const roleStatus=$('adminRoleStatus');if(roleResult.error){console.error('DigiArz super-admin check failed:',roleResult.error);if(roleStatus){roleStatus.textContent='تشخیص دسترسی مدیر با خطا روبه‌رو شد: '+(roleResult.error.message||'خطای نامشخص')+'؛ لطفاً یک‌بار خارج شوید و دوباره وارد شوید.';roleStatus.classList.remove('hidden')}}else if(roleResult.data===true){isSuperAdmin=true;if(roleStatus)roleStatus.classList.add('hidden')}else if(roleStatus){roleStatus.textContent='حساب واردشده فعال است، اما سرویس دسترسی مدیر این نشست را مدیر ارشد تشخیص نداد. لطفاً خارج شوید و دوباره وارد شوید؛ اگر مشکل باقی ماند، این پیام را ارسال کنید.';roleStatus.classList.remove('hidden')}}authView.classList.add('hidden');appView.classList.remove('hidden');appView.classList.add('app-view-active');$('logoutBtn').classList.remove('hidden');$('userEmail').textContent=session.user.email||'کاربر واردشده';$('adminTabBtn').style.display=active&&isSuperAdmin?'':'none';setAccountMode(active);if(active){loadDashboard().catch(error=>console.warn('Automatic dashboard load failed:',error));refreshTomanMarket().catch(error=>console.warn('Automatic Toman market refresh failed:',error))}else{document.querySelector('[data-tab="settings"]')?.click();showMessage($('accountStatusBox'),'حساب شما غیرفعال است. اطلاعات هویتی و سوابق مالی محفوظ‌اند. برای بازگشت، رمز عبور را دوباره وارد و احراز هویت کنید.','warn')}})();try{return await appLoadPromise}finally{appLoadPromise=null}}
+async function showApp(session){
+ if(isRecoveryMode||!session?.user?.id)return;
+ if(appLoadPromise)return appLoadPromise;
+ appLoadPromise=(async()=>{
+  if(!supabaseClient)throw new Error('اتصال سامانه آماده نیست؛ صفحه را تازه‌سازی کنید.');
+  // Do not hide the login form until the required profile read succeeds.
+  const {data:profile,error}=await supabaseClient.from('profiles').select('is_active,deactivated_at').eq('id',session.user.id).maybeSingle();
+  if(error)throw new Error('ورود انجام شد، اما اطلاعات حساب بارگذاری نشد: '+(error.message||String(error)));
+  const active=!!profile&&profile.is_active!==false;
+  isSuperAdmin=false;
+  let roleFailure='';
+  if(active){
+   const roleResult=await supabaseClient.rpc('is_current_user_super_admin');
+   const roleStatus=$('adminRoleStatus');
+   if(roleResult.error){
+    console.error('DigiArz super-admin check failed:',roleResult.error);
+    roleFailure=roleResult.error.message||'خطای نامشخص';
+    if(roleStatus){roleStatus.textContent='تشخیص دسترسی مدیر با خطا روبه‌رو شد: '+roleFailure+'؛ لطفاً یک‌بار خارج شوید و دوباره وارد شوید.';roleStatus.classList.remove('hidden')}
+   }else if(roleResult.data===true){isSuperAdmin=true;if(roleStatus)roleStatus.classList.add('hidden')}
+   else if(roleStatus){roleStatus.textContent='حساب واردشده فعال است، اما سرویس دسترسی مدیر این نشست را مدیر ارشد تشخیص نداد. لطفاً خارج شوید و دوباره وارد شوید؛ اگر مشکل باقی ماند، این پیام را ارسال کنید.';roleStatus.classList.remove('hidden')}
+  }
+  document.body.classList.remove('auth-page-active');document.body.classList.add('dashboard-page-active');
+  authView.classList.add('hidden');authView.setAttribute('aria-hidden','true');authView.style.setProperty('display','none','important');
+  appView.classList.remove('hidden');appView.classList.add('app-view-active');appView.style.setProperty('display','block','important');
+  $('logoutBtn').classList.remove('hidden');$('userEmail').textContent=session.user.email||'کاربر واردشده';
+  $('adminTabBtn').style.display=active&&isSuperAdmin?'':'none';
+  setAccountMode(active);
+  if(active){loadDashboard().catch(error=>console.warn('Automatic dashboard load failed:',error));refreshTomanMarket().catch(error=>console.warn('Automatic Toman market refresh failed:',error))}
+  else{document.querySelector('[data-tab="settings"]')?.click();showMessage($('accountStatusBox'),'حساب شما غیرفعال است. اطلاعات هویتی و سوابق مالی محفوظ‌اند. برای بازگشت، رمز عبور را دوباره وارد و احراز هویت کنید.','warn')}
+  return {active,isSuperAdmin,roleFailure};
+ })();
+ try{return await appLoadPromise}
+ catch(error){
+  // A failed profile/session bootstrap must leave a usable, visible login screen.
+  document.body.classList.add('auth-page-active');document.body.classList.remove('dashboard-page-active');
+  authView.classList.remove('hidden');authView.removeAttribute('aria-hidden');authView.style.removeProperty('display');
+  appView.classList.add('hidden');appView.classList.remove('app-view-active');appView.style.removeProperty('display');
+  $('logoutBtn').classList.add('hidden');
+  throw error;
+ }finally{appLoadPromise=null}
+}
 function setAccountMode(active){document.querySelectorAll('.tabs [data-tab],.mobile-bottom-nav [data-tab]').forEach(b=>{b.style.display=active?'':'none'});$('adminTabBtn').style.display=active&&isSuperAdmin?'':'none';if($('mobileAdminTabBtn'))$('mobileAdminTabBtn').style.display=active&&isSuperAdmin?'':'none';document.querySelectorAll('main#appView > section[id^="tab-"]').forEach(el=>{if(!active&&el.id!=='tab-settings')el.classList.add('hidden');else if(active&&el.id!=='tab-settings')el.classList.toggle('hidden',el.id!=='tab-dashboard')});$('tab-settings').classList.toggle('hidden',active);$('deactivateAccountPanel').classList.toggle('hidden',!active);$('reactivateAccountPanel').classList.toggle('hidden',active);$('accountStatusBox').classList.toggle('hidden',active);document.querySelectorAll('.tabs [data-tab],.mobile-bottom-nav [data-tab]').forEach(b=>b.classList.toggle('active',active?b.dataset.tab==='dashboard':b.dataset.tab==='settings'))}
 async function deactivateMyAccount(){const btn=$('deactivateAccountBtn');if(!confirm('حساب غیرفعال شود؟ اطلاعات هویتی، موجودی و سوابق مالی حذف نمی‌شوند؛ سفارش‌های Limit باز لغو و رزروهای آن‌ها آزاد می‌شوند.'))return;btn.disabled=true;hideMessage($('accountActionMsg'));try{const {data,error}=await supabaseClient.rpc('deactivate_my_account');if(error)throw error;if(!data?.success)throw new Error('غیرفعال‌سازی تأیید نشد.');showMessage($('accountActionMsg'),'حساب غیرفعال شد. اطلاعات و سوابق مالی حفظ شدند. برای فعال‌سازی دوباره، دوباره وارد شوید.','ok');await supabaseClient.auth.signOut()}catch(e){showMessage($('accountActionMsg'),'غیرفعال‌سازی انجام نشد: '+(e.message||String(e)),'err')}finally{btn.disabled=false}}
 async function reactivateMyAccount(){const btn=$('reactivateAccountBtn');btn.disabled=true;hideMessage($('accountActionMsg'));try{const password=$('reactivatePassword').value;if(!password)throw new Error('رمز عبور فعلی را وارد کنید.');const {data:userData,error:userError}=await supabaseClient.auth.getUser();if(userError||!userData.user)throw userError||new Error('نشست ورود معتبر نیست.');const {data:authData,error:authError}=await supabaseClient.auth.signInWithPassword({email:userData.user.email,password});if(authError)throw new Error('احراز هویت مجدد ناموفق بود: '+authError.message);if(!authData.session)throw new Error('نشست احراز هویت تازه ایجاد نشد.');const {data,error}=await supabaseClient.rpc('reactivate_my_account');if(error)throw error;if(!data?.success)throw new Error('فعال‌سازی تأیید نشد.');$('reactivatePassword').value='';showMessage($('accountActionMsg'),'حساب با احراز هویت مجدد فعال شد. سوابق و موجودی قبلی حفظ شده‌اند.','ok');setAccountMode(true);await loadDashboard()}catch(e){showMessage($('accountActionMsg'),'فعال‌سازی انجام نشد: '+(e.message||String(e)),'err')}finally{btn.disabled=false}}
@@ -3100,10 +3140,10 @@ function applyTheme(theme){
  document.body.classList.toggle('luxury-theme',luxury);
  document.body.classList.toggle('dark-theme',dark);
  document.documentElement.style.colorScheme=light?'light':'dark';
- const labels={light:'روشن',dark:'تاریک',luxury:'لوکس شیشه‌ای'};
+ const labels={light:'روشن',dark:'تاریک',luxury:'اوبسیدین پلاتینیوم'};
  const authThemeButton=$('authThemeToggle');
  const next={light:'dark',dark:'luxury',luxury:'light'}[selected];
- const actionLabels={light:'رفتن به تم تاریک',dark:'رفتن به تم لوکس شیشه‌ای',luxury:'رفتن به تم روشن'};
+ const actionLabels={light:'رفتن به تم تاریک',dark:'رفتن به تم اوبسیدین پلاتینیوم',luxury:'رفتن به تم روشن'};
  for(const id of ['themeToggle','themeToggleTop','authThemeToggle']){
   const el=$(id);if(!el)continue;
   el.setAttribute('aria-label',actionLabels[selected]);el.setAttribute('title',actionLabels[selected]);
@@ -3115,8 +3155,8 @@ function applyTheme(theme){
   el.classList.toggle('active',active);el.setAttribute('aria-pressed',active?'true':'false');
  });
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=light?'#f4f7fb':luxury?'#071b2b':'#080d1b';
- const palette=light?{bg:'#ffffff',text:'#263244',grid:'#edf0f4',line:'#dce1e8'}:luxury?{bg:'#0b2235',text:'#e8f3f8',grid:'#18384b',line:'#376078'}:{bg:'#101318',text:'#c7cbd1',grid:'#202630',line:'#30343d'};
+ if(meta)meta.content=light?'#f4f7fb':luxury?'#11181b':'#080d1b';
+ const palette=light?{bg:'#ffffff',text:'#263244',grid:'#edf0f4',line:'#dce1e8'}:luxury?{bg:'#11181b',text:'#e8efed',grid:'#263238',line:'#46565a'}:{bg:'#101318',text:'#c7cbd1',grid:'#202630',line:'#30343d'};
  const options={layout:{background:{color:palette.bg},textColor:palette.text},grid:{vertLines:{color:palette.grid},horzLines:{color:palette.grid}},rightPriceScale:{borderColor:palette.line},timeScale:{borderColor:palette.line}};
  if(chart)chart.applyOptions(options);
  if(volumeChart)volumeChart.applyOptions(options);
@@ -5881,6 +5921,117 @@ body.luxury-theme #authView .ref-live-pill{
  border-color:rgba(132,215,193,.25)!important;
 }
 body.luxury-theme #authView .ref-live-pill b{color:#d8c49a!important}
+</style>
+
+
+<!-- DIGIARZ-OBSIDIAN-PLATINUM-JADE-THEME-20261220 -->
+<style id="digiarz-obsidian-platinum-jade-final">
+/* Third theme: restrained graphite, platinum and muted jade. No indigo, lavender, cyan or gold. */
+body.luxury-theme{
+ color-scheme:dark!important;
+ --ui-bg:#101619!important;--ui-surface:#1b2428!important;--ui-surface-2:#232e33!important;
+ --ui-card:#202a2e!important;--ui-field:#121a1e!important;--ui-border:rgba(190,205,203,.16)!important;
+ --ui-text:#e8efed!important;--ui-muted:#a5b2b0!important;--ui-accent:#c2ccca!important;
+ --ui-accent-2:#78b49e!important;--ui-shadow:0 14px 36px rgba(0,0,0,.26)!important;
+ --ui-positive:#70c6a5!important;--ui-negative:#df858b!important;
+ --bg:#101619!important;--panel:#1b2428!important;--panel2:#232e33!important;
+ --line:rgba(190,205,203,.16)!important;--text:#e8efed!important;--muted:#a5b2b0!important;
+ --field:#121a1e!important;--soft:#202a2e!important;--yellow:#c2ccca!important;
+ --accent:#78b49e!important;--surface-shadow:0 14px 36px rgba(0,0,0,.26)!important;
+ background:radial-gradient(ellipse at 14% 0%,rgba(104,157,137,.09),transparent 38%),linear-gradient(145deg,#101619,#151e22 58%,#101619)!important;
+ color:#e8efed!important;
+}
+body.luxury-theme :is(.top,.card,.stat,.dashboard-panel,.detail-section,.trade-box,.performance-item,.asset-row,.orderbook-side,.reference-mini,.top-asset-card,.gainer-card,.market-announcement,.reference-market-strip,.mobile-bottom-nav,.indicator-panel,.fx-box,.setting-row,.coin,#authView){
+ background:linear-gradient(145deg,#202a2e,#182125)!important;
+ border-color:rgba(190,205,203,.16)!important;color:#e8efed!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025)!important;
+}
+body.luxury-theme .top{background:rgba(24,33,37,.96)!important}
+body.luxury-theme :is(h1,h2,h3,.brand,.hero-title,.hero-label,.hero-sub,.market-hero-v34 h1,.market-hero-v34 p,.stat .value,.price-usd,.price-stack,.coin-en,.coin .price){color:#e8efed!important}
+body.luxury-theme :is(.muted,.small,.auth-intro,.auth-security,.chart-caption){color:#a5b2b0!important}
+body.luxury-theme .hero,
+body.luxury-theme .market-hero-v34{
+ background:linear-gradient(125deg,#222e32,#1a2428 68%,#202a2b)!important;
+ border:1px solid rgba(120,180,158,.2)!important;box-shadow:0 14px 32px rgba(0,0,0,.2)!important;
+}
+body.luxury-theme button:not(.secondary):not(.theme-switch):not(.favorite-btn){
+ background:linear-gradient(135deg,#3b6958,#2d5145)!important;color:#f0f7f3!important;
+ border:1px solid rgba(120,180,158,.42)!important;box-shadow:0 5px 15px rgba(0,0,0,.16)!important;
+}
+body.luxury-theme button.secondary,
+body.luxury-theme .tabs button,
+body.luxury-theme .timeframes button,
+body.luxury-theme .theme-switch,
+body.luxury-theme .favorite-btn{
+ background:#263237!important;color:#cbd5d2!important;border:1px solid rgba(190,205,203,.15)!important;box-shadow:none!important;
+}
+body.luxury-theme .tabs button.active,
+body.luxury-theme .timeframes button.active,
+body.luxury-theme .mobile-bottom-nav button.active,
+body.luxury-theme .theme-choice-group button.active{
+ background:rgba(120,180,158,.18)!important;color:#9bd1b9!important;
+ border-color:rgba(120,180,158,.42)!important;box-shadow:inset 0 0 0 1px rgba(120,180,158,.12)!important;
+}
+body.luxury-theme input,
+body.luxury-theme select,
+body.luxury-theme textarea{
+ background:#121a1e!important;color:#e8efed!important;border-color:rgba(190,205,203,.2)!important;
+}
+body.luxury-theme input::placeholder,
+body.luxury-theme textarea::placeholder{color:#83928f!important}
+body.luxury-theme input:focus,
+body.luxury-theme select:focus,
+body.luxury-theme textarea:focus{border-color:#78b49e!important;box-shadow:0 0 0 3px rgba(120,180,158,.12)!important}
+body.luxury-theme .auth-reference-layout,
+body.luxury-theme #authView.auth-reference-layout{
+ background:#1b2428!important;border:1px solid rgba(190,205,203,.17)!important;
+ box-shadow:0 24px 70px rgba(0,0,0,.34)!important;
+}
+body.luxury-theme #authView .auth-visual{
+ background:radial-gradient(ellipse at 18% 12%,rgba(120,180,158,.12),transparent 42%),linear-gradient(150deg,#202a2e,#151e22 70%,#11181b)!important;
+ color:#e8efed!important;border-color:rgba(190,205,203,.15)!important;
+}
+body.luxury-theme #authView .ref-brand-lockup strong,
+body.luxury-theme #authView .ref-market-copy h1,
+body.luxury-theme #authView .auth-visual :is(.auth-benefit,.auth-copy,.auth-headline){color:#e8efed!important}
+body.luxury-theme #authView .ref-brand-lockup em,
+body.luxury-theme #authView .ref-market-copy>p,
+body.luxury-theme #authView .ref-coin-row span{color:#a5b2b0!important}
+body.luxury-theme #authView .ref-monogram,
+body.luxury-theme #authView .ref-market-copy h1 span,
+body.luxury-theme #authView .ref-coin-row b{color:#b9c7c2!important}
+body.luxury-theme #authView .ref-monogram{border-color:rgba(190,205,203,.38)!important}
+body.luxury-theme #authView .ref-live-pill{
+ background:rgba(120,180,158,.1)!important;color:#9bd1b9!important;border-color:rgba(120,180,158,.28)!important;
+}
+body.luxury-theme #authView .ref-coin-row,
+body.luxury-theme #authView .auth-security,
+body.luxury-theme #authView #recoveryPanel{
+ background:rgba(255,255,255,.035)!important;border-color:rgba(190,205,203,.14)!important;color:#c3ceca!important;
+}
+body.luxury-theme #authView .auth-form{
+ background:linear-gradient(145deg,#202a2e,#182125)!important;color:#e8efed!important;
+}
+body.luxury-theme #authView .auth-form :is(h2,label,.auth-form-secure){color:#e8efed!important}
+body.luxury-theme #authView .auth-form .auth-intro{color:#a5b2b0!important}
+body.luxury-theme #authView .auth-form input{background:#121a1e!important;color:#e8efed!important;border-color:rgba(190,205,203,.2)!important}
+body.luxury-theme #authView #loginBtn{background:linear-gradient(135deg,#3b6958,#2d5145)!important;color:#f0f7f3!important;border-color:rgba(120,180,158,.42)!important}
+body.luxury-theme #authView #signupBtn,
+body.luxury-theme #authView #forgotBtn{background:#263237!important;color:#d0d9d6!important;border-color:rgba(190,205,203,.17)!important}
+body.luxury-theme .market-board-v34,
+body.luxury-theme #priceChart,
+body.luxury-theme #volumeChart{background:#172125!important;border-color:rgba(190,205,203,.15)!important;color:#dce5e1!important}
+body.luxury-theme .market-board-v34 .market-board-head,
+body.luxury-theme .market-board-v34 .market-head{background:#202a2e!important;color:#b8c5c1!important}
+body.luxury-theme .price-toman,
+body.luxury-theme .market-hero-kicker,
+body.luxury-theme .market-hero-mark{color:#9bcbb5!important}
+body.luxury-theme .notice{background:#232e33!important;color:#dce5e1!important;border-color:rgba(190,205,203,.15)!important}
+body.luxury-theme .notice.ok{background:rgba(64,130,101,.18)!important;color:#b8e4d0!important}
+body.luxury-theme .notice.err{background:rgba(150,65,75,.18)!important;color:#f0b8bd!important}
+body.luxury-theme .mobile-bottom-nav{background:rgba(24,33,37,.97)!important;border-color:rgba(190,205,203,.15)!important}
+body.luxury-theme .mobile-bottom-nav button{background:transparent!important;color:#9eadaa!important}
+body.luxury-theme .mobile-bottom-nav button.active{background:rgba(120,180,158,.13)!important;color:#9bd1b9!important}
 </style>
 
 </html>
