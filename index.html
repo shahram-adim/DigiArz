@@ -7294,3 +7294,58 @@ body.luxury-theme .mobile-bottom-nav{background:rgba(24,33,37,.97)!important;bor
 body.luxury-theme .mobile-bottom-nav button{background:transparent!important;color:#9eadaa!important}
 body.luxury-theme .mobile-bottom-nav button.active{background:rgba(120,180,158,.13)!important;color:#9bd1b9!important}
 </style>
+
+
+<!-- DIGIARZ-OBSIDIAN-PLATINUM-RENDER-FIX-20261220 -->
+<style id="digiarz-obsidian-platinum-render-fix">
+/* Remove leftover indigo/gold decorative layers from the former Luxury palette. */
+body.luxury-theme,
+body.luxury-theme #appView,
+body.luxury-theme #authView{
+  background-color:#101619!important;
+  background-image:radial-gradient(ellipse at 12% 0%,rgba(120,180,158,.08),transparent 36%),linear-gradient(145deg,#101619,#151e22 58%,#101619)!important;
+  color:#e8efed!important;
+}
+body.luxury-theme :is(.hero,.market-hero-v34,.auth-visual,.auth-form,.auth-reference-layout,#tab-dashboard .hero){
+  background-color:#1b2428!important;
+  background-image:linear-gradient(145deg,#202a2e,#182125 72%,#151e22)!important;
+  border-color:rgba(190,205,203,.18)!important;
+  color:#e8efed!important;
+}
+body.luxury-theme :is(.hero,.market-hero-v34,.auth-visual)::before,
+body.luxury-theme :is(.hero,.market-hero-v34,.auth-visual)::after{
+  background-image:none!important;
+  box-shadow:none!important;
+  border-color:rgba(120,180,158,.16)!important;
+}
+body.luxury-theme :is(.hero h1,.hero h2,.hero h1 span,.hero h2 span,.hero-title,.hero-title span,
+.market-hero-v34 h1,.market-hero-v34 h1 span,.market-hero-v34 h2,
+#tab-dashboard .hero h1,#tab-dashboard .hero h1 span,
+#authView .ref-market-copy h1,#authView .ref-market-copy h1 span,
+#authView .auth-headline,#authView .auth-headline span){
+  color:#e8efed!important;
+  -webkit-text-fill-color:#e8efed!important;
+  text-shadow:none!important;
+}
+body.luxury-theme :is(.hero .eyebrow,.hero .kicker,.market-hero-kicker,.market-hero-mark,
+#authView .ref-brand-lockup em,#authView .ref-live-pill){
+  color:#9bcbb5!important;
+}
+body.luxury-theme :is(.hero,.market-hero-v34,#authView .auth-visual) :is(svg,img){
+  filter:saturate(.38) hue-rotate(95deg)!important;
+}
+body.luxury-theme :is(.hero,.market-hero-v34,#authView .auth-visual) :is(.gold,.gold-text,.highlight-gold){
+  color:#c2ccca!important;
+  -webkit-text-fill-color:#c2ccca!important;
+}
+body.luxury-theme :is(.tabs button.active,.mobile-bottom-nav button.active,.theme-choice-group button.active){
+  background:rgba(120,180,158,.16)!important;
+  color:#a8d5c1!important;
+  border-color:rgba(120,180,158,.4)!important;
+}
+body.luxury-theme :is(.hero,.market-hero-v34,.auth-visual) :is(.orb,.glow,.gold-ring,.gold-line){
+  opacity:.22!important;
+  border-color:rgba(190,205,203,.24)!important;
+  box-shadow:none!important;
+}
+</style>
