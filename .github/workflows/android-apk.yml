@@ -74,7 +74,7 @@ jobs:
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"
             size="${spec##*:}"
-            out="android/app/src/main/res/mipmap-${density}-v4"
+            out="android/app/src/main/res/mipmap-${density}"
             mkdir -p "$out"
             rsvg-convert --width="$size" --height="$size" icon.svg > "$out/ic_launcher.png"
             cp "$out/ic_launcher.png" "$out/ic_launcher_round.png"
