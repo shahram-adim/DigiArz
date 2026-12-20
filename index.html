@@ -2451,7 +2451,7 @@ body:not(.light-theme):not(.luxury-theme) #authView #signupBtn{color:#e5edf8!imp
 <section id="authView" class="card auth auth-reference-layout">
  <div class="auth-visual auth-reference-visual">
   <header class="ref-brandbar">
-   <div class="ref-brand-lockup"><span class="ref-monogram">DA<small>▥</small></span><span><strong>DigiArz</strong><em>دیجی‌ارز | صرافی آزمایشی حرفه‌ای</em></span></div>
+   <div class="ref-brand-lockup"><span class="ref-monogram">DA<small>▥</small></span><span><strong dir="ltr" lang="en">DigiArz</strong><em>صرافی آزمایشی</em></span></div>
    <div class="ref-live-pill"><i></i><span>بازار زنده</span><b>⌁</b></div>
   </header>
   <div class="ref-hero-grid">
@@ -7777,5 +7777,69 @@ html body.luxury-theme #authView.auth-reference-layout .auth-reference-visual sv
 html body.luxury-theme #authView.auth-reference-layout .auth-reference-visual svg [fill]:not([fill="none"]){fill:#9bcbb5!important}
 html body.luxury-theme #authView.auth-reference-layout .ref-demo-footer{
   background:#151e22!important;color:#a8c9bb!important;border:0!important;
+}
+</style>
+
+
+<!-- DIGIARZ-AUTH-FOOTER-BRAND-AND-VIEWPORT-FIX-V8-20261220 -->
+<style id="digiarz-auth-footer-brand-viewport-v8">
+/* V8: restore the demo disclaimer, correct brand direction, and eliminate login-page dead space. */
+html body.auth-page-active,html body.auth-page-active .wrap{
+ min-height:100svh!important;height:auto!important;
+}
+html body.auth-page-active .wrap{
+ display:flex!important;flex-direction:column!important;
+ padding:8px 12px 10px!important;
+}
+html body.auth-page-active .top,
+html body.auth-page-active .auth-top-banner,
+html body.auth-page-active #loginDailyAd{display:none!important}
+html body.auth-page-active #authView.auth-reference-layout{
+ flex:0 0 auto!important;width:min(100%,1040px)!important;max-width:1040px!important;
+ min-height:0!important;height:auto!important;margin:8px auto 10px!important;
+ grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+}
+html body.auth-page-active #authView .ref-brand-lockup{direction:ltr!important;unicode-bidi:isolate!important}
+html body.auth-page-active #authView .ref-brand-lockup strong{
+ direction:ltr!important;unicode-bidi:isolate!important;display:block!important;
+ letter-spacing:-.7px!important;
+}
+html body.auth-page-active #authView .ref-brand-lockup em{
+ direction:rtl!important;unicode-bidi:plaintext!important;display:block!important;
+}
+html body.auth-page-active #authView .ref-demo-footer{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:static!important;flex:0 0 auto!important;
+ width:100%!important;margin:0!important;padding:9px 14px!important;
+ min-height:0!important;text-align:center!important;
+ color:#a9cdbd!important;background:#151e22!important;
+ border:0!important;border-top:1px solid rgba(120,180,158,.18)!important;
+ font-size:12px!important;line-height:1.8!important;font-weight:600!important;
+}
+html body.auth-page-active #authView .ref-daily-promo,
+html body.auth-page-active #authView .ref-scene{display:none!important}
+@media(max-width:760px){
+ html body.auth-page-active .wrap{padding:5px 8px 8px!important;justify-content:flex-start!important}
+ html body.auth-page-active #authView.auth-reference-layout{
+  width:100%!important;margin:4px auto 8px!important;
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body.auth-page-active #authView .auth-reference-visual{padding:14px 14px 8px!important}
+ html body.auth-page-active #authView .ref-brandbar{min-height:48px!important;margin-bottom:12px!important}
+ html body.auth-page-active #authView .ref-brand-lockup strong{font-size:25px!important}
+ html body.auth-page-active #authView .ref-brand-lockup em{font-size:10px!important}
+ html body.auth-page-active #authView .ref-market-copy h1{font-size:clamp(22px,6vw,29px)!important;margin:0!important}
+ html body.auth-page-active #authView .ref-coin-list{margin-top:8px!important}
+ html body.auth-page-active #authView .auth-form{margin:0 8px 8px!important;padding:16px 15px!important}
+ html body.auth-page-active #authView .auth-form-toolbar{margin-bottom:6px!important}
+ html body.auth-page-active #authView .auth-form h2{font-size:20px!important;margin:4px 0!important}
+ html body.auth-page-active #authView .auth-intro{margin-bottom:8px!important}
+ html body.auth-page-active #authView .auth-form .field{margin:7px 0!important}
+ html body.auth-page-active #authView .auth-form input{min-height:43px!important}
+ html body.auth-page-active #authView .auth-security{margin-top:9px!important;padding:8px 10px!important}
+ html body.auth-page-active #authView .ref-demo-footer{font-size:11px!important;padding:7px 10px!important}
+}
+@media(min-width:761px){
+ html body.auth-page-active #authView .ref-demo-footer{grid-column:1/-1}
 }
 </style>
