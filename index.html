@@ -7562,3 +7562,54 @@ html body #tab-assets .asset-list-item{
   border-radius:0!important;background:transparent!important;
 }
 </style>
+
+
+<!-- DIGIARZ-OBSIDIAN-PLATINUM-AUTH-ASSET-HARD-OVERRIDE-V4-20261220 -->
+<style id="digiarz-obsidian-platinum-auth-assets-v4">
+/* Force the third theme's actual legacy login hero to graphite/platinum/jade. */
+html body.luxury-theme #authView .auth-visual,
+html body.luxury-theme #authView .auth-visual:before,
+html body.luxury-theme #authView .auth-visual:after{
+ background-color:#182125!important;
+ background-image:linear-gradient(145deg,#202a2e 0%,#182125 66%,#151e22 100%)!important;
+ border-color:rgba(190,205,203,.16)!important;
+ box-shadow:none!important;
+}
+html body.luxury-theme #authView .auth-visual :is(h1,h2,h3,p,strong,b,em,span,small,label,i){
+ color:#e8efed!important;
+ -webkit-text-fill-color:#e8efed!important;
+ text-shadow:none!important;
+}
+html body.luxury-theme #authView .auth-visual :is(.auth-brand span,.auth-kicker,.auth-benefit i,.live){
+ color:#9bcbb5!important;
+ -webkit-text-fill-color:#9bcbb5!important;
+ border-color:rgba(120,180,158,.28)!important;
+}
+html body.luxury-theme #authView .auth-visual :is(img,svg,canvas){
+ filter:grayscale(1) saturate(0) contrast(.94)!important;
+}
+html body.luxury-theme #authView .auth-visual :is(.auth-coin,.auth-coin-card,.auth-asset-chip,.coin-chip,.ref-coin-row){
+ background:rgba(255,255,255,.035)!important;
+ border:1px solid rgba(190,205,203,.13)!important;
+ box-shadow:none!important;
+}
+/* Asset list: flatten actual rendered children, including legacy generated wrappers. */
+html body #tab-assets #assetList> *,
+html body #tab-assets #assetList .asset-row,
+html body #tab-assets #assetList .asset-item,
+html body #tab-assets #assetList .asset-card,
+html body #tab-assets #assetList [data-asset-row],
+html body.luxury-theme #tab-assets #assetList> *,
+html body.luxury-theme #tab-assets #assetList :is(.asset-row,.asset-item,.asset-card,[data-asset-row]){
+ background:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ outline:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
+html body #tab-assets #assetList> *:is(:hover,:focus,:focus-within,.active,.selected),
+html body.luxury-theme #tab-assets #assetList> *:is(:hover,:focus,:focus-within,.active,.selected){
+ background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
+}
+</style>
