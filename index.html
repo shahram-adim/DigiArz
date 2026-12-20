@@ -2425,14 +2425,14 @@ body.luxury-theme .tabs button.active,body.luxury-theme .timeframes button.activ
   <div class="market-section-caption"><div><strong>نمای کلی بازار</strong><small>اطلاعات قیمت و نرخ تبدیل</small></div><span class="market-live-indicator">به‌روزرسانی خودکار</span></div>
   <div class="fx-box"><div><div class="muted small">نرخ دلار آزاد</div><div class="fx-price" id="fxRate">در حال دریافت...</div></div><div class="muted small" id="fxUpdated" style="display:none" aria-hidden="true"></div></div>
   <div id="marketPriceFreshness" class="market-note" aria-live="polite" style="display:none" aria-hidden="true"></div>
-  <div id="marketCategories" class="market-categories"></div>
   <div class="market-tools market-tools-primary"><input id="marketSearch" type="search" aria-label="جست‌وجوی ارز در بازار" placeholder="جست‌وجوی نماد؛ مثل BTC یا ETH" dir="auto"><select id="marketCurrencyMode" aria-label="واحد نمایش قیمت"><option value="both">نمایش دلار و تومان</option><option value="usd">فقط دلار</option><option value="toman">فقط تومان</option></select><select id="marketSort" aria-label="مرتب‌سازی فهرست بازار"><option value="symbol">مرتب‌سازی: نماد</option><option value="change-desc">بیشترین افزایش ۲۴ ساعته</option><option value="change-asc">بیشترین کاهش ۲۴ ساعته</option><option value="price-desc">قیمت: بیشترین</option><option value="price-asc">قیمت: کمترین</option><option value="volume-desc">بیشترین حجم معاملات ۲۴ ساعته</option></select></div>
   <div class="volatility-panel" aria-live="polite"><div class="volatility-title">نمای نوسان بازار در ۲۴ ساعت گذشته</div><div class="volatility-grid"><div class="volatility-stat"><small>میانگین تغییر بازار</small><strong id="marketAvgChange">—</strong></div><div class="volatility-stat"><small>بیشترین افزایش</small><strong id="marketTopGain">—</strong></div><div class="volatility-stat"><small>بیشترین کاهش</small><strong id="marketTopLoss">—</strong></div></div><div class="volatility-updated" id="marketTickerUpdated">در انتظار دریافت داده‌های ۲۴ ساعته بازارهای جهانی</div></div>
 
 
   <section class="top-assets-panel" aria-live="polite"><div class="gainers-head"><strong>۱۰ ارز برتر بازار</strong><small>بر اساس حجم معاملات ۲۴ ساعته · پیمایش افقی</small></div><div id="topAssetsList" class="top-assets-strip"><div class="muted small">در انتظار دریافت اطلاعات بازار…</div></div></section>
   
-  <div class="market-board-v34"><div class="market-board-head"><div><strong>فهرست دارایی‌ها</strong><small>برای مشاهده جزئیات و نمودار، یک ارز را انتخاب کن</small></div><span class="market-board-unit">قیمت مرجع · USDT</span></div><div class="market-head">لوگو و نام فارسی ارز / واحد قیمت دلخواه — برای ورود به صفحه اختصاصی، روی لوگو یا نام ارز بزنید</div><div id="marketList" class="market-list"><div class="muted small">در حال دریافت قیمت‌ها…</div></div><div id="autoMarketStatus" class="market-note" aria-live="polite">فهرست ارزها پس از ورود به‌صورت خودکار با بازار به‌روزرسانی می‌شود.</div></div>
+  <div class="market-board-v34"><div class="market-board-head"><div><strong>فهرست دارایی‌ها</strong><small>برای مشاهده جزئیات و نمودار، یک ارز را انتخاب کن</small></div><span class="market-board-unit">قیمت مرجع · USDT</span></div><div class="market-head">لوگو و نام فارسی ارز / واحد قیمت دلخواه — برای ورود به صفحه اختصاصی، روی لوگو یا نام ارز بزنید</div><div id="marketList" class="market-list"><div class="muted small">در حال دریافت قیمت‌ها…</div></div>
+  <div id="marketCategories" class="market-categories market-categories-under-assets" aria-label="دسته‌بندی‌های بازار"></div><div id="autoMarketStatus" class="market-note" aria-live="polite">فهرست ارزها پس از ورود به‌صورت خودکار با بازار به‌روزرسانی می‌شود.</div></div>
   <div class="market-note">قیمت‌های دلاری از منابع عمومی بازار و جدول market_prices دریافت می‌شوند. قیمت تومانی با نرخ معتبر دلار محاسبه می‌شود. انتخاب واحد نمایش مستقل از واحد تسویه معاملات است؛ معاملات مجازی فعلاً با USDT انجام می‌شوند.</div>
  </section>
 
@@ -5532,6 +5532,33 @@ html body #tab-markets #marketList>.coin .price-toman{font-size:10px!important;c
  html body #tab-markets .market-board-v34 .market-list>.coin{grid-template-columns:24px minmax(0,1fr) 54px minmax(86px,auto)!important;gap:4px!important}
 }
 </style>
+
+<!-- DIGIARZ-MARKET-CATEGORIES-BELOW-ASSETS-20261220 -->
+<style id="digiarz-market-categories-under-assets">
+/* Keep category shortcuts directly beneath the asset list, not above it. */
+#tab-markets .market-categories-under-assets{
+ display:flex!important;align-items:stretch!important;gap:8px!important;
+ margin:12px 0 4px!important;padding:10px 1px 3px!important;
+ border-top:1px solid var(--ui-border,var(--line))!important;
+ overflow-x:auto!important;overscroll-behavior-inline:contain!important;
+ scrollbar-width:none!important;
+}
+#tab-markets .market-categories-under-assets::-webkit-scrollbar{display:none!important}
+#tab-markets .market-categories-under-assets .category-btn{
+ flex:0 0 92px!important;min-height:64px!important;padding:8px 7px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:6px!important;border-radius:11px!important;
+}
+#tab-markets .market-categories-under-assets .category-btn svg{
+ width:19px!important;height:19px!important;flex:0 0 19px!important;
+}
+@media(max-width:650px){
+ #tab-markets .market-categories-under-assets{gap:7px!important;margin-top:9px!important;padding-top:9px!important}
+ #tab-markets .market-categories-under-assets .category-btn{flex-basis:78px!important;min-height:58px!important;font-size:10px!important}
+ #tab-markets .market-categories-under-assets .category-btn svg{width:17px!important;height:17px!important}
+}
+</style>
+
 </body>
 </html>
 
