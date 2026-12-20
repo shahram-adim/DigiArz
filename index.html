@@ -7613,3 +7613,51 @@ html body.luxury-theme #tab-assets #assetList> *:is(:hover,:focus,:focus-within,
  background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
 }
 </style>
+
+
+<!-- DIGIARZ-OBSIDIAN-PLATINUM-REFERENCE-HERO-V5-20261220 -->
+<style id="digiarz-obsidian-platinum-reference-hero-v5">
+/* The login hero uses auth-reference-visual/ref-* markup, not the legacy auth-visual palette. */
+html body.luxury-theme #authView .auth-reference-visual,
+html body.luxury-theme #authView .auth-reference-visual::before,
+html body.luxury-theme #authView .auth-reference-visual::after,
+html body.luxury-theme #authView .ref-scene,
+html body.luxury-theme #authView .ref-platform{
+ background:#182125!important;
+ background-image:linear-gradient(145deg,#222d30 0%,#192327 58%,#141d21 100%)!important;
+ border-color:rgba(190,205,203,.16)!important;
+ box-shadow:none!important;
+}
+html body.luxury-theme #authView .ref-brandbar,
+html body.luxury-theme #authView .ref-brand-lockup,
+html body.luxury-theme #authView .ref-brand-lockup *,
+html body.luxury-theme #authView .auth-reference-visual :is(h1,h2,h3,p,strong,b,em,span,small,label){
+ color:#e7efec!important;-webkit-text-fill-color:#e7efec!important;text-shadow:none!important;
+}
+html body.luxury-theme #authView .auth-reference-visual :is(.ref-monogram,.ref-brand-lockup em,.auth-kicker,.ref-gold-coin,.auth-phone-live,.auth-phone-change,.auth-phone-price span){
+ color:#9bcbb5!important;-webkit-text-fill-color:#9bcbb5!important;
+}
+html body.luxury-theme #authView .auth-reference-visual :is(.auth-earth,.ref-earth,.ref-globe,.auth-phone-device,.ref-phone){
+ filter:grayscale(1) saturate(.12)!important;
+}
+html body.luxury-theme #authView .auth-reference-visual :is(.auth-floating-coin,.ref-gold-coin,.ref-usdt-coin,.auth-phone-device,.ref-phone,.auth-coin-chip){
+ background-color:rgba(255,255,255,.035)!important;
+ border-color:rgba(190,205,203,.17)!important;
+ box-shadow:none!important;
+}
+html body.luxury-theme #authView .auth-reference-visual :is(svg [fill="#d6b76a"],svg [fill="#e5c47a"],svg [stroke="#d6b76a"],svg [stroke="#e5c47a"]){
+ fill:#9bcbb5!important;stroke:#9bcbb5!important;
+}
+/* Flatten generated asset rows and their nested visual wrappers across themes. */
+html body #tab-assets #assetList :is(.coin,.asset-row,.asset-item,.asset-card,.asset-list-item,[data-asset-row]),
+html body #tab-assets #assetList>div,
+html body.luxury-theme #tab-assets #assetList :is(.coin,.asset-row,.asset-item,.asset-card,.asset-list-item,[data-asset-row]),
+html body.luxury-theme #tab-assets #assetList>div{
+ background:transparent!important;background-image:none!important;border:0!important;
+ outline:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body #tab-assets #assetList :is(.coin,.asset-row,.asset-item,.asset-card,.asset-list-item,[data-asset-row]) :is(.asset-main,.asset-info,.asset-values,.asset-actions,.asset-meta),
+html body.luxury-theme #tab-assets #assetList :is(.coin,.asset-row,.asset-item,.asset-card,.asset-list-item,[data-asset-row]) :is(.asset-main,.asset-info,.asset-values,.asset-actions,.asset-meta){
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+</style>
