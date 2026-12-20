@@ -118,3 +118,4 @@ jobs:
 
 
 # Launcher icon resource path corrected for existing Capacitor mipmap folders.
+# Build refreshed after the three-theme visual update (2026-12-20).
