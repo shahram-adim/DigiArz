@@ -7424,3 +7424,38 @@ html body :is(.coin-icon,.asset-logo,.coin-logo,.da-market-logo){
   background-color:transparent!important;
 }
 </style>
+
+<!-- DIGIARZ-FAVORITE-GLYPH-NO-BUTTON-CHROME-20261220 -->
+<style id="digiarz-favorite-glyph-no-button-chrome">
+/* Final cascade: favorite controls are glyph-only, including focused and active states. */
+html body button.favorite-btn,
+html body #tab-markets .coin > button.favorite-btn,
+html body #tab-markets .market-board-v34 .coin > button.favorite-btn,
+html body #tab-markets .market-list .coin > button.favorite-btn,
+html body #tab-assets button.favorite-btn,
+html body [data-favorite].favorite-btn,
+html body button.favorite-btn:is(:hover,:focus,:focus-visible,:active,.is-favorite),
+html body #tab-markets .coin > button.favorite-btn:is(:hover,:focus,:focus-visible,:active,.is-favorite) {
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  outline:0!important;
+  outline-offset:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html body button.favorite-btn::before,
+html body button.favorite-btn::after,
+html body button.favorite-btn svg,
+html body button.favorite-btn i {
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+</style>
