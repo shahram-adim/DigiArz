@@ -7349,3 +7349,37 @@ body.luxury-theme :is(.hero,.market-hero-v34,.auth-visual) :is(.orb,.glow,.gold-
   box-shadow:none!important;
 }
 </style>
+
+<!-- DIGIARZ-REMOVE-ALL-COIN-AND-STAR-FRAMES-20261220 -->
+<style id="digiarz-remove-all-coin-and-star-frames">
+/* Frameless currency rows/cards and favorite stars on every app page and theme. */
+html body :is(.coin,.asset-row,.dashboard-market-coin,.da-market-coin-card,.top-asset-card,.gainer-card,.reference-mini,.ref-coin-row,.auth-coin-chip){
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html body :is(.coin,.asset-row,.dashboard-market-coin,.da-market-coin-card,.top-asset-card,.gainer-card,.reference-mini,.ref-coin-row,.auth-coin-chip):is(:hover,:focus,:focus-within,.selected,.active){
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+html body :is(.favorite-btn,.favorite-btn:hover,.favorite-btn:focus,.favorite-btn:active,.favorite-btn.active,[aria-label*="علاقه"],[title*="علاقه"]){
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body :is(.favorite-btn,[aria-label*="علاقه"],[title*="علاقه"]) :is(svg,i,.icon){
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body :is(.coin,.asset-row,.dashboard-market-coin,.da-market-coin-card,.top-asset-card,.gainer-card,.reference-mini,.ref-coin-row,.auth-coin-chip) :is(.coin-icon,.asset-logo,.coin-logo){
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+</style>
