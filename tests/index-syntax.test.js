@@ -528,13 +528,13 @@ test('Stop-Limit active list reads child Limit execution state with same-user sc
 
 test('authentication failures keep the login form visible until profile bootstrap succeeds', () => {
   const start = html.indexOf('async function showApp(session){');
-  const end = html.indexOf('\\nfunction setAccountMode(active)', start);
+  const end = html.indexOf('\nfunction setAccountMode(active)', start);
   assert.ok(start >= 0 && end > start, 'showApp boundaries found');
   const body = html.slice(start, end);
   const profileRead = body.indexOf("from('profiles').select('is_active,deactivated_at')");
   const hideLogin = body.indexOf("authView.classList.add('hidden')");
   assert.ok(profileRead >= 0 && hideLogin > profileRead, 'profile must load before login is hidden');
-  assert.match(body, /catch\\(error\\)\\s*\\{[\\s\\S]*?authView\\.classList\\.remove\\('hidden'\\)/, 'bootstrap errors restore the login screen');
-  assert.match(html, /async function login\\(\\)[\\s\\S]*?document\\.body\\.classList\\.add\\('auth-page-active'\\)/, 'login errors are rendered on the visible authentication page');
-  assert.match(html, /if\\(!supabaseClient\\)throw new Error/, 'auth actions guard an unavailable Supabase client');
+  assert.match(body, /catch\(error\)\s*\{[\s\S]*?authView\.classList\.remove\('hidden'\)/, 'bootstrap errors restore the login screen');
+  assert.match(html, /async function login\(\)[\s\S]*?document\.body\.classList\.add\('auth-page-active'\)/, 'login errors are rendered on the visible authentication page');
+  assert.match(html, /if\(!supabaseClient\)throw new Error/, 'auth actions guard an unavailable Supabase client');
 });
