@@ -2268,13 +2268,26 @@ body.luxury-theme .tabs button.active,body.luxury-theme .timeframes button.activ
 @media(max-width:650px){#tab-assets #assetList .asset-row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;gap:8px 10px!important;padding:10px!important}#tab-assets #assetList .asset-row>[data-open-market]{grid-column:1/-1!important;width:100%!important;min-height:38px!important}#tab-assets .asset-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 
-<style id="digiarz-trade-category-nav">
-.trade-category-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 18px}
-.trade-category-nav a{min-width:0;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);text-decoration:none;font-size:12px;font-weight:800;transition:border-color .18s,background .18s}
-.trade-category-nav a:active{border-color:var(--yellow);background:var(--soft)}
-.trade-category-nav svg{width:17px;height:17px;flex:0 0 17px;color:var(--yellow)}
-#trade-market-analysis,#trade-quick-order,#trade-advanced-orders,#trade-open-orders{scroll-margin-top:88px}
-@media(max-width:650px){.trade-category-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;position:sticky;top:66px;z-index:12;padding:7px;background:var(--bg);border-radius:12px}.trade-category-nav a{min-height:46px;font-size:11px;padding:8px 5px}.trade-category-nav svg{width:15px;height:15px;flex-basis:15px}}
+<style id="digiarz-trade-category-nav-pro">
+.trade-category-nav{margin:16px 0 22px;padding:15px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,var(--panel2),var(--panel));box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.trade-category-nav-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.trade-category-nav-head>span{font-size:9px;letter-spacing:1.6px;font-weight:900;color:var(--yellow)}
+.trade-category-nav-head>strong{font-size:13px;font-weight:900;color:var(--text)}
+.trade-category-nav-head>small{margin-inline-start:auto;font-size:10px;color:var(--muted)}
+.trade-category-nav-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.trade-category-nav-grid>a{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:70px;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--text);text-decoration:none;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.trade-category-nav-grid>a:hover{transform:translateY(-2px);border-color:var(--yellow);background:var(--soft)}
+.trade-category-nav-grid>a:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.trade-category-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:var(--soft);color:var(--yellow)}
+.trade-category-icon svg{width:18px;height:18px}
+.trade-category-copy{display:grid;gap:4px;min-width:0}
+.trade-category-copy b{font-size:11px;line-height:1.5;font-weight:900;white-space:normal}
+.trade-category-copy small{font-size:9px;line-height:1.5;color:var(--muted);white-space:normal}
+.trade-category-arrow{width:13px;height:13px;flex:0 0 13px;margin-inline-start:auto;color:var(--muted);opacity:.7}
+#trade-market-analysis,#trade-quick-order,#trade-advanced-orders,#trade-open-orders{scroll-margin-top:104px}
+@media(max-width:850px){.trade-category-nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.trade-category-nav{margin:12px 0 17px;padding:11px;border-radius:15px}.trade-category-nav-head{gap:6px 9px;margin-bottom:9px}.trade-category-nav-head>strong{font-size:12px}.trade-category-nav-head>small{width:100%;margin:0;font-size:9px}.trade-category-nav-grid{gap:7px}.trade-category-nav-grid>a{min-height:66px;padding:9px;gap:8px;border-radius:11px}.trade-category-icon{flex-basis:32px;width:32px;height:32px;border-radius:9px}.trade-category-icon svg{width:16px;height:16px}.trade-category-copy b{font-size:10px}.trade-category-copy small{font-size:8px}.trade-category-arrow{width:11px;height:11px;flex-basis:11px}}
+@media(max-width:370px){.trade-category-nav-grid>a{gap:6px;padding:8px}.trade-category-icon{flex-basis:29px;width:29px;height:29px}.trade-category-copy b{font-size:9px}.trade-category-copy small{font-size:7px}}
 </style>
 </head>
 <body>
@@ -2466,12 +2479,15 @@ body.luxury-theme .tabs button.active,body.luxury-theme .timeframes button.activ
  </section>
 
  <section id="tab-trade" class="card hidden"><div class="section-title"><h2>پنل معامله</h2><span class="live">معاملات مجازی</span></div><div class="notice">قیمت معامله توسط تابع امن سمت سرور بررسی می‌شود. هیچ پول واقعی جابه‌جا نمی‌شود.</div>
-<!-- DIGIARZ-TRADE-CATEGORY-NAV-20261220 -->
-<nav class="trade-category-nav" aria-label="دسته‌بندی بخش معامله">
-<a href="#trade-market-analysis"><i data-lucide="chart-no-axes-combined"></i><span>تحلیل بازار</span></a>
-<a href="#trade-quick-order"><i data-lucide="arrow-left-right"></i><span>خرید و فروش سریع</span></a>
-<a href="#trade-advanced-orders"><i data-lucide="sliders-horizontal"></i><span>سفارش پیشرفته</span></a>
-<a href="#trade-open-orders"><i data-lucide="list-checks"></i><span>سفارش‌های باز</span></a>
+<!-- DIGIARZ-TRADE-CATEGORY-NAV-PRO-20261220 -->
+<nav class="trade-category-nav" aria-label="دسترسی سریع به بخش‌های معامله">
+ <div class="trade-category-nav-head"><span>TRADE WORKSPACE</span><strong>دسترسی سریع به بخش‌ها</strong><small>مستقیم به ابزار موردنیاز برو</small></div>
+ <div class="trade-category-nav-grid">
+  <a href="#trade-market-analysis"><span class="trade-category-icon"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i></span><span class="trade-category-copy"><b>تحلیل بازار</b><small>نمودار، عمق و معاملات اخیر</small></span><i class="trade-category-arrow" data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+  <a href="#trade-quick-order"><span class="trade-category-icon"><i data-lucide="arrow-left-right" aria-hidden="true"></i></span><span class="trade-category-copy"><b>خرید و فروش سریع</b><small>ثبت سفارش با قیمت بازار</small></span><i class="trade-category-arrow" data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+  <a href="#trade-advanced-orders"><span class="trade-category-icon"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span><span class="trade-category-copy"><b>سفارش‌های پیشرفته</b><small>Limit، حد سود و حد ضرر</small></span><i class="trade-category-arrow" data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+  <a href="#trade-open-orders"><span class="trade-category-icon"><i data-lucide="list-checks" aria-hidden="true"></i></span><span class="trade-category-copy"><b>سفارش‌های باز</b><small>پیگیری و به‌روزرسانی سفارش‌ها</small></span><i class="trade-category-arrow" data-lucide="arrow-up-left" aria-hidden="true"></i></a>
+ </div>
 </nav>
   <div class="trade-workspace-banner-v35"><div class="trade-workspace-copy"><span class="trade-workspace-kicker"><i data-lucide="candlestick-chart" aria-hidden="true"></i> DIGIARZ SPOT WORKSPACE</span><h1>میز معامله حرفه‌ای</h1><p>نمودار و عمق بازار را بررسی کن، سپس سفارش آزمایشی خود را با کنترل‌های امن سرور ثبت کن.</p></div><div class="trade-workspace-badges"><span><i data-lucide="shield-check" aria-hidden="true"></i> اجرای کنترل‌شده سرور</span><span><i data-lucide="wallet" aria-hidden="true"></i> موجودی مجازی</span><span><i data-lucide="refresh-cw" aria-hidden="true"></i> مرجع قیمت بازار</span></div></div>
   <div class="trade-market-heading"><div><strong>بازار و نمودار جفت‌ارز</strong><div class="chart-caption">نمودار زنده و حجم معاملات · قیمت مرجع بازار</div></div><span id="tradePairBadge" class="tag">BTCUSDT</span></div>
