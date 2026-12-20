@@ -1776,6 +1776,97 @@ body.luxury-theme .theme-choice-group button.active{background:linear-gradient(1
 @media(prefers-reduced-motion:reduce){body.luxury-theme *,body.luxury-theme *:before,body.luxury-theme *:after{transition:none!important;animation:none!important}}
 
 
+
+/* Third theme refinement: light-blue glassmorphism across the complete app */
+body.luxury-theme{
+ color-scheme:dark;
+ --bg:#071b32;--panel:rgba(17,48,78,.58);--panel2:rgba(31,75,112,.48);
+ --line:rgba(157,205,245,.24);--text:#eff8ff;--muted:#b4cbe0;
+ --field:rgba(7,29,53,.58);--soft:rgba(21,62,99,.42);
+ --yellow:#a9d8ff;--green:#62dfbd;--red:#ff8fa3;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(83,169,255,.28),transparent 38%),
+  radial-gradient(ellipse at 90% 16%,rgba(105,207,255,.19),transparent 34%),
+  linear-gradient(145deg,#06162b 0%,#0b2b4d 52%,#102f50 100%);
+ color:var(--text)
+}
+body.luxury-theme .top,
+body.luxury-theme .mobile-bottom-nav,
+body.luxury-theme .tabs,
+body.luxury-theme .market-tools,
+body.luxury-theme .orderbook-mid{
+ background:rgba(15,48,79,.58);border-color:rgba(164,210,248,.25);
+ backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)
+}
+body.luxury-theme .card,body.luxury-theme .stat,body.luxury-theme .trade-box,
+body.luxury-theme .coin,body.luxury-theme .performance-item,
+body.luxury-theme .indicator-panel,body.luxury-theme .fx-box,
+body.luxury-theme .setting-row,body.luxury-theme .orderbook-side,
+body.luxury-theme .gainer-card,body.luxury-theme .asset-row,
+body.luxury-theme .detail-section,body.luxury-theme .dashboard-panel,
+body.luxury-theme .daily-ad-card,body.luxury-theme .auth-form,
+body.luxury-theme .auth-security,body.luxury-theme .review-row,
+body.luxury-theme .news-item,body.luxury-theme .order-history-card,
+body.luxury-theme .open-order-row{
+ background:linear-gradient(145deg,rgba(49,105,151,.42),rgba(12,39,69,.58));
+ border-color:rgba(164,210,248,.23);
+ box-shadow:0 14px 36px rgba(0,8,24,.2),inset 0 1px 0 rgba(255,255,255,.13);
+ backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%)
+}
+body.luxury-theme .hero,body.luxury-theme .auth-visual,
+body.luxury-theme .digiarz-home-hero,body.luxury-theme .market-hero-v34,
+body.luxury-theme .trade-workspace-banner-v35,body.luxury-theme .orders-center-v36{
+ background:radial-gradient(circle at 12% 12%,rgba(117,198,255,.28),transparent 38%),
+ linear-gradient(130deg,rgba(36,105,160,.62),rgba(16,54,91,.58) 68%,rgba(93,169,220,.25));
+ border-color:rgba(166,216,255,.38);
+ box-shadow:0 18px 44px rgba(0,8,24,.22),inset 0 1px 0 rgba(255,255,255,.18);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+}
+body.luxury-theme .brand span:first-child,body.luxury-theme .hero-mark,
+body.luxury-theme .hero-label,body.luxury-theme .auth-kicker,
+body.luxury-theme .auth-brand span,body.luxury-theme .orderbook-mid{color:#b9e2ff}
+body.luxury-theme .brand,body.luxury-theme h1,body.luxury-theme h2,
+body.luxury-theme h3,body.luxury-theme h4,body.luxury-theme .hero-title{color:#f1f8ff}
+body.luxury-theme .hero-sub,body.luxury-theme .auth-copy,
+body.luxury-theme .auth-intro,body.luxury-theme .auth-benefit{color:#c4d9ed}
+body.luxury-theme button{
+ background:linear-gradient(135deg,#c8eaff,#78bdf0);color:#082440;
+ border:1px solid rgba(220,242,255,.62);box-shadow:0 7px 20px rgba(23,105,170,.2)
+}
+body.luxury-theme button.secondary,body.luxury-theme .tabs button,
+body.luxury-theme .timeframes button,body.luxury-theme .chart-types button,
+body.luxury-theme .theme-choice-group button{
+ background:rgba(40,91,133,.48);color:#e9f5ff;border-color:rgba(164,210,248,.25);box-shadow:none
+}
+body.luxury-theme .tabs button.active,body.luxury-theme .timeframes button.active,
+body.luxury-theme .chart-types button.active,body.luxury-theme .theme-choice-group button.active{
+ background:linear-gradient(135deg,#bce3ff,#68b5ed);color:#082440;border-color:#d8f0ff
+}
+body.luxury-theme input,body.luxury-theme select,body.luxury-theme textarea{
+ background:rgba(5,27,51,.62);color:#f1f8ff;border-color:rgba(164,210,248,.3)
+}
+body.luxury-theme input::placeholder,body.luxury-theme textarea::placeholder{color:#9dbbd6}
+body.luxury-theme input:focus,body.luxury-theme select:focus,body.luxury-theme textarea:focus{
+ border-color:#a9dcff;box-shadow:0 0 0 3px rgba(111,190,246,.16)
+}
+body.luxury-theme .notice,body.luxury-theme .market-announcement,
+body.luxury-theme .reference-market-strip,body.luxury-theme .auth-top-banner{
+ background:rgba(40,91,133,.42);color:#eaf6ff;border-color:rgba(164,210,248,.24)
+}
+body.luxury-theme .notice.warn{background:rgba(137,111,55,.24);color:#ffe8b5}
+body.luxury-theme .notice.err{background:rgba(142,54,76,.28);color:#ffd0d9}
+body.luxury-theme .notice.ok{background:rgba(35,128,112,.28);color:#c6ffed}
+body.luxury-theme .coin:hover,body.luxury-theme .coin.selected,
+body.luxury-theme .market-categories .category-btn.active{
+ background:rgba(76,151,207,.34);border-color:rgba(176,222,255,.55)
+}
+body.luxury-theme .mobile-bottom-nav button.active{background:rgba(112,188,241,.2);color:#c8eaff}
+body.luxury-theme .theme-switch{background:linear-gradient(135deg,rgba(188,227,255,.24),rgba(74,145,199,.2));color:#eaf6ff;border-color:rgba(164,210,248,.3)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body.luxury-theme .card,body.luxury-theme .stat,body.luxury-theme .trade-box,
+ body.luxury-theme .coin,body.luxury-theme .performance-item,body.luxury-theme .auth-form{background:#12375a}
+}
+
 /* Mobile market-row overflow fix — 2026-12-18.
    The renderer emits five direct children: favorite, identity, sparkline,
    change/volume and price. Keep all five aligned on desktop and reflow
