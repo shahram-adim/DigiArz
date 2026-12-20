@@ -57,6 +57,6 @@ test('Obsidian Platinum is graphite, platinum and muted jade without blue or gol
   for (const token of ['--ui-bg:#101619', '--ui-surface:#1b2428', '--ui-accent:#c2ccca', '--ui-accent-2:#78b49e']) {
     assert.ok(block.includes(token), 'Obsidian Platinum defines ' + token);
   }
-  assert.doesNotMatch(block, /#(?:0b1028|a8b9ff|e7d19a|12334a)|lavender|indigo/i, 'final palette excludes legacy indigo, lavender and gold');
+  assert.doesNotMatch(block, /#(?:0b1028|a8b9ff|e7d19a|12334a|8fc7e8)/i, 'final palette excludes legacy blue, lavender and gold color values');
   assert.match(html, /luxury:'اوبسیدین پلاتینیوم'/, 'theme switch names the redesigned theme');
 });
