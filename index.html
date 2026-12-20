@@ -6191,3 +6191,102 @@ body.auth-page-active #appView {
  html body #tab-trade .trade-entry-grid-v35{padding-bottom:0!important;scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important;}
 }
 </style>
+
+
+<style id="digiarz-assets-mobile-editorial-layout-and-luxury-brandmark-20261220">
+/* Asset portfolio: clear identity/action row, then a compact two-column value layout. */
+@media(max-width:650px){
+ html body #tab-assets #assetList>.asset-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto!important;
+  grid-auto-flow:row!important;
+  align-items:center!important;
+  column-gap:10px!important;row-gap:9px!important;
+  min-height:0!important;height:auto!important;
+  padding:12px 11px!important;
+  overflow:visible!important;
+  border-bottom:1px solid var(--ui-border)!important;
+ }
+ html body #tab-assets #assetList>.asset-row>.asset-symbol,
+ html body #tab-assets #assetList>.asset-row>.asset-row-main{
+  grid-column:1!important;grid-row:1!important;
+  min-width:0!important;justify-self:stretch!important;
+  gap:9px!important;overflow:visible!important;
+ }
+ html body #tab-assets #assetList>.asset-row>[data-open-market],
+ html body #tab-assets #assetList>.asset-row>button{
+  grid-column:2!important;grid-row:1!important;
+  width:auto!important;min-width:94px!important;max-width:none!important;
+  height:35px!important;min-height:35px!important;
+  padding:6px 11px!important;border-radius:10px!important;
+  font-size:11px!important;white-space:nowrap!important;
+ }
+ html body #tab-assets #assetList>.asset-row>.price-stack,
+ html body #tab-assets #assetList>.asset-row>.asset-row-value{
+  grid-column:1/-1!important;grid-row:2!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:center!important;justify-items:stretch!important;
+  gap:6px 10px!important;
+  min-width:0!important;width:100%!important;max-width:none!important;
+  padding:9px 10px!important;
+  border-radius:11px!important;
+  background:color-mix(in srgb,var(--ui-surface-2) 62%,transparent)!important;
+  text-align:right!important;overflow:visible!important;
+ }
+ html body #tab-assets #assetList .price-stack>*{min-width:0!important;margin:0!important}
+ html body #tab-assets #assetList .price-stack>.price-usd{grid-column:1!important;grid-row:1!important;direction:rtl!important;text-align:right!important}
+ html body #tab-assets #assetList .price-stack>.price-toman:nth-of-type(2){grid-column:2!important;grid-row:1!important;text-align:right!important}
+ html body #tab-assets #assetList .price-stack>.price-toman:nth-of-type(3){grid-column:1!important;grid-row:2!important;text-align:right!important}
+ html body #tab-assets #assetList .price-stack>.asset-row-share{grid-column:2!important;grid-row:2!important;text-align:right!important}
+ html body #tab-assets #assetList .price-stack>.asset-share{grid-column:1/-1!important;grid-row:3!important;width:100%!important}
+ html body #tab-assets #assetList .asset-logo{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
+ html body #tab-assets #assetList .asset-symbol b,
+ html body #tab-assets #assetList .asset-row-main b{font-size:13px!important;line-height:1.5!important}
+ html body #tab-assets #assetList .asset-symbol small,
+ html body #tab-assets #assetList .asset-row-main small{font-size:10px!important}
+ html body #tab-assets #assetList .price-stack .price-usd,
+ html body #tab-assets #assetList .price-stack .price-toman{font-size:11px!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+ html body #tab-assets #assetList .asset-row-share{font-size:9px!important;line-height:1.5!important}
+ html body #tab-assets .asset-summary-grid{gap:8px!important}
+ html body #tab-assets .asset-tools{grid-template-columns:minmax(0,1fr) minmax(105px,.72fr)!important}
+}
+/* Desktop rows keep a balanced three-column rhythm with less vertical bulk. */
+@media(min-width:651px){
+ html body #tab-assets #assetList>.asset-row{grid-template-columns:minmax(0,1.15fr) minmax(180px,1fr) auto!important;min-height:76px!important;padding:12px 16px!important;column-gap:18px!important}
+ html body #tab-assets #assetList .asset-logo{width:38px!important;height:38px!important;flex-basis:38px!important}
+ html body #tab-assets #assetList .price-stack{gap:4px!important}
+}
+/* Luxury theme gets a distinctive, restrained monogram instead of a plain wordmark. */
+html body.luxury-theme .top .brand{
+ display:flex!important;align-items:center!important;gap:9px!important;
+ font-size:25px!important;font-weight:900!important;letter-spacing:-.7px!important;
+}
+html body.luxury-theme .top .brand:before{
+ content:"D";display:inline-grid;place-items:center;
+ width:36px;height:36px;flex:0 0 36px;
+ border-radius:12px 12px 12px 4px;
+ color:#171b3b;font-family:Georgia,serif;font-size:23px;font-weight:900;
+ background:linear-gradient(145deg,#dce5ff 0%,#aebfff 48%,#8196e9 100%);
+ border:1px solid rgba(235,240,255,.72);
+ box-shadow:0 5px 16px rgba(100,125,225,.28),inset 0 1px 0 rgba(255,255,255,.8);
+}
+html body.luxury-theme .top .brand>span:first-of-type{
+ color:#d5ddff!important;
+ background:linear-gradient(90deg,#eef1ff,#aebfff);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+html body.luxury-theme .top .brand .tag{
+ margin-inline-start:2px!important;margin-inline-end:0!important;
+ padding:4px 8px!important;border-radius:999px!important;
+ color:#e7d8ad!important;background:rgba(216,193,138,.10)!important;
+ border:1px solid rgba(216,193,138,.30)!important;
+ font-size:9px!important;letter-spacing:.8px!important;
+}
+@media(max-width:700px){
+ html body.luxury-theme .top .brand{font-size:22px!important;gap:7px!important}
+ html body.luxury-theme .top .brand:before{width:32px;height:32px;flex-basis:32px;font-size:21px;border-radius:10px 10px 10px 4px}
+}
+</style>
