@@ -315,18 +315,17 @@ test('market list rows use five aligned cells, 40px logos, visible Persian names
 });
 
 
-test('login screen uses the selected Binance-inspired black-and-yellow palette without changing auth behavior', () => {
-  const marker = '/* DigiArz selected Binance-inspired black-and-yellow auth palette — 2026-11-21 */';
+test('login screen uses the Obsidian Platinum palette without changing auth behavior', () => {
+  const marker = '<!-- DIGIARZ-OBSIDIAN-PLATINUM-JADE-THEME-20261220 -->';
   const paletteStart = html.lastIndexOf(marker);
   const styleEnd = html.lastIndexOf('</style>');
-  assert.ok(paletteStart >= 0 && styleEnd > paletteStart, 'final brand override is present at the end of the stylesheet');
+  assert.ok(paletteStart >= 0 && styleEnd > paletteStart, 'final Obsidian Platinum override is present');
   const palette = html.slice(paletteStart, styleEnd);
-  assert.ok(palette.includes('#authView.auth-reference-layout{'), 'final palette scopes to the reference auth layout');
-  assert.ok(palette.includes('background:#0b0e11!important'), 'outer auth surface uses black');
-  assert.ok(palette.includes('linear-gradient(155deg,#181a20 0%,#0b0e11 60%,#11151c 100%)!important'), 'visual panel uses charcoal and black');
-  assert.ok(palette.includes('linear-gradient(145deg,#181a20,#0b0e11 72%)!important'), 'form panel uses charcoal and black');
-  assert.ok(palette.includes('#f0b90b'), 'selected brand yellow remains the primary accent');
-  assert.ok(palette.includes('background:#252a33!important'), 'signup button remains a secondary charcoal action');
+  assert.ok(palette.includes('body.luxury-theme .auth-reference-layout'), 'final palette scopes to the reference auth layout');
+  assert.ok(palette.includes('background:#1b2428!important'), 'outer auth surface uses graphite');
+  assert.ok(palette.includes('linear-gradient(145deg,#202a2e,#182125)!important'), 'form panel uses graphite surfaces');
+  assert.ok(palette.includes('#78b49e'), 'muted jade remains the primary accent');
+  assert.ok(palette.includes('background:#263237!important'), 'signup button remains a secondary charcoal action');
   assert.ok(html.includes('@media(max-width:760px){') && html.includes('#authView.auth-reference-layout{margin:0 auto 18px!important}'), 'existing mobile layout remains');
   for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg','recoveryPanel','newPassword','confirmPassword','saveNewPassword']) {
     assert.match(html, new RegExp('id="' + id + '"'), 'existing auth control remains: ' + id);
@@ -336,7 +335,7 @@ test('login screen uses the selected Binance-inspired black-and-yellow palette w
   const loginStart = html.indexOf('async function login(){', signupStart);
   assert.ok(signupStart >= 0 && loginStart > signupStart, 'signup handler remains separate from login');
   const signupBody = html.slice(signupStart, loginStart);
-  assert.ok(signupBody.includes('auth.signUp({email,password,emailRedirectTo:'), 'signup uses email and password only');
+  assert.ok(signupBody.includes('auth.signUp({email,password,options:{emailRedirectTo:'), 'signup sends only email, password and redirect options');
   assert.ok(!signupBody.includes('full_name') && !signupBody.includes('fullName'), 'signup does not read or submit a name');
 });
 
@@ -365,12 +364,12 @@ test('reference login has its branded market header, live coin list and working 
   assert.match(html, /\$\('authThemeToggle'\)\?\.addEventListener\('click',cycleTheme\)/);
   assert.match(html, /const authThemeButton=\$\('authThemeToggle'\)/);
   assert.match(html, /@media\(max-width:760px\)[\s\S]*?#authView\.auth\{display:flex;flex-direction:column/);
-  assert.ok(html.lastIndexOf('/* DigiArz selected Binance-inspired black-and-yellow auth palette — 2026-11-21 */') > html.indexOf('/* Faithful reconstruction of the approved DigiArz login reference */'), 'final brand palette overrides the earlier reference colors');
+  assert.ok(html.lastIndexOf('<!-- DIGIARZ-OBSIDIAN-PLATINUM-JADE-THEME-20261220 -->') > html.indexOf('<!-- DIGIARZ-LOGIN-PREMIUM-REFINEMENT-20261220 -->'), 'final Obsidian Platinum palette overrides the earlier reference colors');
   for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg','recoveryPanel','newPassword','confirmPassword','saveNewPassword']) {
     assert.match(html, new RegExp('id="' + id + '"'), 'existing auth control remains: ' + id);
   }
   assert.doesNotMatch(html, /id="fullName"/, 'registration no longer asks for first or last name');
-  assert.match(html, /async function signup\(\)[\s\S]*?auth\.signUp\(\{email,password,emailRedirectTo:/, 'signup uses email and password only');
+  assert.match(html, /async function signup\(\)[\s\S]*?auth\.signUp\(\{email,password,options:\{emailRedirectTo:/, 'signup uses email, password and the supported redirect option');
   assert.doesNotMatch(html, /full_name:name|\$\('fullName'\)/, 'signup does not read or submit a name');
 });
 
