@@ -7459,3 +7459,29 @@ html body button.favorite-btn i {
   filter:none!important;
 }
 </style>
+
+<!-- DIGIARZ-FAVORITES-TRUE-FRAMELESS-CASCADE-20261220 -->
+<style id="digiarz-favorites-true-frameless-cascade">
+/* Beat legacy market selectors by matching their ID + class specificity. */
+html body #tab-markets .coin>.favorite-btn,
+html body #tab-markets .coin>.favorite-btn:is(:hover,:focus,:focus-visible,:active,.is-favorite),
+html body #tab-dashboard #dashboardMarketPreview .da-market-favorite,
+html body #tab-dashboard #dashboardMarketPreview .da-market-favorite:is(:hover,:focus,:focus-visible,:active,[aria-pressed="true"]),
+html body .da-market-favorite,
+html body .da-market-favorite:is(:hover,:focus,:focus-visible,:active,[aria-pressed="true"]),
+html body .coin-identity .favorite-btn,
+html body .coin-actions .favorite-btn {
+  -webkit-appearance:none!important;appearance:none!important;
+  border:0!important;border-color:transparent!important;
+  outline:0!important;outline-offset:0!important;
+  border-radius:0!important;background:transparent!important;
+  background-image:none!important;box-shadow:none!important;
+  filter:none!important;
+}
+html body #tab-markets .coin>.favorite-btn svg,
+html body .da-market-favorite svg,
+html body .favorite-btn svg {
+  border:0!important;outline:0!important;background:transparent!important;
+  box-shadow:none!important;filter:none!important;
+}
+</style>
