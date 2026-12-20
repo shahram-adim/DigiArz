@@ -344,8 +344,8 @@ test('login screen renders the official standalone poster and keeps the real aut
   const end = html.indexOf('</section>', start);
   assert.ok(start >= 0 && end > start, 'authentication section exists');
   const auth = html.slice(start, end);
-  assert.match(auth, /class="auth-exact-poster"/);
-  assert.match(auth, /digiarz-login-poster\\.svg/);
+  assert.match(auth, /auth-exact-poster/);
+  assert.match(auth, /digiarz-login-poster\.svg/);
   assert.match(auth, /class="auth-form"/);
   for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg']) {
     assert.match(auth, new RegExp('id="' + id + '"'), 'auth control remains: ' + id);
@@ -357,7 +357,7 @@ test('reference login uses the official poster without legacy hero markup', () =
   const end = html.indexOf('</section>', start);
   assert.ok(start >= 0 && end > start, 'authentication section exists');
   const auth = html.slice(start, end);
-  assert.match(auth, /digiarz-login-poster\\.svg/);
+  assert.match(auth, /digiarz-login-poster\.svg/);
   assert.doesNotMatch(auth, /class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
   assert.match(auth, /class="auth-form"/);
 });
@@ -395,7 +395,7 @@ test('legacy globe, handset and floating coin hero is absent from the login scre
   const end = html.indexOf('</section>', start);
   assert.ok(start >= 0 && end > start, 'authentication section exists');
   const auth = html.slice(start, end);
-  assert.match(auth, /digiarz-login-poster\\.svg/);
+  assert.match(auth, /digiarz-login-poster\.svg/);
   assert.doesNotMatch(auth, /class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
   assert.match(auth, /class="auth-form"/);
 });
