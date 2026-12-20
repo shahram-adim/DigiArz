@@ -2924,3 +2924,35 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 ### ایمنی
 - فقط خواندن GitHub، CI metadata، وضعیت پروژه، migration metadata، Edge Function metadata و Advisor/Issues انجام شد.
 - هیچ داده مالی یا کاربر واقعی تغییر نکرد؛ هیچ Worker/RPC مالی، Migration، DDL/DML، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار دستی انجام نشد.
+
+
+## ممیزی شبانه ۲۱ دسامبر ۲۰۲۶ — بررسی شاخه اصلی، PR تم‌ها و گارد همگام‌سازی
+
+### وضعیت GitHub و جلوگیری از تکرار
+- شاخه `main` در زمان ممیزی روی `352db64eb9552371340e05db4100ae41fab43ea7` قرار داشت؛ آخرین commit شاخه اصلی همان ثبت ممیزی ۱۹ دسامبر است و commit جدیدی روی main مشاهده نشد.
+- `IMPLEMENTATION_STATUS.md` پیش از این تغییر با blob SHA برابر `3bfd79b32e209be8305ecdd6471c5e735c792b60` خوانده شد.
+- PR #112 با عنوان `Unify all three themes across every app page` همچنان Open و Draft است؛ head آن `a70fc6c06ae431c4dffecd57eb1b022cecb50984` است. آن را تکرار نکردیم و Merge/Deploy نکردیم.
+- Android APK workflow مربوط به PR #112، run `50675567067`، با conclusion برابر success تمام شده و job ساخت APK نیز موفق است. این نتیجه فقط build artifact را اثبات می‌کند، نه نصب و آزمون روی دستگاه واقعی.
+- شرح PR #112، تست‌های exact-decimal و سناریوهای چرخه سفارش/رقابت دو نشست را موفق گزارش می‌کند؛ این موارد را به‌عنوان ادعای PR ثبت می‌کنیم، نه اجرای مستقل در این نوبت. بازبینی Admin و جایگزینی پوستر ورود همچنان باز مانده‌اند.
+
+### گارد امنیتی Super Admin — تأیید مستقیم کد
+- فایل `supabase/functions/sync-iran-exchange-assets/index.ts` از main با blob SHA برابر `daf7b877de88d461abc4f6afcfa84ae9e8df15e6` خوانده شد.
+- گارد فعلی فقط `adminCheck.ok` را می‌سنجد و پاسخ JSON تابع `is_current_user_super_admin` را parse/validate نمی‌کند. بنابراین پاسخ HTTP 200 با body برابر false یا مقدار نامعتبر می‌تواند از این شرط عبور کند. این یک شکاف واقعی در مسیر احراز مجوز است.
+- نسخه مستقر Supabase برای این تابع همچنان ۱۰ با SHA-256 برابر `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است؛ در این نوبت هیچ Deploy یا فراخوانی تابع انجام نشد.
+- اصلاح اجرایی عمداً اعمال نشد: مسیر هنوز تست رفتاری مستقل با mock برای true/false/null/string/JSON خراب/خطای HTTP ندارد و تغییر authorization بدون تست و بازبینی مناسب نیست. اقدام بعدی باید در شاخه PR جداگانه باشد و فقط boolean دقیق true را بپذیرد.
+
+### وضعیت Supabase — فقط metadata و lint خواندنی
+- پروژه `gfoaubfilhttnwjykaox` در بررسی جاری `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018` و منطقه `us-west-2` گزارش شد.
+- فهرست جاری شامل ۸ Edge Function فعال و ۶۱ migration ثبت‌شده است. `sync-iran-exchange-assets` نسخه ۱۰ و `refresh-toman-market-prices` نسخه ۱۳ هستند.
+- Issues/Advisor جاری: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated، ۱۱ هشدار RLS init-plan و غیرفعال بودن leaked-password protection. این‌ها lint findings هستند؛ exploitability هر تابع باید جداگانه بررسی شود.
+
+### اقدام و تست واقعی این نوبت
+- GitHub branch، آخرین commitها، فایل وضعیت، سورس Edge Function، وضعیت PR #112 و jobهای Android workflow خوانده شدند.
+- Supabase project metadata، migration list، Edge Function metadata و Issues خوانده شدند.
+- تنها تغییر این نوبت، همین ثبت مستنداتی است؛ هیچ کد اجرایی یا تست runtime تازه‌ای اجرا نشد.
+- هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production ایجاد/تغییر نشد؛ هیچ Worker/RPC مالی، Migration، DDL/DML، Cron، Secret، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+### گام بعدی اولویت‌دار
+1. تست واحد رفتاری guard با mock پاسخ‌های HTTP و JSON؛ سپس اصلاح شرط به پذیرش boolean دقیق true در یک شاخه PR.
+2. بازبینی Admin و پوستر ورود در PR #112 با نشست مجاز و فایل تأییدشده؛ تا تکمیل، Draft باقی بماند.
+3. تست stale-price در مسیر سفارش تا RPC و بررسی مستقل Limit/Stop-Limit بدون اجرای عملیات مالی روی Production.
