@@ -43,7 +43,20 @@ test('unified theme system retains mobile layout safeguards', () => {
 });
 
 
-test('mobile trade orderbook stays readable and luxury navigation is not all-gold', () => {
+test('mobile trade orderbook stays readable and luxury navigation uses muted jade', () => {
   assert.match(html, /body\.(?:dark|light|luxury)-theme #tab-trade \.orderbook-grid[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/, 'mobile orderbook stacks both sides for readable columns in every theme');
-  assert.match(html, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'luxury active navigation uses the indigo accent token');
+  assert.match(html, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'luxury active navigation uses the jade accent token');
+});
+
+
+test('Obsidian Platinum is graphite, platinum and muted jade without blue or gold accents', () => {
+  const start = html.indexOf('<style id="digiarz-obsidian-platinum-jade-final">');
+  const end = html.indexOf('</style>', start);
+  assert.ok(start >= 0 && end > start, 'final authoritative Obsidian Platinum palette exists');
+  const block = html.slice(start, end);
+  for (const token of ['--ui-bg:#101619', '--ui-surface:#1b2428', '--ui-accent:#c2ccca', '--ui-accent-2:#78b49e']) {
+    assert.ok(block.includes(token), 'Obsidian Platinum defines ' + token);
+  }
+  assert.doesNotMatch(block, /#(?:0b1028|a8b9ff|e7d19a|12334a)|lavender|indigo/i, 'final palette excludes legacy indigo, lavender and gold');
+  assert.match(html, /luxury:'اوبسیدین پلاتینیوم'/, 'theme switch names the redesigned theme');
 });
