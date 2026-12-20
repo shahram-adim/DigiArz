@@ -6757,3 +6757,23 @@ html body #tab-markets #marketList>.coin .price-toman{
 #appView>.market-announcement{gap:10px!important}
 #appView>.market-announcement .announcement-icon{display:none!important}
 </style>
+
+
+<!-- DIGIARZ-MARKET-MOBILE-COMPACT-20261220 -->
+<style id="digiarz-market-mobile-compact">
+/* Mobile market rows: keep only identity, 24h change and current price. */
+@media(max-width:650px){
+ html body #tab-markets #marketList>.coin .coin-volume,
+ html body #tab-markets .market-board-v34 .market-list>.coin .coin-volume,
+ html body #tab-markets #marketList>.coin .coin-source,
+ html body #tab-markets .market-board-v34 .market-list>.coin .coin-source,
+ html body #tab-markets #marketList>.coin .coin-english-name,
+ html body #tab-markets .market-board-v34 .market-list>.coin .coin-english-name{
+  display:none!important;
+ }
+ html body #tab-markets #marketList>.coin .coin-name-stack,
+ html body #tab-markets .market-board-v34 .market-list>.coin .coin-name-stack{
+  gap:0!important;
+ }
+}
+</style>
