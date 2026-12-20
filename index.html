@@ -2432,6 +2432,26 @@ body:not(.light-theme):not(.luxury-theme) #authView #signupBtn{color:#e5edf8!imp
 @media(prefers-reduced-motion:reduce){#authView *{transition:none!important;animation:none!important}}
 </style>
 
+
+<style id="digiarz-poster-stacked-final-v1">
+/* The supplied campaign artwork is the first element; the real login form follows below it. */
+html body.auth-page-active #authView.auth-reference-layout{
+ display:flex!important;flex-direction:column!important;grid-template-columns:1fr!important;
+ width:min(100% - 24px,920px)!important;max-width:920px!important;
+ margin:12px auto 28px!important;gap:0!important;overflow:hidden!important;
+}
+html body.auth-page-active #authView .auth-exact-poster{order:0!important;width:100%!important;flex:0 0 auto!important;}
+html body.auth-page-active #authView .auth-exact-poster img{
+ display:block!important;width:100%!important;height:auto!important;max-width:100%!important;
+ object-fit:contain!important;object-position:center top!important;
+}
+html body.auth-page-active #authView>.auth-form{order:1!important;width:100%!important;flex:0 0 auto!important;}
+html body.auth-page-active .auth-top-banner{display:none!important}
+@media(max-width:600px){
+ html body.auth-page-active #authView.auth-reference-layout{width:100%!important;margin:0 auto 20px!important;border-radius:0!important}
+ html body.auth-page-active #authView>.auth-form{padding:24px 18px!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2441,11 +2461,6 @@ body:not(.light-theme):not(.luxury-theme) #authView #signupBtn{color:#e5edf8!imp
  <div class="pwa-install-copy"><strong>نصب DigiArz روی گوشی</strong><span>نسخه قابل نصب برای این دستگاه آماده است.</span></div>
  <button type="button" id="pwaInstallBtn">نصب برنامه</button>
 </aside>
-
-<div class="auth-top-banner" role="note" aria-label="معرفی دیجی‌ارز">
- <div class="auth-top-banner-brand"><span class="auth-top-banner-mark">DA</span><span><strong>بازار واقعی، سرمایه مجازی</strong><small>محیط تمرین معامله‌گری با قیمت‌های زنده</small></span></div>
- <div class="auth-top-banner-live"><i></i><span>بازار در حال به‌روزرسانی</span></div>
-</div>
 
 <section id="loginDailyAd" class="daily-ad-card hidden" aria-label="تبلیغ روزانه"></section>
 <section id="authView" class="card auth auth-reference-layout">
