@@ -5559,6 +5559,30 @@ html body #tab-markets #marketList>.coin .price-toman{font-size:10px!important;c
 }
 </style>
 
+
+<!-- DIGIARZ-MARKET-ASSET-LIST-CLEANUP-20261220 -->
+<style id="digiarz-market-asset-list-cleanup">
+/* Remove explanatory clutter; keep the live price, asset identity and market movement. */
+#tab-markets .market-board-v34>.market-head,
+#tab-markets .market-board-v34>.market-board-head small,
+#tab-markets .market-board-v34>#autoMarketStatus,
+#tab-markets>.market-note,
+#tab-markets #marketList .coin-source{display:none!important}
+#tab-markets .market-board-v34>.market-board-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ padding:12px 2px 9px!important;margin:0!important;border-bottom:1px solid var(--ui-border,var(--line))!important;
+}
+#tab-markets .market-board-v34>.market-board-head strong{font-size:15px!important;font-weight:900!important}
+#tab-markets .market-board-v34>.market-board-head .market-board-unit{
+ font-size:10px!important;opacity:.72!important;white-space:nowrap!important;
+}
+#tab-markets #marketList>.coin .price-stack{gap:3px!important}
+#tab-markets #marketList>.coin .price-usd{font-size:13px!important;font-weight:850!important}
+#tab-markets #marketList>.coin .price-toman{font-size:10px!important;opacity:.78!important}
+#tab-markets #marketList>.coin .coin-change-label{display:none!important}
+#tab-markets #marketList>.coin{border-inline:0!important;border-top:0!important;border-radius:0!important}
+</style>
+
 </body>
 </html>
 
