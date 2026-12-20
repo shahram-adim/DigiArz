@@ -82,7 +82,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
           classes: [...document.body.classList],
           bg: s.getPropertyValue('--ui-bg').trim(),
           text: s.getPropertyValue('--ui-text').trim(),
-          accent: s.getPropertyValue('--ui-accent').trim(),\n          accent2: s.getPropertyValue('--ui-accent-2').trim(),
+          accent: s.getPropertyValue('--ui-accent').trim(),
+          accent2: s.getPropertyValue('--ui-accent-2').trim(),
           pressed: [...document.querySelectorAll('[data-theme-choice]')].find(x => x.getAttribute('aria-pressed') === 'true')?.dataset.themeChoice
         };
       });
