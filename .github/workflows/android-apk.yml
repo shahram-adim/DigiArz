@@ -2,6 +2,12 @@ name: DigiArz Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      build_signed_release:
+        description: 'Build signed Release APK and AAB (requires repository signing secrets)'
+        required: true
+        type: boolean
+        default: false
   pull_request:
     branches:
       - main
@@ -116,6 +122,132 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+
+  build-signed-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_signed_release == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/digiarz-release.jks
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate signing secrets and decode keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required repository secret: $name"
+              exit 1
+            fi
+          done
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          test -s "$ANDROID_KEYSTORE_PATH"
+          chmod 600 "$ANDROID_KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Capacitor and prepare Android
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:web
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply DigiArz launcher icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          set -euo pipefail
+          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="${spec%%:*}"
+            size="${spec##*:}"
+            out="android/app/src/main/res/mipmap-${density}"
+            mkdir -p "$out"
+            rsvg-convert --width="$size" --height="$size" icon.svg > "$out/ic_launcher.png"
+            cp "$out/ic_launcher.png" "$out/ic_launcher_round.png"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          rm -f android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml
+
+      - name: Configure release signing
+        shell: bash
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          GRADLE
+
+      - name: Build signed Release APK and AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+
+      - name: Verify signatures and record checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$APK"
+          test -s "$AAB"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          jarsigner -verify "$AAB"
+          sha256sum "$APK" "$AAB" > android/RELEASE-SHA256SUMS.txt
+          {
+            echo "app=DigiArz"
+            echo "application_id=com.digiarz.app"
+            echo "package_version=$(node -p "require('./package.json').version || 'unspecified'")"
+            echo "git_commit=$GITHUB_SHA"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "built_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > android/RELEASE-BUILD-INFO.txt
+
+      - name: Upload signed release artifacts (no publishing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: DigiArz-Android-signed-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/RELEASE-SHA256SUMS.txt
+            android/RELEASE-BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 14
 
 # Launcher icon resource path corrected for existing Capacitor mipmap folders.
 # Build refreshed after the three-theme visual update (2026-12-20).
