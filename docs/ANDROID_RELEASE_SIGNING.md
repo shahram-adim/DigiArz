@@ -43,7 +43,7 @@ Paste the resulting single-line value into `ANDROID_KEYSTORE_BASE64`. Add the ot
 
 ## Release workflow requirements
 
-A future manually-triggered release job should:
+The repository now includes an opt-in manually-triggered `build-signed-release` job in `.github/workflows/android-apk.yml`. After adding all four secrets, open Actions → DigiArz Android APK → Run workflow and set `build_signed_release` to true. The job:
 
 1. Require all four secrets and fail closed if any are missing.
 2. Decode the keystore only into the ephemeral GitHub Actions runner.
@@ -55,7 +55,7 @@ A future manually-triggered release job should:
 ## Current status and boundary
 
 - Debug APK workflow: present.
-- Signed Release APK/AAB workflow: not yet implemented.
+- Signed Release APK/AAB workflow: implemented on the PR branch; not yet executed.
 - Signing secrets: not inspected or created.
 - No production, authentication, database, order-engine, or deployment changes are part of this preparation.
 - Do not enable release signing until the repository owner has created and safely backed up the keystore and configured the four secrets.
