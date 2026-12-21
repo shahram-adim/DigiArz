@@ -1,6 +1,6 @@
 # DigiArz Android Release Signing Preparation
 
-This repository currently builds an **unsigned-by-user Debug APK** for CI testing. It does not yet produce a store-ready signed Release APK or Android App Bundle (AAB).
+This repository currently builds a **Debug APK signed with Android's debug key** for CI testing. It does not yet produce a store-ready signed Release APK or Android App Bundle (AAB).
 
 ## Confirmed application identity
 
