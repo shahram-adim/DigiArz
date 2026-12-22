@@ -1,27 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>DigiArz crypto exchange</title>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202a31"/><stop offset=".52" stop-color="#0b1116"/><stop offset="1" stop-color="#05080b"/></linearGradient>
- <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".38" stop-color="#cbd5dc"/><stop offset=".72" stop-color="#7f909c"/><stop offset="1" stop-color="#eef3f6"/></linearGradient>
- <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7fc5e8"/><stop offset=".45" stop-color="#286b9c"/><stop offset="1" stop-color="#102f50"/></linearGradient>
- <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8bd79"/><stop offset=".5" stop-color="#64864f"/><stop offset="1" stop-color="#b58a59"/></linearGradient>
- <linearGradient id="jade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7f3d0"/><stop offset=".5" stop-color="#16a879"/><stop offset="1" stop-color="#08734f"/></linearGradient>
- <radialGradient id="shine" cx="30%" cy="22%" r="75%"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".55" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
- <clipPath id="globe"><circle cx="322" cy="213" r="118"/></clipPath>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+ <linearGradient id="gold" x2="0.9" y2="1"><stop stop-color="#fff2a8"/><stop offset=".28" stop-color="#f4c84f"/><stop offset=".58" stop-color="#b87912"/><stop offset=".82" stop-color="#ffe58a"/><stop offset="1" stop-color="#9c5d08"/></linearGradient>
+ <linearGradient id="coin" x2="0" y2="1"><stop stop-color="#30200b"/><stop offset=".5" stop-color="#8d5b13"/><stop offset="1" stop-color="#241605"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff554b"/><stop offset="1" stop-color="#c40016"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#66f28b"/><stop offset="1" stop-color="#008b42"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="322" cy="225" r="132" fill="#000" opacity=".55" filter="url(#shadow)"/>
-<g clip-path="url(#globe)">
- <circle cx="322" cy="213" r="118" fill="url(#ocean)"/>
- <path d="M236 145l22-22 35 5 17 20-8 19-25 7-9 24-20-4-10-23-18-8z M302 205l29-17 27 9 10 23-17 18-3 31-20 23-13-19-4-29-21-19z M364 123l29 12 20 25-8 22-24-5-14-20-18-9z M392 258l24 7 11 19-14 17-22-9z" fill="url(#land)" stroke="#d7e2c2" stroke-opacity=".35" stroke-width="3"/>
- <path d="M206 180q110-76 232-5M209 240q108 72 226 8" fill="none" stroke="#d8efff" stroke-opacity=".32" stroke-width="3"/>
- <ellipse cx="322" cy="213" rx="54" ry="118" fill="none" stroke="#d8efff" stroke-opacity=".28" stroke-width="2"/>
- <circle cx="322" cy="213" r="118" fill="url(#shine)"/>
+<rect width="512" height="512" rx="88" fill="#fff"/>
+<ellipse cx="256" cy="285" rx="194" ry="178" fill="#9b6b20" opacity=".18" filter="url(#shadow)"/>
+<!-- market candles -->
+<g stroke-width="5" stroke-linecap="round">
+ <path d="M42 144v78m0-60h20v44H42z M83 105v103m-10-70h20v50H73z M430 80v105m-10-75h20v54h-20z M468 45v130m-10-96h20v65h-20z" stroke="#c51c20" fill="url(#red)"/>
+ <path d="M42 144v78 M83 105v103 M430 80v105 M468 45v130" stroke="#7c8b7c" fill="none"/>
+ <path d="M125 120v80m-10-55h20v37h-20z M386 105v86m-10-61h20v45h-20z" stroke="#087c3c" fill="url(#green)"/>
 </g>
-<circle cx="322" cy="213" r="118" fill="none" stroke="#d8e7ef" stroke-opacity=".75" stroke-width="5"/>
-<path d="M88 154h103c77 0 126 43 126 108S268 370 191 370H88V154zm67 58v100h36c40 0 61-17 61-50s-21-50-61-50h-36z" fill="url(#silver)" stroke="#f7fbff" stroke-opacity=".55" stroke-width="3"/>
-<path d="M270 333l47-49 29 27 69-84" fill="none" stroke="#071a14" stroke-opacity=".7" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M270 325l47-49 29 27 69-84" fill="none" stroke="url(#jade)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M381 219h34v34" fill="none" stroke="url(#jade)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M92 402h328" stroke="#a8f0d0" stroke-opacity=".18" stroke-width="2"/>
+<!-- exchange coin -->
+<circle cx="256" cy="232" r="177" fill="#8a5a0b" opacity=".25"/>
+<circle cx="256" cy="222" r="174" fill="url(#gold)" stroke="#fff0a4" stroke-width="5"/>
+<circle cx="256" cy="222" r="158" fill="url(#coin)" stroke="#f9df85" stroke-width="5"/>
+<circle cx="256" cy="222" r="145" fill="none" stroke="#dcae45" stroke-width="2" stroke-dasharray="4 7"/>
+<!-- globe -->
+<circle cx="256" cy="144" r="64" fill="#0d4d7d" stroke="#f5d77d" stroke-width="3"/>
+<path d="M203 131q28-30 51-17l10 17-18 12-9 25-20-7-14-19z M270 105l29 13 15 23-19 17-17-12-16-20z M249 169l24-9 22 18-9 22-20 9-15-19z" fill="#d9c17a"/>
+<path d="M195 144q61-34 122 0M196 164q60 34 120 0M256 81q-30 63 0 126M256 81q30 63 0 126" fill="none" stroke="#b6e2ed" stroke-opacity=".65" stroke-width="2"/>
+<!-- bank -->
+<path d="M193 207l63-34 63 34z" fill="url(#gold)" stroke="#ffe8a0" stroke-width="3"/>
+<g fill="url(#gold)" stroke="#fff0ad" stroke-width="2">
+ <path d="M204 211h13v54h-13z M235 211h13v54h-13z M266 211h13v54h-13z M297 211h13v54h-13z"/>
+ <path d="M190 265h132v9H190z M183 278h146v9H183z"/>
+</g>
+<text x="256" y="333" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" font-style="italic" fill="url(#gold)" stroke="#3d2608" stroke-width="1.4">DigiArz</text>
+<path d="M190 346h132" stroke="#f0cc67" stroke-width="3"/>
+<g fill="url(#gold)"><path d="M256 357l6 10 11 2-8 8 2 11-11-5-10 5 2-11-8-8 11-2z"/></g>
+<!-- exchange arrows -->
+<path d="M77 278C38 209 64 112 137 67l-7 37 50-22-18-54C47 79 16 204 57 287z" fill="url(#red)" stroke="#fff" stroke-width="3"/>
+<path d="M435 286c38-68 12-165-61-211l7 37-50-22 18-54c115 51 146 176 105 260z" fill="url(#green)" stroke="#fff" stroke-width="3"/>
+<!-- wordmark -->
+<text x="254" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="66" font-weight="900" font-style="italic" letter-spacing="-3">
+ <tspan fill="#d71920">Digi</tspan><tspan fill="#079447">Arz</tspan>
+</text>
+<path d="M104 454q152 30 304 0" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
 </svg>
