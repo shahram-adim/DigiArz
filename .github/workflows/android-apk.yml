@@ -25,6 +25,7 @@ on:
     branches:
       - main
       - fix/unify-all-page-theme-tokens-20261218
+      - build/combined-ui-and-icon-20261222
     paths:
       - "index.html"
       - "manifest.webmanifest"
