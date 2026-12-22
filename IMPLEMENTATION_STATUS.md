@@ -2956,3 +2956,17 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 1. تست واحد رفتاری guard با mock پاسخ‌های HTTP و JSON؛ سپس اصلاح شرط به پذیرش boolean دقیق true در یک شاخه PR.
 2. بازبینی Admin و پوستر ورود در PR #112 با نشست مجاز و فایل تأییدشده؛ تا تکمیل، Draft باقی بماند.
 3. تست stale-price در مسیر سفارش تا RPC و بررسی مستقل Limit/Stop-Limit بدون اجرای عملیات مالی روی Production.
+
+
+## ممیزی شبانه ۲۳ دسامبر ۲۰۲۶ — گارد Super Admin و وضعیت زنده
+
+- [x] تاریخچهٔ تازهٔ شاخه `main` خوانده شد. آخرین commit در زمان ممیزی `cc314a2b506465f448da478001d23b4f0d68635a` با پیام `docs(qa): record Dec 21 security guard and PR review` و زمان ثبت 2026-12-20T22:37:25Z است.
+- [x] فایل فعلی `supabase/functions/sync-iran-exchange-assets/index.ts` در `main` بازخوانی شد؛ Blob SHA: `daf7b877de88d461abc4f6afcfa84ae9e8df15e6`.
+- [x] شاخهٔ `fix/mainline-catalog-admin-boolean-guard-2026-12-16` هنوز وجود دارد. فایل همان تابع در این شاخه Blob SHA برابر `a3be5a42f4b9b52b2593056ba78939292d25511f` است و فقط مقدار دقیق JSON boolean برابر `true` را می‌پذیرد؛ JSON خراب و مقادیر دیگر رد می‌شوند.
+- [!] اختلاف هنوز پابرجاست: `main` همچنان فقط `adminCheck.ok` را بررسی می‌کند و محتوای زندهٔ Edge Function مستقر نیز نسخهٔ ۱۰ با SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است؛ همان کنترل ناقص در نسخهٔ مستقر دیده شد. اصلاح شاخه‌ای به Production نرسیده است.
+- [x] Push workflowهای commit فعلی `main` بررسی شدند: GitHub Pages run `50689583708` و Exact decimal tests run `50689583705` هر دو completed/success هستند. این دو نتیجه، تست رفتاری گارد Super Admin را اثبات نمی‌کنند.
+- [x] Supabase project `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` در منطقهٔ `us-west-2` است. Migration history از ابزار خوانده شد؛ هیچ migration اجرا نشد.
+- [x] بررسی Security Issues زنده: دو تابع SECURITY DEFINER برای anon، ۲۳ تابع برای authenticated و هشدار leaked-password protection غیرفعال. هیچ Grant، RLS یا تنظیم Auth تغییر نکرد.
+- [!] تست رفتاری شاخهٔ اصلاحی برای true/false/null/string/JSON خراب/HTTP failure در این نوبت اجرا نشد؛ صرف وجود کد guard جایگزین تست نیست.
+- [!] اقدام بعدی دقیق: فایل‌های تست و workflow مربوط به `sync-iran-exchange-assets` را در شاخهٔ اصلاحی پیدا و بررسی کن؛ تست واحد با mock برای پاسخ‌های یادشده اضافه/اجرا شود؛ سپس PR مقایسه‌ای با `main` بازبینی شود. Merge و Deploy فقط پس از تأیید صریح و گذر تست‌ها.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقهٔ مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی اجرا، migration، انتشار یا Deploy انجام نشد.
