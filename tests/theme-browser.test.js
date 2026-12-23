@@ -163,6 +163,38 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       await chartSection.scrollIntoViewIfNeeded();
       await page.screenshot({ path: '/tmp/digiarz-' + theme + '-chart-mobile.png' });
       await page.setViewportSize({ width: 1440, height: 1000 });
+      // Capture the dedicated asset-detail page too; it is distinct from the embedded trade chart.
+      await page.evaluate(() => {
+        for (const id of ['dashboard','markets','toman','chart','trade','assets','orders','history','admin','settings']) {
+          const panel = document.getElementById('tab-' + id);
+          if (!panel) continue;
+          const active = id === 'chart';
+          panel.classList.toggle('hidden', !active);
+          panel.toggleAttribute('hidden', !active);
+          panel.setAttribute('aria-hidden', String(!active));
+          if (active) panel.style.removeProperty('display');
+          else panel.style.setProperty('display', 'none', 'important');
+        }
+        document.getElementById('detailName').textContent = 'بیت‌کوین · Bitcoin';
+        document.getElementById('chartSymbol').textContent = 'BTCUSDT';
+        document.getElementById('tradeDetailSymbol').textContent = 'BTCUSDT';
+        document.getElementById('chartLastPrice').textContent = '67,432.18 USDT';
+        document.getElementById('detailDescription').textContent = 'بیت‌کوین؛ دارایی دیجیتال منتخب برای بازبینی نمای جزئیات.';
+        document.getElementById('reviewSummary').textContent = 'نمونه نمایشی امتیاز کاربران';
+        document.getElementById('reviewList').textContent = 'هنوز نظری ثبت نشده است.';
+        document.getElementById('coinNewsList').textContent = 'خبر مرتبطی برای این نماد در این نمونه نمایشی موجود نیست.';
+        document.getElementById('detailLogo').style.display = 'none';
+      });
+      const detailView = page.locator('#tab-chart');
+      await expectVisible(detailView, theme + ' dedicated asset detail');
+      assert.ok((await detailView.innerText()).trim().length > 80, theme + ' dedicated asset detail must render meaningful content');
+      await detailView.screenshot({ path: '/tmp/digiarz-' + theme + '-chart-detail.png' });
+      await page.setViewportSize({ width: 390, height: 844 });
+      const detailMobile = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, viewWidth: document.querySelector('#tab-chart')?.getBoundingClientRect().width || 0 }));
+      assert.ok(detailMobile.width > 0 && detailMobile.scrollWidth <= detailMobile.width + 2, theme + ' dedicated asset detail mobile layout must not overflow');
+      assert.ok(detailMobile.viewWidth > 0, theme + ' dedicated asset detail must remain visible on mobile');
+      await detailView.screenshot({ path: '/tmp/digiarz-' + theme + '-chart-detail-mobile.png' });
+      await page.setViewportSize({ width: 1440, height: 1000 });
       // The production openChart() flow owns tab visibility; no class manipulation.
 
       for (const id of appViews) {
