@@ -2970,3 +2970,22 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 - [!] تست رفتاری شاخهٔ اصلاحی برای true/false/null/string/JSON خراب/HTTP failure در این نوبت اجرا نشد؛ صرف وجود کد guard جایگزین تست نیست.
 - [!] اقدام بعدی دقیق: فایل‌های تست و workflow مربوط به `sync-iran-exchange-assets` را در شاخهٔ اصلاحی پیدا و بررسی کن؛ تست واحد با mock برای پاسخ‌های یادشده اضافه/اجرا شود؛ سپس PR مقایسه‌ای با `main` بازبینی شود. Merge و Deploy فقط پس از تأیید صریح و گذر تست‌ها.
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقهٔ مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی اجرا، migration، انتشار یا Deploy انجام نشد.
+
+
+## ممیزی شبانه ۲۴ دسامبر ۲۰۲۶ — بازبینی گارد همگام‌سازی و وضعیت زنده
+- [x] تاریخچه ۱۵ commit اخیر شاخه main از GitHub دریافت شد؛ HEAD فعلی پیش از این ثبت برابر `f6370cae0b899eeb39e149c6d91399cac7135231` است (commit مستنداتی ۲۳ دسامبر).
+- [x] `IMPLEMENTATION_STATUS.md` از main بازخوانی شد؛ متن بالای فایل هنوز تاریخ ۱۵ دسامبر را نشان می‌دهد، بنابراین این بخش ممیزی تازه برای جلوگیری از کهنگی مستندات افزوده شد.
+- [x] Push workflowهای متصل به commit `f6370cae...` بررسی شدند: GitHub Pages run `51188255688` و Exact Decimal Tests run `51188255643` هر دو completed/success هستند.
+- [x] سورس `supabase/functions/sync-iran-exchange-assets/index.ts` در main بازخوانی شد؛ هنوز فقط `adminCheck.ok` بررسی می‌شود و مقدار بولی RPC خوانده نمی‌شود.
+- [x] شاخه `fix/mainline-catalog-admin-boolean-guard-2026-12-16` و شاخه تست `test/catalog-sync-admin-boolean-guard-2026-12-11` هر دو وجود دارند. فایل تابع در شاخه اصلاحی SHA `a3be5a42f4b9b52b2593056ba78939292d25511f` دارد و فقط JSON دقیق `true` را می‌پذیرد؛ این تغییر در main نیست.
+- [x] Supabase پروژه `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY` و PostgreSQL `17.11.0.018` است. نسخه تابع فعال `sync-iran-exchange-assets` برابر ۱۰ و SHA مستقر آن `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است؛ محتوای مستقر نیز همان کنترل صرفاً HTTP را دارد.
+- [x] فهرست migrationهای زنده دریافت شد؛ آخرین نسخه ثبت‌شده `20261206171426` با نام `wallex_quote_only_trade_status_corrective` است.
+- [x] Supabase Security Issues در این بررسی: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated و محافظت رمزهای افشاشده غیرفعال. این هشدارها به‌تنهایی اثبات سوءاستفاده نیستند؛ تغییر مجوز گروهی انجام نشود.
+- [!] اصلاح Boolean guard هنوز به main یا Production منتقل نشده است. تست رفتاری مستقل در این نوبت اجرا نشد؛ بنابراین شاخه اصلاحی آماده merge/Deploy تلقی نشود.
+- [!] هیچ تست مالی یا Worker/RPC روی کاربران واقعی اجرا نشد؛ هیچ داده مالی، migration، grant، policy یا تنظیم Auth تغییر نکرد.
+
+### اقدام بعدی دقیق
+1. روی شاخه اصلاحی، تست رفتاری با mock برای پاسخ JSON دقیق `true`، `false`، `null`، رشته، object، JSON خراب، HTTP غیرموفق و خطای شبکه اضافه/اجرا شود.
+2. بررسی شود خطای شبکه در fetch فعلی به پاسخ کنترل‌شده ۵xx تبدیل می‌شود؛ در صورت نبودن، آن را با تست پوشش دهید.
+3. پس از موفقیت تست و بازبینی diff نسبت به main، PR آماده بازبینی شود؛ بدون merge یا deploy خودکار.
+4. فقط پس از تأیید صریح و بررسی بسته کامل تابع و وابستگی‌ها، انتشار Edge Function برنامه‌ریزی شود.
