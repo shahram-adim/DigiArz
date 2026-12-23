@@ -3191,7 +3191,7 @@ function applyTheme(theme){
  document.body.classList.toggle('luxury-theme',luxury);
  document.body.classList.toggle('dark-theme',dark);
  document.documentElement.style.colorScheme=(light||luxury)?'light':'dark';
- const labels={light:'روشن',dark:'تاریک',luxury:'آبی یخی شیشه‌ای'};
+ const labels={light:'روشن',dark:'تاریک',luxury:'ایندیگو شیشه‌ای'};
  const authThemeButton=$('authThemeToggle');
  const next={light:'dark',dark:'luxury',luxury:'light'}[selected];
  const actionLabels={light:'رفتن به تم تاریک',dark:'رفتن به تم اوبسیدین پلاتینیوم',luxury:'رفتن به تم روشن'};
@@ -8348,5 +8348,69 @@ html body.luxury-theme{
  --soft:rgba(255,255,255,.64)!important;--yellow:#267fbd!important;--accent:#459bd4!important;
  background:radial-gradient(ellipse at 12% 0%,rgba(111,190,239,.34),transparent 40%),radial-gradient(ellipse at 92% 12%,rgba(184,222,250,.48),transparent 36%),linear-gradient(145deg,#eaf5ff,#dceeff 58%,#f7fbff)!important;
  background-color:#eaf5ff!important;color:#12314d!important;
+}
+</style>
+
+
+<!-- DIGIARZ INDIGO GLASS PREMIUM SYSTEM — 2026-12-23 -->
+<style id="digiarz-indigo-glass-premium-20261223">
+/* Third theme rebuilt as calm indigo glass: soft white surfaces, deep readable ink, restrained brass. */
+html body.luxury-theme{
+ color-scheme:light!important;
+ --ui-bg:#f4f6fc!important;--ui-surface:rgba(255,255,255,.90)!important;
+ --ui-surface-2:#edf1fb!important;--ui-card:rgba(255,255,255,.94)!important;
+ --ui-field:#fbfcff!important;--ui-border:rgba(87,105,166,.17)!important;
+ --ui-text:#202b49!important;--ui-muted:#687493!important;
+ --ui-accent:#5368c8!important;--ui-accent-2:#7185df!important;
+ --ui-shadow:0 12px 32px rgba(42,55,105,.09)!important;
+ --ui-positive:#16866d!important;--ui-negative:#cf5366!important;
+ --bg:#f4f6fc!important;--panel:#fff!important;--panel2:#edf1fb!important;
+ --line:rgba(87,105,166,.17)!important;--text:#202b49!important;--muted:#687493!important;
+ --field:#fbfcff!important;--soft:#f7f8fd!important;--yellow:#b99555!important;
+ --accent:#5368c8!important;--green:#16866d!important;--red:#cf5366!important;
+ color:#202b49!important;background-color:#f4f6fc!important;
+ background-image:radial-gradient(ellipse at 8% 0%,rgba(122,139,220,.13),transparent 34%),radial-gradient(ellipse at 96% 10%,rgba(188,199,242,.18),transparent 30%),linear-gradient(145deg,#f8f9fe 0%,#f0f3fb 55%,#f7f8fd 100%)!important;
+}
+html body.luxury-theme #appView,html body.luxury-theme .wrap,html body.luxury-theme .app-shell{background:transparent!important;color:#202b49!important}
+html body.luxury-theme :is(.top,.topbar,header,.app-header,.sidebar,.mobile-bottom-nav,.bottom-nav){
+ background:rgba(255,255,255,.91)!important;color:#263354!important;
+ border-color:rgba(87,105,166,.14)!important;box-shadow:0 5px 20px rgba(42,55,105,.06)!important;
+ -webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;
+}
+html body.luxury-theme :is(.card,.panel,.surface,.stat,.dashboard-panel,.detail-section,.trade-box,.performance-item,.asset-row,.orderbook-side,.reference-mini,.top-asset-card,.gainer-card,.market-announcement,.reference-market-strip,.indicator-panel,.fx-box,.setting-row,.coin,.hero,.market-hero-v34,.market-board-v34,.auth-reference-layout,.auth-visual,.auth-form,#priceChart,#volumeChart,.notice,.modal-content,.dialog,.settings-card,.stat-card,.widget,.table-wrap,.chart-card,.chart-panel,.order-panel,.history-panel,.wallet-panel,.account-panel,.admin-panel,.settings-panel,.da-v2-panel,.da-v2-stat,.da-market-glass,.da-market-coin-card){
+ color:#202b49!important;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,245,253,.92))!important;
+ border:1px solid rgba(87,105,166,.15)!important;
+ box-shadow:0 10px 26px rgba(42,55,105,.065),inset 0 1px 0 rgba(255,255,255,.96)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(125%)!important;backdrop-filter:blur(12px) saturate(125%)!important;
+}
+html body.luxury-theme :is(h1,h2,h3,h4,p,label,small,strong,b,span,.brand,.hero-title,.hero-label,.hero-sub,.market-hero-v34 h1,.market-hero-v34 p,.stat .value,.price-usd,.price-stack,.coin-en,.coin .price,.market-head,.market-board-head){color:inherit!important}
+html body.luxury-theme :is(.muted,.small,.subtitle,.auth-intro,.auth-security,.chart-caption,.asset-meta,.helper-text,.market-board-head,.market-head){color:#687493!important}
+html body.luxury-theme :is(input,select,textarea){color:#202b49!important;background:#fbfcff!important;border:1px solid rgba(87,105,166,.20)!important;box-shadow:inset 0 1px 2px rgba(42,55,105,.035)!important}
+html body.luxury-theme :is(input,select,textarea)::placeholder{color:#929bb2!important}
+html body.luxury-theme :is(input,select,textarea):focus{border-color:#7185df!important;box-shadow:0 0 0 3px rgba(83,104,200,.12)!important;outline:none!important}
+html body.luxury-theme button,html body.luxury-theme .btn{color:#344267!important;background:rgba(255,255,255,.86)!important;border:1px solid rgba(87,105,166,.17)!important;box-shadow:0 3px 10px rgba(42,55,105,.045)!important}
+html body.luxury-theme :is(.primary,.btn-primary,#loginBtn,#saveNewPassword,button[type="submit"],.hero-trade-btn,.hero-market-btn){color:#fff!important;background:linear-gradient(135deg,#6478d5,#4e61bd)!important;border:1px solid rgba(73,91,180,.28)!important;box-shadow:0 7px 17px rgba(76,94,190,.18)!important}
+html body.luxury-theme :is(.buy,.sell){color:#fff!important;background:linear-gradient(135deg,#6478d5,#4e61bd)!important;border-color:rgba(73,91,180,.28)!important}
+html body.luxury-theme :is(.tabs button.active,.mobile-bottom-nav button.active,.timeframes button.active,.chart-types button.active,.market-categories .category-btn.active,.theme-choice-group button.active){
+ color:#4358b5!important;background:rgba(102,122,213,.12)!important;border-color:rgba(83,104,200,.25)!important;box-shadow:inset 0 0 0 1px rgba(83,104,200,.08)!important
+}
+html body.luxury-theme .mobile-bottom-nav button{color:#687493!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html body.luxury-theme #tab-markets .market-list .coin{background:transparent!important;border:0!important;border-bottom:1px solid rgba(87,105,166,.13)!important;border-radius:0!important;box-shadow:none!important}
+html body.luxury-theme #tab-markets .market-list .coin :is(.price,.price-stack,.coin-en){color:#202b49!important}
+html body.luxury-theme #authView>.auth-form{
+ color:#202b49!important;background:linear-gradient(145deg,#fff,#f2f4fc)!important;
+ border:1px solid rgba(87,105,166,.19)!important;border-radius:22px!important;
+ box-shadow:0 16px 38px rgba(42,55,105,.10)!important
+}
+html body.luxury-theme #authView>.auth-form :is(h2,.auth-kicker,.auth-intro,label,.auth-security,.auth-form-secure){color:#263354!important}
+html body.luxury-theme #authView>.auth-form input{background:#fff!important;color:#202b49!important;border:1px solid rgba(87,105,166,.22)!important}
+html body.luxury-theme #authView>.auth-form #loginBtn{color:#fff!important;background:linear-gradient(135deg,#6478d5,#4e61bd)!important}
+html body.luxury-theme :is(.notice.ok,.positive,.up){color:#16866d!important}
+html body.luxury-theme :is(.notice.err,.negative,.down){color:#cf5366!important}
+html body.luxury-theme :is(.market-hero-v34,.hero,.auth-visual)::before,html body.luxury-theme :is(.market-hero-v34,.hero,.auth-visual)::after{box-shadow:none!important}
+@media(max-width:700px){
+ html body.luxury-theme :is(.card,.panel,.dashboard-panel,.trade-box,.detail-section,.settings-panel,.admin-panel){border-radius:15px!important}
+ html body.luxury-theme .mobile-bottom-nav{background:rgba(255,255,255,.96)!important;box-shadow:0 -5px 20px rgba(42,55,105,.08)!important}
+ html body.luxury-theme #authView>.auth-form{width:calc(100% - 20px)!important;margin:14px auto 20px!important;padding:18px!important}
 }
 </style>
