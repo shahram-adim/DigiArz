@@ -43,20 +43,21 @@ test('unified theme system retains mobile layout safeguards', () => {
 });
 
 
-test('mobile trade orderbook stays readable and luxury navigation uses muted jade', () => {
+test('mobile trade orderbook stays readable and indigo navigation uses the active indigo token', () => {
   assert.match(html, /body\.(?:dark|light|luxury)-theme #tab-trade \.orderbook-grid[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/, 'mobile orderbook stacks both sides for readable columns in every theme');
   assert.match(html, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'luxury active navigation uses the jade accent token');
 });
 
 
-test('Ice Blue Glass uses a light-blue glass palette', () => {
-  const start = html.indexOf('<style id="digiarz-ice-blue-glass-final">');
+test('Indigo Glass uses a restrained premium light palette across the runtime', () => {
+  const start = html.indexOf('<style id="digiarz-indigo-glass-premium-20261223">');
   const end = html.indexOf('</style>', start);
-  assert.ok(start >= 0 && end > start, 'final authoritative Obsidian Platinum palette exists');
+  assert.ok(start >= 0 && end > start, 'authoritative Indigo Glass premium palette exists');
   const block = html.slice(start, end);
-  for (const token of ['--ui-bg:#eaf5ff', '--ui-surface:rgba(255,255,255,.72)', '--ui-accent:#267fbd', '--ui-accent-2:#459bd4']) {
-    assert.ok(block.includes(token), 'Ice Blue Glass defines ' + token);
+  for (const token of ['--ui-bg:#f4f6fc', '--ui-surface:rgba(255,255,255,.90)', '--ui-accent:#5368c8', '--ui-accent-2:#7185df', '--ui-text:#202b49']) {
+    assert.ok(block.includes(token), 'Indigo Glass defines ' + token);
   }
-  assert.match(block, /color-scheme:light/, 'final palette uses a light color scheme');
-  assert.match(html, /luxury:'آبی یخی شیشه‌ای'/, 'theme switch names the redesigned Ice Blue Glass theme');
+  assert.match(block, /color-scheme:light/, 'Indigo Glass uses a light color scheme');
+  assert.match(block, /#authView>\\.auth-form/, 'Indigo Glass also covers the actual login form');
+  assert.match(html, /luxury:'ایندیگو شیشه‌ای'/, 'theme switch uses the new Indigo Glass name');
 });
