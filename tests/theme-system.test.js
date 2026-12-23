@@ -45,7 +45,7 @@ test('unified theme system retains mobile layout safeguards', () => {
 
 test('mobile trade orderbook stays readable and indigo navigation uses the active indigo token', () => {
   assert.match(html, /body\.(?:dark|light|luxury)-theme #tab-trade \.orderbook-grid[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/, 'mobile orderbook stacks both sides for readable columns in every theme');
-  assert.match(html, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'luxury active navigation uses the jade accent token');
+  assert.ok(html.includes('rgba(102,122,213,.12)'), 'Indigo Glass active navigation uses a calm indigo surface');
 });
 
 
@@ -58,6 +58,6 @@ test('Indigo Glass uses a restrained premium light palette across the runtime', 
     assert.ok(block.includes(token), 'Indigo Glass defines ' + token);
   }
   assert.match(block, /color-scheme:light/, 'Indigo Glass uses a light color scheme');
-  assert.match(block, /#authView>\\.auth-form/, 'Indigo Glass also covers the actual login form');
+  assert.ok(block.includes('#authView>.auth-form'), 'Indigo Glass also covers the actual login form');
   assert.match(html, /luxury:'ایندیگو شیشه‌ای'/, 'theme switch uses the new Indigo Glass name');
 });
