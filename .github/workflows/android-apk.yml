@@ -43,6 +43,8 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          # Use the Gradle distribution host directly; services.gradle.org redirects to GitHub releases, which may be blocked in CI.
+          sed -i 's#services\\.gradle\\.org/distributions#downloads.gradle.org/distributions#' android/gradle/wrapper/gradle-wrapper.properties
       - name: Apply DigiArz launcher icon
         run: |
           sudo apt-get update
