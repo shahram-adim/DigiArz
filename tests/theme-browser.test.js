@@ -185,6 +185,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         assert.ok(mobileView.width > 0 && mobileView.scrollWidth <= mobileView.width + 2,
           theme + ' ' + id + ' mobile layout must not overflow horizontally');
         assert.ok(mobileView.viewWidth > 0, theme + ' ' + id + ' must retain a visible mobile content area');
+        await view.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '-mobile.png' });
         if (id === 'markets' || id === 'trade') {
           await view.scrollIntoViewIfNeeded();
           await page.screenshot({ path: '/tmp/digiarz-' + theme + '-' + id + '-mobile.png' });
@@ -257,6 +258,31 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       } else {
         assert.equal(await page.locator('#adminTabBtn').evaluate(el => getComputedStyle(el).display), 'none',
           theme + ' admin navigation must remain hidden without authorization');
+        // Render the permission-gated Admin layout as a visual fixture only; do not expose its navigation or run admin actions.
+        await page.evaluate(() => {
+          const panel = document.getElementById('tab-admin');
+          panel.classList.remove('hidden'); panel.removeAttribute('hidden');
+          panel.style.removeProperty('display'); panel.setAttribute('aria-hidden', 'false');
+        });
+        const adminFixture = page.locator('#tab-admin');
+        await expectVisible(adminFixture, theme + ' admin visual fixture');
+        assert.ok((await adminFixture.innerText()).trim().length > 40, theme + ' admin visual fixture must contain page content');
+        await adminFixture.screenshot({ path: '/tmp/digiarz-' + theme + '-admin.png' });
+        await page.setViewportSize({ width: 390, height: 844 });
+        const adminFixtureMobile = await page.evaluate(() => ({
+          width: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          viewWidth: document.querySelector('#tab-admin')?.getBoundingClientRect().width || 0
+        }));
+        assert.ok(adminFixtureMobile.width > 0 && adminFixtureMobile.scrollWidth <= adminFixtureMobile.width + 2,
+          theme + ' admin visual fixture must not overflow horizontally');
+        assert.ok(adminFixtureMobile.viewWidth > 0, theme + ' admin visual fixture must remain visible on mobile');
+        await adminFixture.screenshot({ path: '/tmp/digiarz-' + theme + '-admin-mobile.png' });
+        await page.evaluate(() => {
+          const panel = document.getElementById('tab-admin');
+          panel.classList.add('hidden'); panel.setAttribute('hidden', '');
+          panel.style.setProperty('display', 'none', 'important'); panel.setAttribute('aria-hidden', 'true');
+        });
       }
       await page.setViewportSize({ width: 390, height: 844 });
       const mobile = await page.evaluate(() => ({ width:document.documentElement.clientWidth, scrollWidth:document.documentElement.scrollWidth }));
