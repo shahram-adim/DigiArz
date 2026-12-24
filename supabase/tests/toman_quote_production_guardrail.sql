@@ -60,11 +60,11 @@ BEGIN
   v_failed := false;
   BEGIN
     INSERT INTO public.demo_trading_pairs(pair_symbol,base_coingecko_id)
-    VALUES ('USDTUSDT','fixture-coin');
+    VALUES ('FIXTURE2USDT','fixture-coin');
   EXCEPTION WHEN unique_violation THEN
     v_failed := true;
   END;
-  IF NOT v_failed THEN RAISE EXCEPTION 'USDT self-pair fixture was unexpectedly accepted'; END IF;
+  IF NOT v_failed THEN RAISE EXCEPTION 'duplicate-base fixture was unexpectedly accepted'; END IF;
 
   IF public.fixture_fee_rate('USDT','maker') <> 0.001
      OR public.fixture_fee_rate('USDT','taker') <> 0.0013
