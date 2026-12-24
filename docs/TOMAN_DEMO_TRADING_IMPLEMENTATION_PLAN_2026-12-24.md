@@ -214,3 +214,20 @@
 
 ### مرز ایمنی و تصمیم
 تا زمانی که قرارداد quote در سفارش، معامله، رزرو، fee و history یکپارچه نشده و رفتار لغو/workerها در fixture واقعی اثبات نشده، فعال‌کردن IRT/تومان در pairهای موجود ناایمن است. مسیر پیشنهادی، طراحی migration additive و نسخه‌بندی‌شده همراه با تست shadow/fixture است؛ نه تغییر محدودیت pairها به‌صورت دستی و نه استفاده از قیمت نمایشی به‌عنوان execution quote.
+
+## تکمیل بررسی بدنه توابع و مجوزهای اجرا (فقط خواندنی، 2026-12-24)
+
+### مجوزها و SECURITY DEFINER
+- توابع عملیاتی سفارش و معامله در schema عمومی عمدتاً `SECURITY DEFINER` هستند و برای نقش `authenticated` مجوز EXECUTE دارند؛ workerهای پردازش سفارش برای `service_role` و مالک دیتابیس قابل اجرا هستند.
+- توابع لغو، مالک سفارش را با `auth.uid()` تطبیق می‌دهند؛ مسیرهای ثبت سفارش و اجرای فوری نیز احراز هویت و فعال‌بودن حساب را کنترل می‌کنند.
+- تابع کارمزد `get_demo_trading_fee_rate` برای quote فاقد fee row خطا می‌دهد؛ بنابراین IRT/تومان بدون قرارداد مستقل fee قابل استفاده نیست.
+- جدول‌های مالی بررسی‌شده به نقش authenticated فقط SELECT می‌دهند؛ نوشتن مستقیم از کلاینت مجاز نیست و مسیر نوشتن از توابع/workerهای کنترل‌شده انجام می‌شود.
+- برای توابع `SECURITY DEFINER`، تنظیم `search_path` خالی مشاهده شد؛ هر SQL جدید باید ارجاع schema-qualified داشته باشد و نباید search_path باز و قابل دستکاری تعریف کند.
+
+### پیامد برای طراحی موتور تومانی
+- نباید صرفاً به authenticated مجوز INSERT/UPDATE روی جداول مالی داده شود.
+- مسیر جدید باید توابع محدود با بررسی `auth.uid()`، مالکیت، `current_account_is_active()`، رزرو اتمیک و idempotency لغو داشته باشد.
+- worker تومانی باید service-role-only و جدا از workerهای USDT بماند؛ هیچ‌یک از Cronهای موجود نباید تغییر کند.
+- قبل از هر migration، تعریف کامل ledger/transaction currency، quote snapshot با bid/ask معتبر و freshness، ثبت quote در order/trade/history، و قرارداد کارمزد باید به‌صورت یکپارچه تثبیت شود.
+
+این مرحله فقط catalog/function/ACL را خوانده است؛ هیچ grant، function، policy، جدول، Cron یا داده‌ای تغییر نکرده است.
