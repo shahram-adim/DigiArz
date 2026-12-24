@@ -297,8 +297,7 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_wallet_reservation_test;"
-          psql -h localhost -U postgres -d digiarz_toman_wallet_reservation_test -v ON_ERROR_STOP=1 \\
-            -f supabase/tests/toman_wallet_unit_and_reservation_guardrails.sql
+          psql -h localhost -U postgres -d digiarz_toman_wallet_reservation_test -v ON_ERROR_STOP=1 -f supabase/tests/toman_wallet_unit_and_reservation_guardrails.sql
 
       - name: Run atomic Toman history writer concurrency regression
         env:
