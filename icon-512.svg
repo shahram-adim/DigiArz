@@ -1,5 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#0b0e11"/>
-<path d="M112 126h152c91 0 150 52 150 130S355 386 264 386H112V126zm90 78v104h59c40 0 63-18 63-52s-23-52-63-52h-59z" fill="#f0b90b"/>
-<path d="M344 112h62v62h-62z" fill="#0ecb81"/>
+<title>DigiArz crypto exchange</title>
+<defs>
+ <linearGradient id="gold" x2="0.9" y2="1"><stop stop-color="#fff2a8"/><stop offset=".28" stop-color="#f4c84f"/><stop offset=".58" stop-color="#b87912"/><stop offset=".82" stop-color="#ffe58a"/><stop offset="1" stop-color="#9c5d08"/></linearGradient>
+ <linearGradient id="coin" x2="0" y2="1"><stop stop-color="#30200b"/><stop offset=".5" stop-color="#8d5b13"/><stop offset="1" stop-color="#241605"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff554b"/><stop offset="1" stop-color="#c40016"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#66f28b"/><stop offset="1" stop-color="#008b42"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="512" height="512" rx="88" fill="#fff"/>
+<ellipse cx="256" cy="285" rx="194" ry="178" fill="#9b6b20" opacity=".18" filter="url(#shadow)"/>
+<!-- market candles -->
+<g stroke-width="5" stroke-linecap="round">
+ <path d="M42 144v78m0-60h20v44H42z M83 105v103m-10-70h20v50H73z M430 80v105m-10-75h20v54h-20z M468 45v130m-10-96h20v65h-20z" stroke="#c51c20" fill="url(#red)"/>
+ <path d="M42 144v78 M83 105v103 M430 80v105 M468 45v130" stroke="#7c8b7c" fill="none"/>
+ <path d="M125 120v80m-10-55h20v37h-20z M386 105v86m-10-61h20v45h-20z" stroke="#087c3c" fill="url(#green)"/>
+</g>
+<!-- exchange coin -->
+<circle cx="256" cy="232" r="177" fill="#8a5a0b" opacity=".25"/>
+<circle cx="256" cy="222" r="174" fill="url(#gold)" stroke="#fff0a4" stroke-width="5"/>
+<circle cx="256" cy="222" r="158" fill="url(#coin)" stroke="#f9df85" stroke-width="5"/>
+<circle cx="256" cy="222" r="145" fill="none" stroke="#dcae45" stroke-width="2" stroke-dasharray="4 7"/>
+<!-- globe -->
+<circle cx="256" cy="144" r="64" fill="#0d4d7d" stroke="#f5d77d" stroke-width="3"/>
+<path d="M203 131q28-30 51-17l10 17-18 12-9 25-20-7-14-19z M270 105l29 13 15 23-19 17-17-12-16-20z M249 169l24-9 22 18-9 22-20 9-15-19z" fill="#d9c17a"/>
+<path d="M195 144q61-34 122 0M196 164q60 34 120 0M256 81q-30 63 0 126M256 81q30 63 0 126" fill="none" stroke="#b6e2ed" stroke-opacity=".65" stroke-width="2"/>
+<!-- bank -->
+<path d="M193 207l63-34 63 34z" fill="url(#gold)" stroke="#ffe8a0" stroke-width="3"/>
+<g fill="url(#gold)" stroke="#fff0ad" stroke-width="2">
+ <path d="M204 211h13v54h-13z M235 211h13v54h-13z M266 211h13v54h-13z M297 211h13v54h-13z"/>
+ <path d="M190 265h132v9H190z M183 278h146v9H183z"/>
+</g>
+<text x="256" y="333" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" font-style="italic" fill="url(#gold)" stroke="#3d2608" stroke-width="1.4">DigiArz</text>
+<path d="M190 346h132" stroke="#f0cc67" stroke-width="3"/>
+<g fill="url(#gold)"><path d="M256 357l6 10 11 2-8 8 2 11-11-5-10 5 2-11-8-8 11-2z"/></g>
+<!-- exchange arrows -->
+<path d="M77 278C38 209 64 112 137 67l-7 37 50-22-18-54C47 79 16 204 57 287z" fill="url(#red)" stroke="#fff" stroke-width="3"/>
+<path d="M435 286c38-68 12-165-61-211l7 37-50-22 18-54c115 51 146 176 105 260z" fill="url(#green)" stroke="#fff" stroke-width="3"/>
+<!-- wordmark -->
+<text x="254" y="438" text-anchor="middle" font-family="Arial,sans-serif" font-size="66" font-weight="900" font-style="italic" letter-spacing="-3">
+ <tspan fill="#d71920">Digi</tspan><tspan fill="#079447">Arz</tspan>
+</text>
+<path d="M104 454q152 30 304 0" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
 </svg>
