@@ -2,7 +2,7 @@ name: Exact decimal tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/unify-all-page-theme-tokens-20261218]
   pull_request:
     branches: [main]
 
