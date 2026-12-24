@@ -175,3 +175,15 @@ test('Kifpool parser fails closed on malformed payloads or an empty crypto allow
   assert.throws(() => parseKifpoolTomanCoins({ errors: [{ message: 'bad query' }] }, '2026-12-24T00:00:00.000Z', new Set(['BTC'])), /invalid/);
   assert.throws(() => parseKifpoolTomanCoins({ data: { coinList: { coins: [] } } }, '2026-12-24T00:00:00.000Z', new Set()), /allowlist is empty/);
 });
+
+
+test('Kifpool refresh uses the canonical active crypto catalog and is isolated as a read-only price provider', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /async function fetchKifpool/);
+  assert.match(source, /\/rest\/v1\/crypto_assets\?select=symbol&is_active=eq\.true/);
+  assert.match(source, /parseKifpoolTomanCoins/);
+  assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.match(source, /"kifpool"\]/);
+  assert.match(source, /bid_toman:\s*null/);
+  assert.match(source, /ask_toman:\s*null/);
+});
