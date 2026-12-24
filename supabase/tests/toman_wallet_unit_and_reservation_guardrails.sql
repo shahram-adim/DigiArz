@@ -76,6 +76,17 @@ BEGIN
     RAISE EXCEPTION 'Partial-fill cancellation lifecycle accounting mismatch: %', row_to_json(v_row);
   END IF;
 
+  -- Repeating cancellation must not release the same reserved amount twice.
+  UPDATE public.reservation_fixture
+  SET released_amount = reserved_amount - consumed_amount,
+      status = 'released'
+  WHERE id = v_reservation_id AND status = 'reserved';
+
+  SELECT * INTO v_row FROM public.reservation_fixture WHERE id = v_reservation_id;
+  IF v_row.consumed_amount <> 30 OR v_row.released_amount <> 70 OR v_row.status <> 'released' THEN
+    RAISE EXCEPTION 'Repeated cancellation changed terminal reservation accounting: %', row_to_json(v_row);
+  END IF;
+
   RAISE NOTICE 'PASS: 500,000,000 IRR = 50,000,000 IRT; invalid reservation accounting rejected; 30 consumed + 70 released lifecycle balanced';
 END
 $test$;
