@@ -45,12 +45,14 @@ test('provider summaries expose stable error codes without raw upstream messages
     { status: 'rejected', reason: new Error('Wallex HTTP 429 secret=do-not-log') },
     { status: 'rejected', reason: new Error('AbortError: request timed out') },
     { status: 'rejected', reason: new Error('invalid markets response') },
-  ], ['nobitex', 'wallex', 'bitpin', 'other']);
+    { status: 'rejected', reason: new Error('Bit24 API key not configured') },
+  ], ['nobitex', 'wallex', 'bitpin', 'other', 'bit24']);
   assert.deepEqual(summary, [
     { provider: 'nobitex', ok: true, count: 2 },
     { provider: 'wallex', ok: false, count: 0, error_code: 'http_429' },
     { provider: 'bitpin', ok: false, count: 0, error_code: 'timeout' },
     { provider: 'other', ok: false, count: 0, error_code: 'invalid_or_empty_response' },
+    { provider: 'bit24', ok: false, count: 0, error_code: 'configuration_missing' },
   ]);
   assert.equal(JSON.stringify(summary).includes('do-not-log'), false);
 });
@@ -135,10 +137,10 @@ test('Bit24 parser accepts only crypto assets quoted in IRT and normalizes the d
   assert.equal(rows[0].fetched_at, fetchedAt);
 });
 
-test('Bit24 parser fails closed for malformed or empty market responses', async () => {
+test('Bit24 parser rejects malformed responses but accepts a valid empty pagination page', async () => {
   const { parseBit24TomanMarkets } = await persistence();
   assert.throws(() => parseBit24TomanMarkets({ success: false }, new Date().toISOString()), /invalid markets response/);
-  assert.throws(() => parseBit24TomanMarkets({ success: true, data: { results: [] } }, new Date().toISOString()), /no valid IRT-quoted/);
+  assert.deepEqual(parseBit24TomanMarkets({ success: true, data: { results: [] } }, new Date().toISOString()), []);
 });
 
 
