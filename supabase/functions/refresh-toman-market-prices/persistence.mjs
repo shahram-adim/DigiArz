@@ -82,3 +82,33 @@ export function parseBit24TomanMarkets(payload, fetchedAt) {
   // The caller validates that the complete paginated result contains rows.
   return rows;
 }
+
+
+export function parseKifpoolTomanCoins(payload, fetchedAt, allowedAssets) {
+  if (!payload || payload.errors || !Array.isArray(payload?.data?.coinList?.coins)) {
+    throw new Error("Kifpool returned an invalid headerCoins response");
+  }
+  if (!(allowedAssets instanceof Set) || allowedAssets.size === 0) {
+    throw new Error("Kifpool crypto allowlist is empty");
+  }
+  const rows = [];
+  for (const coin of payload.data.coinList.coins) {
+    const symbol = String(coin?.symbol ?? "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{2,20}$/.test(symbol) || !allowedAssets.has(symbol)) continue;
+    const price = Number(String(coin?.priceSellIRT ?? "").replace(/,/g, ""));
+    if (!Number.isFinite(price) || price <= 0) continue;
+    const changeRaw = coin?.priceChangePercent;
+    const change = changeRaw === null || changeRaw === undefined || changeRaw === "" ? null : Number(changeRaw);
+    rows.push({
+      exchange: "kifpool", asset_symbol: symbol, quote_currency: "TOMAN",
+      price_toman: price, bid_toman: null, ask_toman: null,
+      high_24h_toman: null, low_24h_toman: null,
+      change_24h_pct: Number.isFinite(change) ? change : null,
+      volume_24h_toman: null,
+      asset_name_fa: typeof coin?.name === "string" ? coin.name.slice(0, 120) : symbol,
+      asset_name_en: typeof coin?.title === "string" ? coin.title.slice(0, 120) : symbol,
+      fetched_at: fetchedAt,
+    });
+  }
+  return rows;
+}
