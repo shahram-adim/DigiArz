@@ -231,3 +231,23 @@
 - قبل از هر migration، تعریف کامل ledger/transaction currency، quote snapshot با bid/ask معتبر و freshness، ثبت quote در order/trade/history، و قرارداد کارمزد باید به‌صورت یکپارچه تثبیت شود.
 
 این مرحله فقط catalog/function/ACL را خوانده است؛ هیچ grant، function، policy، جدول، Cron یا داده‌ای تغییر نکرده است.
+
+## بازبینی کاندید Edge Function قیمت تومانی در PR (فقط کد، 2026-12-24)
+
+فایل `supabase/functions/refresh-toman-market-prices/index.ts` روی همین شاخه بازبینی شد؛ این بررسی درباره کد PR است، نه نسخه مستقر Production.
+
+- providerهای فراخوانی‌شده در کاندید فعلی: Nobitex، Wallex، Bitpin و Bit24.
+- Kifpool در کاندید فعلی پیاده‌سازی/فراخوانی نمی‌شود؛ بنابراین الزام چهار منبع هنوز کامل نیست.
+- Bit24 فقط در صورت وجود `BIT24_API_KEY` کار می‌کند؛ در نبود Secret، provider به‌صورت configuration-missing شکست می‌خورد. وجود Secret در GitHub یا Supabase از این بررسی کد قابل اثبات نیست و هیچ Secretی خوانده یا تغییر داده نشد.
+- کاندید، bid/ask را در ردیف‌های قیمت نگه می‌دارد، upsert را با کلید یکتای واقعی انجام می‌دهد و برای snapshot ناقص ردیف‌های حذف‌شده را prune نمی‌کند؛ timestamp قدیمی باید stale تلقی شود.
+- handler برای خواندن/نوشتن cache از service role استفاده می‌کند و session کاربر را قبل از refresh اعتبارسنجی می‌کند. نوشتن‌های این تابع محدود به جداول قیمت تومانی و تاریخچه است؛ این مسیر موتور سفارش یا settlement نیست.
+- تست‌های persistence موجود dedupe، conflict-target upsert، خلاصه خطای provider، نبود DELETE و مسیر atomic history RPC را بررسی می‌کنند؛ این‌ها تست helper/fixture هستند، نه اثبات اجرای زنده providerها یا صحت bid/ask آن‌ها.
+
+### دروازه‌های باقی‌مانده
+1. adapter و fixture معتبر Kifpool با allowlist رمزارزها و رد دارایی سهامی/توکنیزه‌شده.
+2. تأیید قرارداد واحد/معنای bid و ask هر provider و آزمون spread، صفر/منفی، پاسخ ناقص و stale.
+3. اثبات تنظیم امن Secret مربوط به Bit24 در محیط هدف، بدون افشای مقدار آن.
+4. تست integration کامل در محیط ایزوله با fixtureهای Production-parity.
+5. تأیید صریح جداگانه پیش از هر deploy یا refresh روی Production.
+
+تا عبور از این دروازه‌ها، قیمت‌های تومانی فقط مرجع نمایشی باقی می‌مانند و نباید برای اجرای Market/Limit/Stop-Limit/TP-SL یا تغییر موجودی استفاده شوند.
