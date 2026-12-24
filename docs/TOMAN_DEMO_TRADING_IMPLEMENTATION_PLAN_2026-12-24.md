@@ -130,3 +130,40 @@
 - این query روی Production فقط به‌صورت SELECT/catalog اجرا و نتیجه دریافت شد.
 - CI قبلی 4935 موفق بود؛ commit جدید ابزار ممیزی نیازمند اجرای CI جداگانه است.
 - هیچ migration مالی، تغییر Production، deploy، merge یا فعال‌سازی بازار تومان انجام نشد.
+
+## بازیابی مستقیم قراردادهای Production و تطبیق دفترکل (فقط خواندنی، 2026-12-24)
+
+در ادامهٔ snapshot قبلی، queryهای catalog و `pg_get_functiondef` مستقیماً روی پروژه Production اجرا شدند. همهٔ queryها SELECT-only بودند.
+
+### ساختار زندهٔ جداول مالی
+- `wallets`: ستون‌های `balance_usdt numeric DEFAULT 200` و `balance_irr numeric DEFAULT 500000000`؛ یک wallet یکتا برای هر user.
+- `orders`: فقط `symbol, side, order_type, amount, price, filled_amount, remaining_amount, status` و شناسه‌های user/order را دارد؛ `quote_asset` ندارد.
+- `trades`: فقط `symbol, side, amount, price, order_id` و شناسه‌های user را دارد؛ `quote_asset` و فیلد fee مستقل ندارد.
+- `order_reservations`: `asset, reserved_amount, consumed_amount, released_amount, status`؛ قید accounting تضمین می‌کند consumed + released از reserved بیشتر نشود؛ کلید یکتای order دارد.
+- `asset_balances`: برای هر user/asset یکتا و balance غیرمنفی.
+- `transactions`: `currency text` و `amount numeric` دارد، اما قرارداد صریح تومان/ریال در schema تعریف نشده است.
+- `conditional_orders`: نماد با regex فقط BASEUSDT محدود شده و quote مستقل ندارد.
+- `demo_trading_pairs`: قید زنده quote را دقیقاً به USDT محدود کرده و نماد BASEUSDT را enforce می‌کند.
+- `demo_trading_fees`: کلید اصلی quote_asset است و محدودیت نرخ 0 تا 5 درصد دارد.
+
+### توابع واقعی و helperهای بازیابی‌شده
+- `current_account_is_active()` از `profiles.is_active` برای `auth.uid()` مقدار می‌گیرد؛ SECURITY DEFINER و search_path خالی دارد.
+- `get_demo_trading_fee_rate(p_quote_asset,p_liquidity_type)` نرخ maker/taker را فقط از ردیف enabled همان quote می‌خواند؛ اگر ردیف وجود نداشته باشد exception می‌دهد. بنابراین اضافه‌کردن جفت IRT بدون ردیف کارمزد IRT اجرای سفارش را fail می‌کند.
+- `private.guard_active_account_writes()` ردیف profile را با FOR SHARE قفل می‌کند و درج سفارش/معامله/تراکنش برای حساب غیرفعال را رد می‌کند.
+- در `deactivate_my_account()` ابتدا profile غیرفعال می‌شود و سپس سفارش‌ها و رزروهای باز پاک‌سازی می‌شوند؛ هر تست fixture باید همین trigger و ترتیب را حفظ کند.
+
+### کارمزد و سیاست دسترسی زنده
+- ردیف فعال IRR: maker=0.25% و taker=0.25%.
+- ردیف فعال USDT: maker=0.10% و taker=0.13%.
+- هیچ ردیف TOMAN یا IRT در snapshot کارمزد وجود ندارد؛ نباید نرخ IRR را خودکار معادل IRT فرض کرد.
+- RLS روی ده جدول مالی/بازار بررسی‌شده فعال است و FORCE RLS غیرفعال است.
+- policyهای زنده عمدتاً SELECT مالک‌محور هستند؛ `demo_trading_pairs` خواندن عمومی دارد. سیاست‌های wallet/orders/trades/transactions/asset_balances برای حساب فعال شرط دارند؛ policy رزرو و conditional_orders بر مالکیت user_id متکی است.
+- triggerهای فعال-account روی INSERT در orders، trades و transactions متصل‌اند.
+
+### مواردی که هنوز کامل بازیابی نشده‌اند
+- snapshot فعلی ستون‌ها، constraints، indexes، policyها، RLS و triggerهای جداول هدف را از catalog ثبت کرده است؛ اما برای parity کامل باید ACL/GRANT/EXECUTE دقیق همهٔ RPCها و workerها، تمام bodyهای worker/cancel/release، triggerهای تمام schemaها و وابستگی‌های بیرونی به fixture منتقل و دوباره fingerprint شوند.
+- schema واقعی را نباید با fixtureهای قدیمی `exact_decimal_*_setup.sql` یکی دانست؛ آن فایل‌ها برای سناریوهای مجزا ساخته شده‌اند و بخشی از آن‌ها ساده‌سازی دارند.
+- به‌دلیل نبود quote مستقل در orders/trades و نبود fee row برای IRT، هیچ سفارش تومان نباید ساخته یا فعال شود.
+
+### گام بعدی قابل اجرا
+ساخت fixture جدید از catalog واقعی (با حفظ انواع، defaults، constraints، indexes، RLS/policies، triggerها و helperهای بالا)، سپس بارگذاری bodyهای واقعی Market/Limit/TP-SL/Stop-Limit و worker/cancelها در PostgreSQL ایزوله و اجرای ماتریس parity. این fixture باید در شاخه PR و فقط در CI disposable استفاده شود؛ هیچ SQL آن نباید به Production اعمال شود.
