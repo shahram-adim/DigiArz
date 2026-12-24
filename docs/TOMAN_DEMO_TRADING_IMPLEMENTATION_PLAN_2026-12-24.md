@@ -167,3 +167,22 @@
 
 ### گام بعدی قابل اجرا
 ساخت fixture جدید از catalog واقعی (با حفظ انواع، defaults، constraints، indexes، RLS/policies، triggerها و helperهای بالا)، سپس بارگذاری bodyهای واقعی Market/Limit/TP-SL/Stop-Limit و worker/cancelها در PostgreSQL ایزوله و اجرای ماتریس parity. این fixture باید در شاخه PR و فقط در CI disposable استفاده شود؛ هیچ SQL آن نباید به Production اعمال شود.
+
+## تکمیل مرحله‌ای inventory کاتالوگ Production (فقط خواندنی، 2026-12-24)
+
+بازبینی مستقیم ستون‌ها، قیود و triggerهای جداول مالی و بازار انجام شد. این مرحله فقط SELECT از کاتالوگ PostgreSQL بوده و هیچ DDL/DML اجرا نشده است.
+
+### یافته‌های تأییدشده
+- `wallets.balance_irr` از نوع `numeric(24,0)` و `balance_usdt` از نوع `numeric(24,8)` است؛ قید non-negative روی هر دو برقرار است.
+- `orders` و `trades` هیچ ستون quote مستقل ندارند. مقدار قیمت سفارش `numeric(24,8)` است؛ بنابراین ثبت quote تومانی در ساختار فعلی مبهم و ناایمن خواهد بود.
+- `transactions.currency` فقط text است و قید/قرارداد واحد پولی در خود جدول اثبات نمی‌کند؛ مبلغ آن `numeric(24,8)` است.
+- `order_reservations` دارایی رزرو را در `asset` ثبت می‌کند و consumed/released را جدا نگه می‌دارد؛ قید جمع مصرف و آزادسازی را از مقدار رزرو بیشتر نمی‌گذارد.
+- `conditional_orders.symbol` همچنان قید regex مختص `BASEUSDT` دارد؛ این جدول نیز quote مستقل ندارد.
+- `demo_trading_pairs` دارای قید `quote_asset='USDT'` و نماد مختص USDT است؛ هر base فقط یک pair دارد.
+- `market_toman_prices.bid_toman` و `ask_toman` nullable هستند؛ بنابراین وجود قیمت نمایشی به معنی وجود دو سمت قابل اجرا نیست.
+- triggerهای فعال روی orders/trades/transactions، تابع `private.guard_active_account_writes()` را اجرا می‌کنند؛ هر مسیر جدید باید این guard را حفظ کند.
+
+### تصمیم اجرایی این مرحله
+هیچ migration یا RPC جدیدی بر اساس حدس نوشته نمی‌شود. قبل از طراحی migration باید inventory وابستگی‌های کامل شامل همه RPCها و توابع private، policyهای RLS/grants، workerهای Market/Limit/Stop-Limit/TP-SL، readerهای تاریخچه/داشبورد و semantics دقیق ledger تکمیل شود. سپس یک fixture یکپارچه از همین schema و توابع واقعی ساخته و در CI اجرا خواهد شد.
+
+**نتیجه:** مانع اصلی اکنون مستند و دقیق‌تر شده است: quote در سفارش/معامله/شرطی ثبت نمی‌شود و جفت‌های تومانی با قیود فعلی رد می‌شوند. این مرحله فقط audit است؛ Production بدون تغییر باقی مانده است.
