@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, parseBit24TomanMarkets, summarizeProviderResults } from "./persistence.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -30,9 +30,9 @@ const numberOrNull = (...values: unknown[]): number | null => {
 
 const validAsset = (value: string) => /^[A-Z0-9]{2,20}$/.test(value);
 
-async function getJson(url: string, provider: string) {
+async function getJson(url: string, provider: string, extraHeaders: Record<string, string> = {}) {
   const response = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0" },
+    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0", ...extraHeaders },
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error(provider + " HTTP " + response.status);
@@ -166,6 +166,27 @@ async function fetchBitpin(fetchedAt: string) {
   return rows;
 }
 
+
+async function fetchBit24(fetchedAt: string, apiKey: string) {
+  if (!apiKey.trim()) throw new Error("Bit24 API key not configured");
+  const allRows: any[] = [];
+  let lastPage = 1;
+  for (let page = 1; page <= Math.min(lastPage, 20); page++) {
+    const url = new URL("https://rest.bit24.cash/pro/capi/v2/markets");
+    url.searchParams.set("quote_coin_symbol", "IRT");
+    url.searchParams.set("page", String(page));
+    url.searchParams.set("per_page", "100");
+    const payload = await getJson(url.toString(), "Bit24", { "X-BIT24-APIKEY": apiKey });
+    if (payload?.success !== true || !Array.isArray(payload?.data?.results)) {
+      throw new Error("Bit24 returned an invalid markets response");
+    }
+    lastPage = Math.max(1, Math.min(20, Number(payload.data.last_page) || 1));
+    allRows.push(...parseBit24TomanMarkets(payload, fetchedAt));
+  }
+  if (!allRows.length) throw new Error("Bit24 returned no valid IRT-quoted crypto markets");
+  return allRows;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
@@ -209,10 +230,12 @@ Deno.serve(async (req: Request) => {
 
     stage = "provider_fetch";
     const fetchedAt = new Date().toISOString();
+    const bit24ApiKey = Deno.env.get("BIT24_API_KEY") || "";
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt), fetchWallex(fetchedAt), fetchBitpin(fetchedAt),
+      fetchBit24(fetchedAt, bit24ApiKey),
     ]);
-    const sourceNames = ["nobitex", "wallex", "bitpin"];
+    const sourceNames = ["nobitex", "wallex", "bitpin", "bit24"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];
