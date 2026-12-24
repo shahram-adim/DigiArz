@@ -8512,3 +8512,32 @@ html body.luxury-theme :is(.coin,.dashboard-market-coin){
 }
 html body :is(.coin:hover,.coin.selected){outline:0!important}
 </style>
+
+
+<!-- DIGIARZ DASHBOARD 24H CHANGE CENTERING — 2026-12-24 -->
+<style id="digiarz-dashboard-change-center-20261224">
+/* Keep the daily percentage visually centered across the dashboard market card,
+   instead of attaching it to the coin-logo/name column. */
+#tab-dashboard #dashboardMarketPreview>.da-market-coin-card .da-market-card-foot{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-change{
+ display:block!important;width:100%!important;text-align:center!important;
+ white-space:nowrap!important;
+}
+@media(max-width:700px){
+ #tab-dashboard #dashboardMarketPreview>.da-market-coin-card{
+  grid-template-rows:auto auto!important;
+ }
+ #tab-dashboard #dashboardMarketPreview .da-market-card-foot{
+  grid-column:1/-1!important;grid-row:2!important;
+  justify-self:stretch!important;align-self:center!important;
+  min-height:22px!important;margin:0!important;padding:3px 0 0!important;
+  border:0!important;align-items:center!important;justify-content:center!important;
+ }
+ #tab-dashboard #dashboardMarketPreview .da-market-change{
+  text-align:center!important;font-size:11px!important;
+ }
+}
+</style>
