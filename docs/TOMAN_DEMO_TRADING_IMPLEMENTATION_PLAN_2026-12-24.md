@@ -106,3 +106,27 @@
 - adapter تا زمانی که secret در محیط Edge Function تنظیم و feed در محیط ایزوله راستی‌آزمایی نشود، در عمل داده‌ای از Bit24 نمی‌گیرد. هیچ secret یا تغییری در Supabase انجام نشده است.
 - Kifpool عمداً هنوز به feed وصل نشده: مستندات عمومی قابل‌دسترسی نمونه ticker را برای BTCUSDT نشان می‌دهد، نه quote تومان/IRT؛ بدون قرارداد رسمی نماد و واحد قیمت، تبدیل آن به قیمت تومان حدس خطرناک است.
 - تست‌های جدید به workflow موجود اضافه شده‌اند، اما اجرای CI برای commit فعلی هنوز در GitHub تأیید نشده است.
+
+
+## نتیجه snapshot زنده Production — فقط خواندنی (2026-12-24 08:29 +03:30)
+
+با اجرای query فقط‌خواندنی catalog روی پروژه Production، ساختار و قراردادهای جاری تأیید شد؛ هیچ DDL/DML، تغییر مجوز، Cron یا Worker اجرا نشد.
+
+### یافته‌های قطعی تکمیلی
+- demo_trading_pairs فقط 446 جفت فعال با quote_asset='USDT' دارد؛ constraint جدول نیز quote را فقط USDT و نماد را به BASEUSDT محدود می‌کند.
+- orders، conditional_orders و مسیرهای Market/Limit/TP-SL/Stop-Limit هیچ quote مستقل قابل اتکایی برای معاملات تومان ندارند؛ conditional_orders.symbol نیز فقط BASEUSDT را می‌پذیرد.
+- demo_trading_fees برای IRR نرخ maker/taker برابر 0.25% و برای USDT نرخ maker برابر 0.10% و taker برابر 0.13% دارد. helper واقعی get_demo_trading_fee_rate دقیقاً بر اساس تطبیق quote_asset فعال عمل می‌کند؛ بنابراین TOMAN با ردیف فعلی IRR یکی نیست و باید کد واحد داخلی قبل از طراحی نهایی یکسان شود.
+- wallets.balance_irr با default برابر 500,000,000 است و موجودی محصول 50,000,000 تومان را در واحد ریال نگه می‌دارد؛ هر پیاده‌سازی IRT/TOMAN باید تبدیل ×10 را در قرارداد ledger و همه writer/readerها یکپارچه کند.
+- market_toman_prices comment صریح «Indicative, read-only Toman quotes; never used by demo trade execution.» دارد. داده جدول فقط منبع مرجع است، نه منبع settlement.
+- snapshot providerها: Bit24=172 ردیف و صفر تازه در 5 دقیقه، بدون bid/ask؛ Kifpool=1073 ردیف و صفر تازه در 5 دقیقه، بدون bid/ask؛ Bitpin=597 تازه در 5 دقیقه اما بدون bid/ask؛ Nobitex=237 ردیف، 236 تازه و 236 دارای bid/ask؛ Wallex=168 ردیف، 153 تازه و 168 دارای bid/ask. این شمارش فقط وضعیت لحظه snapshot است و سیاست انتخاب منبع/اختلاف قیمت را جایگزین نمی‌کند.
+- جدول‌های مالی و بازار بررسی‌شده RLS فعال دارند؛ FORCE RLS برای آن‌ها فعال نیست. triggerهای زنده guard روی INSERT در orders/trades/transactions و trigger ساخت پروفایل روی auth.users شناسایی شدند.
+- Cronهای digiarz-limit-orders، digiarz-stop-limit-orders، digiarz-conditional-orders و digiarz-market-price-refresh هر دقیقه فعال‌اند؛ digiarz-toman-provider-refresh هر 5 دقیقه اجرا می‌شود. هیچ schedule تغییر نکرده است.
+
+### نتیجه و blocker دقیق
+اکنون schema زنده و توابع placement واقعی برای جفت‌های USDT بررسی شده‌اند؛ با این حال بازار تومان هنوز قابل فعال‌سازی نیست: جفت‌ها و regexهای سفارش به USDT محدودند، quote در سفارش/معامله مستقل نیست، واحد fee بین IRR و TOMAN ناهمسان است، و providerهای دارای bid/ask هنوز نیازمند انتخاب سیاست settlement، freshness و deviation هستند. همچنین باید body واقعی تمام workerهای اجرایی، cancel/release و reader/writerهای wallet/transactions به snapshot تطبیق داده و در disposable DB با parity کامل تست شوند.
+
+### اقدام انجام‌شده
+- فایل supabase/audit/stop_limit_schema_fingerprint.sql گسترش یافت تا ستون‌ها، قیود، indexها، triggerها، policy/grants، توابع مالی، RLS و تمام Cronهای DigiArz را در یک snapshot read-only ثبت کند.
+- این query روی Production فقط به‌صورت SELECT/catalog اجرا و نتیجه دریافت شد.
+- CI قبلی 4935 موفق بود؛ commit جدید ابزار ممیزی نیازمند اجرای CI جداگانه است.
+- هیچ migration مالی، تغییر Production، deploy، merge یا فعال‌سازی بازار تومان انجام نشد.
