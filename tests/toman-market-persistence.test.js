@@ -184,6 +184,7 @@ test('Kifpool refresh uses the canonical active crypto catalog and is isolated a
   assert.match(source, /parseKifpoolTomanCoins/);
   assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
   assert.match(source, /"kifpool"\]/);
-  assert.match(source, /bid_toman:\s*null/);
-  assert.match(source, /ask_toman:\s*null/);
+  const persistence = fs.readFileSync(path.join(__dirname, "../supabase/functions/refresh-toman-market-prices/persistence.mjs"), "utf8");
+  assert.match(persistence, /bid_toman:\s*null/);
+  assert.match(persistence, /ask_toman:\s*null/);
 });
