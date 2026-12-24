@@ -122,10 +122,10 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         document.getElementById('appView')?.classList.add('app-view-active');
       });
 
-      // Open an actual market row through its production click handler.
+      // Skip the non-tradable USDT reference row (rendered as data-symbol="USDT") and open a real market pair through its production click handler.
       // openChart() routes to the dedicated asset-detail view and loads its chart.
       await page.locator('.tabs [data-tab="markets"]').click();
-      const marketRow = page.locator('#tab-markets .market-list .coin:not([data-symbol="USDTUSDT"])').first();
+      const marketRow = page.locator('#tab-markets .market-list .coin:not([data-symbol="USDT"]):not([data-symbol="USDTUSDT"])').first();
       await marketRow.waitFor({ state: 'visible', timeout: 15000 });
       const marketSymbol = await marketRow.getAttribute('data-symbol');
       assert.ok(marketSymbol, theme + ' market row must expose its symbol');
