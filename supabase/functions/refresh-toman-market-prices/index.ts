@@ -282,7 +282,7 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt), fetchWallex(fetchedAt), fetchBitpin(fetchedAt),
       fetchBit24(fetchedAt, bit24ApiKey),
-      fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
+      Promise.reject(new Error("Kifpool Toman endpoint is unverified: public developer docs currently document BTCUSDT, not an IRT/Toman market feed")),
     ]);
     const sourceNames = ["nobitex", "wallex", "bitpin", "bit24", "kifpool"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
