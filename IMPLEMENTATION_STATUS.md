@@ -2989,3 +2989,17 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 2. بررسی شود خطای شبکه در fetch فعلی به پاسخ کنترل‌شده ۵xx تبدیل می‌شود؛ در صورت نبودن، آن را با تست پوشش دهید.
 3. پس از موفقیت تست و بازبینی diff نسبت به main، PR آماده بازبینی شود؛ بدون merge یا deploy خودکار.
 4. فقط پس از تأیید صریح و بررسی بسته کامل تابع و وابستگی‌ها، انتشار Edge Function برنامه‌ریزی شود.
+
+
+## ممیزی شبانه ۲۵ دسامبر ۲۰۲۶ — حفاظت شاخه و وضعیت زنده
+
+- [x] شاخه `main` مستقیماً از GitHub خوانده شد؛ HEAD پیش از این ثبت `3506dea1a3bbcb8ada2b25126f8abd86a3a1ac09` است. دو commit جدید نسبت به ممیزی ۲۳ دسامبر عبارت‌اند از `f6370cae0b899eeb39e149c6d91399cac7135231` و `3506dea1a3bbcb8ada2b25126f8abd86a3a1ac09`؛ هر دو صرفاً ثبت ممیزی QA هستند.
+- [x] `IMPLEMENTATION_STATUS.md` پیش از تغییر با Blob SHA برابر `bdb43b351926f64998c1eeefb0c2770969c65a36` دریافت شد.
+- [!] GitHub API وضعیت حفاظت شاخه `main` را `protected=false` و `protection.enabled=false` گزارش کرد؛ required status checks نیز enforcement خاموش دارد. بنابراین شاخه اصلی در برابر push مستقیم و ادغام بدون الزام CI محافظت نشده است. این یافته ریسک حکمرانی/تغییر ناخواسته است، نه اثبات رخداد مخرب.
+- [x] برای HEAD فعلی، دو Push workflow با نتیجه `completed/success` یافت شد: `Deploy DigiArz to GitHub Pages` و `Exact decimal tests`. این دو اجرا تست رفتاری گارد Super Admin را پوشش‌داده‌شده ثابت نمی‌کنند.
+- [x] Supabase پروژه `gfoaubfilhttnwjykaox` در وضعیت `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018` و منطقه `us-west-2` گزارش شد. تاریخچه زنده شامل ۶۱ migration است؛ آخرین نسخه `20261206171426` با نام `wallex_quote_only_trade_status_corrective` است.
+- [x] هشت Edge Function فعال فهرست شد. تابع `sync-iran-exchange-assets` همچنان نسخه ۱۰ با SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است؛ سورس مستقر همچنان فقط `adminCheck.ok` را می‌سنجد و پاسخ RPC را به boolean دقیق `true` محدود نمی‌کند.
+- [x] بررسی Security Issues زنده: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ تابع برای authenticated و هشدار leaked-password protection غیرفعال. این lintها نیازمند بررسی موردی‌اند؛ هیچ مجوز یا تنظیم Auth تغییر نکرد.
+- [!] شاخه‌های تست و اصلاحی گارد در بررسی این نوبت همان Blob SHA تابع `a3be5a42f4b9b52b2593056ba78939292d25511f` را نشان دادند؛ این به‌تنهایی وجود یا اجرای تست رفتاری را اثبات نمی‌کند. تست runtime جدیدی اجرا نشد.
+- [!] اقدام پیشنهادی: ابتدا سیاست محافظت `main` (PR اجباری، یک تأیید، required checks پس از شناسایی نام دقیق workflowها) به‌عنوان تغییر تنظیمات مخزن برای تأیید مالک آماده شود؛ بدون مجوز صریح تنظیمات تغییر نکند. سپس فایل‌های تست واقعی شاخه guard بررسی و تست‌های mock اجرا شوند.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
