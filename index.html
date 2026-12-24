@@ -8452,3 +8452,63 @@ html body.light-theme :is(.coin-identity b,.asset-symbol,.stat .value,.performan
 html body.luxury-theme :is(.coin-identity b,.asset-symbol,.stat .value,.performance-item strong,.volatility-stat strong){color:#17243a!important}
 html body :is(.coin,.asset-row,.price-stack,.price-usd,.price-toman,.coin-identity b,.asset-symbol,.stat .value,.performance-item strong,.volatility-stat strong){-webkit-text-fill-color:currentColor!important}
 </style>
+
+
+<!-- DIGIARZ USER-REQUESTED LIGHT CONTRAST + WARM PEARL THEME + BORDERLESS COINS — 2026-12-24 -->
+<style id="digiarz-light-pearl-borderless-final-20261224">
+/* Light theme: hard, readable ink and prices; no washed-out typography. */
+html body.light-theme{
+ --text:#111c2d!important;--muted:#39485d!important;--yellow:#76500d!important;
+}
+html body.light-theme :is(h1,h2,h3,h4,p,label,small,strong,b,span,td,th,li,.brand,.value,.coin-identity,.coin-identity b,.coin-en,.price-stack,.price-usd,.price-toman,.asset-symbol,.asset-row,.stat,.stat .value,.market-head,.market-board-head,.chart-price,.detail-price,.orderbook-side,.performance-item strong,.volatility-stat strong){
+ opacity:1!important;filter:none!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.light-theme :is(.muted,.small,.subtitle,.helper-text,.asset-meta,.chart-caption,.market-note,.coin-en){color:#39485d!important;opacity:1!important}
+html body.light-theme :is(.coin .price-usd,.price-usd,.asset-row .price-usd,.price-stack .price-usd){color:#111c2d!important;font-weight:900!important}
+html body.light-theme :is(.coin .price-toman,.price-toman,.chart-price,.detail-price){color:#76500d!important;font-weight:900!important;opacity:1!important}
+html body.light-theme :is(.coin-identity b,.asset-symbol,.stat .value,.performance-item strong,.volatility-stat strong){color:#111c2d!important;font-weight:850!important}
+
+/* Third theme: warm pearl / soft ivory glass, graphite ink, restrained champagne and sage.
+   Explicitly removes the unwanted blue/indigo palette. */
+html body.luxury-theme{
+ color-scheme:light!important;
+ --ui-bg:#f7f4ec!important;--ui-surface:rgba(255,255,255,.94)!important;
+ --ui-surface-2:#f0ece2!important;--ui-card:rgba(255,255,255,.96)!important;
+ --ui-field:#fffefa!important;--ui-border:rgba(83,75,57,.10)!important;
+ --ui-text:#28291f!important;--ui-muted:#555448!important;
+ --ui-accent:#7b8061!important;--ui-accent-2:#9a8a62!important;
+ --ui-positive:#37765e!important;--ui-negative:#b64d50!important;
+ --bg:#f7f4ec!important;--panel:#fffefa!important;--panel2:#f0ece2!important;
+ --line:rgba(83,75,57,.10)!important;--text:#28291f!important;--muted:#555448!important;
+ --field:#fffefa!important;--soft:#f5f1e8!important;--yellow:#8a682b!important;
+ --accent:#7b8061!important;--green:#37765e!important;--red:#b64d50!important;
+ color:#28291f!important;background-color:#f7f4ec!important;
+ background-image:radial-gradient(ellipse at 12% 0%,rgba(190,174,132,.16),transparent 38%),radial-gradient(ellipse at 90% 18%,rgba(132,145,111,.10),transparent 34%),linear-gradient(145deg,#faf8f2,#f1ede3 58%,#fbfaf6)!important;
+}
+html body.luxury-theme :is(.top,.card,.panel,.stat,.trade-box,.coin,.performance-item,.indicator-panel,.fx-box,.setting-row,.orderbook-side,.gainer-card,.asset-row,.modal-content,.auth-form,.auth-visual,.daily-ad-card,.da-v2-panel,.da-v2-stat){
+ background:rgba(255,255,255,.91)!important;border-color:rgba(83,75,57,.10)!important;
+ color:#28291f!important;box-shadow:0 8px 24px rgba(69,62,43,.055)!important;
+}
+html body.luxury-theme :is(h1,h2,h3,h4,p,label,small,strong,b,span,td,th,li,.brand,.value,.coin-identity,.coin-identity b,.coin-en,.price-stack,.price-usd,.price-toman,.asset-symbol,.asset-row,.stat,.stat .value,.market-head,.market-board-head,.chart-price,.detail-price,.orderbook-side,.performance-item strong,.volatility-stat strong){
+ opacity:1!important;filter:none!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.luxury-theme :is(.muted,.small,.subtitle,.helper-text,.asset-meta,.chart-caption,.market-note,.coin-en){color:#555448!important;opacity:1!important}
+html body.luxury-theme :is(.coin .price-usd,.price-usd,.asset-row .price-usd,.price-stack .price-usd){color:#22251f!important;font-weight:900!important}
+html body.luxury-theme :is(.coin .price-toman,.price-toman,.chart-price,.detail-price){color:#795a22!important;font-weight:900!important;opacity:1!important}
+html body.luxury-theme :is(.coin-identity b,.asset-symbol,.stat .value,.performance-item strong,.volatility-stat strong){color:#28291f!important}
+html body.luxury-theme :is(.tabs button.active,.timeframes button.active,.market-categories .category-btn.active){background:linear-gradient(135deg,#e6ddc8,#d6c7a5)!important;color:#302b1e!important;border-color:rgba(126,103,57,.18)!important}
+html body.luxury-theme button:not(.secondary):not(.tabs button):not(.timeframes button){background:linear-gradient(135deg,#8b9271,#707b5a)!important;color:#fff!important;border-color:rgba(93,105,69,.18)!important}
+html body.luxury-theme :is(.theme-switch,.secondary,input,select,textarea){border-color:rgba(83,75,57,.13)!important}
+html body.luxury-theme .theme-switch{background:#eee9dc!important;color:#3d4031!important}
+
+/* Currency tiles: remove the enclosing outline in all themes without changing row layout. */
+html body :is(.coin,.dashboard-market-coin){
+ border:0!important;outline:0!important;
+}
+html body.dark-theme :is(.coin,.dashboard-market-coin),
+html body.light-theme :is(.coin,.dashboard-market-coin),
+html body.luxury-theme :is(.coin,.dashboard-market-coin){
+ border:0!important;outline:0!important;
+}
+html body :is(.coin:hover,.coin.selected){outline:0!important}
+</style>
