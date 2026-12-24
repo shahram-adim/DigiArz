@@ -278,3 +278,12 @@
 
 ### تصمیم
 adapterهای Kifpool و Bit24 در شاخه PR باقی می‌مانند تا قرارداد عمومی/واحد و آزمون read-only مستقل آن‌ها اثبات شود. هیچ deploy، refresh دستی، تغییر Secret یا فعال‌سازی بازار تومانی در این مرحله انجام نشد.
+
+
+## تطبیق مستندات عمومی Kifpool با adapter شاخه (2026-12-24)
+
+در جست‌وجوی مستندات عمومی، راهنمای توسعه‌دهندگان Kifpool روی دامنه docs.kifpool.io یک REST API عمومی نمونه با endpoint زیر معرفی می‌کند: api.kifpool.io/v2/market/ticker?symbol=BTCUSDT. این قرارداد با درخواست GraphQL persisted query به دامنه kifpool.me و عملیات headerCoins در adapter شاخه یکسان نیست. از این مستندات نمی‌توان endpoint GraphQL یا معنای priceSellIRT را تأیید کرد.
+
+نتیجه: adapter فعلی Kifpool در PR هنوز از نظر قرارداد endpoint/واحد قیمت اثبات‌نشده است؛ نباید آن را منبع معتبر یا زنده اعلام کرد. پیش از پذیرش باید مالکیت/رابطه دو دامنه، schema رسمی GraphQL و واحد/سمت priceSellIRT با پاسخ واقعی read-only و مستند رسمی تطبیق داده شود. مستندات عمومی Bit24 که پیدا شد عمدتاً SDK ثالث است، نه سند رسمی endpoint v2 شاخه؛ بنابراین تأیید رسمی endpoint و دسترسی کلید همچنان باز می‌ماند.
+
+این یادداشت فقط مستندات و کد شاخه را تطبیق می‌دهد؛ هیچ درخواست خصوصی، Secret، deploy یا تغییر Production انجام نشده است.
