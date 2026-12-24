@@ -339,25 +339,28 @@ test('login screen uses the Obsidian Platinum palette without changing auth beha
   assert.ok(!signupBody.includes('full_name') && !signupBody.includes('fullName'), 'signup does not read or submit a name');
 });
 
-test('login screen renders the official standalone poster and keeps the real auth form', () => {
+test('cinematic 3D login scene renders and keeps the real auth form', () => {
   const start = html.indexOf('<section id="authView"');
   const end = html.indexOf('</section>', start);
   assert.ok(start >= 0 && end > start, 'authentication section exists');
   const auth = html.slice(start, end);
-  assert.match(auth, /auth-exact-poster/);
-  assert.match(auth, /digiarz-login-poster\.svg/);
+  assert.match(auth, /digiarz-cinematic-scene/);
+  assert.match(auth, /scene-art/);
+  assert.match(auth, /scene-brand/);
+  assert.match(auth, /scene-caption/);
   assert.match(auth, /class="auth-form"/);
   for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg']) {
     assert.match(auth, new RegExp('id="' + id + '"'), 'auth control remains: ' + id);
   }
 });
 
-test('reference login uses the official poster without legacy hero markup', () => {
+test('cinematic login scene uses the new 3D visual and excludes retired hero markup', () => {
   const start = html.indexOf('<section id="authView"');
   const end = html.indexOf('</section>', start);
   assert.ok(start >= 0 && end > start, 'authentication section exists');
   const auth = html.slice(start, end);
-  assert.match(auth, /digiarz-login-poster\.svg/);
+  assert.match(auth, /digiarz-cinematic-scene/);
+  assert.match(auth, /scene-art/);
   assert.doesNotMatch(auth, /class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
   assert.match(auth, /class="auth-form"/);
 });
@@ -390,13 +393,14 @@ test('three visual themes are selectable, persisted, and backward-compatible', (
 });
 
 
-test('legacy globe, handset and floating coin hero is absent from the login screen', () => {
+test('retired login hero is absent and cinematic 3D login remains active', () => {
   const start = html.indexOf('<section id="authView"');
   const end = html.indexOf('</section>', start);
   assert.ok(start >= 0 && end > start, 'authentication section exists');
   const auth = html.slice(start, end);
-  assert.match(auth, /digiarz-login-poster\.svg/);
-  assert.doesNotMatch(auth, /class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
+  assert.match(auth, /digiarz-cinematic-scene/);
+  assert.match(auth, /scene-art/);
+  assert.doesNotMatch(auth, /digiarz-login-poster\.svg|class="auth-scene ref-scene"|class="auth-phone-preview"|class="ref-brandbar"|class="ref-coin-list"|auth-floating-coin/);
   assert.match(auth, /class="auth-form"/);
 });
 
