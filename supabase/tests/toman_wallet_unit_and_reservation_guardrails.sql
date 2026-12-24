@@ -6,9 +6,11 @@ CREATE TABLE public.wallet_fixture (
   CONSTRAINT wallet_fixture_nonnegative CHECK (balance_usdt >= 0 AND balance_irr >= 0)
 );
 CREATE TABLE public.reservation_fixture (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   reserved_amount numeric NOT NULL CHECK (reserved_amount > 0),
   released_amount numeric NOT NULL DEFAULT 0 CHECK (released_amount >= 0 AND released_amount <= reserved_amount),
-  consumed_amount numeric NOT NULL DEFAULT 0 CHECK (consumed_amount >= 0 AND consumed_amount + released_amount <= reserved_amount)
+  consumed_amount numeric NOT NULL DEFAULT 0 CHECK (consumed_amount >= 0 AND consumed_amount + released_amount <= reserved_amount),
+  status text NOT NULL DEFAULT 'reserved' CHECK (status IN ('reserved','released','consumed'))
 );
 
 DO $test$
@@ -16,6 +18,8 @@ DECLARE
   v_irr numeric := 500000000;
   v_irt numeric;
   v_failed boolean := false;
+  v_reservation_id bigint;
+  v_row public.reservation_fixture%ROWTYPE;
 BEGIN
   -- Existing wallet balance_irr is rial. UI/business toman is rial / 10.
   v_irt := v_irr / 10;
@@ -52,6 +56,26 @@ BEGIN
     RAISE EXCEPTION 'Reservation accepted a negative release amount';
   END IF;
 
-  RAISE NOTICE 'PASS: 500,000,000 IRR = 50,000,000 IRT; reservation accounting rejects over-release/over-consumption';
+  -- Exercise a complete partial-fill then cancellation accounting lifecycle.
+  INSERT INTO public.reservation_fixture(reserved_amount)
+  VALUES (100) RETURNING id INTO v_reservation_id;
+
+  UPDATE public.reservation_fixture
+  SET consumed_amount = 30
+  WHERE id = v_reservation_id AND status = 'reserved';
+
+  UPDATE public.reservation_fixture
+  SET released_amount = reserved_amount - consumed_amount,
+      status = CASE WHEN consumed_amount >= reserved_amount THEN 'consumed' ELSE 'released' END
+  WHERE id = v_reservation_id AND status = 'reserved';
+
+  SELECT * INTO v_row FROM public.reservation_fixture WHERE id = v_reservation_id;
+  IF v_row.consumed_amount <> 30 OR v_row.released_amount <> 70
+     OR v_row.consumed_amount + v_row.released_amount <> v_row.reserved_amount
+     OR v_row.status <> 'released' THEN
+    RAISE EXCEPTION 'Partial-fill cancellation lifecycle accounting mismatch: %', row_to_json(v_row);
+  END IF;
+
+  RAISE NOTICE 'PASS: 500,000,000 IRR = 50,000,000 IRT; invalid reservation accounting rejected; 30 consumed + 70 released lifecycle balanced';
 END
 $test$;
