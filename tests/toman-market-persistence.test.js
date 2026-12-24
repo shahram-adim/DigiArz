@@ -140,3 +140,12 @@ test('Bit24 parser fails closed for malformed or empty market responses', async 
   assert.throws(() => parseBit24TomanMarkets({ success: false }, new Date().toISOString()), /invalid markets response/);
   assert.throws(() => parseBit24TomanMarkets({ success: true, data: { results: [] } }, new Date().toISOString()), /no valid IRT-quoted/);
 });
+
+
+test('Bit24 feed requires a server-side API key and is not wired to public client credentials', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /Deno\.env\.get\("BIT24_API_KEY"\)/);
+  assert.match(source, /"X-BIT24-APIKEY": apiKey/);
+  assert.match(source, /quote_coin_symbol", "IRT"/);
+  assert.match(source, /fetchBit24\(fetchedAt, bit24ApiKey\)/);
+});
