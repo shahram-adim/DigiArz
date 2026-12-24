@@ -186,3 +186,31 @@
 هیچ migration یا RPC جدیدی بر اساس حدس نوشته نمی‌شود. قبل از طراحی migration باید inventory وابستگی‌های کامل شامل همه RPCها و توابع private، policyهای RLS/grants، workerهای Market/Limit/Stop-Limit/TP-SL، readerهای تاریخچه/داشبورد و semantics دقیق ledger تکمیل شود. سپس یک fixture یکپارچه از همین schema و توابع واقعی ساخته و در CI اجرا خواهد شد.
 
 **نتیجه:** مانع اصلی اکنون مستند و دقیق‌تر شده است: quote در سفارش/معامله/شرطی ثبت نمی‌شود و جفت‌های تومانی با قیود فعلی رد می‌شوند. این مرحله فقط audit است؛ Production بدون تغییر باقی مانده است.
+
+## تکمیل inventory وابستگی‌های Production (فقط خواندنی، 2026-12-24)
+
+در ادامه بررسی قبلی، فهرست توابع وابسته، RLS، و زمان‌بندی Cron از کاتالوگ زنده Supabase خوانده شد. فقط queryهای SELECT اجرا شدند.
+
+### توابع و مسیرهای وابسته
+- مسیرهای سفارش شامل `execute_demo_trade`, `place_limit_order`, `place_stop_limit_order`, `place_conditional_exit_order` و workerهای `process_limit_orders`, `process_stop_limit_orders`, `process_conditional_orders` هستند.
+- مسیرهای لغو شامل `cancel_limit_order`, `cancel_stop_limit_order`, `cancel_conditional_exit_order` هستند.
+- تابع `get_demo_trading_fee_rate(p_quote_asset,p_liquidity_type)` در مسیر انتخاب کارمزد نقش دارد.
+- مسیرهای کیف پول/حساب شامل `admin_adjust_wallet`, `new_user_setup`, `deactivate_my_account` و `get_my_order_reservations` هستند.
+- مسیرهای قیمت تومانی شامل `refresh_crypto_assets_toman`, `record_toman_market_price_history`, leaseهای refresh و Edge Function زمان‌بندی‌شده هستند.
+
+### RLS و حفاظت حساب
+- RLS روی جداول مالی و بازار بررسی‌شده فعال است.
+- خواندن سفارش‌ها، معاملات، تراکنش‌ها و کیف پول به `auth.uid()` و `current_account_is_active()` محدود است.
+- خواندن رزرو و سفارش شرطی به مالک محدود شده است.
+- `demo_trading_pairs` فقط policy خواندن عمومی دارد؛ `demo_trading_fees` در خروجی policy مستقلی نداشت.
+- این policyها صرفاً مسیر خواندن را نشان می‌دهند؛ مجوز نوشتن از طریق RPCهای SECURITY DEFINER و triggerهای حساب فعال باید جداگانه با grants و بدنه کامل توابع ارزیابی شود.
+
+### Cronهای فعال مشاهده‌شده
+- refresh قیمت/FX هر دقیقه.
+- worker سفارش Limit، Conditional و Stop-Limit هر دقیقه.
+- refresh قیمت تومانی از provider هر 5 دقیقه.
+- refresh فهرست قیمت‌های تومانی در بازه 10 دقیقه‌ای.
+- هیچ Cron، Worker یا Secret در این بررسی تغییر نکرد.
+
+### مرز ایمنی و تصمیم
+تا زمانی که قرارداد quote در سفارش، معامله، رزرو، fee و history یکپارچه نشده و رفتار لغو/workerها در fixture واقعی اثبات نشده، فعال‌کردن IRT/تومان در pairهای موجود ناایمن است. مسیر پیشنهادی، طراحی migration additive و نسخه‌بندی‌شده همراه با تست shadow/fixture است؛ نه تغییر محدودیت pairها به‌صورت دستی و نه استفاده از قیمت نمایشی به‌عنوان execution quote.
