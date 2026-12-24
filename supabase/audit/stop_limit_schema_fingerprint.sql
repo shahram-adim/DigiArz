@@ -133,7 +133,6 @@ function_snapshot AS (
   JOIN pg_language l ON l.oid = p.prolang
   WHERE n.nspname IN ('public','private')
     AND p.proname = ANY (ARRAY[
-      'place_stop_limit_order','cancel_stop_limit_order','process_stop_limit_orders',
       'execute_demo_trade','place_limit_order','cancel_limit_order','process_limit_orders',
       'place_conditional_exit_order','cancel_conditional_exit_order',
       'process_conditional_orders','place_stop_limit_order','cancel_stop_limit_order',
@@ -149,7 +148,7 @@ cron_snapshot AS (
     'command', command
   ) ORDER BY jobid) AS data
   FROM cron.job
-  WHERE jobname IN ('digiarz-limit-orders','digiarz-stop-limit-orders','digiarz-conditional-orders','digiarz-market-prices','digiarz-toman-market-prices')
+  WHERE jobname LIKE 'digiarz-%'
 ),
 rls_snapshot AS (
   SELECT jsonb_agg(jsonb_build_object(
