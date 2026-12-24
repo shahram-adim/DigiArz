@@ -151,3 +151,27 @@ test('Bit24 feed requires a server-side API key and is not wired to public clien
   assert.match(source, /quote_coin_symbol", "IRT"/);
   assert.match(source, /fetchBit24\(fetchedAt, bit24ApiKey\)/);
 });
+
+
+test('Kifpool parser accepts only allowlisted crypto symbols and keeps unverified bid/ask empty', async () => {
+  const { parseKifpoolTomanCoins } = await persistence();
+  const payload = { data: { coinList: { coins: [
+    { symbol: 'btc', priceSellIRT: '6500000000', priceBuyIRT: '6490000000', priceChangePercent: '1.25', name: 'بیت‌کوین', title: 'Bitcoin' },
+    { symbol: 'ETH', priceSellIRT: 200000000, priceChangePercent: '-0.5' },
+    { symbol: 'AALON', priceSellIRT: 120000, name: 'AALON stock' },
+    { symbol: 'BTC', priceSellIRT: 0 },
+  ] } } };
+  const rows = parseKifpoolTomanCoins(payload, '2026-12-24T00:00:00.000Z', new Set(['BTC', 'ETH']));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].price_toman, 6500000000);
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+  assert.equal(rows[0].quote_currency, 'TOMAN');
+  assert.equal(rows[1].change_24h_pct, -0.5);
+});
+
+test('Kifpool parser fails closed on malformed payloads or an empty crypto allowlist', async () => {
+  const { parseKifpoolTomanCoins } = await persistence();
+  assert.throws(() => parseKifpoolTomanCoins({ errors: [{ message: 'bad query' }] }, '2026-12-24T00:00:00.000Z', new Set(['BTC'])), /invalid/);
+  assert.throws(() => parseKifpoolTomanCoins({ data: { coinList: { coins: [] } } }, '2026-12-24T00:00:00.000Z', new Set()), /allowlist is empty/);
+});
