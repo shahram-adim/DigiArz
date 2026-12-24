@@ -91,8 +91,8 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.equal(state.pressed, theme, theme + ' choice must expose its selected state');
       assert.ok(state.bg && state.text && state.accent, theme + ' semantic tokens must resolve');
       if (theme === 'luxury') {
-        assert.equal(state.bg, '#eaf5ff', 'Ice Blue Glass background is light blue');
-        assert.equal(state.accent2, '#459bd4', 'Ice Blue Glass active accents are blue');
+        assert.equal(state.bg, '#f6f2e9', 'Pearl Glass background is warm ivory');
+        assert.equal(state.accent2, '#8c713d', 'Pearl Glass active accents are restrained antique gold');
       }
       paletteSnapshots[theme] = state;
 
