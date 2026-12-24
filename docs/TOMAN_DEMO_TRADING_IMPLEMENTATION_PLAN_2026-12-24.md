@@ -84,7 +84,7 @@
 
 فایل منبع فعلی `supabase/functions/refresh-toman-market-prices/index.ts` و ممیزی ثبت‌شده `docs/TOMAN_MARKET_FEED_AUDIT_2026-11-22.md` بازخوانی شد.
 
-- فهرست منبع‌های مورد تأیید محصول Nobitex، Wallex، Bit24 و Kifpool است؛ تابع فعلی فقط Nobitex، Wallex و Bitpin را فراخوانی می‌کند. Bit24 و Kifpool به‌عنوان feed قیمت در این مسیر پیاده‌سازی نشده‌اند.
+- فهرست منبع‌های مورد تأیید محصول Nobitex، Wallex، Bit24 و Kifpool است؛ کاندید شاخه PR اکنون Nobitex، Wallex، Bitpin، Bit24 و Kifpool را فراخوانی می‌کند. Bitpin منبع اضافی موجود در کد است؛ صحت زنده و قرارداد واحد همه providerها باید جداگانه تأیید شود.
 - snapshot ممیزی 22 نوامبر 2026 در `market_toman_prices` و `market_toman_price_history` صفر ردیف داشته و 25 درخواست POST تابع در 24 ساعت همگی HTTP 502 بوده‌اند. این داده‌ها تاریخی‌اند و باید قبل از هر تصمیم، snapshot تازه گرفته شود؛ اما برای اثبات سلامت feed کافی نیستند و بالعکس یک blocker جدی‌اند.
 - observationهای sync، قیمت اجرایی محسوب نمی‌شوند؛ بعضی نمادهای Kifpool می‌توانند سهام/دارایی توکنیزه باشند. parser باید با کاتالوگ رمزارزهای مجاز تطبیق دهد و قرارداد واحد/سمت bid-ask را اعتبارسنجی کند.
 - کد persistence از upsert بر اساس `(exchange, asset_symbol, quote_currency)` استفاده می‌کند؛ این idempotency به‌تنهایی تضمین‌کننده قیمت اجرایی صحیح یا تازه نیست.
@@ -104,7 +104,7 @@
 - parser مستقل و تست‌های fixture برای quote تومانی، حذف ارز بانکی/بازار USDT، نماد نامعتبر و پاسخ خالی اضافه شدند.
 - Bit24 در این endpoint bid/ask ارائه نمی‌کند؛ بنابراین این adapter فقط یک منبع قیمت مرجع دیگر است و مجوز settlement یا فعال‌سازی معامله نیست.
 - adapter تا زمانی که secret در محیط Edge Function تنظیم و feed در محیط ایزوله راستی‌آزمایی نشود، در عمل داده‌ای از Bit24 نمی‌گیرد. هیچ secret یا تغییری در Supabase انجام نشده است.
-- Kifpool عمداً هنوز به feed وصل نشده: مستندات عمومی قابل‌دسترسی نمونه ticker را برای BTCUSDT نشان می‌دهد، نه quote تومان/IRT؛ بدون قرارداد رسمی نماد و واحد قیمت، تبدیل آن به قیمت تومان حدس خطرناک است.
+- Kifpool در کاندید شاخه PR به‌صورت adapter آزمایشی GraphQL `headerCoins` متصل شده است؛ فقط `priceSellIRT` را به‌عنوان قیمت مرجع می‌خواند و bid/ask را null نگه می‌دارد. چون قرارداد عمومی و معنای دقیق واحد/سمت قیمت به‌طور مستقل اثبات نشده، این خروجی صرفاً کاندید نمایشی است و برای settlement مجاز نیست.
 - تست‌های جدید به workflow موجود اضافه شده‌اند، اما اجرای CI برای commit فعلی هنوز در GitHub تأیید نشده است.
 
 
@@ -236,16 +236,16 @@
 
 فایل `supabase/functions/refresh-toman-market-prices/index.ts` روی همین شاخه بازبینی شد؛ این بررسی درباره کد PR است، نه نسخه مستقر Production.
 
-- providerهای فراخوانی‌شده در کاندید فعلی: Nobitex، Wallex، Bitpin و Bit24.
-- Kifpool در کاندید فعلی پیاده‌سازی/فراخوانی نمی‌شود؛ بنابراین الزام چهار منبع هنوز کامل نیست.
+- providerهای فراخوانی‌شده در کاندید فعلی: Nobitex، Wallex، Bitpin، Bit24 و Kifpool.
+- adapter Kifpool اکنون در شاخه PR پیاده‌سازی شده و فقط `priceSellIRT` را مرجع می‌گیرد؛ bid/ask آن null است. این اتصال هنوز با API زنده و قرارداد رسمی واحد اعتبارسنجی نشده است.
 - Bit24 فقط در صورت وجود `BIT24_API_KEY` کار می‌کند؛ در نبود Secret، provider به‌صورت configuration-missing شکست می‌خورد. وجود Secret در GitHub یا Supabase از این بررسی کد قابل اثبات نیست و هیچ Secretی خوانده یا تغییر داده نشد.
 - کاندید، bid/ask را در ردیف‌های قیمت نگه می‌دارد، upsert را با کلید یکتای واقعی انجام می‌دهد و برای snapshot ناقص ردیف‌های حذف‌شده را prune نمی‌کند؛ timestamp قدیمی باید stale تلقی شود.
 - handler برای خواندن/نوشتن cache از service role استفاده می‌کند و session کاربر را قبل از refresh اعتبارسنجی می‌کند. نوشتن‌های این تابع محدود به جداول قیمت تومانی و تاریخچه است؛ این مسیر موتور سفارش یا settlement نیست.
 - تست‌های persistence موجود dedupe، conflict-target upsert، خلاصه خطای provider، نبود DELETE و مسیر atomic history RPC را بررسی می‌کنند؛ این‌ها تست helper/fixture هستند، نه اثبات اجرای زنده providerها یا صحت bid/ask آن‌ها.
 
 ### دروازه‌های باقی‌مانده
-1. adapter و fixture معتبر Kifpool با allowlist رمزارزها و رد دارایی سهامی/توکنیزه‌شده.
-2. تأیید قرارداد واحد/معنای bid و ask هر provider و آزمون spread، صفر/منفی، پاسخ ناقص و stale.
+1. اعتبارسنجی read-only زنده Kifpool و اثبات قرارداد واحد/نماد `priceSellIRT`؛ fixture به‌تنهایی کافی نیست.
+2. تأیید قرارداد واحد/معنای bid و ask هر provider و آزمون spread، صفر/منفی، پاسخ ناقص و stale؛ Bit24 و Kifpool در حال حاضر bid/ask معتبر ندارند.
 3. اثبات تنظیم امن Secret مربوط به Bit24 در محیط هدف، بدون افشای مقدار آن.
 4. تست integration کامل در محیط ایزوله با fixtureهای Production-parity.
 5. تأیید صریح جداگانه پیش از هر deploy یا refresh روی Production.
