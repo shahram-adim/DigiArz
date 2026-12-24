@@ -31,8 +31,9 @@ export function classifyProviderError(error) {
   const name = error instanceof Error ? error.name : "";
   const message = error instanceof Error ? error.message : String(error ?? "");
   const text = `${name} ${message}`;
-  const httpStatus = /\bHTTP\s+(\d{3})\b/i.exec(text);
+  const httpStatus = /\\bHTTP\\s+(\\d{3})\\b/i.exec(text);
   if (httpStatus) return `http_${httpStatus[1]}`;
+  if (/api key not configured|configuration missing|not configured/i.test(message)) return "configuration_missing";
   if (/timeout|timed out|aborted/i.test(text)) return "timeout";
   if (/invalid|no .* (?:markets|rows|ticker)|recognized format/i.test(message)) return "invalid_or_empty_response";
   return "provider_error";
@@ -46,7 +47,6 @@ export function summarizeProviderResults(results, providerNames) {
     return { provider, ok: false, count: 0, error_code: classifyProviderError(result.reason) };
   });
 }
-
 
 export function parseBit24TomanMarkets(payload, fetchedAt) {
   if (payload?.success !== true || !Array.isArray(payload?.data?.results)) {
@@ -78,6 +78,7 @@ export function parseBit24TomanMarkets(payload, fetchedAt) {
       fetched_at: fetchedAt,
     });
   }
-  if (!rows.length) throw new Error("Bit24 returned no valid IRT-quoted crypto markets");
+  // Empty but structurally valid pages are normal at the end of pagination.
+  // The caller validates that the complete paginated result contains rows.
   return rows;
 }
