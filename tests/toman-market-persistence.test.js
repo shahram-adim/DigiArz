@@ -182,7 +182,8 @@ test('Kifpool refresh uses the canonical active crypto catalog and is isolated a
   assert.match(source, /async function fetchKifpool/);
   assert.match(source, /\/rest\/v1\/crypto_assets\?select=symbol&is_active=eq\.true/);
   assert.match(source, /parseKifpoolTomanCoins/);
-  assert.match(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.doesNotMatch(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.match(source, /Kifpool Toman endpoint is unverified/);
   assert.match(source, /"kifpool"\]/);
   const persistence = fs.readFileSync(path.join(__dirname, "../supabase/functions/refresh-toman-market-prices/persistence.mjs"), "utf8");
   assert.match(persistence, /bid_toman:\s*null/);
