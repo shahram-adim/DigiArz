@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, parseBit24TomanMarkets, summarizeProviderResults } from "./persistence.mjs";
+import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, parseBit24TomanMarkets, parseKifpoolTomanCoins, summarizeProviderResults } from "./persistence.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -167,6 +167,42 @@ async function fetchBitpin(fetchedAt: string) {
 }
 
 
+
+const KIFPOOL_HEADER_COINS_BODY = {
+  operationName: "headerCoins",
+  variables: { search: "", offset: 0, limit: 2000 },
+  extensions: { persistedQuery: { version: 1, sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c" } },
+};
+
+async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
+  const catalogResponse = await fetch(
+    supabaseUrl + "/rest/v1/market_toman_prices?select=asset_symbol&limit=5000",
+    { headers: serviceHeaders, signal: AbortSignal.timeout(8000) },
+  );
+  if (!catalogResponse.ok) throw new Error("Could not read crypto allowlist for Kifpool");
+  const catalogRows = await catalogResponse.json();
+  const allowedAssets = new Set(
+    (Array.isArray(catalogRows) ? catalogRows : [])
+      .map((row: any) => String(row?.asset_symbol ?? "").trim().toUpperCase())
+      .filter((symbol: string) => /^[A-Z0-9]{2,20}$/.test(symbol)),
+  );
+  if (!allowedAssets.size) throw new Error("Kifpool crypto allowlist is empty");
+  const response = await fetch("https://kifpool.me/api/graphql", {
+    method: "POST",
+    headers: {
+      accept: "application/json", "content-type": "application/json",
+      origin: "https://kifpool.me", referer: "https://kifpool.me/markets",
+      "user-agent": "DigiArz-Toman-Market/1.0",
+    },
+    body: JSON.stringify(KIFPOOL_HEADER_COINS_BODY),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error("Kifpool HTTP " + response.status);
+  const rows = parseKifpoolTomanCoins(await response.json(), fetchedAt, allowedAssets);
+  if (!rows.length) throw new Error("Kifpool returned no allowlisted crypto prices");
+  return rows;
+}
+
 async function fetchBit24(fetchedAt: string, apiKey: string) {
   if (!apiKey.trim()) throw new Error("Bit24 API key not configured");
   const allRows: any[] = [];
@@ -234,8 +270,9 @@ Deno.serve(async (req: Request) => {
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt), fetchWallex(fetchedAt), fetchBitpin(fetchedAt),
       fetchBit24(fetchedAt, bit24ApiKey),
+      fetchKifpool(fetchedAt, supabaseUrl, serviceHeaders),
     ]);
-    const sourceNames = ["nobitex", "wallex", "bitpin", "bit24"];
+    const sourceNames = ["nobitex", "wallex", "bitpin", "bit24", "kifpool"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];
