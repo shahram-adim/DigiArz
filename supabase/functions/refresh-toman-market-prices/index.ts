@@ -175,15 +175,27 @@ const KIFPOOL_HEADER_COINS_BODY = {
 };
 
 async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
-  const catalogResponse = await fetch(
-    supabaseUrl + "/rest/v1/market_toman_prices?select=asset_symbol&limit=5000",
-    { headers: serviceHeaders, signal: AbortSignal.timeout(8000) },
-  );
-  if (!catalogResponse.ok) throw new Error("Could not read crypto allowlist for Kifpool");
-  const catalogRows = await catalogResponse.json();
+  // Read the canonical active crypto catalog, not provider observations or ticker names.
+  const catalogRows: any[] = [];
+  const pageSize = 1000;
+  for (let offset = 0; offset < 25000; offset += pageSize) {
+    const catalogResponse = await fetch(
+      supabaseUrl + "/rest/v1/crypto_assets?select=symbol&is_active=eq.true&order=symbol.asc&limit=" + pageSize,
+      {
+        headers: { ...serviceHeaders, Range: String(offset) + "-" + String(offset + pageSize - 1) },
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!catalogResponse.ok) throw new Error("Could not read canonical crypto allowlist for Kifpool");
+    const page = await catalogResponse.json();
+    if (!Array.isArray(page)) throw new Error("Canonical crypto allowlist response is invalid");
+    catalogRows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  if (catalogRows.length >= 25000) throw new Error("Canonical crypto allowlist exceeded the safe pagination ceiling");
   const allowedAssets = new Set(
-    (Array.isArray(catalogRows) ? catalogRows : [])
-      .map((row: any) => String(row?.asset_symbol ?? "").trim().toUpperCase())
+    catalogRows
+      .map((row: any) => String(row?.symbol ?? "").trim().toUpperCase())
       .filter((symbol: string) => /^[A-Z0-9]{2,20}$/.test(symbol)),
   );
   if (!allowedAssets.size) throw new Error("Kifpool crypto allowlist is empty");
