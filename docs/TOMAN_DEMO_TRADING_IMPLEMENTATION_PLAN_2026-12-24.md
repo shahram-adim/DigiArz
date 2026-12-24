@@ -80,3 +80,21 @@
 
 ### وضعیت
 این بررسی schema واقعی را دقیق‌تر کرد، اما برای ساخت migration مالی امن هنوز لازم است تمام DDL و triggerها، تمام خواننده‌های موجودی `balance_irr`، writerهای `market_toman_prices` و هر هفت worker/RPC وابسته در یک snapshot تستی منطبق شوند. به همین علت، هیچ migration حدسی یا تغییر نیمه‌کاره‌ای به دیتابیس یا فرانت‌اند اضافه نشد.
+## ممیزی تکمیلی منبع قیمت تومانی و شرط شروع معاملات (2026-12-24)
+
+فایل منبع فعلی `supabase/functions/refresh-toman-market-prices/index.ts` و ممیزی ثبت‌شده `docs/TOMAN_MARKET_FEED_AUDIT_2026-11-22.md` بازخوانی شد.
+
+- فهرست منبع‌های مورد تأیید محصول Nobitex، Wallex، Bit24 و Kifpool است؛ تابع فعلی فقط Nobitex، Wallex و Bitpin را فراخوانی می‌کند. Bit24 و Kifpool به‌عنوان feed قیمت در این مسیر پیاده‌سازی نشده‌اند.
+- snapshot ممیزی 22 نوامبر 2026 در `market_toman_prices` و `market_toman_price_history` صفر ردیف داشته و 25 درخواست POST تابع در 24 ساعت همگی HTTP 502 بوده‌اند. این داده‌ها تاریخی‌اند و باید قبل از هر تصمیم، snapshot تازه گرفته شود؛ اما برای اثبات سلامت feed کافی نیستند و بالعکس یک blocker جدی‌اند.
+- observationهای sync، قیمت اجرایی محسوب نمی‌شوند؛ بعضی نمادهای Kifpool می‌توانند سهام/دارایی توکنیزه باشند. parser باید با کاتالوگ رمزارزهای مجاز تطبیق دهد و قرارداد واحد/سمت bid-ask را اعتبارسنجی کند.
+- کد persistence از upsert بر اساس `(exchange, asset_symbol, quote_currency)` استفاده می‌کند؛ این idempotency به‌تنهایی تضمین‌کننده قیمت اجرایی صحیح یا تازه نیست.
+- در نتیجه، پیش از توسعه سفارش تومانی باید feed معتبر، تازه، قابل مانیتور و دارای bid/ask انتخاب‌شده و policy اختلاف قیمت آماده باشد. هیچ worker یا RPC نباید `market_toman_prices` نمایشی را مستقیم به settlement تبدیل کند.
+
+### ترتیب امن تحویل
+1. اصلاح و تست providerهای مورد تأیید در یک شاخه؛ اضافه‌کردن structured diagnostics و تفکیک خطای provider از cache/database؛ بدون deploy یا فراخوانی Production.
+2. تست fixture برای parserهای هر provider، واحد IRT، bid/ask، نمادهای غیررمزارزی، داده stale و اختلاف قیمت؛ فقط خروجی‌هایی که pass می‌شوند وارد کاندید قیمت می‌شوند.
+3. بازیابی schema authoritative کامل و ساخت isolated test DB منطبق با Production، سپس طراحی ledger quote IRT و RPCهای Market/Limit/conditional/Stop-Limit با reservation و partial fill.
+4. تست end-to-end و regression بازار USDT؛ پس از تأیید صریح جداگانه، برنامه migration/deploy Production تهیه می‌شود.
+
+### معیار عدم فعال‌سازی
+تا وقتی feed منتخب قیمت تازه و معتبر ارائه نکند، هیچ دارایی‌ای در بازار تومان قابل معامله علامت‌گذاری نمی‌شود؛ وجود قیمت FX یا مشاهدهٔ فهرست دارایی به‌تنهایی کافی نیست.
