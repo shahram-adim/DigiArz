@@ -104,8 +104,8 @@
 - parser مستقل و تست‌های fixture برای quote تومانی، حذف ارز بانکی/بازار USDT، نماد نامعتبر و پاسخ خالی اضافه شدند.
 - Bit24 در این endpoint bid/ask ارائه نمی‌کند؛ بنابراین این adapter فقط یک منبع قیمت مرجع دیگر است و مجوز settlement یا فعال‌سازی معامله نیست.
 - adapter تا زمانی که secret در محیط Edge Function تنظیم و feed در محیط ایزوله راستی‌آزمایی نشود، در عمل داده‌ای از Bit24 نمی‌گیرد. هیچ secret یا تغییری در Supabase انجام نشده است.
-- Kifpool در کاندید شاخه PR به‌صورت adapter آزمایشی GraphQL `headerCoins` متصل شده است؛ فقط `priceSellIRT` را به‌عنوان قیمت مرجع می‌خواند و bid/ask را null نگه می‌دارد. چون قرارداد عمومی و معنای دقیق واحد/سمت قیمت به‌طور مستقل اثبات نشده، این خروجی صرفاً کاندید نمایشی است و برای settlement مجاز نیست.
-- تست‌های جدید به workflow موجود اضافه شده‌اند، اما اجرای CI برای commit فعلی هنوز در GitHub تأیید نشده است.
+- Kifpool parser/adapter آزمایشی در کد باقی است، اما invocation فعال provider با پیام `Kifpool Toman endpoint is unverified` عمداً fail-closed شده است؛ داده GraphQL وارد snapshot یا تاریخچه نمی‌شود تا قرارداد رسمی endpoint و واحد قیمت اثبات شود.
+- CI برای commit `db11c577adc9ed61ee595436aaa76fccd350902a` در اجرای 51519876320 با نتیجه `success` پایان یافته است؛ این نتیجه آزمون‌های ایزوله و fixture را تأیید می‌کند، نه صحت زنده providerها یا آمادگی Production.
 
 
 ## نتیجه snapshot زنده Production — فقط خواندنی (2026-12-24 08:29 +03:30)
@@ -236,8 +236,8 @@
 
 فایل `supabase/functions/refresh-toman-market-prices/index.ts` روی همین شاخه بازبینی شد؛ این بررسی درباره کد PR است، نه نسخه مستقر Production.
 
-- providerهای فراخوانی‌شده در کاندید فعلی: Nobitex، Wallex، Bitpin، Bit24 و Kifpool.
-- adapter Kifpool اکنون در شاخه PR پیاده‌سازی شده و فقط `priceSellIRT` را مرجع می‌گیرد؛ bid/ask آن null است. این اتصال هنوز با API زنده و قرارداد رسمی واحد اعتبارسنجی نشده است.
+- providerهای فعال در مسیر refresh کاندید: Nobitex، Wallex، Bitpin و Bit24؛ فراخوانی Bit24 به وجود `BIT24_API_KEY` وابسته است.
+- کد parser و adapter آزمایشی Kifpool در شاخه باقی مانده، اما فراخوانی فعال آن عمداً با خطای کنترل‌شده رد می‌شود؛ GraphQL اثبات‌نشده به feed وارد نمی‌شود. bid/ask نیز تا تأیید قرارداد null می‌ماند.
 - Bit24 فقط در صورت وجود `BIT24_API_KEY` کار می‌کند؛ در نبود Secret، provider به‌صورت configuration-missing شکست می‌خورد. وجود Secret در GitHub یا Supabase از این بررسی کد قابل اثبات نیست و هیچ Secretی خوانده یا تغییر داده نشد.
 - کاندید، bid/ask را در ردیف‌های قیمت نگه می‌دارد، upsert را با کلید یکتای واقعی انجام می‌دهد و برای snapshot ناقص ردیف‌های حذف‌شده را prune نمی‌کند؛ timestamp قدیمی باید stale تلقی شود.
 - handler برای خواندن/نوشتن cache از service role استفاده می‌کند و session کاربر را قبل از refresh اعتبارسنجی می‌کند. نوشتن‌های این تابع محدود به جداول قیمت تومانی و تاریخچه است؛ این مسیر موتور سفارش یا settlement نیست.
@@ -287,3 +287,12 @@ adapterهای Kifpool و Bit24 در شاخه PR باقی می‌مانند تا 
 نتیجه: adapter فعلی Kifpool در PR هنوز از نظر قرارداد endpoint/واحد قیمت اثبات‌نشده است؛ نباید آن را منبع معتبر یا زنده اعلام کرد. پیش از پذیرش باید مالکیت/رابطه دو دامنه، schema رسمی GraphQL و واحد/سمت priceSellIRT با پاسخ واقعی read-only و مستند رسمی تطبیق داده شود. مستندات عمومی Bit24 که پیدا شد عمدتاً SDK ثالث است، نه سند رسمی endpoint v2 شاخه؛ بنابراین تأیید رسمی endpoint و دسترسی کلید همچنان باز می‌ماند.
 
 این یادداشت فقط مستندات و کد شاخه را تطبیق می‌دهد؛ هیچ درخواست خصوصی، Secret، deploy یا تغییر Production انجام نشده است.
+
+
+## به‌روزرسانی نهایی fail-closed و CI (2026-12-24)
+
+- در `supabase/functions/refresh-toman-market-prices/index.ts` فراخوانی فعال `fetchKifpool(...)` با rejection کنترل‌شده جایگزین شده است؛ تا زمان تأیید مستند رسمی API تومان، هیچ پاسخ Kifpool از GraphQL پذیرفته نمی‌شود.
+- تست `tests/toman-market-persistence.test.js` صراحتاً نبود فراخوانی فعال Kifpool و وجود guard پیام unverified را بررسی می‌کند.
+- CI برای head دقیق `db11c577adc9ed61ee595436aaa76fccd350902a`، run شماره `51519876320`، با وضعیت `completed/success` تمام شده است. مراحل مرورگر واقعی/تم‌ها، اعشار، PostgreSQL disposable، widening rehearsal و ورودی‌های ایزوله Market/Limit موفق بوده‌اند.
+- این CI به معنی تکمیل تمام چرخه‌های سفارش یا تأیید بازار تومان نیست؛ اجرای workerها، لغوها، raceها و quote/ledger تومانی در fixture منطبق با Production هنوز دروازه‌های جداگانه دارند.
+- PR همچنان open و Draft است؛ هیچ merge، deploy، migration، refresh دستی یا تغییر Production انجام نشده است.
