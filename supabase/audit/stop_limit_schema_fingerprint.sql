@@ -10,8 +10,9 @@ WITH target_tables AS (
   WHERE n.nspname = 'public'
     AND c.relkind IN ('r','p')
     AND c.relname = ANY (ARRAY[
-      'orders','conditional_orders','order_reservations','trades',
-      'asset_balances','wallets','market_prices'
+      'profiles','orders','conditional_orders','order_reservations','trades',
+      'transactions','asset_balances','wallets','demo_trading_pairs','demo_trading_fees',
+      'market_prices','market_toman_prices','market_toman_price_history','market_fx_rates'
     ])
 ),
 column_snapshot AS (
@@ -29,8 +30,9 @@ column_snapshot AS (
   FROM information_schema.columns
   WHERE table_schema = 'public'
     AND table_name = ANY (ARRAY[
-      'orders','conditional_orders','order_reservations','trades',
-      'asset_balances','wallets','market_prices'
+      'profiles','orders','conditional_orders','order_reservations','trades',
+      'transactions','asset_balances','wallets','demo_trading_pairs','demo_trading_fees',
+      'market_prices','market_toman_prices','market_toman_price_history','market_fx_rates'
     ])
 ),
 constraint_snapshot AS (
@@ -55,8 +57,9 @@ index_snapshot AS (
   FROM pg_indexes
   WHERE schemaname = 'public'
     AND tablename = ANY (ARRAY[
-      'orders','conditional_orders','order_reservations','trades',
-      'asset_balances','wallets','market_prices'
+      'profiles','orders','conditional_orders','order_reservations','trades',
+      'transactions','asset_balances','wallets','demo_trading_pairs','demo_trading_fees',
+      'market_prices','market_toman_prices','market_toman_price_history','market_fx_rates'
     ])
 ),
 trigger_snapshot AS (
@@ -68,12 +71,13 @@ trigger_snapshot AS (
   FROM pg_trigger t
   JOIN pg_class c ON c.oid = t.tgrelid
   JOIN pg_namespace n ON n.oid = c.relnamespace
-  WHERE n.nspname = 'public'
+  WHERE (n.nspname = 'public' OR (n.nspname = 'auth' AND c.relname = 'users'))
     AND NOT t.tgisinternal
-    AND c.relname = ANY (ARRAY[
-      'orders','conditional_orders','order_reservations','trades',
-      'asset_balances','wallets','market_prices'
-    ])
+    AND (c.relname = 'users' OR c.relname = ANY (ARRAY[
+      'profiles','orders','conditional_orders','order_reservations','trades',
+      'transactions','asset_balances','wallets','demo_trading_pairs','demo_trading_fees',
+      'market_prices','market_toman_prices','market_toman_price_history','market_fx_rates'
+    ]))
 ),
 policy_snapshot AS (
   SELECT jsonb_agg(jsonb_build_object(
@@ -87,8 +91,9 @@ policy_snapshot AS (
   FROM pg_policies
   WHERE schemaname = 'public'
     AND tablename = ANY (ARRAY[
-      'orders','conditional_orders','order_reservations','trades',
-      'asset_balances','wallets','market_prices'
+      'profiles','orders','conditional_orders','order_reservations','trades',
+      'transactions','asset_balances','wallets','demo_trading_pairs','demo_trading_fees',
+      'market_prices','market_toman_prices','market_toman_price_history','market_fx_rates'
     ])
 ),
 table_grant_snapshot AS (
@@ -101,8 +106,9 @@ table_grant_snapshot AS (
   FROM information_schema.role_table_grants
   WHERE table_schema = 'public'
     AND table_name = ANY (ARRAY[
-      'orders','conditional_orders','order_reservations','trades',
-      'asset_balances','wallets','market_prices'
+      'profiles','orders','conditional_orders','order_reservations','trades',
+      'transactions','asset_balances','wallets','demo_trading_pairs','demo_trading_fees',
+      'market_prices','market_toman_prices','market_toman_price_history','market_fx_rates'
     ])
 ),
 function_snapshot AS (
@@ -128,10 +134,11 @@ function_snapshot AS (
   WHERE n.nspname IN ('public','private')
     AND p.proname = ANY (ARRAY[
       'place_stop_limit_order','cancel_stop_limit_order','process_stop_limit_orders',
-      'place_limit_order','cancel_limit_order','process_limit_orders',
+      'execute_demo_trade','place_limit_order','cancel_limit_order','process_limit_orders',
       'place_conditional_exit_order','cancel_conditional_exit_order',
-      'process_conditional_orders','current_account_is_active',
-      'guard_active_account_writes'
+      'process_conditional_orders','place_stop_limit_order','cancel_stop_limit_order',
+      'process_stop_limit_orders','deactivate_my_account','current_account_is_active',
+      'get_demo_trading_fee_rate','guard_active_account_writes','new_user_setup'
     ])
 ),
 cron_snapshot AS (
@@ -142,7 +149,7 @@ cron_snapshot AS (
     'command', command
   ) ORDER BY jobid) AS data
   FROM cron.job
-  WHERE jobname IN ('digiarz-limit-orders','digiarz-stop-limit-orders')
+  WHERE jobname IN ('digiarz-limit-orders','digiarz-stop-limit-orders','digiarz-conditional-orders','digiarz-market-prices','digiarz-toman-market-prices')
 ),
 rls_snapshot AS (
   SELECT jsonb_agg(jsonb_build_object(
