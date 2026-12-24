@@ -45,12 +45,14 @@ test('provider summaries expose stable error codes without raw upstream messages
     { status: 'rejected', reason: new Error('Wallex HTTP 429 secret=do-not-log') },
     { status: 'rejected', reason: new Error('AbortError: request timed out') },
     { status: 'rejected', reason: new Error('invalid markets response') },
-  ], ['nobitex', 'wallex', 'bitpin', 'other']);
+    { status: 'rejected', reason: new Error('Bit24 API key not configured') },
+  ], ['nobitex', 'wallex', 'bitpin', 'other', 'bit24']);
   assert.deepEqual(summary, [
     { provider: 'nobitex', ok: true, count: 2 },
     { provider: 'wallex', ok: false, count: 0, error_code: 'http_429' },
     { provider: 'bitpin', ok: false, count: 0, error_code: 'timeout' },
     { provider: 'other', ok: false, count: 0, error_code: 'invalid_or_empty_response' },
+    { provider: 'bit24', ok: false, count: 0, error_code: 'configuration_missing' },
   ]);
   assert.equal(JSON.stringify(summary).includes('do-not-log'), false);
 });
@@ -110,4 +112,80 @@ test('history writer expands JSON arrays with PostgreSQL-compatible ordinality s
   assert.ok(candidate.includes('CROSS JOIN LATERAL pg_catalog.jsonb_to_record(item.value) AS r('));
   assert.ok(candidate.includes('item.ordinality'));
   assert.equal(candidate.includes('jsonb_to_recordset(p_rows) WITH ORDINALITY'), false);
+});
+
+
+test('Bit24 parser accepts only crypto assets quoted in IRT and normalizes the documented Toman quote', async () => {
+  const { parseBit24TomanMarkets } = await persistence();
+  const fetchedAt = '2026-12-24T00:00:00.000Z';
+  const rows = parseBit24TomanMarkets({
+    success: true,
+    data: { results: [
+      { base_coin: { symbol: 'BTC', name: 'Bitcoin', fa_name: 'بیت‌کوین', coin_type: 0 }, quote_coin: { symbol: 'IRT', name: 'Toman', coin_type: 1 }, each_price: '9000000000', market_24h_information: { last_price: '9000000001', max_price: '9100000000', min_price: '8900000000', change_percent: '1.2', quote_volume: '12345' } },
+      { base_coin: { symbol: 'USD', coin_type: 1 }, quote_coin: { symbol: 'IRT' }, each_price: '1' },
+      { base_coin: { symbol: 'BTC', coin_type: 0 }, quote_coin: { symbol: 'USDT' }, each_price: '90000' },
+      { base_coin: { symbol: 'BAD SYMBOL', coin_type: 0 }, quote_coin: { symbol: 'IRT' }, each_price: '100' },
+    ] }
+  }, fetchedAt);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].exchange, 'bit24');
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].quote_currency, 'TOMAN');
+  assert.equal(rows[0].price_toman, 9000000001);
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+  assert.equal(rows[0].fetched_at, fetchedAt);
+});
+
+test('Bit24 parser rejects malformed responses but accepts a valid empty pagination page', async () => {
+  const { parseBit24TomanMarkets } = await persistence();
+  assert.throws(() => parseBit24TomanMarkets({ success: false }, new Date().toISOString()), /invalid markets response/);
+  assert.deepEqual(parseBit24TomanMarkets({ success: true, data: { results: [] } }, new Date().toISOString()), []);
+});
+
+
+test('Bit24 feed requires a server-side API key and is not wired to public client credentials', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /Deno\.env\.get\("BIT24_API_KEY"\)/);
+  assert.match(source, /"X-BIT24-APIKEY": apiKey/);
+  assert.match(source, /quote_coin_symbol", "IRT"/);
+  assert.match(source, /fetchBit24\(fetchedAt, bit24ApiKey\)/);
+});
+
+
+test('Kifpool parser accepts only allowlisted crypto symbols and keeps unverified bid/ask empty', async () => {
+  const { parseKifpoolTomanCoins } = await persistence();
+  const payload = { data: { coinList: { coins: [
+    { symbol: 'btc', priceSellIRT: '6500000000', priceBuyIRT: '6490000000', priceChangePercent: '1.25', name: 'بیت‌کوین', title: 'Bitcoin' },
+    { symbol: 'ETH', priceSellIRT: 200000000, priceChangePercent: '-0.5' },
+    { symbol: 'AALON', priceSellIRT: 120000, name: 'AALON stock' },
+    { symbol: 'BTC', priceSellIRT: 0 },
+  ] } } };
+  const rows = parseKifpoolTomanCoins(payload, '2026-12-24T00:00:00.000Z', new Set(['BTC', 'ETH']));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].price_toman, 6500000000);
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+  assert.equal(rows[0].quote_currency, 'TOMAN');
+  assert.equal(rows[1].change_24h_pct, -0.5);
+});
+
+test('Kifpool parser fails closed on malformed payloads or an empty crypto allowlist', async () => {
+  const { parseKifpoolTomanCoins } = await persistence();
+  assert.throws(() => parseKifpoolTomanCoins({ errors: [{ message: 'bad query' }] }, '2026-12-24T00:00:00.000Z', new Set(['BTC'])), /invalid/);
+  assert.throws(() => parseKifpoolTomanCoins({ data: { coinList: { coins: [] } } }, '2026-12-24T00:00:00.000Z', new Set()), /allowlist is empty/);
+});
+
+
+test('Kifpool refresh uses the canonical active crypto catalog and is isolated as a read-only price provider', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../supabase/functions/refresh-toman-market-prices/index.ts'), 'utf8');
+  assert.match(source, /async function fetchKifpool/);
+  assert.match(source, /\/rest\/v1\/crypto_assets\?select=symbol&is_active=eq\.true/);
+  assert.match(source, /parseKifpoolTomanCoins/);
+  assert.doesNotMatch(source, /fetchKifpool\(fetchedAt, supabaseUrl, serviceHeaders\)/);
+  assert.match(source, /Kifpool Toman endpoint is unverified/);
+  assert.match(source, /"kifpool"\]/);
+  const persistence = fs.readFileSync(path.join(__dirname, "../supabase/functions/refresh-toman-market-prices/persistence.mjs"), "utf8");
+  assert.match(persistence, /bid_toman:\s*null/);
+  assert.match(persistence, /ask_toman:\s*null/);
 });

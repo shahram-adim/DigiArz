@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, build/combined-ui-and-icon-20261222]
 
 jobs:
   exact-decimal:
@@ -284,6 +284,20 @@ jobs:
             -f supabase/drafts/2026-11-15_exact_decimal_entrypoint_candidates.sql \
             -f supabase/tests/exact_decimal_conditional_exit_worker.sql \
             -f supabase/tests/exact_decimal_conditional_exit_integration.sql
+
+      - name: Verify captured Production Toman quote constraints fail closed
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_quote_guardrail_test;"
+          psql -h localhost -U postgres -d digiarz_toman_quote_guardrail_test -v ON_ERROR_STOP=1 -f supabase/tests/toman_quote_production_guardrail.sql
+
+      - name: Verify Toman wallet units and reservation accounting in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE digiarz_toman_wallet_reservation_test;"
+          psql -h localhost -U postgres -d digiarz_toman_wallet_reservation_test -v ON_ERROR_STOP=1 -f supabase/tests/toman_wallet_unit_and_reservation_guardrails.sql
 
       - name: Run atomic Toman history writer concurrency regression
         env:
