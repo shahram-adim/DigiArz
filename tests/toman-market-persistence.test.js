@@ -111,3 +111,32 @@ test('history writer expands JSON arrays with PostgreSQL-compatible ordinality s
   assert.ok(candidate.includes('item.ordinality'));
   assert.equal(candidate.includes('jsonb_to_recordset(p_rows) WITH ORDINALITY'), false);
 });
+
+
+test('Bit24 parser accepts only crypto assets quoted in IRT and normalizes the documented Toman quote', async () => {
+  const { parseBit24TomanMarkets } = await persistence();
+  const fetchedAt = '2026-12-24T00:00:00.000Z';
+  const rows = parseBit24TomanMarkets({
+    success: true,
+    data: { results: [
+      { base_coin: { symbol: 'BTC', name: 'Bitcoin', fa_name: 'بیت‌کوین', coin_type: 0 }, quote_coin: { symbol: 'IRT', name: 'Toman', coin_type: 1 }, each_price: '9000000000', market_24h_information: { last_price: '9000000001', max_price: '9100000000', min_price: '8900000000', change_percent: '1.2', quote_volume: '12345' } },
+      { base_coin: { symbol: 'USD', coin_type: 1 }, quote_coin: { symbol: 'IRT' }, each_price: '1' },
+      { base_coin: { symbol: 'BTC', coin_type: 0 }, quote_coin: { symbol: 'USDT' }, each_price: '90000' },
+      { base_coin: { symbol: 'BAD SYMBOL', coin_type: 0 }, quote_coin: { symbol: 'IRT' }, each_price: '100' },
+    ] }
+  }, fetchedAt);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].exchange, 'bit24');
+  assert.equal(rows[0].asset_symbol, 'BTC');
+  assert.equal(rows[0].quote_currency, 'TOMAN');
+  assert.equal(rows[0].price_toman, 9000000001);
+  assert.equal(rows[0].bid_toman, null);
+  assert.equal(rows[0].ask_toman, null);
+  assert.equal(rows[0].fetched_at, fetchedAt);
+});
+
+test('Bit24 parser fails closed for malformed or empty market responses', async () => {
+  const { parseBit24TomanMarkets } = await persistence();
+  assert.throws(() => parseBit24TomanMarkets({ success: false }, new Date().toISOString()), /invalid markets response/);
+  assert.throws(() => parseBit24TomanMarkets({ success: true, data: { results: [] } }, new Date().toISOString()), /no valid IRT-quoted/);
+});
