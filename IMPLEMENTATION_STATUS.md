@@ -3003,3 +3003,26 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 - [!] شاخه‌های تست و اصلاحی گارد در بررسی این نوبت همان Blob SHA تابع `a3be5a42f4b9b52b2593056ba78939292d25511f` را نشان دادند؛ این به‌تنهایی وجود یا اجرای تست رفتاری را اثبات نمی‌کند. تست runtime جدیدی اجرا نشد.
 - [!] اقدام پیشنهادی: ابتدا سیاست محافظت `main` (PR اجباری، یک تأیید، required checks پس از شناسایی نام دقیق workflowها) به‌عنوان تغییر تنظیمات مخزن برای تأیید مالک آماده شود؛ بدون مجوز صریح تنظیمات تغییر نکند. سپس فایل‌های تست واقعی شاخه guard بررسی و تست‌های mock اجرا شوند.
 - [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+
+## ممیزی شبانه ۲۶ دسامبر ۲۰۲۶ — وضعیت زنده main، بازار دوگانه و کنترل ادمین
+
+- [x] HEAD زنده main پیش از این ثبت: `c1480de1c43a1a78690cca61143b39155966fbf7`؛ آخرین commit نسبت به ممیزی قبلی همان commit مستنداتی ۲۵ دسامبر است و commit کد اجرایی تازه‌ای روی main مشاهده نشد.
+- [x] Blob SHA فعلی این فایل پیش از ثبت: `c61f1a2b0680220a048ed6e371f6e2d0e01ea1e1`.
+- [x] آخرین دو workflow متصل به HEAD یعنی GitHub Pages و Exact decimal tests در ۲۴ دسامبر هر دو completed/success هستند؛ این‌ها تست گارد Super Admin یا معامله تومان نیستند.
+- [x] GitHub branch endpoint همچنان `protected=false` و `protection.enabled=false` گزارش می‌کند؛ endpoint مستقل protection به‌علت مجوز محدود Integration با HTTP 403 قابل خواندن نبود. تنظیم حفاظت تغییر نکرد.
+- [x] PR شماره ۱۱۶ با عنوان «Plan safe Toman + USDT demo trading for eligible assets» باز و Draft است؛ توضیح PR تصریح می‌کند migration اجرایی، تغییر فرانت‌اند و فعال‌سازی معامله تومان هنوز اضافه نشده‌اند. این طرح باید با نیازمندی‌های قبلی بازار آزمایشی و دو ارز مظنه تطبیق داده شود و نباید Draft به‌عنوان قابلیت فعال معرفی شود.
+- [x] وضعیت زنده Supabase: پروژه `gfoaubfilhttnwjykaox` برابر `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`؛ ۶۱ migration و ۸ Edge Function فعال. آخرین migration `20261206171426` با نام `wallex_quote_only_trade_status_corrective`.
+- [x] تابع مستقر `sync-iran-exchange-assets` نسخه ۱۰، SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است. سورس زنده فقط `adminCheck.ok` را کنترل می‌کند و مقدار JSON بولی RPC را نمی‌خواند؛ بنابراین گارد Super Admin هنوز در Production اصلاح نشده است.
+- [x] Security Issues زنده: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ تابع برای authenticated، ۱۱ هشدار RLS init-plan و leaked-password protection غیرفعال. این هشدارها نیازمند بازبینی تابع‌به‌تابع‌اند؛ تغییر مجوز گروهی انجام نشود.
+- [x] workflowهای Android روی commitهای قدیمی‌تر ۲۴ دسامبر نتایج مختلط دارند: recovery APK موفق بوده، اما برخی اجراهای Android Release/APK workflow شکست خورده‌اند. این نتایج مربوط به SHAهای قدیمی‌ترند و وضعیت APK جدید یا نصب واقعی را ثابت نمی‌کنند.
+- [x] بررسی عمومی وضعیت Supabase در ۲۶ دسامبر: صفحه رسمی تاریخچه برای ۲۵ دسامبر incident گزارش نمی‌کند؛ این فقط وضعیت عمومی ارائه‌دهنده است و جایگزین سلامت اختصاصی پروژه نیست.
+- [!] اولویت اجرایی: تست mock شاخه گارد ادمین را واقعاً اجرا و خطای شبکه/HTTP/بدنه غیر Boolean را پوشش دهید؛ سپس PR بازبینی شود. حفاظت main نیز با الزام PR و status checks دقیق پس از شناسایی نام Checkها برای تأیید مالک آماده شود.
+- [!] PR #116 باید Draft بماند تا قراردادهای دقیق ledger، quote asset، reserve/release، fee، worker، تاریخچه و rollback در fixture ایزوله بررسی و تست شوند. هیچ معامله تومان در Production فعال نشده است.
+- [x] در این ممیزی هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، تنظیم Auth، Deploy، Merge یا انتشار APK اجرا نشد.
+
+### اقدام بعدی دقیق
+1. روی شاخه تست گارد، فایل‌های تست واقعی را شناسایی و تست‌های true/false/null/string/object/invalid JSON/HTTP error/network rejection اجرا کنید؛ نتیجه و command واقعی ثبت شود.
+2. اختلاف شاخه اصلاحی با HEAD فعلی main دوباره بررسی و PR گارد آماده بازبینی شود؛ merge و deploy خودکار ممنوع.
+3. برای PR #116، قراردادهای authoritative موجود را فقط خواندنی استخراج کنید؛ سناریوهای مالی را با fixtureهای دورریختنی و بدون اتصال به Production طراحی کنید.
+4. شکست‌های workflow اندروید ۲۴ دسامبر را از log همان runها بررسی کنید؛ از نتایج recovery به‌عنوان اثبات release build استفاده نکنید.
