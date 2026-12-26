@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-12-15
+آخرین به‌روزرسانی: 2026-12-27
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -3026,3 +3026,26 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 2. اختلاف شاخه اصلاحی با HEAD فعلی main دوباره بررسی و PR گارد آماده بازبینی شود؛ merge و deploy خودکار ممنوع.
 3. برای PR #116، قراردادهای authoritative موجود را فقط خواندنی استخراج کنید؛ سناریوهای مالی را با fixtureهای دورریختنی و بدون اتصال به Production طراحی کنید.
 4. شکست‌های workflow اندروید ۲۴ دسامبر را از log همان runها بررسی کنید؛ از نتایج recovery به‌عنوان اثبات release build استفاده نکنید.
+
+
+## ممیزی شبانه ۲۷ دسامبر ۲۰۲۶ — بازخوانی زنده GitHub، CI و Supabase
+
+- [x] تاریخچه Commitهای main از GitHub دریافت شد. HEAD فعلی همچنان `9fee92b962133345f04ce37c167f9f79486eebc4` با پیام `docs(qa): record Dec 26 live security and dual-market audit` است؛ پس از آن Commit جدیدی در فهرست ۱۵ Commit اخیر مشاهده نشد.
+- [x] فایل وضعیت پیش از این ثبت با Blob SHA برابر `49aba36832a79f10cef6f1bca1c76ae1e065387b` از شاخه main خوانده شد. سربرگ فایل هنوز «آخرین به‌روزرسانی: 2026-12-15» را نشان می‌دهد، درحالی‌که بخش‌های ممیزی تا ۲۶ دسامبر ادامه دارند؛ این ناسازگاری فراداده‌ای در این نوبت رفع می‌شود.
+- [x] دو Push workflow متصل به HEAD فعلی در GitHub با وضعیت completed/success بازیابی شدند: `Deploy DigiArz to GitHub Pages` (run 51863768403) و `Exact decimal tests` (run 51863768487). این‌ها تست Boolean guard یا چرخه کامل سفارش را پوشش نمی‌دهند.
+- [x] سورس فعلی `supabase/functions/sync-iran-exchange-assets/index.ts` از main با Blob SHA `daf7b877de88d461abc4f6afcfa84ae9e8df15e6` خوانده شد. گارد همچنان فقط `adminCheck.ok` را بررسی می‌کند؛ بدنه JSON و مقدار دقیق Boolean پاسخ RPC بررسی نمی‌شود.
+- [x] جست‌وجوی زنده شاخه‌ها با عبارت `admin boolean guard` نتیجه‌ای برنگرداند؛ بنابراین وجود فعلی شاخه اصلاحی نام‌برده‌شده در ممیزی‌های پیشین با این جست‌وجو تأیید نشد. هیچ فرضی درباره وجود تست در آن شاخه ثبت نمی‌شود و تست runtime نیز اجرا نشده است.
+- [x] پروژه Supabase `gfoaubfilhttnwjykaox` زنده و `ACTIVE_HEALTHY` گزارش شد؛ PostgreSQL `17.11.0.018`، منطقه `us-west-2`. فهرست migrationها ۶۱ مورد دارد و آخرین مورد `20261206171426 / wallex_quote_only_trade_status_corrective` است.
+- [x] هشت Edge Function فعال گزارش شدند. `sync-iran-exchange-assets` نسخه ۱۰ با SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است. سورس مستقر نیز همان گارد ناقص را دارد. این تابع علاوه بر کنترل دسترسی، پس از عبور از گارد به منابع صرافی درخواست می‌فرستد و در جدول `exchange_asset_observations` می‌نویسد؛ بنابراین برای آزمون گارد نباید endpoint زنده یا Worker اجرا شود.
+- [x] Supabase Issues زنده: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ تابع برای authenticated، ۱۱ هشدار RLS init-plan و leaked-password protection غیرفعال. این موارد هشدار lint هستند؛ هیچ Grant، Policy یا تنظیم Auth تغییر نکرد.
+- [x] جست‌وجوی عمومی وضعیت ارائه‌دهنده در ۲۷ دسامبر صفحه رسمی Supabase را با «All Systems Operational» نشان داد؛ تاریخچه رسمی برای ۲۶ دسامبر incident گزارش نمی‌کند. این وضعیت عمومی، سلامت اختصاصی پروژه DigiArz را تضمین نمی‌کند.
+- [!] PR #116 و وضعیت فعلی آن در این نوبت از طریق ابزار PR قابل بازیابی نشد؛ وضعیت Draft قبلی را نباید بدون بررسی تازه، حقیقت فعلی فرض کرد. قابلیت معامله تومان از این ممیزی قابل تأیید نیست.
+- [!] ریسک اولویت‌دار همچنان گارد Super Admin در main و Production است. به دلیل نبود شاخه تست قابل تأیید و نبود تست‌های runtime، اصلاح کد/Deploy انجام نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی یا تابع همگام‌سازی دارای side-effect اجرا نشد. هیچ migration، DDL/DML، Grant، Policy، Auth، Deploy، Merge یا انتشار APK انجام نشد.
+
+### اقدام بعدی دقیق
+1. شاخه/PR واقعی حاوی اصلاح Boolean guard را با جست‌وجوی گسترده‌تر و SHA دقیق پیدا کنید؛ پیش از هر تغییر، فایل تست و تنظیم Deno را از همان SHA بخوانید.
+2. منطق کنترل پاسخ RPC را به helper خالص قابل تست جدا کنید و با mock برای `true`، `false`، `null`، رشته، object، JSON خراب، HTTP ناموفق و network rejection تست کنید؛ هیچ درخواست واقعی به endpoint تابع همگام‌سازی ارسال نشود.
+3. شکست‌ها/نتایج CI مربوط به release APK را جدا از Recovery بررسی کنید؛ موفقیت دو workflow فعلی اثبات ساخت/نصب APK نیست.
+4. PR #116 را از GitHub بازخوانی و وضعیت Draft، head SHA و فایل‌های قرارداد بازار دوگانه را تأیید کنید؛ بدون تست ledger/fee/reserve/release/cancel/fill در محیط ایزوله، فعال‌سازی معامله تومان مجاز نیست.
+5. برای هشدارهای SECURITY DEFINER، ابتدا فهرست تابع و بدنه/هدف هرکدام را بررسی کنید؛ هیچ revoke گروهی انجام نشود.
