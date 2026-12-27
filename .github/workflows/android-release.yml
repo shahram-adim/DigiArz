@@ -60,22 +60,20 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/digiarz-signing/release.jks"
           chmod 600 "$RUNNER_TEMP/digiarz-signing/release.jks"
           cat > "$RUNNER_TEMP/digiarz-signing/signing.init.gradle" <<'GRADLE'
-          gradle.projectsEvaluated {
-            allprojects {
-              if (project.name == 'app' && project.plugins.hasPlugin('com.android.application')) {
-                project.android {
-                  signingConfigs {
-                    release {
-                      storeFile new File(System.getenv('RUNNER_TEMP'), 'digiarz-signing/release.jks')
-                      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                      keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                      keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-                    }
+          gradle.beforeProject { project ->
+            project.plugins.withId('com.android.application') {
+              project.android {
+                signingConfigs {
+                  release {
+                    storeFile new File(System.getenv('RUNNER_TEMP'), 'digiarz-signing/release.jks')
+                    storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                    keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                    keyPassword System.getenv('ANDROID_KEY_PASSWORD')
                   }
-                  buildTypes {
-                    release {
-                      signingConfig signingConfigs.release
-                    }
+                }
+                buildTypes {
+                  release {
+                    signingConfig signingConfigs.release
                   }
                 }
               }
