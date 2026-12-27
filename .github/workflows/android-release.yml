@@ -59,23 +59,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/digiarz-signing"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/digiarz-signing/release.jks"
           chmod 600 "$RUNNER_TEMP/digiarz-signing/release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/digiarz-signing/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           cat > "$RUNNER_TEMP/digiarz-signing/signing.init.gradle" <<'GRADLE'
           gradle.beforeProject { project ->
             project.plugins.withId('com.android.application') {
-              project.android {
-                signingConfigs {
-                  release {
-                    storeFile new File(System.getenv('RUNNER_TEMP'), 'digiarz-signing/release.jks')
-                    storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                    keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                    keyPassword System.getenv('ANDROID_KEY_PASSWORD')
-                  }
-                }
-                buildTypes {
-                  release {
-                    signingConfig signingConfigs.release
-                  }
-                }
+              def androidComponents = project.extensions.getByName('androidComponents')
+              androidComponents.finalizeDsl { androidDsl ->
+                def signing = androidDsl.signingConfigs.create('digiarzRelease')
+                signing.storeFile = new File(System.getenv('RUNNER_TEMP'), 'digiarz-signing/release.jks')
+                signing.storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                signing.keyAlias = System.getenv('ANDROID_KEY_ALIAS')
+                signing.keyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+                androidDsl.buildTypes.getByName('release').signingConfig = signing
               }
             }
           }
