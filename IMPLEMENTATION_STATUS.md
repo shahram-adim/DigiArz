@@ -3049,3 +3049,28 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 3. شکست‌ها/نتایج CI مربوط به release APK را جدا از Recovery بررسی کنید؛ موفقیت دو workflow فعلی اثبات ساخت/نصب APK نیست.
 4. PR #116 را از GitHub بازخوانی و وضعیت Draft، head SHA و فایل‌های قرارداد بازار دوگانه را تأیید کنید؛ بدون تست ledger/fee/reserve/release/cancel/fill در محیط ایزوله، فعال‌سازی معامله تومان مجاز نیست.
 5. برای هشدارهای SECURITY DEFINER، ابتدا فهرست تابع و بدنه/هدف هرکدام را بررسی کنید؛ هیچ revoke گروهی انجام نشود.
+
+
+## ممیزی شبانه ۲۸ دسامبر ۲۰۲۶ — Release Android و وضعیت زنده پروژه
+
+- [x] تاریخچه تازه GitHub دریافت شد. آخرین Commit تأییدشده شاخه main برابر `f3525914b123ef51541a766feb120ceb0d193333` با پیام `Restore missing Base64 padding for Android signing secret` و تاریخ 2026-12-27T21:40:40Z است. مقایسه main با همین SHA وضعیت identical و صفر اختلاف را برگرداند.
+- [x] Blob SHA فایل حاضر پیش از ثبت این ممیزی: `b16d569f891b627dcf1f1bbc4814b37d9d7f6656`. فایل پیش از هر تغییر از main دوباره دریافت شد.
+- [x] دو Push workflow متصل به HEAD فوق هر دو completed/success هستند: GitHub Pages run `52175607295` و Exact decimal tests run `52175607584`. این‌ها ساخت Release APK را ثابت نمی‌کنند.
+- [x] اجرای دستی Android Release APK شماره `52175723925` ناموفق است. Job `161341157393` مراحل Checkout، Node، Java، اعتبارسنجی وجود چهار secret، build وب و Capacitor sync را با موفقیت گذراند؛ مرحله Configure signing شکست خورد و Build signed release APK، Verify APK signature و Upload همگی skipped شدند.
+- [x] لاگ مرحله امضا نشان می‌دهد پس از حذف فاصله/کاراکترهای غیر Base64 و تلاش برای بازیابی padding، طول `ANDROID_KEYSTORE_BASE64` باقیمانده ۱ نسبت به ۴ است. این حالت با افزودن padding قابل اصلاح نیست و به احتمال زیاد secret ناقص/بریده‌شده یا دارای کاراکترهای از دست‌رفته است. هیچ مقدار محرمانه‌ای از لاگ استخراج یا ثبت نشده است. باید secret از فایل keystore اصلی به صورت Base64 تک‌خطی کامل دوباره تولید/کپی و جایگزین شود؛ هرگز کلید خصوصی یا رمزها را در issue، commit یا پیام عمومی قرار ندهید.
+- [x] لاگ همان Release run گزارش می‌کند npm audit شش آسیب‌پذیری در dependency tree نصب‌شده: ۳ moderate، ۱ high و ۲ critical. خروجی کامل `npm audit` در این نوبت اجرا/بازیابی نشده؛ بنابراین نام بسته‌ها، مسیر وابستگی و وجود fix سازگار هنوز نامشخص است. اجرای `npm audit fix --force` بدون بررسی سازگاری ممنوع است.
+- [x] در همان لاگ هشدار deprecation مربوط به Node.js 20 برای actions/setup-node@v4 و actions/setup-java@v4 ظاهر شد؛ Runner اعلام کرده این اکشن‌ها به Node 24 forced می‌شوند. این هشدار به‌تنهایی علت شکست signing نیست.
+- [x] وضعیت زنده Supabase: پروژه `gfoaubfilhttnwjykaox` برابر `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018` در `us-west-2`؛ ۶۱ migration ثبت‌شده و ۸ Edge Function فعال. آخرین migration `20261206171426 / wallex_quote_only_trade_status_corrective`.
+- [x] `sync-iran-exchange-assets` نسخه ۱۰ و SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است. سورس زنده هنوز فقط `adminCheck.ok` را بررسی می‌کند؛ مقدار JSON بولی دقیق RPC را نمی‌سنجد. تابع پس از گارد به منابع صرافی درخواست می‌فرستد و در `exchange_asset_observations` می‌نویسد؛ برای تست گارد نباید endpoint/Worker زنده اجرا شود.
+- [x] Supabase Issues زنده: ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ تابع برای authenticated، ۱۱ هشدار RLS init-plan و leaked-password protection غیرفعال. این هشدارها بدون بررسی تک‌تک توابع/سیاست‌ها مجوز تغییر گروهی ایجاد نمی‌کنند.
+- [x] صفحه رسمی وضعیت Supabase در ۲۸ دسامبر All Systems Operational نشان می‌دهد؛ تاریخچه رسمی برای ۲۷ دسامبر یک رخداد کوتاه بازیابی پروژه‌های Free از حالت idle و رخداد Customer Login Issues را ثبت کرده که هر دو resolved هستند. این وضعیت عمومی، سلامت اختصاصی پروژه را تضمین نمی‌کند.
+- [!] اصلاح signing در کد اکنون به main رسیده، اما secret ذخیره‌شده در GitHub Actions از نظر طول Base64 نامعتبر است. هیچ تغییر workflow دیگری نمی‌تواند بایت‌های حذف‌شده keystore را بازسازی کند؛ اقدام لازم، بازتولید و جایگزینی secret از فایل اصلی است.
+- [!] اصلاح گارد Super Admin در Production همچنان باز است. هیچ Deploy، migration، تغییر Grant/RLS/Auth یا اجرای تابع دارای side-effect انجام نشد.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، DDL/DML، Deploy، Merge یا انتشار APK انجام نشد.
+
+### اقدام بعدی دقیق
+1. مالک، فایل اصلی `digiarz-release.jks` را در محیط امن به Base64 تک‌خطی تبدیل و مقدار کامل را در GitHub Actions secret با نام `ANDROID_KEYSTORE_BASE64` جایگزین کند؛ طول Base64 باید مضرب ۴ باشد یا فقط padding استاندارد حذف‌شده قابل بازیابی باشد. سپس workflow دستی Release دوباره اجرا شود.
+2. پس از موفقیت Configure signing، الزاماً assembleRelease، apksigner verify و دانلود Artifact بررسی شوند؛ موفقیت build وب/Recovery APK جایگزین این سه مرحله نیست.
+3. برای شش آسیب‌پذیری npm، خروجی کامل `npm audit --json` در محیط توسعه بازیابی و زنجیره وابستگی مستقیم/غیرمستقیم، نسخه‌های fix و اثر روی Capacitor بررسی شود؛ ارتقای عمده بدون تست انجام نشود.
+4. برای هشدار Node 20، سازگاری نسخه‌های جدید رسمی actions و Runner بررسی شود؛ تغییر نسخه اکشن‌ها مستقل از رفع signing و با CI جداگانه انجام شود.
+5. گارد Super Admin در شاخه تست با mockهای true/false/null/string/object/invalid JSON/HTTP failure/network rejection آزموده شود؛ هرگز تابع Production که داده observation می‌نویسد برای این تست فراخوانی نشود.
