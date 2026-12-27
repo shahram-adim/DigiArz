@@ -59,7 +59,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/digiarz-signing"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/digiarz-signing/release.jks"
           chmod 600 "$RUNNER_TEMP/digiarz-signing/release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/digiarz-signing/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          if ! keytool -list -keystore "$RUNNER_TEMP/digiarz-signing/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS"; then
+            echo "::error::The keystore file decoded, but its store password or alias did not validate. Check ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS in GitHub Actions secrets. No secret values were printed."
+            exit 1
+          fi
+          echo "Keystore file, store password, and alias validated."
           cat > "$RUNNER_TEMP/digiarz-signing/signing.init.gradle" <<'GRADLE'
           gradle.beforeProject { project ->
             project.plugins.withId('com.android.application') {
