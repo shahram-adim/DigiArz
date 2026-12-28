@@ -33,6 +33,19 @@ jobs:
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
+      - name: Apply DigiArz launcher icon to Android install package
+        run: |
+          set -euo pipefail
+          command -v convert
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            density="$1"
+            pixels="$2"
+            target="android/app/src/main/res/mipmap-$density"
+            mkdir -p "$target"
+            convert -background none icon.svg -resize "${pixels}x${pixels}" "$target/ic_launcher.png"
+            cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
+          done
       - name: Build installable debug APK
         run: |
           cd android
