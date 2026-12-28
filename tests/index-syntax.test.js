@@ -534,7 +534,7 @@ test('Tether detection is shared and numeric-leading coin logos use readable ini
   const end = html.indexOf('const logoUrl=', start);
   assert.ok(start >= 0 && end > start, 'coin symbol helper boundaries found');
   const context = {};
-  vm.runInNewContext(html.slice(start, end) + '\nthis.isTetherMarketRow=isTetherMarketRow;this.coinFallbackLabel=coinFallbackLabel;', context);
+  vm.runInNewContext(html.slice(start, end) + ';this.isTetherMarketRow=isTetherMarketRow;this.coinFallbackLabel=coinFallbackLabel;', context);
   assert.equal(context.isTetherMarketRow({symbol:'USDT'}), true);
   assert.equal(context.isTetherMarketRow({asset:'USDT',symbol:'USDT'}), true);
   assert.equal(context.isTetherMarketRow({coingecko_id:'tether',symbol:'TETHERUSDT'}), true);
