@@ -3,26 +3,27 @@
 <defs>
  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#edf3ff"/></linearGradient>
  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2b5"/><stop offset=".32" stop-color="#f4c64e"/><stop offset=".68" stop-color="#bd811e"/><stop offset="1" stop-color="#ffe49a"/></linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52a9f5"/><stop offset=".5" stop-color="#1553a5"/><stop offset="1" stop-color="#092d67"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".48" stop-color="#d9a52e"/><stop offset="1" stop-color="#9b6815"/></linearGradient>
+ <linearGradient id="chart" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#df3434"/><stop offset=".52" stop-color="#f0a23a"/><stop offset="1" stop-color="#15966e"/></linearGradient>
  <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#64e3ad"/><stop offset="1" stop-color="#15966e"/></linearGradient>
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="220" r="184" fill="#345b9b" opacity=".12" filter="url(#shadow)"/>
+<circle cx="256" cy="220" r="184" fill="#9b741f" opacity=".12" filter="url(#shadow)"/>
 <circle cx="256" cy="210" r="158" fill="url(#gold)"/>
 <circle cx="256" cy="210" r="143" fill="#fff" stroke="#e4bd59" stroke-width="4"/>
 <circle cx="256" cy="210" r="128" fill="url(#blue)"/>
-<circle cx="256" cy="210" r="115" fill="none" stroke="#c8e4ff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 9"/>
+<circle cx="256" cy="210" r="115" fill="none" stroke="#f7df9a" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 9"/>
 <g opacity=".95">
- <path d="M158 278V226h28v52z M204 278v-79h28v79z M250 278v-58h28v58z M296 278v-104h28v104z" fill="url(#green)" stroke="#d9fff0" stroke-width="2"/>
- <path d="M148 292h190" stroke="#d9eaff" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+ <path d="M158 278V226h28v52z M204 278v-79h28v79z M250 278v-58h28v58z M296 278v-104h28v104z" fill="url(#chart)" stroke="#fff0c2" stroke-width="2"/>
+ <path d="M148 292h190" stroke="#f6e6bd" stroke-width="5" stroke-linecap="round" opacity=".65"/>
 </g>
-<path d="M150 248l54-48 37 21 73-83" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M285 138l37-8-7 39" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 248l54-48 37 21 73-83" fill="none" stroke="url(#chart)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M285 138l37-8-7 39" fill="none" stroke="#15966e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="256" cy="210" r="158" fill="none" stroke="#fff3bf" stroke-width="5"/>
 <path d="M95 344q160 74 322 0" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
 <text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="67" font-weight="900" letter-spacing="-3">
- <tspan fill="#123e83">Digi</tspan><tspan fill="#bd8426">Arz</tspan>
+ <tspan fill="#d62828">Digi</tspan><tspan fill="#15966e">Arz</tspan>
 </text>
 <path d="M150 447q106 20 212 0" fill="none" stroke="#d8b15a" stroke-width="4" stroke-linecap="round"/>
 </svg>
