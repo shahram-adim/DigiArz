@@ -18,6 +18,12 @@
   <circle cx="300" cy="75" r="2.2"/><circle cx="313" cy="75" r="2.2"/><circle cx="326" cy="75" r="2.2"/><circle cx="339" cy="75" r="2.2"/><circle cx="352" cy="75" r="2.2"/><circle cx="365" cy="75" r="2.2"/><circle cx="378" cy="75" r="2.2"/><circle cx="300" cy="88" r="2.2"/><circle cx="313" cy="88" r="2.2"/><circle cx="326" cy="88" r="2.2"/><circle cx="339" cy="88" r="2.2"/><circle cx="352" cy="88" r="2.2"/><circle cx="365" cy="88" r="2.2"/><circle cx="378" cy="88" r="2.2"/><circle cx="300" cy="101" r="2.2"/><circle cx="313" cy="101" r="2.2"/><circle cx="326" cy="101" r="2.2"/><circle cx="339" cy="101" r="2.2"/><circle cx="352" cy="101" r="2.2"/><circle cx="365" cy="101" r="2.2"/><circle cx="378" cy="101" r="2.2"/><circle cx="300" cy="114" r="2.2"/><circle cx="313" cy="114" r="2.2"/><circle cx="326" cy="114" r="2.2"/><circle cx="339" cy="114" r="2.2"/><circle cx="352" cy="114" r="2.2"/><circle cx="365" cy="114" r="2.2"/><circle cx="378" cy="114" r="2.2"/><circle cx="300" cy="127" r="2.2"/><circle cx="313" cy="127" r="2.2"/><circle cx="326" cy="127" r="2.2"/><circle cx="339" cy="127" r="2.2"/><circle cx="352" cy="127" r="2.2"/><circle cx="365" cy="127" r="2.2"/><circle cx="378" cy="127" r="2.2"/><circle cx="300" cy="140" r="2.2"/><circle cx="313" cy="140" r="2.2"/><circle cx="326" cy="140" r="2.2"/><circle cx="339" cy="140" r="2.2"/><circle cx="352" cy="140" r="2.2"/><circle cx="365" cy="140" r="2.2"/><circle cx="378" cy="140" r="2.2"/>
  </g>
 </g>
+<!-- DIGIARZ 3D LAUNCHER DEPTH 2026-12-28 -->
+<!-- raised metallic coin edge and cast shadow -->
+<ellipse cx="256" cy="321" rx="177" ry="27" fill="#5b3b0d" opacity=".22" filter="url(#shadow)"/>
+<circle cx="256" cy="220" r="151" fill="#765018" stroke="#6b4510" stroke-width="5"/>
+<circle cx="256" cy="214" r="151" fill="#b87918" stroke="#fff0b0" stroke-width="4"/>
+<circle cx="256" cy="211" r="145" fill="none" stroke="#fff7d5" stroke-width="3" opacity=".8"/>
 <!-- coin -->
 <ellipse cx="257" cy="300" rx="184" ry="24" fill="#8b5a16" opacity=".18" filter="url(#shadow)"/>
 <circle cx="256" cy="207" r="151" fill="url(#gold)" stroke="#fff1a9" stroke-width="5"/>
@@ -40,6 +46,8 @@
 <path d="M55 260C119 315 357 327 458 224" fill="none" stroke="#9b6417" stroke-width="27" stroke-linecap="round"/>
 <path d="M55 252C119 307 357 319 458 216" fill="none" stroke="url(#gold)" stroke-width="20" stroke-linecap="round"/>
 <path d="M63 246C133 296 352 308 451 210" fill="none" stroke="#fff6c9" stroke-width="3" opacity=".9"/>
+<!-- beveled wordmark shadow -->
+<text x="256" y="416" text-anchor="middle" font-family="Arial,sans-serif" font-size="83" font-weight="900" letter-spacing="-5" fill="#70430e" opacity=".65">DigiArz</text>
 <!-- wordmark -->
 <text x="256" y="407" text-anchor="middle" font-family="Arial,sans-serif" font-size="83" font-weight="900" letter-spacing="-5" stroke="#8f5814" stroke-width="5" paint-order="stroke fill"><tspan fill="#ed1717">Digi</tspan><tspan fill="#13a43d">Arz</tspan></text>
 <text x="256" y="407" text-anchor="middle" font-family="Arial,sans-serif" font-size="83" font-weight="900" letter-spacing="-5"><tspan fill="#ed1717">Digi</tspan><tspan fill="#13a43d">Arz</tspan></text>
