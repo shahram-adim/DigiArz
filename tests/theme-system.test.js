@@ -43,9 +43,9 @@ test('unified theme system retains mobile layout safeguards', () => {
 });
 
 
-test('mobile trade orderbook stays readable and luxury navigation uses muted jade', () => {
+test('mobile trade orderbook stays readable and Ice Blue Glass navigation uses blue accent', () => {
   assert.match(html, /body\.(?:dark|light|luxury)-theme #tab-trade \.orderbook-grid[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/, 'mobile orderbook stacks both sides for readable columns in every theme');
-  assert.match(html, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'luxury active navigation uses the jade accent token');
+  assert.match(html, /body\.luxury-theme \.mobile-bottom-nav button\.active[\s\S]*?var\(--ui-accent-2\)/, 'Ice Blue Glass active navigation uses the blue accent token');
 });
 
 
