@@ -57,14 +57,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           mkdir -p "$RUNNER_TEMP/digiarz-signing"
-          # Remove whitespace or accidental non-Base64 characters introduced by mobile copy/paste.
           KEYSTORE_B64_CLEAN="$(printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=')"
           if [[ -z "$KEYSTORE_B64_CLEAN" ]]; then
             echo "::error::ANDROID_KEYSTORE_BASE64 contains no Base64 data."
             exit 1
           fi
-          # Restore omitted Base64 padding if the secret was pasted without trailing '='.
-          case $((${#KEYSTORE_B64_CLEAN} % 4)) in
+          case $(("${#KEYSTORE_B64_CLEAN}" % 4)) in
             1) echo "::error::ANDROID_KEYSTORE_BASE64 has an invalid Base64 length."; exit 1 ;;
             2) KEYSTORE_B64_CLEAN+="==" ;;
             3) KEYSTORE_B64_CLEAN+="=" ;;
@@ -72,7 +70,7 @@ jobs:
           printf '%s' "$KEYSTORE_B64_CLEAN" | base64 --decode > "$RUNNER_TEMP/digiarz-signing/release.jks"
           chmod 600 "$RUNNER_TEMP/digiarz-signing/release.jks"
           if ! keytool -list -keystore "$RUNNER_TEMP/digiarz-signing/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS"; then
-            echo "::error::The keystore file decoded, but its store password or alias did not validate. Check ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS in GitHub Actions secrets. No secret values were printed."
+            echo "::error::The keystore file decoded, but its store password or alias did not validate. Check the store password and alias secrets. No secret values were printed."
             exit 1
           fi
           echo "Keystore file, store password, and alias validated."
@@ -103,10 +101,17 @@ jobs:
           ./gradlew --no-daemon -I "$SIGNING_INIT" assembleRelease
 
       - name: Verify APK signature
+        shell: bash
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          apksigner verify --verbose "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$APKSIGNER" ]]; then
+            echo "::error::Android SDK apksigner was not found."
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
