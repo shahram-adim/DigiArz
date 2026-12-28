@@ -3074,3 +3074,27 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 3. برای شش آسیب‌پذیری npm، خروجی کامل `npm audit --json` در محیط توسعه بازیابی و زنجیره وابستگی مستقیم/غیرمستقیم، نسخه‌های fix و اثر روی Capacitor بررسی شود؛ ارتقای عمده بدون تست انجام نشود.
 4. برای هشدار Node 20، سازگاری نسخه‌های جدید رسمی actions و Runner بررسی شود؛ تغییر نسخه اکشن‌ها مستقل از رفع signing و با CI جداگانه انجام شود.
 5. گارد Super Admin در شاخه تست با mockهای true/false/null/string/object/invalid JSON/HTTP failure/network rejection آزموده شود؛ هرگز تابع Production که داده observation می‌نویسد برای این تست فراخوانی نشود.
+
+
+## ممیزی شبانه ۲۹ دسامبر ۲۰۲۶ — بررسی زنده Release APK و Supabase
+
+- [x] تاریخچه Commitهای main از GitHub دریافت شد. HEAD زنده: `4b92df844ed41066888506a391a5c1743a3a0d16` با پیام `Fix Android APK signature verification path`. پیش از آن، Commit مستنداتی `8d7acfc04b9b9255cd02d0811f51fd515ed47854` ثبت شده بود.
+- [x] فایل `IMPLEMENTATION_STATUS.md` از main با Blob SHA فعلی `a5a7bf63190e6888727f717ccb2ccbc90a147f8a` دریافت شد؛ آخرین ممیزی مستندشده قبلی ۲۸ دسامبر بود. این ورودی جدید به انتهای همان فایل افزوده می‌شود و نیازمندی‌های قبلی حفظ می‌شوند.
+- [x] دو Push workflow متصل به HEAD فعلی `4b92df844ed41066888506a391a5c1743a3a0d16` بررسی شدند: GitHub Pages (run `52231330492`) و Exact Decimal Tests (run `52231330481`) هر دو completed/success هستند. این دو اجرا Android Release را آزمایش نمی‌کنند.
+- [x] اجرای دستی Android Release APK شماره `52227102480` و job شماره `161506163337` بررسی شد. مراحل Verify signing secrets، ساخت وب، Capacitor sync، Configure signing و `assembleRelease` همگی موفق بودند؛ Gradle گزارش `BUILD SUCCESSFUL` داد. بنابراین در این اجرای تازه، Base64/Keystore دیگر مانع ساخت نبود و گزارش قبلیِ Base64 نامعتبر به‌عنوان وضعیت فعلی معتبر نیست.
+- [!] همان اجرای Release در مرحله `Verify APK signature` شکست خورد، چون workflow قدیمی مستقیماً `apksigner` را صدا می‌زد و runner آن را در PATH نداشت: `apksigner: command not found`. Upload artifact به همین علت skip شد؛ پس APK قابل دریافت/انتشار از این run تأیید نشده است.
+- [x] Commit جدید `4b92df844ed41066888506a391a5c1743a3a0d16` همین مسیر را اصلاح کرده است: پیدا کردن فایل `apksigner` در `$ANDROID_HOME/build-tools` (با fallback به `ANDROID_SDK_ROOT` و مسیر SDK متداول) و اجرای آن با مسیر کامل. Diff و فایل جاری `.github/workflows/android-release.yml` با Blob SHA `a8fe0f5329f5b74ef74d4ea2359fc31c34b87d01` بررسی شد. هنوز اجرای Android Release پس از این Commit مشاهده نشده؛ بنابراین رفع مشکل تا اجرای بعدی تأیید نهایی ندارد.
+- [x] فایل `package.json` با SHA `869c8c1f6d81f650db1b5de9cfb6b56fbea7e6b5` خوانده شد؛ نسخه برنامه `1.0.0` و Capacitor `6.2.1` است. در این ممیزی تست محلی npm/Gradle اجرا نشد؛ نتایج بالا فقط از GitHub Actions واقعی هستند.
+- [x] Supabase پروژه `gfoaubfilhttnwjykaox` از API متصل دریافت شد: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`. فهرست migrationها ۶۱ مورد دارد و آخرین نسخه `20261206171426 / wallex_quote_only_trade_status_corrective` است.
+- [x] هشت Edge Function فعال گزارش شدند. `sync-iran-exchange-assets` نسخه ۱۰ با SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` همچنان گارد ناقص دارد: پاسخ RPC فقط با `adminCheck.ok` بررسی می‌شود و بدنه Boolean دقیق `true` کنترل نمی‌شود. تابع پس از گارد به منابع صرافی درخواست می‌فرستد و در `exchange_asset_observations` می‌نویسد؛ برای تست نباید endpoint/worker Production اجرا شود.
+- [!] Supabase Security Issues فعلی همچنان شامل ۲ تابع SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated، ۱۱ هشدار RLS Initialization Plan و غیرفعال بودن Leaked Password Protection است. همچنین ۱۷ مورد RLS-enabled/no-policy برای جداول خصوصی/عمومی گزارش شده؛ این مورد به‌تنهایی اثبات دسترسی ناخواسته نیست، اما باید مالکیت و مسیر دسترسی هر جدول بررسی شود. هیچ Grant، Policy، Auth یا schema در Production تغییر نکرد.
+- [x] بررسی عمومی وب در ۲۹ دسامبر: صفحه رسمی Supabase «All Systems Operational» را نشان می‌دهد؛ تاریخچه رسمی برای دسامبر ۲۰۲۶ incident جدیدی در صفحه Statuspage گزارش نمی‌کند. تاریخچه status.supabase.com همچنین اختلال ورود و بیدارشدن بعضی پروژه‌های Free در ۲۷ دسامبر را به‌عنوان resolved ثبت کرده است. این وضعیت عمومی، سلامت اختصاصی پروژه را جایگزین نمی‌کند.
+- [!] اولویت اجرایی: اجرای مجدد workflow دستی Android Release روی HEAD فعلی و تأیید موفقیت مرحله signature verification و وجود artifact؛ سپس دانلود/بررسی امضای APK و نصب روی Android واقعی. این کار هنوز انجام نشده است.
+- [!] اولویت امنیتی موازی: جداسازی منطق Boolean گارد Super Admin و تست mock برای true/false/null/string/object/invalid JSON/HTTP error/network rejection؛ بدون فراخوانی تابع Production. بررسی ۱۷ مورد RLS-enabled/no-policy باید فقط خواندنی و جدول‌به‌جدول باشد.
+- [x] در این ممیزی هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، تنظیم Auth، Deploy Edge Function، Merge یا انتشار APK انجام نشد.
+
+### دستور مرحله بعد
+1. پس از Commit `4b92df8`، اجرای workflow دستی `Android Release APK` را با همان چهار Secret موجود آغاز کنید؛ Secretها را چاپ یا در فایل/Issue قرار ندهید.
+2. اگر signature verification موفق شد، وجود artifact را بررسی و APK را با `apksigner verify --verbose` و سپس `keytool -printcert -jarfile` اعتبارسنجی کنید؛ نصب واقعی Android جداگانه لازم است.
+3. منطق گارد Super Admin را در شاخه تست به تابع خالص منتقل و تست‌های mock را اجرا کنید؛ Production endpoint فراخوانی نشود.
+4. هشدارهای Supabase را با تفکیک واقعی جداول خصوصی و توابع public بررسی کنید؛ هیچ اصلاح Grant/RLS/Auth بدون تأیید صریح انجام نشود.
