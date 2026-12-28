@@ -47,6 +47,21 @@ jobs:
             rsvg-convert -w "$pixels" -h "$pixels" icon.svg -o "$target/ic_launcher.png"
             cp "$target/ic_launcher.png" "$target/ic_launcher_round.png"
           done
+          # Override Android 8+ adaptive launcher resources too; otherwise the
+          # generated adaptive icon XML can keep showing the old default artwork.
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable
+          rsvg-convert -w 432 -h 432 icon.svg -o android/app/src/main/res/drawable/digiarz_launcher_foreground.png
+          cat > android/app/src/main/res/values/digiarz_launcher_background.xml <<'EOF'
+          <resources><color name="digiarz_launcher_background">#FFFFFF</color></resources>
+          EOF
+          for name in ic_launcher ic_launcher_round; do
+            cat > "android/app/src/main/res/mipmap-anydpi-v26/$name.xml" <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/digiarz_launcher_background"/>
+            <foreground android:drawable="@drawable/digiarz_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          done
       - name: Build installable debug APK
         run: |
           cd android
