@@ -2916,6 +2916,38 @@ html body.luxury-theme #tab-markets #marketList .coin .coin-change.neg{color:#c8
  html body #tab-markets #marketList .coin{grid-template-columns:26px minmax(0,1fr) minmax(92px,auto)!important;gap:6px!important}
 }
 </style>
+
+<!-- DIGIARZ-AUTH-RESPONSIVE-AND-ACCESSIBILITY-FIX-20261228 -->
+<style id="digiarz-auth-responsive-and-accessibility-fix">
+/* Keep the login card inside the viewport at desktop, tablet and narrow phones. */
+html body.auth-page-active #authView.auth-reference-layout{
+ box-sizing:border-box!important;min-width:0!important;height:auto!important;max-height:none!important;
+ grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)!important;
+}
+html body.auth-page-active #authView.auth-reference-layout>*{min-width:0!important;max-width:100%!important}
+html body.auth-page-active #authView>.auth-form{box-sizing:border-box!important;overflow-wrap:anywhere!important}
+html body.auth-page-active #authView>.auth-form input{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}
+html body.auth-page-active #authView .auth-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.auth-page-active #authView .auth-actions button{min-width:0!important;white-space:normal!important;line-height:1.6!important}
+html body.auth-page-active #authView #authMsg{max-width:100%!important;overflow-wrap:anywhere!important}
+html body.auth-page-active #authView :is(input,button):focus-visible{outline:3px solid var(--ui-accent-2,#69bfff)!important;outline-offset:3px!important}
+html body.auth-page-active #authView input:disabled,
+html body.auth-page-active #authView button:disabled{cursor:not-allowed!important;opacity:.62!important}
+@media(max-width:900px){
+ html body.auth-page-active #authView.auth-reference-layout{grid-template-columns:minmax(0,1fr) minmax(0,.92fr)!important;width:100%!important}
+ html body.auth-page-active #authView .digiarz-cinematic-scene{min-width:0!important}
+}
+@media(max-width:700px){
+ html body.auth-page-active #authView.auth-reference-layout{display:flex!important;flex-direction:column!important;width:100%!important;min-height:0!important;height:auto!important}
+ html body.auth-page-active #authView .digiarz-cinematic-scene{width:100%!important;min-height:clamp(300px,92vw,430px)!important;height:clamp(300px,92vw,430px)!important;flex:0 0 auto!important}
+ html body.auth-page-active #authView>.auth-form{width:100%!important;max-width:none!important;flex:0 0 auto!important}
+}
+@media(max-width:390px){
+ html body.auth-page-active #authView .auth-actions{grid-template-columns:minmax(0,1fr)!important}
+ html body.auth-page-active #authView>.auth-form{padding-inline:15px!important}
+}
+@media(prefers-reduced-motion:reduce){html body.auth-page-active #authView *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
