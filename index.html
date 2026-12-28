@@ -8967,3 +8967,72 @@ html body #tab-markets #marketList>.coin.selected{background:var(--ui-surface-2)
  html body #tab-markets #marketList>.coin .price-usd{font-size:10px!important}
 }
 </style>
+
+<!-- DIGIARZ LOGIN FINAL RESPONSIVE FIX 2026-12-28 -->
+<style id="digiarz-login-final-responsive-fix">
+/* Keep the selected cinematic login artwork while making the form usable at every viewport. */
+html body.auth-page-active{min-height:100%;overflow-x:hidden!important}
+html body.auth-page-active #authView.auth-reference-layout{
+ width:min(1040px,calc(100% - 32px))!important;max-width:1040px!important;
+ min-height:0!important;height:auto!important;align-items:stretch!important;
+ grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+ margin:clamp(14px,3vh,32px) auto!important;overflow:hidden!important;
+}
+html body.auth-page-active #authView>.auth-reference-visual{
+ position:relative!important;min-width:0!important;min-height:560px!important;
+ height:auto!important;overflow:hidden!important;isolation:isolate!important;
+}
+html body.auth-page-active #authView>.auth-form{
+ min-width:0!important;width:100%!important;max-width:none!important;
+ align-self:stretch!important;display:flex!important;flex-direction:column!important;
+ justify-content:center!important;box-sizing:border-box!important;
+}
+html body.auth-page-active #authView .auth-form input{
+ box-sizing:border-box!important;max-width:100%!important;outline-offset:2px!important;
+}
+html body.auth-page-active #authView .auth-form input:focus-visible,
+html body.auth-page-active #authView button:focus-visible{
+ outline:3px solid rgba(48,143,210,.48)!important;outline-offset:2px!important;
+}
+html body.auth-page-active #authView .auth-actions button,
+html body.auth-page-active #authView #forgotBtn{cursor:pointer!important;touch-action:manipulation!important}
+html body.auth-page-active #authView .auth-security{line-height:1.9!important}
+@media(max-width:700px){
+ html body.auth-page-active #authView.auth-reference-layout{
+  width:calc(100% - 16px)!important;margin:8px auto 14px!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  border-radius:18px!important;
+ }
+ html body.auth-page-active #authView>.auth-reference-visual{
+  order:0!important;flex:none!important;width:100%!important;
+  min-height:220px!important;height:220px!important;max-height:220px!important;
+  padding:0!important;border-radius:0!important;
+ }
+ html body.auth-page-active #authView .scene-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+ }
+ html body.auth-page-active #authView .scene-brand{top:12px!important;left:14px!important}
+ html body.auth-page-active #authView .scene-brand strong{font-size:23px!important}
+ html body.auth-page-active #authView .scene-caption{right:14px!important;left:14px!important;bottom:10px!important}
+ html body.auth-page-active #authView .scene-caption b{font-size:11px!important}
+ html body.auth-page-active #authView>.auth-form{
+  order:1!important;flex:none!important;width:100%!important;
+  padding:20px 17px 18px!important;display:block!important;
+ }
+ html body.auth-page-active #authView .auth-form-toolbar{margin-bottom:17px!important;padding-bottom:11px!important}
+ html body.auth-page-active #authView .auth-form h2{font-size:22px!important;line-height:1.5!important}
+ html body.auth-page-active #authView .auth-intro{font-size:11px!important;line-height:1.8!important}
+ html body.auth-page-active #authView .auth-form .field{margin:12px 0!important}
+ html body.auth-page-active #authView .auth-form input{min-height:48px!important;font-size:16px!important}
+ html body.auth-page-active #authView .auth-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:16px!important}
+ html body.auth-page-active #authView .auth-actions button{min-height:48px!important;font-size:12px!important}
+ html body.auth-page-active #authView #forgotBtn{min-height:42px!important}
+ html body.auth-page-active #authView .auth-security{margin-top:14px!important;padding:10px!important}
+}
+@media(max-width:360px){
+ html body.auth-page-active #authView .auth-actions{grid-template-columns:1fr!important}
+ html body.auth-page-active #authView>.auth-reference-visual{height:190px!important;min-height:190px!important;max-height:190px!important}
+}
+@media(prefers-reduced-motion:reduce){html body.auth-page-active #authView *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
