@@ -8593,44 +8593,64 @@ html body.luxury-theme{
 </style>
 
 
-<!-- DIGIARZ PEARL GLASS FINAL OVERRIDE — must remain last after legacy theme blocks. -->
-<style id="digiarz-pearl-glass-authoritative-final">
+<!-- DIGIARZ FINAL THEME 3: LIGHT INDIGO BLUE GLASS -->
+<style id="digiarz-theme3-indigo-glass-final">
 html body.luxury-theme{
  color-scheme:light!important;
- --ui-bg:#f6f2e9!important;
- --ui-surface:rgba(255,255,255,.88)!important;
- --ui-surface-2:rgba(250,247,239,.94)!important;
- --ui-card:rgba(255,255,255,.76)!important;
- --ui-field:rgba(255,255,255,.94)!important;
- --ui-border:rgba(153,123,67,.22)!important;
- --ui-text:#292a2b!important;
- --ui-muted:#706b60!important;
- --ui-accent:#ad8842!important;
- --ui-accent-2:#8c713d!important;
- --ui-shadow:0 12px 30px rgba(73,59,32,.09)!important;
- --ui-positive:#13845f!important;
- --ui-negative:#c74755!important;
- --bg:#f6f2e9!important;
- --panel:rgba(255,255,255,.88)!important;
- --panel2:rgba(250,247,239,.94)!important;
- --line:rgba(153,123,67,.22)!important;
- --text:#292a2b!important;
- --muted:#706b60!important;
- --field:rgba(255,255,255,.94)!important;
- --soft:rgba(255,255,255,.76)!important;
- --yellow:#ad8842!important;
- --accent:#8c713d!important;
- --surface-shadow:0 12px 30px rgba(73,59,32,.09)!important;
- background:radial-gradient(ellipse at 12% 0%,rgba(205,178,121,.16),transparent 38%),linear-gradient(145deg,#f6f2e9,#eee8dc 58%,#fbfaf6)!important;
- background-color:#f6f2e9!important;
- color:#292a2b!important;
+ --ui-bg:#edf3ff!important;--ui-surface:rgba(255,255,255,.82)!important;
+ --ui-surface-2:rgba(232,239,255,.88)!important;--ui-card:rgba(255,255,255,.76)!important;
+ --ui-field:rgba(255,255,255,.94)!important;--ui-border:rgba(105,126,210,.22)!important;
+ --ui-text:#202b50!important;--ui-muted:#66739b!important;--ui-accent:#596bd1!important;
+ --ui-accent-2:#8293ed!important;--ui-shadow:0 14px 36px rgba(55,70,145,.12)!important;
+ --ui-positive:#139b78!important;--ui-negative:#d94e68!important;
+ --bg:#edf3ff!important;--panel:rgba(255,255,255,.82)!important;
+ --panel2:rgba(232,239,255,.88)!important;--line:rgba(105,126,210,.22)!important;
+ --text:#202b50!important;--muted:#66739b!important;--field:rgba(255,255,255,.94)!important;
+ --soft:rgba(255,255,255,.76)!important;--yellow:#b28a3e!important;--accent:#596bd1!important;
+ background:
+  radial-gradient(ellipse at 10% 0%,rgba(146,164,255,.30),transparent 39%),
+  radial-gradient(ellipse at 94% 12%,rgba(189,211,255,.46),transparent 36%),
+  linear-gradient(145deg,#edf3ff,#e3ebff 56%,#f8faff)!important;
+ background-color:#edf3ff!important;color:#202b50!important;
 }
-html body.luxury-theme :is(.top,.card,.stat,.dashboard-panel,.detail-section,.trade-box,.performance-item,.asset-row,.orderbook-side,.reference-mini,.top-asset-card,.gainer-card,.market-announcement,.reference-market-strip,.mobile-bottom-nav,.auth-form,.auth-security,.setting-row,.news-item,.order-history-card,.open-order-row,.coin,.dashboard-market-coin,.da-market-coin-card){
- background:rgba(255,255,255,.84)!important;
- border-color:rgba(153,123,67,.22)!important;
- color:#292a2b!important;
- box-shadow:0 12px 30px rgba(73,59,32,.09)!important;
+html body.luxury-theme :is(.top,.card,.stat,.dashboard-panel,.detail-section,.trade-box,.performance-item,.asset-row,.orderbook-side,.reference-mini,.top-asset-card,.gainer-card,.market-announcement,.reference-market-strip,.mobile-bottom-nav,.auth-form,.setting-row,.news-item,.order-history-card,.open-order-row,.coin,.dashboard-market-coin,.da-market-coin-card,.trade-box){
+ background:rgba(255,255,255,.78)!important;border:1px solid rgba(105,126,210,.20)!important;
+ color:#202b50!important;box-shadow:0 12px 32px rgba(55,70,145,.10),inset 0 1px 0 rgba(255,255,255,.92)!important;
+ backdrop-filter:blur(18px) saturate(145%)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;
 }
-html body.luxury-theme :is(h1,h2,h3,h4,.brand,.hero-title,.auth-headline,.auth-copy,.da-market-price,.price-usd,.stat .value){color:#292a2b!important}
-html body.luxury-theme :is(.muted,.secondary-text,.auth-intro){color:#706b60!important}
+html body.luxury-theme :is(h1,h2,h3,h4,.brand,.hero-title,.auth-headline,.auth-copy,.da-market-price,.price-usd,.stat .value,.da-v2-slogan){color:#202b50!important}
+html body.luxury-theme :is(.muted,.secondary-text,.auth-intro,.auth-security,.hero-sub,.market-note){color:#66739b!important}
+html body.luxury-theme .hero,html body.luxury-theme .da-v2-hero{
+ background:linear-gradient(125deg,rgba(255,255,255,.94),rgba(226,235,255,.90) 58%,rgba(241,246,255,.96))!important;
+ border:1px solid rgba(105,126,210,.24)!important;box-shadow:0 16px 38px rgba(55,70,145,.12)!important;
+}
+html body.luxury-theme button:not(.secondary):not(.theme-switch):not(.favorite-btn){
+ background:linear-gradient(135deg,#6678df,#465bc0)!important;color:#fff!important;
+ border:1px solid rgba(70,91,192,.18)!important;box-shadow:0 7px 18px rgba(70,91,192,.18)!important;
+}
+html body.luxury-theme button.secondary,html body.luxury-theme .tabs button,html body.luxury-theme .timeframes button,html body.luxury-theme .theme-switch,html body.luxury-theme .favorite-btn{
+ background:rgba(255,255,255,.66)!important;color:#43539b!important;border:1px solid rgba(105,126,210,.16)!important;box-shadow:none!important;
+}
+html body.luxury-theme .tabs button.active,html body.luxury-theme .timeframes button.active,html body.luxury-theme .mobile-bottom-nav button.active,html body.luxury-theme .theme-choice-group button.active{
+ background:rgba(102,120,223,.16)!important;color:#3549ad!important;box-shadow:inset 0 0 0 1px rgba(102,120,223,.28)!important;
+}
+html body.luxury-theme input,html body.luxury-theme select,html body.luxury-theme textarea{
+ background:rgba(255,255,255,.92)!important;color:#202b50!important;border-color:rgba(105,126,210,.24)!important;
+}
+html body.luxury-theme input::placeholder,html body.luxury-theme textarea::placeholder{color:#8490b5!important}
+html body.luxury-theme #authView{background:rgba(255,255,255,.78)!important;border:1px solid rgba(105,126,210,.22)!important;box-shadow:0 20px 55px rgba(55,70,145,.14)!important}
+html body.luxury-theme #authView .auth-visual{
+ background:radial-gradient(circle at 18% 12%,rgba(136,158,255,.32),transparent 38%),linear-gradient(145deg,#17264f,#263d78 58%,#111d43)!important;
+ border-color:rgba(153,174,255,.30)!important;
+}
+html body.luxury-theme #authView .auth-form{background:rgba(255,255,255,.90)!important}
+html body.luxury-theme #authView :is(h1,h2,label,.auth-copy,.auth-headline,.auth-benefit){color:#202b50!important}
+html body.luxury-theme #authView :is(.auth-intro,.auth-security){color:#66739b!important}
+html body.luxury-theme .digiarz-cinematic-scene{min-height:570px!important;overflow:hidden!important;position:relative!important}
+html body.luxury-theme .digiarz-cinematic-scene .scene-art{width:100%!important;height:100%!important;object-fit:contain!important;filter:drop-shadow(0 18px 30px rgba(0,0,0,.28))!important}
+@media(max-width:700px){
+ html body.luxury-theme .digiarz-cinematic-scene{min-height:300px!important;height:330px!important;padding:12px!important}
+ html body.luxury-theme #authView .auth-form{padding:22px 18px 26px!important}
+ html body.luxury-theme #authView{margin:12px 0 22px!important;min-height:0!important}
+}
 </style>
