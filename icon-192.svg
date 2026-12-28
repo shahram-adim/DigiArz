@@ -1,29 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<title>DigiArz premium finance icon</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512">
+<title>DigiArz gold exchange launcher icon</title>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#edf3ff"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2b5"/><stop offset=".32" stop-color="#f4c64e"/><stop offset=".68" stop-color="#bd811e"/><stop offset="1" stop-color="#ffe49a"/></linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".48" stop-color="#d9a52e"/><stop offset="1" stop-color="#9b6815"/></linearGradient>
- <linearGradient id="chart" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#df3434"/><stop offset=".52" stop-color="#f0a23a"/><stop offset="1" stop-color="#15966e"/></linearGradient>
- <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#64e3ad"/><stop offset="1" stop-color="#15966e"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07101e"/><stop offset=".55" stop-color="#101827"/><stop offset="1" stop-color="#02050b"/></linearGradient>
+ <radialGradient id="coin" cx=".35" cy=".28" r=".8"><stop stop-color="#fff1a8"/><stop offset=".28" stop-color="#e8b83f"/><stop offset=".68" stop-color="#a96813"/><stop offset="1" stop-color="#f5cf62"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4b8"/><stop offset=".35" stop-color="#f6c64c"/><stop offset=".7" stop-color="#b87918"/><stop offset="1" stop-color="#ffe58a"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#079b61"/><stop offset="1" stop-color="#8affb7"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#a90d19"/><stop offset="1" stop-color="#ff6258"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="220" r="184" fill="#9b741f" opacity=".12" filter="url(#shadow)"/>
-<circle cx="256" cy="210" r="158" fill="url(#gold)"/>
-<circle cx="256" cy="210" r="143" fill="#fff" stroke="#e4bd59" stroke-width="4"/>
-<circle cx="256" cy="210" r="128" fill="url(#blue)"/>
-<circle cx="256" cy="210" r="115" fill="none" stroke="#f7df9a" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 9"/>
-<g opacity=".95">
- <path d="M158 278V226h28v52z M204 278v-79h28v79z M250 278v-58h28v58z M296 278v-104h28v104z" fill="url(#chart)" stroke="#fff0c2" stroke-width="2"/>
- <path d="M148 292h190" stroke="#f6e6bd" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+<rect width="512" height="512" rx="108" fill="url(#bg)"/>
+<g opacity=".28" fill="none" stroke="#d6a83e">
+ <path d="M20 105H492M20 390H492" stroke-width="1"/>
+ <path d="M55 55l12-12m378 0 12 12M55 457l12 12m378 0 12-12" stroke-width="2"/>
 </g>
-<path d="M150 248l54-48 37 21 73-83" fill="none" stroke="url(#chart)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M285 138l37-8-7 39" fill="none" stroke="#15966e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="256" cy="210" r="158" fill="none" stroke="#fff3bf" stroke-width="5"/>
-<path d="M95 344q160 74 322 0" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
-<text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="67" font-weight="900" letter-spacing="-3">
- <tspan fill="#d62828">Digi</tspan><tspan fill="#15966e">Arz</tspan>
-</text>
-<path d="M150 447q106 20 212 0" fill="none" stroke="#d8b15a" stroke-width="4" stroke-linecap="round"/>
+<g opacity=".24" fill="#d7a63d">
+ <circle cx="60" cy="90" r="2"/><circle cx="80" cy="90" r="2"/><circle cx="100" cy="90" r="2"/><circle cx="412" cy="90" r="2"/><circle cx="432" cy="90" r="2"/><circle cx="452" cy="90" r="2"/>
+</g>
+<ellipse cx="256" cy="338" rx="190" ry="30" fill="#000" opacity=".65" filter="url(#shadow)"/>
+<circle cx="256" cy="205" r="153" fill="#6e430e" opacity=".7"/>
+<circle cx="256" cy="198" r="150" fill="url(#coin)" stroke="#ffe8a0" stroke-width="5"/>
+<circle cx="256" cy="198" r="137" fill="#151b20" stroke="#9c681d" stroke-width="5"/>
+<circle cx="256" cy="198" r="127" fill="none" stroke="#f4ca5a" stroke-opacity=".65" stroke-width="2" stroke-dasharray="3 8"/>
+<g opacity=".98">
+ <rect x="153" y="202" width="30" height="77" rx="4" fill="url(#red)" stroke="#ffcf70" stroke-width="2"/>
+ <rect x="194" y="169" width="30" height="110" rx="4" fill="url(#red)" stroke="#ffcf70" stroke-width="2"/>
+ <rect x="235" y="140" width="30" height="139" rx="4" fill="#d99b2c" stroke="#ffdf86" stroke-width="2"/>
+ <rect x="276" y="111" width="30" height="168" rx="4" fill="#36b879" stroke="#ffdf86" stroke-width="2"/>
+ <rect x="317" y="84" width="30" height="195" rx="4" fill="url(#green)" stroke="#ffdf86" stroke-width="2"/>
+</g>
+<path d="M135 231L190 183L229 197L277 145L316 155L375 80" fill="none" stroke="#07130e" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<path d="M135 224L190 176L229 190L277 138L316 148L375 73" fill="none" stroke="url(#green)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M345 76L380 65L384 102" fill="none" stroke="#8affb7" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 244C140 310 367 328 413 221" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+<path d="M98 250C150 331 368 345 420 218" fill="none" stroke="#fff0ad" stroke-opacity=".55" stroke-width="3"/>
+<text x="256" y="315" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="-2"><tspan fill="#ff3939">Digi</tspan><tspan fill="#20d77d">Arz</tspan></text>
+<path d="M80 370C145 328 365 328 432 370" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+<g stroke="#f6cf69" stroke-width="3">
+ <g transform="translate(26 0)">
+  <ellipse cx="105" cy="405" rx="35" ry="10" fill="#8f5a13"/><path d="M70 405v20c0 6 16 11 35 11s35-5 35-11v-20" fill="#b97b1d"/><ellipse cx="105" cy="425" rx="35" ry="10" fill="#d99f32"/>
+  <ellipse cx="105" cy="392" rx="35" ry="10" fill="#d99f32"/>
+  <ellipse cx="105" cy="380" rx="35" ry="10" fill="#f2c653"/><path d="M70 380v12c0 6 16 10 35 10s35-4 35-10v-12" fill="#b97b1d"/>
+ </g>
+ <g transform="translate(250 0)">
+  <ellipse cx="105" cy="405" rx="35" ry="10" fill="#8f5a13"/><path d="M70 405v20c0 6 16 11 35 11s35-5 35-11v-20" fill="#b97b1d"/><ellipse cx="105" cy="425" rx="35" ry="10" fill="#d99f32"/>
+  <ellipse cx="105" cy="392" rx="35" ry="10" fill="#d99f32"/>
+  <ellipse cx="105" cy="380" rx="35" ry="10" fill="#f2c653"/><path d="M70 380v12c0 6 16 10 35 10s35-4 35-10v-12" fill="#b97b1d"/>
+ </g>
+</g>
+<path d="M36 466H476" stroke="#e6b84d" stroke-width="3" opacity=".65"/>
 </svg>
