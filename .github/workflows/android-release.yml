@@ -17,7 +17,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -40,7 +39,7 @@ jobs:
 
       - name: Install dependencies and build web app
         run: |
-          npm ci
+          npm install
           npm run build:web
 
       - name: Prepare Capacitor Android project
