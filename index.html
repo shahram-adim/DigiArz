@@ -3050,6 +3050,73 @@ html body.auth-page-active #authView>.auth-form #recoveryPanel{background:rgba(2
 }
 </style>
 
+
+<!-- DIGIARZ VISUAL AUDIT HOTFIX 2026-12-28 -->
+<style id="digiarz-visual-audit-hotfix-20261228">
+/* Login is intentionally a consistent premium navy/gold surface in every app theme. */
+html body.auth-page-active,
+html body.auth-page-active .wrap{
+ color-scheme:dark!important;color:#f5f7fb!important;
+ background:#030b16!important;
+ background-image:radial-gradient(ellipse at 18% 8%,rgba(22,111,184,.24),transparent 42%),radial-gradient(ellipse at 86% 78%,rgba(205,151,49,.10),transparent 38%),linear-gradient(145deg,#020713,#07182b 58%,#02060d)!important;
+}
+html body.auth-page-active #authView.auth-reference-layout{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ background:#061426!important;border:1px solid rgba(238,190,89,.38)!important;
+ border-radius:24px!important;overflow:hidden!important;
+ box-shadow:0 24px 70px rgba(0,0,0,.42)!important;
+}
+html body.auth-page-active #authView .auth-reference-visual,
+html body.auth-page-active #authView .digiarz-cinematic-scene{
+ background:radial-gradient(ellipse at 36% 24%,rgba(25,130,219,.24),transparent 44%),linear-gradient(150deg,#061b34,#020713 72%)!important;
+ color:#f8f4e9!important;border:0!important;
+}
+html body.auth-page-active #authView .scene-brand,
+html body.auth-page-active #authView .scene-brand strong{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 3px 18px rgba(0,0,0,.7)!important}
+html body.auth-page-active #authView .scene-brand small{color:#f3d48b!important;-webkit-text-fill-color:#f3d48b!important}
+html body.auth-page-active #authView .scene-brand-mark{background:linear-gradient(145deg,#fff0a8,#c27b16)!important;color:#101b2a!important}
+html body.auth-page-active #authView .scene-caption{color:#f8f4e9!important}
+html body.auth-page-active #authView .scene-caption span{color:#e8c978!important}
+html body.auth-page-active #authView .scene-caption b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.auth-page-active #authView .scene-art{filter:drop-shadow(0 20px 28px rgba(0,0,0,.42))!important}
+html body.auth-page-active #authView .scene-art *{
+ fill:revert!important;stroke:revert!important;filter:revert!important;
+}
+html body.auth-page-active #authView>.auth-form{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ background:linear-gradient(145deg,#0b1e34,#061426 72%,#04101e)!important;
+ color:#f5f7fb!important;border:0!important;border-top:1px solid rgba(238,190,89,.24)!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+html body.auth-page-active #authView>.auth-form :is(h2,.auth-kicker,.auth-intro,label,.auth-security,.auth-form-secure){
+ color:#f2e7cb!important;-webkit-text-fill-color:#f2e7cb!important;
+}
+html body.auth-page-active #authView>.auth-form .auth-intro{color:#b9c9d9!important;-webkit-text-fill-color:#b9c9d9!important}
+html body.auth-page-active #authView>.auth-form input{
+ color:#fff!important;background:#020d1b!important;border:1px solid rgba(186,207,231,.36)!important;
+}
+html body.auth-page-active #authView>.auth-form input::placeholder{color:#8498ad!important}
+html body.auth-page-active #authView>.auth-form #loginBtn{
+ color:#241600!important;background:linear-gradient(135deg,#fff0b0,#dca52f 55%,#ffdc78)!important;
+ border:1px solid #ffdc78!important;
+}
+html body.auth-page-active #authView>.auth-form #signupBtn,
+html body.auth-page-active #authView>.auth-form #forgotBtn{
+ color:#f3e9d1!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(236,194,108,.34)!important;
+}
+html body.auth-page-active #authView>.auth-form .auth-security,
+html body.auth-page-active #authView>.auth-form #recoveryPanel{
+ color:#c8d8e8!important;background:rgba(30,119,190,.12)!important;
+ border:1px solid rgba(100,175,232,.24)!important;
+}
+html body.auth-page-active #authView .auth-form-toolbar{border-color:rgba(255,255,255,.12)!important}
+@media(max-width:700px){
+ html body.auth-page-active .wrap{padding:8px!important}
+ html body.auth-page-active #authView.auth-reference-layout{width:100%!important;margin:0 auto 14px!important;border-radius:16px!important}
+ html body.auth-page-active #authView>.auth-reference-visual{min-height:220px!important;height:220px!important;max-height:220px!important}
+ html body.auth-page-active #authView>.auth-form{padding:20px 16px!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -3918,6 +3985,9 @@ function renderMarkets(){
  else if(activeMarketCategory==='expensive'||sort==='price-desc')rows.sort((a,b)=>(getTrustedMarketPrice(b)??-Infinity)-(getTrustedMarketPrice(a)??-Infinity));
  else if(activeMarketCategory==='new')rows.sort((a,b)=>new Date(b.observed_at||b.updated_at||0).getTime()-new Date(a.observed_at||a.updated_at||0).getTime());
  else rows.sort((a,b)=>a.symbol.localeCompare(b.symbol));
+ // Keep Tether first whenever the real market feed contains a Tether asset; never synthesize a price.
+ const isTetherMarketRow=item=>{const symbol=String(item?.symbol||'').toUpperCase(),base=symbol.replace(/USDT$/i,'');return symbol==='USDT'||base==='USDT'};
+ rows.sort((a,b)=>Number(!isTetherMarketRow(a))-Number(!isTetherMarketRow(b)));
  if(!rows.length){const empty=document.createElement('div');empty.className='notice warn';empty.textContent=activeMarketCategory==='favorites'?'هنوز ارزی به علاقه‌مندی‌ها اضافه نکرده‌اید.':'در این بخش ارزی برای نمایش پیدا نشد یا هنوز داده معتبر در دسترس نیست.';list.append(empty);return}
  const fragment=document.createDocumentFragment();
  const totalRows=rows.length,visibleRows=rows.slice(0,marketDisplayLimit);
@@ -4609,7 +4679,7 @@ function renderDashboardMarketPreview(){
  else if(dashboardMarketFilter==='volume')rows=rows.filter(x=>x.volume>0);
  else if(dashboardMarketFilter==='favorites')rows=rows.filter(x=>isFavoriteSymbol(x.item.symbol));
  else if(dashboardMarketFilter==='mine'){const owned=new Set((assetRows||[]).filter(x=>Number(x.balance)>0).map(x=>String(x.asset||'').toUpperCase()));rows=rows.filter(x=>owned.has(String(x.item.symbol||'').replace(/USDT$/i,'')))}
- rows.sort((a,b)=>{if(sortMode==='change-up')return compareMarketChange(a.item,b.item,'desc');if(sortMode==='change-down')return compareMarketChange(a.item,b.item,'asc');if(sortMode==='price-high')return b.price-a.price;if(sortMode==='price-low')return a.price-b.price;if(sortMode==='name')return String(persianCoinName(a.item.symbol)||a.item.symbol).localeCompare(String(persianCoinName(b.item.symbol)||b.item.symbol),'fa');return b.volume-a.volume});
+ rows.sort((a,b)=>{const tether=x=>{const symbol=String(x.item?.symbol||'').toUpperCase(),base=symbol.replace(/USDT$/i,'');return symbol==='USDT'||base==='USDT'};const pin=Number(!tether(a))-Number(!tether(b));if(pin)return pin;if(sortMode==='change-up')return compareMarketChange(a.item,b.item,'desc');if(sortMode==='change-down')return compareMarketChange(a.item,b.item,'asc');if(sortMode==='price-high')return b.price-a.price;if(sortMode==='price-low')return a.price-b.price;if(sortMode==='name')return String(persianCoinName(a.item.symbol)||a.item.symbol).localeCompare(String(persianCoinName(b.item.symbol)||b.item.symbol),'fa');return b.volume-a.volume});
  const total=rows.length,visible=rows.slice(0,dashboardMarketLimit);root.replaceChildren();
  if(count)count.textContent=total.toLocaleString('fa-IR')+' ارز با قیمت معتبر · نمایش '+visible.length.toLocaleString('fa-IR');
  if(!visible.length){const empty=document.createElement('div');empty.className='da-market-empty';empty.textContent='با این جست‌وجو یا فیلتر، ارزی با قیمت معتبر پیدا نشد.';root.append(empty);if(more)more.hidden=true;if(stamp)stamp.textContent='برای نمایش قیمت، داده معتبر بازار لازم است.';return}
