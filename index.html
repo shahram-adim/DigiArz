@@ -8826,3 +8826,144 @@ html body.luxury-theme{
 
 <!-- DIGIARZ FINAL THEME 3: LIGHT INDIGO BLUE GLASS -->
 
+
+
+<!-- DIGIARZ EXCHANGE ASSET LAYOUT REWORK 2026-12-28 -->
+<style id="digiarz-exchange-asset-layout-20261228">
+/* Dashboard: replace the old horizontal card carousel with a compact exchange-style quote list. */
+html body #tab-dashboard #dashboardMarketPreview{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:0!important;overflow:visible!important;padding:0!important;
+}
+html body #tab-dashboard #dashboardMarketPreview>.da-market-coin-card{
+ direction:rtl!important;display:grid!important;
+ grid-template-columns:minmax(170px,1.5fr) minmax(72px,90px) minmax(145px,1.1fr) minmax(155px,1fr)!important;
+ grid-template-rows:minmax(58px,auto) auto!important;
+ grid-template-areas:"identity spark price change" "identity spark toman change"!important;
+ align-items:center!important;gap:2px 14px!important;
+ width:100%!important;min-width:0!important;min-height:68px!important;
+ flex:initial!important;scroll-snap-align:none!important;
+ padding:9px 12px!important;margin:0!important;
+ border:0!important;border-bottom:1px solid var(--ui-border)!important;
+ border-radius:0!important;box-shadow:none!important;
+ background:transparent!important;color:var(--ui-text)!important;
+}
+html body #tab-dashboard #dashboardMarketPreview>.da-market-coin-card:first-child{
+ border-top:1px solid var(--ui-border)!important;
+}
+html body #tab-dashboard .da-market-card-top{grid-area:identity;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
+html body #tab-dashboard .da-market-identity{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;text-align:right!important;background:transparent!important;color:var(--ui-text)!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body #tab-dashboard .da-market-logo{width:36px!important;height:36px!important;flex:0 0 36px!important}
+html body #tab-dashboard .da-market-name-wrap{display:grid!important;gap:2px!important;min-width:0!important;text-align:right!important}
+html body #tab-dashboard .da-market-name-wrap b{font-size:13px!important;font-weight:850!important;color:var(--ui-text)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #tab-dashboard .da-market-name-wrap small{font-size:10px!important;color:var(--ui-muted)!important;direction:ltr!important;text-align:right!important}
+html body #tab-dashboard .da-market-favorite{flex:0 0 28px!important;width:28px!important;height:28px!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ui-muted)!important;box-shadow:none!important;font-size:18px!important}
+html body #tab-dashboard .da-market-favorite[aria-pressed="true"]{color:var(--ui-accent)!important}
+html body #tab-dashboard .da-market-sparkline{grid-area:spark;width:100%!important;height:28px!important;min-width:0!important}
+html body #tab-dashboard .da-market-price{grid-area:price;align-self:end!important;justify-self:end!important;font-size:14px!important;font-weight:900!important;direction:ltr!important;text-align:right!important;color:var(--ui-text)!important;white-space:nowrap!important}
+html body #tab-dashboard .da-market-toman{grid-area:toman;align-self:start!important;justify-self:end!important;font-size:10px!important;color:var(--ui-muted)!important;white-space:nowrap!important}
+html body #tab-dashboard .da-market-card-foot{grid-area:change;display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important}
+html body #tab-dashboard .da-market-change{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:6px 9px!important;border-radius:9px!important;font-size:11px!important;font-weight:850!important;white-space:nowrap!important}
+html body #tab-dashboard .da-market-change.pos{background:rgba(21,155,118,.10)!important;color:var(--ui-positive)!important}
+html body #tab-dashboard .da-market-change.neg{background:rgba(214,83,104,.10)!important;color:var(--ui-negative)!important}
+html body #tab-dashboard .da-market-change:not(.pos):not(.neg){background:var(--ui-surface-2)!important;color:var(--ui-muted)!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-empty{padding:22px;text-align:center;color:var(--ui-muted)}
+/* Market page: stable table-like rows, with one geometry across themes and viewport sizes. */
+html body #tab-markets .market-board-v34 #marketList,
+html body #tab-markets #marketList{
+ display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+ overflow:visible!important;gap:0!important;padding:0!important;
+}
+html body #tab-markets .market-board-v34 #marketList>.coin,
+html body #tab-markets #marketList>.coin{
+ direction:rtl!important;display:grid!important;
+ grid-template-columns:34px minmax(180px,1.45fr) 82px minmax(110px,.8fr) minmax(155px,1fr)!important;
+ grid-template-rows:minmax(66px,auto)!important;grid-auto-flow:row!important;
+ align-items:center!important;align-content:center!important;
+ width:100%!important;min-width:0!important;min-height:66px!important;height:auto!important;
+ padding:8px 12px!important;gap:10px!important;margin:0!important;
+ border:0!important;border-bottom:1px solid var(--ui-border)!important;
+ border-radius:0!important;box-shadow:none!important;transform:none!important;
+ background:transparent!important;color:var(--ui-text)!important;
+}
+html body #tab-markets .market-board-v34 #marketList>.coin:first-child,
+html body #tab-markets #marketList>.coin:first-child{border-top:1px solid var(--ui-border)!important}
+html body #tab-markets .market-board-v34 #marketList>.coin>.favorite-btn,
+html body #tab-markets #marketList>.coin>.favorite-btn{grid-column:1!important;grid-row:1!important;justify-self:center!important;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;background:transparent!important;color:var(--ui-muted)!important;border:0!important;box-shadow:none!important}
+html body #tab-markets .market-board-v34 #marketList>.coin>.coin-identity,
+html body #tab-markets #marketList>.coin>.coin-identity{grid-column:2!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;max-width:100%!important;overflow:hidden!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .coin-icon,
+html body #tab-markets #marketList>.coin .coin-icon{width:36px!important;height:36px!important;flex:0 0 36px!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .coin-name-stack,
+html body #tab-markets #marketList>.coin .coin-name-stack{display:grid!important;gap:2px!important;min-width:0!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .coin-name-fa,
+html body #tab-markets #marketList>.coin .coin-name-fa{font-size:13px!important;font-weight:850!important;color:var(--ui-text)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .coin-symbol-en,
+html body #tab-markets #marketList>.coin .coin-symbol-en,
+html body #tab-markets .market-board-v34 #marketList>.coin .coin-english-name,
+html body #tab-markets #marketList>.coin .coin-english-name{font-size:10px!important;color:var(--ui-muted)!important;white-space:nowrap!important}
+html body #tab-markets .market-board-v34 #marketList>.coin>.coin-sparkline,
+html body #tab-markets #marketList>.coin>.coin-sparkline{grid-column:3!important;grid-row:1!important;display:block!important;width:76px!important;height:28px!important;min-width:0!important}
+html body #tab-markets .market-board-v34 #marketList>.coin>.coin-change-wrap,
+html body #tab-markets #marketList>.coin>.coin-change-wrap{grid-column:4!important;grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .coin-change,
+html body #tab-markets #marketList>.coin .coin-change{font-size:12px!important;font-weight:850!important;white-space:nowrap!important}
+html body #tab-markets .market-board-v34 #marketList>.coin>.price-stack,
+html body #tab-markets #marketList>.coin>.price-stack{grid-column:5!important;grid-row:1!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:3px!important;min-width:0!important;max-width:100%!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .price-usd{font-size:14px!important;font-weight:900!important;color:var(--ui-text)!important;white-space:nowrap!important}
+html body #tab-markets .market-board-v34 #marketList>.coin .price-toman{font-size:11px!important;color:var(--ui-accent-2)!important;white-space:nowrap!important}
+html body #tab-markets #marketList>.coin:hover,
+html body #tab-markets #marketList>.coin.selected{background:var(--ui-surface-2)!important;box-shadow:inset 3px 0 0 var(--ui-accent)!important;transform:none!important}
+@media(max-width:700px){
+ html body #tab-dashboard #dashboardMarketPreview>.da-market-coin-card{
+  grid-template-columns:minmax(0,1fr) minmax(112px,auto)!important;
+  grid-template-rows:auto auto!important;
+  grid-template-areas:"identity price" "change toman"!important;
+  gap:5px 8px!important;padding:10px 7px!important;min-height:62px!important;
+ }
+ html body #tab-dashboard .da-market-sparkline{display:none!important}
+ html body #tab-dashboard .da-market-card-top{gap:5px!important}
+ html body #tab-dashboard .da-market-logo{width:30px!important;height:30px!important;flex-basis:30px!important}
+ html body #tab-dashboard .da-market-name-wrap b{font-size:12px!important}
+ html body #tab-dashboard .da-market-price{font-size:12px!important}
+ html body #tab-dashboard .da-market-toman{font-size:9px!important}
+ html body #tab-dashboard .da-market-card-foot{justify-content:flex-start!important}
+ html body #tab-dashboard .da-market-change{font-size:10px!important;padding:4px 7px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin,
+ html body #tab-markets #marketList>.coin{
+  grid-template-columns:26px minmax(0,1fr) minmax(66px,auto) minmax(108px,auto)!important;
+  grid-template-rows:minmax(60px,auto)!important;gap:6px!important;
+  min-height:60px!important;padding:8px 6px!important;
+ }
+ html body #tab-markets .market-board-v34 #marketList>.coin>.favorite-btn,
+ html body #tab-markets #marketList>.coin>.favorite-btn{grid-column:1!important;grid-row:1!important;width:24px!important;height:24px!important;min-width:24px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin>.coin-identity,
+ html body #tab-markets #marketList>.coin>.coin-identity{grid-column:2!important;grid-row:1!important;gap:6px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .coin-icon,
+ html body #tab-markets #marketList>.coin .coin-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .coin-name-fa,
+ html body #tab-markets #marketList>.coin .coin-name-fa{font-size:11px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .coin-symbol-en,
+ html body #tab-markets #marketList>.coin .coin-symbol-en,
+ html body #tab-markets .market-board-v34 #marketList>.coin .coin-english-name,
+ html body #tab-markets #marketList>.coin .coin-english-name{font-size:9px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin>.coin-sparkline,
+ html body #tab-markets #marketList>.coin>.coin-sparkline{display:none!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin>.coin-change-wrap,
+ html body #tab-markets #marketList>.coin>.coin-change-wrap{grid-column:3!important;grid-row:1!important;align-items:center!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin>.price-stack,
+ html body #tab-markets #marketList>.coin>.price-stack{grid-column:4!important;grid-row:1!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .price-usd,
+ html body #tab-markets #marketList>.coin .price-usd{font-size:11px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .price-toman,
+ html body #tab-markets #marketList>.coin .price-toman{font-size:9px!important}
+}
+@media(max-width:370px){
+ html body #tab-markets .market-board-v34 #marketList>.coin,
+ html body #tab-markets #marketList>.coin{grid-template-columns:22px minmax(0,1fr) minmax(58px,auto) minmax(96px,auto)!important;gap:4px!important;padding-inline:4px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .coin-name-fa,
+ html body #tab-markets #marketList>.coin .coin-name-fa{font-size:10px!important}
+ html body #tab-markets .market-board-v34 #marketList>.coin .price-usd,
+ html body #tab-markets #marketList>.coin .price-usd{font-size:10px!important}
+}
+</style>
