@@ -527,3 +527,20 @@ test('authentication failures keep the login form visible until profile bootstra
   assert.match(html, /async function login\(\)[\s\S]*?document\.body\.classList\.add\('auth-page-active'\)/, 'login errors are rendered on the visible authentication page');
   assert.match(html, /if\(!supabaseClient\)throw new Error/, 'auth actions guard an unavailable Supabase client');
 });
+
+
+test('Tether detection is shared and numeric-leading coin logos use readable initials', () => {
+  const start = html.indexOf('const cleanCoinSymbol=');
+  const end = html.indexOf('const logoUrl=', start);
+  assert.ok(start >= 0 && end > start, 'coin symbol helper boundaries found');
+  const context = {};
+  vm.runInNewContext(html.slice(start, end) + '\nthis.isTetherMarketRow=isTetherMarketRow;this.coinFallbackLabel=coinFallbackLabel;', context);
+  assert.equal(context.isTetherMarketRow({symbol:'USDT'}), true);
+  assert.equal(context.isTetherMarketRow({asset:'USDT',symbol:'USDT'}), true);
+  assert.equal(context.isTetherMarketRow({coingecko_id:'tether',symbol:'TETHERUSDT'}), true);
+  assert.equal(context.isTetherMarketRow({symbol:'BTCUSDT',name:'Bitcoin'}), false);
+  assert.equal(context.coinFallbackLabel('1INCH'), 'IN');
+  assert.equal(context.coinFallbackLabel('1000CAT'), 'CA');
+  assert.ok(html.includes('Number(!isTetherMarketRow(a))-Number(!isTetherMarketRow(b))'), 'market rows share the Tether comparator');
+  assert.ok(html.includes('Number(!isTetherMarketRow(a.item))-Number(!isTetherMarketRow(b.item))'), 'dashboard rows share the Tether comparator');
+});
