@@ -5928,6 +5928,44 @@ html body.luxury-theme.auth-page-active #authView .scene-brand-mark{
 }
 </style>
 
+
+<style id="digiarz-market-row-contrast-fix-20261229">
+@media(max-width:700px){
+ html body.light-theme #tab-markets #marketList>.coin{
+  direction:ltr!important;display:grid!important;
+  grid-template-columns:minmax(100px,.92fr) 88px minmax(0,1fr) 34px!important;
+  grid-template-areas:"price change identity favorite"!important;
+  grid-template-rows:minmax(76px,auto)!important;
+  align-items:center!important;gap:7px!important;
+  min-height:82px!important;padding:10px 8px!important;
+ }
+ html body #tab-markets #marketList>.coin>.favorite-btn{grid-area:favorite!important;grid-column:auto!important;grid-row:auto!important;justify-self:center!important;align-self:center!important;width:28px!important;height:28px!important;min-width:28px!important;display:grid!important;place-items:center!important}
+ html body #tab-markets #marketList>.coin>.coin-identity{grid-area:identity!important;grid-column:auto!important;grid-row:auto!important;direction:rtl!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;width:100%!important}
+ html body #tab-markets #marketList>.coin>.coin-sparkline{display:none!important}
+ html body #tab-markets #marketList>.coin>.coin-change-wrap{grid-area:change!important;grid-column:auto!important;grid-row:auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important}
+ html body #tab-markets #marketList>.coin>.price-stack{grid-area:price!important;grid-column:auto!important;grid-row:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;min-width:0!important;width:100%!important}
+ html body.light-theme #tab-markets #marketList>.coin .price-usd,
+ html body.light-theme #tab-markets #marketList>.coin .price-usd strong{color:#142238!important;opacity:1!important;font-size:13px!important;font-weight:950!important}
+ html body.light-theme #tab-markets #marketList>.coin .price-toman,
+ html body.light-theme #tab-markets #marketList>.coin .price-toman strong{color:#987016!important;opacity:1!important;font-size:12px!important;font-weight:950!important}
+ html body.light-theme #tab-markets #marketList>.coin .coin-source{display:none!important}
+ html body #tab-markets #marketList>.coin .coin-name-fa{font-size:12px!important;font-weight:900!important;line-height:1.45!important}
+ html body #tab-markets #marketList>.coin .coin-symbol-en{font-size:10px!important;font-weight:850!important;opacity:1!important}
+ html body #tab-markets #marketList>.coin .coin-english-name{display:none!important}
+ html body #tab-markets #marketList>.coin .coin-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;overflow:hidden!important;border-radius:50%!important;background:#f1f4f8!important}
+ html body #tab-markets #marketList>.coin .coin-icon img{width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important}
+ html body #tab-markets #marketList>.coin .coin-icon.coin-logo-fallback{display:grid!important;place-items:center!important;background:#edf2f8!important;color:#29415f!important;border:1px solid #d8e0ea!important;font-size:12px!important;font-weight:950!important}
+ html body.light-theme #tab-markets #marketList>.coin .coin-change-label{color:#68758a!important;opacity:1!important;font-weight:800!important}
+}
+@media(max-width:380px){
+ html body.light-theme #tab-markets #marketList>.coin{grid-template-columns:minmax(88px,.9fr) 76px minmax(0,1fr) 28px!important;gap:5px!important;padding:8px 6px!important}
+ html body.light-theme #tab-markets #marketList>.coin .price-usd,
+ html body.light-theme #tab-markets #marketList>.coin .price-usd strong{font-size:11px!important}
+ html body.light-theme #tab-markets #marketList>.coin .price-toman,
+ html body.light-theme #tab-markets #marketList>.coin .price-toman strong{font-size:10px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
@@ -6818,7 +6856,7 @@ function renderMarkets(){
   star.addEventListener('click',event=>{event.stopPropagation();toggleFavoriteSymbol(item.symbol);renderMarkets();renderDashboardMarketPreview()});
   const identity=document.createElement('button');identity.type='button';identity.className='coin-identity market-coin-open';
   const englishName=String(coinInfo[base]?.name||item.name||base);
-  identity.innerHTML=coinLogo(base,'coin-icon',item.image_url)+'<span class="coin-name-stack"><b class="coin-name-fa">'+safeText(persianName)+'</b><small class="coin-symbol-en" dir="ltr">'+safeText(base)+'</small><small class="coin-english-name" dir="ltr">'+safeText(englishName)+'</small></span>';
+  const hasPersianName=/[\u0600-\u06FF]/.test(persianName),displayName=hasPersianName?persianName:(englishName&&englishName.toUpperCase()!==base?englishName:base);identity.innerHTML=coinLogo(base,'coin-icon',item.image_url)+'<span class="coin-name-stack"><b class="coin-name-fa">'+safeText(displayName)+'</b><small class="coin-symbol-en" dir="ltr">'+safeText(base)+'</small></span>';
   identity.title=persianName+' · '+base+' · '+englishName;
   identity.setAttribute('role','button');identity.setAttribute('tabindex','0');identity.setAttribute('aria-label','باز کردن جزئیات و نمودار '+base);
   identity.addEventListener('click',event=>{event.stopPropagation();openChart(item.symbol)});
