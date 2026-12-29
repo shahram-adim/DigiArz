@@ -52,5 +52,5 @@ test('mobile trade orderbook stays readable and Ice Blue Glass navigation uses b
 test('retired third theme is not exposed by the theme switch', () => {
   assert.doesNotMatch(html, /data-theme-choice="luxury"/);
   assert.match(html, /document\.body\.classList\.toggle\('luxury-theme',false\)/);
-  assert.match(html, /\['light','dark'\]\.includes\(stored\)/);
+  assert.match(html, /stored==='light'\|\|stored==='dark'/);
 });
