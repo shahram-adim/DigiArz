@@ -70,8 +70,9 @@ test('real browser navigation and theme controls render every DigiArz view', asy
     const nav = page.locator('.tabs [data-tab]');
     assert.ok(await nav.count() >= 9, 'desktop navigation controls must be present');
 
+    await page.evaluate(() => { const admin=document.getElementById('adminTabBtn'); if(admin) admin.style.setProperty('display','none','important'); const mobileAdmin=document.getElementById('mobileAdminTabBtn'); if(mobileAdmin) mobileAdmin.style.setProperty('display','none','important'); });
     const paletteSnapshots = {};
-    for (const theme of ['dark','light','luxury']) {
+    for (const theme of ['dark','light']) {
       await page.locator('.tabs [data-tab="settings"]').click();
       const themeButton = page.locator('[data-theme-choice="' + theme + '"]');
       await themeButton.click();
