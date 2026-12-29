@@ -380,14 +380,14 @@ test('daily advertisement module parses and remains a non-clickable image/text d
 });
 
 
-test('three visual themes are selectable, persisted, and backward-compatible', () => {
-  for (const theme of ['light', 'dark', 'luxury']) assert.match(html, new RegExp('data-theme-choice="' + theme + '"'));
+test('two visual themes are selectable and persisted; retired third theme is unavailable', () => {
+  for (const theme of ['light', 'dark']) assert.match(html, new RegExp('data-theme-choice="' + theme + '"'));
+  assert.doesNotMatch(html, /data-theme-choice="luxury"/);
   assert.match(html, /function applyTheme\(theme\)/);
-  assert.match(html, /document\.body\.classList\.toggle\('luxury-theme',luxury\)/);
+  assert.match(html, /document\.body\.classList\.toggle\('luxury-theme',false\)/);
   assert.match(html, /localStorage\.setItem\('digiArzTheme',selected\)/);
-  assert.match(html, /\['light','dark','luxury'\]\.includes\(stored\)/);
+  assert.match(html, /\['light','dark'\]\.includes\(stored\)/);
   assert.match(html, /function cycleTheme\(\)/);
-  assert.match(html, /body\.luxury-theme/);
   assert.match(html, /@supports not \(\(backdrop-filter:blur\(1px\)\) or \(-webkit-backdrop-filter:blur\(1px\)\)\)/);
   assert.match(html, /prefers-reduced-motion:reduce/);
 });
