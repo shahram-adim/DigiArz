@@ -9,7 +9,7 @@ const themeBlock = html.match(/<style id="digiarz-unified-theme-system-20261218"
 test('unified theme system defines complete palettes for all three themes', () => {
   assert.ok(themeBlock, 'unified theme stylesheet exists');
   const requiredPaletteTokens = ['--bg', '--panel', '--panel2', '--line', '--text', '--muted', '--field'];
-  for (const theme of ['dark-theme', 'light-theme', 'luxury-theme']) {
+  for (const theme of ['dark-theme', 'light-theme']) {
     const rule = html.match(new RegExp('body\\.' + theme + '\\s*\\{([^}]*)\\}'))?.[1];
     assert.ok(rule, theme + ' palette rule exists in application styles');
     for (const token of requiredPaletteTokens) {
@@ -49,14 +49,8 @@ test('mobile trade orderbook stays readable and Ice Blue Glass navigation uses b
 });
 
 
-test('Ice Blue Glass uses a light-blue glass palette', () => {
-  const start = html.indexOf('<style id="digiarz-ice-blue-glass-final">');
-  const end = html.indexOf('</style>', start);
-  assert.ok(start >= 0 && end > start, 'final authoritative Obsidian Platinum palette exists');
-  const block = html.slice(start, end);
-  for (const token of ['--ui-bg:#eaf5ff', '--ui-surface:rgba(255,255,255,.72)', '--ui-accent:#267fbd', '--ui-accent-2:#459bd4']) {
-    assert.ok(block.includes(token), 'Ice Blue Glass defines ' + token);
-  }
-  assert.match(block, /color-scheme:light/, 'final palette uses a light color scheme');
-  assert.match(html, /luxury:'آبی یخی شیشه‌ای'/, 'theme switch names the redesigned Ice Blue Glass theme');
+test('retired third theme is not exposed by the theme switch', () => {
+  assert.doesNotMatch(html, /data-theme-choice="luxury"/);
+  assert.match(html, /document\.body\.classList\.toggle\('luxury-theme',false\)/);
+  assert.match(html, /\['light','dark'\]\.includes\(stored\)/);
 });
