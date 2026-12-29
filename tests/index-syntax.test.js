@@ -386,7 +386,7 @@ test('two visual themes are selectable and persisted; retired third theme is una
   assert.match(html, /function applyTheme\(theme\)/);
   assert.match(html, /document\.body\.classList\.toggle\('luxury-theme',false\)/);
   assert.match(html, /localStorage\.setItem\('digiArzTheme',selected\)/);
-  assert.match(html, /\['light','dark'\]\.includes\(stored\)/);
+  assert.match(html, /stored==='light'\|\|stored==='dark'/);
   assert.match(html, /function cycleTheme\(\)/);
   assert.match(html, /@supports not \(\(backdrop-filter:blur\(1px\)\) or \(-webkit-backdrop-filter:blur\(1px\)\)\)/);
   assert.match(html, /prefers-reduced-motion:reduce/);
