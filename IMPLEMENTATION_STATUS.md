@@ -3098,3 +3098,25 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 2. اگر signature verification موفق شد، وجود artifact را بررسی و APK را با `apksigner verify --verbose` و سپس `keytool -printcert -jarfile` اعتبارسنجی کنید؛ نصب واقعی Android جداگانه لازم است.
 3. منطق گارد Super Admin را در شاخه تست به تابع خالص منتقل و تست‌های mock را اجرا کنید؛ Production endpoint فراخوانی نشود.
 4. هشدارهای Supabase را با تفکیک واقعی جداول خصوصی و توابع public بررسی کنید؛ هیچ اصلاح Grant/RLS/Auth بدون تأیید صریح انجام نشود.
+
+
+## ممیزی شبانه ۳۰ دسامبر ۲۰۲۶ — وضعیت واقعی main، PR #112 و APK
+
+- [x] وضعیت زنده شاخه `main` از GitHub دریافت شد: HEAD برابر `6e2e12c6ba3c9671c392232592848ecd058c7545` و آخرین Commit همان گزارش مستنداتی ۲۸ دسامبر است. `main` هنوز تغییرات جدید PR #112 را در خود ندارد؛ branch protection نیز برای `main` غیرفعال گزارش شد. هیچ Merge یا تغییر حفاظت شاخه انجام نشد.
+- [x] فعالیت‌های پس از آخرین ممیزی شناسایی شد: PR #112 روی شاخه `fix/unify-all-page-theme-tokens-20261218` به SHA `34b4ed62912e6a79fc211286a20f675442a2f07b` رسیده و Commitهای UI/contrast و clipping در آن تست شده‌اند. PR همچنان Draft و unmerged است؛ کارهای این شاخه دوباره پیاده‌سازی نشدند.
+- [x] GitHub Actions برای SHA فوق: Android Release APK run `52551370646` با نتیجه success؛ Exact decimal tests run `52551370687` با نتیجه success؛ recovery APK run `52551370632` با نتیجه success. یک workflow دیگر با run `52551367894` شکست خورده، اما job اصلی Android Release موفق بوده است.
+- [x] Job اصلی Release (`162594310167`) تمام مراحل را موفق گذراند: Verify signing secrets، build web، Capacitor sync، Configure signing، Build signed release APK، Verify APK signature و Upload signed APK.
+- [x] Artifact واقعی `DigiArz-Android-Release-APK` با ID `18157386854` دریافت شد؛ ZIP دارای APK واحد `app-release.apk` به حجم 3,200,701 بایت است. SHA-256 آرشیو: `0a87863cf8db49e0ab702fec15db56e18c7a72ad33e6235f9cb3f6731b7ac9c5`؛ SHA-256 APK استخراج‌شده: `bc5e7b377dca3a9f22f2ff3d2e4d5cf86820f524e82f7dd322dc647ef3972eb9`.
+- [x] اعتبارسنجی محلی آرشیو انجام شد: `unzip -t` بدون خطا؛ `jarsigner -verify` خروجی `jar verified` و exit code صفر داد؛ گواهی امضاکننده با `keytool -printcert -jarfile` خوانده شد. گواهی self-signed است و هشدار زنجیره اعتماد/نبود timestamp برای آن طبیعی است؛ اعتبارسنجی Android-specific v2/v3 با apksigner در محیط محلی در دسترس نبود، اما مرحله `Verify APK signature` خود GitHub Actions موفق بوده است. نصب روی دستگاه واقعی هنوز انجام نشده.
+- [x] پروژه Supabase از اتصال رسمی خوانده شد: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`. فهرست فعلی شامل ۶۱ migration است و آخرین مورد `20261206171426 / wallex_quote_only_trade_status_corrective` است. هشت Edge Function فعال هستند؛ `sync-iran-exchange-assets` نسخه ۱۰ با SHA قبلی همچنان در وضعیت فعال دیده شد.
+- [!] Supabase Issues زنده: ۲ SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated، ۱۱ هشدار RLS Initialization Plan، ۱۷ جدول RLS-enabled/no-policy و Leaked Password Protection غیرفعال. موردهای بدون Policy شامل چند جدول private و چند جدول public است؛ این lint به‌تنهایی اثبات دسترسی عمومی نیست و باید با نقش‌ها/مجوزها و مسیرهای دسترسی بازبینی شود. هیچ اصلاح مجوز یا Auth در Production انجام نشد.
+- [x] بررسی عمومی ۳۰ دسامبر: صفحه رسمی Supabase «All Systems Operational» را نشان می‌دهد و تاریخچه رسمی برای دسامبر تا زمان بررسی incident تازه‌ای در صفحه Statuspage درج نکرده است؛ incidentهای ۲۷ دسامبر حل‌شده‌اند. این وضعیت عمومی جایگزین پایش اختصاصی پروژه نیست.
+- [!] ریسک مهم معماری GitHub: `main` از نظر branch protection محافظت نشده است؛ این موضوع فقط ثبت شد و برای فعال‌سازی حفاظت، تأیید مالک لازم است. PR #112 هنوز Draft و unmerged است؛ APK موفق از شاخه PR ساخته شده و به معنی انتشار یا ادغام تغییرات در main نیست.
+- [x] در این ممیزی هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، Auth، Deploy یا Merge انجام نشد.
+
+### دستور مرحله بعد
+1. بازبینی دستی APK روی Android واقعی: نصب، بازشدن، ورود، اسکرول، بازار، داشبورد و RTL؛ فقط با حساب/داده آزمایشی مجاز.
+2. ادامه بازبینی PR #112: صفحه Admin با نشست مجاز، پوستر ورود مطابق طرح تأییدشده و رگرسیون‌های موبایل؛ PR تا تکمیل موارد در Draft بماند.
+3. گارد Boolean Super Admin را در تست mock مستقل پوشش دهید؛ endpoint همگام‌سازی Production را برای تست فراخوانی نکنید.
+4. ۲۵ هشدار SECURITY DEFINER، ۱۱ RLS initplan و ۱۷ جدول بدون Policy را موردی تحلیل کنید؛ هیچ Grant/RLS/Auth را بدون تأیید تغییر ندهید.
+5. بررسی و فعال‌سازی Branch protection فقط پس از تأیید صریح مالک مخزن.
