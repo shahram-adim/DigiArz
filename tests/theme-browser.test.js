@@ -264,7 +264,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.ok(mobile.width > 0 && mobile.scrollWidth <= mobile.width + 2, theme + ' mobile layout must not overflow');
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
-    assert.equal(new Set(Object.values(paletteSnapshots).map(x => x.bg)).size, 3, 'two themes must use distinct background tokens');
+    assert.equal(new Set(Object.values(paletteSnapshots).map(x => x.bg)).size, 2, 'dark and light themes must use distinct background tokens');
     assert.deepEqual(pageErrors, [], 'browser must not emit uncaught page errors');
   } finally {
     await browser.close();
