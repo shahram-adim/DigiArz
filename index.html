@@ -5966,10 +5966,109 @@ html body.luxury-theme.auth-page-active #authView .scene-brand-mark{
 }
 </style>
 
+
+<style id="digiarz-premium-icons-contrast-brand-cleanup-20261229">
+/* Premium, consistent icon language across navigation, actions and market categories. */
+html body :is(.mobile-bottom-nav,.tabs) i[data-lucide],
+html body :is(.icon-tab,.da-v2-quick-grid,.da-v2-hero,.top-actions) i[data-lucide]{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:22px!important;height:22px!important;flex:0 0 22px!important;
+ stroke-width:2.25!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+html body :is(.mobile-bottom-nav,.tabs) button{
+ border-radius:15px!important;transition:transform .18s ease,background .18s ease,color .18s ease,border-color .18s ease!important;
+}
+html body .mobile-bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;padding:8px 7px calc(9px + env(safe-area-inset-bottom))!important}
+html body .mobile-bottom-nav button{
+ min-height:66px!important;padding:7px 2px!important;gap:5px!important;
+ border:1px solid rgba(148,163,184,.18)!important;border-radius:15px!important;
+ background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;
+ font-size:10px!important;font-weight:850!important;letter-spacing:-.2px!important;
+}
+html body .mobile-bottom-nav button>svg,
+html body .mobile-bottom-nav button>i[data-lucide]{
+ width:25px!important;height:25px!important;stroke-width:2.15!important;
+}
+html body .mobile-bottom-nav button.active{
+ transform:translateY(-2px)!important;background:linear-gradient(145deg,rgba(240,185,11,.20),rgba(240,185,11,.07))!important;
+ border-color:rgba(240,185,11,.42)!important;box-shadow:0 7px 18px rgba(0,0,0,.10),inset 0 1px rgba(255,255,255,.16)!important;
+}
+html body .tabs button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:44px!important;border-radius:13px!important;font-weight:850!important}
+html body .tabs button svg{width:19px!important;height:19px!important}
+html body .category-btn{
+ min-height:82px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:10px!important;padding:12px 10px!important;border-radius:17px!important;
+ border:1px solid rgba(148,163,184,.24)!important;
+ background:linear-gradient(150deg,rgba(255,255,255,.96),rgba(241,246,253,.90))!important;
+ color:#263750!important;box-shadow:0 6px 18px rgba(31,52,82,.07),inset 0 1px #fff!important;
+ font-weight:900!important;
+}
+html body .category-btn svg{width:29px!important;height:29px!important;stroke-width:2.0!important;color:#2868ad!important}
+html body .category-btn.active{background:linear-gradient(145deg,#eaf3ff,#dceaff)!important;border-color:#8db6e8!important;color:#14599e!important;box-shadow:0 8px 20px rgba(45,104,171,.14),inset 0 0 0 1px rgba(255,255,255,.8)!important}
+html body :is(.da-v2-quick-grid,.da-v2-hero-foot) i[data-lucide]{width:24px!important;height:24px!important;color:#d5ad55!important;stroke-width:2.1!important}
+html body .top-actions button i[data-lucide]{width:19px!important;height:19px!important}
+html body :is(.favorite-btn,.coin-actions button) svg{width:21px!important;height:21px!important;stroke-width:2.1!important}
+html body .coin-icon.coin-logo-fallback{font-weight:950!important;letter-spacing:-.5px!important}
+
+/* High-contrast light theme on every app and authentication screen. */
+html body.light-theme{
+ --text:#142238!important;--muted:#52647b!important;--line:#d5dfeb!important;
+ color:#142238!important;background-color:#f5f8fc!important;
+}
+html body.light-theme :is(.card,.stat,.dashboard-panel,.detail-section,.trade-box,.performance-item,.asset-row,.order-row,.history-row,.review-row,.news-item,.market-board-v34){
+ color:#17263c!important;
+}
+html body.light-theme :is(p,small,label,.muted,.auth-copy,.auth-intro,.detail-description,.notice,.market-note,.market-board-head small,.coin-source){
+ color:#42536b!important;opacity:1!important;
+}
+html body.light-theme :is(h1,h2,h3,h4,strong,b,.section-title,.market-board-head strong){color:#142238!important}
+html body.light-theme :is(.price-usd,.price-usd strong,.detail-price,.stat .value,.dashboard-market-coin-price,.da-market-price,.price-stack){
+ color:#10213a!important;opacity:1!important;font-weight:900!important;
+}
+html body.light-theme :is(.price-toman,.da-market-toman,.dashboard-market-coin-toman){color:#08764e!important;opacity:1!important;font-weight:900!important}
+html body.light-theme :is(.coin-change.pos,.pos){color:#08734f!important}
+html body.light-theme :is(.coin-change.neg,.neg){color:#b4233b!important}
+html body.light-theme :is(.coin,.asset-row,.order-row,.history-row,.review-row,.news-item,.detail-section,.trade-box){
+ background:#fff!important;border-color:#dce5ef!important;box-shadow:0 5px 16px rgba(32,55,83,.045)!important;
+}
+html body.light-theme :is(input,select,textarea,.field input){
+ background:#fff!important;color:#142238!important;border-color:#cbd7e5!important;opacity:1!important;
+}
+html body.light-theme input::placeholder,html body.light-theme textarea::placeholder{color:#718198!important;opacity:1!important}
+html body.light-theme .top{background:rgba(248,250,253,.96)!important;border-color:#dce5ef!important}
+html body.light-theme .brand{color:#142238!important}
+html body.light-theme .mobile-bottom-nav{
+ background:rgba(255,255,255,.97)!important;border:1px solid #dce5ef!important;
+ box-shadow:0 -9px 30px rgba(31,50,80,.12)!important;
+}
+html body.light-theme .mobile-bottom-nav button{
+ background:linear-gradient(155deg,#fff,#f5f8fc)!important;color:#52647b!important;border-color:#dce5ef!important;
+}
+html body.light-theme .mobile-bottom-nav button>svg,
+html body.light-theme .mobile-bottom-nav button>i[data-lucide]{color:#52647b!important}
+html body.light-theme .mobile-bottom-nav button.active{
+ background:linear-gradient(145deg,#fff8e5,#fff1c8)!important;color:#8b651b!important;
+ border-color:#e4c879!important;box-shadow:0 6px 16px rgba(166,126,38,.13),inset 0 0 0 1px #fff!important;
+}
+html body.light-theme .mobile-bottom-nav button.active>svg,
+html body.light-theme .mobile-bottom-nav button.active>i[data-lucide]{color:#a47720!important}
+html body.light-theme #authView{color:#17263c!important;background:#fff!important}
+html body.light-theme #authView :is(h1,h2,h3,strong,b,label,.auth-kicker,.auth-form-secure,.auth-security){color:#17263c!important;opacity:1!important}
+html body.light-theme #authView :is(.auth-intro,.auth-copy,.scene-caption span,.scene-brand small){color:#40536c!important;opacity:1!important}
+html body.light-theme #authView .auth-form{background:#fff!important}
+html body.light-theme #authView input{background:#fff!important;color:#142238!important;border:1px solid #bdcddd!important}
+html body.light-theme #authView input::placeholder{color:#718198!important;opacity:1!important}
+@media(max-width:420px){
+ html body .mobile-bottom-nav{gap:3px!important;padding-inline:5px!important}
+ html body .mobile-bottom-nav button{min-height:61px!important;font-size:9px!important;border-radius:12px!important}
+ html body .mobile-bottom-nav button>svg,html body .mobile-bottom-nav button>i[data-lucide]{width:23px!important;height:23px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div><div class="brand">Digi<span>Arz</span><span class="tag">DEMO</span></div><div class="muted small">تجربه حرفه‌ای معاملات رمزارز</div></div><div class="top-actions"><button id="themeToggleTop" class="theme-switch theme-switch-top" type="button" aria-label="تغییر پوسته" title="تغییر پوسته"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-label">روشن</span></button><button id="logoutBtn" class="secondary hidden">خروج</button><button id="globalRefreshBtn" type="button" class="secondary" aria-label="به‌روزرسانی صفحه" title="به‌روزرسانی همین صفحه"><i data-lucide="refresh-cw" aria-hidden="true"></i><span class="global-refresh-label">رفرش</span></button></div></header>
+<header class="top"><div><div class="brand"><bdi dir="ltr">DigiArz</bdi><span class="tag">DEMO</span></div><div class="muted small">تجربه حرفه‌ای معاملات رمزارز</div></div><div class="top-actions"><button id="themeToggleTop" class="theme-switch theme-switch-top" type="button" aria-label="تغییر پوسته" title="تغییر پوسته"><span class="theme-switch-icon" aria-hidden="true">☀</span><span class="theme-switch-label">روشن</span></button><button id="logoutBtn" class="secondary hidden">خروج</button><button id="globalRefreshBtn" type="button" class="secondary" aria-label="به‌روزرسانی صفحه" title="به‌روزرسانی همین صفحه"><i data-lucide="refresh-cw" aria-hidden="true"></i><span class="global-refresh-label">رفرش</span></button></div></header>
 
 <aside id="pwaInstallBanner" class="pwa-install-banner hidden" role="region" aria-label="نصب برنامه DigiArz">
  <div class="pwa-install-copy"><strong>نصب DigiArz روی گوشی</strong><span>نسخه قابل نصب برای این دستگاه آماده است.</span></div>
@@ -6218,7 +6317,7 @@ html body.luxury-theme.auth-page-active #authView .scene-brand-mark{
  <div class="detail-section"><div class="section-title"><h4>موارد نیازمند بررسی تطبیق</h4><span class="muted small">حداکثر ۱۰۰ مورد اخیر</span></div><div id="exchangeSyncIssues" class="market-list"><div class="muted small">در انتظار دریافت گزارش…</div></div></div>
 </div><div class="detail-section admin-category-panel hidden" data-admin-panel="users" id="adminUsersPanel"><div class="section-title"><h3>مدیریت کاربران و اعتبار مجازی</h3><button type="button" class="secondary" id="adminRefreshBtn">به‌روزرسانی فهرست</button></div><div class="notice">هر تغییر اعتبار با دلیل، موجودی قبل و بعد و شناسه مدیر ثبت می‌شود. موجودی رزروشده سفارش‌های باز قابل برداشت نیست.</div><div id="adminUsersMsg" class="notice hidden" role="status"></div><div id="adminUsersList"><div class="muted small">برای دریافت فهرست کاربران، بخش مدیریت را باز کنید.</div></div></div><div class="detail-section admin-category-panel" data-admin-panel="market" id="adminAssetManagementPanel"><div class="section-title"><h3>افزودن ارز به فهرست «ارزهای جدید»</h3><button type="button" class="secondary" id="adminAssetListingsRefreshBtn">به‌روزرسانی فهرست</button></div><div class="notice">ارزهای شناسایی‌شده از منابع صرافی‌ها پس از تطبیق دقیق با کاتالوگ، دریافت قیمت معتبر و عبور از کنترل نقدشوندگی و تداخل نماد، خودکار به فهرست اضافه و برای خریدوفروش آزمایشی فعال می‌شوند؛ تأیید مدیر لازم نیست. این بخش فقط برای مدیریت دستی فهرست‌های ویژه مدیر است.</div><div class="market-tools"><input id="adminAssetSearch" type="search" aria-label="جست‌وجوی ارز در کاتالوگ مدیریت" placeholder="جست‌وجوی نام یا نماد ارز؛ مثل SOL" dir="auto"><button type="button" id="adminAssetSearchBtn">جست‌وجو در کاتالوگ</button></div><div id="adminAssetCandidates" class="market-list"><div class="muted small">برای جست‌وجو، نام یا نماد ارز را وارد کنید.</div></div><div class="detail-section"><h4>ارزهای اضافه‌شده توسط مدیر</h4><div id="adminAssetListings" class="market-list"><div class="muted small">در حال دریافت فهرست…</div></div></div><div id="adminAssetMsg" class="notice hidden" role="status"></div><div class="detail-section"><div class="section-title"><h3>بررسی و فعال‌سازی جفت‌ارزها</h3><button type="button" class="secondary" id="adminPairReviewRefreshBtn">بررسی دوباره قیمت‌ها</button></div><div class="notice">فعال‌سازی خودکار جفت‌ارزهای کشف‌شده: قیمت CoinGecko تازه‌تر از ۲ دقیقه، داده کاتالوگ تازه‌تر از ۲۴ ساعت، حجم ۲۴ساعته حداقل یک میلیون دلار، رتبه بازار حداکثر ۲۰۰۰ (در صورت وجود)، تطبیق یکتای نماد و مشاهده فعال از منبع صرافی در ۴۸ ساعت اخیر. این فرایند هر دقیقه اجرا می‌شود و تأیید مدیر نمی‌خواهد.</div><div id="adminPairMsg" class="notice hidden" role="status"></div><div id="adminPairReview" class="market-list"><div class="muted small">برای بررسی وضعیت جفت‌ارزها، فهرست را به‌روزرسانی کنید.</div></div></div></div></section><section id="tab-settings" class="card hidden"><div class="section-title"><h2>تنظیمات برنامه</h2><span class="live">شخصی‌سازی DigiArz</span></div><div id="accountStatusBox" class="notice hidden" role="status"></div><div id="deactivateAccountPanel" class="setting-row"><div><strong>وضعیت حساب</strong><small>با غیرفعال‌سازی، ورود به امکانات حساب و انجام معامله متوقف می‌شود؛ اطلاعات هویتی، کیف پول و سوابق مالی حذف نمی‌شوند.</small></div><button id="deactivateAccountBtn" class="danger" type="button">غیرفعال‌سازی حساب</button></div><div id="reactivateAccountPanel" class="setting-row hidden" style="margin-top:12px"><div style="flex:1"><strong>فعال‌سازی دوباره حساب</strong><small>برای امنیت، رمز عبور را دوباره وارد کنید. احراز هویت تازه لازم است.</small><input id="reactivatePassword" type="password" aria-label="رمز عبور فعلی برای فعال‌سازی دوباره حساب" autocomplete="current-password" placeholder="رمز عبور فعلی" dir="ltr" style="margin-top:9px"></div><button id="reactivateAccountBtn" type="button">فعال‌سازی حساب</button></div><div id="accountActionMsg" class="notice hidden" role="status"></div><div class="settings-grid" style="margin-top:14px"><div class="setting-row theme-setting-row"><div><strong>پوسته برنامه</strong><small>یکی از دو فضای بصری DigiArz را انتخاب کنید؛ انتخاب شما روی همین دستگاه ذخیره می‌شود.</small></div><div class="theme-choice-group" role="group" aria-label="انتخاب پوسته"><button type="button" data-theme-choice="light" aria-pressed="false">☀ روشن</button><button type="button" data-theme-choice="dark" aria-pressed="false">☾ تاریک</button></div><button id="themeToggle" class="theme-switch theme-cycle-button" type="button">تغییر تم</button></div><div class="setting-row"><div><strong>زبان رابط کاربری</strong><small>زبان فعلی برنامه فارسی است.</small></div><span class="tag">فارسی</span></div><div class="setting-row"><div><strong>نوع حساب</strong><small>تمام موجودی‌ها و معاملات این نسخه مجازی هستند.</small></div><span class="tag">DEMO</span></div><div class="setting-row"><div><strong>اطلاعات نسخه</strong><small>DigiArz · نسخه آزمایشی وب سازگار با اندروید</small></div><span class="muted small">Account controls</span></div></div><div class="notice" style="margin-top:14px">تنظیمات ظاهری فقط روی دستگاه و مرورگر فعلی ذخیره می‌شوند. غیرفعال‌سازی حساب اطلاعات هویتی و سوابق معاملات را حفظ می‌کند.</div></section>
 </main>
-<div class="footer">DigiArz Demo · پول واقعی و واریز/برداشت واقعی در این نسخه وجود ندارد.<br>این نسخه برای آزمایش رابط کاربری و معاملات مجازی است.</div>
+
 </div>
 
 <script src="./src/decimal.js"></script>
