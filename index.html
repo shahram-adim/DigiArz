@@ -10207,6 +10207,79 @@ html body #tab-markets #marketList.market-list>.coin{
 html body :is(.debug-banner,.debug-label,.dev-watermark,.build-watermark,.build-info,.build-label,.code-watermark,.source-watermark,[data-debug="true"]){display:none!important}
 </style>
 
+
+<style id="digiarz-verified-light-auth-market-final-20261230">
+/* Auth light palette: override every legacy cinematic dark-gold text token. */
+html body.light-theme #authView,
+html body.light-theme #authView .auth-form,
+html body.light-theme #authView .auth-form :is(h1,h2,h3,p,small,label,strong,b,span,div){
+ opacity:1!important;text-shadow:none!important;
+}
+html body.light-theme #authView .auth-form h2{color:#14243b!important}
+html body.light-theme #authView .auth-form :is(.auth-kicker,.auth-form-secure,.auth-security,.auth-form-toolbar,.auth-form-toolbar *,label){color:#263b55!important}
+html body.light-theme #authView .auth-form .auth-intro{color:#40536e!important}
+html body.light-theme #authView .auth-form .auth-kicker{color:#80580e!important}
+html body.light-theme #authView .auth-form .auth-security{background:#edf3f9!important;border:1px solid #cbd8e6!important}
+html body.light-theme #authView .auth-form input,
+html body.light-theme #authView .auth-form input::placeholder{color:#14243b!important;opacity:1!important}
+html body.light-theme #authView .auth-form input{background:#fff!important;border:1px solid #9fb2c8!important}
+html body.light-theme #authView .auth-form #forgotBtn,
+html body.light-theme #authView .auth-form #signupBtn{color:#24513f!important}
+html body.light-theme #authView .auth-form #loginBtn{color:#1b1a17!important}
+html body.light-theme #authView :is(.auth-brand,.auth-brand strong,.scene-brand,.scene-brand strong,.scene-caption b){color:#14243b!important}
+html body.light-theme #authView :is(.auth-copy,.scene-brand small,.scene-caption small){color:#40536e!important}
+html body.light-theme #authView :is(.auth-kicker,.scene-caption span){color:#80580e!important}
+
+/* Dashboard market typography and asset logo sizing. */
+html body #tab-dashboard #dashboardMarketPreview .da-market-logo,
+html body #tab-dashboard #dashboardMarketPreview .da-market-logo-inner{width:42px!important;height:42px!important;flex-basis:42px!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:14px!important;font-weight:900!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{font-size:11px!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-change{font-size:12px!important;font-weight:900!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:15px!important;font-weight:950!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:12px!important;font-weight:900!important}
+
+/* Market rows: same visual hierarchy as dashboard, with the sparkline visible on mobile too. */
+html body #tab-markets #marketList.market-list{display:grid!important;overflow:visible!important;grid-template-columns:minmax(0,1fr)!important}
+html body #tab-markets #marketList .coin{
+ display:grid!important;direction:ltr!important;
+ grid-template-columns:30px minmax(100px,1.2fr) 58px 64px minmax(105px,1fr)!important;
+ grid-template-areas:"favorite identity change spark price"!important;
+ align-items:center!important;gap:8px!important;min-width:0!important;
+}
+html body #tab-markets #marketList .coin>.favorite-btn{grid-area:favorite!important}
+html body #tab-markets #marketList .coin>.coin-identity{grid-area:identity!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important}
+html body #tab-markets #marketList .coin>.coin-sparkline{grid-area:spark!important;display:block!important;width:64px!important;max-width:64px!important;height:28px!important;min-width:0!important;visibility:visible!important;opacity:1!important}
+html body #tab-markets #marketList .coin>.coin-change-wrap{grid-area:change!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-self:center!important;min-width:0!important}
+html body #tab-markets #marketList .coin>.price-stack{grid-area:price!important;display:flex!important;align-items:flex-end!important;min-width:0!important}
+html body #tab-markets #marketList .coin .coin-icon{width:38px!important;height:38px!important;flex-basis:38px!important}
+html body #tab-markets #marketList .coin .coin-name-fa{font-size:13px!important;font-weight:900!important;color:var(--text)!important}
+html body #tab-markets #marketList .coin .coin-symbol-en{font-size:10px!important;font-weight:800!important}
+html body #tab-markets #marketList .coin .price-usd{font-size:14px!important;font-weight:950!important}
+html body #tab-markets #marketList .coin .price-toman{font-size:12px!important;font-weight:900!important}
+@media(max-width:700px){
+ html body #tab-markets #marketList .coin{
+  grid-template-columns:25px minmax(86px,1.15fr) 48px 42px minmax(84px,1fr)!important;
+  grid-template-areas:"favorite identity change spark price"!important;
+  gap:5px!important;padding:10px 7px!important;min-height:72px!important;
+ }
+ html body #tab-markets #marketList .coin>.coin-sparkline{display:block!important;width:42px!important;max-width:42px!important;height:25px!important}
+ html body #tab-markets #marketList .coin .coin-icon{width:32px!important;height:32px!important;flex-basis:32px!important}
+ html body #tab-markets #marketList .coin .coin-name-fa{font-size:11px!important}
+ html body #tab-markets #marketList .coin .coin-symbol-en{font-size:9px!important}
+ html body #tab-markets #marketList .coin .price-usd{font-size:11px!important}
+ html body #tab-markets #marketList .coin .price-toman{font-size:10px!important}
+ html body #tab-markets #marketList .coin .coin-change{font-size:9px!important;min-width:0!important;padding:3px!important}
+}
+@media(max-width:360px){
+ html body #tab-markets #marketList .coin{grid-template-columns:22px minmax(72px,1fr) 42px 34px minmax(76px,1fr)!important;gap:3px!important}
+ html body #tab-markets #marketList .coin>.coin-sparkline{width:34px!important;max-width:34px!important}
+}
+
+/* Hide residual developer/build annotations without hiding user-facing page content. */
+html body :is(.debug-banner,.debug-label,.debug-info,.debug-overlay,.dev-watermark,.dev-banner,.build-watermark,.build-info,.build-label,.build-meta,.version-stamp,.source-watermark,[data-debug="true"],[data-build-info],[data-dev-only]){display:none!important}
+</style>
+
 </body>
 </html>
 +formatNum(row.price,12);
