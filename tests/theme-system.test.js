@@ -59,5 +59,5 @@ test('Indigo Glass uses a restrained premium light palette across the runtime', 
   }
   assert.match(block, /color-scheme:light/, 'Indigo Glass uses a light color scheme');
   assert.ok(block.includes('#authView>.auth-form'), 'Indigo Glass also covers the actual login form');
-  assert.match(html, /luxury:'ایندیگو شیشه‌ای'/, 'theme switch uses the new Indigo Glass name');
+  assert.doesNotMatch(html, /data-theme-choice="luxury"/, 'the third theme is not selectable');
 });
