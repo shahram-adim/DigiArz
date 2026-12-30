@@ -32,6 +32,7 @@ test('dashboard asset rows preserve visible identity and authoritative RTL colum
   const style = html.slice(styleStart, headEnd);
   assert.match(style, /grid-template-columns:30px 34px minmax\(88px,1fr\) minmax\(58px,76px\) minmax\(112px,auto\)!important/);
   assert.match(style, /\.da-market-identity\{[\s\S]*?visibility:visible!important/);
+  assert.match(style, /padding-right:6px!important/);
 });
 
 test('dashboard and trade views do not expose redundant English layout/debug labels', () => {
