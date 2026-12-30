@@ -10109,6 +10109,104 @@ html body.light-theme #authView .auth-form input::placeholder {color:#5b6e83!imp
 html body.light-theme #authView .auth-form .auth-security {background:#edf3f9!important;border:1px solid #cbd8e6!important}
 </style>
 
+
+<style id="digiarz-market-auth-contrast-row-final-20261230">
+/* Login and all light-theme pages: opaque, high-contrast typography. */
+html body.light-theme,html body.light-theme main,html body.light-theme .card,
+html body.light-theme #authView,html body.light-theme #appView{
+ color:#17263b!important;
+}
+html body.light-theme :is(h1,h2,h3,h4,p,label,small,strong,b,span,td,th,.muted,.small,.market-head,.market-note,.chart-caption,.auth-intro,.auth-copy,.auth-security,.auth-form-toolbar){
+ opacity:1!important;text-shadow:none!important;
+}
+html body.light-theme :is(.muted,.small,.market-head,.market-note,.chart-caption,.auth-intro,.auth-copy,.auth-security,.auth-form-toolbar,.field label){color:#344b65!important}
+html body.light-theme :is(.price-usd,.price-toman,.da-market-price,.da-market-toman,.coin .price,.coin .toman,.stat .value,.performance-item strong){
+ opacity:1!important;font-weight:800!important;text-shadow:none!important;
+}
+html body.light-theme .price-usd,html body.light-theme .da-market-price,
+html body.light-theme .coin .price{color:#14243b!important}
+html body.light-theme .price-toman,html body.light-theme .da-market-toman,
+html body.light-theme .coin .toman{color:#08764e!important}
+html body.light-theme .coin,html body.light-theme .da-market-coin-card,
+html body.light-theme .stat,html body.light-theme .performance-item{
+ background:#fff!important;border-color:#cbd7e5!important;color:#17263b!important;
+ box-shadow:0 2px 9px rgba(25,45,70,.07)!important;
+}
+html body.light-theme #authView .auth-form,
+html body.light-theme #authView .auth-form *{opacity:1!important;text-shadow:none!important}
+html body.light-theme #authView .auth-form :is(h2,.auth-intro,.auth-kicker,.field label,.auth-security,.auth-form-toolbar,.auth-form-secure){color:#182c43!important}
+html body.light-theme #authView .auth-form input,
+html body.light-theme #authView .auth-form select{
+ color:#14243b!important;background:#fff!important;border:1px solid #9fb2c8!important;
+}
+html body.light-theme #authView .auth-form input::placeholder{color:#526981!important;opacity:1!important}
+
+/* Dashboard: larger coin mark, name and prices beside the favorite star. */
+#tab-dashboard #dashboardMarketPreview .da-market-logo,
+#tab-dashboard #dashboardMarketPreview .da-market-logo-inner{
+ width:38px!important;height:38px!important;flex-basis:38px!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:13px!important;font-weight:900!important}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{font-size:10px!important}
+#tab-dashboard #dashboardMarketPreview .da-market-row-change{font-size:11px!important}
+#tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:13px!important;font-weight:900!important}
+#tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:11px!important;font-weight:800!important}
+@media(max-width:420px){
+ #tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{
+  grid-template-columns:27px minmax(0,1fr) 55px minmax(105px,1fr)!important;gap:5px!important;
+ }
+ #tab-dashboard #dashboardMarketPreview .da-market-logo,
+ #tab-dashboard #dashboardMarketPreview .da-market-logo-inner{width:34px!important;height:34px!important;flex-basis:34px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:11px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:11px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:10px!important}
+}
+
+/* Full market rows mirror dashboard order and include the live 24h sparkline. */
+html body #tab-markets #marketList.market-list>.coin{
+ display:grid!important;direction:ltr!important;
+ grid-template-columns:30px minmax(115px,1.25fr) minmax(105px,.9fr) 62px 58px!important;
+ grid-template-areas:"favorite identity price change spark"!important;
+ align-items:center!important;gap:9px!important;min-width:0!important;
+ width:100%!important;padding:11px 12px!important;min-height:68px!important;
+ border-radius:13px!important;overflow:hidden!important;
+}
+#tab-markets #marketList>.coin>.favorite-btn{grid-area:favorite!important;justify-self:center!important}
+#tab-markets #marketList>.coin>.coin-identity{grid-area:identity!important;direction:ltr!important;flex-direction:row!important;justify-content:flex-start!important;min-width:0!important;gap:8px!important}
+#tab-markets #marketList>.coin>.coin-identity .coin-icon{width:38px!important;height:38px!important;flex-basis:38px!important;margin:0!important}
+#tab-markets #marketList>.coin>.coin-identity .coin-name-stack{min-width:0!important;display:flex!important;flex-direction:column!important}
+#tab-markets #marketList>.coin>.coin-identity .coin-name-fa{font-size:13px!important;font-weight:900!important;white-space:nowrap!important}
+#tab-markets #marketList>.coin>.coin-identity .coin-symbol-en{font-size:10px!important}
+#tab-markets #marketList>.coin>.price-stack{grid-area:price!important;min-width:0!important;align-items:flex-start!important;gap:4px!important}
+#tab-markets #marketList>.coin .price-usd{font-size:13px!important;font-weight:900!important}
+#tab-markets #marketList>.coin .price-toman{font-size:11px!important;font-weight:900!important}
+#tab-markets #marketList>.coin .coin-source{font-size:9px!important;white-space:normal!important}
+#tab-markets #marketList>.coin>.coin-change-wrap{grid-area:change!important;min-width:0!important;text-align:center!important}
+#tab-markets #marketList>.coin .coin-change-label{display:block!important;font-size:9px!important}
+#tab-markets #marketList>.coin .coin-change{font-size:11px!important;min-width:0!important}
+#tab-markets #marketList>.coin>.coin-sparkline{grid-area:spark!important;display:block!important;width:58px!important;height:28px!important;min-width:0!important}
+#tab-markets #marketList>.coin>.coin-sparkline svg{width:100%!important;height:100%!important;display:block!important}
+@media(max-width:520px){
+ html body #tab-markets #marketList.market-list>.coin{
+  grid-template-columns:25px minmax(90px,1.1fr) minmax(95px,.9fr) 52px 44px!important;
+  gap:5px!important;padding:9px 6px!important;
+ }
+ #tab-markets #marketList>.coin>.coin-identity .coin-icon{width:32px!important;height:32px!important;flex-basis:32px!important}
+ #tab-markets #marketList>.coin>.coin-identity .coin-name-fa{font-size:11px!important}
+ #tab-markets #marketList>.coin .price-usd{font-size:10px!important}
+ #tab-markets #marketList>.coin .price-toman{font-size:10px!important}
+ #tab-markets #marketList>.coin>.coin-sparkline{width:44px!important;height:24px!important}
+ #tab-markets #marketList>.coin .coin-change{font-size:9px!important;padding:3px!important}
+}
+@media(max-width:360px){
+ html body #tab-markets #marketList.market-list>.coin{grid-template-columns:23px minmax(78px,1fr) minmax(82px,.9fr) 45px 36px!important;gap:3px!important}
+ #tab-markets #marketList>.coin>.coin-sparkline{width:36px!important}
+}
+
+/* Remove stray development/build labels from every page footer area. */
+html body :is(.debug-banner,.debug-label,.dev-watermark,.build-watermark,.build-info,.build-label,.code-watermark,.source-watermark,[data-debug="true"]){display:none!important}
+</style>
+
 </body>
 </html>
 +formatNum(row.price,12);
@@ -17562,7 +17660,7 @@ html body.light-theme #authView .auth-form .auth-security {background:#edf3f9!im
 
 
 <style id="digiarz-dashboard-ltr-order-fix-20261230">
-<!-- DIGIARZ-DASHBOARD-LTR-ORDER-FIX-20261230 -->
+/* Dashboard row order fix */
 /* Dashboard rows read strictly left-to-right: favorite, logo/name, change, USD/Toman. */
 #tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{
  display:grid!important;direction:ltr!important;
