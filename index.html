@@ -4055,7 +4055,7 @@ function renderDashboardMarketPreview(){
  }
  filters?.querySelectorAll('[data-dash-market-filter]').forEach(button=>{const active=button.dataset.dashMarketFilter===dashboardMarketFilter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false')});
  const q=String(search?.value||'').trim().toLocaleLowerCase('fa-IR'),sortMode=sort?.value||'volume';
- let rows=(marketRows||[]).map(item=>{const t=getFreshMarketTicker(item),live=Number(t?.last),price=getTrustedMarketPrice(item),change=getMarketChange24h(item),volume=Number(t?.quoteVolume);return {item,t,price,live:Number.isFinite(live)&&live>0,change,volume:Number.isFinite(volume)?volume:0}}).filter(x=>Number.isFinite(x.price)&&x.price>0);
+ let rows=(marketRows||[]).map(item=>{const t=getFreshMarketTicker(item),live=Number(t?.last),price=getTrustedMarketPrice(item),change=getMarketChange24h(item),volume=Number(t?.quoteVolume);return {item,price,live:Number.isFinite(live)&&live>0,change,volume:Number.isFinite(volume)?volume:0}}).filter(x=>Number.isFinite(x.price)&&x.price>0);
  if(q)rows=rows.filter(x=>{const symbol=String(x.item.symbol||''),base=symbol.replace(/USDT$/i,''),fa=persianCoinName(symbol)||'',en=String(x.item.name||coinInfo[base]?.name||'');return (symbol+' '+base+' '+fa+' '+en).toLocaleLowerCase('fa-IR').includes(q)});
  if(dashboardMarketFilter==='gainers')rows=rows.filter(x=>x.change!==null&&x.change>0);
  else if(dashboardMarketFilter==='losers')rows=rows.filter(x=>x.change!==null&&x.change<0);
@@ -4068,24 +4068,21 @@ function renderDashboardMarketPreview(){
  if(!visible.length){const empty=document.createElement('div');empty.className='da-market-empty';empty.textContent='با این جست‌وجو یا فیلتر، ارزی با قیمت معتبر پیدا نشد.';root.append(empty);if(more)more.hidden=true;if(stamp)stamp.textContent='برای نمایش قیمت، داده معتبر بازار لازم است.';return}
  const fragment=document.createDocumentFragment();
  for(const row of visible){
-  const symbol=String(row.item.symbol||''),base=symbol.replace(/USDT$/i,''),card=document.createElement('article');card.className='dashboard-market-coin da-market-coin-card';
-  const top=document.createElement('div');top.className='da-market-card-top';
-  const identity=document.createElement('button');identity.type='button';identity.className='da-market-identity';identity.setAttribute('aria-label','نمایش نمودار '+base);identity.addEventListener('click',()=>openChart(symbol));
-  const logo=document.createElement('span');logo.className='da-market-logo';logo.innerHTML=coinLogo(base,'da-market-logo-inner',row.item.image_url);
-  const nameWrap=document.createElement('span');nameWrap.className='da-market-name-wrap';const name=document.createElement('b');name.textContent=persianCoinName(symbol)||base;const ticker=document.createElement('small');ticker.textContent=base+'/USDT';nameWrap.append(name,ticker);identity.append(logo,nameWrap);
+  const symbol=String(row.item.symbol||''),base=symbol.replace(/USDT$/i,''),item=row.item;
+  const line=document.createElement('article');line.className='dashboard-market-coin da-market-coin-card';
   const fav=document.createElement('button');fav.type='button';fav.className='da-market-favorite';const isFav=isFavoriteSymbol(symbol);fav.textContent=isFav?'★':'☆';fav.setAttribute('aria-label',isFav?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها');fav.setAttribute('aria-pressed',isFav?'true':'false');fav.addEventListener('click',()=>{toggleFavoriteSymbol(symbol);renderDashboardMarketPreview();renderMarkets()});
-  top.append(fav,identity);
-  const price=document.createElement('strong');price.className='da-market-price';price.textContent='$'+formatNum(row.price,12);
-  const toman=document.createElement('small');toman.className='da-market-toman';toman.textContent=currentFxIsValid?formatNum(row.price*currentFxRate,0)+' تومان':'نرخ تومان ناموجود';toman.style.color='var(--green)';
-  const foot=document.createElement('div');foot.className='da-market-card-foot';const change=document.createElement('span');change.className='da-market-change '+(row.change===null?'':row.change>0?'pos':row.change<0?'neg':'');change.textContent=(row.change===null?'→ ':row.change>0?'▲ ':row.change<0?'▼ ':'→ ')+(row.change===null?'تغییر ۲۴ساعته ناموجود':(row.change>0?'+':'')+formatNum(row.change,2)+'٪ · ۲۴ ساعت');
-  foot.append(change);
-  const spark=document.createElement('span');spark.className='coin-sparkline da-market-sparkline';spark.dataset.symbol=symbol;spark.setAttribute('aria-label','نمودار تغییرات ۲۴ ساعته');
-  card.append(top,spark,price,toman,foot);fragment.append(card);
+  const logo=document.createElement('span');logo.className='da-market-logo';logo.innerHTML=coinLogo(base,'da-market-logo-inner',item.image_url);
+  const identity=document.createElement('button');identity.type='button';identity.className='da-market-identity';identity.setAttribute('aria-label','نمایش نمودار '+base);identity.addEventListener('click',()=>openChart(symbol));
+  const names=document.createElement('span');names.className='da-market-name-wrap';const fa=document.createElement('b');fa.textContent=persianCoinName(symbol)||base;const en=document.createElement('small');en.textContent=base;names.append(fa,en);identity.append(logo,names);
+  const change=document.createElement('strong');change.className='da-market-change '+(row.change===null?'':row.change>0?'pos':row.change<0?'neg':'');change.textContent=row.change===null?'—':(row.change>0?'+':'')+formatNum(row.change,2)+'٪';
+  const prices=document.createElement('span');prices.className='da-market-prices';
+  const usd=document.createElement('strong');usd.className='da-market-price';usd.textContent='$'+formatNum(row.price,12);
+  const toman=document.createElement('small');toman.className='da-market-toman';toman.textContent=currentFxIsValid?formatNum(row.price*currentFxRate,0)+' تومان':'— تومان';prices.append(usd,toman);
+  line.append(fav,logo,identity,change,prices);fragment.append(line);
  }
  root.append(fragment);
- observeMarketSparklines(root);
- if(more){more.hidden=total<=visible.length;more.innerHTML='نمایش '+Math.min(8,total-visible.length).toLocaleString('fa-IR')+' ارز دیگر <i data-lucide="chevron-down"></i>'}
- if(stamp){const liveRows=visible.filter(x=>x.live),fetchedAt=Number(marketTickerLastFetchedAt)||0,age=fetchedAt?Math.max(0,Date.now()-fetchedAt):Infinity,fresh=Number.isFinite(age)&&age<=120000;stamp.textContent=liveRows.length+' قیمت زنده از '+visible.length+' ارز نمایش‌داده‌شده · '+(fresh?'به‌روزرسانی فید: '+new Date(fetchedAt).toLocaleTimeString('fa-IR'):'زمان تازگی فید تأیید نشده')+' · قیمت نمایش داده‌شده تضمین اجرای سفارش نیست.';stamp.style.color=fresh?'var(--green)':'var(--muted)'}
+ if(more){more.hidden=total<=visible.length;more.textContent='نمایش '+Math.min(8,total-visible.length).toLocaleString('fa-IR')+' ارز دیگر'}
+ if(stamp){const liveRows=visible.filter(x=>x.live),fetchedAt=Number(marketTickerLastFetchedAt)||0,age=fetchedAt?Math.max(0,Date.now()-fetchedAt):Infinity,fresh=Number.isFinite(age)&&age<=120000;stamp.textContent=liveRows.length+' قیمت زنده از '+visible.length+' ارز نمایش‌داده‌شده · '+(fresh?'به‌روزرسانی فید: '+new Date(fetchedAt).toLocaleTimeString('fa-IR'):'زمان تازگی فید تأیید نشده');stamp.style.color=fresh?'var(--green)':'var(--muted)'}
  renderLucideIcons();
 }
 function renderDashboardSummary(){renderDashboardMarketPreview();const count=$('dashboardMarketCount'),fx=$('dashboardFxRate'),prices=$('dashboardPriceCount'),note=$('dashboardMarketNote');if(count)count.textContent=formatNum(marketRows.length,0);if(fx)fx.textContent=currentFxIsValid?formatNum(currentFxRate,0)+' تومان':'نامعتبر / ناموجود';let validPriceCount=0;for(const item of marketRows){if(getTrustedMarketPrice(item)!==null)validPriceCount++}if(prices)prices.textContent=formatNum(validPriceCount,0);if(note)note.textContent=currentFxIsValid?'نرخ تبدیل تومان معتبر است؛ قیمت‌ها از فهرست فعال بازار خوانده می‌شوند.':'نرخ تبدیل تومان در حال حاضر معتبر نیست؛ ارزش تومانی دارایی‌ها نمایش داده نمی‌شود.'}
@@ -5951,6 +5948,67 @@ html body #tab-markets #marketList>.coin .price-toman{font-size:10px!important;c
 #tab-markets #marketList>.coin{border-inline:0!important;border-top:0!important;border-radius:0!important}
 </style>
 
+
+<style id="digiarz-dashboard-row-final-20261230">
+/* One authoritative dashboard asset row: star, logo, identity, change, USD + toman. */
+#tab-dashboard #dashboardMarketPreview.dashboard-market-preview{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+ margin-top:10px!important;min-width:0!important;
+}
+#tab-dashboard #dashboardMarketPreview .dashboard-market-coin{
+ direction:rtl!important;display:grid!important;
+ grid-template-columns:30px 34px minmax(82px,1fr) minmax(58px,76px) minmax(112px,auto)!important;
+ align-items:center!important;gap:8px!important;min-width:0!important;
+ width:100%!important;margin:0!important;padding:10px 4px!important;
+ text-align:right!important;border:0!important;border-bottom:1px solid var(--line)!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-favorite{
+ grid-column:1;grid-row:1;width:28px;height:28px;padding:0!important;
+ display:flex;align-items:center;justify-content:center;background:transparent!important;
+ border:0!important;box-shadow:none!important;color:var(--ui-accent,#c99b35)!important;font-size:20px!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-logo{
+ grid-column:2;grid-row:1;width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-logo-inner,
+#tab-dashboard #dashboardMarketPreview .da-market-logo-inner img{
+ width:100%;height:100%;object-fit:contain;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-identity{
+ grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-start;gap:7px;
+ min-width:0;padding:0!important;text-align:right;background:transparent!important;border:0!important;
+ box-shadow:none!important;color:var(--text)!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-identity .da-market-logo{display:none!important}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:12px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{font-size:10px;color:var(--muted);direction:ltr;text-align:right}
+#tab-dashboard #dashboardMarketPreview .da-market-change{
+ grid-column:4;grid-row:1;display:block;min-width:0;text-align:center!important;
+ direction:ltr;font-size:11px;font-weight:850;white-space:nowrap;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-prices{
+ grid-column:5;grid-row:1;display:flex;flex-direction:column;align-items:flex-end;
+ justify-content:center;gap:3px;min-width:0;font-variant-numeric:tabular-nums;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-price{font-size:12px;direction:ltr;white-space:nowrap;color:var(--text)}
+#tab-dashboard #dashboardMarketPreview .da-market-toman{font-size:10px;white-space:nowrap;color:var(--ui-accent-2,var(--muted))}
+@media(max-width:420px){
+ #tab-dashboard #dashboardMarketPreview .dashboard-market-coin{
+  grid-template-columns:26px 30px minmax(68px,1fr) 52px minmax(96px,auto)!important;
+  gap:5px!important;padding:9px 1px!important;
+ }
+ #tab-dashboard #dashboardMarketPreview .da-market-favorite{width:25px;height:25px;font-size:18px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-logo{width:27px;height:27px}
+ #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:11px}
+ #tab-dashboard #dashboardMarketPreview .da-market-change{font-size:10px}
+ #tab-dashboard #dashboardMarketPreview .da-market-price{font-size:10px}
+ #tab-dashboard #dashboardMarketPreview .da-market-toman{font-size:9px}
+}
+</style>
 </body>
 
 <!-- DIGIARZ-LOGIN-FINAL-THEME-CONSISTENCY-20261220 -->
