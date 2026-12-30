@@ -122,7 +122,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
           security: getComputedStyle(document.querySelector('#authView .auth-form .auth-security')).color
         }));
         for (const [part, color] of Object.entries(contrast)) {
-          const channels = color.match(/\\d+/g)?.map(Number) || [];
+          const channels = color.startsWith('rgb(') ? color.slice(4, -1).split(',').map(value => Number(value.trim())) : [];
           assert.equal(channels.length, 3, 'light auth ' + part + ' must resolve to an RGB color; got ' + color);
           assert.ok(channels.every(channel => channel <= 100),
             'light auth ' + part + ' must remain dark and readable; got ' + color);
