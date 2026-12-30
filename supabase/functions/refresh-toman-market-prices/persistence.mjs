@@ -46,3 +46,20 @@ export function summarizeProviderResults(results, providerNames) {
     return { provider, ok: false, count: 0, error_code: classifyProviderError(result.reason) };
   });
 }
+
+
+export function buildTomanRefreshStatus({ pricesSaved = 0, historySaved = 0, historyWarning = null, cached = false, priceWriteFailed = false } = {}) {
+  if (cached) {
+    return { success: true, prices_saved: 0, history_saved: 0, history_status: "skipped_cached", history_complete: false, cached: true };
+  }
+  if (priceWriteFailed) {
+    return { success: false, prices_saved: 0, history_saved: 0, history_status: "not_attempted", history_complete: false };
+  }
+  return {
+    success: true,
+    prices_saved: pricesSaved,
+    history_saved: historySaved,
+    history_status: historyWarning ? "failed" : "saved",
+    history_complete: !historyWarning,
+  };
+}
