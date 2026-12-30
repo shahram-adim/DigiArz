@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, summarizeProviderResults } from "./persistence.mjs";
+import { buildTomanPriceUpsertRequest, dedupeTomanPriceRows, parseBit24TomanMarkets, parseKifpoolTomanCoins, summarizeProviderResults } from "./persistence.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -30,9 +30,9 @@ const numberOrNull = (...values: unknown[]): number | null => {
 
 const validAsset = (value: string) => /^[A-Z0-9]{2,20}$/.test(value);
 
-async function getJson(url: string, provider: string) {
+async function getJson(url: string, provider: string, extraHeaders: Record<string, string> = {}) {
   const response = await fetch(url, {
-    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0" },
+    headers: { accept: "application/json", "user-agent": "DigiArz-Toman-Market/1.0", ...extraHeaders },
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error(provider + " HTTP " + response.status);
@@ -166,6 +166,75 @@ async function fetchBitpin(fetchedAt: string) {
   return rows;
 }
 
+
+
+const KIFPOOL_HEADER_COINS_BODY = {
+  operationName: "headerCoins",
+  variables: { search: "", offset: 0, limit: 2000 },
+  extensions: { persistedQuery: { version: 1, sha256Hash: "bb149e99c1d2da2ca162085286128da78a9bd3936198e47e28028e20961f6f3c" } },
+};
+
+async function fetchKifpool(fetchedAt: string, supabaseUrl: string, serviceHeaders: Record<string, string>) {
+  // Read the canonical active crypto catalog, not provider observations or ticker names.
+  const catalogRows: any[] = [];
+  const pageSize = 1000;
+  for (let offset = 0; offset < 25000; offset += pageSize) {
+    const catalogResponse = await fetch(
+      supabaseUrl + "/rest/v1/crypto_assets?select=symbol&is_active=eq.true&order=symbol.asc&limit=" + pageSize,
+      {
+        headers: { ...serviceHeaders, Range: String(offset) + "-" + String(offset + pageSize - 1) },
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!catalogResponse.ok) throw new Error("Could not read canonical crypto allowlist for Kifpool");
+    const page = await catalogResponse.json();
+    if (!Array.isArray(page)) throw new Error("Canonical crypto allowlist response is invalid");
+    catalogRows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  if (catalogRows.length >= 25000) throw new Error("Canonical crypto allowlist exceeded the safe pagination ceiling");
+  const allowedAssets = new Set(
+    catalogRows
+      .map((row: any) => String(row?.symbol ?? "").trim().toUpperCase())
+      .filter((symbol: string) => /^[A-Z0-9]{2,20}$/.test(symbol)),
+  );
+  if (!allowedAssets.size) throw new Error("Kifpool crypto allowlist is empty");
+  const response = await fetch("https://kifpool.me/api/graphql", {
+    method: "POST",
+    headers: {
+      accept: "application/json", "content-type": "application/json",
+      origin: "https://kifpool.me", referer: "https://kifpool.me/markets",
+      "user-agent": "DigiArz-Toman-Market/1.0",
+    },
+    body: JSON.stringify(KIFPOOL_HEADER_COINS_BODY),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error("Kifpool HTTP " + response.status);
+  const rows = parseKifpoolTomanCoins(await response.json(), fetchedAt, allowedAssets);
+  if (!rows.length) throw new Error("Kifpool returned no allowlisted crypto prices");
+  return rows;
+}
+
+async function fetchBit24(fetchedAt: string, apiKey: string) {
+  if (!apiKey.trim()) throw new Error("Bit24 API key not configured");
+  const allRows: any[] = [];
+  let lastPage = 1;
+  for (let page = 1; page <= Math.min(lastPage, 20); page++) {
+    const url = new URL("https://rest.bit24.cash/pro/capi/v2/markets");
+    url.searchParams.set("quote_coin_symbol", "IRT");
+    url.searchParams.set("page", String(page));
+    url.searchParams.set("per_page", "100");
+    const payload = await getJson(url.toString(), "Bit24", { "X-BIT24-APIKEY": apiKey });
+    if (payload?.success !== true || !Array.isArray(payload?.data?.results)) {
+      throw new Error("Bit24 returned an invalid markets response");
+    }
+    lastPage = Math.max(1, Math.min(20, Number(payload.data.last_page) || 1));
+    allRows.push(...parseBit24TomanMarkets(payload, fetchedAt));
+  }
+  if (!allRows.length) throw new Error("Bit24 returned no valid IRT-quoted crypto markets");
+  return allRows;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
@@ -209,10 +278,13 @@ Deno.serve(async (req: Request) => {
 
     stage = "provider_fetch";
     const fetchedAt = new Date().toISOString();
+    const bit24ApiKey = Deno.env.get("BIT24_API_KEY") || "";
     const sourceResults = await Promise.allSettled([
       fetchNobitex(fetchedAt), fetchWallex(fetchedAt), fetchBitpin(fetchedAt),
+      fetchBit24(fetchedAt, bit24ApiKey),
+      Promise.reject(new Error("Kifpool Toman endpoint is unverified: public developer docs currently document BTCUSDT, not an IRT/Toman market feed")),
     ]);
-    const sourceNames = ["nobitex", "wallex", "bitpin"];
+    const sourceNames = ["nobitex", "wallex", "bitpin", "bit24", "kifpool"];
     const providerSummary = summarizeProviderResults(sourceResults, sourceNames);
     const sources: Record<string, { ok: boolean; count: number; error?: string }> = {};
     const collectedRows: any[] = [];

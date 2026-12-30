@@ -92,7 +92,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.ok(state.bg && state.text && state.accent, theme + ' semantic tokens must resolve');
       if (theme === 'luxury') {
         assert.equal(state.bg, '#f7f4ec', 'Pearl Glass background is a soft warm neutral light');
-        assert.equal(state.accent2, '#7185df', 'Indigo Glass active accents are refined indigo');
+        assert.equal(state.accent2, '#9a8a62', 'Pearl Glass secondary accent is restrained antique gold');
       }
       paletteSnapshots[theme] = state;
 
@@ -122,15 +122,15 @@ test('real browser navigation and theme controls render every DigiArz view', asy
         document.getElementById('appView')?.classList.add('app-view-active');
       });
 
-      // Open an actual market row through its production click handler.
-      // openChart() routes to Trade and loads the selected asset detail/chart.
+      // Skip the non-tradable USDT reference row (rendered as data-symbol="USDT") and open a real market pair through its production click handler.
+      // openChart() routes to the dedicated asset-detail view and loads its chart.
       await page.locator('.tabs [data-tab="markets"]').click();
-      const marketRow = page.locator('#tab-markets .market-list .coin').first();
+      const marketRow = page.locator('#tab-markets .market-list .coin:not([data-symbol="USDT"]):not([data-symbol="USDTUSDT"])').first();
       await marketRow.waitFor({ state: 'visible', timeout: 15000 });
       const marketSymbol = await marketRow.getAttribute('data-symbol');
       assert.ok(marketSymbol, theme + ' market row must expose its symbol');
       await marketRow.locator('.coin-identity').click({ force: true }); // the decorative sparkline overlaps the button hit area
-      // openChart() intentionally switches to the Trade workspace; the chart is embedded there.
+      // openChart() intentionally switches to the dedicated asset-detail view; the chart is embedded there.
       const tradeView = page.locator('#tab-trade');
       await expectVisible(tradeView, theme + ' trade workspace after real market-row click');
       const chartSection = page.locator('#tab-trade #chartSection');
