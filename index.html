@@ -6691,7 +6691,7 @@ function renderDashboardMarketPreview(){
   const symbol=String(row.item.symbol||''),base=symbol.replace(/USDT$/i,''),item=row.item;
   const line=document.createElement('article');line.className='dashboard-market-coin da-market-coin-card';
   const fav=document.createElement('button');fav.type='button';fav.className='da-market-favorite';const isFav=isFavoriteSymbol(symbol);fav.textContent=isFav?'★':'☆';fav.setAttribute('aria-label',isFav?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها');fav.setAttribute('aria-pressed',isFav?'true':'false');fav.addEventListener('click',()=>{toggleFavoriteSymbol(symbol);renderDashboardMarketPreview();renderMarkets()});
-  const logo=document.createElement('span');logo.className='da-market-logo';logo.innerHTML=coinLogo(base,'da-market-logo-inner',item.image_url);
+  const logo=document.createElement('span');logo.className='da-market-logo';logo.innerHTML=coinLogo(base,'da-market-logo-inner',row.item.image_url);
   const identity=document.createElement('button');identity.type='button';identity.className='da-market-identity';identity.setAttribute('aria-label','نمایش نمودار '+base);identity.addEventListener('click',()=>openChart(symbol));
   const names=document.createElement('span');names.className='da-market-name-wrap';const fa=document.createElement('b');fa.textContent=persianCoinName(symbol)||base;const en=document.createElement('small');en.textContent=base;names.append(fa,en);identity.append(logo,names);
   const change=document.createElement('strong');change.className='da-market-change '+(row.change===null?'':row.change>0?'pos':row.change<0?'neg':'');change.textContent=row.change===null?'—':(row.change>0?'+':'')+formatNum(row.change,2)+'٪';
