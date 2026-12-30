@@ -10165,8 +10165,8 @@ html body.light-theme #authView .auth-form input::placeholder{color:#526981!impo
 /* Full market rows mirror dashboard order and include the live 24h sparkline. */
 html body #tab-markets #marketList.market-list>.coin{
  display:grid!important;direction:ltr!important;
- grid-template-columns:30px minmax(115px,1.25fr) minmax(105px,.9fr) 62px 58px!important;
- grid-template-areas:"favorite identity price change spark"!important;
+ grid-template-columns:30px minmax(115px,1.25fr) 62px 58px minmax(105px,.9fr)!important;
+ grid-template-areas:"favorite identity change spark price"!important;
  align-items:center!important;gap:9px!important;min-width:0!important;
  width:100%!important;padding:11px 12px!important;min-height:68px!important;
  border-radius:13px!important;overflow:hidden!important;
@@ -10188,7 +10188,7 @@ html body #tab-markets #marketList.market-list>.coin{
 #tab-markets #marketList>.coin>.coin-sparkline svg{width:100%!important;height:100%!important;display:block!important}
 @media(max-width:520px){
  html body #tab-markets #marketList.market-list>.coin{
-  grid-template-columns:25px minmax(90px,1.1fr) minmax(95px,.9fr) 52px 44px!important;
+  grid-template-columns:25px minmax(90px,1.1fr) 52px 44px minmax(95px,.9fr)!important;
   gap:5px!important;padding:9px 6px!important;
  }
  #tab-markets #marketList>.coin>.coin-identity .coin-icon{width:32px!important;height:32px!important;flex-basis:32px!important}
@@ -10199,7 +10199,7 @@ html body #tab-markets #marketList.market-list>.coin{
  #tab-markets #marketList>.coin .coin-change{font-size:9px!important;padding:3px!important}
 }
 @media(max-width:360px){
- html body #tab-markets #marketList.market-list>.coin{grid-template-columns:23px minmax(78px,1fr) minmax(82px,.9fr) 45px 36px!important;gap:3px!important}
+ html body #tab-markets #marketList.market-list>.coin{grid-template-columns:23px minmax(78px,1fr) 45px 36px minmax(82px,.9fr)!important;gap:3px!important}
  #tab-markets #marketList>.coin>.coin-sparkline{width:36px!important}
 }
 
