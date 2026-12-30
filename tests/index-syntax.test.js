@@ -517,3 +517,22 @@ test('authentication failures keep the login form visible until profile bootstra
   assert.match(html, /async function login\(\)[\s\S]*?document\.body\.classList\.add\('auth-page-active'\)/, 'login errors are rendered on the visible authentication page');
   assert.match(html, /if\(!supabaseClient\)throw new Error/, 'auth actions guard an unavailable Supabase client');
 });
+
+
+test('dashboard always pins Tether first with a dedicated logo and valid toman value', () => {
+  const start = html.indexOf('function renderDashboardMarketPreview(){');
+  const end = html.indexOf('function renderDashboardSummary(){', start);
+  assert.ok(start >= 0 && end > start, 'dashboard market renderer boundaries found');
+  const body = html.slice(start, end);
+  assert.ok(body.includes("symbol:'USDT'") && body.includes('price:1'), 'USDT is represented at its USD peg');
+  assert.ok(body.includes('tetherLogo') && body.includes('Tether.png'), 'Tether has a dedicated logo');
+  assert.ok(body.includes("if(aTether!==bTether)return aTether?-1:1"), 'Tether stays first under every dashboard sort');
+  assert.ok(body.includes('price-toman-high') && body.includes('price-toman-low'), 'dashboard supports sorting by toman price');
+  assert.ok(body.includes('row.toman??row.price*currentFxRate'), 'dashboard displays the same computed toman value used for sorting');
+});
+
+test('coin logos have known-asset and generic fallbacks', () => {
+  assert.match(html, /const knownLogos=\{USDT:/);
+  assert.match(html, /BTC:'https:\/\/assets\.coingecko\.com/);
+  assert.match(html, /assets\.coincap\.io\/assets\/icons/);
+});
