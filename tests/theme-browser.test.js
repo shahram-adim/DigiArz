@@ -114,6 +114,17 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       }));
       assert.equal(authTheme.theme, theme, theme + ' authentication must inherit the selected theme');
       assert.ok(authTheme.bg && authTheme.text, theme + ' authentication theme tokens must resolve');
+      if (theme === 'light') {
+        const contrast = await page.evaluate(() => ({
+          brand: getComputedStyle(document.querySelector('#authView .scene-brand strong')).color,
+          title: getComputedStyle(document.querySelector('#authView .auth-form h2')).color,
+          label: getComputedStyle(document.querySelector('#authView .auth-form .field label')).color,
+          security: getComputedStyle(document.querySelector('#authView .auth-form .auth-security')).color
+        }));
+        for (const [part, color] of Object.entries(contrast)) {
+          assert.equal(color, 'rgb(24, 44, 67)', 'light auth ' + part + ' must have strong readable contrast; got ' + color);
+        }
+      }
       assert.ok((await auth.innerText()).trim().length > 40, theme + ' authentication must render real content');
       await auth.screenshot({ path: '/tmp/digiarz-' + theme + '-auth.png' });
       await page.evaluate(() => {
