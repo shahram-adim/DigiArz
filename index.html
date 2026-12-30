@@ -5269,7 +5269,7 @@ html body #tab-markets #marketList>.coin>button.favorite-btn>i {
  <div class="da-market-glass">
   <div class="da-market-toolbar">
    <label class="da-market-search"><i data-lucide="search"></i><input id="dashboardMarketSearch" type="search" placeholder="جست‌وجوی نام یا نماد ارز…" autocomplete="off" dir="auto"></label>
-   <label class="da-market-sort"><i data-lucide="arrow-down-wide-narrow"></i><select id="dashboardMarketSort" aria-label="مرتب‌سازی بازار"><option value="volume">حجم معاملات</option><option value="change-up">بیشترین رشد</option><option value="change-down">بیشترین افت</option><option value="price-high">قیمت بیشتر</option><option value="price-low">قیمت کمتر</option><option value="name">نام ارز</option></select></label>
+   <label class="da-market-sort"><i data-lucide="arrow-down-wide-narrow"></i><select id="dashboardMarketSort" aria-label="مرتب‌سازی بازار"><option value="volume">حجم معاملات</option><option value="change-up">بیشترین رشد</option><option value="change-down">بیشترین افت</option><option value="price-high">قیمت دلاری بیشتر</option><option value="price-low">قیمت دلاری کمتر</option><option value="price-toman-high">قیمت تومانی بیشتر</option><option value="price-toman-low">قیمت تومانی کمتر</option><option value="name">نام ارز</option></select></label>
   </div>
   <div class="da-market-filters" id="dashboardMarketFilters" role="group" aria-label="فیلتر بازار">
    <button type="button" class="active" data-dash-market-filter="all" aria-pressed="true">همه</button><button type="button" data-dash-market-filter="gainers" aria-pressed="false">صعودی‌ها</button><button type="button" data-dash-market-filter="losers" aria-pressed="false">نزولی‌ها</button><button type="button" data-dash-market-filter="volume" aria-pressed="false">پرحجم‌ها</button><button type="button" data-dash-market-filter="favorites" aria-pressed="false">علاقه‌مندی‌ها</button><button type="button" data-dash-market-filter="mine" aria-pressed="false">ارزهای من</button>
@@ -5822,7 +5822,8 @@ function safeCoinImageUrl(value){const url=String(value||'').trim();return /^htt
 function getCoinLogoImageUrl(symbol){const clean=cleanCoinSymbol(symbol);const rows=[...(Array.isArray(featuredMarketRows)?featuredMarketRows:[]),...(Array.isArray(marketRows)?marketRows:[])];const match=rows.find(item=>cleanCoinSymbol(item.symbol||item.asset||'')===clean);return safeCoinImageUrl(match?.image_url)}
 function handleCoinLogoError(img){
  const symbol=cleanCoinSymbol(img.dataset.symbol||''),holder=img.parentElement,index=Number(img.dataset.fallbackIndex||0);
- const fallbacks=[logoUrl(symbol,img.dataset.imageUrl||''),`https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`];
+ const knownLogos={USDT:'https://assets.coingecko.com/coins/images/325/large/Tether.png',BTC:'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',ETH:'https://assets.coingecko.com/coins/images/279/large/ethereum.png',BNB:'https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',SOL:'https://assets.coingecko.com/coins/images/4128/large/solana.png',XRP:'https://assets.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png'};
+ const fallbacks=[knownLogos[symbol],logoUrl(symbol,img.dataset.imageUrl||''),`https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`].filter(Boolean);
  if(index<fallbacks.length){img.dataset.fallbackIndex=String(index+1);img.src=fallbacks[index];return}
  if(img.classList.contains('asset-logo')&&holder?.classList.contains('asset-detail-head')){const fallback=document.createElement('span');fallback.className='asset-logo coin-logo-fallback';fallback.textContent=symbol.slice(0,1)||'؟';fallback.setAttribute('aria-label',`نماد ${symbol}`);img.replaceWith(fallback);return}
  img.style.display='none';if(holder){holder.classList.add('coin-logo-fallback');holder.textContent=symbol.slice(0,1)||'؟';holder.setAttribute('aria-label',`نماد ${symbol}`)}
@@ -6711,14 +6712,16 @@ function renderDashboardMarketPreview(){
  }
  filters?.querySelectorAll('[data-dash-market-filter]').forEach(button=>{const active=button.dataset.dashMarketFilter===dashboardMarketFilter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false')});
  const q=String(search?.value||'').trim().toLocaleLowerCase('fa-IR'),sortMode=sort?.value||'volume';
- let rows=(marketRows||[]).map(item=>{const t=getFreshMarketTicker(item),live=Number(t?.last),price=getTrustedMarketPrice(item),change=getMarketChange24h(item),volume=Number(t?.quoteVolume);return {item,price,live:Number.isFinite(live)&&live>0,change,volume:Number.isFinite(volume)?volume:0}}).filter(x=>Number.isFinite(x.price)&&x.price>0);
+ let rows=(marketRows||[]).map(item=>{const t=getFreshMarketTicker(item),live=Number(t?.last),price=getTrustedMarketPrice(item),change=getMarketChange24h(item),volume=Number(t?.quoteVolume);return {item,price,live:Number.isFinite(live)&&live>0,change,volume:Number.isFinite(volume)?volume:0,toman:currentFxIsValid&&Number.isFinite(price)?price*currentFxRate:null}}).filter(x=>Number.isFinite(x.price)&&x.price>0);
+ const tetherLogo='https://assets.coingecko.com/coins/images/325/large/Tether.png';
+ if(!rows.some(x=>String(x.item.symbol).toUpperCase()==='USDT'))rows.unshift({item:{symbol:'USDT',name:'Tether',image_url:tetherLogo},price:1,live:true,change:0,volume:0,toman:currentFxIsValid?currentFxRate:null});
  if(q)rows=rows.filter(x=>{const symbol=String(x.item.symbol||''),base=symbol.replace(/USDT$/i,''),fa=persianCoinName(symbol)||'',en=String(x.item.name||coinInfo[base]?.name||'');return (symbol+' '+base+' '+fa+' '+en).toLocaleLowerCase('fa-IR').includes(q)});
  if(dashboardMarketFilter==='gainers')rows=rows.filter(x=>x.change!==null&&x.change>0);
  else if(dashboardMarketFilter==='losers')rows=rows.filter(x=>x.change!==null&&x.change<0);
  else if(dashboardMarketFilter==='volume')rows=rows.filter(x=>x.volume>0);
  else if(dashboardMarketFilter==='favorites')rows=rows.filter(x=>isFavoriteSymbol(x.item.symbol));
  else if(dashboardMarketFilter==='mine'){const owned=new Set((assetRows||[]).filter(x=>Number(x.balance)>0).map(x=>String(x.asset||'').toUpperCase()));rows=rows.filter(x=>owned.has(String(x.item.symbol||'').replace(/USDT$/i,'')))}
- rows.sort((a,b)=>{if(sortMode==='change-up')return compareMarketChange(a.item,b.item,'desc');if(sortMode==='change-down')return compareMarketChange(a.item,b.item,'asc');if(sortMode==='price-high')return b.price-a.price;if(sortMode==='price-low')return a.price-b.price;if(sortMode==='name')return String(persianCoinName(a.item.symbol)||a.item.symbol).localeCompare(String(persianCoinName(b.item.symbol)||b.item.symbol),'fa');return b.volume-a.volume});
+ rows.sort((a,b)=>{const aTether=String(a.item.symbol).toUpperCase()==='USDT',bTether=String(b.item.symbol).toUpperCase()==='USDT';if(aTether!==bTether)return aTether?-1:1;if(sortMode==='change-up')return compareMarketChange(a.item,b.item,'desc');if(sortMode==='change-down')return compareMarketChange(a.item,b.item,'asc');if(sortMode==='price-high')return b.price-a.price;if(sortMode==='price-low')return a.price-b.price;if(sortMode==='price-toman-high')return (b.toman??-1)-(a.toman??-1);if(sortMode==='price-toman-low')return (a.toman??Infinity)-(b.toman??Infinity);if(sortMode==='name')return String(persianCoinName(a.item.symbol)||a.item.symbol).localeCompare(String(persianCoinName(b.item.symbol)||b.item.symbol),'fa');return b.volume-a.volume});
  const total=rows.length,visible=rows.slice(0,dashboardMarketLimit);root.replaceChildren();
  if(count)count.textContent=total.toLocaleString('fa-IR')+' ارز با قیمت معتبر · نمایش '+visible.length.toLocaleString('fa-IR');
  if(!visible.length){const empty=document.createElement('div');empty.className='da-market-empty';empty.textContent='با این جست‌وجو یا فیلتر، ارزی با قیمت معتبر پیدا نشد.';root.append(empty);if(more)more.hidden=true;if(stamp)stamp.textContent='برای نمایش قیمت، داده معتبر بازار لازم است.';return}
@@ -6730,10 +6733,10 @@ function renderDashboardMarketPreview(){
   const logo=document.createElement('span');logo.className='da-market-logo';logo.innerHTML=coinLogo(base,'da-market-logo-inner',row.item.image_url);
   const identity=document.createElement('button');identity.type='button';identity.className='da-market-identity';identity.setAttribute('aria-label','نمایش نمودار '+base);identity.addEventListener('click',()=>openChart(symbol));
   const names=document.createElement('span');names.className='da-market-name-wrap';const fa=document.createElement('b');fa.textContent=persianCoinName(symbol)||base;const en=document.createElement('small');en.textContent=base;names.append(fa,en);identity.append(names);
-  const change=document.createElement('strong');change.className='da-market-change '+(row.change===null?'':row.change>0?'pos':row.change<0?'neg':'');change.textContent=row.change===null?'—':(row.change>0?'+':'')+formatNum(row.change,2)+'٪';
+  const change=document.createElement('strong');change.className='da-market-change '+(row.change===null?'':row.change>0?'pos':row.change<0?'neg':'');change.textContent=row.change===null?'داده ۲۴ساعته در دسترس نیست':(row.change>0?'+':'')+formatNum(row.change,2)+'٪';
   const prices=document.createElement('span');prices.className='da-market-prices';
   const usd=document.createElement('strong');usd.className='da-market-price';usd.textContent='$'+formatNum(row.price,12);
-  const toman=document.createElement('small');toman.className='da-market-toman';toman.textContent=currentFxIsValid?formatNum(row.price*currentFxRate,0)+' تومان':'— تومان';prices.append(usd,toman);
+  const toman=document.createElement('small');toman.className='da-market-toman';toman.textContent=currentFxIsValid?formatNum(row.toman??row.price*currentFxRate,0)+' تومان':'— تومان';prices.append(usd,toman);
   line.append(fav,logo,identity,change,prices);fragment.append(line);
  }
  root.append(fragment);
