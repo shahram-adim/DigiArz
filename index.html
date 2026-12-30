@@ -18011,6 +18011,39 @@ html body.light-theme.auth-page-active #authView .digiarz-cinematic-scene .scene
 html body.light-theme.auth-page-active #authView .digiarz-cinematic-scene .scene-brand strong span{color:#08764e!important}
 html body.light-theme.auth-page-active #authView .digiarz-cinematic-scene .scene-brand small{color:#425875!important}
 </style>
+
+<style id="digiarz-screenshot-audit-followup-20261230">
+html body.auth-page-active:not(.dark-theme) #authView .scene-brand,
+html body.auth-page-active:not(.dark-theme) #authView .scene-brand strong,
+html body.auth-page-active:not(.dark-theme) #authView .scene-brand small,
+html body.auth-page-active:not(.dark-theme) #authView .scene-brand-mark{color:#17263c!important;opacity:1!important;text-shadow:none!important}
+html body.auth-page-active:not(.dark-theme) #authView .scene-brand strong span{color:#08764e!important}
+html body.auth-page-active.dark-theme #authView .scene-brand,
+html body.auth-page-active.dark-theme #authView .scene-brand strong{color:#fff!important;text-shadow:0 3px 20px rgba(0,0,0,.55)!important}
+html body.auth-page-active.dark-theme #authView .scene-brand strong span{color:#f34d56!important}
+html body.auth-page-active.dark-theme #authView .scene-brand strong i{color:#48d69a!important}
+html body.auth-page-active.dark-theme #authView .scene-brand small{color:#e9d8b0!important}
+@media(max-width:700px){
+ html body #tab-markets #marketList>.coin,
+ html body #tab-markets .market-board-v34 .market-list>.coin{
+  grid-template-columns:28px minmax(0,1fr) minmax(0,auto) minmax(100px,auto)!important;
+  grid-template-rows:auto auto!important;
+  grid-template-areas:"favorite identity change price" "favorite spark change price"!important;
+  gap:5px 7px!important;align-items:center!important
+ }
+ html body #tab-markets #marketList>.coin>.favorite-btn,
+ html body #tab-markets .market-board-v34 .market-list>.coin>.favorite-btn{grid-area:favorite!important}
+ html body #tab-markets #marketList>.coin>.coin-identity,
+ html body #tab-markets .market-board-v34 .market-list>.coin>.coin-identity{grid-area:identity!important}
+ html body #tab-markets #marketList>.coin>.coin-sparkline,
+ html body #tab-markets .market-board-v34 .market-list>.coin>.coin-sparkline{grid-area:spark!important;display:block!important;width:100%!important;height:20px!important;min-width:0!important;overflow:hidden!important}
+ html body #tab-markets #marketList>.coin>.coin-change-wrap,
+ html body #tab-markets .market-board-v34 .market-list>.coin>.coin-change-wrap{grid-area:change!important}
+ html body #tab-markets #marketList>.coin>.price-stack,
+ html body #tab-markets .market-board-v34 .market-list>.coin>.price-stack{grid-area:price!important}
+}
+</style>
+
 </body>
 </html>
 
