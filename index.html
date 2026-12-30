@@ -8368,23 +8368,32 @@ html body #tab-assets #assetResultCount{margin:8px 0!important}
  html body #tab-assets .asset-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  html body #tab-assets .asset-tools{grid-template-columns:minmax(0,1fr) minmax(105px,.72fr)!important}
 }
-/* Luxury is a restrained indigo-glass theme, not saturated teal/navy or gold-heavy. */
+/* Final Indigo Glass palette: soft pearl surfaces, readable graphite text, refined indigo and restrained gold. */
 html body.luxury-theme{
- color-scheme:dark!important;
- --ui-bg:#10152b!important;
- --ui-surface:rgba(30,38,76,.78)!important;
- --ui-surface-2:rgba(39,49,94,.66)!important;
- --ui-text:#f2f4ff!important;
- --ui-muted:#b2bddf!important;
- --ui-border:rgba(157,174,255,.22)!important;
- --ui-accent:#a8b8ff!important;
- --ui-accent-strong:#8499f4!important;
- --ui-gold:#d8c18a!important;
+ color-scheme:light!important;
+ --ui-bg:#f7f4ec!important;
+ --ui-surface:rgba(255,255,255,.94)!important;
+ --ui-surface-2:#f0f1fa!important;
+ --ui-card:rgba(255,255,255,.96)!important;
+ --ui-field:#fffefa!important;
+ --ui-text:#282b3d!important;
+ --ui-muted:#596078!important;
+ --ui-border:rgba(92,105,160,.18)!important;
+ --ui-accent:#7185df!important;
+ --ui-accent-2:#7185df!important;
+ --ui-accent-strong:#5d73d4!important;
+ --ui-gold:#a58b56!important;
+ --ui-positive:#287a5c!important;
+ --ui-negative:#bb4d5a!important;
+ --bg:#f7f4ec!important;--panel:#fffefa!important;--panel2:#f0f1fa!important;
+ --line:rgba(92,105,160,.18)!important;--text:#282b3d!important;--muted:#596078!important;
+ --field:#fffefa!important;--soft:#f5f5fb!important;--yellow:#a58b56!important;
+ --accent:#7185df!important;--green:#287a5c!important;--red:#bb4d5a!important;
  background:
-  radial-gradient(ellipse at 12% 0%,rgba(112,132,224,.20),transparent 38%),
-  radial-gradient(ellipse at 88% 18%,rgba(153,170,255,.12),transparent 34%),
-  linear-gradient(145deg,#10152b 0%,#171d3b 52%,#11172f 100%)!important;
- color:#f2f4ff!important;
+  radial-gradient(ellipse at 12% 0%,rgba(113,133,223,.13),transparent 38%),
+  radial-gradient(ellipse at 88% 18%,rgba(173,185,244,.13),transparent 34%),
+  linear-gradient(145deg,#faf8f2 0%,#f1f2fa 56%,#fbfaf6 100%)!important;
+ color:#282b3d!important;
 }
 html body.luxury-theme .top,
 html body.luxury-theme .card,
@@ -8399,43 +8408,44 @@ html body.luxury-theme .orderbook-side,
 html body.luxury-theme .gainer-card,
 html body.luxury-theme .da-v2-panel,
 html body.luxury-theme .da-v2-stat{
- background:linear-gradient(145deg,rgba(42,52,101,.72),rgba(27,35,73,.78))!important;
- border-color:rgba(164,179,255,.22)!important;
- box-shadow:0 10px 28px rgba(4,8,28,.16),inset 0 1px 0 rgba(255,255,255,.045)!important;
- color:#f2f4ff!important;
- backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(242,244,253,.90))!important;
+ border-color:rgba(113,133,223,.19)!important;
+ box-shadow:0 10px 28px rgba(46,56,104,.08),inset 0 1px 0 rgba(255,255,255,.82)!important;
+ color:#282b3d!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
 }
 html body.luxury-theme .hero{
- background:linear-gradient(120deg,rgba(54,68,132,.72),rgba(31,43,91,.76))!important;
- border-color:rgba(174,188,255,.28)!important;box-shadow:0 12px 30px rgba(5,9,30,.18)!important;
+ background:linear-gradient(120deg,rgba(255,255,255,.97),rgba(235,239,255,.92))!important;
+ border-color:rgba(113,133,223,.24)!important;
+ box-shadow:0 12px 30px rgba(46,56,104,.08)!important;
 }
 html body.luxury-theme :is(h1,h2,h3,h4,.brand,.section-title,.asset-symbol,.asset-row-main,.asset-row-value,.price-stack,label,strong,b){
- color:#f2f4ff!important;
+ color:#282b3d!important;
 }
 html body.luxury-theme :is(.muted,.small,.chart-caption,.market-note,.asset-row-share,.asset-detail-sub){
- color:#b9c3e6!important;
+ color:#596078!important;
 }
 html body.luxury-theme :is(input,select,textarea){
- background:rgba(18,25,57,.76)!important;color:#f5f6ff!important;
- border-color:rgba(164,179,255,.27)!important;
+ background:rgba(255,255,255,.96)!important;color:#282b3d!important;
+ border-color:rgba(113,133,223,.25)!important;
 }
 html body.luxury-theme :is(button,.btn){
- background:linear-gradient(135deg,#aebcff,#8298ee)!important;
- color:#151d42!important;border:1px solid rgba(208,217,255,.38)!important;
- box-shadow:0 4px 12px rgba(8,14,44,.16)!important;
+ background:linear-gradient(135deg,#8294e7,#657bd8)!important;
+ color:#fff!important;border:1px solid rgba(113,133,223,.35)!important;
+ box-shadow:0 4px 12px rgba(72,91,171,.13)!important;
 }
 html body.luxury-theme :is(button.secondary,.tabs button,.timeframes button,.favorite-btn){
- background:rgba(61,74,137,.42)!important;color:#e5eaff!important;
- border-color:rgba(164,179,255,.22)!important;box-shadow:none!important;
+ background:rgba(229,233,251,.78)!important;color:#34416f!important;
+ border-color:rgba(113,133,223,.20)!important;box-shadow:none!important;
 }
 html body.luxury-theme .tabs button.active,
 html body.luxury-theme .timeframes button.active{
- background:linear-gradient(135deg,#b9c5ff,#899df2)!important;color:#182044!important;
- border-color:rgba(220,226,255,.55)!important;
+ background:linear-gradient(135deg,#8294e7,#657bd8)!important;color:#fff!important;
+ border-color:rgba(113,133,223,.38)!important;
 }
-html body.luxury-theme .tag{background:rgba(216,193,138,.10)!important;color:#e4d4a9!important;border-color:rgba(216,193,138,.28)!important}
+html body.luxury-theme .tag{background:rgba(165,139,86,.10)!important;color:#806b3f!important;border-color:rgba(165,139,86,.24)!important}
 html body.luxury-theme #tab-assets #assetList>.asset-row{background:transparent!important;box-shadow:none!important}
-</style>
+
 \n<style id="digiarz-dashboard-brand-emblem-20261220">\n#tab-dashboard .da-v2-topline{align-items:center!important;margin-bottom:20px!important}\n#tab-dashboard .da-v2-brand-lockup{display:flex!important;align-items:center!important;gap:12px!important;min-width:0}\n#tab-dashboard .da-v2-emblem{display:grid!important;place-items:center!important;width:54px!important;height:54px!important;flex:0 0 54px!important;border-radius:17px!important;background:radial-gradient(circle at 30% 20%,rgba(255,230,160,.17),transparent 58%),linear-gradient(145deg,#202a36,#101820)!important;border:1px solid rgba(218,179,99,.58)!important;box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.09)!important}\n#tab-dashboard .da-v2-emblem svg{display:block!important;width:46px!important;height:46px!important}\n#tab-dashboard .da-v2-brand-type{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}\n#tab-dashboard .da-v2-brand-type strong{display:block!important;color:#fff!important;font-size:clamp(23px,3vw,29px)!important;font-weight:950!important;line-height:1.25!important;letter-spacing:-.7px!important}\n#tab-dashboard .da-v2-brand-type small{display:block!important;color:#b9c5d0!important;font-size:9px!important;font-weight:750!important;letter-spacing:1.15px!important;line-height:1.6!important}\n#tab-dashboard .da-v2-brand-type small i{color:#d9b66d!important;font-style:normal!important;margin:0 3px!important}\n@media(max-width:600px){#tab-dashboard .da-v2-topline{margin-bottom:16px!important}#tab-dashboard .da-v2-brand-lockup{gap:9px!important}#tab-dashboard .da-v2-emblem{width:46px!important;height:46px!important;flex-basis:46px!important;border-radius:14px!important}#tab-dashboard .da-v2-emblem svg{width:40px!important;height:40px!important}#tab-dashboard .da-v2-brand-type strong{font-size:23px!important}#tab-dashboard .da-v2-brand-type small{font-size:8px!important;letter-spacing:.8px!important}}\n</style>\n
 <!-- DIGIARZ-MARKET-CLEAN-PRO-LAYOUT-20261220 -->
 <style id="digiarz-market-clean-pro-layout">
