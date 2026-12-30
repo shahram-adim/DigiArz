@@ -22,6 +22,17 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(target).pipe(res);
 });
 
+test('final Indigo Glass override keeps the approved pearl and indigo palette', () => {
+  const start = html.lastIndexOf('/* Final Indigo Glass palette:');
+  const end = html.indexOf('</style>', start);
+  assert.ok(start >= 0 && end > start, 'final Indigo Glass stylesheet exists');
+  const palette = html.slice(start, end);
+  assert.match(palette, /--ui-bg:#f7f4ec!important/);
+  assert.match(palette, /--ui-accent-2:#7185df!important/);
+  assert.match(palette, /--ui-text:#282b3d!important/);
+  assert.match(palette, /color-scheme:light!important/);
+});
+
 test('real browser navigation and theme controls render every DigiArz view', async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const browser = await chromium.launch({ headless: true });
