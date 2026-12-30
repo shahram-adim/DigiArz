@@ -3120,3 +3120,23 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 3. گارد Boolean Super Admin را در تست mock مستقل پوشش دهید؛ endpoint همگام‌سازی Production را برای تست فراخوانی نکنید.
 4. ۲۵ هشدار SECURITY DEFINER، ۱۱ RLS initplan و ۱۷ جدول بدون Policy را موردی تحلیل کنید؛ هیچ Grant/RLS/Auth را بدون تأیید تغییر ندهید.
 5. بررسی و فعال‌سازی Branch protection فقط پس از تأیید صریح مالک مخزن.
+
+
+## ممیزی شبانه ۳۱ دسامبر ۲۰۲۶ — main، تست داشبورد و وضعیت زنده Supabase
+
+- [x] تاریخچه Commitهای GitHub تازه دریافت شد. مقایسه GitHub با مرجع `main` تأیید کرد HEAD فعلی `9c73f61149149135b7c0a4d67d04f0fac450af27` است؛ این مرجع با همان Commit مقایسه‌شده identical گزارش شد. Commit جدید: `Fix dashboard Tether, logos and toman sorting` در ۳۰ دسامبر ۲۰۲۶، ۱۸:۳۹:۳۰ UTC.
+- [x] تغییرات تازه main نسبت به ممیزی قبلی شناسایی شد: یکپارچه‌سازی تم‌ها و تست رندر Chromium، بازبینی صفحات و موبایل، و اصلاح داشبورد برای نمایش تتر، لوگوها، مرتب‌سازی قیمت تومانی، تأخیر fallback تیکر و حفظ مقادیر درصد تغییر ناموجود. این کارها دوباره پیاده‌سازی نشدند.
+- [x] برای HEAD فعلی `9c73f61149149135b7c0a4d67d04f0fac450af27`، سه اجرای Push دریافت شد: DigiArz Android APK run `52815142210`، Exact decimal tests run `52815142238` و GitHub Pages run `52815142233`؛ هر سه completed/success هستند. Job اندروید `163486539492` نیز تمام مراحل را موفق گذراند: dependencies، build web، Capacitor sync، launcher icon، ساخت Debug APK، ثبت provenance و upload artifact. این خروجی Debug APK است، نه تأیید ساخت Release امضاشده.
+- [x] Commit قبلی `5274c6d816d06f2b29a4d835fcdf9a306dec3d28` نیز سه اجرای موفق Pages، Decimal و Android APK دارد (runهای `52801583108`، `52801583097` و `52801583066`). این شواهد تستی برای UI/دو تم و APK شاخه‌ای‌اند؛ نصب روی دستگاه فیزیکی در این نوبت انجام نشده است.
+- [x] `IMPLEMENTATION_STATUS.md` از `main` دوباره خوانده شد؛ Blob SHA پیش از این به‌روزرسانی `a44bb02a6378bed6da7883e5b424e5347bafb757` بود. ورودی این ممیزی به انتهای همان فایل افزوده می‌شود و سابقه قبلی حفظ می‌شود.
+- [x] Supabase API زنده پروژه `gfoaubfilhttnwjykaox` را `ACTIVE_HEALTHY` با PostgreSQL `17.11.0.018` و منطقه `us-west-2` گزارش کرد. ۶۱ migration موجود است؛ آخرین مورد `20261206171426 / wallex_quote_only_trade_status_corrective`. هشت Edge Function فعال هستند.
+- [!] وضعیت Security Advisor مشاهده‌شده در `2026-12-30T23:11Z`: دو SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated، ۱۷ جدول RLS-enabled/no-policy و Leaked Password Protection غیرفعال. مورد RLS بدون Policy به‌تنهایی اثبات دسترسی عمومی نیست؛ چند جدول در schema خصوصی‌اند و باید موردی تحلیل شوند. Performance Advisor: ۹ foreign key بدون ایندکس پوشاننده و ۱۱ هشدار RLS Initialization Plan. هیچ Grant، Policy، Auth، index یا schema در Production تغییر نکرد.
+- [!] تابع Production `sync-iran-exchange-assets` هنوز ACTIVE نسخه ۱۰ با SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` است. منطق گارد فعلی فقط پاسخ HTTP را بررسی می‌کند و باید مقدار بولی JSON را نیز به‌صورت دقیق `true` الزام کند. تابع پس از گارد، داده‌های مشاهده بازار را در دیتابیس می‌نویسد؛ بنابراین endpoint آن برای تست فراخوانی نشود. اصلاح و تست گارد باید به تابع خالص با mock در شاخه کد محدود شود.
+- [x] جست‌وجوی عمومی رسمی Supabase در ۳۱ دسامبر ۲۰۲۶ انجام شد: Statuspage در زمان بررسی «All Systems Operational» بود؛ تاریخچه رسمی دسامبر تا این زمان incident تازه‌ای نشان نمی‌دهد. با این حال، incident مربوط به availability در `sa-east-1` در ۳۰ دسامبر ثبت و resolved شده است؛ منطقه پروژه DigiArz برابر `us-west-2` است. وضعیت عمومی جایگزین پایش اختصاصی پروژه نیست.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، تنظیم Auth، Deploy Edge Function، Merge یا انتشار APK انجام نشد.
+
+### دستور مرحله بعد
+1. نصب APK آزمایشی روی دستگاه Android واقعی و ثبت نتیجه ورود، داشبورد، بازار، RTL، اسکرول و کنتراست؛ اجرای CI به‌تنهایی نصب/رفتار دستگاه را اثبات نمی‌کند.
+2. در شاخه تست، منطق پاسخ RPC گارد Super Admin به تابع خالص منتقل و با mock برای true/false/null/string/object/invalid JSON/HTTP error/network rejection پوشش داده شود؛ endpoint Production اجرا نشود.
+3. ۱۷ جدول RLS بدون Policy و ۲۵ هشدار SECURITY DEFINER به تفکیک schema، grants و مسیر دسترسی بازبینی شوند؛ هیچ تغییر مجوز بدون تأیید مالک انجام نشود.
+4. ۹ FK بدون ایندکس و ۱۱ RLS initplan از نظر workload و migrationهای موجود تحلیل شوند؛ ایندکس یا policy در Production بدون بررسی و تأیید اضافه/تغییر نشود.
