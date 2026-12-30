@@ -7640,7 +7640,10 @@ function renderDashboardMarketPreview(){
   top.append(fav,identity);
   const change=document.createElement('span');change.className='da-market-row-change '+(row.change===null?'':row.change>=0?'pos':'neg');change.textContent=row.change===null?'—':(row.change>0?'+':'')+formatNum(row.change,2)+'٪';change.setAttribute('aria-label','نوسان ۲۴ ساعته');
   const prices=document.createElement('span');prices.className='da-market-row-prices';
-  const price=document.createElement('strong');price.className='da-market-price';price.textContent=formatNum(row.price,12)+' 
+  const price=document.createElement('strong');price.className='da-market-price';price.textContent=formatNum(row.price,12)+' USD';
+  const toman=document.createElement('small');toman.className='da-market-toman';toman.textContent=currentFxIsValid?'≈ '+formatNum(row.price*currentFxRate,0)+' تومان':'نرخ تومان ناموجود';
+  prices.append(price,toman);card.append(top,identity,change,prices);fragment.append(card);
+ }
  root.append(fragment);
  observeMarketSparklines(root);
  if(more){more.hidden=total<=visible.length;more.innerHTML='نمایش '+Math.min(8,total-visible.length).toLocaleString('fa-IR')+' ارز دیگر <i data-lucide="chevron-down"></i>'}
