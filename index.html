@@ -5607,7 +5607,7 @@ async function loadFeaturedMarketAssets(){
   supabaseClient.rpc('get_exchange_discovered_market_assets')
  ]);
  if(error)throw error;if(discoveredError)throw discoveredError;
- const listed=(data||[]).map(x=>{const symbol=String(x.symbol||'').toUpperCase()+'USDT',age=x.last_updated?Date.now()-new Date(x.last_updated).getTime():Infinity,fresh=Number(x.current_price_usd)>0&&age>=0&&age<=120000,enabled=marketRows.some(m=>m.symbol===symbol&&!m.auto_discovered);return {symbol,price:fresh?Number(x.current_price_usd):null,source:'CoinGecko',updated_at:x.last_updated,change:Number(x.price_change_percentage_24h),quoteVolume:Number(x.total_volume_usd),auto_discovered:false,catalogOnly:!enabled,catalogStale:!fresh,coingecko_id:x.coingecko_id,image_url:x.image_url,name:x.name}});
+ const listed=(data||[]).map(x=>{const symbol=String(x.symbol||'').toUpperCase()+'USDT',age=x.last_updated?Date.now()-new Date(x.last_updated).getTime():Infinity,fresh=Number(x.current_price_usd)>0&&age>=0&&age<=120000,enabled=marketRows.some(m=>m.symbol===symbol&&!m.auto_discovered);return {symbol,price:fresh?Number(x.current_price_usd):null,source:'CoinGecko',updated_at:x.last_updated,change:x.price_change_percentage_24h===null||x.price_change_percentage_24h===undefined||x.price_change_percentage_24h===''?null:Number.isFinite(Number(x.price_change_percentage_24h))?Number(x.price_change_percentage_24h):null,quoteVolume:Number(x.total_volume_usd),auto_discovered:false,catalogOnly:!enabled,catalogStale:!fresh,coingecko_id:x.coingecko_id,image_url:x.image_url,name:x.name}});
  const seen=new Set(listed.map(x=>x.symbol));
  const exchangeNames={nobitex:'نوبیتکس',wallex:'والکس',bitpin:'بیت‌پین',ramzinex:'رمزینکس',tabdeal:'تبدیل',ompfinex:'او‌ام‌پی فینکس',exir:'اکسیر',bit24:'بیت۲۴',balinex:'بالینکس',abantether:'آبان‌تتر',okex:'اوکی‌اکس',tetherland:'تترلند',kifpool:'کیف‌پول'};
  const discoveredRows=(discovered||[]).map(x=>{const symbol=String(x.symbol||'').toUpperCase()+'USDT',price=Number(x.current_price_usd),age=x.last_updated?Date.now()-new Date(x.last_updated).getTime():Infinity,fresh=Number.isFinite(price)&&price>0&&age>=0&&age<=120000,sources=String(x.exchange_sources||'').split(',').map(key=>exchangeNames[key.trim()]||key.trim()).filter(Boolean).join('، ');return {symbol,price:fresh?price:null,source:'Iranian exchange discovery',updated_at:x.last_updated,change:null,quoteVolume:null,auto_discovered:false,catalogOnly:true,catalogStale:!fresh,coingecko_id:null,image_url:null,name:x.name,exchangeSources:sources,observed_at:x.observed_at,matchStatus:x.match_status}});
@@ -5910,18 +5910,19 @@ async function refreshMarketTickersUnlocked(){
   const validPrimaryCount=marketRows.filter(item=>isValidMarketChangeValue(marketTickerMap.get(item.symbol)?.change)).length;
   const coverageThreshold=getMarketTickerCoverageThreshold(marketRows.length);
   if(!btc||btc.change===null||validPrimaryCount<coverageThreshold){
-   const fallback=await discoverMultiExchangeMarkets();
+   // Prefer already-loaded, timestamp-validated asset metadata over a second
+   // multi-exchange discovery request during dashboard startup.
    let recovered=0;
-   for(const row of fallback.rows){
-    const current=marketTickerMap.get(row.symbol);
-    if((!current||current.change===null||current.change===undefined||current.change==='')&&row.change!==null&&row.change!==undefined&&row.change!==''&&Number.isFinite(Number(row.change))){
-     marketTickerMap.set(row.symbol,{...(current||{}),change:Number(row.change),last:Number(current?.last)>0?current.last:row.price,quoteVolume:current?.quoteVolume??row.quoteVolume,high:current?.high??null,low:current?.low??null,source:row.source});
+   for(const item of marketRows){
+    const current=marketTickerMap.get(item.symbol),stored=item.change;
+    if((!current||!isValidMarketChangeValue(current.change))&&isMarketTimestampFresh(item.change_updated_at??item.updated_at)&&isValidMarketChangeValue(stored)){
+     marketTickerMap.set(item.symbol,{...(current||{}),change:Number(stored),last:Number(current?.last)>0?current.last:Number(item.price),quoteVolume:current?.quoteVolume??null,source:'cached-asset-metadata'});
      recovered++;
     }
    }
-   if(recovered)provider='Binance + '+[...new Set(fallback.rows.filter(x=>Number.isFinite(Number(x.change))).map(x=>x.source.split(' · ')[0]))].join('، ');
+   if(recovered)provider='Binance + cached asset metadata';
    const validAfterFallback=marketRows.filter(item=>isValidMarketChangeValue(marketTickerMap.get(item.symbol)?.change)).length;
-   if(validAfterFallback===0)failure='درصد تغییر از Binance و منابع جایگزین دریافت نشد';
+   if(validAfterFallback===0)failure='درصد تغییر از Binance و اطلاعات معتبر دارایی دریافت نشد';
    else if(validAfterFallback<marketRows.length)failure='درصد تغییر برای '+validAfterFallback+' از '+marketRows.length+' ارز دریافت شد';
   }
  }catch(primaryError){
