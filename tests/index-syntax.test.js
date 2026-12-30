@@ -321,7 +321,8 @@ test('light login form keeps labels, inputs and helper text high-contrast', () =
   assert.ok(start >= 0 && end > start, 'final light login overrides exist');
   const palette = html.slice(start, end);
   assert.ok(palette.includes('color:#17263d!important'), 'light login text uses dark high-contrast ink');
-  assert.ok(palette.includes('background:#fff!important') && palette.includes('color:#17263d!important'), 'light login fields use white surfaces and dark text');
+  assert.ok(palette.includes('background:#fff!important'), 'light login fields use white surfaces');
+  assert.ok(palette.includes('color:#17263d!important'), 'light login fields use dark text');
   assert.ok(palette.includes('border:1px solid #b9c8dc!important'), 'light login fields have visible boundaries');
   for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg','recoveryPanel','newPassword','confirmPassword','saveNewPassword']) {
     assert.match(html, new RegExp('id="' + id + '"'), 'existing auth control remains: ' + id);
