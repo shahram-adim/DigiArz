@@ -22,6 +22,16 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(target).pipe(res);
 });
 
+test('dashboard and trade views do not expose redundant English layout/debug labels', () => {
+  for (const label of ['MARKET OVERVIEW', 'YOUR DEMO WALLET', 'ACCOUNT ACTIVITY', 'TRADE WORKSPACE', 'DIGIARZ SPOT WORKSPACE', 'ORDER MANAGEMENT']) {
+    assert.equal(html.includes(label), false, 'redundant label removed: ' + label);
+  }
+  const bodyEnd = html.indexOf('</body>');
+  const htmlEnd = html.lastIndexOf('</html>');
+  assert.ok(bodyEnd >= 0 && htmlEnd > bodyEnd, 'document body and html close in order');
+  assert.equal(html.slice(bodyEnd + 7, htmlEnd).trim(), '', 'no code or style fragments remain after body');
+});
+
 test('final Indigo Glass override keeps the approved pearl and indigo palette', () => {
   const start = html.lastIndexOf('/* Final Indigo Glass palette:');
   const end = html.indexOf('</style>', start);
