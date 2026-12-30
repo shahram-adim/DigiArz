@@ -10,9 +10,9 @@ This repository currently builds a **Debug APK signed with Android's debug key**
 - Capacitor: `6.2.1`
 - Java: `17`
 
-## Required owner-managed GitHub Actions secrets
+## Required owner-managed GitHub Actions secrets (future release workflow)
 
-Before enabling a signed release workflow, the repository owner must create a permanent Android upload/release keystore locally and add these repository secrets under **Settings → Secrets and variables → Actions**:
+Before implementing and enabling a signed release workflow, the repository owner must create a permanent Android upload/release keystore locally and add these repository secrets under **Settings → Secrets and variables → Actions**:
 
 | Secret name | Value |
 |---|---|
@@ -28,9 +28,9 @@ Never commit the keystore, passwords, or signing material to the repository, iss
 Run this on a trusted computer with Java's `keytool` installed. Choose and securely store your own passwords; do not reuse example passwords.
 
 ```bash
-keytool -genkeypair -v \
-  -keystore digiarz-release.jks \
-  -alias digiarz \
+keytool -genkeypair -v \\
+  -keystore digiarz-release.jks \\
+  -alias digiarz \\
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
@@ -41,21 +41,22 @@ Encode the keystore for the GitHub secret:
 
 Paste the resulting single-line value into `ANDROID_KEYSTORE_BASE64`. Add the other three values as separate secrets. Do not send these values to anyone.
 
-## Release workflow requirements
+## Release workflow status
 
-The repository now includes an opt-in manually-triggered `build-signed-release` job in `.github/workflows/android-apk.yml`. After adding all four secrets, open Actions → DigiArz Android APK → Run workflow and set `build_signed_release` to true. The job:
+A signed Release APK/AAB job is **not implemented** in `.github/workflows/android-apk.yml`. The current workflow only builds and uploads a Debug APK. A future, separately reviewed change would need to:
 
 1. Require all four secrets and fail closed if any are missing.
 2. Decode the keystore only into the ephemeral GitHub Actions runner.
-3. Configure the Android `release` signing config without printing secrets.
+3. Configure the Android release signing config without printing secrets.
 4. Build both `assembleRelease` (APK) and `bundleRelease` (AAB).
-5. Verify the APK/AAB signature and record SHA-256 checksums.
-6. Upload artifacts only; do not create a GitHub Release or publish to an app store automatically.
+5. Verify signatures and record SHA-256 checksums.
+6. Upload artifacts only; do not publish to an app store automatically.
 
 ## Current status and boundary
 
-- Debug APK workflow: present.
-- Signed Release APK/AAB workflow: implemented on the PR branch; not yet executed.
+- Debug APK workflow: implemented.
+- Debug APK auto-build: configured for changes on `main` and the integration branch.
+- Signed Release APK/AAB workflow: not implemented.
 - Signing secrets: not inspected or created.
 - No production, authentication, database, order-engine, or deployment changes are part of this preparation.
 - Do not enable release signing until the repository owner has created and safely backed up the keystore and configured the four secrets.
