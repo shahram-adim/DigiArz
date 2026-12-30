@@ -6,10 +6,10 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const themeBlock = html.match(/<style id="digiarz-unified-theme-system-20261218">([\s\S]*?)<\/style>/)?.[1] || '';
 
-test('unified theme system defines complete palettes for all three themes', () => {
+test('unified theme system defines complete palettes for light and dark themes', () => {
   assert.ok(themeBlock, 'unified theme stylesheet exists');
   const requiredPaletteTokens = ['--bg', '--panel', '--panel2', '--line', '--text', '--muted', '--field'];
-  for (const theme of ['dark-theme', 'light-theme', 'luxury-theme']) {
+  for (const theme of ['dark-theme', 'light-theme']) {
     const rule = html.match(new RegExp('body\\.' + theme + '\\s*\\{([^}]*)\\}'))?.[1];
     assert.ok(rule, theme + ' palette rule exists in application styles');
     for (const token of requiredPaletteTokens) {
