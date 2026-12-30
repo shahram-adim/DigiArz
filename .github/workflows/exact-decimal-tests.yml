@@ -28,8 +28,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install Chromium for real theme rendering tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
       - name: Run exact decimal and browser integration tests
         run: node --test tests/*.test.js
+      - name: Upload rendered theme screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: digiarz-theme-screenshots
+          path: /tmp/digiarz-*.png
+          if-no-files-found: warn
+          retention-days: 7
       - name: Run PostgreSQL arithmetic and Toman upsert regressions
         env:
           PGPASSWORD: postgres
