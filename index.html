@@ -10280,6 +10280,54 @@ html body #tab-markets #marketList .coin .price-toman{font-size:12px!important;f
 html body :is(.debug-banner,.debug-label,.debug-info,.debug-overlay,.dev-watermark,.dev-banner,.build-watermark,.build-info,.build-label,.build-meta,.version-stamp,.source-watermark,[data-debug="true"],[data-build-info],[data-dev-only]){display:none!important}
 </style>
 
+
+<style id="digiarz-ci-screenshot-followup-20261230">
+/* Final visual-audit follow-up: force legible light-auth text on actual reference markup. */
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .ref-brand-lockup strong,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .ref-brand-lockup em,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .ref-live-pill,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .ref-live-pill *,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .ref-caption,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .ref-caption *,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .scene-caption,
+html body.light-theme #authView.auth-reference-layout .auth-reference-visual .scene-caption * {
+ color:#172b45!important;-webkit-text-fill-color:#172b45!important;opacity:1!important;text-shadow:none!important;
+}
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-form-toolbar,
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-form-toolbar *,
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-form-secure,
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-kicker,
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-intro,
+html body.light-theme #authView.auth-reference-layout .auth-form .field label,
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-security,
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-security * {
+ color:#263b55!important;-webkit-text-fill-color:#263b55!important;opacity:1!important;visibility:visible!important;text-shadow:none!important;
+}
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-kicker{color:#76500b!important;-webkit-text-fill-color:#76500b!important}
+html body.light-theme #authView.auth-reference-layout .auth-form h1,
+html body.light-theme #authView.auth-reference-layout .auth-form h2{color:#14243b!important;-webkit-text-fill-color:#14243b!important;opacity:1!important}
+html body.light-theme #authView.auth-reference-layout .auth-form .auth-security{background:#edf3f9!important;border-color:#cbd8e6!important}
+@media(max-width:680px){
+ html body #tab-markets #marketList>.coin{
+  display:grid!important;grid-template-columns:25px minmax(0,1fr) 45px 36px minmax(82px,.9fr)!important;
+  grid-template-areas:"favorite identity spark change price"!important;
+  grid-template-rows:minmax(54px,auto)!important;align-items:center!important;
+  gap:4px!important;overflow:visible!important;padding:9px 6px!important;
+ }
+ html body #tab-markets #marketList>.coin>.favorite-btn{grid-area:favorite!important;display:flex!important}
+ html body #tab-markets #marketList>.coin>.coin-identity{grid-area:identity!important;min-width:0!important}
+ html body #tab-markets #marketList>.coin>.coin-sparkline{
+  grid-area:spark!important;display:block!important;visibility:visible!important;opacity:1!important;
+  width:36px!important;min-width:36px!important;height:30px!important;max-height:30px!important;
+  overflow:hidden!important;align-self:center!important;
+ }
+ html body #tab-markets #marketList>.coin>.coin-change-wrap{grid-area:change!important;display:flex!important;min-width:0!important;align-items:center!important;justify-content:center!important}
+ html body #tab-markets #marketList>.coin>.price-stack{grid-area:price!important;min-width:0!important;max-width:100%!important}
+ html body #tab-markets #marketList>.coin>.coin-sparkline svg,
+ html body #tab-markets #marketList>.coin>.coin-sparkline canvas{display:block!important;width:100%!important;height:28px!important;visibility:visible!important}
+}
+</style>
+
 </body>
 </html>
 +formatNum(row.price,12);
