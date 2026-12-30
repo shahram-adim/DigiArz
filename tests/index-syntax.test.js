@@ -536,3 +536,17 @@ test('coin logos have known-asset and generic fallbacks', () => {
   assert.match(html, /BTC:'https:\/\/assets\.coingecko\.com/);
   assert.match(html, /assets\.coincap\.io\/assets\/icons/);
 });
+
+
+test('dashboard ticker coverage reuses fresh metadata instead of issuing a second discovery request', () => {
+  const start = html.indexOf('async function refreshMarketTickersUnlocked(){');
+  const end = html.indexOf('function refreshMarketTickers(force=false)', start);
+  assert.ok(start >= 0 && end > start, 'ticker refresh function boundaries found');
+  const body = html.slice(start, end);
+  assert.ok(body.includes('cached-asset-metadata'), 'fresh asset metadata fills missing ticker changes');
+  assert.ok(!body.includes('await discoverMultiExchangeMarkets()'), 'ticker refresh does not launch a second discovery request');
+});
+
+test('missing 24-hour percentage values remain null instead of becoming zero', () => {
+  assert.match(html, /change:x\.price_change_percentage_24h===null\|\|x\.price_change_percentage_24h===undefined/);
+});
