@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - build/combined-ui-and-icon-20261222
     paths:
       - ".github/workflows/android-apk.yml"
@@ -18,6 +19,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: digiarz-android-apk
+  cancel-in-progress: false
 
 jobs:
   build-debug-apk:
