@@ -10415,6 +10415,35 @@ html body.light-theme #authView .auth-brand span{color:#08764e!important;-webkit
 html body.light-theme #authView .auth-brand small{color:#80580e!important;-webkit-text-fill-color:#80580e!important}
 </style>
 
+
+<style id="digiarz-final-mobile-sparkline-and-auth-brand-20261230">
+/* Screenshot-audit correction: use the real cinematic auth markup and real market row nodes. */
+html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand,
+html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand strong,
+html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand strong * {
+ color:#14243b!important;opacity:1!important;visibility:visible!important;text-shadow:none!important;
+}
+html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand strong span:first-child {color:#d83c43!important}
+html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand strong i {color:#168653!important}
+html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand small {color:#76500b!important;opacity:1!important}
+@media(max-width:760px){
+ html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .scene-brand strong {color:#14243b!important}
+}
+@media(max-width:760px){
+ #tab-markets #marketList>.coin .coin-sparkline,
+ .market-board-v34 #marketList>.coin .coin-sparkline {
+  display:block!important;grid-column:2/4!important;grid-row:2!important;
+  width:100%!important;min-width:0!important;height:22px!important;
+  min-height:22px!important;max-height:22px!important;opacity:.9!important;
+  overflow:hidden!important;
+ }
+ #tab-markets #marketList>.coin,
+ .market-board-v34 #marketList>.coin {
+  grid-template-rows:minmax(54px,auto) 22px!important;
+  row-gap:2px!important;min-height:82px!important;
+ }
+}
+</style>
 </body>
 </html>
 +formatNum(row.price,12);
