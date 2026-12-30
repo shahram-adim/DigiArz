@@ -7642,7 +7642,7 @@ function renderDashboardMarketPreview(){
   const prices=document.createElement('span');prices.className='da-market-row-prices';
   const price=document.createElement('strong');price.className='da-market-price';price.textContent=formatNum(row.price,12)+' USD';
   const toman=document.createElement('small');toman.className='da-market-toman';toman.textContent=currentFxIsValid?'≈ '+formatNum(row.price*currentFxRate,0)+' تومان':'نرخ تومان ناموجود';
-  prices.append(price,toman);card.append(top,identity,change,prices);fragment.append(card);
+  prices.append(price,toman);card.append(top,change,prices);fragment.append(card);
  }
  root.append(fragment);
  observeMarketSparklines(root);
