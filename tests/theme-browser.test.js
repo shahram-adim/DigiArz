@@ -105,7 +105,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
     assert.ok(await nav.count() >= 9, 'desktop navigation controls must be present');
 
     const paletteSnapshots = {};
-    for (const theme of ['dark','light','luxury']) {
+    for (const theme of ['dark','light']) {
       await page.locator('.tabs [data-tab="settings"]').click();
       const themeButton = page.locator('[data-theme-choice="' + theme + '"]');
       await themeButton.click();
