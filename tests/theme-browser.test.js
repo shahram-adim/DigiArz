@@ -141,7 +141,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       const auth = page.locator('#authView');
       await expectVisible(auth, theme + ' authentication');
       const authTheme = await page.evaluate(() => ({
-        theme: ['dark','light','luxury'].find(x => document.body.classList.contains(x + '-theme')),
+        theme: ['dark','light'].find(x => document.body.classList.contains(x + '-theme')),
         bg: getComputedStyle(document.body).getPropertyValue('--ui-bg').trim(),
         text: getComputedStyle(document.body).getPropertyValue('--ui-text').trim()
       }));
@@ -178,7 +178,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.equal(await page.locator('#tradePairBadge').innerText(), marketSymbol, theme + ' trade chart must show the clicked market symbol');
       assert.ok((await chartSection.innerText()).trim().length > 80, theme + ' embedded chart must render meaningful content');
       const chartTheme = await page.evaluate(() => ({
-        theme: ['dark','light','luxury'].find(x => document.body.classList.contains(x + '-theme')),
+        theme: ['dark','light'].find(x => document.body.classList.contains(x + '-theme')),
         bg: getComputedStyle(document.querySelector('#tab-trade #chartSection')).backgroundColor,
         text: getComputedStyle(document.querySelector('#tab-trade #chartSection')).color
       }));
@@ -355,7 +355,7 @@ test('real browser navigation and theme controls render every DigiArz view', asy
       assert.ok(mobile.width > 0 && mobile.scrollWidth <= mobile.width + 2, theme + ' mobile layout must not overflow');
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
-    assert.equal(new Set(Object.values(paletteSnapshots).map(x => x.bg)).size, 3, 'three themes must use distinct background tokens');
+    assert.equal(new Set(Object.values(paletteSnapshots).map(x => x.bg)).size, 2, 'light and dark themes must use distinct background tokens');
     assert.deepEqual(pageErrors, [], 'browser must not emit uncaught page errors');
   } finally {
     await browser.close();
