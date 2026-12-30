@@ -315,18 +315,14 @@ test('market list rows use five aligned cells, 40px logos, visible Persian names
 });
 
 
-test('login screen uses the Obsidian Platinum palette without changing auth behavior', () => {
-  const marker = '<!-- DIGIARZ-OBSIDIAN-PLATINUM-JADE-THEME-20261220 -->';
-  const paletteStart = html.lastIndexOf(marker);
-  const styleEnd = html.lastIndexOf('</style>');
-  assert.ok(paletteStart >= 0 && styleEnd > paletteStart, 'final Obsidian Platinum override is present');
-  const palette = html.slice(paletteStart, styleEnd);
-  assert.ok(palette.includes('body.luxury-theme .auth-reference-layout'), 'final palette scopes to the reference auth layout');
-  assert.ok(palette.includes('background:#1b2428!important'), 'outer auth surface uses graphite');
-  assert.ok(palette.includes('linear-gradient(145deg,#202a2e,#182125)!important'), 'form panel uses graphite surfaces');
-  assert.ok(palette.includes('#78b49e'), 'muted jade remains the primary accent');
-  assert.ok(palette.includes('background:#263237!important'), 'signup button remains a secondary charcoal action');
-  assert.ok(html.includes('@media(max-width:760px){') && html.includes('#authView.auth-reference-layout{margin:0 auto 18px!important}'), 'existing mobile layout remains');
+test('light login form keeps labels, inputs and helper text high-contrast', () => {
+  const start = html.lastIndexOf('html body.light-theme #authView .auth-form');
+  const end = html.lastIndexOf('</style>');
+  assert.ok(start >= 0 && end > start, 'final light login overrides exist');
+  const palette = html.slice(start, end);
+  assert.ok(palette.includes('color:#17263d!important'), 'light login text uses dark high-contrast ink');
+  assert.ok(palette.includes('background:#fff!important;color:#17263d!important'), 'light login fields use white surfaces and dark text');
+  assert.ok(palette.includes('border:1px solid #b9c8dc!important'), 'light login fields have visible boundaries');
   for (const id of ['email','password','loginBtn','signupBtn','forgotBtn','authMsg','recoveryPanel','newPassword','confirmPassword','saveNewPassword']) {
     assert.match(html, new RegExp('id="' + id + '"'), 'existing auth control remains: ' + id);
   }
