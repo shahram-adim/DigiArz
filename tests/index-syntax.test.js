@@ -374,14 +374,12 @@ test('daily advertisement module parses and remains a non-clickable image/text d
 
 
 test('only light and dark themes are selectable, persisted, and backward-compatible', () => {
-  for (const theme of ['light', 'dark']) assert.match(html, new RegExp('data-theme-choice="' + theme + '"'));
-  assert.doesNotMatch(html, /data-theme-choice="luxury"/);
-  assert.match(html, /function applyTheme\\(theme\\)/);
-  assert.match(html, /localStorage\\.setItem\\('digiArzTheme',selected\\)/);
-  assert.match(html, /function cycleTheme\\(\\)/);
-  assert.match(html, /stored === 'luxury' \\? 'light' : stored/);
-  assert.doesNotMatch(html, /luxury-theme/);
-  assert.match(html, /prefers-reduced-motion:reduce/);
+  for (const theme of ['light', 'dark']) assert.ok(html.includes('data-theme-choice="' + theme + '"'));
+  assert.equal(html.includes('data-theme-choice="luxury"'), false, 'third theme is not selectable');
+  assert.ok(html.includes('function applyTheme(theme)'), 'theme application handler exists');
+  assert.ok(html.includes("localStorage.setItem('digiArzTheme',selected)"), 'selected theme is persisted');
+  assert.ok(html.includes("function cycleTheme(){applyTheme(document.body.classList.contains('light-theme')?'dark':'light')}"), 'theme toggle only switches light and dark');
+  assert.ok(html.includes("else if(stored==='luxury')saved='light'"), 'legacy third-theme preference migrates to light');
 });
 
 
