@@ -7,6 +7,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = process.cwd();
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
   const target = path.resolve(root, '.' + pathname);
