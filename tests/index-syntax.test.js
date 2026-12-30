@@ -544,7 +544,9 @@ test('dashboard ticker coverage reuses fresh metadata instead of issuing a secon
   assert.ok(start >= 0 && end > start, 'ticker refresh function boundaries found');
   const body = html.slice(start, end);
   assert.ok(body.includes('cached-asset-metadata'), 'fresh asset metadata fills missing ticker changes');
-  const primaryPath = body.slice(0, body.indexOf('}catch(primaryError)'));
+  const catchAt = body.indexOf('catch(primaryError)');
+  assert.ok(catchAt > 0, 'primary Binance path is separated from the failure fallback');
+  const primaryPath = body.slice(0, catchAt);
   assert.ok(!primaryPath.includes('await discoverMultiExchangeMarkets()'), 'successful Binance refresh does not launch a second discovery request');
   assert.ok(body.includes('}catch(primaryError){'), 'multi-exchange fallback remains available when Binance fails');
 });
