@@ -23,6 +23,17 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(target).pipe(res);
 });
 
+test('dashboard asset rows preserve visible identity and authoritative RTL column order', () => {
+  assert.ok(html.includes('names.append(fa,en);identity.append(names);'), 'coin name and symbol remain inside identity');
+  assert.ok(html.includes('line.append(fav,logo,identity,change,prices)'), 'row DOM order is favorite, logo, identity, change, prices');
+  const styleStart = html.lastIndexOf('<style id="digiarz-dashboard-row-final-20261230">');
+  const headEnd = html.indexOf('</head>');
+  assert.ok(styleStart >= 0 && styleStart < headEnd, 'final dashboard row stylesheet is last in head');
+  const style = html.slice(styleStart, headEnd);
+  assert.match(style, /grid-template-columns:30px 34px minmax\(88px,1fr\) minmax\(58px,76px\) minmax\(112px,auto\)!important/);
+  assert.match(style, /\.da-market-identity\{[\s\S]*?visibility:visible!important/);
+});
+
 test('dashboard and trade views do not expose redundant English layout/debug labels', () => {
   for (const label of ['MARKET OVERVIEW', 'YOUR DEMO WALLET', 'ACCOUNT ACTIVITY', 'TRADE WORKSPACE', 'DIGIARZ SPOT WORKSPACE', 'ORDER MANAGEMENT']) {
     assert.equal(html.includes(label), false, 'redundant label removed: ' + label);
