@@ -316,7 +316,7 @@ test('market list rows use five aligned cells, 40px logos, visible Persian names
 
 
 test('light login form keeps labels, inputs and helper text high-contrast', () => {
-  const start = html.lastIndexOf('html body.light-theme #authView .auth-form');
+  const start = html.lastIndexOf('<style id="digiarz-login-light-dashboard-final">');
   const end = html.lastIndexOf('</style>');
   assert.ok(start >= 0 && end > start, 'final light login overrides exist');
   const palette = html.slice(start, end);
