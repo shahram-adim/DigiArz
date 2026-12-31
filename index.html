@@ -18044,6 +18044,56 @@ html body.auth-page-active.dark-theme #authView .scene-brand small{color:#e9d8b0
 }
 </style>
 
+
+<style id="digiarz-dashboard-coin-identity-spacing-20261231">
+/* Prevent oversized provider images and keep the coin name in its own column. */
+#tab-dashboard #dashboardMarketPreview .da-market-identity{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:10px!important;min-width:0!important;
+ overflow:hidden!important;isolation:isolate!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-logo{
+ position:relative!important;display:inline-flex!important;align-items:center!important;
+ justify-content:center!important;flex:0 0 34px!important;width:34px!important;
+ height:34px!important;min-width:34px!important;min-height:34px!important;
+ overflow:hidden!important;border-radius:50%!important;background:#fff!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-logo-inner{
+ position:relative!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;flex:0 0 30px!important;width:30px!important;
+ height:30px!important;min-width:30px!important;min-height:30px!important;
+ overflow:hidden!important;border-radius:50%!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-logo-inner img{
+ display:block!important;position:static!important;width:100%!important;
+ height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap{
+ position:relative!important;z-index:1!important;flex:1 1 auto!important;
+ min-width:0!important;max-width:calc(100% - 44px)!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:3px!important;overflow:hidden!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap b,
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{
+ position:relative!important;display:block!important;max-width:100%!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{
+ font-size:12px!important;line-height:1.45!important;font-weight:900!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{
+ font-size:10px!important;line-height:1.2!important;
+}
+#tab-dashboard #dashboardMarketPreview{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){
+ #tab-dashboard #dashboardMarketPreview .da-market-logo{flex-basis:30px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-logo-inner{flex-basis:27px!important;width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-name-wrap{max-width:calc(100% - 39px)!important}
+}
+</style>
+
 </body>
 </html>
 
