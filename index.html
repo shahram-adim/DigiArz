@@ -6250,8 +6250,8 @@ html body.light-theme #authView input::placeholder{color:#718198!important;opaci
   <div class="trade-market-heading"><div><strong>بازار و نمودار جفت‌ارز</strong><div class="chart-caption">نمودار زنده و حجم معاملات · قیمت مرجع بازار</div></div><span id="tradePairBadge" class="tag">BTCUSDT</span></div>
   <div class="trade-market-grid" id="trade-market-analysis">
 <div class="detail-section" id="chartSection"><div class="section-title"><h2>نمودار قیمت</h2><div class="row"><span class="live">داده بازار</span><button type="button" class="secondary" id="chartFullscreenBtn" aria-label="نمایش تمام‌صفحه نمودار">تمام‌صفحه</button></div></div>
-  <div class="chart-types" id="chartTypes"><button class="active" data-chart-type="candle">شمعی</button><button data-chart-type="line">خطی</button><button data-chart-type="area">ناحیه‌ای</button></div>
-  <div class="timeframes" id="timeframes"><button data-interval="1m">۱ دقیقه</button><button data-interval="5m">۵ دقیقه</button><button data-interval="15m">۱۵ دقیقه</button><button data-interval="30m">۳۰ دقیقه</button><button data-interval="24h" class="active">۲۴ ساعت</button><button data-interval="1h">۱ ساعت</button><button data-interval="4h">۴ ساعت</button><button data-interval="1d">روزانه</button><button data-interval="1w">هفتگی</button><button data-interval="1M">ماهانه</button><button data-interval="3M">۳ ماه</button><button data-interval="6M">۶ ماه</button><button data-interval="1y">یک سال</button><button data-interval="all">از ابتدا</button></div>
+  <div class="chart-types" id="chartTypes"><button data-chart-type="candle">شمعی</button><button class="active" data-chart-type="line" aria-pressed="true">خطی <span class="active-choice-mark" aria-hidden="true">✓</span></button><button data-chart-type="area">ناحیه‌ای</button></div>
+  <div class="timeframes" id="timeframes"><button data-interval="1m">۱ دقیقه</button><button data-interval="5m">۵ دقیقه</button><button data-interval="15m">۱۵ دقیقه</button><button data-interval="30m">۳۰ دقیقه</button><button data-interval="24h">۲۴ ساعت</button><button data-interval="1h">۱ ساعت</button><button data-interval="4h">۴ ساعت</button><button data-interval="1d">روزانه</button><button data-interval="1w">هفتگی</button><button data-interval="1M" class="active" aria-pressed="true">ماهانه <span class="active-choice-mark" aria-hidden="true">✓</span></button><button data-interval="3M">۳ ماه</button><button data-interval="6M">۶ ماه</button><button data-interval="1y">یک سال</button><button data-interval="all">از ابتدا</button></div>
   <div id="priceChart"></div><div class="section-title" style="margin-top:12px"><h3>حجم معاملات</h3><span class="muted small">حجم هر کندل · واحد ارز پایه</span></div><div id="volumeChart"></div><div id="chartMessage" class="chart-caption">در حال دریافت کندل‌ها…</div>
   <div class="indicator-panel"><div class="section-title"><h3>اندیکاتورهای تکنیکال</h3><span class="muted small">محاسبه از کندل‌های نمودار</span></div><div class="indicator-grid"><div class="performance-item"><small>RSI (14)</small><strong id="indicatorRsi">—</strong></div><div class="performance-item"><small>MACD (12, 26)</small><strong id="indicatorMacd">—</strong></div><div class="performance-item"><small>خط سیگنال (9)</small><strong id="indicatorSignal">—</strong></div><div class="performance-item"><small>هیستوگرام MACD</small><strong id="indicatorHistogram">—</strong></div></div><div class="chart-caption">RSI بالاتر از ۷۰ می‌تواند نشانه اشباع خرید و پایین‌تر از ۳۰ نشانه اشباع فروش باشد؛ این مقادیر به‌تنهایی سیگنال قطعی معامله نیستند.</div></div>
   <div class="market-summary"><div class="stat"><div class="muted small">آخرین قیمت</div><div class="value" id="sumLast">—</div></div><div class="stat"><div class="muted small">بیشترین قیمت نمودار</div><div class="value" id="sumHigh">—</div></div><div class="stat"><div class="muted small">کمترین قیمت نمودار</div><div class="value" id="sumLow">—</div></div></div>
@@ -6333,7 +6333,7 @@ const DigiDecimal=window.DigiDecimal,DigiMarketHoldings=window.DigiMarketHolding
 if(!DigiDecimal)throw new Error('ابزار محاسبات دقیق بارگذاری نشد؛ صفحه را تازه‌سازی کنید.');
 if(!DigiMarketHoldings)throw new Error('ابزار تشخیص دارایی‌های بازار بارگذاری نشد؛ صفحه را تازه‌سازی کنید.');
 const authView=$('authView'),appView=$('appView'),authMsg=$('authMsg'),tradeMsg=$('tradeMsg');
-let supabaseClient=null,isRecoveryMode=false,appLoadPromise=null,currentFxRate=null,currentFxIsValid=false,currentWalletUsdt=0,marketRows=[],marketTickerMap=new Map(),assetRows=[],historyRows=[],historyHasMore=true,historyPageSize=50,historyLoadingMore=false,historyRequestId=0,selectedSymbol='BTCUSDT',chart=null,candleSeries=null,lineSeries=null,areaSeries=null,volumeChart=null,volumeSeries=null,chartType='candle',chartInterval='24h',chartResizeObserver=null,activeMarketCategory='all',performanceRequestId=0,marketTickerRefreshPromise=null,marketTickerLastFetchedAt=0,dashboardLoadErrors=[],favoriteSymbols=loadFavoriteSymbols(),tomanAssetNames=new Map(),tomanMarketAutoTimer=null,tomanMarketHasFreshRows=false;
+let supabaseClient=null,isRecoveryMode=false,appLoadPromise=null,currentFxRate=null,currentFxIsValid=false,currentWalletUsdt=0,marketRows=[],marketTickerMap=new Map(),assetRows=[],historyRows=[],historyHasMore=true,historyPageSize=50,historyLoadingMore=false,historyRequestId=0,selectedSymbol='BTCUSDT',chart=null,candleSeries=null,lineSeries=null,areaSeries=null,volumeChart=null,volumeSeries=null,chartType='line',chartInterval='1M',chartResizeObserver=null,activeMarketCategory='all',performanceRequestId=0,marketTickerRefreshPromise=null,marketTickerLastFetchedAt=0,dashboardLoadErrors=[],favoriteSymbols=loadFavoriteSymbols(),tomanAssetNames=new Map(),tomanMarketAutoTimer=null,tomanMarketHasFreshRows=false;
 let displayCurrencyMode='both',isSuperAdmin=false,featuredMarketRows=[];
 function initCurrencyMode(){try{const saved=localStorage.getItem('digiArzCurrencyMode');if(['usd','toman','both'].includes(saved))displayCurrencyMode=saved}catch(_){}const el=$('marketCurrencyMode');if(el)el.value=displayCurrencyMode}
 function setCurrencyMode(value){displayCurrencyMode=['usd','toman','both'].includes(value)?value:'both';try{localStorage.setItem('digiArzCurrencyMode',displayCurrencyMode)}catch(_){}renderMarkets();}
@@ -18165,6 +18165,42 @@ html body.light-theme #tab-markets #marketList>.coin .coin-change:not(.pos):not(
 html body.light-theme #tab-markets #marketList>.coin .coin-change{
  opacity:1!important;box-shadow:none!important;
 }
+</style>
+
+
+<style id="digiarz-active-icon-states-and-trade-side-colors-20261231">
+/* Active navigation and selection controls must be unmistakable. */
+html body .mobile-bottom-nav button.active,
+html body .tabs button.active,
+html body .nav-item.active{
+ color:var(--yellow)!important;background:linear-gradient(145deg,rgba(218,180,76,.22),rgba(218,180,76,.08))!important;
+ border:1px solid rgba(190,151,53,.62)!important;
+ box-shadow:0 0 0 2px rgba(190,151,53,.12),0 5px 16px rgba(130,100,30,.12)!important;
+ font-weight:950!important;position:relative!important;
+}
+html body .mobile-bottom-nav button.active svg,
+html body .tabs button.active svg,
+html body .nav-item.active svg{stroke:currentColor!important;stroke-width:2.7!important}
+html body #tab-trade .chart-types button,
+html body #tab-trade .timeframes button{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important}
+html body #tab-trade .chart-types button.active,
+html body #tab-trade .timeframes button.active{
+ color:#fff!important;background:#87691d!important;border:1px solid #d5ad4a!important;
+ box-shadow:0 0 0 2px rgba(213,173,74,.2),0 4px 12px rgba(135,105,29,.2)!important;
+ font-weight:950!important;
+}
+html body #tab-trade .active-choice-mark{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#73540e;font-size:11px;font-weight:1000;line-height:1}
+html body #tab-trade .chart-types button:not(.active) .active-choice-mark,
+html body #tab-trade .timeframes button:not(.active) .active-choice-mark{display:none!important}
+/* Market trades: green buy / red sell, including price and side labels. */
+html body #tab-trade #recentMarketTrades .pos{color:#079b62!important;font-weight:950!important}
+html body #tab-trade #recentMarketTrades .neg{color:#dc354f!important;font-weight:950!important}
+html body #tab-trade #recentMarketTrades tr:has(.pos){background:rgba(14,203,129,.055)!important}
+html body #tab-trade #recentMarketTrades tr:has(.neg){background:rgba(220,53,79,.055)!important}
+html body.light-theme #tab-trade #recentMarketTrades .pos{color:#087b50!important}
+html body.light-theme #tab-trade #recentMarketTrades .neg{color:#c62842!important}
+html body.dark-theme #tab-trade #recentMarketTrades .pos{color:#20c98a!important}
+html body.dark-theme #tab-trade #recentMarketTrades .neg{color:#ff6478!important}
 </style>
 
 </body>
