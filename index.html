@@ -8700,31 +8700,90 @@ html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-toman{co
 
 </style>
 
-</body>
-</html>
 
-
-<!-- DIGIARZ-LIGHT-AUTH-SURFACE-CONTRAST-20261230 -->
-<style id="digiarz-light-auth-surface-contrast">
+<!-- DIGIARZ-AUTH-LIGHT-AND-DASHBOARD-TYPOGRAPHY-20261231 -->
+<style id="digiarz-auth-dashboard-typography-20261231">
+/* Keep all final overrides inside the document body; use the loaded Persian UI font. */
+html body #authView .auth-form,
+html body #authView .auth-form h2,
+html body #authView .auth-form label,
+html body #authView .auth-form .auth-intro,
+html body #authView .auth-form .auth-kicker,
+html body #authView .auth-form .auth-security,
+html body #authView .auth-form .muted,
+html body #authView .auth-form input,
+html body #authView .auth-form button {
+  font-family:Vazirmatn,Tahoma,Arial,sans-serif!important;
+}
 html body.light-theme #authView .auth-form{
-  background:#ffffff!important;
-  color:#17263d!important;
+  background:#fff!important;color:#17263d!important;
   border:1px solid #d7e1ee!important;
   box-shadow:0 18px 48px rgba(21,45,78,.12)!important;
 }
-html body.light-theme #authView .auth-form .auth-kicker,
+html body.light-theme #authView .auth-form h2,
+html body.light-theme #authView .auth-form label,
+html body.light-theme #authView .auth-form .field,
+html body.light-theme #authView .auth-form .auth-kicker{
+  color:#17263d!important;opacity:1!important;
+}
 html body.light-theme #authView .auth-form .auth-intro,
 html body.light-theme #authView .auth-form .muted,
 html body.light-theme #authView .auth-form small{
-  color:#53657d!important;
-  opacity:1!important;
+  color:#53657d!important;opacity:1!important;
 }
-html body.light-theme #authView .auth-form h2,
-html body.light-theme #authView .auth-form label{
-  color:#17263d!important;
-  opacity:1!important;
+html body.light-theme #authView .auth-form input,
+html body.light-theme #authView .auth-form select,
+html body.light-theme #authView .auth-form textarea{
+  background:#fff!important;color:#17263d!important;
+  border:1px solid #aebfd4!important;
+}
+html body.light-theme #authView .auth-form input::placeholder,
+html body.light-theme #authView .auth-form textarea::placeholder{
+  color:#64758b!important;opacity:1!important;
 }
 html body.light-theme #authView .auth-form .auth-security{
-  color:#34445b!important;background:#f1f5fa!important;
+  color:#34445b!important;background:#f1f5fa!important;opacity:1!important;
 }
+/* Dashboard order: star, logo, coin identity, 24h change, USD and toman prices. */
+#tab-dashboard #dashboardMarketPreview .dashboard-market-coin{
+  grid-template-columns:30px 34px minmax(88px,1fr) minmax(62px,78px) minmax(118px,auto)!important;
+  gap:8px!important;padding:12px 4px!important;
+  font-family:Vazirmatn,Tahoma,Arial,sans-serif!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{
+  font-size:14px!important;font-weight:800!important;line-height:1.55!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{
+  font-size:11px!important;line-height:1.5!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-change{
+  font-size:12px!important;font-weight:900!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-price{
+  font-size:13px!important;font-weight:900!important;
+}
+#tab-dashboard #dashboardMarketPreview .da-market-toman{
+  font-size:11px!important;font-weight:700!important;
+}
+@media(max-width:420px){
+  #tab-dashboard #dashboardMarketPreview .dashboard-market-coin{
+    grid-template-columns:25px 28px minmax(72px,1fr) 49px minmax(104px,auto)!important;
+    gap:4px!important;padding:11px 1px!important;
+  }
+  #tab-dashboard #dashboardMarketPreview .da-market-favorite{width:24px;height:24px}
+  #tab-dashboard #dashboardMarketPreview .da-market-logo{width:26px;height:26px}
+  #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:12px!important}
+  #tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{font-size:10px!important}
+  #tab-dashboard #dashboardMarketPreview .da-market-change{font-size:10.5px!important}
+  #tab-dashboard #dashboardMarketPreview .da-market-price{font-size:11px!important}
+  #tab-dashboard #dashboardMarketPreview .da-market-toman{font-size:10px!important}
+}
+html body.light-theme #tab-dashboard #dashboardMarketPreview .dashboard-market-coin{color:#17263d!important}
+html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b,
+html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-price{color:#17263d!important}
+html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-name-wrap small,
+html body.light-theme #tab-dashboard #dashboardMarketPreview .da-market-toman{color:#53657d!important}
 </style>
+
+</body>
+</html>
