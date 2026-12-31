@@ -10444,6 +10444,37 @@ html body.light-theme #authView.auth-reference-layout .digiarz-cinematic-scene .
  }
 }
 </style>
+
+<style id="digiarz-dashboard-rtl-compact-clean-20261231">
+/* Consolidated dashboard row layout and typography. */
+html body #tab-dashboard #dashboardMarketPreview,
+html body #tab-dashboard #dashboardMarketPreview .da-market-coin-card{direction:rtl!important;text-align:right!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-coin-card{
+ grid-template-columns:30px minmax(0,1.2fr) minmax(48px,.55fr) minmax(90px,.9fr)!important;
+ grid-template-areas:"favorite identity change prices"!important;
+ column-gap:7px!important;row-gap:4px!important;
+}
+html body #tab-dashboard #dashboardMarketPreview .da-market-card-top{display:contents!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-favorite{grid-area:favorite!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-identity{grid-area:identity!important;direction:rtl!important;text-align:right!important;flex-direction:row!important;justify-content:flex-start!important;min-width:0!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-change{grid-area:change!important;justify-self:center!important;font-size:10px!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices{grid-area:prices!important;direction:ltr!important;text-align:right!important;min-width:0!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:11px!important;line-height:1.4!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{font-size:9px!important;line-height:1.2!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:11px!important;line-height:1.3!important;font-weight:850!important}
+html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:9px!important;line-height:1.3!important;font-weight:800!important}
+html body #tab-dashboard #dashboardMarketPreview{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+@media(max-width:420px){
+ html body #tab-dashboard #dashboardMarketPreview .da-market-coin-card{grid-template-columns:26px minmax(0,1.1fr) 46px minmax(82px,.9fr)!important;column-gap:5px!important;padding:7px 5px!important}
+ html body #tab-dashboard #dashboardMarketPreview .da-market-logo,
+ html body #tab-dashboard #dashboardMarketPreview .da-market-logo-inner{width:27px!important;height:27px!important;flex-basis:27px!important}
+ html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:10px!important}
+ html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:10px!important}
+ html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:9px!important}
+}
+/* Hide explicitly marked developer/debug artifacts only. */
+html body :is(.debug-banner,.debug-label,.debug-info,.debug-overlay,.debug-output,.dev-watermark,.dev-banner,.dev-output,.build-watermark,.build-info,.build-label,.code-watermark,[data-debug="true"],[data-dev-only]){display:none!important}
+</style>
 </body>
 </html>
 +formatNum(row.price,12);
@@ -18260,79 +18291,6 @@ html body #tab-trade #recentMarketTrades tr:has(td.neg){background:rgba(220,53,7
 html body #tab-trade #recentMarketTrades td:nth-child(3){font-weight:950!important}
 </style>
 
-
-<style id="digiarz-dashboard-rtl-compact-cleanup-20261231">
-/* Dashboard market rows: explicit right-to-left order: favorite, identity, change, price. */
-#tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list{
- direction:rtl!important; text-align:right!important;
-}
-#tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{
- direction:rtl!important;
- grid-template-columns:30px minmax(0,1.2fr) minmax(48px,.55fr) minmax(90px,.9fr)!important;
- grid-template-areas:"favorite identity change prices"!important;
- column-gap:7px!important;row-gap:4px!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-card-top{display:contents!important}
-#tab-dashboard #dashboardMarketPreview .da-market-favorite{grid-area:favorite!important}
-#tab-dashboard #dashboardMarketPreview .da-market-identity{
- grid-area:identity!important;direction:rtl!important;text-align:right!important;
- flex-direction:row!important;justify-content:flex-start!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-row-change{
- grid-area:change!important;justify-self:center!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-row-prices{
- grid-area:prices!important;direction:ltr!important;text-align:right!important;
- min-width:0!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{
- font-size:9px!important;line-height:1.45!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{
- font-size:8px!important;line-height:1.25!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{
- font-size:11px!important;line-height:1.35!important;font-weight:850!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{
- font-size:9px!important;line-height:1.35!important;font-weight:800!important;
-}
-#tab-dashboard #dashboardMarketPreview .da-market-row-change{font-size:9px!important}
-@media(max-width:420px){
- #tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{
-  grid-template-columns:26px minmax(0,1.1fr) 46px minmax(82px,.9fr)!important;
-  column-gap:5px!important;padding:7px 5px!important;
- }
- #tab-dashboard #dashboardMarketPreview .da-market-logo,
- #tab-dashboard #dashboardMarketPreview .da-market-logo-inner{
-  width:27px!important;height:27px!important;flex-basis:27px!important;
- }
- #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:8.5px!important}
- #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:10px!important}
- #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:8.5px!important}
-}
-/* Hide only stray developer/debug output; never hide user-facing content or application scripts. */
-html body :is(.debug-banner,.debug-label,.debug-info,.debug-overlay,.debug-output,.dev-watermark,.dev-banner,.dev-output,.build-watermark,.build-info,.build-label,.code-watermark,.source-watermark,[data-debug="true"],[data-dev-only]){
- display:none!important;
-}
-</style>
-
-<style id="digiarz-dashboard-rtl-font-compact-final-20261231">
-/* Dashboard market: keep rows RTL and reduce labels/prices by one step. */
-html body #tab-dashboard #dashboardMarketPreview,
-html body #tab-dashboard #dashboardMarketPreview .da-market-coin-card{direction:rtl!important;text-align:right!important}
-html body #tab-dashboard #dashboardMarketPreview .da-market-coin-card{grid-template-areas:"favorite identity change prices"!important}
-html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:8px!important;line-height:1.4!important}
-html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{font-size:7px!important;line-height:1.2!important}
-html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:10px!important;line-height:1.3!important}
-html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:8px!important;line-height:1.3!important}
-html body #tab-dashboard #dashboardMarketPreview .da-market-row-change{font-size:8px!important}
-@media(max-width:420px){
- html body #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:8px!important}
- html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:9px!important}
- html body #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:8px!important}
-}
-</style>
 
 </body>
 </html>
