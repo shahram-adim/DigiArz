@@ -6728,13 +6728,13 @@ function safeCoinImageUrl(value){const url=String(value||'').trim();return /^htt
 function getCoinLogoImageUrl(symbol){const clean=cleanCoinSymbol(symbol);const rows=[...(Array.isArray(featuredMarketRows)?featuredMarketRows:[]),...(Array.isArray(marketRows)?marketRows:[])];const match=rows.find(item=>cleanCoinSymbol(item.symbol||item.asset||'')===clean);return safeCoinImageUrl(match?.image_url)}
 function handleCoinLogoError(img){
  const symbol=cleanCoinSymbol(img.dataset.symbol||''),holder=img.parentElement,index=Number(img.dataset.fallbackIndex||0);
- const fallbacks=[logoUrl(symbol,img.dataset.imageUrl||''),`https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`,...(symbol==='USDT'?['https://assets.coingecko.com/coins/images/325/large/Tether.png']:[])];
+ const fallbacks=[`https://assets.coincap.io/assets/icons/${symbol.toLowerCase()}@2x.png`,logoUrl(symbol,img.dataset.imageUrl||''),...(symbol==='USDT'?['https://assets.coingecko.com/coins/images/325/large/Tether.png']:[])];
  if(index<fallbacks.length){img.dataset.fallbackIndex=String(index+1);img.src=fallbacks[index];return}
  if(img.classList.contains('asset-logo')&&holder?.classList.contains('asset-detail-head')){const fallback=document.createElement('span');fallback.className='asset-logo coin-logo-fallback';fallback.textContent=coinFallbackLabel(symbol);fallback.setAttribute('aria-label',`نماد ${symbol}`);img.replaceWith(fallback);return}
  img.style.display='none';if(holder){holder.classList.add('coin-logo-fallback');holder.textContent=coinFallbackLabel(symbol);holder.setAttribute('aria-label',`نماد ${symbol}`)}
 }
 window.handleCoinLogoError=handleCoinLogoError;
-function coinLogo(symbol,sizeClass='coin-icon',imageUrl=''){const clean=cleanCoinSymbol(symbol),custom=safeCoinImageUrl(imageUrl)||getCoinLogoImageUrl(clean),initial=custom||logoUrl(clean);return `<span class="${sizeClass}" aria-label="لوگوی ${safeText(clean)}"><img src="${safeText(initial)}" data-symbol="${safeText(clean)}" data-custom-image-url="${custom?'1':'0'}" data-image-url="${safeText(custom)}" data-fallback-index="0" alt="${safeText(clean)}" loading="lazy" decoding="async" onerror="handleCoinLogoError(this)"></span>`}
+function coinLogo(symbol,sizeClass='coin-icon',imageUrl=''){const clean=cleanCoinSymbol(symbol),custom=safeCoinImageUrl(imageUrl)||getCoinLogoImageUrl(clean),capUrl=`https://assets.coincap.io/assets/icons/${clean.toLowerCase()}@2x.png`,knownCap=['USDT','OG','1INCH','9BIT'].includes(clean),initial=knownCap?capUrl:(custom||logoUrl(clean));return `<span class="${sizeClass}" aria-label="لوگوی ${safeText(clean)}"><img src="${safeText(initial)}" data-symbol="${safeText(clean)}" data-custom-image-url="${custom?'1':'0'}" data-image-url="${safeText(custom)}" data-fallback-index="0" alt="${safeText(clean)}" loading="lazy" decoding="async" onerror="handleCoinLogoError(this)"></span>`}
 function updateQuickTradeEstimate(side){
  const symbol=String($(side+'Symbol')?.value||'').trim().toUpperCase(),amount=Number($(side+'Amount')?.value),root=$(side+'Estimate');if(!root)return;
  const item=marketRows.find(x=>String(x.symbol).toUpperCase()===symbol),price=item?getTrustedMarketPrice(item):null,ticker=item?getFreshMarketTicker(item):null;
@@ -18142,6 +18142,28 @@ html body.light-theme #tab-markets .market-board-v34 .market-list>.coin .coin-ic
 }
 html body.light-theme #tab-markets #marketList{
  padding-bottom:calc(105px + env(safe-area-inset-bottom))!important;
+}
+</style>
+
+
+<style id="digiarz-market-price-actual-node-contrast-20261231">
+html body.light-theme #tab-markets #marketList>.coin .price-usd,
+html body.light-theme #tab-markets #marketList>.coin .price-usd strong{
+ color:#17263c!important;opacity:1!important;font-size:14px!important;font-weight:950!important;
+}
+html body.light-theme #tab-markets #marketList>.coin .price-toman,
+html body.light-theme #tab-markets #marketList>.coin .price-toman strong{
+ color:#98701e!important;opacity:1!important;font-size:12px!important;font-weight:950!important;
+}
+html body.light-theme #tab-markets #marketList>.coin .coin-source{
+ color:#58677b!important;opacity:1!important;font-weight:750!important;
+}
+html body.light-theme #tab-markets #marketList>.coin .coin-change:not(.pos):not(.neg){
+ color:#5b6472!important;background:#f0f3f6!important;border:1px solid #d8dee7!important;
+ font-size:11px!important;font-weight:850!important;
+}
+html body.light-theme #tab-markets #marketList>.coin .coin-change{
+ opacity:1!important;box-shadow:none!important;
 }
 </style>
 
