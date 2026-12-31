@@ -1,5 +1,5 @@
 # DigiArz — وضعیت اجرای پروژه
-آخرین به‌روزرسانی: 2026-12-27
+آخرین به‌روزرسانی: 2027-01-01
 شاخه: `main`
 مخزن: https://github.com/shahram-adim/DigiArz
 
@@ -3140,3 +3140,26 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 2. در شاخه تست، منطق پاسخ RPC گارد Super Admin به تابع خالص منتقل و با mock برای true/false/null/string/object/invalid JSON/HTTP error/network rejection پوشش داده شود؛ endpoint Production اجرا نشود.
 3. ۱۷ جدول RLS بدون Policy و ۲۵ هشدار SECURITY DEFINER به تفکیک schema، grants و مسیر دسترسی بازبینی شوند؛ هیچ تغییر مجوز بدون تأیید مالک انجام نشود.
 4. ۹ FK بدون ایندکس و ۱۱ RLS initplan از نظر workload و migrationهای موجود تحلیل شوند؛ ایندکس یا policy در Production بدون بررسی و تأیید اضافه/تغییر نشود.
+
+
+## ممیزی شبانه ۱ ژانویه ۲۰۲۷ — تطبیق زنده main، CI و Supabase
+
+- [x] شاخه `main` مستقیماً از GitHub دریافت شد. HEAD پیش از این ثبت: `eb284758a051b1c25809ca863913209ce2a4df80`؛ Commit مورخ 2026-12-31T05:39:50Z با پیام `Fix light login contrast and enlarge dashboard coin typography`. این اصلاح کنتراست ورود در تم روشن و خوانایی تایپوگرافی داشبورد نسبت به گزارش قبلی جدید است و دوباره پیاده‌سازی نشد.
+- [x] تاریخچه ۸ Commit اخیر main بررسی شد؛ پس از گزارش مستنداتی قبلی `faad604935a997952c0dec438804c449c84c309f`، ابتدا اصلاح داشبورد `9c73f611` و سپس اصلاح تم روشن/فونت داشبورد `eb284758` به main رسیده‌اند.
+- [x] برای HEAD دقیق `eb284758a051b1c25809ca863913209ce2a4df80`، سه Push workflow از GitHub دریافت شدند: Deploy DigiArz to GitHub Pages، DigiArz Android APK و Exact decimal tests؛ هر سه completed/success. این نتیجه فقط برای همین SHA معتبر است و نصب روی دستگاه فیزیکی را اثبات نمی‌کند.
+- [!] در فهرست ۱۵ اجرای اخیر، Pushهای دیگری روی SHAهای `3565f122` و `ab6df371` دیده شدند که با HEAD فعلی main متفاوت‌اند. روی `ab6df371`، Android Release APK و Exact decimal tests موفق، اما Recovery APK و workflow مربوط به `android-apk.yml` ناموفق‌اند. چون این SHA، HEAD شاخه main نیست، نتایج آن نباید به‌عنوان شکست یا موفقیت CI مربوط به main گزارش شوند؛ شاخه مبدأ این SHA در این بررسی تعیین نشد.
+- [x] متن کامل `IMPLEMENTATION_STATUS.md` خوانده شد؛ Blob SHA فعلی پیش از این ثبت `7dbaa2afd9d536d4124ffccd0afe526a870da6da` و ۳۱۴۳ خط بود. سربرگ فایل هنوز «آخرین به‌روزرسانی: 2026-12-27» دارد، در حالی که انتهای فایل شامل ممیزی‌های ۳۰ و ۳۱ دسامبر است؛ این ناسازگاری سربرگ در این ثبت اصلاح می‌شود و سابقه کامل حفظ خواهد شد.
+- [x] Supabase project `gfoaubfilhttnwjykaox` مستقیماً از اتصال خوانده شد: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`. تعداد Migrationها ۶۱ و آخرین نسخه `20261206171426 / wallex_quote_only_trade_status_corrective` است.
+- [x] هشت Edge Function فعال گزارش شدند. `sync-iran-exchange-assets` نسخه ۱۰ با SHA `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6` همچنان مستقر است؛ برای جلوگیری از هرگونه اثر جانبی، تابع اجرا نشد.
+- [!] Security Advisor با زمان مشاهده `2026-12-31T22:42:14Z`: ۲ SECURITY DEFINER قابل اجرا برای anon، ۲۳ مورد برای authenticated، ۱۷ جدول RLS-enabled/no-policy و غیرفعال بودن Leaked Password Protection. موارد بدون Policy شامل جداول private و public هستند و به‌تنهایی اثبات دسترسی عمومی نیستند. هشدارها به‌صورت read-only ثبت شدند؛ هیچ Grant، Policy یا تنظیم Auth تغییر نکرد.
+- [!] Performance Advisor با زمان مشاهده `2026-12-31T22:42:09Z`: ۹ foreign key بدون ایندکس پوشاننده، ۱۱ هشدار RLS Initialization Plan، ۲ جدول private بدون primary key و ۱۰ ایندکس بدون استفاده گزارش شده‌اند. حذف ایندکس یا تغییر schema از روی lint به‌تنهایی مجاز/موجه نیست؛ ابتدا باید workload و مالکیت اشیا بررسی شود.
+- [x] جست‌وجوی تازه صفحه رسمی وضعیت Supabase در ۱ ژانویه انجام شد: صفحه وضعیت «We’re fully operational» را نشان می‌دهد. حادثه «Intermittent Network Issues» در ۳۱ دسامبر ۲۰۲۶ از ۱۶:۴۱ تا ۱۸:۳۸ UTC گزارش و حل‌شده اعلام شده است؛ اثر اعلام‌شده محدودیت اتصال شبکه برای برخی مشتریان بود. این رخداد به‌تنهایی خرابی اختصاصی پروژه در منطقه us-west-2 را اثبات نمی‌کند.
+- [!] شاخه main همچنان `protected=false` و `protection.enabled=false` گزارش می‌شود؛ الزام status check برای ادغام فعال نیست. تغییر حفاظت مخزن بدون تأیید مالک انجام نشود.
+- [x] در این ممیزی هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ Worker/RPC مالی، migration، DDL/DML، Grant، Policy، تنظیم Auth، Deploy Edge Function، Merge یا انتشار APK انجام نشد.
+
+### دستور مرحله بعد
+1. نصب و آزمون APK روی Android واقعی با حساب و داده آزمایشی مجاز؛ پوشش ورود، کنتراست تم روشن، RTL، اسکرول، داشبورد و بازار.
+2. علت شکست Recovery APK و workflow `android-apk.yml` روی SHA غیر-main `ab6df371` با لاگ همان اجراها استخراج شود؛ نتیجه به main تعمیم داده نشود.
+3. گارد Boolean Super Admin در تست خالص/mock پوشش داده شود؛ تابع همگام‌سازی Production برای آزمون اجرا نشود.
+4. ۲ SECURITY DEFINER anon و ۲۳ مورد authenticated و ۱۷ مورد RLS بدون Policy به تفکیک schema، grants و مسیر دسترسی بررسی شوند؛ هیچ مجوزی بدون تأیید صریح تغییر نکند.
+5. ۹ FK فاقد ایندکس و ۱۱ RLS initplan از نظر queryهای واقعی و ایندکس‌های موجود بررسی شوند؛ هیچ index حذف/ایجاد یا policy بازنویسی نشود مگر پس از طراحی و تأیید.
