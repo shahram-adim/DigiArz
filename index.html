@@ -8788,28 +8788,8 @@ document.addEventListener('DOMContentLoaded',start,{once:true});
 setInterval(()=>{if(!document.hidden&&supabaseClient){refreshMarketTickers().then(renderMarkets).catch(console.warn)}},60000);
 })();
 </script>
-<script>
-/* Independent authentication click bridge: still gives visible feedback if app startup fails. */
-(() => {
- const button=document.getElementById('loginBtn');
- if(!button)return;
- button.addEventListener('click',()=>{
-  const message=document.getElementById('authMsg');
-  if(typeof window.__digiArzLogin==='function'){
-   window.__digiArzLogin();
-  }else if(message){
-   message.textContent='بخش ورود برنامه به‌درستی بارگذاری نشده است. صفحه را دوباره باز کنید؛ در حال بررسی مشکل هستیم.';
-   message.className='notice err';
-   message.classList.remove('hidden');
-  }
- },{capture:true});
-})();
-</script>
-<script>
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => console.warn("DigiArz offline shell registration failed:", error)));
-}
-</script>
+
+
 <!-- DigiArz APK build checkpoint: market provider batching verified 2026-11-17. -->
 
 
@@ -9276,28 +9256,8 @@ document.addEventListener('DOMContentLoaded',start,{once:true});
 setInterval(()=>{if(!document.hidden&&supabaseClient){refreshMarketTickers().then(renderMarkets).catch(console.warn)}},60000);
 })();
 </script>
-<script>
-/* Independent authentication click bridge: still gives visible feedback if app startup fails. */
-(() => {
- const button=document.getElementById('loginBtn');
- if(!button)return;
- button.addEventListener('click',()=>{
-  const message=document.getElementById('authMsg');
-  if(typeof window.__digiArzLogin==='function'){
-   window.__digiArzLogin();
-  }else if(message){
-   message.textContent='بخش ورود برنامه به‌درستی بارگذاری نشده است. صفحه را دوباره باز کنید؛ در حال بررسی مشکل هستیم.';
-   message.className='notice err';
-   message.classList.remove('hidden');
-  }
- },{capture:true});
-})();
-</script>
-<script>
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => console.warn("DigiArz offline shell registration failed:", error)));
-}
-</script>
+
+
 <!-- DigiArz APK build checkpoint: market provider batching verified 2026-11-17. -->
 
 
@@ -9745,28 +9705,8 @@ document.addEventListener('DOMContentLoaded',start,{once:true});
 setInterval(()=>{if(!document.hidden&&supabaseClient){refreshMarketTickers().then(renderMarkets).catch(console.warn)}},60000);
 })();
 </script>
-<script>
-/* Independent authentication click bridge: still gives visible feedback if app startup fails. */
-(() => {
- const button=document.getElementById('loginBtn');
- if(!button)return;
- button.addEventListener('click',()=>{
-  const message=document.getElementById('authMsg');
-  if(typeof window.__digiArzLogin==='function'){
-   window.__digiArzLogin();
-  }else if(message){
-   message.textContent='بخش ورود برنامه به‌درستی بارگذاری نشده است. صفحه را دوباره باز کنید؛ در حال بررسی مشکل هستیم.';
-   message.className='notice err';
-   message.classList.remove('hidden');
-  }
- },{capture:true});
-})();
-</script>
-<script>
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => console.warn("DigiArz offline shell registration failed:", error)));
-}
-</script>
+
+
 <!-- DigiArz APK build checkpoint: market provider batching verified 2026-11-17. -->
 
 <style id="digiarz-login-layout-v2">
