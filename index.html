@@ -17928,68 +17928,57 @@ html body.light-theme #authView .auth-form .auth-security {background:#edf3f9!im
 
 
 <style id="digiarz-dashboard-ltr-order-fix-20261230">
-/* Dashboard row order fix */
-/* Dashboard rows read strictly left-to-right: favorite, logo/name, change, USD/Toman. */
+/* Dashboard rows: exact RTL order from right to left: favorite, identity, change, prices. */
 #tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{
- display:grid!important;direction:ltr!important;
- grid-template-columns:minmax(112px,1fr) 66px minmax(0,1.15fr) 28px!important;
- grid-template-rows:minmax(54px,auto)!important;
- align-items:center!important;gap:8px!important;
+ display:flex!important;direction:rtl!important;flex-flow:row nowrap!important;
+ align-items:center!important;gap:clamp(5px,1.4vw,10px)!important;
  min-height:68px!important;padding:9px 10px!important;
 }
 #tab-dashboard #dashboardMarketPreview .da-market-card-top{display:contents!important}
 #tab-dashboard #dashboardMarketPreview .da-market-favorite{
- grid-column:1!important;grid-row:1!important;justify-self:center!important;
- width:27px!important;height:27px!important;flex:0 0 27px!important;
+ order:0!important;flex:0 0 27px!important;width:27px!important;height:27px!important;
 }
 #tab-dashboard #dashboardMarketPreview .da-market-identity{
- grid-column:3!important;grid-row:1!important;direction:rtl!important;
- display:flex!important;flex-direction:row!important;align-items:center!important;
- justify-content:flex-start!important;gap:7px!important;min-width:0!important;
- text-align:left!important;overflow:hidden!important;
+ order:1!important;display:flex!important;flex:1 1 0!important;min-width:0!important;
+ flex-direction:row!important;direction:rtl!important;align-items:center!important;
+ justify-content:flex-start!important;gap:7px!important;text-align:right!important;overflow:hidden!important;
 }
 #tab-dashboard #dashboardMarketPreview .da-market-logo,
-#tab-dashboard #dashboardMarketPreview .da-market-logo-inner{
- width:32px!important;height:32px!important;flex:0 0 32px!important;
-}
+#tab-dashboard #dashboardMarketPreview .da-market-logo-inner{width:32px!important;height:32px!important;flex:0 0 32px!important}
 #tab-dashboard #dashboardMarketPreview .da-market-name-wrap{
  min-width:0!important;display:flex!important;flex-direction:column!important;
- align-items:flex-start!important;overflow:hidden!important;
+ align-items:flex-start!important;overflow:hidden!important
 }
 #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{
- max-width:100%!important;direction:rtl!important;text-align:left!important;
- white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ max-width:100%!important;direction:rtl!important;text-align:right!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important
 }
-#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{
- direction:ltr!important;text-align:left!important;
-}
+#tab-dashboard #dashboardMarketPreview .da-market-name-wrap small{direction:ltr!important;text-align:right!important}
 #tab-dashboard #dashboardMarketPreview .da-market-row-change{
- grid-column:2!important;grid-row:1!important;justify-self:center!important;
- min-width:0!important;text-align:center!important;direction:ltr!important;
- white-space:nowrap!important;font-size:10px!important;font-weight:900!important;
+ order:2!important;flex:0 0 58px!important;min-width:0!important;
+ text-align:center!important;direction:ltr!important;white-space:nowrap!important;
+ font-size:10px!important;font-weight:900!important
 }
 #tab-dashboard #dashboardMarketPreview .da-market-row-prices{
- grid-column:4!important;grid-row:1!important;min-width:0!important;
- display:flex!important;flex-direction:column!important;align-items:flex-start!important;
- justify-content:center!important;gap:3px!important;direction:ltr!important;
+ order:3!important;display:flex!important;flex:0 1 36%!important;min-width:0!important;
+ flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ gap:3px!important;direction:ltr!important
 }
 #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price,
 #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{
  display:block!important;max-width:100%!important;margin:0!important;
  direction:ltr!important;text-align:left!important;white-space:nowrap!important;
- overflow:hidden!important;text-overflow:ellipsis!important;font-variant-numeric:tabular-nums!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;font-variant-numeric:tabular-nums!important
 }
 #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:11px!important}
 #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:10px!important}
 @media(max-width:420px){
- #tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{
-  grid-template-columns:minmax(100px,.95fr) 54px minmax(0,1fr) 25px!important;
-  gap:5px!important;padding:8px 6px!important;
- }
+ #tab-dashboard #dashboardMarketPreview.dashboard-market-preview.da-v2-market-list>.da-market-coin-card{gap:5px!important;padding:8px 6px!important}
  #tab-dashboard #dashboardMarketPreview .da-market-logo,
  #tab-dashboard #dashboardMarketPreview .da-market-logo-inner{width:29px!important;height:29px!important;flex-basis:29px!important}
  #tab-dashboard #dashboardMarketPreview .da-market-name-wrap b{font-size:10px!important}
- #tab-dashboard #dashboardMarketPreview .da-market-row-change{font-size:9px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-row-change{flex-basis:52px!important;font-size:9px!important}
+ #tab-dashboard #dashboardMarketPreview .da-market-row-prices{flex-basis:34%!important}
  #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-price{font-size:10px!important}
  #tab-dashboard #dashboardMarketPreview .da-market-row-prices .da-market-toman{font-size:9px!important}
 }
