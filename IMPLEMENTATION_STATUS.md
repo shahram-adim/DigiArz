@@ -3163,3 +3163,24 @@ Query روی `public.market_toman_prices` با فیلد واقعی `exchange` و
 3. گارد Boolean Super Admin در تست خالص/mock پوشش داده شود؛ تابع همگام‌سازی Production برای آزمون اجرا نشود.
 4. ۲ SECURITY DEFINER anon و ۲۳ مورد authenticated و ۱۷ مورد RLS بدون Policy به تفکیک schema، grants و مسیر دسترسی بررسی شوند؛ هیچ مجوزی بدون تأیید صریح تغییر نکند.
 5. ۹ FK فاقد ایندکس و ۱۱ RLS initplan از نظر queryهای واقعی و ایندکس‌های موجود بررسی شوند؛ هیچ index حذف/ایجاد یا policy بازنویسی نشود مگر پس از طراحی و تأیید.
+
+
+## ممیزی شبانه ۲ ژانویه ۲۰۲۷ — کشف نقص واقعی در گارد RPC ادمین
+
+- [x] تاریخچه Commitهای main از GitHub تازه دریافت شد. HEAD پیش از این ثبت: `edb64804a20e10f7f4cc4ba860ec0550e5236493` با پیام `docs(qa): record Jan 1 live main and Supabase audit`؛ Commit کدنویسی قبلی `eb284758a051b1c25809ca863913209ce2a4df80` است. اصلاحات داشبورد/تم قبلی تکرار نشدند.
+- [x] فایل جاری `IMPLEMENTATION_STATUS.md` مستقیماً از main خوانده شد؛ Blob SHA پیش از ثبت `2cac3807acd4b2c7ce82861c01a48965d02a19a0` است. سابقه موجود حفظ می‌شود.
+- [x] برای HEAD مستنداتی `edb64804`، دو Push workflow موجود و موفق‌اند: GitHub Pages (run `53050212318`) و Exact decimal tests (run `53050212328`). Android workflow برای این SHA اجرا نشده است؛ این Commit مستنداتی است و نباید موفقیت Android به آن نسبت داده شود.
+- [x] برای آخرین Commit کدنویسی `eb284758` سه Push workflow موفق تأیید شد: GitHub Pages `52910110663`، Android APK `52910110664` و Exact decimal tests `52910110649`. این CI نصب روی دستگاه فیزیکی را اثبات نمی‌کند.
+- [x] وضعیت زنده Supabase پروژه `gfoaubfilhttnwjykaox`: `ACTIVE_HEALTHY`، PostgreSQL `17.11.0.018`، منطقه `us-west-2`. فهرست migrationها ۶۱ مورد است؛ آخرین نسخه `20261206171426 / wallex_quote_only_trade_status_corrective`. هشت Edge Function فعال گزارش شدند.
+- [!] **نقص امنیتی مشخص در تابع فعال `sync-iran-exchange-assets` نسخه ۱۰:** سورس مستقر مستقیماً خوانده شد. پاسخ RPC `is_current_user_super_admin` فقط با `adminCheck.ok` کنترل می‌شود و body پاسخ اصلاً خوانده/تفسیر نمی‌شود. در نتیجه هر پاسخ HTTP 2xx، حتی وقتی مقدار JSON برابر `false` باشد، از گارد عبور می‌کند و مسیر جمع‌آوری و نوشتن مشاهدات بازار آغاز می‌شود. این نقص قبلاً به‌صورت فرضیه ثبت شده بود؛ اکنون با سورس زنده تأیید شد. SHA تابع مستقر: `5a05817feaf065bcf2f0a9134337107821dfeacfee4e7441ed01e9870fb698d6`.
+- [x] فایل متناظر مخزن `supabase/functions/sync-iran-exchange-assets/index.ts` نیز از main خوانده شد؛ Blob SHA: `daf7b877de88d461abc4f6afcfa84ae9e8df15e6`. الگوی گارد در سورس مخزن با نسخه مستقر هم‌خوان است.
+- [!] این تابع دارای service-role key است و پس از گارد به جدول `exchange_asset_observations` می‌نویسد؛ بنابراین endpoint/worker Production برای بازتولید نقص یا تست مجدداً اجرا نشد. در این نوبت تغییر کد/Deploy انجام نشد، چون محل تست واحد موجود و قرارداد دقیق شکل پاسخ RPC هنوز باید در مخزن تعیین شود؛ اصلاح بدون تست منفی کافی، ریسک قفل‌کردن دسترسی ادمین یا رفتار ناسازگار دارد.
+- [x] وضعیت رسمی Supabase در جست‌وجوی ۲ ژانویه ۲۰۲۷: «All Systems Operational»؛ تاریخچه رسمی ژانویه تا زمان بررسی incident تازه‌ای نشان نمی‌دهد. آخرین رخداد ثبت‌شده «Intermittent Network Issues» در ۳۱ دسامبر ۲۰۲۶ رفع‌شده است. این وضعیت عمومی سلامت اختصاصی پروژه را تضمین نمی‌کند.
+- [x] هیچ سفارش، معامله، رزرو، موجودی، کیف پول یا سابقه مالی Production تغییر نکرد؛ هیچ RPC/Worker مالی، migration، DDL/DML، Grant، Policy، تنظیم Auth یا Edge Function مستقر تغییر/اجرا نشد.
+
+### دستور اجرایی بعدی — اولویت بحرانی امنیتی
+1. در مخزن، قرارداد خروجی RPC `is_current_user_super_admin` را از تعریف SQL موجود به‌صورت فقط‌خواندنی استخراج و نوع دقیق خروجی (JSON boolean یا scalar) تثبیت کنید.
+2. بررسی پاسخ RPC را به helper خالص منتقل کنید: فقط HTTP موفق **و** مقدار بولی دقیق `true` مجاز باشد؛ `false`، `null`، رشته `"true"`، شیء غیرمنتظره، JSON خراب، HTTP غیرموفق و خطای شبکه همگی باید deny شوند. هیچ مقدار truthy عمومی پذیرفته نشود.
+3. تست واحد/mock برای همه حالت‌های بالا اضافه و اجرا شود؛ تست‌ها نباید endpoint واقعی یا service-role را صدا بزنند.
+4. تغییر را ابتدا در branch غیرتولیدی و PR بررسی کنید. استقرار Edge Function در Supabase Production نیازمند تأیید صریح جداگانه مالک است و در این ممیزی مجاز/انجام نشده است.
+5. پس از اصلاح امنیتی، ۱۷ جدول RLS بدون Policy و ۲۵ هشدار SECURITY DEFINER به تفکیک schema/grant بررسی شوند؛ تا آن زمان هیچ مجوزی تغییر نکند.
